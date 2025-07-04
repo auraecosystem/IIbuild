@@ -51,6 +51,24 @@
       "parentUuid": "e04514a0_965485a2",
       "revId": "4d9f06465f11358a41ffde111e23983247bee8b1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4c359ed7_a821034b",
+        "filename": "siso/README.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-07-04T03:46:08Z",
+      "side": 1,
+      "message": "Yep, correct! :) This is just the very first CL of our \"build\" directory in `infra/infra` from January 2023 to initialize Copybara\u0027s state here in this repo. The rest should then follow automatically, if everything works...",
+      "parentUuid": "e04514a0_965485a2",
+      "revId": "4d9f06465f11358a41ffde111e23983247bee8b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

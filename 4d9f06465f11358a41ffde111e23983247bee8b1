@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e163acfe_23178296",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-07-04T03:39:52Z",
+      "side": 1,
+      "message": "This CL was created by Copybara as the first one to initialize the history of the new repository and has to be manually reviewed, because we don\u0027t have permission to directly push into GoB. (go/copybara-troubleshoot#gob_cant_run_init_history)\n\nIn theory, once this is in, we can enable the migration in Copybara Service and it should then automatically push the rest of the changes. I hope this actually works and does the right thing. 😅\n\n$ copybara migrate copy.bara.sky --init-history --iterative-limit-changes\u003d1 --force-gerrit-submit\u003dfalse",
+      "revId": "4d9f06465f11358a41ffde111e23983247bee8b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

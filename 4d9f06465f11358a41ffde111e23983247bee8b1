@@ -35,6 +35,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b4535c06_f0b0b6a9",
+        "filename": "OWNERS",
+        "patchSetId": 1
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-07-04T03:50:25Z",
+      "side": 1,
+      "message": "ah, this is copybara.",
+      "parentUuid": "040fdd77_2625e191",
+      "revId": "4d9f06465f11358a41ffde111e23983247bee8b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e04514a0_965485a2",

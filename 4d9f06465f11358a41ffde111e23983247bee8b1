@@ -20,6 +20,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "040fdd77_2625e191",
+        "filename": "OWNERS",
+        "patchSetId": 1
+      },
+      "lineNbr": 6,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-07-04T03:48:52Z",
+      "side": 1,
+      "message": "missing msta,ovsienko",
+      "revId": "4d9f06465f11358a41ffde111e23983247bee8b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e04514a0_965485a2",
         "filename": "siso/README.md",
         "patchSetId": 1

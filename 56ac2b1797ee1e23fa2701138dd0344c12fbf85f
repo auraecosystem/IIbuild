@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "348abf17_af4cc767",
+        "filename": "bench/go.mod",
+        "patchSetId": 1
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-07-09T08:00:44Z",
+      "side": 1,
+      "message": "fyi: this is a blocker of go update twice\ngo 1.23.9 and go 1.23.11",
+      "revId": "56ac2b1797ee1e23fa2701138dd0344c12fbf85f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "1c9feee9_485fa87d",

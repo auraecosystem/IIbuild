@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1c9feee9_485fa87d",
+        "filename": "siso/go.mod",
+        "patchSetId": 1
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-07-09T07:51:10Z",
+      "side": 1,
+      "message": "Without this, `go mod tidy` fails with an HTTP 404 error, because we haven\u0027t pushed the go.mod file for kajiya yet.\n\nI think we can remove this line after submitting this CL.",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 49
+      },
+      "revId": "56ac2b1797ee1e23fa2701138dd0344c12fbf85f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

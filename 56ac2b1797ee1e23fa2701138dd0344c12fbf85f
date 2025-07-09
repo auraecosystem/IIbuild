@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "16702b7a_b9f0c56e",
+        "filename": "bench/go.mod",
+        "patchSetId": 1
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-07-09T08:12:06Z",
+      "side": 1,
+      "message": "Thanks for the info, I didn\u0027t know that this library can be so problematic. Let\u0027s try to remove this dependency :)",
+      "parentUuid": "348abf17_af4cc767",
+      "revId": "56ac2b1797ee1e23fa2701138dd0344c12fbf85f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "1c9feee9_485fa87d",
         "filename": "siso/go.mod",
         "patchSetId": 1

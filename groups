@@ -1,5 +1,4 @@
-# UUID                             	Group Name
+# UUID                  	Group Name
 #
-cria:git-admin-copybara-temp-owners	cria/git-admin-copybara-temp-owners
-mdb:chrome-git-admins              	mdb/chrome-git-admins
-mdb:copybara-git-writers           	mdb/copybara-git-writers
+mdb:chrome-git-admins   	mdb/chrome-git-admins
+mdb:copybara-git-writers	mdb/copybara-git-writers

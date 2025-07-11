@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "97e07260_b858fb1b",
+        "filename": "kzipinfo/cmd_info.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-07-11T06:25:43Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "17b34b73_12d151fa",
+      "revId": "4a4d582734d66ef9d8a75a2a415826bab2b462fb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "16e66e7e_a60dc706",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "646d1f19_cdecc914",
+        "filename": "kzipinfo/cmd_info.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-07-11T06:25:43Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "16e66e7e_a60dc706",
+      "revId": "4a4d582734d66ef9d8a75a2a415826bab2b462fb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d5470686_6c304d70",
@@ -48,6 +84,24 @@
       "writtenOn": "2025-07-11T05:53:44Z",
       "side": 1,
       "message": "doc comment?\n\n// Binary zkipinfo ...\nhttps://go.dev/wiki/CodeReviewComments#package-comments",
+      "revId": "4a4d582734d66ef9d8a75a2a415826bab2b462fb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dc5d6877_034afd9b",
+        "filename": "kzipinfo/main.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-07-11T06:25:43Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d5470686_6c304d70",
       "revId": "4a4d582734d66ef9d8a75a2a415826bab2b462fb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

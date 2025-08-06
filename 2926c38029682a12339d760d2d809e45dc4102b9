@@ -1,0 +1,310 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ca2de897_92cc7795",
+        "filename": "kzipinfo/cmd_info.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "no need to use pointer to empty struct?\n\nfunc (infoCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e44b3e5d_ad879e7e",
+        "filename": "kzipinfo/cmd_info.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (infoCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4810fb5_fe08a291",
+        "filename": "kzipinfo/cmd_info.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (infoCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db022812_ef243cc9",
+        "filename": "kzipinfo/cmd_info.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "no receiver name is needed if it is not used?\n\nfunc (infoCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "96c749c7_060e233c",
+        "filename": "kzipinfo/cmd_info.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (c infoCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fad3a253_759ed665",
+        "filename": "kzipinfo/cmd_ls.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (lsCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "56c38a04_5c648a39",
+        "filename": "kzipinfo/cmd_ls.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (lsCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "276ca471_9c45cd8e",
+        "filename": "kzipinfo/cmd_ls.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (lsCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7266c17f_f4a2350d",
+        "filename": "kzipinfo/cmd_ls.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (lsCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a7858723_72d52b49",
+        "filename": "kzipinfo/cmd_ls.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (c lsCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c56f1d0c_96ab5869",
+        "filename": "kzipinfo/cmd_show.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (showCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0a3af0e1_8d482599",
+        "filename": "kzipinfo/cmd_show.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (showCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0ff8c94f_0e16adfc",
+        "filename": "kzipinfo/cmd_show.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (showCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b1b9097a_d7c722b8",
+        "filename": "kzipinfo/cmd_show.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (showCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5f220b33_a3faad4f",
+        "filename": "kzipinfo/cmd_show.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "func (c showCmd)",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4233f253_02975963",
+        "filename": "kzipinfo/main.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "(infoCmd{}, \"\")",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ca9268e9_a4820b86",
+        "filename": "kzipinfo/main.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "(lsCmd{}, \"\")",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7d483f3_4a349822",
+        "filename": "kzipinfo/main.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-06T06:39:52Z",
+      "side": 1,
+      "message": "(showCmd{}, \"\")",
+      "revId": "2926c38029682a12339d760d2d809e45dc4102b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

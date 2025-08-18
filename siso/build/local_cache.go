@@ -181,7 +181,10 @@ func (c *LocalCache) SetContent(ctx context.Context, d digest.Digest, fname stri
 		return err
 	}
 	_, err, shared := c.singleflight.Do(cname, func() (any, error) {
-		w, err := os.Create(cname)
+		// Write to a temporary file first before renaming to perform an atomic
+		// write.
+		tmp := cname + ".tmp"
+		w, err := os.Create(tmp)
 		if err != nil {
 			c.m.WriteDone(0, err)
 			return nil, err
@@ -191,21 +194,99 @@ func (c *LocalCache) SetContent(ctx context.Context, d digest.Digest, fname stri
 		if err != nil {
 			c.m.WriteDone(0, err)
 			w.Close()
+			os.Remove(tmp)
 			return nil, err
 		}
 		err = gw.Close()
 		if err != nil {
 			c.m.WriteDone(0, err)
 			w.Close()
+			os.Remove(tmp)
 			return nil, err
 		}
 		err = w.Close()
+		if err != nil {
+			c.m.WriteDone(0, err)
+			os.Remove(tmp)
+			return nil, err
+		}
+		err = os.Rename(tmp, cname)
+		if err != nil {
+			c.m.WriteDone(0, err)
+			os.Remove(tmp)
+			return nil, err
+		}
 		// TODO(b/274060507): local cache metric: iometrics uses compressed size or uncompressed size?
 		c.m.WriteDone(len(buf), err)
 		return nil, err
 	})
 	clog.Infof(ctx, "write cache content %s for %s shared:%t: %v", d, fname, shared, err)
 	return err
+}
+
+type dataWriteCloser struct {
+	io.WriteCloser
+	cname string
+	f     *os.File
+	m     *iometrics.IOMetrics
+	n     int
+	d     digest.Digest
+}
+
+func (w *dataWriteCloser) Write(buf []byte) (int, error) {
+	n, err := w.WriteCloser.Write(buf)
+	w.n += n
+	return n, err
+}
+
+func (w *dataWriteCloser) Close() error {
+	err := w.WriteCloser.Close()
+	cerr := w.f.Close()
+	if err == nil {
+		err = cerr
+	}
+	if int64(w.n) != w.d.SizeBytes {
+		err = fmt.Errorf("early EOF for %s (%d bytes): %w", w.d, w.n, err)
+	}
+	w.m.WriteDone(w.n, err)
+	fname := w.f.Name()
+	if err != nil {
+		w.m.OpsDone(os.Remove(fname))
+		return err
+	}
+	err = os.Rename(fname, w.cname)
+	w.m.OpsDone(err)
+	if err != nil {
+		w.m.OpsDone(os.Remove(fname))
+		// Consider losing a race as success
+		_, err = os.Stat(w.cname)
+		w.m.OpsDone(err)
+	}
+	return err
+}
+
+func (c *LocalCache) ContentSink(ctx context.Context, d digest.Digest, fname string) (io.WriteCloser, error) {
+	cname := c.contentCacheFilename(d)
+	_, err := os.Stat(cname)
+	c.m.OpsDone(err)
+	if err == nil {
+		return nil, err
+	}
+	err = os.MkdirAll(filepath.Dir(cname), 0755)
+	c.m.OpsDone(err)
+	if err != nil {
+		return nil, err
+	}
+	// Write to a temporary file first before renaming to perform an atomic
+	// write.
+	f, err := os.CreateTemp(filepath.Dir(cname), filepath.Base(cname))
+	c.m.OpsDone(err)
+	if err != nil {
+		return nil, err
+	}
+	clog.Infof(ctx, "write cache content %s for %s", d, fname)
+	gw := gzip.NewWriter(f)
+	return &dataWriteCloser{WriteCloser: gw, f: f, cname: cname, m: c.m, d: d}, nil
 }
 
 // HasContent checks whether content of the digest exists in the local cache.

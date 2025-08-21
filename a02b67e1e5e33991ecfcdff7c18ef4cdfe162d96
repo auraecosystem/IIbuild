@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d16d55df_90f0c55d",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-21T04:44:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c9a800c2_f52f2ad7",
+      "range": {
+        "startLine": 32,
+        "startChar": 44,
+        "endLine": 32,
+        "endChar": 54
+      },
+      "revId": "a02b67e1e5e33991ecfcdff7c18ef4cdfe162d96",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ad8ae67d_b5334884",
@@ -37,6 +61,24 @@
       "writtenOn": "2025-08-21T04:25:33Z",
       "side": 1,
       "message": "Can we leave link to http://go/glinux-roles as a reference?",
+      "revId": "a02b67e1e5e33991ecfcdff7c18ef4cdfe162d96",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1a7eb1b0_5d7c5969",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-21T04:44:45Z",
+      "side": 1,
+      "message": "Oh, I actually misunderstood \"workstation\" in this context. \"laptop\" is called as a \"workstation\". The current code should still work.",
+      "parentUuid": "ad8ae67d_b5334884",
       "revId": "a02b67e1e5e33991ecfcdff7c18ef4cdfe162d96",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

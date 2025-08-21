@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ebd2fda0_8f711174",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1002237
+      },
+      "writtenOn": "2025-08-21T14:06:16Z",
+      "side": 1,
+      "message": "FWIW, it looks like the main part of this code we\u0027re now changing here was there from the start, in this CL: https://chromium-review.googlesource.com/c/infra/infra/+/4344433",
+      "revId": "07414f993e2d4a6dfbe29ea635314857ea4262a0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

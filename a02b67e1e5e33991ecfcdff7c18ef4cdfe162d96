@@ -22,6 +22,23 @@
       },
       "revId": "a02b67e1e5e33991ecfcdff7c18ef4cdfe162d96",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ad8ae67d_b5334884",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-08-21T04:25:33Z",
+      "side": 1,
+      "message": "Can we leave link to http://go/glinux-roles as a reference?",
+      "revId": "a02b67e1e5e33991ecfcdff7c18ef4cdfe162d96",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

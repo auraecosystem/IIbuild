@@ -32,4 +32,13 @@ def CheckChange(input_api, output_api):
   results += input_api.canned_checks.CheckLicense(
       input_api, output_api, source_file_filter=files_to_skip)
 
+  if input_api.subprocess.call(
+      'go version',
+      shell=True,
+      stdout=input_api.subprocess.PIPE,
+      stderr=input_api.subprocess.PIPE) != 0:
+    results += [output_api.PresubmitPromptOrNotify(
+        'Go binary was not found on PATH.')]
+    return results
+
   return results

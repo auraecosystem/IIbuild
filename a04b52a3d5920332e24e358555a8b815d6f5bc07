@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "45e43077_08980583",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-21T02:55:20Z",
+      "side": 1,
+      "message": "Misread, this commit message is fine\n\nBut could be slightly better as \"Make sure is a ... when ...\"?",
+      "parentUuid": "f88e4ee0_23978674",
+      "range": {
+        "startLine": 7,
+        "startChar": 34,
+        "endLine": 7,
+        "endChar": 35
+      },
+      "revId": "a04b52a3d5920332e24e358555a8b815d6f5bc07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "9f478615_15809ef4",
         "filename": "siso/auth/cred/cred_helper_linux.go",
         "patchSetId": 3

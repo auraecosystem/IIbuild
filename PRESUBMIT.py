@@ -33,3 +33,67 @@ def CheckChange(input_api, output_api):
       input_api, output_api, source_file_filter=files_to_skip)
 
   return results
+
+
+def CheckGoFormat(input_api, output_api):
+  go = 'go'
+  gofmt = 'gofmt'
+
+  # If we're running via the presubmit recipe, we need to fetch Go from CIPD.
+  if input_api.is_committing and input_api.gerrit:
+    cipd_root = input_api.os_path.join(input_api.change.RepositoryRoot(),
+                                       '.cipd_bin')
+    ensure_file_content = ('infra/3pp/tools/go/${platform} '
+                           'Tf3SZrWyvwG41VbGwWrdVUkS7Vqxa_Mh8vApnidVgUkC\n')
+    input_api.subprocess.check_call(
+        [
+            'cipd',
+            'ensure',
+            '-log-level',
+            'warning',
+            '-root',
+            str(cipd_root),
+            '-ensure-file',
+            '-',
+        ],
+        stdin=ensure_file_content.encode('utf-8'),
+        cwd=input_api.change.RepositoryRoot(),
+    )
+    go = input_api.os_path.join(cipd_root, 'bin', 'go')
+    gofmt = input_api.os_path.join(cipd_root, 'bin', 'gofmt')
+
+  if input_api.is_windows:
+    go += '.exe'
+    gofmt += '.exe'
+
+  try:
+    input_api.subprocess.check_call_out([go, 'version'],
+                                        stdout=input_api.subprocess.PIPE,
+                                        stderr=input_api.subprocess.PIPE)
+  except input_api.subprocess.CalledProcessError as e:
+    return [
+        output_api.PresubmitPromptOrNotify(
+            f"go isn't available on your $PATH: {e}")
+    ]
+
+  should_check = lambda f: f.LocalPath().endswith(('.go'))
+  files = input_api.AffectedFiles(
+      file_filter=should_check, include_deletes=False)
+
+  bad = []
+  for f in files:
+    try:
+      if input_api.subprocess.check_call_out(
+          [gofmt, '-s', '-d', f.LocalPath()],
+          stdout=input_api.subprocess.PIPE,
+          stderr=input_api.subprocess.PIPE):
+        bad.append(f)
+    except input_api.subprocess.CalledProcessError as e:
+      return [output_api.PresubmitError(f'gofmt failed to run: {e}')]
+
+  if bad:
+    return [
+        output_api.PresubmitError(
+            ('Found badly formatted Go file(s). '
+             'Run `gofmt -s -w .` to fix them.'), files)
+    ]

@@ -32,4 +32,44 @@ def CheckChange(input_api, output_api):
   results += input_api.canned_checks.CheckLicense(
       input_api, output_api, source_file_filter=files_to_skip)
 
+  go = 'go'
+  if input_api.is_committing:
+    cipd_root = input_api.os_path.join(input_api.change.RepositoryRoot(), '.cipd_bin')
+    ensure_file_content = (
+        "infra/3pp/tools/go/${platform} "
+        "Tf3SZrWyvwG41VbGwWrdVUkS7Vqxa_Mh8vApnidVgUkC\n"
+    )
+    input_api.subprocess.check_call(
+            [
+                "cipd", "ensure",
+                "-log-level", "warning",
+                "-root", str(cipd_root),
+                "-ensure-file", "-",
+            ],
+            stdin=ensure_file_content.encode('utf-8'),
+            cwd=input_api.change.RepositoryRoot(),
+        )
+    go_bin_dir = input_api.os_path.join(cipd_root, 'bin')
+    print(f'Checking for go executable in: {go_bin_dir}')
+    if input_api.os_path.exists(go_bin_dir):
+        dir_contents = input_api.os_listdir(go_bin_dir)
+        print(f'Contents of bin directory: {dir_contents}')
+    else:
+        print('Error: bin directory does not exist!')
+    go = input_api.os_path.join(cipd_root, 'bin', 'go')
+
+  if input_api.is_windows:
+    go += '.exe'
+
+  try:
+    stdout, stderr = input_api.subprocess.check_call_out(
+        [go, 'version'],
+        shell=True,
+        stdout=input_api.subprocess.PIPE,
+        stderr=input_api.subprocess.PIPE)
+  except input_api.subprocess.CalledProcessError as e:
+    results += [output_api.PresubmitPromptOrNotify(
+        f'go isn\'t available on your $PATH: {e}')]
+    return results
+
   return results

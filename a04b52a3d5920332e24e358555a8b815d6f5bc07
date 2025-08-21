@@ -164,6 +164,30 @@
       },
       "revId": "a04b52a3d5920332e24e358555a8b815d6f5bc07",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8148c63d_d797cad9",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-21T03:56:14Z",
+      "side": 1,
+      "message": "Ah, I missed the if check above. Thanks.",
+      "parentUuid": "9901a84d_c6110aef",
+      "range": {
+        "startLine": 35,
+        "startChar": 5,
+        "endLine": 35,
+        "endChar": 27
+      },
+      "revId": "a04b52a3d5920332e24e358555a8b815d6f5bc07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

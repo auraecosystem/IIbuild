@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c9a800c2_f52f2ad7",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-21T03:56:14Z",
+      "side": 1,
+      "message": "Nit: \"should fall back to luci-auth below\" might sound clearer",
+      "range": {
+        "startLine": 32,
+        "startChar": 44,
+        "endLine": 32,
+        "endChar": 54
+      },
+      "revId": "a02b67e1e5e33991ecfcdff7c18ef4cdfe162d96",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -32,4 +32,32 @@ def CheckChange(input_api, output_api):
   results += input_api.canned_checks.CheckLicense(
       input_api, output_api, source_file_filter=files_to_skip)
 
+  if input_api.is_committing:
+    cipd_root = input_api.os_path.join(input_api.change.RepositoryRoot(), 'infra', '.cipd_bin')
+    ensure_file_content = (
+        "infra/3pp/tools/go/${platform} "
+        "Tf3SZrWyvwG41VbGwWrdVUkS7Vqxa_Mh8vApnidVgUkC\n"
+    )
+    input_api.subprocess.run(
+            [
+                "cipd", "ensure",
+                "-log-level", "warning",
+                "-root", str(cipd_root),
+                "-ensure-file", "-",
+            ],
+            check=True,
+            input=ensure_file_content,
+            text=True,
+            cwd=input_api.change.RepositoryRoot() / 'infra',
+        )
+
+  if input_api.subprocess.call(
+      'go version',
+      shell=True,
+      stdout=input_api.subprocess.PIPE,
+      stderr=input_api.subprocess.PIPE) != 0:
+    results += [output_api.PresubmitPromptOrNotify(
+        "go isn't available on your $PATH.")]
+    return results
+
   return results

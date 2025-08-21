@@ -7,6 +7,7 @@
 package cred
 
 import (
+	"bytes"
 	"errors"
 	"fmt"
 	"os"
@@ -28,8 +29,19 @@ func DefaultCredentialHelper() string {
 	for i := range 3 {
 		go func() {
 			if fi, err := os.Stat(googleCredHelper); (err == nil && fi.Mode()&0111 != 0) || errors.Is(err, syscall.ENOKEY) {
-				ch <- googleCredHelper
-				return
+				dist, err := os.ReadFile("/etc/lsb-release")
+				if err != nil {
+					ui.Default.Warningf("WARNING: Failed to read /etc/lsb-release. Assuming this is a desktop. err: %s", err)
+					ch <- googleCredHelper
+					return
+				}
+
+				// Make sure it's a workstation instead of desktop.
+				if bytes.Contains(dist, []byte("GOOGLE_ROLE=desktop")) {
+					ch <- googleCredHelper
+					return
+				}
+				// gLaptop should use luci-auth path below.
 			}
 			path, err := exec.LookPath("luci-auth")
 			if err == nil {

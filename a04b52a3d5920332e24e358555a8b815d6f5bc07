@@ -48,6 +48,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0c9d0637_19fbdb2b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-21T03:51:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "45e43077_08980583",
+      "range": {
+        "startLine": 7,
+        "startChar": 34,
+        "endLine": 7,
+        "endChar": 35
+      },
+      "revId": "a04b52a3d5920332e24e358555a8b815d6f5bc07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9f478615_15809ef4",
@@ -71,6 +95,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0b527837_12d676fc",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-21T03:51:30Z",
+      "side": 1,
+      "message": "Okay, refined the words.",
+      "parentUuid": "9f478615_15809ef4",
+      "range": {
+        "startLine": 34,
+        "startChar": 87,
+        "endLine": 34,
+        "endChar": 94
+      },
+      "revId": "a04b52a3d5920332e24e358555a8b815d6f5bc07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a68765e5_db6307ba",
@@ -84,6 +132,30 @@
       "writtenOn": "2025-08-21T02:53:41Z",
       "side": 1,
       "message": "Not all Linux distros have `/etc/lsb-release`, false positive risk? https://stackoverflow.com/a/53015255",
+      "range": {
+        "startLine": 35,
+        "startChar": 5,
+        "endLine": 35,
+        "endChar": 27
+      },
+      "revId": "a04b52a3d5920332e24e358555a8b815d6f5bc07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9901a84d_c6110aef",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-21T03:51:30Z",
+      "side": 1,
+      "message": "It reaches to this block when `/google/src/head/depot/google3/devtools/blaze/bazel/credhelper/credhelper` exists. So, we don\u0027t need to care about all Linux distros.\n(Technically, there is a case for `syscall.ENOKEY`, though.)",
+      "parentUuid": "a68765e5_db6307ba",
       "range": {
         "startLine": 35,
         "startChar": 5,

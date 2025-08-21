@@ -32,4 +32,40 @@ def CheckChange(input_api, output_api):
   results += input_api.canned_checks.CheckLicense(
       input_api, output_api, source_file_filter=files_to_skip)
 
+  go_env = input_api.environ.copy()
+  if input_api.is_committing:
+    cipd_root = input_api.os_path.join(input_api.change.RepositoryRoot(), '.cipd_bin')
+    ensure_file_content = (
+        "infra/3pp/tools/go/${platform} "
+        "Tf3SZrWyvwG41VbGwWrdVUkS7Vqxa_Mh8vApnidVgUkC\n"
+    )
+    input_api.subprocess.check_call(
+            [
+                "cipd", "ensure",
+                "-log-level", "warning",
+                "-root", str(cipd_root),
+                "-ensure-file", "-",
+            ],
+            stdin=ensure_file_content.encode('utf-8'),
+            cwd=input_api.change.RepositoryRoot(),
+        )
+    go_bin_dir = input_api.os_path.join(cipd_root, 'bin')
+    print(f'Checking for go executable in: {go_bin_dir}')
+    if input_api.os_path.exists(go_bin_dir):
+        dir_contents = input_api.os_listdir(go_bin_dir)
+        print(f'Contents of bin directory: {dir_contents}')
+    else:
+        print('Error: bin directory does not exist!')
+    go_env['PATH'] = input_api.os_path.join(cipd_root, 'bin') + input_api.os_path.sep + go_env.get('PATH', '')
+
+  if input_api.subprocess.call(
+      'go version',
+      shell=True,
+      env=go_env,
+      stdout=input_api.subprocess.PIPE,
+      stderr=input_api.subprocess.PIPE) != 0:
+    results += [output_api.PresubmitPromptOrNotify(
+        "go isn't available on your $PATH.")]
+    return results
+
   return results

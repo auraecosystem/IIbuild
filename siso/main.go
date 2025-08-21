@@ -52,7 +52,7 @@ var (
 const versionID = "v1.4.1"
 const versionStr = "siso " + versionID
 
-func main() {
+func      main() {
 	// Wraps sisoMain() because os.Exit() doesn't wait defers.
 	os.Exit(sisoMain())
 }

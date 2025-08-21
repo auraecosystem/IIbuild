@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f88e4ee0_23978674",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-21T02:53:41Z",
+      "side": 1,
+      "message": "Missing predicate?",
+      "range": {
+        "startLine": 7,
+        "startChar": 34,
+        "endLine": 7,
+        "endChar": 35
+      },
+      "revId": "a04b52a3d5920332e24e358555a8b815d6f5bc07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f478615_15809ef4",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-21T02:53:41Z",
+      "side": 1,
+      "message": "This wording seems confusing? I typically think of \"workstation\" as similar to \"desktop\"?\n\nUse more precise terminology?",
+      "range": {
+        "startLine": 34,
+        "startChar": 87,
+        "endLine": 34,
+        "endChar": 94
+      },
+      "revId": "a04b52a3d5920332e24e358555a8b815d6f5bc07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a68765e5_db6307ba",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-21T02:53:41Z",
+      "side": 1,
+      "message": "Not all Linux distros have `/etc/lsb-release`, false positive risk? https://stackoverflow.com/a/53015255",
+      "range": {
+        "startLine": 35,
+        "startChar": 5,
+        "endLine": 35,
+        "endChar": 27
+      },
+      "revId": "a04b52a3d5920332e24e358555a8b815d6f5bc07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -32,4 +32,57 @@ def CheckChange(input_api, output_api):
   results += input_api.canned_checks.CheckLicense(
       input_api, output_api, source_file_filter=files_to_skip)
 
+  go = 'go'
+  gofmt = 'gofmt'
+  if input_api.is_committing:
+    cipd_root = input_api.os_path.join(input_api.change.RepositoryRoot(), '.cipd_bin')
+    ensure_file_content = (
+        "infra/3pp/tools/go/${platform} "
+        "Tf3SZrWyvwG41VbGwWrdVUkS7Vqxa_Mh8vApnidVgUkC\n"
+    )
+    input_api.subprocess.check_call(
+            [
+                "cipd", "ensure",
+                "-log-level", "warning",
+                "-root", str(cipd_root),
+                "-ensure-file", "-",
+            ],
+            stdin=ensure_file_content.encode('utf-8'),
+            cwd=input_api.change.RepositoryRoot(),
+        )
+    go = input_api.os_path.join(cipd_root, 'bin', 'go')
+    gofmt = input_api.os_path.join(cipd_root, 'bin', 'gofmt')
+
+  if input_api.is_windows:
+    go += '.exe'
+    gofmt += '.exe'
+
+  try:
+    input_api.subprocess.check_call_out(
+        [go, 'version'],
+        stdout=input_api.subprocess.PIPE,
+        stderr=input_api.subprocess.PIPE)
+  except input_api.subprocess.CalledProcessError as e:
+    results += [output_api.PresubmitPromptOrNotify(
+        f"go isn't available on your $PATH: {e}")]
+    return results
+
+  should_check = lambda f: f.LocalPath().endswith(('.go'))
+
+  bad = []
+  for f in input_api.AffectedFiles(file_filter=should_check,
+                                           include_deletes=False):
+    try:
+      input_api.subprocess.call(
+          [gofmt, '-s', '-d'],
+          stdout=input_api.subprocess.PIPE,
+          stderr=input_api.subprocess.PIPE)
+    except input_api.subprocess.CalledProcessError:
+      bad.append(f)
+
+  if bad:
+    results += [output_api.PresubmitError(
+        f"go fmt failed on:\n  {'\n  '.join(f.LocalPath() for f in bad)}",
+        long_text="\n".join(f.LocalPath() for f in bad))]
+
   return results

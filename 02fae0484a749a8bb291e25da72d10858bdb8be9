@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fe3c4a3f_5985b7d6",
+        "filename": "PRESUBMIT.py",
+        "patchSetId": 27
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-22T04:28:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1d730073_3b817eb1",
+      "range": {
+        "startLine": 53,
+        "startChar": 28,
+        "endLine": 53,
+        "endChar": 72
+      },
+      "revId": "02fae0484a749a8bb291e25da72d10858bdb8be9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d13ff5dd_ef36c3c3",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "dc172985_df794794",
+        "filename": "PRESUBMIT.py",
+        "patchSetId": 27
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-22T04:28:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d13ff5dd_ef36c3c3",
+      "range": {
+        "startLine": 70,
+        "startChar": 0,
+        "endLine": 72,
+        "endChar": 19
+      },
+      "revId": "02fae0484a749a8bb291e25da72d10858bdb8be9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "39a6ab12_4287d495",
@@ -60,6 +108,30 @@
       "writtenOn": "2025-08-21T09:23:32Z",
       "side": 1,
       "message": "If we don\u0027t use returned value, it is fine to use check_call instead?",
+      "range": {
+        "startLine": 76,
+        "startChar": 25,
+        "endLine": 76,
+        "endChar": 39
+      },
+      "revId": "02fae0484a749a8bb291e25da72d10858bdb8be9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7103fe9e_751650b5",
+        "filename": "PRESUBMIT.py",
+        "patchSetId": 27
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-22T04:28:11Z",
+      "side": 1,
+      "message": "I\u0027d like to use it for the more detailed error it throws: https://source.chromium.org/chromium/chromium/tools/depot_tools/+/main:subprocess2.py;l\u003d207;drc\u003dedba22d4eb12b5db5bdee7dc921da7857be1b687",
+      "parentUuid": "39a6ab12_4287d495",
       "range": {
         "startLine": 76,
         "startChar": 25,

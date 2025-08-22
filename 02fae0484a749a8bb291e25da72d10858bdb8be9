@@ -140,6 +140,30 @@
       },
       "revId": "02fae0484a749a8bb291e25da72d10858bdb8be9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "077e150c_5fc5a7d4",
+        "filename": "PRESUBMIT.py",
+        "patchSetId": 27
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-08-22T05:19:30Z",
+      "side": 1,
+      "message": "check_call throws the same exception as it uses check_call_out internally?\nhttps://source.chromium.org/chromium/chromium/tools/depot_tools/+/main:subprocess2.py;l\u003d214;drc\u003dedba22d4eb12b5db5bdee7dc921da7857be1b687",
+      "parentUuid": "7103fe9e_751650b5",
+      "range": {
+        "startLine": 76,
+        "startChar": 25,
+        "endLine": 76,
+        "endChar": 39
+      },
+      "revId": "02fae0484a749a8bb291e25da72d10858bdb8be9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "10fcb8b9_d9f254c7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 30
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-22T04:45:09Z",
+      "side": 1,
+      "message": "Just wanted to get some extra eyes on this since I\u0027ll build on this CL to add some more Go presubmits",
+      "revId": "3d6b1a876bd1114cb1a0aca566060e4ab9cbba46",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

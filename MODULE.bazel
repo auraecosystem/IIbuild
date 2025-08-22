@@ -1,0 +1,26 @@
+module(name = "chrome_build", version = "0.0.0")
+
+bazel_dep(name = "bazel_skylib", version = "1.8.1")
+bazel_dep(name = "rules_rust", version = "0.63.0")
+
+crate = use_extension(
+    "@rules_rust//crate_universe:extensions.bzl",
+    "crate",
+)
+crate.from_cargo(
+    name = "crates",
+    cargo_lockfile = "//third_party:Cargo.lock",
+    manifests = ["//third_party:Cargo.toml"],
+)
+
+# Even in debug builds, it's important for these crates to be fast.
+crate.annotation(
+    crate = "serde",
+    rustc_flags = ["-C", "opt-level=3"]
+)
+crate.annotation(
+    crate = "serde_json",
+    rustc_flags = ["-C", "opt-level=3"]
+)
+
+use_repo(crate, "crates")

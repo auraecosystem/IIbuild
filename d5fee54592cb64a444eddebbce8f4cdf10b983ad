@@ -118,6 +118,54 @@
       },
       "revId": "d5fee54592cb64a444eddebbce8f4cdf10b983ad",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ee8cccf1_5f9b6203",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-25T07:05:38Z",
+      "side": 1,
+      "message": "Hmm, it sounds like very protective for specific cases. But lgtm for now.",
+      "parentUuid": "6fa4874d_9f92a604",
+      "range": {
+        "startLine": 35,
+        "startChar": 0,
+        "endLine": 45,
+        "endChar": 0
+      },
+      "revId": "d5fee54592cb64a444eddebbce8f4cdf10b983ad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "09df335f_6c6e8dc4",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-25T07:05:38Z",
+      "side": 1,
+      "message": "Hmm, it sounds like very",
+      "parentUuid": "6fa4874d_9f92a604",
+      "range": {
+        "startLine": 35,
+        "startChar": 0,
+        "endLine": 45,
+        "endChar": 0
+      },
+      "revId": "d5fee54592cb64a444eddebbce8f4cdf10b983ad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

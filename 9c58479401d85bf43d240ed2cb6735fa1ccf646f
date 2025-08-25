@@ -16,6 +16,24 @@
       "message": "else { opt.Compressor \u003d rpb.Compressor_IDENTITY }\n?\n\nor if it allows compression even for CompressedBlob \u003d\u003d 0, set proper compressor in opt.Compressor and update help test of \u003creapi\u003e_compressed_blob flag?",
       "revId": "9c58479401d85bf43d240ed2cb6735fa1ccf646f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "adbf49b5_2444a942",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 405,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-25T07:14:10Z",
+      "side": 1,
+      "message": "Note that `Compressor_IDENTITY` is 0. So, `Compressor_IDENTITY` is the default.\nhttps://github.com/bazelbuild/remote-apis/blob/e94a7ece2a1e8da1dcf278a0baf2edfe7baafb94/build/bazel/remote/execution/v2/remote_execution.proto#L2201\n\n\u003e or if it allows compression even for CompressedBlob \u003d\u003d 0, set proper compressor in opt.Compressor and update help test of \u003creapi\u003e_compressed_blob flag?\n\nI don\u0027t have a plan to enable compression automatically when `CompressedBlob` is 0.",
+      "parentUuid": "870c3187_40c70122",
+      "revId": "9c58479401d85bf43d240ed2cb6735fa1ccf646f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

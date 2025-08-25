@@ -117,6 +117,30 @@
       },
       "revId": "cf336a165a653a4ae797c7c7fb3a96afc636066b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "84db2a07_3dca69b3",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 253,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-25T01:40:43Z",
+      "side": 1,
+      "message": "For capability check, I think we expect it to fail early, rather than waiting for X minutes. \n(Something is wrong with the server if the capability API takes that long?)",
+      "parentUuid": "38256c6f_1824a74c",
+      "range": {
+        "startLine": 251,
+        "startChar": 0,
+        "endLine": 253,
+        "endChar": 0
+      },
+      "revId": "cf336a165a653a4ae797c7c7fb3a96afc636066b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

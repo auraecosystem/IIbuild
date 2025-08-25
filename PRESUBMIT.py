@@ -10,16 +10,17 @@ details on the presubmit API built into gcl.
 PRESUBMIT_VERSION = '2.0.0'
 USE_PYTHON3 = True
 
+THIRD_PARTY_DIRS = [
+    'siso/third_party',
+]
+
 
 def CheckChange(input_api, output_api):
-  third_party_dirs = [
-      'siso/third_party',
-  ]
   files_to_skip = lambda path: input_api.FilterSourceFile(
       path,
       files_to_skip=[
           r'.*pb[^/]*\.go$',
-      ] + [rf'{d}/.*' for d in third_party_dirs])
+      ] + [rf'{d}/.*' for d in THIRD_PARTY_DIRS])
 
   results = []
   results += input_api.canned_checks.CheckDoNotSubmit(input_api, output_api)
@@ -89,11 +90,69 @@ def CheckGoFormat(input_api, output_api):
         bad.append(f)
     except input_api.subprocess.CalledProcessError as e:
       return [output_api.PresubmitError(f'gofmt failed to run: {e}')]
-
   if bad:
     return [
         output_api.PresubmitError(
             ('Found badly formatted Go file(s). '
              'Run `gofmt -s -w .` to fix them.'), bad)
     ]
-  return []
+
+
+def CheckGoLint(input_api, output_api):
+  file_filter = lambda path: input_api.FilterSourceFile(
+      path,
+      files_to_check=[r'.*\.go$'],
+      files_to_skip=THIRD_PARTY_DIRS + [r'.*\.pb\.go$', r'.*\.gen\.go$'])
+  affected_files = sorted([
+      f for f in input_api.AffectedFiles(
+          include_deletes=False, file_filter=file_filter)
+  ],
+                          key=lambda source: source.AbsoluteLocalPath())
+  if not affected_files:
+    return []
+
+  # Always fetch golangci-lint from CIPD.
+  # We want the same version running on both local developer machines as well
+  # as on presubmit bots so that errors are consistent.
+  cipd_root = input_api.os_path.join(input_api.change.RepositoryRoot(),
+                                      '.cipd_bin')
+  ensure_file_content = ('infra/3pp/tools/golangci-lint/${platform} '
+                         'version:3@2.4.0\n')
+  input_api.subprocess.check_call(
+      [
+          'cipd',
+          'ensure',
+          '-log-level',
+          'warning',
+          '-root',
+          str(cipd_root),
+          '-ensure-file',
+          '-',
+      ],
+      stdin=ensure_file_content.encode('utf-8'),
+      cwd=input_api.change.RepositoryRoot(),
+  )
+  golangci_lint = input_api.os_path.join(cipd_root, 'golangci-lint')
+
+  tests = []
+  dirs = {
+      input_api.os_path.dirname(f.AbsoluteLocalPath()): input_api.os_path.dirname(f.LocalPath())
+      for f in affected_files
+  }
+  if input_api.is_committing:
+    error_type = output_api.PresubmitError
+  else:
+    error_type = output_api.PresubmitPromptWarning
+
+  for absolute, pretty in sorted(dirs.items()):
+    tests.append(
+        input_api.Command(
+        name=f'Check golangci-lint on {pretty}',
+        cmd=[
+            golangci_lint, 'run', '--timeout=15m',
+            '--allow-parallel-runners', '.'
+        ],
+        kwargs={'cwd': absolute},
+        message=error_type))
+
+  return input_api.RunTests(tests)

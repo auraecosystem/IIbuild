@@ -56,6 +56,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "8ce849b0_e95737a8",
+        "filename": ".gitignore",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-25T09:37:27Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ea7fadc4_b8040f34",
+      "revId": "219c141a977e7d7992484e23265494d9ff6aa547",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "b4cbac17_a79bf14c",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 3

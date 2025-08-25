@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5d943238_7cbf86c7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-25T09:37:27Z",
+      "side": 1,
+      "message": "PTAL revised to fix breakage on builder",
+      "revId": "804de9dca624ea0cee5f77b2f6c1d5ecfaddaa45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

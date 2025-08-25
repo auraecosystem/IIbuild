@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e9fab432_8405f56b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1130011
+      },
+      "writtenOn": "2025-08-25T08:05:54Z",
+      "side": 1,
+      "message": "Without the GetContent code path added in https://chromium-review.googlesource.com/c/build/+/6865710 I encounter fewer stalled builds with local cache enabled. There may be a concurrency issue with LocalCache.SetContent that ContentSink works around.",
+      "revId": "832703a199b9735c31fe56caaa0d2b7fe7eec46f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

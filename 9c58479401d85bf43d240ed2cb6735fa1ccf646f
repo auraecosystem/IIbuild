@@ -34,6 +34,24 @@
       "parentUuid": "870c3187_40c70122",
       "revId": "9c58479401d85bf43d240ed2cb6735fa1ccf646f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b8f26581_b590ca56",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 405,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-25T07:17:16Z",
+      "side": 1,
+      "message": "hmm, then better to unexporte Comressor in Option\n(or unexported field in Client) ?",
+      "parentUuid": "adbf49b5_2444a942",
+      "revId": "9c58479401d85bf43d240ed2cb6735fa1ccf646f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -16,6 +16,24 @@
       "message": "This is sufficient to resolve the build stalls that I witnessed. Although one writer is guaranteed, it can still race with readers once the file is created. Maybe this should be split into a separate CL.",
       "revId": "81075417baa0a26a5440839555d671286b5568f3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "50bce6f6_82ae1fc9",
+        "filename": "siso/build/local_cache.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 187,
+      "author": {
+        "id": 1130011
+      },
+      "writtenOn": "2025-08-25T09:24:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "df9c93ec_30d01852",
+      "revId": "81075417baa0a26a5440839555d671286b5568f3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

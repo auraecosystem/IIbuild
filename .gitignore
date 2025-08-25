@@ -1,0 +1,2 @@
+# ignore cipd client files
+/.cipd_bin/

@@ -46,6 +46,30 @@
       },
       "revId": "d5fee54592cb64a444eddebbce8f4cdf10b983ad",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62798ffb_7affb565",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-25T06:43:06Z",
+      "side": 1,
+      "message": "ah, I think user may be able to install stubby-cli, but still not work on glaptop,\nso this check may still be useful?",
+      "parentUuid": "14037384_a5ba053a",
+      "range": {
+        "startLine": 35,
+        "startChar": 0,
+        "endLine": 45,
+        "endChar": 0
+      },
+      "revId": "d5fee54592cb64a444eddebbce8f4cdf10b983ad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

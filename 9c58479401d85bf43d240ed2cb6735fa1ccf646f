@@ -52,6 +52,24 @@
       "parentUuid": "adbf49b5_2444a942",
       "revId": "9c58479401d85bf43d240ed2cb6735fa1ccf646f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4f75fea9_5315d722",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 405,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-25T07:28:00Z",
+      "side": 1,
+      "message": "That makes sense. I made the compressor field in Option.",
+      "parentUuid": "b8f26581_b590ca56",
+      "revId": "9c58479401d85bf43d240ed2cb6735fa1ccf646f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

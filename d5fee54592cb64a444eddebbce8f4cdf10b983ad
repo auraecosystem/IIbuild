@@ -70,6 +70,30 @@
       },
       "revId": "d5fee54592cb64a444eddebbce8f4cdf10b983ad",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2c2074db_3c25d8a7",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-25T06:52:06Z",
+      "side": 1,
+      "message": "It sounds like checking `GOOGLE_ROLE\u003dlaptop` is more trustworthy than checking the existence of `stubby`, then.",
+      "parentUuid": "62798ffb_7affb565",
+      "range": {
+        "startLine": 35,
+        "startChar": 0,
+        "endLine": 45,
+        "endChar": 0
+      },
+      "revId": "d5fee54592cb64a444eddebbce8f4cdf10b983ad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

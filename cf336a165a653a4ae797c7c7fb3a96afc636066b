@@ -75,6 +75,30 @@
       },
       "revId": "cf336a165a653a4ae797c7c7fb3a96afc636066b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38256c6f_1824a74c",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 253,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-25T01:31:34Z",
+      "side": 1,
+      "message": "not necessary.\ndo we want to set different timeout config ?",
+      "parentUuid": "c21aa0bd_5f73b8b0",
+      "range": {
+        "startLine": 251,
+        "startChar": 0,
+        "endLine": 253,
+        "endChar": 0
+      },
+      "revId": "cf336a165a653a4ae797c7c7fb3a96afc636066b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

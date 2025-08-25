@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "08e12bbe_33b83338",
+        "filename": ".gitignore",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-25T08:55:21Z",
+      "side": 1,
+      "message": "Could you clarify? This should be the same as https://source.chromium.org/chromium/chromium/tools/depot_tools/+/main:.gitignore;l\u003d4?q\u003d%22ignore%20cipd%20client%20files%22",
+      "parentUuid": "e29d2901_58be5081",
+      "revId": "219c141a977e7d7992484e23265494d9ff6aa547",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "b4cbac17_a79bf14c",

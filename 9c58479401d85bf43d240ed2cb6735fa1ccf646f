@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "870c3187_40c70122",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 405,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-25T06:34:10Z",
+      "side": 1,
+      "message": "else { opt.Compressor \u003d rpb.Compressor_IDENTITY }\n?\n\nor if it allows compression even for CompressedBlob \u003d\u003d 0, set proper compressor in opt.Compressor and update help test of \u003creapi\u003e_compressed_blob flag?",
+      "revId": "9c58479401d85bf43d240ed2cb6735fa1ccf646f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

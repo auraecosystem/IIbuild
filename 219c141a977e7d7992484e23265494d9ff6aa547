@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "ea7fadc4_b8040f34",
+        "filename": ".gitignore",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-08-25T09:05:00Z",
+      "side": 1,
+      "message": "cipd client sounds like \u0027cipd\u0027 binary itself, but we only store files for CIPD packages here?",
+      "parentUuid": "08e12bbe_33b83338",
+      "revId": "219c141a977e7d7992484e23265494d9ff6aa547",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "b4cbac17_a79bf14c",

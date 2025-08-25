@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6de88306_3bf2fa02",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1130011
+      },
+      "writtenOn": "2025-08-25T06:32:50Z",
+      "side": 1,
+      "message": "A reader may be closed before reaching EOF. In such cases, the writer would not receive complete content and should be considered unsuccessful.",
+      "revId": "477a5a2e11d189ce71be73bb088e1b41b8ba2eb3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

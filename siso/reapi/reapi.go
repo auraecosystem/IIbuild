@@ -61,6 +61,8 @@ type Option struct {
 	CompressedBlob int64
 	// Compressor for ByteStream Read/Write APIs.
 	Compressor rpb.Compressor_Value
+	// Compressor for BatchUpdateBlobs API.
+	CompressorForBatchUpdateBlobs rpb.Compressor_Value
 
 	ConnPool        int
 	KeepAliveParams keepalive.ClientParameters
@@ -401,6 +403,12 @@ func NewFromConn(ctx context.Context, opt Option, conn, casConn grpcClientConn) 
 			clog.Infof(ctx, "compressed-blobs/%s for > %d", strings.ToLower(opt.Compressor.String()), opt.CompressedBlob)
 		} else {
 			clog.Infof(ctx, "compressed-blobs is not supported")
+		}
+		opt.CompressorForBatchUpdateBlobs = selectCompressor(capa.GetCacheCapabilities().GetSupportedBatchUpdateCompressors())
+		if opt.CompressorForBatchUpdateBlobs != rpb.Compressor_IDENTITY {
+			clog.Infof(ctx, "compressed-batch-update-blobs/%s for > %d", strings.ToLower(opt.CompressorForBatchUpdateBlobs.String()), opt.CompressedBlob)
+		} else {
+			clog.Infof(ctx, "compressed-batch-update-blobs is not supported")
 		}
 	}
 	c := &Client{

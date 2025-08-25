@@ -16,6 +16,24 @@
       "message": "Is there any associated bug?",
       "revId": "b19620bd9f924bf3b1f59e4a90fbb3c06299f643",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "566c462c_6f32f29f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-25T02:17:04Z",
+      "side": 1,
+      "message": "I\u0027m not aware of any..\nhttps://chat.google.com/room/AAAAqkI-BEQ/PB7xM7BF0NI ?",
+      "parentUuid": "36c440a9_afd10d0b",
+      "revId": "b19620bd9f924bf3b1f59e4a90fbb3c06299f643",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

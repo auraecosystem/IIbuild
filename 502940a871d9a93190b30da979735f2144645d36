@@ -52,6 +52,24 @@
       "parentUuid": "ff50980d_31cd4040",
       "revId": "502940a871d9a93190b30da979735f2144645d36",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1f5ddc42_b4b40d51",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-26T07:15:03Z",
+      "side": 1,
+      "message": "Done https://chromium-review.googlesource.com/c/build/+/6880520?checksRunsSelected\u003dbuildinfra-try-presubmit\u0026tab\u003dchecks",
+      "parentUuid": "1dfbe742_09a9be57",
+      "revId": "502940a871d9a93190b30da979735f2144645d36",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52c2f007_828a6b00",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 255,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-26T12:47:33Z",
+      "side": 1,
+      "message": "Just to confirm: DeadlineExceeded error isn\u0027t retriable, right?",
+      "range": {
+        "startLine": 255,
+        "startChar": 9,
+        "endLine": 255,
+        "endChar": 17
+      },
+      "revId": "0731f7a4a7ede381096b7282ce92ccb28bbdd3fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

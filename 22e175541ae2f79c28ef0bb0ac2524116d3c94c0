@@ -118,6 +118,30 @@
       },
       "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f7883f9a_a73f6325",
+        "filename": ".golangci.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-26T07:42:05Z",
+      "side": 1,
+      "message": "\u003e I also noticed that gci doesn\u0027t work on directory having go.work if we use localmodule due to https://github.com/daixiang0/gci?tab\u003dreadme-ov-file#localmodule.\n\nActually, this should not be a problem? https://source.chromium.org/chromium/build/+/main:PRESUBMIT.py;l\u003d163-167;drc\u003d8622c43ba1a1e82dd1f394dbc8692d0c3d3231ac\n\n`golangci-lint` cannot be run on root in the first place, so our script accounts for this? https://source.chromium.org/chromium/infra/infra_superproject/+/main:infra/PRESUBMIT.py;l\u003d168-171;drc\u003d2ac301e22095abf94cb9b9d153b2533488861cde\n\nSo no action should be required?",
+      "parentUuid": "fe122380_18a12e97",
+      "range": {
+        "startLine": 136,
+        "startChar": 0,
+        "endLine": 137,
+        "endChar": 15
+      },
+      "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

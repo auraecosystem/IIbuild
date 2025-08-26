@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a0cbe98b_2aa58501",
+        "filename": "siso/build/deps_gcc.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-26T06:59:59Z",
+      "side": 1,
+      "message": "Does it make sense to have `b.recordActionStart(step)` and use it for other places?",
+      "range": {
+        "startLine": 199,
+        "startChar": 0,
+        "endLine": 202,
+        "endChar": 3
+      },
+      "revId": "e3dde27da9d152e6da15cc6355e910dd5e54f657",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -141,6 +141,30 @@
       },
       "revId": "cf336a165a653a4ae797c7c7fb3a96afc636066b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9cce4d35_c760a87a",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 253,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-26T05:53:28Z",
+      "side": 1,
+      "message": "We were able to catch the timeout on a build perf builder.\nhttps://ci.chromium.org/ui/p/chromium/builders/build/win-build-perf-siso/11700/overview\n\nSo, we can check if this changes causes build failures more often.",
+      "parentUuid": "84db2a07_3dca69b3",
+      "range": {
+        "startLine": 251,
+        "startChar": 0,
+        "endLine": 253,
+        "endChar": 0
+      },
+      "revId": "cf336a165a653a4ae797c7c7fb3a96afc636066b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

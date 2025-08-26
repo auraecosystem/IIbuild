@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "01090708_70fce6ee",
+        "filename": "siso/build/local_cache.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 269,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-26T04:45:20Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Spellchecker: \"alread\" is a possible misspelling of \"already\".\n\nTo bypass Spellchecker, add a ...\n\n\"alread\" is a possible misspelling of \"already\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER",
+      "range": {
+        "startLine": 269,
+        "startChar": 22,
+        "endLine": 269,
+        "endChar": 28
+      },
+      "revId": "c7d926cf64dddad51b2b6b8e4a183ba24ae15586",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

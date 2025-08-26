@@ -142,6 +142,30 @@
       },
       "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4da59bff_7c5a987d",
+        "filename": ".golangci.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-08-26T07:48:26Z",
+      "side": 1,
+      "message": "If we have go.work in root directory, we can run golangci-lint from root directory like https://github.com/golangci/golangci-lint/issues/2654#issuecomment-1606439587.\n\nBut `localmodule` in `gci` still prevents running goalngci-lint like\n```\n$ golangci-lint run ./siso/...\nERRO [linter] gci: create analyzer: finding local modules for `localModule` configuration: reading go.mod: open go.mod: no such file or directory \n```",
+      "parentUuid": "f7883f9a_a73f6325",
+      "range": {
+        "startLine": 136,
+        "startChar": 0,
+        "endLine": 137,
+        "endChar": 15
+      },
+      "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

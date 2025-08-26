@@ -22,6 +22,30 @@
       },
       "revId": "87e07a790d4ddead07b9bcae82f857e1010933c0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3e534b4c_0549b5ce",
+        "filename": "siso/auth/cred/cred_helper_linux.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-26T01:17:47Z",
+      "side": 0,
+      "message": "ah...\n\nbtw, why `luci-auth` not in the PATH? (not using depot_tools??)",
+      "parentUuid": "d817c8e3_f54cfdb0",
+      "range": {
+        "startLine": 58,
+        "startChar": 0,
+        "endLine": 58,
+        "endChar": 4
+      },
+      "revId": "87e07a790d4ddead07b9bcae82f857e1010933c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

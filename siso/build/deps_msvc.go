@@ -213,6 +213,7 @@ func (depsMSVC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string,
 		// fastDeps + remote execution may have already run.
 		// In this case, do not change ActionStartTime set by the remote exec.
 		if step.metrics.ActionStartTime == 0 {
+			b.statusReporter.BuildActionStarted(step)
 			step.metrics.ActionStartTime = IntervalMetric(time.Since(b.start))
 		}
 		params, err := msvcutil.ExtractScanDepsParams(ctx, step.cmd.Args, step.cmd.Env, b.hashFS.FileSystem(ctx, filepath.Join(step.cmd.ExecRoot, step.cmd.Dir)))

@@ -100,6 +100,7 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) error {
 		// local exec might be called as fallback.
 		// Do not change ActionStartTime if it's already set.
 		if step.metrics.ActionStartTime == 0 {
+			b.statusReporter.BuildActionStarted(step)
 			step.metrics.ActionStartTime = IntervalMetric(started.Sub(b.start))
 		}
 		err := executor.Run(ctx, step.cmd)

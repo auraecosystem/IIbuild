@@ -50,6 +50,7 @@ func (b *Builder) execRemote(ctx context.Context, step *Step) error {
 			// Record ActionStartTime only when it's not set, yet.
 			// This avoids overriding ActionStartTime for retries.
 			if step.metrics.ActionStartTime == 0 {
+				b.statusReporter.BuildActionStarted(step)
 				step.metrics.ActionStartTime = IntervalMetric(reExecStarted.Sub(b.start))
 			}
 			ctx = reapi.NewContext(ctx, &rpb.RequestMetadata{
@@ -110,7 +111,10 @@ func (b *Builder) execRemoteCache(ctx context.Context, step *Step) error {
 	defer span.Close(nil)
 	err := b.cacheSema.Do(ctx, func(ctx context.Context) error {
 		start := time.Now()
-		step.metrics.ActionStartTime = IntervalMetric(start.Sub(b.start))
+		if step.metrics.ActionStartTime == 0 {
+			b.statusReporter.BuildActionStarted(step)
+			step.metrics.ActionStartTime = IntervalMetric(start.Sub(b.start))
+		}
 		err := b.cache.GetActionResult(ctx, step.cmd)
 		if err != nil {
 			return err

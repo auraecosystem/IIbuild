@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "90a8042a_d52a67f4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-26T05:54:02Z",
+      "side": 1,
+      "message": "PTAL newest revision, fixes presubmit on bot https://ci.chromium.org/ui/p/infra/builders/try/buildinfra-try-presubmit/b8705497586385888737/overview",
+      "revId": "6b181787fc17fab9d57741fa8ce6b3c493699fac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

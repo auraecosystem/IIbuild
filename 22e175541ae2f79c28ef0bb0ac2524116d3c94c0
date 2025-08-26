@@ -94,6 +94,30 @@
       },
       "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fe122380_18a12e97",
+        "filename": ".golangci.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-08-26T07:35:37Z",
+      "side": 1,
+      "message": "\u003e If we remove localmodule, then maybe go.chromium.org should also be removed so that both fall under default?\n\nThat sounds good to me.",
+      "parentUuid": "5df178fb_9f24aa4f",
+      "range": {
+        "startLine": 136,
+        "startChar": 0,
+        "endLine": 137,
+        "endChar": 15
+      },
+      "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

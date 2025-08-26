@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5467f35e_0e7efab9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-26T12:49:29Z",
+      "side": 1,
+      "message": "Btw, what is the latency of missing blobs usually? e.g. p50, p90, p99",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 10,
+        "endChar": 55
+      },
+      "revId": "0731f7a4a7ede381096b7282ce92ccb28bbdd3fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "52c2f007_828a6b00",
         "filename": "siso/reapi/cas.go",
         "patchSetId": 1

@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "d448e70f_c8922829",
+        "filename": ".golangci.yml",
+        "patchSetId": 8
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-26T04:16:09Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f8b9b3af_eda1df95",
+      "range": {
+        "startLine": 132,
+        "startChar": 0,
+        "endLine": 133,
+        "endChar": 33
+      },
+      "revId": "804de9dca624ea0cee5f77b2f6c1d5ecfaddaa45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "5d943238_7cbf86c7",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 8

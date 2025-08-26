@@ -16,6 +16,24 @@
       "message": "Why not enable presubmit?",
       "revId": "502940a871d9a93190b30da979735f2144645d36",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ff50980d_31cd4040",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-26T07:06:49Z",
+      "side": 1,
+      "message": "```\n❯ git cl presubmit --all -f    \nRunning presubmit commit checks on branch importsg ...\n  11.6s to run CheckGoChanges from /Users/richardwa/Projects/buildinfra/PRESUBMIT.py.\n** Presubmit ERRORS: 2 **\nCheck golangci-lint on siso/subcmd/recall\n/Users/richardwa/Projects/buildinfra/.cipd_bin/golangci-lint run --timeout\u003d15m --allow-parallel-runners . (2.94s) failed\nsiso/subcmd/recall/recall.go:273:14: SA1019: command.Platform is deprecated: Marked as deprecated in build/bazel/remote/execution/v2/remote_execution.proto. (staticcheck)\n                platform \u003d command.Platform\n                           ^\nsiso/subcmd/recall/recall.go:434:25: SA1019: command.OutputFiles is deprecated: Marked as deprecated in build/bazel/remote/execution/v2/remote_execution.proto. (staticcheck)\n        for _, output :\u003d range command.OutputFiles {\n                               ^\nsiso/subcmd/recall/recall.go:446:7: SA1019: command.Platform is deprecated: Marked as deprecated in build/bazel/remote/execution/v2/remote_execution.proto. (staticcheck)\n        p :\u003d command.Platform\n             ^\n3 issues:\n* staticcheck: 3\n```",
+      "parentUuid": "914a1379_0c24bc33",
+      "revId": "502940a871d9a93190b30da979735f2144645d36",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

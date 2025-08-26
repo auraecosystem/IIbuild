@@ -3,6 +3,7 @@ module go.chromium.org/build/siso
 go 1.24.6
 
 replace go.chromium.org/build/kajiya => ../kajiya
+replace go.chromium.org/build/ninjalog => ../ninjalog
 
 require (
 	cloud.google.com/go/compute/metadata v0.8.0
@@ -24,6 +25,7 @@ require (
 	github.com/klauspost/cpuid/v2 v2.3.0
 	github.com/pkg/xattr v0.4.12
 	go.chromium.org/build/kajiya v0.0.0-20250819145859-52bc97e44cd3
+	go.chromium.org/build/ninjalog v0.0.0-00010101000000-000000000000
 	go.opencensus.io v0.24.0
 	go.starlark.net v0.0.0-20250804182900-3c9dc17c5f2e
 	golang.org/x/oauth2 v0.30.0

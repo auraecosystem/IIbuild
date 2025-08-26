@@ -16,6 +16,23 @@
       "message": "Fixes an issue exposed by https://chromium-review.googlesource.com/c/build/+/6865710",
       "revId": "572c1201fdeaa9dfd90496da8fb0c04f08fdc3f0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2ffab497_6c5e5af8",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1130011
+      },
+      "writtenOn": "2025-08-26T04:57:42Z",
+      "side": 1,
+      "message": "Thanks for the review. I regret not pinning down this latent bug before the preceding change was merged.",
+      "revId": "572c1201fdeaa9dfd90496da8fb0c04f08fdc3f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

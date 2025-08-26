@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7a4b5627_96e7b432",
+        "filename": "siso/build/local_cache.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 228,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-26T02:56:35Z",
+      "side": 1,
+      "message": "better to have a field name rather than embedding\nas methods are implemented on *dataWriteCloser, so no need to embed to promote the interface\u0027s method.",
+      "revId": "f9852fc5d26968cf1e7c742773849d6541c5087b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

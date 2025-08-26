@@ -46,6 +46,30 @@
       },
       "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "161213b1_b397168a",
+        "filename": ".golangci.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-08-26T07:05:23Z",
+      "side": 1,
+      "message": "Ah if there is a style guide for import grouping, I\u0027d like to follow that. Could you update config for that?\n\nI also noticed that `gci` doesn\u0027t work on directory having `go.work` if we use `localmodule` due to https://github.com/daixiang0/gci?tab\u003dreadme-ov-file#localmodule. So it would be nice if we can stop using `localmodule` too so that we can run goalngci-lint from root directory like https://github.com/golangci/golangci-lint/issues/2654#issuecomment-1606439587",
+      "parentUuid": "e66c72a9_9ed07ed7",
+      "range": {
+        "startLine": 136,
+        "startChar": 0,
+        "endLine": 137,
+        "endChar": 15
+      },
+      "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

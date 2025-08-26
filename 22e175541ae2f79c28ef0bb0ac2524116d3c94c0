@@ -70,6 +70,30 @@
       },
       "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5df178fb_9f24aa4f",
+        "filename": ".golangci.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-26T07:34:04Z",
+      "side": 1,
+      "message": "I don\u0027t think there\u0027s an easy way to exactly follow the style guide, but I think adding the blank section to the bottom gets this current config fairly close?\n\nIf we remove localmodule, then maybe go.chromium.org should also be removed so that both fall under `default`?",
+      "parentUuid": "161213b1_b397168a",
+      "range": {
+        "startLine": 136,
+        "startChar": 0,
+        "endLine": 137,
+        "endChar": 15
+      },
+      "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

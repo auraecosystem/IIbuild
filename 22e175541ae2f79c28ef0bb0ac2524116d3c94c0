@@ -22,6 +22,30 @@
       },
       "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e66c72a9_9ed07ed7",
+        "filename": ".golangci.yml",
+        "patchSetId": 3
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-26T06:56:24Z",
+      "side": 1,
+      "message": "I discussed formatting rules with @ukai@google.com who brought up go/go-imports-group-and-sort with me. It seems like there\u0027s not too many files incorrectly formatted?\n\nI\u0027m happy to send a CL to update following this style guidance.",
+      "parentUuid": "989aeecd_daed3d30",
+      "range": {
+        "startLine": 136,
+        "startChar": 0,
+        "endLine": 137,
+        "endChar": 15
+      },
+      "revId": "22e175541ae2f79c28ef0bb0ac2524116d3c94c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

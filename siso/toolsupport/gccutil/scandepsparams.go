@@ -130,10 +130,14 @@ func ExtractScanDepsParams(ctx context.Context, args, env []string, fsys fs.FS) 
 
 		case strings.HasPrefix(arg, "-I"):
 			res.Dirs = append(res.Dirs, strings.TrimPrefix(arg, "-I"))
-		case strings.HasPrefix(arg, "--include="):
-			res.Includes = append(res.Includes, strings.TrimPrefix(arg, "--include="))
 		case strings.HasPrefix(arg, "--include-directory="):
 			res.Dirs = append(res.Dirs, strings.TrimPrefix(arg, "--include-directory="))
+		case strings.HasPrefix(arg, "--include="):
+			res.Includes = append(res.Includes, strings.TrimPrefix(arg, "--include="))
+		case strings.HasPrefix(arg, "--include") && !strings.HasPrefix(arg, "--include-"):
+			res.Includes = append(res.Includes, strings.TrimPrefix(arg, "--include"))
+		case strings.HasPrefix(arg, "-include") && !strings.HasPrefix(arg, "-include-"):
+			res.Includes = append(res.Includes, strings.TrimPrefix(arg, "-include"))
 		case strings.HasPrefix(arg, "-iquote"):
 			res.Dirs = append(res.Dirs, strings.TrimPrefix(arg, "-iquote"))
 		case strings.HasPrefix(arg, "-isystem"):

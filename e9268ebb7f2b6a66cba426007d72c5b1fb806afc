@@ -16,6 +16,23 @@
       "message": "why -batch\u003dfalse?\n\nto avoid nop short cut, need -batch?",
       "revId": "e9268ebb7f2b6a66cba426007d72c5b1fb806afc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "71397310_f9125a53",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-27T06:00:22Z",
+      "side": 1,
+      "message": "hmm, it improves for chromium, but not improve android so much though..\n\n+ /tmp/siso.old version\nsiso v1.4.2\ngo      go1.24.6\nmod     go.chromium.org/build/siso      v0.0.0-20250827015210-3d7c3c6aec57\nbuild   -buildmode\u003dexe\nbuild   -compiler\u003dgc\nbuild   vcs.modified\u003dfalse\nbuild   vcs.revision\u003d3d7c3c6aec5701c4486c579004ff390906d25979\nbuild   vcs.time\u003d2025-08-27T01:52:10Z\n+ /tmp/siso.new version\nsiso v1.4.2\ngo      go1.24.6\nmod     go.chromium.org/build/siso      v0.0.0-20250827055124-2d0a64fe6711\nbuild   -buildmode\u003dexe\nbuild   -compiler\u003dgc\nbuild   vcs.modified\u003dfalse\nbuild   vcs.revision\u003d2d0a64fe671181fcd9c38a63c51404f593ab9889\nbuild   vcs.time\u003d2025-08-27T05:51:24Z\n+ hyperfine --warmup 1 -n base \u0027/tmp/siso.old \"ninja\" \"--config_repo_dir\u003dbuild/soong/siso_config\" \"--log_dir\" \"out\" \"--state_dir\" \"out\" \"nothing\" \"-f\" \"out/combined-aosp_cf_x86_64_only_phone.ninja\" -batch\u0027 -n patched \u0027/tmp/siso.new \"ninja\" \"--config_repo_dir\u003dbuild/soong/siso_config\" \"--log_dir\" \"out\" \"--state_dir\" \"out\" \"nothing\" \"-f\" \"out/combined-aosp_cf_x86_64_only_phone.ninja\" -batch\u0027\nBenchmark 1: base\n  Time (mean ± σ):      4.154 s ±  0.236 s    [User: 49.008 s, System: 76.336 s]\n  Range (min … max):    3.838 s …  4.449 s    10 runs\n \nBenchmark 2: patched\n  Time (mean ± σ):      4.058 s ±  0.180 s    [User: 49.249 s, System: 80.245 s]\n  Range (min … max):    3.885 s …  4.491 s    10 runs\n \nSummary\n  patched ran\n    1.02 ± 0.07 times faster than base",
+      "revId": "e9268ebb7f2b6a66cba426007d72c5b1fb806afc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

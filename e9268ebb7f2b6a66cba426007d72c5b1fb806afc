@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38f60281_272d1116",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-27T05:59:25Z",
+      "side": 1,
+      "message": "why -batch\u003dfalse?\n\nto avoid nop short cut, need -batch?",
+      "revId": "e9268ebb7f2b6a66cba426007d72c5b1fb806afc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

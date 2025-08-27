@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "89618d47_6fcfddc5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-27T06:36:18Z",
+      "side": 1,
+      "message": "This CL needs tests. But the fake reapi for tests doesn\u0027t support compression, yet.\nhttp://crbug.com/441413500",
+      "revId": "e45105052559d58fc854a5819c3ef69d15e2be59",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

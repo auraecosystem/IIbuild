@@ -16,6 +16,24 @@
       "message": "there are various --include* flags,\nso if we want to support this, we need to handle other --include* ?\n\nhttps://clang.llvm.org/docs/ClangCommandLineReference.html\n\n(I prefer not supporting this)",
       "revId": "c88278a508a6213854f75267c7ec556040870e2a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "68bc88b0_a72a3f1c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-27T06:38:54Z",
+      "side": 1,
+      "message": "That\u0027s why this CL also handles `-include-pch`. I don\u0027t see any other `-include*` flags that are not handled in the logic. There are many `--include*`, though. That\u0027s why this CL doesn\u0027t support `--include\u003cfile\u003e`, yet.",
+      "parentUuid": "6982c8ce_7760285d",
+      "revId": "c88278a508a6213854f75267c7ec556040870e2a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

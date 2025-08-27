@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "933ef5fb_fb912472",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1130011
+      },
+      "writtenOn": "2025-08-27T14:43:38Z",
+      "side": 1,
+      "message": "As we are aligning with SetActionResult, I moved MkDirAll inside the singleflight func.",
+      "revId": "8b9c8e3104c96a0e3256c8d5c1cb97d75bc29005",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

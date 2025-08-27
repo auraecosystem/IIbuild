@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6982c8ce_7760285d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-27T06:32:59Z",
+      "side": 1,
+      "message": "there are various --include* flags,\nso if we want to support this, we need to handle other --include* ?\n\nhttps://clang.llvm.org/docs/ClangCommandLineReference.html\n\n(I prefer not supporting this)",
+      "revId": "c88278a508a6213854f75267c7ec556040870e2a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

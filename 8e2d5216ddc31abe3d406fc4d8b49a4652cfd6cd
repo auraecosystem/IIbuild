@@ -33,6 +33,24 @@
       "message": "Can you leave a comment why we would want to set edge here?",
       "revId": "8e2d5216ddc31abe3d406fc4d8b49a4652cfd6cd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "690f2805_92774dba",
+        "filename": "siso/toolsupport/ninjautil/chunk_parser.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 539,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-27T05:51:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "261b5d9a_3ee559ce",
+      "revId": "8e2d5216ddc31abe3d406fc4d8b49a4652cfd6cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

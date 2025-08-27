@@ -70,6 +70,24 @@
       "parentUuid": "2172d319_dd7c465a",
       "revId": "c88278a508a6213854f75267c7ec556040870e2a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "197cff90_83d4cebf",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-27T06:50:55Z",
+      "side": 1,
+      "message": "\u003e It\u0027s much safer to filter out -include-* and --include-* from the conditions.\n\nDone.",
+      "parentUuid": "2172d319_dd7c465a",
+      "revId": "c88278a508a6213854f75267c7ec556040870e2a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

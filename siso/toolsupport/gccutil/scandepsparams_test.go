@@ -321,6 +321,45 @@ func TestScanDepsParams(t *testing.T) {
 				Defines: map[string]string{},
 			},
 		},
+		{
+			name: "various-includes",
+			args: []string{
+				"clang",
+				"-includefoo.h",
+				"--includebar.h",
+				"--include=baz.h",
+				"--include-directory=foo",
+				"--include-directory",
+				"bar",
+				// The flags that should not be handled.
+				"-include-pch",
+				"foo.pch",
+				"--include-barrier",
+				"--include-directory-after=incdirafter",
+				"--include-prefix=incpre",
+				"--include-with-prefix-after=incwithpreafter",
+				"-c",
+				"foo.cc",
+				"-o",
+				"foo.o",
+			},
+			want: ScanDepsParams{
+				Sources: []string{
+					"foo.cc",
+				},
+				Includes: []string{
+					"foo.h",
+					"bar.h",
+					"baz.h",
+				},
+				Dirs: []string{
+					"foo",
+					"bar",
+				},
+				Sysroots: []string{"."},
+				Defines:  map[string]string{},
+			},
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := ExtractScanDepsParams(ctx, tc.args, tc.env, os.DirFS("."))

@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "de40574f_2aeeb07c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2025-08-27T06:45:18Z",
+      "side": 1,
+      "message": "Honestly, I can\u0027t remember. I re-verified that it works, but didn\u0027t rerun the performance metrics. I just copied the performance metrics over from the previous CL.",
+      "parentUuid": "38f60281_272d1116",
+      "revId": "e9268ebb7f2b6a66cba426007d72c5b1fb806afc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "71397310_f9125a53",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1

@@ -72,6 +72,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b181cc6_f5a4bc3a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-28T05:36:00Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "be11df2c_507876ae",
+      "range": {
+        "startLine": 18,
+        "startChar": 94,
+        "endLine": 18,
+        "endChar": 108
+      },
+      "revId": "40194399afd0997e3a4b35b2089dae9bcdacee62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6529108e_d8a4cf53",
@@ -85,6 +109,30 @@
       "writtenOn": "2025-08-28T05:20:24Z",
       "side": 1,
       "message": "The original pcc\u0027s CL uses `1\u003c\u003c20`. Can you leave a comment about how to adjust this size?",
+      "range": {
+        "startLine": 16,
+        "startChar": 30,
+        "endLine": 16,
+        "endChar": 32
+      },
+      "revId": "40194399afd0997e3a4b35b2089dae9bcdacee62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "89dca930_772d8e85",
+        "filename": "siso/toolsupport/ninjautil/nodemap.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-28T05:36:00Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6529108e_d8a4cf53",
       "range": {
         "startLine": 16,
         "startChar": 30,

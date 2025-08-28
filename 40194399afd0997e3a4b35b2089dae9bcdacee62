@@ -22,6 +22,30 @@
       },
       "revId": "40194399afd0997e3a4b35b2089dae9bcdacee62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "729e9341_27859e18",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-28T05:15:25Z",
+      "side": 1,
+      "message": "if it reaches 100%, bucket\u0027s max depth becomes high, so will need many link traversal for lookup (i.e. becomes slow)",
+      "parentUuid": "6d2c450c_5400f4dc",
+      "range": {
+        "startLine": 18,
+        "startChar": 94,
+        "endLine": 18,
+        "endChar": 108
+      },
+      "revId": "40194399afd0997e3a4b35b2089dae9bcdacee62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

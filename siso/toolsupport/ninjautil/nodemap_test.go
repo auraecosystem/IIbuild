@@ -26,7 +26,7 @@ func TestNodeMap(t *testing.T) {
 			defer wg.Done()
 			lm := nm.localNodeMap(32)
 			for range 1000 {
-				n := lm.node([]byte("foo"))
+				n, _ := lm.node("foo")
 				if n == nil {
 					t.Errorf("nm.node(%q)=nil; want non nil", "foo")
 					return
@@ -37,11 +37,14 @@ func TestNodeMap(t *testing.T) {
 				if r.foo == nil {
 					r.foo = n
 				}
-				n = lm.node([]byte("foo"))
+				n, loaded := lm.node("foo")
 				if n != r.foo {
 					t.Errorf("nm.node(%q)=%p; want %p", "foo", n, r.foo)
 				}
-				n = lm.node([]byte("bar"))
+				if !loaded {
+					t.Errorf("nm.node(%q)=_, %t; want true", "foo", loaded)
+				}
+				n, _ = lm.node("bar")
 				if n == nil {
 					t.Errorf("nm.node(%q)=nil; want non nil", "bar")
 					return

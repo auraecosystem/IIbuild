@@ -11,6 +11,7 @@ import (
 	"runtime/trace"
 	"strconv"
 	"time"
+	"unsafe"
 
 	log "github.com/golang/glog"
 
@@ -39,6 +40,7 @@ type chunk struct {
 	outPaths        []evalString
 	inPaths         []evalString
 	validationPaths []evalString
+	pathBuf         *bytes.Buffer
 
 	// temp env in parseBuild
 	env edgeEnv
@@ -312,7 +314,6 @@ func (ch *chunk) countStatement(i int, t statementType) int {
 
 // setupInChunk processes var declarations / pool / rule / include.
 func (ch *chunk) setupInChunk(ctx context.Context, state *State, scope *fileScope) error {
-	var buf bytes.Buffer
 	var err error
 	for i := 0; i < len(ch.statements); {
 		st := ch.statements[i]
@@ -326,7 +327,7 @@ func (ch *chunk) setupInChunk(ctx context.Context, state *State, scope *fileScop
 			continue
 
 		case statementPool:
-			i, err = ch.parsePool(ctx, i, &buf, state, scope, ch.poolArena.new())
+			i, err = ch.parsePool(ctx, i, state, scope, ch.poolArena.new())
 			if err != nil {
 				return err
 			}
@@ -348,7 +349,7 @@ func (ch *chunk) setupInChunk(ctx context.Context, state *State, scope *fileScop
 			i++
 			continue
 		case statementInclude:
-			include, err := ch.parseInclude(ctx, i, &buf, scope)
+			include, err := ch.parseInclude(ctx, i, scope)
 			if err != nil {
 				return err
 			}
@@ -409,8 +410,7 @@ func (ch *chunk) buildGraphInChunk(ctx context.Context, state *State, fileState 
 	if log.V(2) {
 		clog.Infof(ctx, "buildGraphInChunk statements=%d", len(ch.statements))
 	}
-	var buf bytes.Buffer
-	buf.Grow(4096)
+	ch.pathBuf = new(bytes.Buffer)
 	var err error
 	for i := 0; i < len(ch.statements); {
 		st := ch.statements[i]
@@ -427,7 +427,7 @@ func (ch *chunk) buildGraphInChunk(ctx context.Context, state *State, fileState 
 			continue
 
 		case statementBuild:
-			i, err = ch.parseBuild(ctx, i, &buf, state, scope)
+			i, err = ch.parseBuild(ctx, i, state, scope)
 			if err != nil {
 				return fmt.Errorf("line:%d failed to parse edge: %q: %w", lineno(ch.buf, st.s), ch.buf[st.s:st.e], err)
 			}
@@ -435,7 +435,7 @@ func (ch *chunk) buildGraphInChunk(ctx context.Context, state *State, fileState 
 
 		case statementDefault:
 			// TODO: after build graph and fail if target not found?
-			nodes, err := ch.parseDefault(ctx, i, &buf, scope)
+			nodes, err := ch.parseDefault(ctx, i, scope)
 			if err != nil {
 				return err
 			}
@@ -446,7 +446,7 @@ func (ch *chunk) buildGraphInChunk(ctx context.Context, state *State, fileState 
 			i++
 			continue
 		case statementSubninja:
-			subninja, err := ch.parseSubninja(ctx, i, &buf, scope)
+			subninja, err := ch.parseSubninja(ctx, i, scope)
 			if err != nil {
 				return err
 			}
@@ -472,7 +472,7 @@ func (ch *chunk) parseName(s, e int) ([]byte, error) {
 }
 
 // parseBuild parses build statement at statements[i].
-func (ch *chunk) parseBuild(ctx context.Context, i int, buf *bytes.Buffer, state *State, scope *fileScope) (int, error) {
+func (ch *chunk) parseBuild(ctx context.Context, i int, state *State, scope *fileScope) (int, error) {
 	st := ch.statements[i]
 	edge := ch.edgeArena.new()
 	edge.scope = scope
@@ -539,7 +539,7 @@ func (ch *chunk) parseBuild(ctx context.Context, i int, buf *bytes.Buffer, state
 	// setup ch.env for this edge to evaluate paths
 	ch.env.edge = edge
 	for i := range outs {
-		n, err := ch.targetNode(&ch.env, buf, outs[i])
+		n, err := ch.targetNode(&ch.env, outs[i])
 		if err != nil {
 			return 0, err
 		}
@@ -551,7 +551,7 @@ func (ch *chunk) parseBuild(ctx context.Context, i int, buf *bytes.Buffer, state
 	edge.implicitOuts = implicitOuts
 	edge.inputs = ch.edgePathSlab.slice(len(ins))[:0]
 	for i := range ins {
-		n, err := ch.targetNode(&ch.env, buf, ins[i])
+		n, err := ch.targetNode(&ch.env, ins[i])
 		if err != nil {
 			return 0, err
 		}
@@ -563,7 +563,7 @@ func (ch *chunk) parseBuild(ctx context.Context, i int, buf *bytes.Buffer, state
 	edge.orderOnlyDeps = orderOnly
 
 	for i := range validations {
-		n, err := ch.targetNode(&ch.env, buf, validations[i])
+		n, err := ch.targetNode(&ch.env, validations[i])
 		if err != nil {
 			return 0, err
 		}
@@ -585,12 +585,29 @@ func (ch *chunk) targetPath(env evalEnv, buf *bytes.Buffer, target evalString) (
 }
 
 // targetNode returns a node identified by target.
-func (ch *chunk) targetNode(env evalEnv, buf *bytes.Buffer, target evalString) (*Node, error) {
+func (ch *chunk) targetNode(env evalEnv, target evalString) (*Node, error) {
+	buf := ch.pathBuf
+	buf.Reset()
 	t, err := ch.targetPath(env, buf, target)
 	if err != nil {
 		return nil, err
 	}
-	return ch.nodemap.node(t), nil
+	// avoid unnecessary allocation for key.
+	// t is slice either
+	// - literal path, so slice on file buffer, so buf.Len() == 0.
+	//   file buffer is not modified and not released,
+	//   so safe to make it string without allocation & copy.
+	// - evaluated path (i.e. substituted ${name}).
+	//   it is slice in buf *bytes.Buffer, so buf.Len() > 0.
+	key := unsafe.String(&t[0], len(t))
+	n, loaded := ch.nodemap.node(key)
+	if !loaded && buf.Len() > 0 {
+		// if new node is stored in nodemap, need to keep key string,
+		// so keep current buf as backing store of key,
+		// and create new pathBuf for next targetPath.
+		ch.pathBuf = new(bytes.Buffer)
+	}
+	return n, nil
 }
 
 // parseVarBinding parses a binding statements[i] and sets it in env.
@@ -610,7 +627,7 @@ func (ch *chunk) parseVarBinding(ctx context.Context, i int, env evalSetEnv) err
 }
 
 // parsePool parses pool statement at statements[i].
-func (ch *chunk) parsePool(ctx context.Context, i int, buf *bytes.Buffer, state *State, scope *fileScope, pool *Pool) (int, error) {
+func (ch *chunk) parsePool(ctx context.Context, i int, state *State, scope *fileScope, pool *Pool) (int, error) {
 	st := ch.statements[i]
 	name, err := ch.parseName(st.v, st.e)
 	if err != nil {
@@ -625,6 +642,7 @@ func (ch *chunk) parsePool(ctx context.Context, i int, buf *bytes.Buffer, state 
 	if !ok {
 		return 0, fmt.Errorf("line:%d expect 'depth=' line", lineno(ch.buf, st.s))
 	}
+	buf := new(bytes.Buffer)
 	value, err := evaluate(scope, buf, v)
 	if err != nil {
 		return 0, fmt.Errorf("line:%d invalid pool depth %q: %w", lineno(ch.buf, st.s), v.v, err)
@@ -679,13 +697,13 @@ func (ch *chunk) parseRuleBindings(ctx context.Context, i int, rule *rule) (int,
 }
 
 // parseDefault parses default statement at statements[i].
-func (ch *chunk) parseDefault(ctx context.Context, i int, buf *bytes.Buffer, scope *fileScope) ([]*Node, error) {
+func (ch *chunk) parseDefault(ctx context.Context, i int, scope *fileScope) ([]*Node, error) {
 	st := ch.statements[i]
 	pp := newPathParser(ch.buf[st.v:st.e])
 	paths, _ := pp.pathList(nil)
 	var nodes []*Node
 	for i := range paths {
-		n, err := ch.targetNode(scope, buf, paths[i])
+		n, err := ch.targetNode(scope, paths[i])
 		if err != nil {
 			return nil, fmt.Errorf("line:%d bad default evaluate %q: %w", lineno(ch.buf, st.s), paths[i].v, err)
 		}
@@ -695,13 +713,14 @@ func (ch *chunk) parseDefault(ctx context.Context, i int, buf *bytes.Buffer, sco
 }
 
 // parseInclude parses include statement at statements[i].
-func (ch *chunk) parseInclude(ctx context.Context, i int, buf *bytes.Buffer, scope *fileScope) (string, error) {
+func (ch *chunk) parseInclude(ctx context.Context, i int, scope *fileScope) (string, error) {
 	st := ch.statements[i]
 	pp := newPathParser(ch.buf[st.v:st.e])
 	paths, _ := pp.pathList(nil)
 	if len(paths) != 1 {
 		return "", fmt.Errorf("line:%d bad include paths=%d", lineno(ch.buf, st.s), len(paths))
 	}
+	buf := new(bytes.Buffer)
 	include, err := ch.targetPath(scope, buf, paths[0])
 	if err != nil {
 		return "", fmt.Errorf("line:%d bad include %q: %w", lineno(ch.buf, st.s), paths[0].v, err)
@@ -710,13 +729,14 @@ func (ch *chunk) parseInclude(ctx context.Context, i int, buf *bytes.Buffer, sco
 }
 
 // parseSubninja parses subninja statement at statements[i].
-func (ch *chunk) parseSubninja(ctx context.Context, i int, buf *bytes.Buffer, scope *fileScope) (string, error) {
+func (ch *chunk) parseSubninja(ctx context.Context, i int, scope *fileScope) (string, error) {
 	st := ch.statements[i]
 	pp := newPathParser(ch.buf[st.v:st.e])
 	paths, _ := pp.pathList(nil)
 	if len(paths) != 1 {
 		return "", fmt.Errorf("line:%d bad subninja paths=%d", lineno(ch.buf, st.s), len(paths))
 	}
+	buf := new(bytes.Buffer)
 	subninja, err := ch.targetPath(scope, buf, paths[0])
 	if err != nil {
 		return "", fmt.Errorf("line:%d bad subninja %q: %w", lineno(ch.buf, st.s), paths[0].v, err)

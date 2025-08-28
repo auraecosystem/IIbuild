@@ -5,7 +5,6 @@
 package ninjautil
 
 import (
-	"bytes"
 	"context"
 	"hash/maphash"
 	"sync/atomic"
@@ -48,21 +47,16 @@ func (nm *nodeMap) localNodeMap(n int) *localNodeMap {
 }
 
 // node gets *Node for key.
-func (lm *localNodeMap) node(key []byte) *Node {
-	h := maphash.Bytes(lm.nm.seed, key)
-	n := lm.nm.node(h, key, lm)
-	return n
-}
-
-// new is used by nodeMap.node.
-func (lm *localNodeMap) new(key []byte) *Node {
-	n := lm.nodes.new()
-	n.path = string(key)
-	return n
+// return true if loaded, false if stored (same as LoadOrStore)
+func (lm *localNodeMap) node(key string) (*Node, bool) {
+	h := maphash.String(lm.nm.seed, key)
+	n, loaded := lm.nm.node(h, key, lm)
+	return n, loaded
 }
 
 // node is used by localNodeMap.node to return *Node for key.
-func (nm *nodeMap) node(h uint64, key []byte, lm *localNodeMap) *Node {
+// return true if loaded, false if stored (same as LoadOrStore)
+func (nm *nodeMap) node(h uint64, key string, lm *localNodeMap) (*Node, bool) {
 	slot := &nm.nodes[h&(nodeMapArraySize-1)]
 	var newHead *Node
 	var search *Node
@@ -70,28 +64,29 @@ func (nm *nodeMap) node(h uint64, key []byte, lm *localNodeMap) *Node {
 		head := slot.Load()
 		search = head
 		for search != nil {
-			if bytes.Equal([]byte(search.path), key) {
+			if search.path == key {
 				if newHead != nil {
 					lm.nodes.unnew()
 				}
-				return search
+				return search, true
 			}
 			search = search.next
 		}
 		if newHead == nil {
-			newHead = lm.new(key)
+			newHead = lm.nodes.new()
+			newHead.path = key
 		}
 		newHead.next = head
 		if slot.CompareAndSwap(head, newHead) {
 			nm.n.Add(1)
-			return newHead
+			return newHead, false
 		}
 	}
 }
 
 // lookup returns *Node for key if exists.
 func (nm *nodeMap) lookup(key string) (*Node, bool) {
-	h := maphash.Bytes(nm.seed, []byte(key))
+	h := maphash.String(nm.seed, key)
 	node := nm.nodes[h&(nodeMapArraySize-1)].Load()
 	for node != nil {
 		if node.path == key {

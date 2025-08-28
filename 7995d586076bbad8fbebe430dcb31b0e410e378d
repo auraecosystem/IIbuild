@@ -22,6 +22,30 @@
       },
       "revId": "7995d586076bbad8fbebe430dcb31b0e410e378d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "40b21959_5c95323d",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 710,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-28T05:40:37Z",
+      "side": 1,
+      "message": "BadCommittedSizeError is error type, not error value..",
+      "parentUuid": "5032a4f4_acbe6aa0",
+      "range": {
+        "startLine": 710,
+        "startChar": 6,
+        "endLine": 710,
+        "endChar": 16
+      },
+      "revId": "7995d586076bbad8fbebe430dcb31b0e410e378d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

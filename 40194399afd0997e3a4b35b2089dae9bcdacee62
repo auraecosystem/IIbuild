@@ -46,6 +46,29 @@
       },
       "revId": "40194399afd0997e3a4b35b2089dae9bcdacee62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6529108e_d8a4cf53",
+        "filename": "siso/toolsupport/ninjautil/nodemap.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-28T05:20:24Z",
+      "side": 1,
+      "message": "The original pcc\u0027s CL uses `1\u003c\u003c20`. Can you leave a comment about how to adjust this size?",
+      "range": {
+        "startLine": 16,
+        "startChar": 30,
+        "endLine": 16,
+        "endChar": 32
+      },
+      "revId": "40194399afd0997e3a4b35b2089dae9bcdacee62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

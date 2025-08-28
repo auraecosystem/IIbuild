@@ -110,6 +110,30 @@
       },
       "revId": "7995d586076bbad8fbebe430dcb31b0e410e378d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cc78df8d_30a11c14",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 716,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-08-28T05:50:00Z",
+      "side": 1,
+      "message": "merr !\u003d nil is failed to check missing blobs, so can assume blob doesn\u0027t exists (for user to uploading the blob), and just return upload\u0027s err.",
+      "parentUuid": "65135f54_323ef8b5",
+      "range": {
+        "startLine": 716,
+        "startChar": 6,
+        "endLine": 716,
+        "endChar": 12
+      },
+      "revId": "7995d586076bbad8fbebe430dcb31b0e410e378d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

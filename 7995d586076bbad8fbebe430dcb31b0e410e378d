@@ -46,6 +46,46 @@
       },
       "revId": "7995d586076bbad8fbebe430dcb31b0e410e378d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bf008ddc_b317da2b",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 711,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-28T05:46:54Z",
+      "side": 1,
+      "message": "```suggestion\n\t\t\t\t// Some REAPI backends that return non-standard committed size, which end up with `bytestreamio.BadCommittedSizeError`.\n\t\t\t\t// Do re-check with FindMissingBlobs API to see if the blob is already uploaded.\n```",
+      "revId": "7995d586076bbad8fbebe430dcb31b0e410e378d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d465f0da_1c965fa9",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 716,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-28T05:46:54Z",
+      "side": 1,
+      "message": "Is it better to handle `merr !\u003d nil` differently?",
+      "range": {
+        "startLine": 716,
+        "startChar": 6,
+        "endLine": 716,
+        "endChar": 12
+      },
+      "revId": "7995d586076bbad8fbebe430dcb31b0e410e378d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

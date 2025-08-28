@@ -48,6 +48,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a564b26d_4fd80a2e",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 710,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-28T06:14:37Z",
+      "side": 1,
+      "message": "Ah, I see.",
+      "parentUuid": "40b21959_5c95323d",
+      "range": {
+        "startLine": 710,
+        "startChar": 6,
+        "endLine": 710,
+        "endChar": 16
+      },
+      "revId": "7995d586076bbad8fbebe430dcb31b0e410e378d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bf008ddc_b317da2b",
@@ -144,6 +168,30 @@
       "side": 1,
       "message": "merr !\u003d nil is failed to check missing blobs, so can assume blob doesn\u0027t exists (for user to uploading the blob), and just return upload\u0027s err.",
       "parentUuid": "65135f54_323ef8b5",
+      "range": {
+        "startLine": 716,
+        "startChar": 6,
+        "endLine": 716,
+        "endChar": 12
+      },
+      "revId": "7995d586076bbad8fbebe430dcb31b0e410e378d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6302de8b_e7af5948",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 716,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-28T06:14:37Z",
+      "side": 1,
+      "message": "So, it will be retried anyway? Should it leave a log for missing blob API error?\n\ne.g.\n```\n} else {\n  if merr !\u003d nil {\n     clog.Warningf(ctx, \"failed to call Missing...\")\n  }\n}\n```",
+      "parentUuid": "cc78df8d_30a11c14",
       "range": {
         "startLine": 716,
         "startChar": 6,

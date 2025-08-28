@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6d2c450c_5400f4dc",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-08-28T05:12:56Z",
+      "side": 1,
+      "message": "Do you know what the best utilization is? What happens if it exceeds 100%?",
+      "range": {
+        "startLine": 18,
+        "startChar": 94,
+        "endLine": 18,
+        "endChar": 108
+      },
+      "revId": "40194399afd0997e3a4b35b2089dae9bcdacee62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,176 @@
+// Copyright 2025 The Chromium Authors. All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are
+// met:
+//
+//    * Redistributions of source code must retain the above copyright
+// notice, this list of conditions and the following disclaimer.
+//    * Redistributions in binary form must reproduce the above
+// copyright notice, this list of conditions and the following disclaimer
+// in the documentation and/or other materials provided with the
+// distribution.
+//    * Neither the name of Google Inc. nor the names of its
+// contributors may be used to endorse or promote products derived from
+// this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+package {
+    default_applicable_licenses: ["external_chromium_build_license"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-gong",
+    pkgPath: "go.chromium.org/build/gong",
+    deps: [
+        "go.chromium.org-build-gong-subcmd-clean",
+        "go.chromium.org-build-gong-subcmd-format",
+    ],
+    sources: ["main.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-gong-gn",
+    pkgPath: "go.chromium.org/build/gong/gn",
+    deps: [],
+    sources: ["flags.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-gong-gn-build",
+    pkgPath: "go.chromium.org/build/gong/gn/build",
+    deps: [
+        "go.chromium.org-build-gong-gn",
+        "go.chromium.org-build-gong-gn-build-fs",
+        "go.chromium.org-build-gong-gn-parse",
+        "go.chromium.org-build-gong-gn-resolve",
+        "go.chromium.org-build-gong-gn-syntax",
+    ],
+    sources: [
+        "build_settings.go",
+        "settings.go",
+        "setup.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-gong-gn-build-fs",
+    pkgPath: "go.chromium.org/build/gong/gn/build/fs",
+    deps: [
+        "go.chromium.org-build-gong-gn-parse",
+        "go.chromium.org-build-gong-gn-syntax",
+    ],
+    sources: [
+        "filesystem_utils.go",
+        "input_file.go",
+        "input_file_manager.go",
+        "source_file.go",
+    ],
+    testSources: [
+        "filesystem_utils_test.go",
+        "source_file_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-gong-gn-parse",
+    pkgPath: "go.chromium.org/build/gong/gn/parse",
+    deps: ["go.chromium.org-build-gong-gn-syntax"],
+    sources: [
+        "dump.go",
+        "node.go",
+        "parser.go",
+    ],
+    testSources: [
+        "dump_test.go",
+        "parser_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-gong-gn-resolve",
+    pkgPath: "go.chromium.org/build/gong/gn/resolve",
+    deps: [
+        "go.chromium.org-build-gong-gn-parse",
+        "go.chromium.org-build-gong-gn-syntax",
+    ],
+    sources: [
+        "operators.go",
+        "resolve.go",
+        "scope.go",
+        "value.go",
+        "value_boolean.go",
+        "value_integer.go",
+        "value_list.go",
+        "value_scope.go",
+        "value_string.go",
+    ],
+    testSources: [
+        "operators_test.go",
+        "resolve_test.go",
+        "value_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-gong-gn-syntax",
+    pkgPath: "go.chromium.org/build/gong/gn/syntax",
+    deps: [],
+    sources: [
+        "error.go",
+        "error_kind.go",
+        "input_source.go",
+        "location.go",
+        "token.go",
+        "tokenizer.go",
+    ],
+    testSources: ["tokenizer_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-gong-subcmd-clean",
+    pkgPath: "go.chromium.org/build/gong/subcmd/clean",
+    deps: [
+        "go.chromium.org-build-gong-gn",
+        "go.chromium.org-build-gong-gn-build",
+        "go.chromium.org-build-gong-gn-syntax",
+        "go.chromium.org-build-gong-ui",
+    ],
+    sources: ["clean.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-gong-subcmd-format",
+    pkgPath: "go.chromium.org/build/gong/subcmd/format",
+    deps: [
+        "go.chromium.org-build-gong-gn",
+        "go.chromium.org-build-gong-gn-build-fs",
+        "go.chromium.org-build-gong-gn-parse",
+        "go.chromium.org-build-gong-gn-syntax",
+    ],
+    sources: ["format.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-gong-ui",
+    pkgPath: "go.chromium.org/build/gong/ui",
+    deps: ["go.chromium.org-build-gong-gn-syntax"],
+    sources: ["ui.go"],
+    testSources: [],
+}

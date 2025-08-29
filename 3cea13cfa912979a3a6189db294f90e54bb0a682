@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e4f52513_fe035f75",
+        "filename": "siso/Android.bp",
+        "patchSetId": 2
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-08-29T08:34:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f23b80c7_848bf525",
+      "range": {
+        "startLine": 106,
+        "startChar": 0,
+        "endLine": 109,
+        "endChar": 42
+      },
+      "revId": "3cea13cfa912979a3a6189db294f90e54bb0a682",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "98f22c86_1071bce3",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-08-29T03:58:29Z",
       "side": 1,
       "message": "`srcs`",
+      "range": {
+        "startLine": 140,
+        "startChar": 4,
+        "endLine": 140,
+        "endChar": 12
+      },
+      "revId": "3cea13cfa912979a3a6189db294f90e54bb0a682",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ca59517f_e7a712ec",
+        "filename": "siso/Android.bp",
+        "patchSetId": 2
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-08-29T08:34:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "98f22c86_1071bce3",
       "range": {
         "startLine": 140,
         "startChar": 4,
@@ -70,6 +118,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f2b5393c_d1549512",
+        "filename": "siso/Android.bp",
+        "patchSetId": 2
+      },
+      "lineNbr": 146,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-08-29T08:34:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "569afe9a_f5a76456",
+      "range": {
+        "startLine": 141,
+        "startChar": 0,
+        "endLine": 146,
+        "endChar": 19
+      },
+      "revId": "3cea13cfa912979a3a6189db294f90e54bb0a682",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "50955090_48d93477",
@@ -83,6 +155,30 @@
       "writtenOn": "2025-08-29T03:58:29Z",
       "side": 1,
       "message": "`testSrcs` (case matters)",
+      "range": {
+        "startLine": 148,
+        "startChar": 4,
+        "endLine": 148,
+        "endChar": 15
+      },
+      "revId": "3cea13cfa912979a3a6189db294f90e54bb0a682",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "03477b3b_55c8709b",
+        "filename": "siso/Android.bp",
+        "patchSetId": 2
+      },
+      "lineNbr": 148,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-08-29T08:34:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "50955090_48d93477",
       "range": {
         "startLine": 148,
         "startChar": 4,

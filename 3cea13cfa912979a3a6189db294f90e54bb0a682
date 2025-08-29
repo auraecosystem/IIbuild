@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f23b80c7_848bf525",
+        "filename": "siso/Android.bp",
+        "patchSetId": 2
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2025-08-29T03:58:29Z",
+      "side": 1,
+      "message": "This one (an actual host binary, not a go library), needs to be `blueprint_go_binary` instead of `bootstrap_go_package`.  (`pkgPath` is not a property for `blueprint_go_binary`.)\n\n```\nblueprint_go_binary {\n    name: \"siso\"\n    deps: [\n```",
+      "range": {
+        "startLine": 106,
+        "startChar": 0,
+        "endLine": 109,
+        "endChar": 42
+      },
+      "revId": "3cea13cfa912979a3a6189db294f90e54bb0a682",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "98f22c86_1071bce3",
+        "filename": "siso/Android.bp",
+        "patchSetId": 2
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2025-08-29T03:58:29Z",
+      "side": 1,
+      "message": "`srcs`",
+      "range": {
+        "startLine": 140,
+        "startChar": 4,
+        "endLine": 140,
+        "endChar": 12
+      },
+      "revId": "3cea13cfa912979a3a6189db294f90e54bb0a682",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "569afe9a_f5a76456",
+        "filename": "siso/Android.bp",
+        "patchSetId": 2
+      },
+      "lineNbr": 146,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2025-08-29T03:58:29Z",
+      "side": 1,
+      "message": "paths need to be relative to the directory where `Android.bp` is located: `o11y/clog/cred.go`, etc in this case.",
+      "range": {
+        "startLine": 141,
+        "startChar": 0,
+        "endLine": 146,
+        "endChar": 19
+      },
+      "revId": "3cea13cfa912979a3a6189db294f90e54bb0a682",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "50955090_48d93477",
+        "filename": "siso/Android.bp",
+        "patchSetId": 2
+      },
+      "lineNbr": 148,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2025-08-29T03:58:29Z",
+      "side": 1,
+      "message": "`testSrcs` (case matters)",
+      "range": {
+        "startLine": 148,
+        "startChar": 4,
+        "endLine": 148,
+        "endChar": 15
+      },
+      "revId": "3cea13cfa912979a3a6189db294f90e54bb0a682",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

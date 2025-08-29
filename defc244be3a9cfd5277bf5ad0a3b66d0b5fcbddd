@@ -34,6 +34,24 @@
       "parentUuid": "475645f2_dbd7ab35",
       "revId": "defc244be3a9cfd5277bf5ad0a3b66d0b5fcbddd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1d879164_549b1e1b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1130011
+      },
+      "writtenOn": "2025-08-29T05:48:01Z",
+      "side": 1,
+      "message": "I confirmed that nativelink is reporting reapi version 2.3\nThe only difference in protos after this change is the move from output_files + output_dirs to output_paths.\nWithout further information, I would presume the issue is in nativelink regarding output_paths.",
+      "parentUuid": "30ed2b33_305b948d",
+      "revId": "defc244be3a9cfd5277bf5ad0a3b66d0b5fcbddd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

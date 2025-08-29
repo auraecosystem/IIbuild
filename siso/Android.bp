@@ -1,0 +1,1331 @@
+// Copyright 2025 The Chromium Authors. All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are
+// met:
+//
+//    * Redistributions of source code must retain the above copyright
+// notice, this list of conditions and the following disclaimer.
+//    * Redistributions in binary form must reproduce the above
+// copyright notice, this list of conditions and the following disclaimer
+// in the documentation and/or other materials provided with the
+// distribution.
+//    * Neither the name of Google Inc. nor the names of its
+// contributors may be used to endorse or promote products derived from
+// this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+package {
+    default_applicable_licenses: [
+        "external_chromium_build_license",
+        "external_chromium_build_third_party_material_web_components_license",
+        "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_lit_reactive-element_license",
+        "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_lit_task_license",
+        "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_material_web_license",
+        "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_types_trusted-types_license",
+        "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_lit_license",
+        "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_lit-element_license",
+        "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_lit-html_license",
+        "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_tslib_license_txt",
+    ],
+}
+
+license {
+    name: "external_chromium_build_third_party_material_web_components_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["third_party/material_web_components/LICENSE"],
+}
+
+license {
+    name: "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_lit_reactive-element_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["third_party/material_web_components/components-chromium/node_modules/@lit/reactive-element/LICENSE"],
+}
+
+license {
+    name: "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_lit_task_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["third_party/material_web_components/components-chromium/node_modules/@lit/task/LICENSE"],
+}
+
+license {
+    name: "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_material_web_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-Apache-2.0"],
+    license_text: ["third_party/material_web_components/components-chromium/node_modules/@material/web/LICENSE"],
+}
+
+license {
+    name: "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_types_trusted-types_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-MIT"],
+    license_text: ["third_party/material_web_components/components-chromium/node_modules/@types/trusted-types/LICENSE"],
+}
+
+license {
+    name: "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_lit_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["third_party/material_web_components/components-chromium/node_modules/lit/LICENSE"],
+}
+
+license {
+    name: "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_lit-element_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["third_party/material_web_components/components-chromium/node_modules/lit-element/LICENSE"],
+}
+
+license {
+    name: "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_lit-html_license",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-BSD-3-Clause"],
+    license_text: ["third_party/material_web_components/components-chromium/node_modules/lit-html/LICENSE"],
+}
+
+license {
+    name: "external_chromium_build_third_party_material_web_components_components-chromium_node_modules_tslib_license_txt",
+    visibility: [":__subpackages__"],
+    license_kinds: ["SPDX-license-identifier-0BSD"],
+    license_text: ["third_party/material_web_components/components-chromium/node_modules/tslib/LICENSE.txt"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso",
+    pkgPath: "go.chromium.org/build/siso",
+    deps: [
+        "go.chromium.org-build-siso-auth-cred",
+        "go.chromium.org-build-siso-hashfs-osfs",
+        "go.chromium.org-build-siso-subcmd-auth",
+        "go.chromium.org-build-siso-subcmd-fetch",
+        "go.chromium.org-build-siso-subcmd-fscmd",
+        "go.chromium.org-build-siso-subcmd-isolate",
+        "go.chromium.org-build-siso-subcmd-metricscmd",
+        "go.chromium.org-build-siso-subcmd-ninja",
+        "go.chromium.org-build-siso-subcmd-ninjafrontend",
+        "go.chromium.org-build-siso-subcmd-ps",
+        "go.chromium.org-build-siso-subcmd-query",
+        "go.chromium.org-build-siso-subcmd-recall",
+        "go.chromium.org-build-siso-subcmd-report",
+        "go.chromium.org-build-siso-subcmd-scandeps",
+        "go.chromium.org-build-siso-subcmd-version",
+        "go.chromium.org-build-siso-subcmd-webui",
+        "go.chromium.org-build-siso-ui",
+    ],
+    sources: ["main.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-auth-cred",
+    pkgPath: "go.chromium.org/build/siso/auth/cred",
+    deps: [
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-ui",
+    ],
+    sources: [
+        "cred.go",
+        "cred_helper_linux.go",
+        "credhelper.go",
+        "gcloud.go",
+        "luci_auth.go",
+        "token.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-build",
+    pkgPath: "go.chromium.org/build/siso/build",
+    deps: [
+        "go.chromium.org-build-siso-build-cachestore",
+        "go.chromium.org-build-siso-build-metadata",
+        "go.chromium.org-build-siso-execute",
+        "go.chromium.org-build-siso-execute-localexec",
+        "go.chromium.org-build-siso-execute-proto",
+        "go.chromium.org-build-siso-execute-remoteexec",
+        "go.chromium.org-build-siso-execute-reproxyexec",
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-hashfs-osfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-iometrics",
+        "go.chromium.org-build-siso-o11y-monitoring",
+        "go.chromium.org-build-siso-o11y-pprof",
+        "go.chromium.org-build-siso-o11y-resultstore",
+        "go.chromium.org-build-siso-o11y-trace",
+        "go.chromium.org-build-siso-reapi",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree",
+        "go.chromium.org-build-siso-reapi-retry",
+        "go.chromium.org-build-siso-runtimex",
+        "go.chromium.org-build-siso-scandeps",
+        "go.chromium.org-build-siso-sync-semaphore",
+        "go.chromium.org-build-siso-toolsupport-gccutil",
+        "go.chromium.org-build-siso-toolsupport-makeutil",
+        "go.chromium.org-build-siso-toolsupport-msvcutil",
+        "go.chromium.org-build-siso-toolsupport-ninjautil",
+        "go.chromium.org-build-siso-toolsupport-straceutil",
+        "go.chromium.org-build-siso-ui",
+    ],
+    sources: [
+        "builder.go",
+        "cache.go",
+        "cmd_output_log.go",
+        "deps.go",
+        "deps_depfile.go",
+        "deps_gcc.go",
+        "deps_msvc.go",
+        "doc.go",
+        "exec_local.go",
+        "exec_remote.go",
+        "exec_reproxy.go",
+        "experiments.go",
+        "failures.go",
+        "file_access_trace.go",
+        "layered_cache.go",
+        "limits.go",
+        "local_cache.go",
+        "log.go",
+        "metrics.go",
+        "mtimecheck.go",
+        "path.go",
+        "plan.go",
+        "pprof.go",
+        "preproc.go",
+        "progress.go",
+        "rsp.go",
+        "run_cmd.go",
+        "run_remote.go",
+        "run_step.go",
+        "stats.go",
+        "status_report.go",
+        "step.go",
+        "step_manifest.go",
+        "symtab.go",
+        "trace.go",
+        "trace_sys_linux.go",
+        "trace_usage_unix.go",
+        "tree_input.go",
+    ],
+    testSources: [
+        "cmd_output_log_test.go",
+        "deps_gcc_test.go",
+        "deps_msvc_test.go",
+        "deps_test.go",
+        "layered_cache_test.go",
+        "local_cache_test.go",
+        "log_test.go",
+        "metrics_test.go",
+        "path_test.go",
+        "progress_test.go",
+        "step_test.go",
+        "trace_sys_linux_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-build-buildconfig",
+    pkgPath: "go.chromium.org/build/siso/build/buildconfig",
+    deps: [
+        "go.chromium.org-build-siso-build",
+        "go.chromium.org-build-siso-build-metadata",
+        "go.chromium.org-build-siso-execute",
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-trace",
+        "go.chromium.org-build-siso-runtimex",
+    ],
+    sources: [
+        "config.go",
+        "filegroup.go",
+        "fscache.go",
+        "repo.go",
+        "star.go",
+        "star_builtin.go",
+        "star_cmd_actions.go",
+        "star_filegroups.go",
+        "star_fs.go",
+        "star_init_actions.go",
+        "star_metadata.go",
+        "star_path.go",
+    ],
+    testSources: [
+        "config_test.go",
+        "filegroup_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-build-cachestore",
+    pkgPath: "go.chromium.org/build/siso/build/cachestore",
+    deps: ["go.chromium.org-build-siso-reapi-digest"],
+    sources: ["cache_store.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-build-metadata",
+    pkgPath: "go.chromium.org/build/siso/build/metadata",
+    deps: ["go.chromium.org-build-siso-runtimex"],
+    sources: ["metadata.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-build-ninjabuild",
+    pkgPath: "go.chromium.org/build/siso/build/ninjabuild",
+    deps: [
+        "go.chromium.org-build-siso-build",
+        "go.chromium.org-build-siso-build-buildconfig",
+        "go.chromium.org-build-siso-execute",
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-trace",
+        "go.chromium.org-build-siso-toolsupport-cmdutil",
+        "go.chromium.org-build-siso-toolsupport-makeutil",
+        "go.chromium.org-build-siso-toolsupport-ninjautil",
+        "go.chromium.org-build-siso-toolsupport-shutil",
+    ],
+    sources: [
+        "ninjabuild.go",
+        "step_config.go",
+        "step_def.go",
+    ],
+    testSources: [
+        "ninjabuild_test.go",
+        "step_config_test.go",
+        "step_def_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-execute",
+    pkgPath: "go.chromium.org/build/siso/execute",
+    deps: [
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree",
+    ],
+    sources: ["cmd.go"],
+    testSources: ["cmd_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-execute-localexec",
+    pkgPath: "go.chromium.org/build/siso/execute/localexec",
+    deps: [
+        "go.chromium.org-build-siso-execute",
+        "go.chromium.org-build-siso-execute-proto",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-runtimex",
+        "go.chromium.org-build-siso-sync-semaphore",
+        "go.chromium.org-build-siso-ui",
+    ],
+    sources: [
+        "localexec.go",
+        "oom_score_adj_linux.go",
+        "rusage_unix.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-execute-proto",
+    pkgPath: "go.chromium.org/build/siso/execute/proto",
+    deps: [],
+    sources: [
+        "doc.go",
+        "rusage.pb.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-execute-remoteexec",
+    pkgPath: "go.chromium.org/build/siso/execute/remoteexec",
+    deps: [
+        "go.chromium.org-build-siso-execute",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-trace",
+        "go.chromium.org-build-siso-reapi",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree",
+        "go.chromium.org-build-siso-reapi-proto",
+        "go.chromium.org-build-siso-runtimex",
+        "go.chromium.org-build-siso-sync-semaphore",
+    ],
+    sources: ["remoteexec.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-execute-reproxyexec",
+    pkgPath: "go.chromium.org/build/siso/execute/reproxyexec",
+    deps: [
+        "go.chromium.org-build-siso-execute",
+        "go.chromium.org-build-siso-execute-reproxyexec-reproxytest",
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-hashfs-osfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-iometrics",
+        "go.chromium.org-build-siso-o11y-trace",
+        "go.chromium.org-build-siso-reapi",
+        "go.chromium.org-build-siso-reapi-digest",
+    ],
+    sources: [
+        "dial_unix.go",
+        "reproxyexec.go",
+    ],
+    testSources: ["reproxyexec_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-execute-reproxyexec-reproxytest",
+    pkgPath: "go.chromium.org/build/siso/execute/reproxyexec/reproxytest",
+    deps: [],
+    sources: ["reproxytest.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-hashfs",
+    pkgPath: "go.chromium.org/build/siso/hashfs",
+    deps: [
+        "go.chromium.org-build-siso-hashfs-osfs",
+        "go.chromium.org-build-siso-hashfs-proto",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-trace",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree",
+        "go.chromium.org-build-siso-reapi-retry",
+        "go.chromium.org-build-siso-runtimex",
+        "go.chromium.org-build-siso-sync-semaphore",
+        "go.chromium.org-build-siso-toolsupport-artfsutil",
+        "go.chromium.org-build-siso-toolsupport-cogutil",
+    ],
+    sources: [
+        "digester.go",
+        "filesystem.go",
+        "fs.go",
+        "fsmonitor.go",
+        "stat_unix.go",
+        "state.go",
+    ],
+    testSources: [
+        "filesystem_test.go",
+        "fs_bench_test.go",
+        "fs_internal_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-hashfs-osfs",
+    pkgPath: "go.chromium.org/build/siso/hashfs/osfs",
+    deps: [
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-iometrics",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-runtimex",
+        "go.chromium.org-build-siso-sync-semaphore",
+    ],
+    sources: [
+        "install_helper.go",
+        "osfs.go",
+        "writefile_unix.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-hashfs-proto",
+    pkgPath: "go.chromium.org/build/siso/hashfs/proto",
+    deps: [],
+    sources: [
+        "doc.go",
+        "state.pb.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-o11y-clog",
+    pkgPath: "go.chromium.org/build/siso/o11y/clog",
+    deps: [],
+    sources: ["clog.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-o11y-iometrics",
+    pkgPath: "go.chromium.org/build/siso/o11y/iometrics",
+    deps: [],
+    sources: ["iometrics.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-o11y-monitoring",
+    pkgPath: "go.chromium.org/build/siso/o11y/monitoring",
+    deps: ["go.chromium.org-build-siso-o11y-clog"],
+    sources: ["monitoring.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-o11y-pprof",
+    pkgPath: "go.chromium.org/build/siso/o11y/pprof",
+    deps: [
+        "go.chromium.org-build-siso-build-metadata",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-pprof-proto",
+    ],
+    sources: [
+        "pprof.go",
+        "uploader.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-o11y-pprof-proto",
+    pkgPath: "go.chromium.org/build/siso/o11y/pprof/proto",
+    deps: [],
+    sources: [
+        "doc.go",
+        "profile.pb.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-o11y-resultstore",
+    pkgPath: "go.chromium.org/build/siso/o11y/resultstore",
+    deps: [
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree",
+    ],
+    sources: [
+        "buildlog.go",
+        "configuration.go",
+        "file.go",
+        "prorperty.go",
+        "resultstore.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-o11y-trace",
+    pkgPath: "go.chromium.org/build/siso/o11y/trace",
+    deps: ["go.chromium.org-build-siso-o11y-clog"],
+    sources: [
+        "exporter.go",
+        "span.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-reapi",
+    pkgPath: "go.chromium.org/build/siso/reapi",
+    deps: [
+        "go.chromium.org-build-siso-auth-cred",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-iometrics",
+        "go.chromium.org-build-siso-o11y-trace",
+        "go.chromium.org-build-siso-reapi-bytestreamio",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-retry",
+        "go.chromium.org-build-siso-runtimex",
+        "go.chromium.org-build-siso-sync-semaphore",
+        "go.chromium.org-build-siso-version",
+    ],
+    sources: [
+        "cache.go",
+        "cas.go",
+        "exec.go",
+        "reapi.go",
+        "tree.go",
+    ],
+    testSources: ["reapi_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-reapi-bytestreamio",
+    pkgPath: "go.chromium.org/build/siso/reapi/bytestreamio",
+    deps: ["go.chromium.org-build-siso-o11y-clog"],
+    sources: ["bytestreamio.go"],
+    testSources: ["bytestreamio_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-reapi-digest",
+    pkgPath: "go.chromium.org/build/siso/reapi/digest",
+    deps: [
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi-retry",
+    ],
+    sources: [
+        "digest.go",
+        "digest_store.go",
+        "parse.go",
+    ],
+    testSources: [
+        "digest_store_test.go",
+        "digest_test.go",
+        "parse_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-reapi-merkletree",
+    pkgPath: "go.chromium.org/build/siso/reapi/merkletree",
+    deps: [
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi-digest",
+    ],
+    sources: [
+        "merkletree.go",
+        "traverse.go",
+    ],
+    testSources: ["merkletree_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-reapi-merkletree-exporter",
+    pkgPath: "go.chromium.org/build/siso/reapi/merkletree/exporter",
+    deps: [
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-runtimex",
+        "go.chromium.org-build-siso-sync-semaphore",
+    ],
+    sources: ["exporter.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-reapi-merkletree-importer",
+    pkgPath: "go.chromium.org/build/siso/reapi/merkletree/importer",
+    deps: [
+        "go.chromium.org-build-siso-hashfs-osfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree",
+    ],
+    sources: ["importer.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-reapi-proto",
+    pkgPath: "go.chromium.org/build/siso/reapi/proto",
+    deps: [],
+    sources: [
+        "doc.go",
+        "rbe_auxiliary_metadata.pb.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-reapi-reapitest",
+    pkgPath: "go.chromium.org/build/siso/reapi/reapitest",
+    deps: [
+        "go.chromium.org-build-kajiya-actioncache",
+        "go.chromium.org-build-kajiya-blobstore",
+        "go.chromium.org-build-kajiya-capabilities",
+        "go.chromium.org-build-kajiya-execution",
+        "go.chromium.org-build-siso-reapi",
+    ],
+    sources: ["reapitest.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-reapi-retry",
+    pkgPath: "go.chromium.org/build/siso/reapi/retry",
+    deps: ["go.chromium.org-build-siso-o11y-clog"],
+    sources: ["retry.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-runtimex",
+    pkgPath: "go.chromium.org/build/siso/runtimex",
+    deps: [],
+    sources: [
+        "os_unix.go",
+        "runtimex.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-scandeps",
+    pkgPath: "go.chromium.org/build/siso/scandeps",
+    deps: [
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-trace",
+        "go.chromium.org-build-siso-runtimex",
+        "go.chromium.org-build-siso-sync-semaphore",
+    ],
+    sources: [
+        "cpp.go",
+        "doc.go",
+        "fs.go",
+        "fsview.go",
+        "hmap.go",
+        "scan.go",
+        "scandeps.go",
+    ],
+    testSources: [
+        "cpp_test.go",
+        "fs_test.go",
+        "hmap_test.go",
+        "scandeps_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-signals",
+    pkgPath: "go.chromium.org/build/siso/signals",
+    deps: ["go.chromium.org-build-siso-o11y-clog"],
+    sources: ["interrupt.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-auth",
+    pkgPath: "go.chromium.org/build/siso/subcmd/auth",
+    deps: [
+        "go.chromium.org-build-siso-auth-cred",
+        "go.chromium.org-build-siso-reapi",
+    ],
+    sources: [
+        "auth_check.go",
+        "doc.go",
+        "login.go",
+        "logout.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-fetch",
+    pkgPath: "go.chromium.org/build/siso/subcmd/fetch",
+    deps: [
+        "go.chromium.org-build-siso-auth-cred",
+        "go.chromium.org-build-siso-reapi",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree-exporter",
+        "go.chromium.org-build-siso-signals",
+    ],
+    sources: ["fetch.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-fscmd",
+    pkgPath: "go.chromium.org/build/siso/subcmd/fscmd",
+    deps: [
+        "go.chromium.org-build-siso-auth-cred",
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-hashfs-proto",
+        "go.chromium.org-build-siso-reapi",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-signals",
+    ],
+    sources: [
+        "diff.go",
+        "export.go",
+        "flush.go",
+        "fscmd.go",
+        "import.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-isolate",
+    pkgPath: "go.chromium.org/build/siso/subcmd/isolate",
+    deps: [
+        "go.chromium.org-build-siso-auth-cred",
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree",
+        "go.chromium.org-build-siso-reapi-reapitest",
+        "go.chromium.org-build-siso-signals",
+        "go.chromium.org-build-siso-ui",
+    ],
+    sources: ["isolate.go"],
+    testSources: ["e2e_isolate_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-metricscmd",
+    pkgPath: "go.chromium.org/build/siso/subcmd/metricscmd",
+    deps: ["go.chromium.org-build-siso-build"],
+    sources: [
+        "cmp.go",
+        "load.go",
+        "metrcscmd.go",
+        "summary.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-ninja",
+    pkgPath: "go.chromium.org/build/siso/subcmd/ninja",
+    deps: [
+        "go.chromium.org-build-siso-auth-cred",
+        "go.chromium.org-build-siso-build",
+        "go.chromium.org-build-siso-build-buildconfig",
+        "go.chromium.org-build-siso-build-cachestore",
+        "go.chromium.org-build-siso-build-ninjabuild",
+        "go.chromium.org-build-siso-execute-reproxyexec-reproxytest",
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-hashfs-proto",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-monitoring",
+        "go.chromium.org-build-siso-o11y-resultstore",
+        "go.chromium.org-build-siso-o11y-trace",
+        "go.chromium.org-build-siso-reapi",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree",
+        "go.chromium.org-build-siso-reapi-reapitest",
+        "go.chromium.org-build-siso-scandeps",
+        "go.chromium.org-build-siso-signals",
+        "go.chromium.org-build-siso-subcmd-ninja-ninjalog",
+        "go.chromium.org-build-siso-toolsupport-artfsutil",
+        "go.chromium.org-build-siso-toolsupport-cogutil",
+        "go.chromium.org-build-siso-toolsupport-makeutil",
+        "go.chromium.org-build-siso-toolsupport-ninjautil",
+        "go.chromium.org-build-siso-toolsupport-soongutil",
+        "go.chromium.org-build-siso-toolsupport-watchmanutil",
+        "go.chromium.org-build-siso-ui",
+        "go.chromium.org-build-siso-version",
+    ],
+    sources: [
+        "limits_unix.go",
+        "lock_unix.go",
+        "ninja.go",
+        "ninja_debug_mode.go",
+        "quiet.go",
+        "statusz.go",
+        "user_default.go",
+    ],
+    testSources: [
+        "e2e_cachewrite_test.go",
+        "e2e_checkdeps_test.go",
+        "e2e_cleandead_test.go",
+        "e2e_copy_test.go",
+        "e2e_cross_win_test.go",
+        "e2e_cyclecheck_test.go",
+        "e2e_depfile_test.go",
+        "e2e_deps_msvc_test.go",
+        "e2e_deps_test.go",
+        "e2e_edgechange_test.go",
+        "e2e_edgerule_test.go",
+        "e2e_fail_test.go",
+        "e2e_failure_allowed_test.go",
+        "e2e_gn_test.go",
+        "e2e_hmap_test.go",
+        "e2e_invalidatedfile_test.go",
+        "e2e_local_test.go",
+        "e2e_macosxsdk_test.go",
+        "e2e_missing_output_test.go",
+        "e2e_multiout_test.go",
+        "e2e_ninjalog_test.go",
+        "e2e_objcframework_test.go",
+        "e2e_offline_test.go",
+        "e2e_output_local_test.go",
+        "e2e_outputdir_test.go",
+        "e2e_phony_output_test.go",
+        "e2e_phony_test.go",
+        "e2e_prepare_test.go",
+        "e2e_remote_workdir_test.go",
+        "e2e_removed_artifact_test.go",
+        "e2e_removed_undeclared_artifact_test.go",
+        "e2e_restat_test.go",
+        "e2e_scandeps_test.go",
+        "e2e_symlink_test.go",
+        "e2e_trace_test.go",
+        "e2e_validations_test.go",
+        "ninja_flags_test.go",
+        "ninja_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-ninja-ninjalog",
+    pkgPath: "go.chromium.org/build/siso/subcmd/ninja/ninjalog",
+    deps: [],
+    sources: ["siso_metadata.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-ninjafrontend",
+    pkgPath: "go.chromium.org/build/siso/subcmd/ninjafrontend",
+    deps: [
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-signals",
+        "go.chromium.org-build-siso-toolsupport-soongutil-proto",
+    ],
+    sources: ["ninjafrontend.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-ps",
+    pkgPath: "go.chromium.org/build/siso/subcmd/ps",
+    deps: [
+        "go.chromium.org-build-siso-build",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-signals",
+        "go.chromium.org-build-siso-ui",
+    ],
+    sources: [
+        "local.go",
+        "ps.go",
+        "stdout_url.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-query",
+    pkgPath: "go.chromium.org/build/siso/subcmd/query",
+    deps: [
+        "go.chromium.org-build-siso-build",
+        "go.chromium.org-build-siso-build-ninjabuild",
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-hashfs-proto",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-scandeps",
+        "go.chromium.org-build-siso-toolsupport-ciderutil-proto",
+        "go.chromium.org-build-siso-toolsupport-gccutil",
+        "go.chromium.org-build-siso-toolsupport-makeutil",
+        "go.chromium.org-build-siso-toolsupport-ninjautil",
+        "go.chromium.org-build-siso-toolsupport-shutil",
+        "go.chromium.org-build-siso-ui",
+    ],
+    sources: [
+        "commands.go",
+        "deps.go",
+        "digraph.go",
+        "ide_analysis.go",
+        "ide_analysis_java.go",
+        "inputs.go",
+        "query.go",
+        "rule.go",
+        "targets.go",
+    ],
+    testSources: [
+        "ide_analysis_test.go",
+        "targets_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-recall",
+    pkgPath: "go.chromium.org/build/siso/subcmd/recall",
+    deps: [
+        "go.chromium.org-build-siso-auth-cred",
+        "go.chromium.org-build-siso-reapi",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree-exporter",
+        "go.chromium.org-build-siso-reapi-merkletree-importer",
+        "go.chromium.org-build-siso-reapi-proto",
+        "go.chromium.org-build-siso-signals",
+    ],
+    sources: ["recall.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-report",
+    pkgPath: "go.chromium.org/build/siso/subcmd/report",
+    deps: [
+        "go.chromium.org-build-siso-hashfs-osfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-signals",
+        "go.chromium.org-build-siso-ui",
+    ],
+    sources: ["report.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-scandeps",
+    pkgPath: "go.chromium.org/build/siso/subcmd/scandeps",
+    deps: [
+        "go.chromium.org-build-siso-build-buildconfig",
+        "go.chromium.org-build-siso-build-ninjabuild",
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-scandeps",
+    ],
+    sources: ["scandeps.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-version",
+    pkgPath: "go.chromium.org/build/siso/subcmd/version",
+    deps: ["go.chromium.org-build-siso-version"],
+    sources: ["version.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-subcmd-webui",
+    pkgPath: "go.chromium.org/build/siso/subcmd/webui",
+    deps: ["go.chromium.org-build-siso-webui"],
+    sources: ["webui.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-sync-semaphore",
+    pkgPath: "go.chromium.org/build/siso/sync/semaphore",
+    deps: [
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-o11y-trace",
+    ],
+    sources: ["semaphore.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-third_party-material_web_components",
+    pkgPath: "go.chromium.org/build/siso/third_party/material_web_components",
+    deps: [],
+    sources: ["embed.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-artfsutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/artfsutil",
+    deps: [
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi-merkletree",
+        "go.chromium.org-build-siso-toolsupport-artfsutil-proto-artfs",
+        "go.chromium.org-build-siso-toolsupport-artfsutil-proto-manifest",
+    ],
+    sources: [
+        "artfs.go",
+        "doc.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-artfsutil-proto",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/artfsutil/proto",
+    deps: [],
+    sources: ["doc.go"],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-artfsutil-proto-artfs",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/artfsutil/proto/artfs",
+    deps: ["go.chromium.org-build-siso-toolsupport-artfsutil-proto-manifest"],
+    sources: [
+        "artfs.pb.go",
+        "artfs_grpc.pb.go",
+        "doc.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-artfsutil-proto-manifest",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/artfsutil/proto/manifest",
+    deps: [],
+    sources: [
+        "doc.go",
+        "manifest.pb.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-ciderutil-proto",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/ciderutil/proto",
+    deps: [],
+    sources: [
+        "doc.go",
+        "ide_query.pb.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-cipdutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/cipdutil",
+    deps: [],
+    sources: [
+        "doc.go",
+        "version.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-cmdutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/cmdutil",
+    deps: [],
+    sources: [
+        "doc.go",
+        "split_posix.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-cogutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/cogutil",
+    deps: [
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-reapi",
+        "go.chromium.org-build-siso-reapi-digest",
+        "go.chromium.org-build-siso-reapi-merkletree",
+        "go.chromium.org-build-siso-toolsupport-cogutil-proto",
+    ],
+    sources: [
+        "cog.go",
+        "doc.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-cogutil-proto",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/cogutil/proto",
+    deps: [],
+    sources: [
+        "doc.go",
+        "local_rpc_service.pb.go",
+        "local_rpc_service_grpc.pb.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-gccutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/gccutil",
+    deps: [
+        "go.chromium.org-build-siso-execute",
+        "go.chromium.org-build-siso-execute-localexec",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-sync-semaphore",
+        "go.chromium.org-build-siso-toolsupport-makeutil",
+        "go.chromium.org-build-siso-toolsupport-shutil",
+    ],
+    sources: [
+        "deps.go",
+        "doc.go",
+        "scandepsparams.go",
+    ],
+    testSources: ["scandepsparams_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-makeutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/makeutil",
+    deps: ["go.chromium.org-build-siso-o11y-clog"],
+    sources: ["deps.go"],
+    testSources: ["deps_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-msvcutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/msvcutil",
+    deps: [
+        "go.chromium.org-build-siso-execute",
+        "go.chromium.org-build-siso-execute-localexec",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-sync-semaphore",
+        "go.chromium.org-build-siso-toolsupport-cmdutil",
+        "go.chromium.org-build-siso-toolsupport-shutil",
+    ],
+    sources: [
+        "deps.go",
+        "doc.go",
+        "scandepsparams.go",
+    ],
+    testSources: ["scandepsparams_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-ninjautil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/ninjautil",
+    deps: [
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-runtimex",
+        "go.chromium.org-build-siso-scandeps",
+    ],
+    sources: [
+        "arena.go",
+        "binding.go",
+        "chunk_parser.go",
+        "deps_log.go",
+        "doc.go",
+        "edit_distance.go",
+        "eval.go",
+        "file_parser.go",
+        "graph.go",
+        "lexer.go",
+        "manifest_parser.go",
+        "ninja_log.go",
+        "nodemap.go",
+        "paths.go",
+        "rule.go",
+        "scope.go",
+        "shell_escape_unix.go",
+        "slab.go",
+        "state.go",
+        "statement.go",
+    ],
+    testSources: [
+        "deps_log_test.go",
+        "edit_distance_test.go",
+        "manifest_parser_test.go",
+        "nodemap_test.go",
+        "shell_escape_unix_test.go",
+        "state_test.go",
+    ],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-shutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/shutil",
+    deps: [],
+    sources: [
+        "doc.go",
+        "join.go",
+        "split.go",
+    ],
+    testSources: ["split_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-soongutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/soongutil",
+    deps: [
+        "go.chromium.org-build-siso-build",
+        "go.chromium.org-build-siso-o11y-clog",
+        "go.chromium.org-build-siso-toolsupport-soongutil-proto",
+        "go.chromium.org-build-siso-ui",
+    ],
+    sources: [
+        "doc.go",
+        "frontend.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-soongutil-proto",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/soongutil/proto",
+    deps: [],
+    sources: [
+        "doc.go",
+        "frontend.pb.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-straceutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/straceutil",
+    deps: ["go.chromium.org-build-siso-o11y-clog"],
+    sources: ["strace.go"],
+    testSources: ["strace_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-toolsupport-watchmanutil",
+    pkgPath: "go.chromium.org/build/siso/toolsupport/watchmanutil",
+    deps: [
+        "go.chromium.org-build-siso-hashfs",
+        "go.chromium.org-build-siso-hashfs-proto",
+        "go.chromium.org-build-siso-o11y-clog",
+    ],
+    sources: [
+        "doc.go",
+        "watchman.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-ui",
+    pkgPath: "go.chromium.org/build/siso/ui",
+    deps: [],
+    sources: [
+        "duration.go",
+        "logui.go",
+        "termui.go",
+        "ui.go",
+        "ui_unix.go",
+    ],
+    testSources: ["ui_internal_test.go"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-version",
+    pkgPath: "go.chromium.org/build/siso/version",
+    deps: ["go.chromium.org-build-siso-toolsupport-cipdutil"],
+    sources: [
+        "doc.go",
+        "version.go",
+    ],
+    testSources: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-siso-webui",
+    pkgPath: "go.chromium.org/build/siso/webui",
+    deps: [
+        "go.chromium.org-build-siso-build",
+        "go.chromium.org-build-siso-third_party-material_web_components",
+        "go.chromium.org-build-siso-toolsupport-ninjautil",
+        "go.chromium.org-build-siso-ui",
+    ],
+    sources: [
+        "outdir_handlers.go",
+        "runbuild_handlers.go",
+        "serve.go",
+        "sse.go",
+    ],
+    testSources: [],
+}

@@ -52,6 +52,24 @@
       "parentUuid": "30ed2b33_305b948d",
       "revId": "defc244be3a9cfd5277bf5ad0a3b66d0b5fcbddd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "680d0c47_58f118e5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1130011
+      },
+      "writtenOn": "2025-08-29T06:57:47Z",
+      "side": 1,
+      "message": "Sorry for the noise. This change simply caused commands (and actions) to have new digests and become not yet cached. The errors I encountered were a symptom of system issues under load.",
+      "parentUuid": "1d879164_549b1e1b",
+      "revId": "defc244be3a9cfd5277bf5ad0a3b66d0b5fcbddd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

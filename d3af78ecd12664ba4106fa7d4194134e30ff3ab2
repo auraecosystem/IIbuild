@@ -1,6 +1,29 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "585ae4f4_4f36c941",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-29T08:59:23Z",
+      "side": 1,
+      "message": "Nit: double space",
+      "range": {
+        "startLine": 13,
+        "startChar": 27,
+        "endLine": 13,
+        "endChar": 29
+      },
+      "revId": "d3af78ecd12664ba4106fa7d4194134e30ff3ab2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "76c6badb_c1b47f7e",
@@ -14,6 +37,75 @@
       "writtenOn": "2025-08-29T08:34:21Z",
       "side": 1,
       "message": "All fixed - thanks for testing it!",
+      "revId": "d3af78ecd12664ba4106fa7d4194134e30ff3ab2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "edac1c5b_82e878ea",
+        "filename": "infra/generate_android_bp.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 156,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-29T08:59:23Z",
+      "side": 1,
+      "message": "Curious what\u0027s the reason behind this (does it need a comment?)",
+      "range": {
+        "startLine": 156,
+        "startChar": 12,
+        "endLine": 156,
+        "endChar": 67
+      },
+      "revId": "d3af78ecd12664ba4106fa7d4194134e30ff3ab2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "354f017a_1430fa38",
+        "filename": "infra/generate_android_bp.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-29T08:59:23Z",
+      "side": 1,
+      "message": "Nit: `pkg_deps`? Since this is the place where we\u0027re converting from go imports into Android.bp deps",
+      "range": {
+        "startLine": 186,
+        "startChar": 8,
+        "endLine": 186,
+        "endChar": 15
+      },
+      "revId": "d3af78ecd12664ba4106fa7d4194134e30ff3ab2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5c7b6832_14a8e920",
+        "filename": "infra/generate_android_bp.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 230,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-29T08:59:23Z",
+      "side": 1,
+      "message": "Should we have some sort of \"AUTO-GENERATED - DO NOT EDIT use `infra/generate_android_bp.py` instead of editing this file\" header as well?",
+      "range": {
+        "startLine": 230,
+        "startChar": 0,
+        "endLine": 230,
+        "endChar": 19
+      },
       "revId": "d3af78ecd12664ba4106fa7d4194134e30ff3ab2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

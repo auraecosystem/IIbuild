@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bf867719_0ee8bda2",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 449,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-29T06:03:23Z",
+      "side": 1,
+      "message": "Hm? So specifying REAPIVersion doesn\u0027t change the API version we use to communicate with the server, it\u0027s only used to specify the expected version of the server?\n\nWhy not always check for a known version that siso implements?\n\nAlternatively would `OverrideREAPIVersion` or `ExpectREAPIVersion` be a better name?",
+      "range": {
+        "startLine": 449,
+        "startChar": 1,
+        "endLine": 449,
+        "endChar": 26
+      },
+      "revId": "b412c42a411df31597407bb1f1d6a638e06af291",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,110 @@
+// Copyright 2025 The Chromium Authors. All rights reserved.
+//
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are
+// met:
+//
+//    * Redistributions of source code must retain the above copyright
+// notice, this list of conditions and the following disclaimer.
+//    * Redistributions in binary form must reproduce the above
+// copyright notice, this list of conditions and the following disclaimer
+// in the documentation and/or other materials provided with the
+// distribution.
+//    * Neither the name of Google Inc. nor the names of its
+// contributors may be used to endorse or promote products derived from
+// this software without specific prior written permission.
+//
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS
+// "AS IS" AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT
+// LIMITED TO, THE IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR
+// A PARTICULAR PURPOSE ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT
+// OWNER OR CONTRIBUTORS BE LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL,
+// SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT
+// LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES; LOSS OF USE,
+// DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND ON ANY
+// THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE
+// OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
+
+package {
+    default_applicable_licenses: ["external_chromium_build_license"],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-kajiya",
+    pkgPath: "go.chromium.org/build/kajiya",
+    deps: [
+        "go.chromium.org-build-kajiya-actioncache",
+        "go.chromium.org-build-kajiya-blobstore",
+        "go.chromium.org-build-kajiya-capabilities",
+        "go.chromium.org-build-kajiya-execution",
+    ],
+    srcs: ["main.go"],
+    testSrcs: [],
+}
+
+blueprint_go_binary {
+    name: "kajiya",
+    deps: "go.chromium.org-build-kajiya",
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-kajiya-actioncache",
+    pkgPath: "go.chromium.org/build/kajiya/actioncache",
+    deps: [
+        "go.chromium.org-build-kajiya-atomicio",
+        "go.chromium.org-build-kajiya-blobstore",
+    ],
+    srcs: [
+        "actioncache/local.go",
+        "actioncache/service.go",
+    ],
+    testSrcs: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-kajiya-atomicio",
+    pkgPath: "go.chromium.org/build/kajiya/atomicio",
+    deps: [],
+    srcs: ["atomicio/files.go"],
+    testSrcs: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-kajiya-blobstore",
+    pkgPath: "go.chromium.org/build/kajiya/blobstore",
+    deps: ["go.chromium.org-build-kajiya-atomicio"],
+    srcs: [
+        "blobstore/errors.go",
+        "blobstore/fastcopy.go",
+        "blobstore/io.go",
+        "blobstore/local.go",
+        "blobstore/reapi.go",
+        "blobstore/service.go",
+    ],
+    testSrcs: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-kajiya-capabilities",
+    pkgPath: "go.chromium.org/build/kajiya/capabilities",
+    deps: [],
+    srcs: ["capabilities/service.go"],
+    testSrcs: [],
+}
+
+bootstrap_go_package {
+    name: "go.chromium.org-build-kajiya-execution",
+    pkgPath: "go.chromium.org/build/kajiya/execution",
+    deps: [
+        "go.chromium.org-build-kajiya-actioncache",
+        "go.chromium.org-build-kajiya-blobstore",
+    ],
+    srcs: [
+        "execution/images.go",
+        "execution/local.go",
+        "execution/service.go",
+        "execution/trees.go",
+    ],
+    testSrcs: [],
+}

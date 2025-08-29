@@ -46,6 +46,30 @@
       },
       "revId": "b412c42a411df31597407bb1f1d6a638e06af291",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "976fd89d_1e8ad9cc",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 449,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-08-29T06:07:42Z",
+      "side": 1,
+      "message": "\u003e i.e. if --reapi_version_to_use\u003dv2.1, it uses output_paths, instead of output_files,\n\u003e regardless server says v2.0/v2.1/v2.2 ...\n\nAh, is this for a followup CL?",
+      "parentUuid": "452dfdb8_ad768cc8",
+      "range": {
+        "startLine": 449,
+        "startChar": 1,
+        "endLine": 449,
+        "endChar": 26
+      },
+      "revId": "b412c42a411df31597407bb1f1d6a638e06af291",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

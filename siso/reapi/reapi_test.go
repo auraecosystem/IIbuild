@@ -2,9 +2,10 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package reapi
+package reapi_test
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"net"
@@ -12,6 +13,9 @@ import (
 	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
+	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/digest"
+	"go.chromium.org/build/siso/reapi/reapitest"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
@@ -19,6 +23,25 @@ import (
 	"google.golang.org/grpc/reflection"
 	"google.golang.org/grpc/status"
 )
+
+type fakeCAS struct {
+	rpb.UnimplementedContentAddressableStorageServer
+	t    *testing.T
+	code codes.Code
+	// remaining number to reply error with code.
+	n int
+}
+
+func (f *fakeCAS) BatchUpdateBlobs(ctx context.Context, req *rpb.BatchUpdateBlobsRequest) (*rpb.BatchUpdateBlobsResponse, error) {
+	n := f.n
+	f.n--
+	var err error
+	if n > 0 {
+		err = status.Error(f.code, "error")
+	}
+	f.t.Logf("n=%d: err=%v", n, err)
+	return &rpb.BatchUpdateBlobsResponse{}, err
+}
 
 func TestServiceConfig_CAS(t *testing.T) {
 	for _, tc := range []struct {
@@ -110,7 +133,7 @@ func TestServiceConfig_CAS(t *testing.T) {
 				Time:    30 * time.Second,
 				Timeout: 20 * time.Second,
 			}
-			conn, err := grpc.NewClient(addr, append([]grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}, dialOptions(keepAliveParams)...)...)
+			conn, err := grpc.NewClient(addr, append([]grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}, reapi.DialOptions(keepAliveParams)...)...)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -130,21 +153,38 @@ func TestServiceConfig_CAS(t *testing.T) {
 	}
 }
 
-type fakeCAS struct {
-	rpb.UnimplementedContentAddressableStorageServer
-	t    *testing.T
-	code codes.Code
-	// remaining number to reply error with code.
-	n int
-}
-
-func (f *fakeCAS) BatchUpdateBlobs(ctx context.Context, req *rpb.BatchUpdateBlobsRequest) (*rpb.BatchUpdateBlobsResponse, error) {
-	n := f.n
-	f.n--
-	var err error
-	if n > 0 {
-		err = status.Error(f.code, "error")
+func TestUploadAll(t *testing.T) {
+	ctx := context.Background()
+	fakere := &reapitest.Fake{}
+	opt := reapi.Option{
+		CompressedBlob: 1,
 	}
-	f.t.Logf("n=%d: err=%v", n, err)
-	return &rpb.BatchUpdateBlobsResponse{}, err
+	cl := reapitest.NewWithOption(ctx, t, fakere, opt)
+	ds := digest.NewStore()
+
+	// No uploads
+	n, err := cl.UploadAll(ctx, ds)
+	if err != nil || n != 0 {
+		t.Errorf("UploadAll()=%d,%v: want 0,nil", n, err)
+	}
+
+	// Upload missing blobs.
+	smallBlob := []byte("foo")
+	sd := digest.FromBytes("small", smallBlob)
+	ds.Set(sd)
+	largeBlob := make([]byte, 2*1024*1024)
+	ld := digest.FromBytes("lareg", largeBlob)
+	ds.Set(ld)
+	n, err = cl.UploadAll(ctx, ds)
+	if err != nil || n != 2 {
+		t.Errorf("UploadAll()=%d,%v: want 2,nil", n, err)
+	}
+	b, err := cl.Get(ctx, sd.Digest(), sd.String())
+	if !bytes.Equal(b, smallBlob) || err != nil {
+		t.Errorf("cl.Get()=%b,%v: want %v,nil", b, err, smallBlob)
+	}
+	b, err = cl.Get(ctx, ld.Digest(), ld.String())
+	if !bytes.Equal(b, largeBlob) || err != nil {
+		t.Errorf("cl.Get()=%b,%v: want %v,nil", b, err, largeBlob)
+	}
 }

@@ -6,6 +6,7 @@
 package blobstore
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -21,6 +22,7 @@ import (
 	"github.com/bazelbuild/remote-apis-sdks/go/pkg/digest"
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"github.com/google/uuid"
+	"github.com/klauspost/compress/zstd"
 	bspb "google.golang.org/genproto/googleapis/bytestream"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -71,37 +73,69 @@ func NewService(cas *ContentAddressableStorage, uploadDir string) (*Service, err
 	}, nil
 }
 
-// parseReadResource parses a ReadRequest.ResourceName and returns the validated Digest.
-// The resource name should be of the format: {instance_name}/blobs/{hash}/{size}
-func parseReadResource(name string) (d digest.Digest, err error) {
+// parseReadResource parses a ReadRequest.ResourceName and returns the validated Digest and the compressor.
+// There is a difference on the resource name form between uncompressed data and compressed data.
+// For uncompressed data, it is in the following form:
+//
+// `{instance_name}/blobs/{hash}/{size}`
+//
+// For compressed data, it is in the following form:
+//
+// `{instance_name}/compressed-blobs/{compressor}/{uncompressed_hash}/{uncompressed_size}`
+func parseReadResource(name string) (digest.Digest, repb.Compressor_Value, error) {
+	var d digest.Digest
+
 	fields := strings.Split(name, "/")
 
-	// Strip any parts before "blobs", as they'll belong to an instance name.
+	// Strip any parts before "blobs"/"compressed-blobs", as they'll belong to an instance name.
+	var useCompression bool
 	for i := range fields {
+		if fields[i] == "compressed-blobs" {
+			useCompression = true
+			fields = fields[i:]
+			break
+		}
 		if fields[i] == "blobs" {
 			fields = fields[i:]
 			break
 		}
 	}
 
-	if len(fields) != 3 || fields[0] != "blobs" {
-		return d, status.Errorf(codes.InvalidArgument, "invalid resource name, must match format {instance_name}/blobs/{hash}/{size}: %s", name)
+	var c repb.Compressor_Value
+	var hash string
+	var sizeField string
+	if useCompression {
+		if len(fields) != 4 {
+			return d, c, status.Errorf(codes.InvalidArgument, "invalid resource name, must match format {instance_name}/compressed-blobs/{compressor}/{uncompressed_hash}/{uncompressed_size}: %s", name)
+		}
+		if fields[1] != "zstd" {
+			return d, c, status.Errorf(codes.InvalidArgument, "invalid compressor type, only \"zstd\" is supported: %q", fields[1])
+		}
+		c = repb.Compressor_ZSTD
+		hash = fields[2]
+		sizeField = fields[3]
+	} else {
+		if len(fields) != 3 || fields[0] != "blobs" {
+			return d, c, status.Errorf(codes.InvalidArgument, "invalid resource name, must match format {instance_name}/blobs/{hash}/{size}: %s", name)
+		}
+		c = repb.Compressor_IDENTITY
+		hash = fields[1]
+		sizeField = fields[2]
 	}
 
-	hash := fields[1]
-	size, err := strconv.ParseInt(fields[2], 10, 64)
+	size, err := strconv.ParseInt(sizeField, 10, 64)
 	if err != nil {
-		return d, status.Errorf(codes.InvalidArgument, "invalid resource name, fourth component (size) must be an integer: %s", fields[2])
+		return d, c, status.Errorf(codes.InvalidArgument, "invalid resource name, size must be an integer: %s", size)
 	}
 	if size < 0 {
-		return d, status.Errorf(codes.InvalidArgument, "invalid resource name, fourth component (size) must be non-negative: %d", size)
+		return d, c, status.Errorf(codes.InvalidArgument, "invalid resource name, size must be non-negative: %d", size)
 	}
 	d, err = digest.New(hash, size)
 	if err != nil {
-		return d, status.Errorf(codes.InvalidArgument, "invalid resource name, third component is not a valid digest: %s => %s", hash, err)
+		return d, c, status.Errorf(codes.InvalidArgument, "invalid resource name, hash is not a valid digest: %s => %s", hash, err)
 	}
 
-	return d, nil
+	return d, c, nil
 }
 
 // parseWriteResource parses a WriteRequest.ResourceName and returns the validated Digest and upload ID.
@@ -155,7 +189,7 @@ func (s *Service) Read(request *bspb.ReadRequest, server bspb.ByteStream_ReadSer
 }
 
 func (s *Service) read(request *bspb.ReadRequest, server bspb.ByteStream_ReadServer) error {
-	d, err := parseReadResource(request.ResourceName)
+	d, c, err := parseReadResource(request.ResourceName)
 	if err != nil {
 		return err
 	}
@@ -168,13 +202,9 @@ func (s *Service) read(request *bspb.ReadRequest, server bspb.ByteStream_ReadSer
 	if request.ReadOffset > d.Size {
 		return status.Error(codes.OutOfRange, "offset is greater than the size of the file")
 	}
-
-	// Prepare a buffer to read the file into.
-	bufSize := maxChunkSize
-	if request.ReadLimit > 0 && request.ReadLimit < bufSize {
-		bufSize = request.ReadLimit
+	if c != repb.Compressor_IDENTITY && request.ReadLimit != 0 {
+		return status.Error(codes.InvalidArgument, "read_limit must be zero when reading compressed blob")
 	}
-	buf := make([]byte, bufSize)
 
 	// Open the file and seek to the offset.
 	f, err := s.cas.Open(d, request.ReadOffset, request.ReadLimit)
@@ -189,6 +219,23 @@ func (s *Service) read(request *bspb.ReadRequest, server bspb.ByteStream_ReadSer
 		// Safe to ignore, because we're only reading.
 		_ = f.Close()
 	}()
+
+	switch c {
+	case repb.Compressor_IDENTITY:
+		return readUncompressedChunks(f, request.ReadLimit, server)
+	case repb.Compressor_ZSTD:
+		return readWithZSTD(f, server)
+	}
+	return nil
+}
+
+func readUncompressedChunks(f io.ReadCloser, readLimit int64, server bspb.ByteStream_ReadServer) error {
+	// Prepare a buffer to read the file into.
+	bufSize := maxChunkSize
+	if readLimit > 0 && readLimit < bufSize {
+		bufSize = readLimit
+	}
+	buf := make([]byte, bufSize)
 
 	// Send the requested data to the client in chunks.
 	for {
@@ -207,7 +254,27 @@ func (s *Service) read(request *bspb.ReadRequest, server bspb.ByteStream_ReadSer
 			return status.Errorf(codes.Internal, "failed to read data from file: %v", err)
 		}
 	}
+	return nil
+}
 
+func readWithZSTD(f io.ReadCloser, server bspb.ByteStream_ReadServer) error {
+	var b bytes.Buffer
+	enc, err := zstd.NewWriter(&b)
+	if err != nil {
+		return status.Error(codes.Internal, err.Error())
+	}
+	_, err = io.Copy(enc, f)
+	if err != nil {
+		enc.Close()
+		return status.Error(codes.Internal, err.Error())
+	}
+	enc.Close()
+	err = server.Send(&bspb.ReadResponse{
+		Data: b.Bytes(),
+	})
+	if err != nil {
+		return status.Errorf(codes.Internal, "failed to send data to client: %v", err)
+	}
 	return nil
 }
 

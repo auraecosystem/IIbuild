@@ -94,6 +94,30 @@
       },
       "revId": "90d11a7bbebc283a745cc22f7f4013512584160d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f5193a6a_b56f9410",
+        "filename": "siso/reapi/bytestreamio/bytestreamio.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-03T07:31:12Z",
+      "side": 1,
+      "message": "I confirmed locally that the chunks are made as expected.\n\n```\n# Sending 10 * 1024 * 1024 + 1 bytes of data\nreceived 2097152 from client\nreceived 2097152 from client\nreceived 2097152 from client\nreceived 2097152 from client\nreceived 2097152 from client\nreceived 1 from client\nreceived 0 from client\n2025/09/03 16:28:45 ✅ Write(projects/siso-test/instances/default_instance/uploads/9ccd1a2d-f780-43d4-8efa-6c3ccb4cbfeb/blobs/0c2725e0d4ae4ae669bdd6c88b253997198efb67d962d217c52e6cbfd318fe0c/10485761) \u003d\u003e OK\n````",
+      "parentUuid": "19f429c5_e83273e8",
+      "range": {
+        "startLine": 147,
+        "startChar": 8,
+        "endLine": 147,
+        "endChar": 27
+      },
+      "revId": "90d11a7bbebc283a745cc22f7f4013512584160d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

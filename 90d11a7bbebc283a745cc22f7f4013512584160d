@@ -70,6 +70,30 @@
       },
       "revId": "90d11a7bbebc283a745cc22f7f4013512584160d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "19f429c5_e83273e8",
+        "filename": "siso/reapi/bytestreamio/bytestreamio.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-03T07:18:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a72cbccb_8d469355",
+      "range": {
+        "startLine": 147,
+        "startChar": 8,
+        "endLine": 147,
+        "endChar": 27
+      },
+      "revId": "90d11a7bbebc283a745cc22f7f4013512584160d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

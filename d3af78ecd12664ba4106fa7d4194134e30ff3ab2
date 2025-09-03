@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "0e6554a9_ac55f394",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-03T12:39:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "585ae4f4_4f36c941",
+      "range": {
+        "startLine": 13,
+        "startChar": 27,
+        "endLine": 13,
+        "endChar": 29
+      },
+      "revId": "d3af78ecd12664ba4106fa7d4194134e30ff3ab2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "76c6badb_c1b47f7e",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 4
@@ -64,6 +88,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "968cb362_fa90f1c0",
+        "filename": "infra/generate_android_bp.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-03T12:39:31Z",
+      "side": 1,
+      "message": "Ah, yeah... thanks, I added a TODO for now.",
+      "parentUuid": "582b570e_04aefca6",
+      "range": {
+        "startLine": 31,
+        "startChar": 13,
+        "endLine": 31,
+        "endChar": 17
+      },
+      "revId": "d3af78ecd12664ba4106fa7d4194134e30ff3ab2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "edac1c5b_82e878ea",
@@ -77,6 +125,30 @@
       "writtenOn": "2025-08-29T08:59:23Z",
       "side": 1,
       "message": "Curious what\u0027s the reason behind this (does it need a comment?)",
+      "range": {
+        "startLine": 156,
+        "startChar": 12,
+        "endLine": 156,
+        "endChar": 67
+      },
+      "revId": "d3af78ecd12664ba4106fa7d4194134e30ff3ab2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b87899e0_ef631869",
+        "filename": "infra/generate_android_bp.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 156,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-03T12:39:31Z",
+      "side": 1,
+      "message": "Added a comment :)",
+      "parentUuid": "edac1c5b_82e878ea",
       "range": {
         "startLine": 156,
         "startChar": 12,
@@ -110,6 +182,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9cd6738c_5c6d11d1",
+        "filename": "infra/generate_android_bp.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-03T12:39:31Z",
+      "side": 1,
+      "message": "Oh yeah, much better. Thanks!",
+      "parentUuid": "354f017a_1430fa38",
+      "range": {
+        "startLine": 186,
+        "startChar": 8,
+        "endLine": 186,
+        "endChar": 15
+      },
+      "revId": "d3af78ecd12664ba4106fa7d4194134e30ff3ab2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5c7b6832_14a8e920",
@@ -123,6 +219,30 @@
       "writtenOn": "2025-08-29T08:59:23Z",
       "side": 1,
       "message": "Should we have some sort of \"AUTO-GENERATED - DO NOT EDIT use `infra/generate_android_bp.py` instead of editing this file\" header as well?",
+      "range": {
+        "startLine": 230,
+        "startChar": 0,
+        "endLine": 230,
+        "endChar": 19
+      },
+      "revId": "d3af78ecd12664ba4106fa7d4194134e30ff3ab2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffd5dcb7_760ee6fb",
+        "filename": "infra/generate_android_bp.py",
+        "patchSetId": 4
+      },
+      "lineNbr": 230,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-03T12:39:31Z",
+      "side": 1,
+      "message": "Good idea, thanks! Added.",
+      "parentUuid": "5c7b6832_14a8e920",
       "range": {
         "startLine": 230,
         "startChar": 0,

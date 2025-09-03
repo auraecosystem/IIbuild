@@ -1,0 +1,106 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b0200b0e_67905500",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-03T08:53:25Z",
+      "side": 1,
+      "message": "switch fields[i] {\n?",
+      "revId": "32a3a942159ec7967cab8ba4239754dfa2796a2e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12575a30_cd6cca88",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-03T08:53:25Z",
+      "side": 1,
+      "message": "extract compressor here, like parseWriteResource ?",
+      "revId": "32a3a942159ec7967cab8ba4239754dfa2796a2e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4befa79_8a71aa15",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 427,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-03T08:53:25Z",
+      "side": 1,
+      "message": "switch comp {\n?",
+      "revId": "32a3a942159ec7967cab8ba4239754dfa2796a2e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "91b90fa3_6893c803",
+        "filename": "siso/reapi/reapi_test.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 158,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-03T08:53:25Z",
+      "side": 1,
+      "message": "t.Context()\n?",
+      "revId": "32a3a942159ec7967cab8ba4239754dfa2796a2e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3aee6c50_d053f551",
+        "filename": "siso/reapi/reapi_test.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-03T08:53:25Z",
+      "side": 1,
+      "message": "ah, ld is bytes.NewReader, so it will use WriteTo to write full data once by io.Copy",
+      "revId": "32a3a942159ec7967cab8ba4239754dfa2796a2e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f5cd64f_fe2f23f7",
+        "filename": "siso/reapi/reapi_test.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-03T08:53:25Z",
+      "side": 1,
+      "message": "t.Context()",
+      "revId": "32a3a942159ec7967cab8ba4239754dfa2796a2e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

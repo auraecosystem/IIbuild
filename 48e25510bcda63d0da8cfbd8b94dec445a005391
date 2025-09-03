@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8f0bd760_1d273b8a",
+        "filename": "infra/generate_android_bp.py",
+        "patchSetId": 9
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-03T12:41:49Z",
+      "side": 1,
+      "message": "@lamontjones@chromium.org Thank you so much for the suggestions in ag/35392588 - I applied them here. I think the last remaining work is to map the dependencies to Soong module names.\n\nLet us know if some of these deps are particularly difficult and we can try to remove them.",
+      "range": {
+        "startLine": 128,
+        "startChar": 0,
+        "endLine": 128,
+        "endChar": 42
+      },
+      "revId": "48e25510bcda63d0da8cfbd8b94dec445a005391",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

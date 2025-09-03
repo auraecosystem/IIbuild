@@ -141,6 +141,12 @@ func (w *Writer) Write(buf []byte) (int, error) {
 	if w.ok {
 		return len(buf), nil
 	}
+	n := len(buf)
+	const streamBufSize = 2 * 1024 * 1024 // 2MB, since grpc default max recv size is 4MB.
+	if n > streamBufSize {
+		buf = buf[:streamBufSize]
+		n = streamBufSize
+	}
 	err := w.wr.Send(&pb.WriteRequest{
 		ResourceName: w.resname,
 		WriteOffset:  w.offset,
@@ -155,8 +161,8 @@ func (w *Writer) Write(buf []byte) (int, error) {
 	if err != nil {
 		return 0, fmt.Errorf("failed to send for %s: %w", w.name, err)
 	}
-	w.offset += int64(len(buf))
-	return len(buf), nil
+	w.offset += int64(n)
+	return n, nil
 }
 
 // Close closes the writer.

@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"compress/flate"
 	"context"
 	"errors"
@@ -107,6 +108,11 @@ func (c *Client) useCompressedBlob(d digest.Digest) bool {
 // getCompressor returns a compressor for ByteStream Read/Write APIs.
 func (c *Client) getCompressor() rpb.Compressor_Value {
 	return c.opt.compressor
+}
+
+// getCompressorForBatchUpdateBlobs returns a compressor for BatchUpdateBlobs API.
+func (c *Client) getCompressorForBatchUpdateBlobs() rpb.Compressor_Value {
+	return c.opt.compressorForBatchUpdateBlobs
 }
 
 // resourceName constructs a resource name for reading the blob identified by the digest.
@@ -503,7 +509,7 @@ func separateBlobs(instance string, blobs []digest.Digest, byteLimit int64) (sma
 // uploadWithBatchUpdateBlobs uploads blobs using BatchUpdateBlobs RPC.
 // The blobs will be bundled into multiple batches that fit in the size limit.
 func (c *Client) uploadWithBatchUpdateBlobs(ctx context.Context, digests []digest.Digest, uploads map[digest.Digest]*uploadOp, ds *digest.Store, byteLimit int64) ([]missingBlob, error) {
-	blobReqs, missingBlobs := blobsToUpload(ctx, digests, ds)
+	blobReqs, missingBlobs := c.blobsToUpload(ctx, digests, ds)
 
 	// Bundle the blobs to multiple batch requests.
 	batchReqs := createBatchUpdateBlobsRequests(c.opt.Instance, blobReqs, byteLimit)
@@ -557,7 +563,7 @@ func (c *Client) uploadWithBatchUpdateBlobs(ctx context.Context, digests []diges
 }
 
 // blobsToUpload returns a list of blobs to upload by looking up the digest store.
-func blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store) ([]*rpb.BatchUpdateBlobsRequest_Request, []missingBlob) {
+func (c *Client) blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store) ([]*rpb.BatchUpdateBlobsRequest_Request, []missingBlob) {
 	var wg sync.WaitGroup
 	type res struct {
 		err error
@@ -576,7 +582,7 @@ func blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store)
 			var b []byte
 			err := FileSemaphore.Do(ctx, func(ctx context.Context) error {
 				var err error
-				b, err = readAll(ctx, data)
+				b, err = c.readAllForBatchUpload(ctx, blob, data)
 				return err
 			})
 			if err != nil {
@@ -584,8 +590,9 @@ func blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store)
 				return
 			}
 			result.req = &rpb.BatchUpdateBlobsRequest_Request{
-				Digest: data.Digest().Proto(),
-				Data:   b,
+				Digest:     data.Digest().Proto(),
+				Data:       b,
+				Compressor: c.getCompressorForBatchUpdateBlobs(),
 			}
 		}(blobs[i], &results[i])
 	}
@@ -640,21 +647,31 @@ func createBatchUpdateBlobsRequests(instance string, blobReqs []*rpb.BatchUpdate
 	return batchReqs
 }
 
-func readAll(ctx context.Context, data digest.Data) ([]byte, error) {
-	var buf []byte
+func (c *Client) readAllForBatchUpload(ctx context.Context, blob digest.Digest, data digest.Data) ([]byte, error) {
+	var ret []byte
 	err := retry.Do(ctx, func() error {
+		var b bytes.Buffer
+		w, err := c.newEncoder(&b, blob)
+		if err != nil {
+			return err
+		}
 		r, err := data.Open(ctx)
 		if err != nil {
 			return err
 		}
 		defer r.Close()
-		buf, err = io.ReadAll(r)
-		return err
+		_, err = io.Copy(w, r)
+		if err != nil {
+			return err
+		}
+		w.Close()
+		ret = b.Bytes()
+		return nil
 	})
 	if err != nil {
 		return nil, err
 	}
-	return buf, nil
+	return ret, nil
 }
 
 func (c *Client) uploadWithByteStream(ctx context.Context, digests []digest.Digest, uploads map[digest.Digest]*uploadOp, ds *digest.Store) []missingBlob {

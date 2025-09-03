@@ -46,6 +46,30 @@
       },
       "revId": "90d11a7bbebc283a745cc22f7f4013512584160d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a72cbccb_8d469355",
+        "filename": "siso/reapi/bytestreamio/bytestreamio.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-03T07:13:43Z",
+      "side": 1,
+      "message": "ah, io.Copy doesn\u0027t handle partial write, but failed with short write error...",
+      "parentUuid": "fddf7ef3_ebde9452",
+      "range": {
+        "startLine": 147,
+        "startChar": 8,
+        "endLine": 147,
+        "endChar": 27
+      },
+      "revId": "90d11a7bbebc283a745cc22f7f4013512584160d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

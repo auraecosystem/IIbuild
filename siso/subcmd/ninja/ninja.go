@@ -31,11 +31,11 @@ import (
 	"cloud.google.com/go/compute/metadata"
 	"cloud.google.com/go/logging"
 	"cloud.google.com/go/profiler"
-	"contrib.go.opencensus.io/exporter/stackdriver"
 	log "github.com/golang/glog"
 	"github.com/google/subcommands"
 	"github.com/google/uuid"
 	"github.com/klauspost/cpuid/v2"
+	smetric "go.opentelemetry.io/otel/sdk/metric"
 	"golang.org/x/sync/errgroup"
 	mrpb "google.golang.org/genproto/googleapis/api/monitoredres"
 	rspb "google.golang.org/genproto/googleapis/devtools/resultstore/v2"
@@ -695,9 +695,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 			monitoring.ExportBuildMetrics(ctx, time.Since(c.started), cacheHitRatio, isErr)
 
 			spin.Start("finishing upload metrics to Cloud monitoring")
-			e.StopMetricsExporter()
-			e.Flush()
-			cerr := e.Close()
+			cerr := e.Shutdown(ctx)
 			if cerr != nil {
 				clog.Warningf(ctx, "failed to close Cloud monitoring exporter: %v", cerr)
 			}
@@ -1388,9 +1386,10 @@ func (c *Command) initCloudTrace(ctx context.Context, projectID string, credenti
 	return traceExporter
 }
 
-func (c *Command) initCloudMonitoring(ctx context.Context, credential cred.Cred, projectID, prefix, rbeProjectID string, labels map[string]string) (*stackdriver.Exporter, error) {
+func (c *Command) initCloudMonitoring(ctx context.Context, credential cred.Cred, projectID, prefix, rbeProjectID string, labels map[string]string) (*smetric.MeterProvider, error) {
 	clog.Infof(ctx, "enable cloud monitoring in %s", projectID)
-	if err := monitoring.SetupViews(ctx, c.version, labels); err != nil {
+	views, err := monitoring.SetupViews(ctx, c.version, labels)
+	if err != nil {
 		return nil, err
 	}
 	return monitoring.NewExporter(
@@ -1399,6 +1398,7 @@ func (c *Command) initCloudMonitoring(ctx context.Context, credential cred.Cred,
 		prefix,
 		rbeProjectID,
 		credential.ClientOptions(),
+		views,
 	)
 }
 

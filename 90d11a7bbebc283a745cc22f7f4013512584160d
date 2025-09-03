@@ -22,6 +22,30 @@
       },
       "revId": "90d11a7bbebc283a745cc22f7f4013512584160d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fddf7ef3_ebde9452",
+        "filename": "siso/reapi/bytestreamio/bytestreamio.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-03T06:08:49Z",
+      "side": 1,
+      "message": "I tested with this change locally. But, it seems the server (Kajiya) receives only the first chunk.\n\n\u003e 2025/09/03 15:07:09 🚨 Write(projects/siso-test/instances/default_instance/uploads/d01f3f52-fd0d-458c-af4c-47c7df946043/blobs/e5b844cc57f57094ea4585e235f36c78c1cd222262bb89d53c94dcb4d6b3e55d/10485760) \u003d\u003e Error: rpc error: code \u003d InvalidArgument desc \u003d computed digest 5647f05ec18958947d32874eeb788fa396a05d0bab7c1b71f112ceb7e9b31eee/2097152 did not match expected digest e5b844cc57f57094ea4585e235f36c78c1cd222262bb89d53c94dcb4d6b3e55d/10485760",
+      "parentUuid": "87960181_33352df7",
+      "range": {
+        "startLine": 147,
+        "startChar": 8,
+        "endLine": 147,
+        "endChar": 27
+      },
+      "revId": "90d11a7bbebc283a745cc22f7f4013512584160d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

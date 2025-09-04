@@ -33,6 +33,24 @@
       "message": "just send chunks of b.Bytes() at most 2MB or so?",
       "revId": "f9053950a82723f47ac4601b58723abe930f76bc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "12de66fa_4398bd52",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 17
+      },
+      "lineNbr": 304,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T14:50:06Z",
+      "side": 1,
+      "message": "Ideally, I want to stream the compressed data in chunks, similar to what we discussed for bytestream write. So, I already added a TODO on the function. \nWill follow it up in another CL.",
+      "parentUuid": "e07fb1b4_7b06e0d6",
+      "revId": "f9053950a82723f47ac4601b58723abe930f76bc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

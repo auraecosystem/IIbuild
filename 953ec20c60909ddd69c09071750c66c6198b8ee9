@@ -22,6 +22,30 @@
       },
       "revId": "953ec20c60909ddd69c09071750c66c6198b8ee9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "208cb01d_ec0ecc4c",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 347,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-04T13:00:28Z",
+      "side": 1,
+      "message": "yeah. should not keep such *uploadOp.\nbetter to remove such error uploadOp, and try uploading it again in next goroutine.",
+      "parentUuid": "3066c1ea_19aaa7b5",
+      "range": {
+        "startLine": 345,
+        "startChar": 0,
+        "endLine": 347,
+        "endChar": 0
+      },
+      "revId": "953ec20c60909ddd69c09071750c66c6198b8ee9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

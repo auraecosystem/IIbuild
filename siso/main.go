@@ -3,6 +3,7 @@
 // found in the LICENSE file.
 
 // Siso is a Ninja-compatible build system optimized for remote execution.
+// Additional comment.
 package main
 
 import (

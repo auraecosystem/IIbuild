@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0a9fb052_41c14bf9",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 580,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T13:23:54Z",
+      "side": 1,
+      "message": "Why does this need to delete d from checkBlobs? It will be gone at the next loop?",
+      "range": {
+        "startLine": 580,
+        "startChar": 0,
+        "endLine": 580,
+        "endChar": 26
+      },
+      "revId": "461a5d892499df68b6698a738df3cb698824bf1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

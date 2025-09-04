@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "078c4a61_8c1a02a5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T03:33:27Z",
+      "side": 1,
+      "message": "https://ci.chromium.org/ui/p/infra/builders/try/buildinfra-try-win/b8704691826372587681/overview\n\u003e CIPD(\u0027ensure_installed\u0027) failed with: failed to resolve infra/3pp/tools/go/windows-amd64@version:3@1.24.7 (line 1): no such tag\n\nThe Windows go package isn\u0027t ready, yet?",
+      "revId": "eb764076a15b356e7b805377a3ac505736c616e3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

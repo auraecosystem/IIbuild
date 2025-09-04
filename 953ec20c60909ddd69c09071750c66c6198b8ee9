@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3066c1ea_19aaa7b5",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 347,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T12:26:54Z",
+      "side": 1,
+      "message": "This looks like changing when `errors.Is(uop.err, errUploadNotFinished)`. Is my understanding correct?",
+      "range": {
+        "startLine": 345,
+        "startChar": 0,
+        "endLine": 347,
+        "endChar": 0
+      },
+      "revId": "953ec20c60909ddd69c09071750c66c6198b8ee9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

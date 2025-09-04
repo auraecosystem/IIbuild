@@ -159,6 +159,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0f5e8f4c_c3dd6c59",
+        "filename": "siso/reapi/reapi_test.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-04T13:56:43Z",
+      "side": 1,
+      "message": "hmm, can we use more simplified version of service config for test here?\nI think we don\u0027t need to use such long timeout for test, for example.",
+      "parentUuid": "a410b087_1a13dc36",
+      "revId": "59e2046978321ae3ab860c7997367638e5e40d63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "990cb955_c5f54846",

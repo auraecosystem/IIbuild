@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "484d5782_01987d49",
+        "filename": "siso/README.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-09-04T05:13:08Z",
+      "side": 1,
+      "message": "Change wording or remove?",
+      "range": {
+        "startLine": 127,
+        "startChar": 3,
+        "endLine": 127,
+        "endChar": 37
+      },
+      "revId": "8e7c3573f1bd62a8a58c5f7f0ab9e2e8d80f64f7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

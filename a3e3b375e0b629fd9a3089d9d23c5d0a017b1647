@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "65039e22_73f28b8b",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 176,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T06:37:12Z",
+      "side": 1,
+      "message": "Discussed offline: This is for metrics.",
+      "range": {
+        "startLine": 176,
+        "startChar": 26,
+        "endLine": 176,
+        "endChar": 38
+      },
+      "revId": "a3e3b375e0b629fd9a3089d9d23c5d0a017b1647",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c74b720a_383548af",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 14

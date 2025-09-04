@@ -39,6 +39,30 @@
       },
       "revId": "04c5b860e830650461c6dc2e41a10fe9374f8fbd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "518a6a0d_ca539c77",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-09-04T06:15:36Z",
+      "side": 1,
+      "message": "Resolving - we have found how to set the system metadata correctly.",
+      "parentUuid": "8bb5fcdc_252eabcf",
+      "range": {
+        "startLine": 86,
+        "startChar": 0,
+        "endLine": 88,
+        "endChar": 0
+      },
+      "revId": "04c5b860e830650461c6dc2e41a10fe9374f8fbd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

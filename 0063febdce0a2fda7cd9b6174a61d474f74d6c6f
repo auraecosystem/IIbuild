@@ -1,6 +1,46 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ed1faab8_4e8fb178",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 17
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T12:03:51Z",
+      "side": 1,
+      "message": "All right, it should be enough for testing it on our staging.",
+      "revId": "0063febdce0a2fda7cd9b6174a61d474f74d6c6f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "03ca27b6_8b0fe810",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 17
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T12:03:51Z",
+      "side": 1,
+      "message": "nit: you can set `semconv.ServiceNamespaceKey.String(rbeProject)` directly here. And `staticResourceLabels` isn\u0027t necessary.",
+      "range": {
+        "startLine": 179,
+        "startChar": 26,
+        "endLine": 179,
+        "endChar": 46
+      },
+      "revId": "0063febdce0a2fda7cd9b6174a61d474f74d6c6f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "91a47f6f_0d94b2a7",

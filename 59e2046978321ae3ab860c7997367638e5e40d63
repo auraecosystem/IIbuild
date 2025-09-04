@@ -156,6 +156,24 @@
       "message": "can we test fakere.CAS that upload actually comes with compression?\ne.g. export counter ({blobs/stream} x {identity/zstd} for upload) and check that?",
       "revId": "59e2046978321ae3ab860c7997367638e5e40d63",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2386eb20_546fd3de",
+        "filename": "siso/reapi/reapi_test.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T11:21:21Z",
+      "side": 1,
+      "message": "`fakere.CAS` is the one that store the blobs. The blobstore.Service is the one that does compression/decompression.\nhttps://pkg.go.dev/go.chromium.org/build/kajiya/blobstore#Service\n\nI will try recording the stats for testing purpose as a followup. Left a TODO for now.",
+      "parentUuid": "990cb955_c5f54846",
+      "revId": "59e2046978321ae3ab860c7997367638e5e40d63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

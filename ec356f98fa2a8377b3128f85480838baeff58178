@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e54d809e_5fec5776",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T02:38:29Z",
+      "side": 0,
+      "message": "The generic node is defined in the GCP otel library here. \nhttps://github.com/GoogleCloudPlatform/opentelemetry-operations-go/blob/20c2f35a1fd4fcfb3dec7c7b6028ca7656c5cd73/internal/resourcemapping/resourcemapping.go#L155\n\nSo you can set these attributes somehow so that the GCP otel can set the same labels as before.",
+      "range": {
+        "startLine": 134,
+        "startChar": 0,
+        "endLine": 140,
+        "endChar": 0
+      },
+      "revId": "ec356f98fa2a8377b3128f85480838baeff58178",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,9 +1,3 @@
-// Copyright 2025 The Chromium Authors
-// Use of this source code is governed by a BSD-style license that can be
-// found in the LICENSE file.
-
-// gong is an experimental Go implementation of the GN meta-build system.
-package main
 
 import (
 	"context"
@@ -21,7 +15,7 @@ import (
 
 func main() {
 	// Wraps gongMain() because os.Exit() doesn't wait defers.
-	os.Exit(gongMain())
+os.Exit(gongMain())
 }
 
 func gongMain() int {
@@ -40,7 +34,7 @@ Use "gong help [command]" for more information about a command.
 	flag.Parse()
 
 	// Flush the log on exit to not lose any messages.
-	defer log.Flush()
+defer log.Flush()
 
 	// Print a stack trace when a panic occurs.
 	defer func() {

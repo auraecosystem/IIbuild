@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8423df0e_96e34cbe",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T03:32:21Z",
+      "side": 1,
+      "message": "Cool! Thank you for making this quickly!",
+      "revId": "04c5b860e830650461c6dc2e41a10fe9374f8fbd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8bb5fcdc_252eabcf",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T03:32:21Z",
+      "side": 1,
+      "message": "Will they be showed up as metrics labels, rather than resource labels? I will check that locally.",
+      "range": {
+        "startLine": 86,
+        "startChar": 0,
+        "endLine": 88,
+        "endChar": 0
+      },
+      "revId": "04c5b860e830650461c6dc2e41a10fe9374f8fbd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

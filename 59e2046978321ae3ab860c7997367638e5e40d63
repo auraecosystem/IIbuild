@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ca55f40d_ba13b461",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T07:14:28Z",
+      "side": 1,
+      "message": "Thank you. It\u0027s much simper now.",
+      "parentUuid": "b5c7e25b_5df5f557",
+      "revId": "59e2046978321ae3ab860c7997367638e5e40d63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3d5bd1ce_59507257",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fbc9eaac_d74029e0",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 437,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T07:14:28Z",
+      "side": 1,
+      "message": "Discussed offline: the decoder can work on the stream without buffering the entire data. I left a TODO.",
+      "parentUuid": "3d5bd1ce_59507257",
+      "revId": "59e2046978321ae3ab860c7997367638e5e40d63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "010bcc90_6fb6816b",
@@ -48,6 +84,24 @@
       "writtenOn": "2025-09-04T06:35:02Z",
       "side": 1,
       "message": "zstd.NewReader(bytes.NewReader(buf))\n\nand io.Copy to tempFile ?",
+      "revId": "59e2046978321ae3ab860c7997367638e5e40d63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "27623471_ce9bacf9",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 450,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T07:14:28Z",
+      "side": 1,
+      "message": "Ah, that\u0027s also simpler. Thanks. I changed it to use a multi writer so that it can be sent to the hasher.",
+      "parentUuid": "010bcc90_6fb6816b",
       "revId": "59e2046978321ae3ab860c7997367638e5e40d63",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

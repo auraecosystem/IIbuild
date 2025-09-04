@@ -22,6 +22,30 @@
       },
       "revId": "fb817b9da4c295bc73481d4226fe547a8c57c126",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a5cf4fb_d7732401",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-09-04T06:32:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "89c6785c_9c306c63",
+      "range": {
+        "startLine": 72,
+        "startChar": 1,
+        "endLine": 72,
+        "endChar": 46
+      },
+      "revId": "fb817b9da4c295bc73481d4226fe547a8c57c126",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

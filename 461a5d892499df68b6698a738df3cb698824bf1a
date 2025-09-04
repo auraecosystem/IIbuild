@@ -46,6 +46,30 @@
       },
       "revId": "461a5d892499df68b6698a738df3cb698824bf1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dda7b75b_d7133887",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 580,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T13:31:37Z",
+      "side": 1,
+      "message": "Ah, this is for the `for d:\u003d range checkBlobs` just below.",
+      "parentUuid": "055a7f7c_2ed6307b",
+      "range": {
+        "startLine": 580,
+        "startChar": 0,
+        "endLine": 580,
+        "endChar": 26
+      },
+      "revId": "461a5d892499df68b6698a738df3cb698824bf1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

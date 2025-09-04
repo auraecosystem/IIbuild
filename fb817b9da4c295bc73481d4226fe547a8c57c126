@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "89c6785c_9c306c63",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T06:26:14Z",
+      "side": 1,
+      "message": "nit: I found other examples that set error handler which look a bit easier than defining a struct like this.\nhttps://source.chromium.org/chromium/infra/infra_superproject/+/main:infra/go/src/go.chromium.org/luci/server/server.go;l\u003d2967;drc\u003da649eddb51e06bafcb5d63c2e0ac162601385e7e",
+      "range": {
+        "startLine": 72,
+        "startChar": 1,
+        "endLine": 72,
+        "endChar": 46
+      },
+      "revId": "fb817b9da4c295bc73481d4226fe547a8c57c126",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

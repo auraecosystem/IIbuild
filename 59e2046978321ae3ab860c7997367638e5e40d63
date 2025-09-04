@@ -141,6 +141,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a410b087_1a13dc36",
+        "filename": "siso/reapi/reapi_test.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-04T11:32:53Z",
+      "side": 1,
+      "message": "Ah, misunderstood the previous comment. \nYeah, it seems the service config is necessary. the connection didn\u0027t work without it. Haven\u0027t checked which one is essential, though.",
+      "parentUuid": "b77a9941_9729a9a8",
+      "revId": "59e2046978321ae3ab860c7997367638e5e40d63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "990cb955_c5f54846",

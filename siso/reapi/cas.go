@@ -317,24 +317,26 @@ func (c *Client) UploadAll(ctx context.Context, ds *digest.Store) (numUploaded i
 
 	defer func() {
 		for d, uop := range newBlobs {
-			switch {
-			case uop.err == nil:
+			if uop.err == nil {
 				c.knownDigests.CompareAndSwap(d, uop, true)
-			case errors.Is(uop.err, errUploadNotFinished):
+				continue
+			}
+			var s string
+			if data, ok := ds.Get(d); ok {
+				s = data.String()
+			} else {
+				s = d.String()
+			}
+			if errors.Is(uop.err, errUploadNotFinished) {
 				if err != nil {
 					uop.err = err
 				}
+				clog.Warningf(ctx, "upload %s not finished: %v", s, err)
 				close(uop.ch)
-			default:
-				var s string
-				if data, ok := ds.Get(d); ok {
-					s = data.String()
-				} else {
-					s = d.String()
-				}
-				clog.Infof(ctx, "upload %s failed: %v", s, uop.err)
-				c.knownDigests.CompareAndDelete(d, uop)
+			} else {
+				clog.Warningf(ctx, "upload %s failed: %v", s, uop.err)
 			}
+			c.knownDigests.CompareAndDelete(d, uop)
 		}
 	}()
 

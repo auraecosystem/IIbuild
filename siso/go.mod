@@ -1,6 +1,6 @@
 module go.chromium.org/build/siso
 
-go 1.24.7
+go 1.25.1
 
 replace go.chromium.org/build/kajiya => ../kajiya
 

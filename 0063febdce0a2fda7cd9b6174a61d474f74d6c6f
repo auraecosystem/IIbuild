@@ -41,6 +41,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "92252fe5_7dbdc131",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 17
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-09-04T13:25:29Z",
+      "side": 1,
+      "message": "Agreed! Done.",
+      "parentUuid": "03ca27b6_8b0fe810",
+      "range": {
+        "startLine": 179,
+        "startChar": 26,
+        "endLine": 179,
+        "endChar": 46
+      },
+      "revId": "0063febdce0a2fda7cd9b6174a61d474f74d6c6f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "91a47f6f_0d94b2a7",
@@ -54,6 +78,24 @@
       "writtenOn": "2025-09-04T12:00:51Z",
       "side": 1,
       "message": "You should handle `err`. \n\n```\nif err !\u003d nil {\n  return nil, err\n}\notel.SetMeterProvider(e)\nreturn e, nil\n```",
+      "revId": "0063febdce0a2fda7cd9b6174a61d474f74d6c6f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0334a465_287cd8f2",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 17
+      },
+      "lineNbr": 1395,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-09-04T13:25:29Z",
+      "side": 1,
+      "message": "Absolutely.",
+      "parentUuid": "91a47f6f_0d94b2a7",
       "revId": "0063febdce0a2fda7cd9b6174a61d474f74d6c6f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

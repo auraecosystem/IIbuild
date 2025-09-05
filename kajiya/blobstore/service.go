@@ -6,7 +6,6 @@
 package blobstore
 
 import (
-	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -32,7 +31,7 @@ import (
 
 const (
 	// The maximum chunk size to write back to the client in Send calls.
-	maxChunkSize int64 = 2 * 1024 * 1024 // 2M
+	maxChunkSize int64 = 1024
 )
 
 // Service implements the REAPI ContentAddressableStorage and ByteStream services.
@@ -255,7 +254,7 @@ func (s *Service) read(request *bspb.ReadRequest, server bspb.ByteStream_ReadSer
 	case repb.Compressor_IDENTITY:
 		return readUncompressedChunks(f, request.ReadLimit, server)
 	case repb.Compressor_ZSTD:
-		return readWithZSTD(f, server)
+		return readWithZSTD(f, request.ReadLimit, server)
 	}
 	return nil
 }
@@ -289,23 +288,46 @@ func readUncompressedChunks(f io.ReadCloser, readLimit int64, server bspb.ByteSt
 }
 
 // TODO: Send the compressed data in chunks.
-func readWithZSTD(f io.ReadCloser, server bspb.ByteStream_ReadServer) error {
-	var b bytes.Buffer
-	enc, err := zstd.NewWriter(&b)
+func readWithZSTD(f io.ReadCloser, readLimit int64, server bspb.ByteStream_ReadServer) error {
+	// Prepare a buffer to read the file into.
+	bufSize := maxChunkSize
+	if readLimit > 0 && readLimit < bufSize {
+		bufSize = readLimit
+	}
+	buf := make([]byte, bufSize)
+	ir, iw := io.Pipe()
+	enc, err := zstd.NewWriter(iw)
 	if err != nil {
 		return status.Error(codes.Internal, err.Error())
 	}
-	_, err = io.Copy(enc, f)
-	if err != nil {
-		enc.Close()
-		return status.Error(codes.Internal, err.Error())
+	defer enc.Close()
+	encCh := make(chan error, 1)
+	go func() {
+		_, err = io.Copy(enc, f)
+		encCh <- err
+		iw.Close()
+	}()
+
+	// Send the requested data to the client in chunks.
+	for {
+		n, err := ir.Read(buf)
+		if n > 0 {
+			if err := server.Send(&bspb.ReadResponse{
+				Data: buf[:n],
+			}); err != nil {
+				return status.Errorf(codes.Internal, "failed to send data to client: %v", err)
+			}
+		}
+		if errors.Is(err, io.EOF) || errors.Is(err, io.ErrUnexpectedEOF) {
+			break
+		}
+		if err != nil {
+			return status.Errorf(codes.Internal, "failed to read data from file: %v", err)
+		}
 	}
-	enc.Close()
-	err = server.Send(&bspb.ReadResponse{
-		Data: b.Bytes(),
-	})
+	err = <-encCh
 	if err != nil {
-		return status.Errorf(codes.Internal, "failed to send data to client: %v", err)
+		return status.Errorf(codes.Internal, "failed to encode data: %v", err)
 	}
 	return nil
 }

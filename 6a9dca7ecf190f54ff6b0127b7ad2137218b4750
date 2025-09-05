@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dd80fb3d_723c4a1f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 21
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-05T02:54:14Z",
+      "side": 1,
+      "message": "Still LGTM",
+      "revId": "6a9dca7ecf190f54ff6b0127b7ad2137218b4750",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4f9bf9d7_72ad143a",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 253,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-05T02:54:14Z",
+      "side": 1,
+      "message": "nit: `enabled` may sound better.",
+      "range": {
+        "startLine": 253,
+        "startChar": 5,
+        "endLine": 253,
+        "endChar": 13
+      },
+      "revId": "6a9dca7ecf190f54ff6b0127b7ad2137218b4750",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

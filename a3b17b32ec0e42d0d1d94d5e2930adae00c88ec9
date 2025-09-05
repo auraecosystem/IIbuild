@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8d9f9a45_b2a75107",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 344,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-05T03:23:50Z",
+      "side": 1,
+      "message": "create pipe only when compression is used?",
+      "revId": "a3b17b32ec0e42d0d1d94d5e2930adae00c88ec9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c5ee9502_29cc334b",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 362,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-05T03:23:50Z",
+      "side": 1,
+      "message": "unnecessary?\n\nor considered harmful that it may fail `decCh \u003c- err` in goroutine?",
+      "revId": "a3b17b32ec0e42d0d1d94d5e2930adae00c88ec9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c703f5b9_e2b0b5fe",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 455,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-05T03:23:50Z",
+      "side": 1,
+      "message": "make(chan error, 1)\nso not blocking the following goroutine when it returns before `\u003c-decCh`",
+      "revId": "a3b17b32ec0e42d0d1d94d5e2930adae00c88ec9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5fd9ec0e_ba48ebfc",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 474,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-05T03:23:50Z",
+      "side": 1,
+      "message": "committedSize.Size\n?",
+      "revId": "a3b17b32ec0e42d0d1d94d5e2930adae00c88ec9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "33f8df5a_81a62437",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 480,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-05T03:23:50Z",
+      "side": 1,
+      "message": "iw \u003d nil\n?",
+      "revId": "a3b17b32ec0e42d0d1d94d5e2930adae00c88ec9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

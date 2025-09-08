@@ -16,6 +16,29 @@
       "message": "Fix this too",
       "revId": "beead78cd38a4cf777f7607ce9c4969834821926",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa48c42f_f682ffa8",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1211,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-08T06:46:03Z",
+      "side": 1,
+      "message": "nit: RBE-CAS",
+      "range": {
+        "startLine": 1211,
+        "startChar": 126,
+        "endLine": 1211,
+        "endChar": 131
+      },
+      "revId": "beead78cd38a4cf777f7607ce9c4969834821926",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

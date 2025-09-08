@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "14429320_37ba9b15",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1211,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-08T05:43:19Z",
+      "side": 1,
+      "message": "We will need to set this flag after rolling out this change to production.\n\nFor bot builds, `siso` recipe API is the central place to set the flag.\nhttps://source.chromium.org/chromium/infra/infra_superproject/+/main:build/recipes/recipe_modules/siso/api.py;l\u003d90;drc\u003d4b9c21955d7b5d81b73df1ae565231d3fe96bb36",
+      "range": {
+        "startLine": 1211,
+        "startChar": 71,
+        "endLine": 1211,
+        "endChar": 76
+      },
+      "revId": "8af4f0cb3f637f3ad22fc6468285d29d29e3444c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a1a07fc2_aaf6627e",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1211,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-08T05:43:19Z",
+      "side": 1,
+      "message": "I think it\u0027s more like \"build manifest\" or \"ninja files\" are more appropriate than \"build logs\". e.g. `enable_build_manifest_upload`\n\ncc: @ukai@google.com, if you have any preference on the flag name.",
+      "range": {
+        "startLine": 1211,
+        "startChar": 44,
+        "endLine": 1211,
+        "endChar": 68
+      },
+      "revId": "8af4f0cb3f637f3ad22fc6468285d29d29e3444c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

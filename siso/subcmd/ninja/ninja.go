@@ -165,6 +165,7 @@ type Command struct {
 	cloudProfilerServiceName string
 	enableCloudTrace         bool
 	enableCloudMonitoring    bool
+	enableBuildLogsUpload    bool
 	metricsLabels            string
 	metricsProject           string
 	traceThreshold           time.Duration
@@ -1207,6 +1208,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.cloudProfilerServiceName, "cloud_profiler_service_name", "siso", "cloud profiler service name")
 	flagSet.BoolVar(&c.enableCloudTrace, "enable_cloud_trace", false, "enable cloud trace")
 	flagSet.BoolVar(&c.enableCloudMonitoring, "enable_cloud_monitoring", false, "enable cloud monitoring")
+	flagSet.BoolVar(&c.enableBuildLogsUpload, "enable_build_logs_upload", false, "enable build logs upload to REAPI")
 	flagSet.StringVar(&c.metricsLabels, "metrics_labels", os.Getenv("RBE_metrics_labels"), "comma-separated arbitrary key value pairs in the form key=value, which are added to cloud monitoring metrics.")
 	flagSet.StringVar(&c.metricsProject, "metrics_project", os.Getenv("RBE_metrics_project"), "Cloud Monitoring GCP project where Siso sends action and build metrics.")
 
@@ -1612,6 +1614,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		KeepRSP:              c.debugMode.Keeprsp,
 		KeepDepfile:          c.debugMode.Keepdepfile,
 		Limits:               limits,
+		UploadLogsToREAPI:    c.enableBuildLogsUpload,
 	}
 	return bopts, func(err *error) {
 		for i := len(dones) - 1; i >= 0; i-- {

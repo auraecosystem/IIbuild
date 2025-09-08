@@ -142,6 +142,9 @@ type Options struct {
 
 	// Limits specifies resource limits.
 	Limits Limits
+
+	// Upload Build Ninja logs over REAPI
+	UploadLogsToREAPI bool
 }
 
 // Builder is a builder.
@@ -226,13 +229,14 @@ type Builder struct {
 
 	disableFastDeps atomic.Value // string
 
-	clobber         bool
-	batch           bool
-	prepare         bool
-	verbose         bool
-	verboseFailures bool
-	dryRun          bool
-	strictRemote    bool
+	clobber           bool
+	batch             bool
+	prepare           bool
+	verbose           bool
+	verboseFailures   bool
+	dryRun            bool
+	strictRemote      bool
+	uploadLogsToREAPI bool
 
 	failures failures
 
@@ -382,6 +386,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		keepRSP:              opts.KeepRSP,
 		keepDepfile:          opts.KeepDepfile,
 		rebuildManifest:      opts.RebuildManifest,
+		uploadLogsToREAPI:    opts.UploadLogsToREAPI,
 	}
 	if opts.Limits.StartLocal > 0 {
 		b.startLocalCounter.Store(int32(opts.Limits.StartLocal))
@@ -491,7 +496,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 		clog.Infof(ctx, "build %v", err)
 	}()
 
-	if b.rebuildManifest == "" && b.reapiclient != nil {
+	if b.uploadLogsToREAPI && b.rebuildManifest == "" && b.reapiclient != nil {
 		// upload build.ninja in background.
 		// if build finished earilier, we'll cancel the uploading
 		// since it would be better to finish build soon rather

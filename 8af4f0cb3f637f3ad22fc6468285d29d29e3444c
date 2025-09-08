@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "51024fee_1ac7291f",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 168,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-09-08T06:41:13Z",
+      "side": 1,
+      "message": "I like the last option! Applied.",
+      "parentUuid": "e90c618b_415cc836",
+      "revId": "8af4f0cb3f637f3ad22fc6468285d29d29e3444c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "14429320_37ba9b15",
@@ -78,6 +96,30 @@
       "side": 1,
       "message": "\"upload_build_manifest\" or \"upload_build_(ninja_)files\" ?\n\nI\u0027d like to make it true by default",
       "parentUuid": "a1a07fc2_aaf6627e",
+      "range": {
+        "startLine": 1211,
+        "startChar": 44,
+        "endLine": 1211,
+        "endChar": 68
+      },
+      "revId": "8af4f0cb3f637f3ad22fc6468285d29d29e3444c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2b59d192_56155471",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1211,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-09-08T06:41:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "938ce450_7faa76bd",
       "range": {
         "startLine": 1211,
         "startChar": 44,

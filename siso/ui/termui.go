@@ -74,20 +74,16 @@ func (s *termSpinner) Done(format string, args ...any) {
 
 // TermUI is a terminal-based UI.
 type TermUI struct {
-	width  int
-	height int
-}
-
-func (t *TermUI) init() {
-	t.width, t.height, _ = term.GetSize(int(os.Stdout.Fd()))
 }
 
 func (t *TermUI) Height() int {
-	return t.height
+	_, height, _ := term.GetSize(int(os.Stdout.Fd()))
+	return height
 }
 
 func (t *TermUI) Width() int {
-	return t.width
+	width, _, _ := term.GetSize(int(os.Stdout.Fd()))
+	return width
 }
 
 // PrintLines implements the ui.ui interface.
@@ -113,7 +109,7 @@ func (t *TermUI) PrintLines(msgs ...string) {
 		}
 		fmt.Fprintf(&buf, "\r\033[K")
 	}
-	writeLinesMaxWidth(&buf, msgs, t.width)
+	writeLinesMaxWidth(&buf, msgs, t.Width())
 	os.Stdout.Write(buf.Bytes())
 }
 

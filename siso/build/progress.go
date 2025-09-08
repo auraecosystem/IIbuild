@@ -63,6 +63,7 @@ func (p *progress) start(ctx context.Context, b *Builder) {
 	p.resultstoreUploader = b.resultstoreUploader
 	p.done = make(chan struct{})
 	p.updateStopped = make(chan struct{})
+	fmt.Print("\033[?7l")
 	go p.update(ctx, b)
 }
 
@@ -145,6 +146,7 @@ func (p *progress) update(ctx context.Context, b *Builder) {
 
 func (p *progress) stop(ctx context.Context) {
 	close(p.done)
+	fmt.Print("\033[?7h")
 	<-p.updateStopped
 }
 

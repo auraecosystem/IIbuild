@@ -173,6 +173,24 @@
       "message": "might want to know size of compressed size of largeBlob?",
       "revId": "7f1ba9883342da92dc58a693efd98779a2c66e4b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "59f5e8c5_52496c61",
+        "filename": "siso/reapi/reapi_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 228,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-09T08:11:08Z",
+      "side": 1,
+      "message": "Yes, we do. It should be possible after improving `reapitest.Fake` to record the in/out of RPC calls. Let me not do that in this CL.",
+      "parentUuid": "353ad2e2_2166c3f8",
+      "revId": "7f1ba9883342da92dc58a693efd98779a2c66e4b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

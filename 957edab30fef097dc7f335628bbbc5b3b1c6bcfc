@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0c474fe1_3ec6fae1",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-09T00:50:37Z",
+      "side": 1,
+      "message": "I think we don\u0027t want to disable line wrapping for command error etc during the progress running.",
+      "parentUuid": "c0e51730_e3767da8",
+      "revId": "957edab30fef097dc7f335628bbbc5b3b1c6bcfc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "326c57a0_0119a08e",
         "filename": "siso/ui/termui.go",
         "patchSetId": 5

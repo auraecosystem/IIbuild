@@ -123,6 +123,24 @@
       "parentUuid": "326c57a0_0119a08e",
       "revId": "957edab30fef097dc7f335628bbbc5b3b1c6bcfc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1491c0a1_f655855d",
+        "filename": "siso/ui/termui.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-09T05:40:28Z",
+      "side": 1,
+      "message": "I feel ioctl for every PrintLines seems too much.\nmaybe, it\u0027s ok to get size for every hundreds milliseconds or so?",
+      "parentUuid": "3fdb2a81_7367e47d",
+      "revId": "957edab30fef097dc7f335628bbbc5b3b1c6bcfc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

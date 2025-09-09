@@ -104,6 +104,30 @@
       },
       "revId": "993012ff4247f4c853f40bd7da8150f2af8a45f3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d28b6cd5_6fe2ad51",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 419,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-09T08:24:22Z",
+      "side": 1,
+      "message": "Ah, good to know that the order matters.",
+      "parentUuid": "8eade1f5_b3828584",
+      "range": {
+        "startLine": 416,
+        "startChar": 0,
+        "endLine": 419,
+        "endChar": 0
+      },
+      "revId": "993012ff4247f4c853f40bd7da8150f2af8a45f3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

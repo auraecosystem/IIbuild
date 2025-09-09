@@ -22,6 +22,30 @@
       },
       "revId": "41406ce79204291b176a3f1b2637a1ba34d6debd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "92942999_dcb9df56",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 654,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-09T12:08:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1d32f4a1_2f33ab64",
+      "range": {
+        "startLine": 654,
+        "startChar": 14,
+        "endLine": 654,
+        "endChar": 24
+      },
+      "revId": "41406ce79204291b176a3f1b2637a1ba34d6debd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

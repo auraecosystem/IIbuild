@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "abeb8986_398a4790",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-09T00:32:06Z",
+      "side": 1,
+      "message": "I don\u0027t like this as it may change tty and won\u0027t restore correctly when interrupted/killed.",
+      "revId": "957edab30fef097dc7f335628bbbc5b3b1c6bcfc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "326c57a0_0119a08e",
+        "filename": "siso/ui/termui.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-09T00:32:06Z",
+      "side": 1,
+      "message": "it involves ioctl syscall, so worry about performance impact.",
+      "revId": "957edab30fef097dc7f335628bbbc5b3b1c6bcfc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

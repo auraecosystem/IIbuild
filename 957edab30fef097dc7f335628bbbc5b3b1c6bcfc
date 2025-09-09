@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b8214ff0_8025c01e",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-09-09T00:52:38Z",
+      "side": 1,
+      "message": "That\u0027s a fair point, yeah. I\u0027ll roll this part of the code back.",
+      "parentUuid": "0c474fe1_3ec6fae1",
+      "revId": "957edab30fef097dc7f335628bbbc5b3b1c6bcfc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "326c57a0_0119a08e",
         "filename": "siso/ui/termui.go",
         "patchSetId": 5

@@ -88,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "77afa13b_a5a8d5c7",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 280,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-09T08:50:29Z",
+      "side": 1,
+      "message": "When it got an error, iw.Close() should send `io.EOF`, which is propagated to `io.CopyN`\u0027s err. \nIt seems `iw.CloseWithError(err)` can propagate the error without `encCh`. So, I simplified it a bit.",
+      "parentUuid": "5f676975_8ca4d7ed",
+      "revId": "7f1ba9883342da92dc58a693efd98779a2c66e4b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d6d6d94a_15631aec",

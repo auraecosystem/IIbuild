@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b4549882_2c1f3fda",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 401,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-09T07:39:36Z",
+      "side": 1,
+      "message": "It\u0027s worth mentioning that why it doesn\u0027t use the standard map for deduplication.",
+      "revId": "993012ff4247f4c853f40bd7da8150f2af8a45f3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f6d59c51_a91dee76",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 419,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-09T07:39:36Z",
+      "side": 1,
+      "message": "Does this make `in :\u003d inputs[i.idx]` faster? If so, I\u0027m curious how much it contributes.",
+      "range": {
+        "startLine": 416,
+        "startChar": 0,
+        "endLine": 419,
+        "endChar": 0
+      },
+      "revId": "993012ff4247f4c853f40bd7da8150f2af8a45f3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

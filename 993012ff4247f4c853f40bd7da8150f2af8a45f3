@@ -1,6 +1,29 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fe262db3_b9f77c6b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-09T07:42:07Z",
+      "side": 1,
+      "message": "Does it make sense to apply this technique for other places that use map for deduplication?\n\nhttps://source.chromium.org/search?q\u003dseen%20-file:%5Eout%20-file:%5Egen%20-f:subcmd\u0026ss\u003dchromium%2Fbuild:siso%2F",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 0
+      },
+      "revId": "993012ff4247f4c853f40bd7da8150f2af8a45f3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b4549882_2c1f3fda",

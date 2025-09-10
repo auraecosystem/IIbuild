@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f0b2e263_fbe84f0d",
+        "filename": "siso/ui/termui.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T06:52:04Z",
+      "side": 1,
+      "message": "data race accessing t.timer and t.height?",
+      "revId": "105d39a6c6d3551f280ce7d4d86836451de265b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c77dabe2_ce181c79",
+        "filename": "siso/ui/termui.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 99,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T06:52:04Z",
+      "side": 1,
+      "message": "data race accessing t.timer and t.width?",
+      "revId": "105d39a6c6d3551f280ce7d4d86836451de265b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

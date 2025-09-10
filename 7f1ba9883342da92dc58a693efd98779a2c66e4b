@@ -194,6 +194,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5014cf01_08971d52",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 294,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-10T03:10:11Z",
+      "side": 1,
+      "message": "Hmm, the read size is aligned now. But, it finished the stream in the middle.\n\n```\n# Kajiya log\n2097152 \u003cnil\u003e\n2097152 \u003cnil\u003e\n0 EOF \u003c- why did it get EOF here?\n2025/09/10 12:07:20 ✅ Read(projects/siso-test/instances/default_instance/compressed-blobs/zstd/643636d5f04d8d137cd80b3d4ccb6291b1b4109b490684008dd854f33d4b2d6a/10485760) \u003d\u003e OK\n\n# Siso \n    reapi_test.go:243: cl.Get()\u003d_,failed to read stream 643636d5f04d8d137cd80b3d4ccb6291b1b4109b490684008dd854f33d4b2d6a/10485760 for 643636d5f04d8d137cd80b3d4ccb6291b1b4109b490684008dd854f33d4b2d6a/10485760 large in 144.173722ms: unexpected EOF: want _,nil\n    reapitest.go:108: Serve finished: accept tcp 127.0.0.1:35565: use of closed network connection\n```",
+      "parentUuid": "2b452a9d_23e0f971",
+      "revId": "7f1ba9883342da92dc58a693efd98779a2c66e4b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "353ad2e2_2166c3f8",

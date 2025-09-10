@@ -176,6 +176,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2b452a9d_23e0f971",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 294,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T00:56:14Z",
+      "side": 1,
+      "message": "ah.\n\nhow about zstd.NewWriter(bufio.NewWriterSize(iw, bufSize)) ?",
+      "parentUuid": "ae088dee_7dca4452",
+      "revId": "7f1ba9883342da92dc58a693efd98779a2c66e4b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "353ad2e2_2166c3f8",

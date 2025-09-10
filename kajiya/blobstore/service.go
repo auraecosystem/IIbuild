@@ -16,6 +16,7 @@ import (
 	"log"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -662,6 +663,12 @@ func (s *Service) batchReadBlobs(request *repb.BatchReadBlobsRequest) (*repb.Bat
 		Responses: make([]*repb.BatchReadBlobsResponse_Response, 0, len(request.Digests)),
 	}
 
+	// Select compressor
+	comp := repb.Compressor_IDENTITY
+	if slices.Contains(request.GetAcceptableCompressors(), repb.Compressor_ZSTD) {
+		comp = repb.Compressor_ZSTD
+	}
+
 	// For each blob in the list, check if it exists in the CAS. If yes, read it from the CAS.
 	for _, d := range request.Digests {
 		// Parse the digest.
@@ -683,6 +690,18 @@ func (s *Service) batchReadBlobs(request *repb.BatchReadBlobsRequest) (*repb.Bat
 				continue
 			}
 			return nil, status.Errorf(codes.Internal, "failed to read blob: %v", err)
+		}
+
+		// Compress the data.
+		switch comp {
+		case repb.Compressor_IDENTITY:
+			// Do nothing.
+		case repb.Compressor_ZSTD:
+			enc, err := zstd.NewWriter(nil)
+			if err != nil {
+				return nil, status.Errorf(codes.Internal, "failed to create encoder: %v", err)
+			}
+			data = enc.EncodeAll(data, nil)
 		}
 
 		// The blob exists. Add a response with the data.

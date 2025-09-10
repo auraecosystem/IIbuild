@@ -9,6 +9,7 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/base64"
+	"encoding/hex"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -227,6 +228,12 @@ func toDigest(d *pb.Digest) digest.Digest {
 	if d == nil {
 		return digest.Digest{}
 	}
+	if len(d.HashBytes) != 0 {
+		return digest.Digest{
+			Hash:      hex.EncodeToString(d.HashBytes),
+			SizeBytes: d.SizeBytes,
+		}
+	}
 	return digest.Digest{
 		Hash:      d.Hash,
 		SizeBytes: d.SizeBytes,
@@ -237,8 +244,12 @@ func fromDigest(d digest.Digest) *pb.Digest {
 	if d.IsZero() {
 		return nil
 	}
+	hashBytes, err := hex.DecodeString(d.Hash)
+	if err != nil {
+		return nil
+	}
 	return &pb.Digest{
-		Hash:      d.Hash,
+		HashBytes: hashBytes,
 		SizeBytes: d.SizeBytes,
 	}
 }

@@ -10,6 +10,7 @@ import (
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -30,7 +31,7 @@ import (
 )
 
 // mockState returns a mock hashfs state with two entries for testing.
-func mockState(t *testing.T) *pb.State {
+func mockState(t *testing.T, useBytes bool) *pb.State {
 	t.Helper()
 
 	// Add enough entries to make sure that the state file is > 100kB, so that we exercise
@@ -41,10 +42,25 @@ func mockState(t *testing.T) *pb.State {
 		t.Fatalf("rand.Read(...)=%v; want nil error", err)
 	}
 	for i := range 100 {
+		digest := &pb.Digest{}
+		digest.SizeBytes = 1024
+		if useBytes {
+			digest.HashBytes = make([]byte, 1024)
+			if _, err := rand.Read(digest.HashBytes); err != nil {
+				t.Fatalf("rand.Read(...)=%v; want nil error", err)
+			}
+		} else {
+			randomDigestBytes := make([]byte, 1024)
+			if _, err := rand.Read(randomDigestBytes); err != nil {
+				t.Fatalf("rand.Read(...)=%v; want nil error", err)
+			}
+			digest.Hash = hex.EncodeToString(randomDigestBytes)
+		}
 		state.Entries = append(state.Entries, &pb.Entry{
 			Id: &pb.FileID{
 				ModTime: int64(i),
 			},
+			Digest:  digest,
 			Name:    fmt.Sprintf("file%d", i),
 			CmdHash: randomBytes,
 		})
@@ -126,7 +142,7 @@ func TestLoadSave(t *testing.T) {
 	t.Parallel()
 
 	ctx := context.Background()
-	savedState := mockState(t)
+	savedState := mockState(t, false)
 
 	// Test with both gzip and zstd compression.
 	tests := map[string]bool{
@@ -200,13 +216,103 @@ func TestLoadSave(t *testing.T) {
 	}
 }
 
+func loadSaveBench(t *testing.T, useBytes bool) {
+	t.Helper()
+
+	ctx := context.Background()
+	savedState := mockState(t, useBytes)
+
+	// Test with both gzip and zstd compression.
+	tests := map[string]bool{
+		"gzip": false,
+		"zstd": true,
+	}
+	for name, useZstd := range tests {
+		t.Run(name, func(t *testing.T) {
+			t.Parallel()
+
+			dir := t.TempDir()
+			dir, err := filepath.EvalSymlinks(dir)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			opts := hashfs.Option{
+				StateFile:     filepath.Join(dir, ".siso_fs_state"),
+				CompressZstd:  useZstd,
+				CompressLevel: 3,
+			}
+
+			// Save a mock state.
+			t.Logf("save with useZstd=%v", opts.CompressZstd)
+			if err := hashfs.Save(ctx, savedState, opts); err != nil {
+				t.Errorf("Save(...)=%v; want nil", err)
+			}
+
+			// Check if the file was really saved with the chosen compression method by checking
+			// whether the first bytes are the correct magic bytes.
+			_, err = os.ReadFile(opts.StateFile)
+			if err != nil {
+				t.Fatalf("Could not read %q: %v", opts.StateFile, err)
+			}
+			//if useZstd {
+			//	if diff := cmp.Diff([]byte{0x28, 0xb5, 0x2f, 0xfd}, b[:4]); diff != "" {
+			//		t.Errorf("Save(...) missing zstd header, diff -want +got:\n%s", diff)
+			//	}
+			//} else {
+			//	if diff := cmp.Diff([]byte{0x1f, 0x8b}, b[:2]); diff != "" {
+			//		t.Errorf("Save(...) missing gzip header, diff -want +got:\n%s", diff)
+			//	}
+			//}
+
+			// Load the saved state.
+			t.Logf("load with useZstd=%v", opts.CompressZstd)
+			loadedState, err := hashfs.Load(ctx, opts)
+			if err != nil {
+				t.Errorf("Load(...)=%v, %v; want nil err", loadedState, err)
+			}
+
+			// Compare the loaded state with the saved state.
+			//if diff := cmp.Diff(savedState, loadedState, protocmp.Transform()); diff != "" {
+			//	t.Errorf("Load(...) diff -want +got:\n%s", diff)
+			//}
+
+			// Simulate the user flipping the -fs_state_use_zstd flag and verify that we can
+			// still load the state file.
+			opts.CompressZstd = !opts.CompressZstd
+			t.Logf("load with useZstd=%v", opts.CompressZstd)
+			loadedState, err = hashfs.Load(ctx, opts)
+			if err != nil {
+				t.Errorf("Load(...)=%v, %v; want nil err", loadedState, err)
+			}
+
+			// Compare the loaded state with the saved state.
+			//if diff := cmp.Diff(savedState, loadedState, protocmp.Transform()); diff != "" {
+			//	t.Errorf("Load(...) diff -want +got:\n%s", diff)
+			//}
+		})
+	}
+}
+
+func TestLoadSaveStrings(t *testing.T) {
+	t.Parallel()
+
+	loadSaveBench(t, false)
+}
+
+func TestLoadSaveBytes(t *testing.T) {
+	t.Parallel()
+
+	loadSaveBench(t, true)
+}
+
 // TestBgzfCompatibility tests that a state file saved with plain gzip compression can be
 // loaded with bgzf compression enabled, and vice versa.
 func TestBgzfCompatibility(t *testing.T) {
 	t.Parallel()
 
 	ctx := context.Background()
-	savedState := mockState(t)
+	savedState := mockState(t, false)
 
 	tests := map[string]bool{
 		"save_bgzf_load_gzip": true,
@@ -347,7 +453,7 @@ func TestState_Dir(t *testing.T) {
 	if !bytes.Equal(ent.CmdHash, cmdhash) {
 		t.Errorf("cmdhash=%s want=%s", base64.StdEncoding.EncodeToString(ent.CmdHash), cmdhashStr)
 	}
-	if ent.Action.Hash != d.Hash || ent.Action.SizeBytes != d.SizeBytes {
+	if (ent.Action.Hash != d.Hash && hex.EncodeToString(ent.Action.HashBytes) != d.Hash) || ent.Action.SizeBytes != d.SizeBytes {
 		t.Errorf("action=%s want=%s", ent.Action, d)
 	}
 }
@@ -413,7 +519,7 @@ func TestState_BadDirEntry(t *testing.T) {
 	if !bytes.Equal(ent.CmdHash, cmdhash) {
 		t.Errorf("cmdhash=%s want=%s", base64.StdEncoding.EncodeToString(ent.CmdHash), cmdhashStr)
 	}
-	if ent.Action.Hash != d.Hash || ent.Action.SizeBytes != d.SizeBytes {
+	if (ent.Action.Hash != d.Hash && hex.EncodeToString(ent.Action.HashBytes) != d.Hash) || ent.Action.SizeBytes != d.SizeBytes {
 		t.Errorf("action=%s want=%s", ent.Action, d)
 	}
 

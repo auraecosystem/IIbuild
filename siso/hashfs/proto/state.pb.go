@@ -72,6 +72,7 @@ func (x *FileID) GetModTime() int64 {
 type Digest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Hash          string                 `protobuf:"bytes,1,opt,name=hash,proto3" json:"hash,omitempty"`
+	HashBytes     []byte                 `protobuf:"bytes,3,opt,name=hash_bytes,json=hashBytes,proto3" json:"hash_bytes,omitempty"`
 	SizeBytes     int64                  `protobuf:"varint,2,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
@@ -112,6 +113,13 @@ func (x *Digest) GetHash() string {
 		return x.Hash
 	}
 	return ""
+}
+
+func (x *Digest) GetHashBytes() []byte {
+	if x != nil {
+		return x.HashBytes
+	}
+	return nil
 }
 
 func (x *Digest) GetSizeBytes() int64 {
@@ -373,9 +381,11 @@ const file_state_proto_rawDesc = "" +
 	"\n" +
 	"\vstate.proto\x12\vsiso.hashfs\"#\n" +
 	"\x06FileID\x12\x19\n" +
-	"\bmod_time\x18\x01 \x01(\x03R\amodTime\";\n" +
+	"\bmod_time\x18\x01 \x01(\x03R\amodTime\"Z\n" +
 	"\x06Digest\x12\x12\n" +
 	"\x04hash\x18\x01 \x01(\tR\x04hash\x12\x1d\n" +
+	"\n" +
+	"hash_bytes\x18\x03 \x01(\fR\thashBytes\x12\x1d\n" +
 	"\n" +
 	"size_bytes\x18\x02 \x01(\x03R\tsizeBytes\"\xc8\x02\n" +
 	"\x05Entry\x12#\n" +

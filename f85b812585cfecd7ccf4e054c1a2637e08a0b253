@@ -16,6 +16,24 @@
       "message": "want to set acceptable_compressors ?",
       "revId": "f85b812585cfecd7ccf4e054c1a2637e08a0b253",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1087e19c_06556804",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 192,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-10T21:22:08Z",
+      "side": 1,
+      "message": "Yes, the batch read compression will be done in the next CL!",
+      "parentUuid": "52be072f_f8dc2906",
+      "revId": "f85b812585cfecd7ccf4e054c1a2637e08a0b253",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

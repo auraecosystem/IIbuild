@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "36dcaf32_53a4adfd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 9
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T06:46:29Z",
+      "side": 1,
+      "message": "siso: follow terminal resize\n\nor so?",
+      "revId": "3661168d31ffe8d7b324846a8f178197bb4ac3d0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "57db1559_5e823bd9",
         "filename": "siso/ui/termui.go",
         "patchSetId": 9

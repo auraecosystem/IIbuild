@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5b477bc6_e09da18d",
+        "filename": "kzipinfo/cmd_files.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T05:56:06Z",
+      "side": 1,
+      "message": "fileDigests :\u003d slices.Sorted(maps.Keys(allFileInfos))\n\nso no sort.Strings needed?",
+      "revId": "3317b7d8cfdc09a3e8791311815ed7446a8b4a1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "964fd048_28a326c0",
+        "filename": "kzipinfo/cmd_files.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T05:56:06Z",
+      "side": 1,
+      "message": "paths :\u003d slices.Sorted(maps.Keys(pathsMap))\n?",
+      "revId": "3317b7d8cfdc09a3e8791311815ed7446a8b4a1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f5de669f_d756864c",
+        "filename": "kzipinfo/cmd_files.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T05:56:06Z",
+      "side": 1,
+      "message": "comma-separated is good format?\n(if filename contains , ?)",
+      "revId": "3317b7d8cfdc09a3e8791311815ed7446a8b4a1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "25bc4169_80da6782",
+        "filename": "siso/ui/termui.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-09-10T06:59:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f0b2e263_fbe84f0d",
+      "revId": "105d39a6c6d3551f280ce7d4d86836451de265b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c77dabe2_ce181c79",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-09-10T06:52:04Z",
       "side": 1,
       "message": "data race accessing t.timer and t.width?",
+      "revId": "105d39a6c6d3551f280ce7d4d86836451de265b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fa25e267_7b928275",
+        "filename": "siso/ui/termui.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 99,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-09-10T06:59:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c77dabe2_ce181c79",
       "revId": "105d39a6c6d3551f280ce7d4d86836451de265b4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

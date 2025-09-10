@@ -16,6 +16,91 @@
       "message": "PTAL",
       "revId": "78d87f817e7e607f9e6f4f35b421a6d638580c3c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3267b73f_bd751a48",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 616,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T01:18:19Z",
+      "side": 1,
+      "message": "n, err \u003d r.Read(buf)\n..\n\n   buf[:n]\n\nmaybe, better to check n \u003d\u003d expectedDigest.Size?",
+      "revId": "78d87f817e7e607f9e6f4f35b421a6d638580c3c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "760b8f6c_600b4b6a",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 635,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T01:18:19Z",
+      "side": 1,
+      "message": "need to pass blob?\nit\u0027s data.Digest() ?",
+      "revId": "78d87f817e7e607f9e6f4f35b421a6d638580c3c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8557bdaa_3feee92e",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 711,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T01:18:19Z",
+      "side": 1,
+      "message": "no need w.Close() here?",
+      "revId": "78d87f817e7e607f9e6f4f35b421a6d638580c3c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "40761142_33d8e17f",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 716,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T01:18:19Z",
+      "side": 1,
+      "message": "no need w.Close() here?",
+      "revId": "78d87f817e7e607f9e6f4f35b421a6d638580c3c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0aeed6ef_c262c2b2",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 718,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-10T01:18:19Z",
+      "side": 1,
+      "message": "check err?",
+      "revId": "78d87f817e7e607f9e6f4f35b421a6d638580c3c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

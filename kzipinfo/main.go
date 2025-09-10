@@ -20,6 +20,7 @@ func main() {
 	subcommands.Register(infoCmd{}, "")
 	subcommands.Register(lsCmd{}, "")
 	subcommands.Register(showCmd{}, "")
+	subcommands.Register(filesCmd{}, "")
 
 	flag.Parse()
 	os.Exit(int(subcommands.Execute(context.Background())))

@@ -28,6 +28,8 @@ Siso is named after shiso, a herb commonly used in Japan. It's a reference to ba
   RE API platform properties used in Siso.
 - [Key difference from Ninja](./docs/ninja_diff.md) explains
   key differences from Ninja.
+- [Siso development](./docs/development.md) provides an infromation
+  for Siso developers.
 
 ## Status
 

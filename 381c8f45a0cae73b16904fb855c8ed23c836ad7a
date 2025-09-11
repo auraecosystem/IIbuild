@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5383cb5d_d2317950",
+        "filename": "siso/toolsupport/ninjautil/graph.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-11T01:13:12Z",
+      "side": 1,
+      "message": "\u003e 8192 would be just large enough for most command line?\n\nOkay, please leave a comment. So that we can revisit this later.",
+      "parentUuid": "30a02fbe_44c1ac9c",
+      "range": {
+        "startLine": 182,
+        "startChar": 0,
+        "endLine": 184,
+        "endChar": 0
+      },
+      "revId": "381c8f45a0cae73b16904fb855c8ed23c836ad7a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f1df527a_0d6c1a8a",
         "filename": "siso/toolsupport/ninjautil/graph.go",
         "patchSetId": 2
@@ -85,6 +109,30 @@
       "side": 1,
       "message": "no, old cmdhash didn\u0027t have unitSeparator",
       "parentUuid": "f1df527a_0d6c1a8a",
+      "range": {
+        "startLine": 207,
+        "startChar": 0,
+        "endLine": 207,
+        "endChar": 32
+      },
+      "revId": "381c8f45a0cae73b16904fb855c8ed23c836ad7a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "67c26dc7_918271d1",
+        "filename": "siso/toolsupport/ninjautil/graph.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 207,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-11T01:13:12Z",
+      "side": 1,
+      "message": "Ah misread it. nvm.",
+      "parentUuid": "cce21bb7_0966b0c0",
       "range": {
         "startLine": 207,
         "startChar": 0,

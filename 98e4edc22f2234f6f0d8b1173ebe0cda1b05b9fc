@@ -70,6 +70,24 @@
       "parentUuid": "f2c58085_f6d03fac",
       "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fd63f6ef_c488294b",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-12T02:34:58Z",
+      "side": 1,
+      "message": "This value is used when max_batch_total_size_bytes, so better to set slightly smaller than 4MB, so that proto size won\u0027t exceed 4MB?",
+      "parentUuid": "fe9a7e5d_c59af36e",
+      "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

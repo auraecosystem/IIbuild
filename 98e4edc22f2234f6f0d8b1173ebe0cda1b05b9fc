@@ -34,6 +34,24 @@
       "parentUuid": "905a54bf_35bc600e",
       "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f2c58085_f6d03fac",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-12T00:38:16Z",
+      "side": 1,
+      "message": "ah, then proto size limit is used if no such capabilities reported?",
+      "parentUuid": "245227c9_79486089",
+      "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

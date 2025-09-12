@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "905a54bf_35bc600e",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-12T00:18:18Z",
+      "side": 1,
+      "message": "ah, we set this as max size of proto message (not sum of blob size), and we need to keep this limitation.\n\n4MB blob sizes may exceed grpc protobuf size limit.\n\nso, we need keep each BatchUpdateBlobsRequest \n  (proto msg size \u003c 4MB) \u0026\u0026 (sum of blob size \u003c capabilities.max_batch_total_size_bytes)",
+      "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

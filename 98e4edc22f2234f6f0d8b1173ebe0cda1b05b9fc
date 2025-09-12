@@ -88,6 +88,24 @@
       "parentUuid": "fe9a7e5d_c59af36e",
       "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2ce812b2_aec2408b",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-12T05:46:50Z",
+      "side": 1,
+      "message": "Okay, I updated -100MiB.\n\nHere is the calculation:\n```\nsize of BatchUpdateBlobsRequest with empty requests: 47 bytes\nsize of BatchUpdateBlobsRequest_Request with empty data: 72 bytes\n72 * batchBlobUploadLimit + 47 \u003c 100KiB\n```",
+      "parentUuid": "fd63f6ef_c488294b",
+      "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

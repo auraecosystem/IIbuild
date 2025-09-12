@@ -52,6 +52,24 @@
       "parentUuid": "245227c9_79486089",
       "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fe9a7e5d_c59af36e",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-12T02:09:00Z",
+      "side": 1,
+      "message": "Hmm, having two different limits sound confusing 😕 But, I understand that it\u0027s intended to not exceed the default max grpc receive size. IIRC, bytestreame write also sends 4MiB chunks now. So, sending smaller batches may make more sense? (So, the first comment you said.)",
+      "parentUuid": "f2c58085_f6d03fac",
+      "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

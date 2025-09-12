@@ -16,6 +16,24 @@
       "message": "ah, we set this as max size of proto message (not sum of blob size), and we need to keep this limitation.\n\n4MB blob sizes may exceed grpc protobuf size limit.\n\nso, we need keep each BatchUpdateBlobsRequest \n  (proto msg size \u003c 4MB) \u0026\u0026 (sum of blob size \u003c capabilities.max_batch_total_size_bytes)",
       "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "245227c9_79486089",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-12T00:33:37Z",
+      "side": 1,
+      "message": "It would end up with sending more requests than the current implementation.\nCurrently, the max size is overridden by capabilities.max_batch_total_size_bytes, which is 10MiB.\n\n\u003e byteLimit :\u003d int64(defaultBatchUpdateByteLimit)\n\tif max :\u003d c.capabilities.GetCacheCapabilities().GetMaxBatchTotalSizeBytes(); max \u003e 0 {\n\t\tbyteLimit \u003d max\n\t}\n\t\nWhy does it need to cap the proto size even when the server is capable of handling larger requests?",
+      "parentUuid": "905a54bf_35bc600e",
+      "revId": "98e4edc22f2234f6f0d8b1173ebe0cda1b05b9fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

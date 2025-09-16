@@ -1,0 +1,106 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0a9ba21a_16b6d1e9",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:44:52Z",
+      "side": 1,
+      "message": "in sandbox.go ?",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f95eda9e_d8c59fdc",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:44:52Z",
+      "side": 1,
+      "message": "comment what each strategy means?",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "72a9549d_279f5211",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:44:52Z",
+      "side": 1,
+      "message": "how not use SandboxStrategy type?\n\nor need to expose SandboxStrategy type?",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c9caec17_1eb9f5cf",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 319,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:44:52Z",
+      "side": 1,
+      "message": "can skip os.Chmod if d.Info reports the mode is writable?",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e0fc56ff_7d07b6df",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:44:52Z",
+      "side": 1,
+      "message": "it might differ by each kajiya invocation.\nis it ok?",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "79db6a4e_44d16235",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:44:52Z",
+      "side": 1,
+      "message": "Id -\u003e ID\ngo/go-style/decisions#initialisms",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

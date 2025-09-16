@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0bb3f347_27f7c0aa",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:16:36Z",
+      "side": 1,
+      "message": "ah, better to send ExecuteOperationMetadata when execution stage changed?\nhttps://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/remote_execution.proto#L1616",
+      "revId": "9e00846b7105aa6c470e914cc8fd34c15c8c5ffd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

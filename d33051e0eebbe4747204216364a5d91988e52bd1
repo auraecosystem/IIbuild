@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9538696e_39916eb9",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:11:57Z",
+      "side": 1,
+      "message": "drop get prefix?",
+      "revId": "d33051e0eebbe4747204216364a5d91988e52bd1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d83dbc3e_b6b02e0b",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:11:57Z",
+      "side": 1,
+      "message": "use pointer for proto message?\n\nbmd :\u003d \u0026repb.RequestMetadata{}",
+      "revId": "d33051e0eebbe4747204216364a5d91988e52bd1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "550e069a_4f83916e",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:11:57Z",
+      "side": 1,
+      "message": "request metadata is optional?\nhttps://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/remote_execution.proto#L2320",
+      "revId": "d33051e0eebbe4747204216364a5d91988e52bd1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

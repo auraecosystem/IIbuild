@@ -1,0 +1,225 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "64dfae38_e0bd8071",
+        "filename": "kajiya/execution/merkle.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "doc comment on exported func",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1f746d9c_e6d4ea1e",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "doc comment on exported type",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "14bade33_aa5fc233",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "doc comment on exported type",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0db64f28_f621ff72",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "doc comment on exported type",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62e6b78f_bc32fff1",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "doc comment on exported const",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c4d2f815_8d86442a",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "doc comment on exported type",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "78082b6b_1fc9ae6b",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "doc comment on exported type",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1c9d1f32_d170b9a1",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "doc comment on exported type",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d7b5cb87_5c3fb7b6",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 227,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "return error?",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ed5adc37_c15fde0b",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 250,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "var dirQueue []*repb.DirectoryNode",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e4fa0bba_b21df230",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 252,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "var missingBlobs []digest.Digest",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c9208ad2_86ac2f44",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "var violations []*errpb.PreconditionFailure_Violation",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8a42d77a_f149b6af",
+        "filename": "kajiya/execution/trees.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:07:48Z",
+      "side": 1,
+      "message": "drop get prefix?",
+      "revId": "720dc79a2c089900bb4438bdc571b21f8a0f9def",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

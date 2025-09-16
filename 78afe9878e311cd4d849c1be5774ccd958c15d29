@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "43c49a74_d51e176d",
+        "filename": "siso/toolsupport/ninjautil/deps_log.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 431,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-16T06:59:52Z",
+      "side": 1,
+      "message": "The difference between Retrieve and Get is not clear from the name. Would `GetPaths` and `GetIDs` make more sense?",
+      "range": {
+        "startLine": 412,
+        "startChar": 0,
+        "endLine": 431,
+        "endChar": 0
+      },
+      "revId": "78afe9878e311cd4d849c1be5774ccd958c15d29",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

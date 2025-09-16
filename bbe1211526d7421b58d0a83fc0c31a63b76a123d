@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d9d23556_ff2f382b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T04:48:11Z",
+      "side": 1,
+      "message": "can we assume all place of these Mkdir calls already exist parent dir of making dir?",
+      "revId": "bbe1211526d7421b58d0a83fc0c31a63b76a123d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

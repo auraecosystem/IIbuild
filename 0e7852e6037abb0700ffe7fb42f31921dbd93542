@@ -1,0 +1,106 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9c8cae59_3abb9743",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:24:23Z",
+      "side": 1,
+      "message": "unnecessary output parameter name?",
+      "revId": "0e7852e6037abb0700ffe7fb42f31921dbd93542",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf28b152_fd17dae0",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:24:23Z",
+      "side": 1,
+      "message": "no need to use status error for other errors?",
+      "revId": "0e7852e6037abb0700ffe7fb42f31921dbd93542",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "99438326_d5fdb101",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:24:23Z",
+      "side": 1,
+      "message": "unnecessary output parameter names?",
+      "revId": "0e7852e6037abb0700ffe7fb42f31921dbd93542",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b0d8b1f4_7db3e8ca",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:24:23Z",
+      "side": 1,
+      "message": "no symlink support?",
+      "revId": "0e7852e6037abb0700ffe7fb42f31921dbd93542",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4780636c_210015f7",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 119,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:24:23Z",
+      "side": 1,
+      "message": "doc comment on exported method\n\nunnecessary output parameter name?",
+      "revId": "0e7852e6037abb0700ffe7fb42f31921dbd93542",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "83583ee8_f9ce1daf",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 159,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:24:23Z",
+      "side": 1,
+      "message": "no symlink support?",
+      "revId": "0e7852e6037abb0700ffe7fb42f31921dbd93542",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

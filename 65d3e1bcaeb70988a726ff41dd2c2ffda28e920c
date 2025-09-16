@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e5a7a1cb_087dfb79",
+        "filename": "kajiya/blobstore/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-16T05:06:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "af4d2e9e_910a063c",
+      "revId": "65d3e1bcaeb70988a726ff41dd2c2ffda28e920c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "da19bf84_63d0bc15",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-09-16T01:09:15Z",
       "side": 1,
       "message": "drop get prefix?",
+      "revId": "65d3e1bcaeb70988a726ff41dd2c2ffda28e920c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "856e463b_8e50c732",
+        "filename": "kajiya/blobstore/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-16T05:06:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "da19bf84_63d0bc15",
       "revId": "65d3e1bcaeb70988a726ff41dd2c2ffda28e920c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4c18c69b_3415b0cf",
+        "filename": "kajiya/blobstore/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-16T05:06:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b85dcbf8_39f22ed3",
+      "revId": "65d3e1bcaeb70988a726ff41dd2c2ffda28e920c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d45fb73b_a5d6ebd6",
@@ -65,6 +119,24 @@
       "writtenOn": "2025-09-16T01:09:15Z",
       "side": 1,
       "message": "can use c.proto for L69-L78 ?",
+      "revId": "65d3e1bcaeb70988a726ff41dd2c2ffda28e920c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a40d9ee2_f455d513",
+        "filename": "kajiya/blobstore/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-16T05:06:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d45fb73b_a5d6ebd6",
       "revId": "65d3e1bcaeb70988a726ff41dd2c2ffda28e920c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

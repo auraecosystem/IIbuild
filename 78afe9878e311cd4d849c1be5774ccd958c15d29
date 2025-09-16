@@ -3,6 +3,52 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "23727f97_d8a369a0",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 522,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-16T07:08:35Z",
+      "side": 1,
+      "message": "Is this case expected?",
+      "range": {
+        "startLine": 522,
+        "startChar": 0,
+        "endLine": 522,
+        "endChar": 45
+      },
+      "revId": "78afe9878e311cd4d849c1be5774ccd958c15d29",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "18168cdd_212a52e1",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 581,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-16T07:08:35Z",
+      "side": 1,
+      "message": "Can you elaborate what this change is for?",
+      "range": {
+        "startLine": 577,
+        "startChar": 0,
+        "endLine": 581,
+        "endChar": 0
+      },
+      "revId": "78afe9878e311cd4d849c1be5774ccd958c15d29",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "43c49a74_d51e176d",
         "filename": "siso/toolsupport/ninjautil/deps_log.go",
         "patchSetId": 2

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "816a562b_2f6d7b68",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-16T06:08:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9538696e_39916eb9",
+      "revId": "d33051e0eebbe4747204216364a5d91988e52bd1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d83dbc3e_b6b02e0b",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4ffbc2e6_2a17672c",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-16T06:08:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d83dbc3e_b6b02e0b",
+      "revId": "d33051e0eebbe4747204216364a5d91988e52bd1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "550e069a_4f83916e",
@@ -48,6 +84,24 @@
       "writtenOn": "2025-09-16T01:11:57Z",
       "side": 1,
       "message": "request metadata is optional?\nhttps://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/remote_execution.proto#L2320",
+      "revId": "d33051e0eebbe4747204216364a5d91988e52bd1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8343e072_82c5fe5a",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-16T06:08:10Z",
+      "side": 1,
+      "message": "Thanks, I didn\u0027t realize that! Siso always includes it, so I didn\u0027t notice :)",
+      "parentUuid": "550e069a_4f83916e",
       "revId": "d33051e0eebbe4747204216364a5d91988e52bd1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

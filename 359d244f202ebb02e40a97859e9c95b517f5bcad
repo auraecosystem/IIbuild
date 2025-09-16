@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a55f82ab_058ff5f3",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:30:11Z",
+      "side": 1,
+      "message": "order of range on map is flaky.\nis it ok?",
+      "revId": "359d244f202ebb02e40a97859e9c95b517f5bcad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5f8eb059_669460a8",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 252,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:30:11Z",
+      "side": 1,
+      "message": "order of range on map is flaky.",
+      "revId": "359d244f202ebb02e40a97859e9c95b517f5bcad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "43788617_9e9b5d27",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-16T01:30:11Z",
+      "side": 1,
+      "message": "package comment?",
+      "revId": "359d244f202ebb02e40a97859e9c95b517f5bcad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

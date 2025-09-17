@@ -94,6 +94,30 @@
       },
       "revId": "52669e439de5373b0ba77121f791ba106f31cfbc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "44eb2a40_dd8f5e64",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-17T05:24:03Z",
+      "side": 1,
+      "message": "There might be a case that a wrapped io.EOF \"needs\" to be handled here? I don\u0027t know in which situation it happens, though.",
+      "parentUuid": "d6fae26b_f96f8f5c",
+      "range": {
+        "startLine": 167,
+        "startChar": 20,
+        "endLine": 167,
+        "endChar": 39
+      },
+      "revId": "52669e439de5373b0ba77121f791ba106f31cfbc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

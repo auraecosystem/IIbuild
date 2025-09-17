@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "88b71194_8576654f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 11
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-17T06:40:28Z",
+      "side": 1,
+      "message": "As discussed, let\u0027s submit this CL with just the script for now, because adding Android.bp files with links to broken dependencies would actually break something on the Android side :D\n\nThe script itself is fine, but we\u0027ll need to add the missing deps in Android and then update the mapping the script before the generated Android.bp files will work.",
+      "revId": "90172a7b005a905455040af7bf7647796d15085e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

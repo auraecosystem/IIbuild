@@ -3,6 +3,23 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "4f29cfa5_60b4d339",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-17T05:33:58Z",
+      "side": 1,
+      "message": "Still LGTM",
+      "revId": "52669e439de5373b0ba77121f791ba106f31cfbc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "04c05706_1b28c57f",
         "filename": "siso/reapi/proxy.go",
         "patchSetId": 3
@@ -134,6 +151,30 @@
       "side": 1,
       "message": "I think we don\u0027t need to handle wrapped io.EOF, so use `err \u003d\u003d io.EOF`, as grpc docs says, instead of errors.Is(err, io.EOF).",
       "parentUuid": "44eb2a40_dd8f5e64",
+      "range": {
+        "startLine": 167,
+        "startChar": 20,
+        "endLine": 167,
+        "endChar": 39
+      },
+      "revId": "52669e439de5373b0ba77121f791ba106f31cfbc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1106b786_80702180",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-17T05:33:58Z",
+      "side": 1,
+      "message": "Yeah, the internal code also checks with `\u003d\u003d io.EOF` or `!\u003d`.",
+      "parentUuid": "cb4b8a42_e671571a",
       "range": {
         "startLine": 167,
         "startChar": 20,

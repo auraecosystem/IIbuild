@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "43912247_e5fd81e8",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-17T01:39:41Z",
+      "side": 1,
+      "message": "let\u0027s wait https://github.com/bazelbuild/remote-apis/issues/344",
+      "revId": "e2f8c5246995cbc07448a49f3f3fb6ee4e5af908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

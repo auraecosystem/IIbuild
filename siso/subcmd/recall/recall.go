@@ -128,6 +128,15 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	return subcommands.ExitSuccess
 }
 
+func escape(s string, last bool, eol string) string {
+	s = strings.ReplaceAll(s, "'", "\\'")
+	if last {
+		return fmt.Sprintf("'%s'", s)
+	} else {
+		return fmt.Sprintf("'%s' %s", s, eol)
+	}
+}
+
 func (c *Command) run(ctx context.Context) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer signals.HandleInterrupt(ctx, cancel)()
@@ -197,6 +206,37 @@ func (c *Command) run(ctx context.Context) error {
 		return err
 	}
 	err = os.WriteFile("command.txt", []byte(prototext.Format(command)), 0644)
+	if err != nil {
+		return err
+	}
+
+	lines := []string{
+		"#!/bin/bash -e",
+		`cd "$(dirname "${BASH_SOURCE[0]}")/root/` + command.WorkingDirectory + `"`,
+	}
+	win_lines := []string{
+		"$ErrorActionPreference = 'Stop'", // set -e equivalent for powershell
+		"cd $PSScriptRoot\\root\\" + command.WorkingDirectory,
+	}
+	for i, line := range command.Arguments {
+		prefix := "  "
+		win_prefix := prefix
+		if i == 0 {
+			prefix = ""
+			win_prefix = "& "
+		}
+		lines = append(lines, prefix + escape(line, i == len(command.Arguments) - 1, "\\"))
+		win_lines = append(win_lines, win_prefix + escape(line, i == len(command.Arguments) - 1, "`"))
+	}
+	// Add trailing newline
+	lines = append(lines, "")
+	win_lines = append(lines, "")
+
+	err = os.WriteFile("command.sh", []byte(strings.Join(lines, "\n")), 0755)
+	if err != nil {
+		return err
+	}
+	err = os.WriteFile("command.ps1", []byte(strings.Join(win_lines, "\r\n")), 0755)
 	if err != nil {
 		return err
 	}

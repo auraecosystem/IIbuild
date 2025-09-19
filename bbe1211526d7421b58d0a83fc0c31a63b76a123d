@@ -16,6 +16,24 @@
       "message": "can we assume all place of these Mkdir calls already exist parent dir of making dir?",
       "revId": "bbe1211526d7421b58d0a83fc0c31a63b76a123d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e9e2075f_ec2932c9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-19T06:54:27Z",
+      "side": 1,
+      "message": "Thanks, it\u0027s an important question. I\u0027ve checked all calls again, and in all places where we call Mkdir, the parent directory should already exist due to the logic of how the dir paths are constructed.\n\nHowever, I\u0027ve added one MkdirAll in the main.go to ensure that the top-level data directory specified via the command-line flag (defaults to `~/.cache/kajiya`) is created including parent directories, because I could assume that on some systems the parent dirs might not exist yet.",
+      "parentUuid": "d9d23556_ff2f382b",
+      "revId": "bbe1211526d7421b58d0a83fc0c31a63b76a123d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

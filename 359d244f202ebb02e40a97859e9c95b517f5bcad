@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f8158bed_9bc33239",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-19T06:12:36Z",
+      "side": 1,
+      "message": "Mhm.. it\u0027s \"probably\" OK, but maybe better to have it deterministic in sorted order. I\u0027ve changed it, thanks!",
+      "parentUuid": "a55f82ab_058ff5f3",
+      "revId": "359d244f202ebb02e40a97859e9c95b517f5bcad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5f8eb059_669460a8",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e2ab828d_600cd6da",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 252,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-19T06:12:36Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5f8eb059_669460a8",
+      "revId": "359d244f202ebb02e40a97859e9c95b517f5bcad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "43788617_9e9b5d27",
@@ -48,6 +84,24 @@
       "writtenOn": "2025-09-16T01:30:11Z",
       "side": 1,
       "message": "package comment?",
+      "revId": "359d244f202ebb02e40a97859e9c95b517f5bcad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d7ad2a03_14c9eec6",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-19T06:12:36Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "43788617_9e9b5d27",
       "revId": "359d244f202ebb02e40a97859e9c95b517f5bcad",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

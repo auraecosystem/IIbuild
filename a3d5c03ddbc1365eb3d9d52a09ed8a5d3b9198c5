@@ -16,6 +16,24 @@
       "message": "Can you add a test for the problematic scenario?",
       "revId": "a3d5c03ddbc1365eb3d9d52a09ed8a5d3b9198c5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "850eb715_4788236f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-19T08:53:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b795ed6d_ac018560",
+      "revId": "a3d5c03ddbc1365eb3d9d52a09ed8a5d3b9198c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

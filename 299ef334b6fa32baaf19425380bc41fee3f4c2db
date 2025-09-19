@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cb2e93c6_a930be00",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-19T06:54:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0a9ba21a_16b6d1e9",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f95eda9e_d8c59fdc",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-09-16T04:44:52Z",
       "side": 1,
       "message": "comment what each strategy means?",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b2d90dc_70416290",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-19T06:54:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f95eda9e_d8c59fdc",
       "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f6b2fdde_7b8c341e",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-19T06:54:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "72a9549d_279f5211",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c9caec17_1eb9f5cf",
@@ -65,6 +119,24 @@
       "writtenOn": "2025-09-16T04:44:52Z",
       "side": 1,
       "message": "can skip os.Chmod if d.Info reports the mode is writable?",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5fca20c1_d892b6f5",
+        "filename": "kajiya/execution/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 319,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-19T06:54:35Z",
+      "side": 1,
+      "message": "Mhm, but d.Info() needs to call Lstat, because readdir(2) does not return the mode (only type), right? I\u0027ve added a comment to explain why it\u0027s better to directly call os.Chmod() here, because we know that the kernel will always create dirs in this particular \"work\" directory without permission bits set.",
+      "parentUuid": "c9caec17_1eb9f5cf",
       "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -86,6 +158,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3ad5025b_d7a2b84d",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-19T06:54:35Z",
+      "side": 1,
+      "message": "Ah, yes, this is fine. It is only used because we need a unique identifier for each directory that is mounted inside this sandbox, so that we can create a temporary directory for each one without clashing. It is not visible to the action itself, and the sandbox is deleted after each action, so it doesn\u0027t matter that the IDs aren\u0027t stable across Kajiya invocations.",
+      "parentUuid": "e0fc56ff_7d07b6df",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "79db6a4e_44d16235",
@@ -99,6 +189,24 @@
       "writtenOn": "2025-09-16T04:44:52Z",
       "side": 1,
       "message": "Id -\u003e ID\ngo/go-style/decisions#initialisms",
+      "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "319f73e2_2bc7094d",
+        "filename": "kajiya/execution/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-09-19T06:54:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "79db6a4e_44d16235",
       "revId": "299ef334b6fa32baaf19425380bc41fee3f4c2db",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

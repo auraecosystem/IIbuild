@@ -34,6 +34,24 @@
       "parentUuid": "74edb5bd_97be6fc3",
       "revId": "8d773bd66228681b4971c71a516f6f8b0d105338",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5ad89ed8_0dcee56c",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 686,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-24T06:56:00Z",
+      "side": 1,
+      "message": "following it up in https://crrev.com/c/6978114\nThank you for reporting my stupid bug...",
+      "parentUuid": "bcbe2289_69999c50",
+      "revId": "8d773bd66228681b4971c71a516f6f8b0d105338",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

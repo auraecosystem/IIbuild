@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "82ade9fe_3ac262d5",
+        "filename": "siso/build/step.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-24T06:03:38Z",
+      "side": 1,
+      "message": "target name in ninja, which is output path relative to wd.",
+      "parentUuid": "205e9ee9_27f10818",
+      "range": {
+        "startLine": 133,
+        "startChar": 51,
+        "endLine": 133,
+        "endChar": 78
+      },
+      "revId": "83beed5569aa5689e20b5dd9c1cca336b9fc0e7c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6b8beba8_4d76e2a8",
@@ -60,6 +84,30 @@
       "writtenOn": "2025-09-24T06:02:54Z",
       "side": 1,
       "message": "e.g. out/soong/.intermediates/trusty/vendor/google/aosp/scripts/trusty_security_vm_x86_64.elf/gen/trusty_security_vm_x86_64.elf",
+      "parentUuid": "6b8beba8_4d76e2a8",
+      "range": {
+        "startLine": 169,
+        "startChar": 35,
+        "endLine": 169,
+        "endChar": 49
+      },
+      "revId": "83beed5569aa5689e20b5dd9c1cca336b9fc0e7c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "318b7562_356fb6db",
+        "filename": "siso/build/step.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-24T06:03:38Z",
+      "side": 1,
+      "message": "I think it\u0027s ninja\u0027s target name.\n(in android, exec_root \u003d\u003d wd, and no concept of exec root relative in ninja)",
       "parentUuid": "6b8beba8_4d76e2a8",
       "range": {
         "startLine": 169,

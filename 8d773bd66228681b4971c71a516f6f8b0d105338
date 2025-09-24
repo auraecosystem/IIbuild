@@ -16,6 +16,24 @@
       "message": "This assignment is identical to the initialization above. Perhaps the intent was to assign the value of `c.metricsProject`?",
       "revId": "8d773bd66228681b4971c71a516f6f8b0d105338",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bcbe2289_69999c50",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 686,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-24T06:49:14Z",
+      "side": 1,
+      "message": "Ah, you\u0027re right...",
+      "parentUuid": "74edb5bd_97be6fc3",
+      "revId": "8d773bd66228681b4971c71a516f6f8b0d105338",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

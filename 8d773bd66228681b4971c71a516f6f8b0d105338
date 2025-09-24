@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "74edb5bd_97be6fc3",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 686,
+      "author": {
+        "id": 1130011
+      },
+      "writtenOn": "2025-09-24T06:42:59Z",
+      "side": 1,
+      "message": "This assignment is identical to the initialization above. Perhaps the intent was to assign the value of `c.metricsProject`?",
+      "revId": "8d773bd66228681b4971c71a516f6f8b0d105338",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -117,6 +117,30 @@
       },
       "revId": "83beed5569aa5689e20b5dd9c1cca336b9fc0e7c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1fed64ea_8640032c",
+        "filename": "siso/build/step.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-24T06:16:56Z",
+      "side": 1,
+      "message": "Oh, I see. So, `out/soong` is `$builddir`?",
+      "parentUuid": "318b7562_356fb6db",
+      "range": {
+        "startLine": 169,
+        "startChar": 35,
+        "endLine": 169,
+        "endChar": 49
+      },
+      "revId": "83beed5569aa5689e20b5dd9c1cca336b9fc0e7c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

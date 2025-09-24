@@ -22,6 +22,29 @@
       },
       "revId": "83beed5569aa5689e20b5dd9c1cca336b9fc0e7c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6b8beba8_4d76e2a8",
+        "filename": "siso/build/step.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-09-24T06:01:50Z",
+      "side": 1,
+      "message": "The Ninja\u0027s trace is relative to exec root.",
+      "range": {
+        "startLine": 169,
+        "startChar": 35,
+        "endLine": 169,
+        "endChar": 49
+      },
+      "revId": "83beed5569aa5689e20b5dd9c1cca336b9fc0e7c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

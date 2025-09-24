@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "205e9ee9_27f10818",
+        "filename": "siso/build/step.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-09-24T05:59:01Z",
+      "side": 1,
+      "message": "This path sounds like implementation detail, necessary?\n\nIs this saying target name in ninja is the output path or that output path is wd?",
+      "range": {
+        "startLine": 133,
+        "startChar": 51,
+        "endLine": 133,
+        "endChar": 78
+      },
+      "revId": "83beed5569aa5689e20b5dd9c1cca336b9fc0e7c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

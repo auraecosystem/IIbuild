@@ -157,8 +157,8 @@ func (c *summaryCommand) run(ctx context.Context) error {
 
 	// sort by time/event records
 	sort.Slice(events, func(i, j int) bool {
-		if events[i].ts < events[j].ts {
-			return true
+		if events[i].ts != events[j].ts {
+			return events[i].ts < events[j].ts
 		}
 		return events[i].event < events[j].event
 	})

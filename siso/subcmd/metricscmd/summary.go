@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -156,11 +157,11 @@ func (c *summaryCommand) run(ctx context.Context) error {
 	length := latest - earliest
 
 	// sort by time/event records
-	sort.Slice(events, func(i, j int) bool {
-		if events[i].ts < events[j].ts {
-			return true
+	slices.SortFunc(events, func(a, b buildEvent) int {
+		if a.ts != b.ts {
+			return int(a.ts - b.ts)
 		}
-		return events[i].event < events[j].event
+		return int(a.event - b.event)
 	})
 	// current running task -> weighted time when the task started.
 	runningTasks := make(map[*targetMetric]time.Duration)

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "90a52f09_06a6a37d",
+        "filename": "siso/subcmd/metricscmd/summary.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-09-26T05:24:04Z",
+      "side": 1,
+      "message": "maybe, use cmp package?\nsee Sort example\nhttps://pkg.go.dev/cmp",
+      "revId": "e21e120fab26280bd9d75d12c96bc67e804a4356",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

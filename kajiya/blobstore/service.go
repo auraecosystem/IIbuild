@@ -11,6 +11,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"log"
@@ -689,15 +690,39 @@ func (s *Service) getTree(request *repb.GetTreeRequest, treeServer repb.ContentA
 	}
 
 	// Parse the digest.
-	d, err := digest.NewFromProto(request.RootDigest)
+	rootDigest, err := digest.NewFromProto(request.RootDigest)
 	if err != nil {
 		return status.Errorf(codes.InvalidArgument, "invalid digest: %v", err)
 	}
 
-	// Flatten the directory tree.
-	dirs, err := s.cas.FlattenDirectory(d)
-	if err != nil {
-		return err
+	// Create a queue of directories to process and add the root directory.
+	dirQueue := []digest.Digest{rootDigest}
+	dirs := []*repb.Directory{}
+
+	// Iteratively process the directories.
+	for len(dirQueue) > 0 {
+		// Take a directoryNode from the queue.
+		currentDigest := dirQueue[0]
+		dirQueue = dirQueue[1:]
+
+		// Get the blob for the directory message from the CAS.
+		directory, err := s.cas.Directory(currentDigest)
+		if err != nil {
+			return err
+		}
+
+		// Add the directory to the response.
+		dirs = append(dirs, directory)
+
+		// Add all subdirectory nodes to the queue.
+		for _, subDirNode := range directory.Directories {
+			// Parse the digest.
+			subDigest, err := digest.NewFromProto(subDirNode.Digest)
+			if err != nil {
+				return fmt.Errorf("invalid digest: %v", err)
+			}
+			dirQueue = append(dirQueue, subDigest)
+		}
 	}
 
 	// Prepare a response that we can fill in.

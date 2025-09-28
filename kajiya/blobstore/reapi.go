@@ -50,38 +50,3 @@ func (c *ContentAddressableStorage) Directory(dirDigest digest.Digest) (*repb.Di
 	}
 	return dir, nil
 }
-
-// FlattenDirectory reads a Directory message with the given digest from the CAS and returns a flat
-// list of it and all subdirectories.
-func (c *ContentAddressableStorage) FlattenDirectory(rootDigest digest.Digest) (dirs []*repb.Directory, err error) {
-	// Create a queue of directories to process and add the root directory.
-	dirQueue := []digest.Digest{rootDigest}
-
-	// Iteratively process the directories.
-	for len(dirQueue) > 0 {
-		// Take a directoryNode from the queue.
-		currentDigest := dirQueue[0]
-		dirQueue = dirQueue[1:]
-
-		// Get the blob for the directory message from the CAS.
-		directory, err := c.Directory(currentDigest)
-		if err != nil {
-			return nil, err
-		}
-
-		// Add the directory to the response.
-		dirs = append(dirs, directory)
-
-		// Add all subdirectory nodes to the queue.
-		for _, subDirNode := range directory.Directories {
-			// Parse the digest.
-			subDigest, err := digest.NewFromProto(subDirNode.Digest)
-			if err != nil {
-				return nil, fmt.Errorf("invalid digest: %v", err)
-			}
-			dirQueue = append(dirQueue, subDigest)
-		}
-	}
-
-	return dirs, nil
-}

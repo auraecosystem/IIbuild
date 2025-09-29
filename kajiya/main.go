@@ -44,6 +44,7 @@ var (
 	tlsCertFile     = flag.String("tls_cert_file", "", "TLS certificate file")
 	tlsKeyFile      = flag.String("tls_key_file", "", "TLS key file")
 	sandboxStrategy = flag.String("sandbox", "overlayfs", "sandbox strategy to use (one of: files, overlayfs, nested-overlayfs)")
+	quiet           = flag.Bool("quiet", false, "if true, suppress non-error log output")
 
 	sb execution.SandboxStrategy
 )
@@ -189,7 +190,7 @@ func createServer(dataDir string) (*grpc.Server, error) {
 
 	// CAS service.
 	uploadDir := filepath.Join(casDir, "tmp")
-	err = blobstore.Register(s, cas, uploadDir)
+	err = blobstore.Register(s, cas, uploadDir, *quiet)
 	if err != nil {
 		return nil, err
 	}
@@ -204,7 +205,7 @@ func createServer(dataDir string) (*grpc.Server, error) {
 			return nil, err
 		}
 
-		err = actioncache.Register(s, ac, cas)
+		err = actioncache.Register(s, ac, cas, *quiet)
 		if err != nil {
 			return nil, err
 		}
@@ -221,7 +222,7 @@ func createServer(dataDir string) (*grpc.Server, error) {
 			return nil, err
 		}
 
-		err = execution.Register(s, executor, ac, cas)
+		err = execution.Register(s, executor, ac, cas, *quiet)
 		if err != nil {
 			return nil, err
 		}

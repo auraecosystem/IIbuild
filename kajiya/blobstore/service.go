@@ -41,12 +41,13 @@ type Service struct {
 
 	cas       *ContentAddressableStorage
 	uploadDir string
+	quiet     bool
 }
 
 // Register creates and registers a new Service with the given gRPC server.
 // The dataDir is created if it does not exist.
-func Register(s *grpc.Server, cas *ContentAddressableStorage, dataDir string) error {
-	service, err := NewService(cas, dataDir)
+func Register(s *grpc.Server, cas *ContentAddressableStorage, dataDir string, quiet bool) error {
+	service, err := NewService(cas, dataDir, quiet)
 	if err != nil {
 		return err
 	}
@@ -56,7 +57,7 @@ func Register(s *grpc.Server, cas *ContentAddressableStorage, dataDir string) er
 }
 
 // NewService creates a new Service.
-func NewService(cas *ContentAddressableStorage, uploadDir string) (*Service, error) {
+func NewService(cas *ContentAddressableStorage, uploadDir string, quiet bool) (*Service, error) {
 	if uploadDir == "" {
 		return nil, errors.New("uploadDir must be set")
 	}
@@ -69,6 +70,7 @@ func NewService(cas *ContentAddressableStorage, uploadDir string) (*Service, err
 	return &Service{
 		cas:       cas,
 		uploadDir: uploadDir,
+		quiet:     quiet,
 	}, nil
 }
 
@@ -213,7 +215,9 @@ func (s *Service) Read(request *bspb.ReadRequest, server bspb.ByteStream_ReadSer
 	if err != nil {
 		log.Printf("🚨 Read(%v) => Error: %v", request.ResourceName, err)
 	} else {
-		log.Printf("✅ Read(%v) => OK", request.ResourceName)
+		if !s.quiet {
+			log.Printf("✅ Read(%v) => OK", request.ResourceName)
+		}
 	}
 	return err
 }
@@ -312,7 +316,9 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) error {
 	if err != nil {
 		log.Printf("🚨 Write(%v) => Error: %v", resourceName, err)
 	} else {
-		log.Printf("✅ Write(%v) => OK", resourceName)
+		if !s.quiet {
+			log.Printf("✅ Write(%v) => OK", resourceName)
+		}
 	}
 	return err
 }
@@ -345,7 +351,7 @@ func (s *Service) write(server bspb.ByteStream_WriteServer) (resource string, er
 			if err := tempFile.Close(); err != nil {
 				log.Printf("could not close temporary file %q: %v", tempPath, err)
 			}
-			if err := os.Remove(tempPath); err != nil {
+			if err := os.Remove(tempPath); err != nil && !errors.Is(err, fs.ErrNotExist) {
 				log.Printf("could not delete temporary file %q: %v", tempPath, err)
 			}
 		}
@@ -496,7 +502,9 @@ func (s *Service) QueryWriteStatus(ctx context.Context, request *bspb.QueryWrite
 	if err != nil {
 		log.Printf("🚨 QueryWriteStatus(%v) failed: %s", request.ResourceName, err)
 	} else {
-		log.Printf("✅ QueryWriteStatus(%v) succeeded", request.ResourceName)
+		if !s.quiet {
+			log.Printf("✅ QueryWriteStatus(%v) succeeded", request.ResourceName)
+		}
 	}
 	return response, err
 }
@@ -528,7 +536,9 @@ func (s *Service) FindMissingBlobs(ctx context.Context, request *repb.FindMissin
 	if err != nil {
 		log.Printf("🚨 FindMissingBlobs(%d blobs) => Error: %v", len(request.BlobDigests), err)
 	} else {
-		log.Printf("✅ FindMissingBlobs(%d blobs) => OK (%d missing)", len(request.BlobDigests), len(response.MissingBlobDigests))
+		if !s.quiet {
+			log.Printf("✅ FindMissingBlobs(%d blobs) => OK (%d missing)", len(request.BlobDigests), len(response.MissingBlobDigests))
+		}
 	}
 	return response, err
 }
@@ -565,7 +575,9 @@ func (s *Service) BatchUpdateBlobs(ctx context.Context, request *repb.BatchUpdat
 	if err != nil {
 		log.Printf("🚨 BatchUpdateBlobs(%v blobs) => Error: %v", len(request.Requests), err)
 	} else {
-		log.Printf("✅ BatchUpdateBlobs(%v blobs) => OK", len(request.Requests))
+		if !s.quiet {
+			log.Printf("✅ BatchUpdateBlobs(%v blobs) => OK", len(request.Requests))
+		}
 	}
 	return response, err
 }
@@ -621,7 +633,9 @@ func (s *Service) BatchReadBlobs(ctx context.Context, request *repb.BatchReadBlo
 	if err != nil {
 		log.Printf("🚨 BatchReadBlobs(%v blobs) => Error: %v", len(request.Digests), err)
 	} else {
-		log.Printf("✅ BatchReadBlobs(%v blobs) => OK", len(request.Digests))
+		if !s.quiet {
+			log.Printf("✅ BatchReadBlobs(%v blobs) => OK", len(request.Digests))
+		}
 	}
 	return response, err
 }
@@ -677,7 +691,9 @@ func (s *Service) GetTree(request *repb.GetTreeRequest, treeServer repb.ContentA
 		log.Printf("🚨 GetTree(%v) => Error: %v", request.RootDigest, err)
 		return err
 	} else {
-		log.Printf("✅ GetTree(%v) => OK", request.RootDigest)
+		if !s.quiet {
+			log.Printf("✅ GetTree(%v) => OK", request.RootDigest)
+		}
 	}
 	return nil
 }

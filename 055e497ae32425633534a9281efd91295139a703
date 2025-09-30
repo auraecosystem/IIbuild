@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "69c2c926_310d8b6c",
+        "filename": "kzipinfo/cmd_ls.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-09-30T07:19:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0ba99918_5d434871",
+      "revId": "055e497ae32425633534a9281efd91295139a703",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0ceb3c4d_7b1c07c9",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-09-30T06:40:25Z",
       "side": 1,
       "message": "slices.SortStableFunc ?",
+      "revId": "055e497ae32425633534a9281efd91295139a703",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b5b0907_c9b72167",
+        "filename": "kzipinfo/cmd_ls.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-09-30T07:19:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0ceb3c4d_7b1c07c9",
       "revId": "055e497ae32425633534a9281efd91295139a703",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

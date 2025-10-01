@@ -46,6 +46,30 @@
       },
       "revId": "093aa00b56690d2d2e5acc5a3c18467ec7b8a01c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa5a8323_aea781b4",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-10-01T02:53:46Z",
+      "side": 1,
+      "message": "Technically, application default credentials can be provided without relying on the `gcloud` tool (https://cloud.google.com/docs/authentication/application-default-credentials#order), but they are only ever used in the context of contacting Google Cloud services. The majority of people will be using them either via `gcloud auth application-default login` or by relying on the ADC provided by the metadata service for a GCE VM.\n\nI think \"google-application-default\" is confusing, too long to type, and \"gcloud-adc\" is better from a user perspective.",
+      "parentUuid": "4e284861_3e7ed6f4",
+      "range": {
+        "startLine": 51,
+        "startChar": 24,
+        "endLine": 51,
+        "endChar": 43
+      },
+      "revId": "093aa00b56690d2d2e5acc5a3c18467ec7b8a01c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

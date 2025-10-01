@@ -46,6 +46,30 @@
       },
       "revId": "a095b5f3322a75fb6f03f9141e6d67bff6f397d9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b449c369_026e8ca2",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-01T01:34:17Z",
+      "side": 1,
+      "message": "Does it make sense to fail with \"no valid credhelper specified\"? How did it work before with `\"\"`?",
+      "parentUuid": "e58fa2e4_544ac09a",
+      "range": {
+        "startLine": 50,
+        "startChar": 6,
+        "endLine": 50,
+        "endChar": 8
+      },
+      "revId": "a095b5f3322a75fb6f03f9141e6d67bff6f397d9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

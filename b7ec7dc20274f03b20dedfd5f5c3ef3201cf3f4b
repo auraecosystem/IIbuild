@@ -16,6 +16,24 @@
       "message": "no need omitempty?",
       "revId": "b7ec7dc20274f03b20dedfd5f5c3ef3201cf3f4b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4cba0aca_edf9a9eb",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 84,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-01T06:13:09Z",
+      "side": 1,
+      "message": "Good point. Thanks",
+      "parentUuid": "3a6b2da2_58e1acbc",
+      "revId": "b7ec7dc20274f03b20dedfd5f5c3ef3201cf3f4b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

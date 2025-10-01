@@ -44,8 +44,11 @@ type Options struct {
 
 // AuthOpts returns the LUCI auth options that Siso uses.
 func AuthOpts(credHelperPath string, args ...string) Options {
-	if credHelperPath == "mTLS" {
+	switch credHelperPath {
+	case "mTLS":
 		return Options{Type: "mTLS"}
+	case "", "application-default":
+		return Options{Type: "application-default"}
 	}
 	var perRPCCredentials credentials.PerRPCCredentials
 	var tokenSource oauth2.TokenSource

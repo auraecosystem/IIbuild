@@ -16,6 +16,24 @@
       "message": "need to be own package?",
       "revId": "52cfe7462febc34026dadb0592ce36ac958482fc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "63043861_b8872e45",
+        "filename": "siso/subcmd/ninja/metadata/metadata.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-01T05:53:19Z",
+      "side": 1,
+      "message": "I think it was for sharing with chromium-build-stats server, but it might not be necessary anymore. Let me check.",
+      "parentUuid": "a5da1e51_4f6567be",
+      "revId": "52cfe7462febc34026dadb0592ce36ac958482fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

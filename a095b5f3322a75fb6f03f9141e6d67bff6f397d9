@@ -118,6 +118,30 @@
       },
       "revId": "a095b5f3322a75fb6f03f9141e6d67bff6f397d9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6a7de100_2cc29822",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-01T02:19:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a1b8a07d_599b5b42",
+      "range": {
+        "startLine": 50,
+        "startChar": 6,
+        "endLine": 50,
+        "endChar": 8
+      },
+      "revId": "a095b5f3322a75fb6f03f9141e6d67bff6f397d9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

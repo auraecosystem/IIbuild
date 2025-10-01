@@ -70,6 +70,30 @@
       },
       "revId": "093aa00b56690d2d2e5acc5a3c18467ec7b8a01c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aaaf1300_88ba3052",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-01T02:59:35Z",
+      "side": 1,
+      "message": "`gcloud-adc` sounds like only support gcloud, but it supports any way of google application default credentials.",
+      "parentUuid": "aa5a8323_aea781b4",
+      "range": {
+        "startLine": 51,
+        "startChar": 24,
+        "endLine": 51,
+        "endChar": 43
+      },
+      "revId": "093aa00b56690d2d2e5acc5a3c18467ec7b8a01c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

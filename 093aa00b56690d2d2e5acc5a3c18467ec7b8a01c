@@ -142,6 +142,30 @@
       },
       "revId": "093aa00b56690d2d2e5acc5a3c18467ec7b8a01c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "53862891_28d0fb44",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-01T04:01:05Z",
+      "side": 1,
+      "message": "it uses default behavior of google.golang.org/api (google.golang.org/api/transport/grpc) without option.WithoutAuthentication(), so not using `gcloud`.\n\nIt uses https://pkg.go.dev/golang.org/x/oauth2/google#FindDefaultCredentials ?",
+      "parentUuid": "7b448b44_9d9ce36c",
+      "range": {
+        "startLine": 51,
+        "startChar": 24,
+        "endLine": 51,
+        "endChar": 43
+      },
+      "revId": "093aa00b56690d2d2e5acc5a3c18467ec7b8a01c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

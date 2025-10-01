@@ -94,6 +94,30 @@
       },
       "revId": "093aa00b56690d2d2e5acc5a3c18467ec7b8a01c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5119b947_45215484",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-01T03:12:12Z",
+      "side": 1,
+      "message": "\u003e hmm, I think it\u0027s not limited to gcloud.. maybe google-application-default ?\n\nI\u0027m fine with `google-application-default`.\n\nFor shorten the name, `google-adc` is somewhat used.\n\nhttps://github.com/search?q\u003dgoogle-adc\u0026type\u003dcode (found 189 files)\nhttps://github.com/search?q\u003dgcloud-adc\u0026type\u003dcode (found 21 files)",
+      "parentUuid": "aaaf1300_88ba3052",
+      "range": {
+        "startLine": 51,
+        "startChar": 24,
+        "endLine": 51,
+        "endChar": 43
+      },
+      "revId": "093aa00b56690d2d2e5acc5a3c18467ec7b8a01c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

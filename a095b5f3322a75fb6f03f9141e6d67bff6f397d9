@@ -70,6 +70,30 @@
       },
       "revId": "a095b5f3322a75fb6f03f9141e6d67bff6f397d9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cd54a765_86a7da1d",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-01T01:51:13Z",
+      "side": 1,
+      "message": "I think using default credentials makes sense if no valid credhelper specified, since it is *default*.\n\nIt failed before with \"\" as it tries to execute \"\" for \u0026credHelper{path: \"\"}",
+      "parentUuid": "b449c369_026e8ca2",
+      "range": {
+        "startLine": 50,
+        "startChar": 6,
+        "endLine": 50,
+        "endChar": 8
+      },
+      "revId": "a095b5f3322a75fb6f03f9141e6d67bff6f397d9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

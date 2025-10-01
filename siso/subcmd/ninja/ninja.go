@@ -61,7 +61,7 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 	"go.chromium.org/build/siso/signals"
-	"go.chromium.org/build/siso/subcmd/ninja/ninjalog"
+	sisometadata "go.chromium.org/build/siso/subcmd/ninja/metadata"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
@@ -570,8 +570,6 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 
 	projectID := c.reopt.UpdateProjectID(c.projectID)
 
-	var sisoMetadata ninjalog.SisoMetadata
-
 	var credential cred.Cred
 	if !c.offline && (c.reopt.NeedCred() || c.enableCloudLogging || c.enableResultstore || c.enableCloudProfiler || c.enableCloudTrace || c.enableCloudMonitoring) {
 		// TODO: can be async until cred is needed?
@@ -610,7 +608,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	properties.Add("memgc", info)
 
 	clog.Infof(ctx, "siso version %s", c.version)
-	sisoMetadata.SisoVersion = c.version
+
 	ver, err := version.Current()
 	if err != nil {
 		clog.Warningf(ctx, "version err: %v", err)
@@ -990,7 +988,10 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		clog.Warningf(ctx, "failed to remove %s: %v", failedTargetsFilename, err)
 	}
 
-	j, err := json.Marshal(sisoMetadata)
+	j, err := json.Marshal(sisometadata.SisoMetadata{
+		SisoVersion: c.version,
+		StartTime:   c.started,
+	})
 	if err != nil {
 		return stats, err
 	}

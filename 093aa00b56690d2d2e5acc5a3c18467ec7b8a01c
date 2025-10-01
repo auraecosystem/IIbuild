@@ -166,6 +166,30 @@
       },
       "revId": "093aa00b56690d2d2e5acc5a3c18467ec7b8a01c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f8240f4_50e47954",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-10-01T04:09:18Z",
+      "side": 1,
+      "message": "Ah, thank you for that explanation and pointer! In that case, I\u0027m fine with calling it \"google\".\n\nI think I would prefer \"google-adc\" because it\u0027s shorter, and searching Google for \"google adc\" still gives the correct link to documentation in the first result (and people knowledgeable about auth should easily recognize and know \"ADC\").",
+      "parentUuid": "53862891_28d0fb44",
+      "range": {
+        "startLine": 51,
+        "startChar": 24,
+        "endLine": 51,
+        "endChar": 43
+      },
+      "revId": "093aa00b56690d2d2e5acc5a3c18467ec7b8a01c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -100,6 +100,10 @@ Use "siso flags" to display all flags.
 	}
 	flag.StringVar(&credHelper, "credential_helper", credHelper, `path to a credential helper.
     see https://github.com/EngFlow/credential-helper-spec/blob/main/spec.md
+    "luci-auth" uses luci-auth.
+    "gcloud" uses gcloud.
+    "application-default" or "" uses application default credentials.
+    "mTLS" disables per RPC credentials.
     environment variable SISO_CREDENTIAL_HELPER sets default value.`)
 
 	var printVersion bool

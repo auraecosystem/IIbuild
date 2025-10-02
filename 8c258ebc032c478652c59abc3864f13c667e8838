@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "544e07e7_93a25264",
+        "filename": "siso/build/mtimecheck.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 292,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-02T08:10:57Z",
+      "side": 1,
+      "message": "Is it ok to allow access outside of the exec root?",
+      "range": {
+        "startLine": 292,
+        "startChar": 0,
+        "endLine": 292,
+        "endChar": 32
+      },
+      "revId": "8c258ebc032c478652c59abc3864f13c667e8838",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

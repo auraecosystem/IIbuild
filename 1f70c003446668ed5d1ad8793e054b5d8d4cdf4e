@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f6702a7b_8679a338",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 98,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-02T08:17:27Z",
+      "side": 1,
+      "message": "I think it\u0027s simpler to run `go tool pprof` at siso source diretory...",
+      "revId": "1f70c003446668ed5d1ad8793e054b5d8d4cdf4e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

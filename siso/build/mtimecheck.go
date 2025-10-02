@@ -10,6 +10,8 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"path"
+	"path/filepath"
 	"time"
 
 	log "github.com/golang/glog"
@@ -247,16 +249,48 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 			mtime = ts.mtime
 			changed = ts.changed
 		} else {
-			fi, err := b.hashFS.Stat(ctx, b.path.ExecRoot, in)
-			if err != nil {
-				retErr = fmt.Errorf("missing input %s: %w", in, err)
-				b.targets.Store(in, targetState{
-					dirtyErr: retErr,
-				})
-				return false
+			const maxSymlinks = 40
+			root := b.path.ExecRoot
+			fname := in
+			for range maxSymlinks {
+				fi, err := b.hashFS.Stat(ctx, root, fname)
+				if err != nil {
+					retErr = fmt.Errorf("missing input %s: %w", fname, err)
+					b.targets.Store(in, targetState{
+						dirtyErr: retErr,
+					})
+					return false
+				}
+				if mtime.Before(fi.ModTime()) {
+					mtime = fi.ModTime()
+				}
+				if !changed {
+					changed = fi.IsChanged()
+				}
+				if len(fi.CmdHash()) > 0 {
+					// generated file. not resolve symlink
+					break
+				}
+				target := fi.Target()
+				if target == "" {
+					// not symlink.
+					break
+				}
+				if filepath.IsAbs(target) {
+					root = ""
+					clog.Infof(ctx, "input symlink %q -> %q", fname, target)
+					fname = target
+					continue
+				}
+				target = path.Join(path.Dir(fname), target)
+				if !filepath.IsLocal(target) {
+					// go outside of exec root.
+					target = path.Join(root, target)
+					root = ""
+				}
+				clog.Infof(ctx, "input symlink %q -> %q", fname, target)
+				fname = target
 			}
-			mtime = fi.ModTime()
-			changed = fi.IsChanged()
 			b.targets.Store(in, targetState{
 				mtime:   mtime,
 				changed: changed,

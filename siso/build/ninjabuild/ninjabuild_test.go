@@ -55,16 +55,8 @@ def init(ctx):
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = os.Chdir(filepath.Join(dir, "out/siso"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() {
-		err = os.Chdir(wd)
-		if err != nil {
-			t.Fatal(err)
-		}
-	}()
+	t.Chdir(filepath.Join(dir, "out/siso"))
+	t.Chdir(wd)
 	path := build.NewPath(dir, "out/siso")
 	hashFS, err := hashfs.New(ctx, hashfs.Option{})
 	if err != nil {

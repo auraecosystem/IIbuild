@@ -277,3 +277,51 @@ func TestNormalizePathWithSourceRoot_Windows(t *testing.T) {
 		})
 	}
 }
+
+func TestDirectoryWithNoLastSlash(t *testing.T) {
+	for _, tc := range []struct {
+		path string
+		want string
+	}{
+		{
+			path: "",
+			want: "",
+		},
+		{
+			path: "/",
+			want: "/.",
+		},
+		{
+			path: "//",
+			want: "//.",
+		},
+		{
+			path: "//foo/",
+			want: "//foo",
+		},
+		{
+			path: "/bar/",
+			want: "/bar",
+		},
+		{
+			path: "//foo",
+			want: "//foo",
+		},
+		{
+			path: "/./foo",
+			want: "/./foo",
+		},
+		{
+			path: "//./foo",
+			want: "//./foo",
+		},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			t.Parallel()
+			s := DirectoryWithNoLastSlash(tc.path)
+			if s != tc.want {
+				t.Errorf("DirectoryWithNoLastSlash(%q)=%s; want=%v", tc.path, s, tc.want)
+			}
+		})
+	}
+}

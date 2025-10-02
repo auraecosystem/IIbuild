@@ -21,12 +21,7 @@ func TestBuild_offline(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer func() {
-		err = os.Chdir(wd)
-		if err != nil {
-			t.Error(err)
-		}
-	}()
+	t.Chdir(wd)
 
 	uiDefault := ui.Default
 	ui.Default = &ui.TermUI{}
@@ -57,16 +52,8 @@ func TestBuild_offline(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			setupFiles(t, dir, testName, nil)
-			err = os.Chdir(dir)
-			if err != nil {
-				t.Fatal(err)
-			}
-			defer func() {
-				err = os.Chdir(wd)
-				if err != nil {
-					t.Error(err)
-				}
-			}()
+			t.Chdir(dir)
+			t.Chdir(wd)
 			ninja := &Command{}
 			flagSet := flag.NewFlagSet("ninja", flag.ContinueOnError)
 			ninja.SetFlags(flagSet)

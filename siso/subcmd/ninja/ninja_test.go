@@ -28,12 +28,7 @@ func setupFiles(t *testing.T, dir, name string, deletes []string) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	t.Cleanup(func() {
-		err := os.Chdir(wd)
-		if err != nil {
-			t.Errorf("failed to restore wd %s: %v", wd, err)
-		}
-	})
+	t.Cleanup(func() { t.Chdir(wd) })
 	root := filepath.Join("testdata", name)
 	err = filepath.Walk(root, func(pathname string, info fs.FileInfo, err error) error {
 		if err != nil {
@@ -167,20 +162,12 @@ func setupBuild(ctx context.Context, t *testing.T, dir string, fsopt hashfs.Opti
 	if err != nil {
 		t.Fatal(err)
 	}
-	cleanups = append(cleanups, func() {
-		err := os.Chdir(wd)
-		if err != nil {
-			t.Fatal(err)
-		}
-	})
+	cleanups = append(cleanups, func() { t.Chdir(wd) })
 	err = os.MkdirAll(filepath.Join(dir, "out/siso"), 0755)
 	if err != nil {
 		t.Fatal(err)
 	}
-	err = os.Chdir(filepath.Join(dir, "out/siso"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	t.Chdir(filepath.Join(dir, "out/siso"))
 	var hashfsSetStateLog syncBuffer
 	fsopt.SetStateLogger = &hashfsSetStateLog
 	hashFS, err := hashfs.New(ctx, fsopt)
@@ -264,16 +251,8 @@ func openDepsLog(ctx context.Context, t *testing.T, dir string) (*ninjautil.Deps
 	if err != nil {
 		t.Fatal(err)
 	}
-	cleanups = append(cleanups, func() {
-		err := os.Chdir(wd)
-		if err != nil {
-			t.Fatal(err)
-		}
-	})
-	err = os.Chdir(filepath.Join(dir, "out/siso"))
-	if err != nil {
-		t.Fatal(err)
-	}
+	cleanups = append(cleanups, func() { t.Chdir(wd) })
+	t.Chdir(filepath.Join(dir, "out/siso"))
 	depsLog, err := ninjautil.NewDepsLog(ctx, ".siso_deps")
 	if err != nil {
 		t.Fatal(err)

@@ -138,17 +138,11 @@ in3
 			if err != nil {
 				t.Fatal(err)
 			}
-			defer func() {
-				err = os.Chdir(wd)
-				if err != nil {
-					t.Fatal(err)
-				}
-			}()
-			err = os.Chdir(dir)
-			if err != nil {
-				t.Fatal(err)
-			}
-			err = os.WriteFile("build.ninja", []byte(tc.buildNinja), 0644)
+
+			t.Chdir(wd)
+			t.Chdir(dir)
+
+			os.WriteFile("build.ninja", []byte(tc.buildNinja), 0644)
 			var buf bytes.Buffer
 			c := &targetsCommand{w: &buf}
 			flagSet := flag.NewFlagSet("targets", flag.ContinueOnError)

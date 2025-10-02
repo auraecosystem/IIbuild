@@ -1,8 +1,5 @@
 # Siso
 
-Siso is a build tool that aims to significantly speed up Chromium's build.
-
-* It is a drop-in replacement for Ninja, which means it can be easily used
   instead of Ninja without requiring a migration or change in developer's
   workflows.
 * It runs build actions on RBE natively.

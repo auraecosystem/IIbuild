@@ -103,3 +103,21 @@ func normalizePathWithSourceRoot(path, sourceRoot string, isWindows bool) string
 	}
 	return path
 }
+
+// DirectoryWithNoLastSlash returns the given directory with no terminating slash at the end, such that
+// appending a slash and more stuff will produce a valid path.
+//
+// If the directory refers to either the source or system root, we'll append
+// a "." so this remains valid.
+func DirectoryWithNoLastSlash(path string) string {
+	if path == "/" {
+		return "/."
+	}
+	if path == "//" {
+		return "//."
+	}
+	if strings.HasSuffix(path, "/") {
+		return path[:len(path)-1]
+	}
+	return path
+}

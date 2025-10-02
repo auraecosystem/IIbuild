@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "19244c07_590f3315",
+        "filename": "siso/subcmd/ninja/testdata/TestBuild_SymlinkSource/out/siso/build.ninja",
+        "patchSetId": 2
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-02T08:00:01Z",
+      "side": 1,
+      "message": "nit: `copy` would be easier to understand.",
+      "range": {
+        "startLine": 5,
+        "startChar": 5,
+        "endLine": 5,
+        "endChar": 11
+      },
+      "revId": "4fd18c740d19768d33ce46f4dd474438b021238e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a68d9311_691d0f05",
+        "filename": "siso/subcmd/ninja/testdata/TestBuild_SymlinkSource/out/siso/build.ninja",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-02T08:00:01Z",
+      "side": 1,
+      "message": "Is it valid that `input_file1` isn\u0027t listed as a dep?",
+      "revId": "4fd18c740d19768d33ce46f4dd474438b021238e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

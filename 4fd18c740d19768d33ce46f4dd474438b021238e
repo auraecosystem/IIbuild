@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7e6f7cd8_723961f0",
+        "filename": "siso/subcmd/ninja/e2e_symlink_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-02T08:09:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ef08cb2a_4349fed8",
+      "revId": "4fd18c740d19768d33ce46f4dd474438b021238e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "19244c07_590f3315",

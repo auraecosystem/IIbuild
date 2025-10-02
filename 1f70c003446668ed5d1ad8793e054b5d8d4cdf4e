@@ -16,6 +16,42 @@
       "message": "I think it\u0027s simpler to run `go tool pprof` at siso source diretory...",
       "revId": "1f70c003446668ed5d1ad8793e054b5d8d4cdf4e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6c874f76_e12ca8c2",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 98,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-02T08:26:31Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "f6702a7b_8679a338",
+      "fixSuggestions": [
+        {
+          "fixId": "e7eae348_4d1ecb1d",
+          "description": "GET_AI_FIX_FOR_COMMENT prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "siso/docs/development.md",
+              "range": {
+                "startLine": 98,
+                "startChar": 0,
+                "endLine": 100,
+                "endChar": 0
+              },
+              "replacement": "\u003e **Note**: If you get an error like `Error: could not find file go.chromium.org/build/siso/main.go ...` when using the `list` command in `go tool pprof`, it means `pprof` can\u0027t find the source files. This often happens if you run `go tool pprof` from a directory other than the `siso` source root. Try running `go tool pprof` from the `siso` directory.\n\u003e\n\u003e If that doesn\u0027t work, you can fix this by using `-source_path` to point to your source code and `-trim_path` to map from the package path.\n"
+            }
+          ]
+        }
+      ],
+      "revId": "1f70c003446668ed5d1ad8793e054b5d8d4cdf4e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

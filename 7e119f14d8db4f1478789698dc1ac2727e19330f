@@ -1,0 +1,61 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d80863b_f6356b24",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-02T12:07:40Z",
+      "side": 1,
+      "message": "Please add the following line to the commit message to link this change to the corresponding bug report:\n\n```\nBug: 448788108\n```\n\nThis helps with tracking the fix and is standard practice for contributions.\n\nref: https://www.chromium.org/developers/contributing-code/-bug-syntax/#:~:text\u003dBug%3A,their%20project%20name.",
+      "revId": "7e119f14d8db4f1478789698dc1ac2727e19330f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a818ffdc_a41c2bc5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-02T12:07:40Z",
+      "side": 1,
+      "message": "This also fails test in CQ. Could you run test by following\nhttps://chromium.googlesource.com/build/+/refs/heads/main/siso/docs/development.md#how-to-test-the-siso\n?",
+      "revId": "7e119f14d8db4f1478789698dc1ac2727e19330f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "288e14dc_bae63e54",
+        "filename": "siso/build/ninjabuild/ninjabuild_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-02T12:07:40Z",
+      "side": 1,
+      "message": "The call t.Chdir(wd) here is redundant. t.Chdir automatically restores the original working directory at the end of the test, so you don\u0027t need to change it back manually. You can remove this line.\n\nI\u0027ve noticed this pattern is repeated in other test files in this CL as well (e2e_offline_test.go, ninja_test.go, ide_analysis_test.go, etc.). Please remove the redundant t.Chdir calls in those files too.\n\nFor reference, you can see the behavior described in the official Go documentation for https://pkg.go.dev/testing#T.Chdir.",
+      "range": {
+        "startLine": 59,
+        "startChar": 0,
+        "endLine": 59,
+        "endChar": 12
+      },
+      "revId": "7e119f14d8db4f1478789698dc1ac2727e19330f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

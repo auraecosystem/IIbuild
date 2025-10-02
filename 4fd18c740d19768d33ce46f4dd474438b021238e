@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ef08cb2a_4349fed8",
+        "filename": "siso/subcmd/ninja/e2e_symlink_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-02T08:05:44Z",
+      "side": 1,
+      "message": "How about a test case for modifying `input_file1`, which might be slightly different from touching it?",
+      "revId": "4fd18c740d19768d33ce46f4dd474438b021238e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "19244c07_590f3315",
         "filename": "siso/subcmd/ninja/testdata/TestBuild_SymlinkSource/out/siso/build.ninja",
         "patchSetId": 2

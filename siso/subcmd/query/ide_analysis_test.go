@@ -25,24 +25,11 @@ import (
 
 func TestIDEAnalysis(t *testing.T) {
 	ctx := context.Background()
-	wd, err := os.Getwd()
-	if err != nil {
-		t.Fatal(err)
-	}
 	topDir := t.TempDir()
-	err = os.Chdir(topDir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	defer func() {
-		err = os.Chdir(wd)
-		if err != nil {
-			t.Error(err)
-		}
-	}()
+	t.Chdir(topDir)
 
 	dir := filepath.Join(topDir, "out/siso")
-	err = os.MkdirAll(dir, 0755)
+	err := os.MkdirAll(dir, 0755)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -131,12 +118,7 @@ func TestIDEAnalysis(t *testing.T) {
 		c.execRoot = topDir
 		c.dir = "out/siso"
 
-		defer func() {
-			err = os.Chdir("../..")
-			if err != nil {
-				t.Error(err)
-			}
-		}()
+		// t.Chdir("../..")
 
 		got, err := c.analyze(ctx, []string{"../../foo/foo.cc^"})
 		if err != nil {
@@ -261,12 +243,7 @@ func TestIDEAnalysis(t *testing.T) {
 		c.execRoot = topDir
 		c.dir = "out/siso"
 
-		defer func() {
-			err = os.Chdir("../..")
-			if err != nil {
-				t.Error(err)
-			}
-		}()
+		t.Chdir("../..")
 
 		got, err := c.analyze(ctx, []string{"../../foo/foo.h^"})
 		if err != nil {
@@ -391,12 +368,7 @@ func TestIDEAnalysis(t *testing.T) {
 		c.execRoot = topDir
 		c.dir = "out/siso"
 
-		defer func() {
-			err = os.Chdir("../..")
-			if err != nil {
-				t.Error(err)
-			}
-		}()
+		t.Chdir("../..")
 
 		got, err := c.analyze(ctx, []string{"../../foo/baz.h^"})
 		if err != nil {
@@ -521,12 +493,7 @@ func TestIDEAnalysis(t *testing.T) {
 		c.execRoot = topDir
 		c.dir = "out/siso"
 
-		defer func() {
-			err = os.Chdir("../..")
-			if err != nil {
-				t.Error(err)
-			}
-		}()
+		t.Chdir("../..")
 
 		got, err := c.analyze(ctx, []string{"../../foo/bar.h^"})
 		if err != nil {

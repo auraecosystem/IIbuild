@@ -103,3 +103,27 @@ func normalizePathWithSourceRoot(path, sourceRoot string, isWindows bool) string
 	}
 	return path
 }
+
+// DirectoryWithNoLastSlash performs a GN-style normalization of the given path,
+// in a manner which ensures appending a slash with other path components
+// will always result in a valid path.
+//
+// Specifically:
+// - Terminating slashes are removed.
+// - Paths to the system root "/" become "/.".
+// - Paths to the source root "//" become "//.".
+//
+// This function does not otherwise simplify path components; for example,
+// "a/./b" is returned as-is. Use [path.Clean] if this is desired.
+func DirectoryWithNoLastSlash(path string) string {
+	if path == "/" {
+		return "/."
+	}
+	if path == "//" {
+		return "//."
+	}
+	if strings.HasSuffix(path, "/") {
+		return path[:len(path)-1]
+	}
+	return path
+}

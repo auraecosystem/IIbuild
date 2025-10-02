@@ -22,6 +22,30 @@
       },
       "revId": "8c258ebc032c478652c59abc3864f13c667e8838",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c879bf25_ad10cae3",
+        "filename": "siso/build/mtimecheck.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 292,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-02T08:12:26Z",
+      "side": 1,
+      "message": "yeah.\nfor remote execution, symlink pointing to out of exec root becomes regular file.",
+      "parentUuid": "544e07e7_93a25264",
+      "range": {
+        "startLine": 292,
+        "startChar": 0,
+        "endLine": 292,
+        "endChar": 32
+      },
+      "revId": "8c258ebc032c478652c59abc3864f13c667e8838",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -103,3 +103,27 @@ func normalizePathWithSourceRoot(path, sourceRoot string, isWindows bool) string
 	}
 	return path
 }
+
+// DirectoryWithNoLastSlash prepares a directory path string for safe
+// concatenation with another path component.
+//
+// It ensures the path does not have a trailing slash, and it handles the special
+// cases of the system root ("/") and source root ("//") by converting them to
+// "/." and "//." respectively. This prevents incorrect path joining. For
+// example, joining "/" and "foo" would result in "//foo" (a source-absolute
+// path), whereas joining the output "/." and "foo" correctly results in "/./foo".
+//
+// This function does not attempt to canonicalize the path. For example,
+// "a/./b" is returned as-is. Use [NormalizePath] instead if this is desired.
+func DirectoryWithNoLastSlash(path string) string {
+	if path == "/" {
+		return "/."
+	}
+	if path == "//" {
+		return "//."
+	}
+	if strings.HasSuffix(path, "/") {
+		return path[:len(path)-1]
+	}
+	return path
+}

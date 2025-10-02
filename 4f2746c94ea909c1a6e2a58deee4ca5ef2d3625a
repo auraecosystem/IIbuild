@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bdfc175a_cdba4643",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-02T06:39:04Z",
+      "side": 1,
+      "message": "You can remove this CL by clicking `Abandon` button on the top menu.",
+      "revId": "4f2746c94ea909c1a6e2a58deee4ca5ef2d3625a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

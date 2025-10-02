@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "92a8afaa_7071c83a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-02T14:03:50Z",
+      "side": 1,
+      "message": "I think you meant to the CL description? Updated..",
+      "parentUuid": "2d80863b_f6356b24",
+      "revId": "7e119f14d8db4f1478789698dc1ac2727e19330f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a818ffdc_a41c2bc5",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-02T12:07:40Z",
       "side": 1,
       "message": "This also fails test in CQ. Could you run test by following\nhttps://chromium.googlesource.com/build/+/refs/heads/main/siso/docs/development.md#how-to-test-the-siso\n?",
+      "revId": "7e119f14d8db4f1478789698dc1ac2727e19330f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bad065b4_4fa57162",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-02T14:03:50Z",
+      "side": 1,
+      "message": "Yeah I found that local go test ./... isn\u0027t that easy to read because it\u0027s too long and contains many confusion messages... maybe I didn\u0027t read it right... Anyways from both the luci cq and local logs I found it\u0027s probably change in the ninja_test.go which then causes tests in subcmd/ninja to fail.\n\nStill thinking about it but do you think we can replace os.chdir to t.chdir here? As it registers os.chdir(wd) and passes it to another function to eventually being called (by passing as a cleanup function to get executed much later), not just called after this function ends.",
+      "parentUuid": "a818ffdc_a41c2bc5",
       "revId": "7e119f14d8db4f1478789698dc1ac2727e19330f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

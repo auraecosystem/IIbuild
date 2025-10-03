@@ -301,6 +301,10 @@ func TestScanDeps_IncludeByDifferentMacroValue(t *testing.T) {
 func TestScanDeps_Framework(t *testing.T) {
 	ctx := context.Background()
 	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for fname, content := range map[string]string{
 		"app/app.mm": `
@@ -324,7 +328,7 @@ func TestScanDeps_Framework(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	err := os.Symlink("Versions/Current/Headers", filepath.Join(dir, "out/siso/Foo.framework/Headers"))
+	err = os.Symlink("Versions/Current/Headers", filepath.Join(dir, "out/siso/Foo.framework/Headers"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -541,6 +545,10 @@ func TestScanDeps_SymlinkIntermediateDir(t *testing.T) {
 	}
 	ctx := context.Background()
 	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for fname, content := range map[string]string{
 		"src/source.cc": `
@@ -558,7 +566,7 @@ func TestScanDeps_SymlinkIntermediateDir(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	err := os.MkdirAll(filepath.Join(dir, "include_vndk"), 0755)
+	err = os.MkdirAll(filepath.Join(dir, "include_vndk"), 0755)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -616,6 +624,10 @@ func TestScanDeps_SymlinkDirSymlinkIntermediateDir(t *testing.T) {
 	}
 	ctx := context.Background()
 	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for fname, content := range map[string]string{
 		"src/source.cc": `
@@ -636,7 +648,7 @@ func TestScanDeps_SymlinkDirSymlinkIntermediateDir(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	err := os.MkdirAll(filepath.Join(dir, "system/core/include"), 0755)
+	err = os.MkdirAll(filepath.Join(dir, "system/core/include"), 0755)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -700,6 +712,10 @@ func TestScanDeps_SymlinkFile(t *testing.T) {
 	}
 	ctx := context.Background()
 	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
 
 	for fname, content := range map[string]string{
 		"src/source.cc": `
@@ -717,7 +733,7 @@ func TestScanDeps_SymlinkFile(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	err := os.MkdirAll(filepath.Join(dir, "include_vndk/log"), 0755)
+	err = os.MkdirAll(filepath.Join(dir, "include_vndk/log"), 0755)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "89254dd9_0aa52863",
+        "filename": "siso/scandeps/scandeps_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-03T05:18:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e69bd315_55ffb410",
+      "range": {
+        "startLine": 21,
+        "startChar": 5,
+        "endLine": 21,
+        "endChar": 12
+      },
+      "revId": "756d14c88b16c803f1cf42c6c2d68098b0458b48",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2b047ef8_3254d9d9",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-10-03T05:12:15Z",
       "side": 1,
       "message": "Either do same here or move somewhere common?",
+      "range": {
+        "startLine": 25,
+        "startChar": 5,
+        "endLine": 25,
+        "endChar": 12
+      },
+      "revId": "756d14c88b16c803f1cf42c6c2d68098b0458b48",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e76ef59d_10153b97",
+        "filename": "siso/subcmd/ninja/ninja_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-03T05:18:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2b047ef8_3254d9d9",
       "range": {
         "startLine": 25,
         "startChar": 5,

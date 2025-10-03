@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ed97831f_1ae3d1e6",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 107,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T06:31:02Z",
+      "side": 1,
+      "message": "Took a second pass at this - I think this should make clearer how the function can be used and how it\u0027s different from the pre-existing NormalizePath?",
+      "parentUuid": "646aae08_2d0a7f03",
+      "revId": "1598ae99388f85dc1a21764d4629a1f9f94ef725",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "968f2587_ee157f92",

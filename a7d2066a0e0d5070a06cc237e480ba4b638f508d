@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "719d838e_f854d254",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 122,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T08:49:20Z",
+      "side": 1,
+      "message": "Oh, bug?\n\nIf filepath.Clean isn\u0027t called:\n\n```\n--- FAIL: TestRebasePath (0.00s)\n    --- FAIL: TestRebasePath/from_root (0.00s)\n        gong/gn/build/fs/filesystem_utils_test.go:382: RebasePath(\"//\", \"//foo/bar/\") \u003d \"../../.\"; want \"../..\"\n```\n\nSeems like filepath.Clean is only called at the start? https://cs.opensource.google/go/go/+/refs/tags/go1.25.1:src/path/filepath/path.go;l\u003d184-254;drc\u003db0b1d42db32a992150dd26681d3bda222e108303",
+      "parentUuid": "786ba0f7_7e07d5eb",
+      "revId": "a7d2066a0e0d5070a06cc237e480ba4b638f508d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3145114d_8e277f8c",
         "filename": "gong/gn/build/fs/filesystem_utils_test.go",
         "patchSetId": 1

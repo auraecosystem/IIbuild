@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "67812a07_038d63de",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 122,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T08:57:41Z",
+      "side": 1,
+      "message": "Resolving since filepath.Clean is necessary contrary to doc?",
+      "parentUuid": "719d838e_f854d254",
+      "revId": "a7d2066a0e0d5070a06cc237e480ba4b638f508d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3145114d_8e277f8c",
@@ -49,6 +67,24 @@
       "writtenOn": "2025-10-03T08:41:30Z",
       "side": 1,
       "message": "if destDir is path returned by DirectoryWithNoLastSlash ?",
+      "revId": "a7d2066a0e0d5070a06cc237e480ba4b638f508d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ea2ca2f6_27d852d4",
+        "filename": "gong/gn/build/fs/filesystem_utils_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 364,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T08:57:41Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3145114d_8e277f8c",
       "revId": "a7d2066a0e0d5070a06cc237e480ba4b638f508d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

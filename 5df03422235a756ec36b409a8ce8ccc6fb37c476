@@ -16,6 +16,24 @@
       "message": "how about \"/bar//\" or so?",
       "revId": "5df03422235a756ec36b409a8ce8ccc6fb37c476",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8e5548d9_a0edaf31",
+        "filename": "gong/gn/build/fs/filesystem_utils_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 327,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T07:02:32Z",
+      "side": 1,
+      "message": "Done, updated doc comment to clarify desired behavior.",
+      "parentUuid": "8dfefbf8_84cee2b1",
+      "revId": "5df03422235a756ec36b409a8ce8ccc6fb37c476",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

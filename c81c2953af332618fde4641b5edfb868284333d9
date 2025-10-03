@@ -16,6 +16,24 @@
       "message": "Remove this instead of commenting it out.",
       "revId": "c81c2953af332618fde4641b5edfb868284333d9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "85bd3bd3_bcbe922f",
+        "filename": "siso/subcmd/query/ide_analysis_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-03T03:44:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c260aac4_ee1fa3e4",
+      "revId": "c81c2953af332618fde4641b5edfb868284333d9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

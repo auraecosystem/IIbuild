@@ -73,6 +73,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8b772799_f3700d16",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-03T01:45:13Z",
+      "side": 1,
+      "message": "Hmm, we need to investigate how chdir is called in failed tests then. While investigating that, can we extract change using t.Chdir without breaking test in another CL?\n\nI think we can use debugger to see where os.Chdir is called in failed tests.",
+      "parentUuid": "bad065b4_4fa57162",
+      "revId": "7e119f14d8db4f1478789698dc1ac2727e19330f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "288e14dc_bae63e54",
         "filename": "siso/build/ninjabuild/ninjabuild_test.go",
         "patchSetId": 2

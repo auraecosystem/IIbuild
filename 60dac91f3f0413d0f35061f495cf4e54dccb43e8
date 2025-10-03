@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ecb62556_6a668f66",
+        "filename": "siso/subcmd/ninja/e2e_offline_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-03T01:45:13Z",
+      "side": 0,
+      "message": "`defer` is used to call function when the surrounding function returns. So you cannot replace os.Chdir in defer with t.Chdir without defer.\n\nSame for some other places.",
+      "revId": "60dac91f3f0413d0f35061f495cf4e54dccb43e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

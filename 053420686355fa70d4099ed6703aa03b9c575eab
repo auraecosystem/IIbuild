@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d2946a35_04191d08",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-03T05:07:24Z",
+      "side": 1,
+      "message": "Like so?",
+      "parentUuid": "1b57639d_57dfb00a",
+      "range": {
+        "startLine": 112,
+        "startChar": 18,
+        "endLine": 114,
+        "endChar": 50
+      },
+      "revId": "053420686355fa70d4099ed6703aa03b9c575eab",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "47b46a7d_cb071917",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-10-03T05:02:10Z",
       "side": 1,
       "message": "Technically, there are semaphores for uploads/downloads, too. So the name of the semaphores should be clarified here, too.",
+      "range": {
+        "startLine": 117,
+        "startChar": 52,
+        "endLine": 117,
+        "endChar": 61
+      },
+      "revId": "053420686355fa70d4099ed6703aa03b9c575eab",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cb9647e8_57428b48",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-03T05:07:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "47b46a7d_cb071917",
       "range": {
         "startLine": 117,
         "startChar": 52,

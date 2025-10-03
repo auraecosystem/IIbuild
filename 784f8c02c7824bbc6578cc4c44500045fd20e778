@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b3ebb586_d80d3e17",
+        "filename": "gong/subcmd/help/help.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T09:50:27Z",
+      "side": 1,
+      "message": "Yeah, only executed if f.NArg !\u003d 0",
+      "parentUuid": "67821f00_f5a68e8e",
+      "range": {
+        "startLine": 43,
+        "startChar": 9,
+        "endLine": 43,
+        "endChar": 17
+      },
+      "revId": "784f8c02c7824bbc6578cc4c44500045fd20e778",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "876b6ad2_fa32ed89",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-10-03T09:48:17Z",
       "side": 1,
       "message": "This isn\u0027t implied already?",
+      "range": {
+        "startLine": 57,
+        "startChar": 4,
+        "endLine": 57,
+        "endChar": 10
+      },
+      "revId": "784f8c02c7824bbc6578cc4c44500045fd20e778",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a2586a39_a311c833",
+        "filename": "gong/subcmd/help/help.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T09:50:27Z",
+      "side": 1,
+      "message": "Oops, this isn\u0027t a for loop\n\nGood catch",
+      "parentUuid": "876b6ad2_fa32ed89",
       "range": {
         "startLine": 57,
         "startChar": 4,

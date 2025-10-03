@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "13889c5c_e7f6f8c7",
+        "filename": "gong/gn/build/setup.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-03T06:01:07Z",
+      "side": 1,
+      "message": "can\u0027t just use exec.LookPath ?\nhttps://pkg.go.dev/os/exec?GOOS\u003dwindows#LookPath",
+      "revId": "192e28b664be10f14ec86fce3de2f371e7bb4d0e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "95342f8e_6c403b2f",
+        "filename": "gong/gn/build/setup.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-03T06:01:07Z",
+      "side": 1,
+      "message": "no need to use python3 ?",
+      "revId": "192e28b664be10f14ec86fce3de2f371e7bb4d0e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

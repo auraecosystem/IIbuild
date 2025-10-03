@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "dc7638f6_4c89d883",
+        "filename": "gong/gn/build/setup.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T06:06:49Z",
+      "side": 1,
+      "message": "Added a comment to look into exec.LookPath",
+      "parentUuid": "13889c5c_e7f6f8c7",
+      "revId": "192e28b664be10f14ec86fce3de2f371e7bb4d0e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "95342f8e_6c403b2f",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-03T06:01:07Z",
       "side": 1,
       "message": "no need to use python3 ?",
+      "revId": "192e28b664be10f14ec86fce3de2f371e7bb4d0e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f012524_5b6624ef",
+        "filename": "gong/gn/build/setup.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T06:06:49Z",
+      "side": 1,
+      "message": "Yeah, default is just `python`, then is overridden by projects using `script_executable \u003d \"python3\"` https://source.chromium.org/search?q\u003dscript_executable",
+      "parentUuid": "95342f8e_6c403b2f",
       "revId": "192e28b664be10f14ec86fce3de2f371e7bb4d0e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

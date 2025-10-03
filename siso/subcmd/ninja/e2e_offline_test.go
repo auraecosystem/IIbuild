@@ -16,7 +16,7 @@ import (
 
 func TestBuild_offline(t *testing.T) {
 	ctx := context.Background()
-	dir := t.TempDir()
+	dir := tempDir(t)
 	wd, err := os.Getwd()
 	if err != nil {
 		t.Fatal(err)

@@ -22,6 +22,16 @@ import (
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 )
 
+func tempDir(t *testing.T) string {
+	t.Helper()
+	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return dir
+}
+
 func setupFiles(t *testing.T, dir, name string, deletes []string) {
 	t.Helper()
 	wd, err := os.Getwd()

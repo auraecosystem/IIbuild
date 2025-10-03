@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "786ba0f7_7e07d5eb",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 122,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-03T08:41:30Z",
+      "side": 1,
+      "message": "no need filepath.Clean for relPath?\n\nhttps://pkg.go.dev/path/filepath#Rel\n\u003e  Rel calls Clean on the result",
+      "revId": "a7d2066a0e0d5070a06cc237e480ba4b638f508d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3145114d_8e277f8c",
+        "filename": "gong/gn/build/fs/filesystem_utils_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 364,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-03T08:41:30Z",
+      "side": 1,
+      "message": "if destDir is path returned by DirectoryWithNoLastSlash ?",
+      "revId": "a7d2066a0e0d5070a06cc237e480ba4b638f508d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "860422e7_57ec2ab9",
+        "filename": ".golangci.yml",
+        "patchSetId": 6
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-03T03:55:43Z",
+      "side": 1,
+      "message": "As we still have os.chdir usage, can we remove this for now and make a follow up CL to enable this globally?",
+      "revId": "c1b9ed6b69dd833511d8f16e2d84de22cefb27a4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

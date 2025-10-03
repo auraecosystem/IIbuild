@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "646aae08_2d0a7f03",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 107,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T06:23:01Z",
+      "side": 1,
+      "message": "Rewrote doc comment.\n\nIs NormalizeDir still an appropriate name?",
+      "parentUuid": "c6a00b24_23cca786",
+      "revId": "1598ae99388f85dc1a21764d4629a1f9f94ef725",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "968f2587_ee157f92",
         "filename": "gong/gn/build/fs/filesystem_utils.go",
         "patchSetId": 2
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-03T01:08:22Z",
       "side": 1,
       "message": "better to have test for NormalizePath for \"/./foo\", \"//./foo\" ?",
+      "revId": "1598ae99388f85dc1a21764d4629a1f9f94ef725",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4a2664b1_0cff06ed",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T06:23:01Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "968f2587_ee157f92",
       "revId": "1598ae99388f85dc1a21764d4629a1f9f94ef725",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -48,6 +84,24 @@
       "writtenOn": "2025-10-03T01:08:22Z",
       "side": 1,
       "message": "only one test case?\nneed to be table driven test?",
+      "revId": "1598ae99388f85dc1a21764d4629a1f9f94ef725",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1bea7aa2_544f965b",
+        "filename": "gong/gn/build/scope_builtins_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-03T06:23:01Z",
+      "side": 1,
+      "message": "Added second builtin variable.",
+      "parentUuid": "11f12122_6b237495",
       "revId": "1598ae99388f85dc1a21764d4629a1f9f94ef725",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

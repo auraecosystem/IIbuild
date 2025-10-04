@@ -31,6 +31,8 @@ type Service struct {
 
 	// The blobstore.ContentAddressableStorage to use for reading blobs.
 	cas *blobstore.ContentAddressableStorage
+
+	quiet bool
 }
 
 // Register creates and registers a new Service with the given gRPC server.
@@ -70,12 +72,16 @@ func (s Service) GetActionResult(ctx context.Context, request *repb.GetActionRes
 	response, err := s.getActionResult(request)
 	if err != nil {
 		if status.Code(err) == codes.NotFound {
-			log.Printf("⚠️ GetActionResult(%v) => Cache miss", request.ActionDigest)
+			if !s.quiet {
+				log.Printf("⚠️ GetActionResult(%v) => Cache miss", request.ActionDigest)
+			}
 		} else {
 			log.Printf("🚨 GetActionResult(%v) => Error: %v", request.ActionDigest, err)
 		}
 	} else {
-		log.Printf("🎉 GetActionResult(%v) => Cache hit", request.ActionDigest)
+		if !s.quiet {
+			log.Printf("🎉 GetActionResult(%v) => Cache hit", request.ActionDigest)
+		}
 	}
 	return response, err
 }
@@ -108,7 +114,9 @@ func (s Service) UpdateActionResult(ctx context.Context, request *repb.UpdateAct
 	if err != nil {
 		log.Printf("🚨 UpdateActionResult(%v) => Error: %v", request.ActionDigest, err)
 	} else {
-		log.Printf("✅ UpdateActionResult(%v) => OK", request.ActionDigest)
+		if !s.quiet {
+			log.Printf("✅ UpdateActionResult(%v) => OK", request.ActionDigest)
+		}
 	}
 	return response, err
 }

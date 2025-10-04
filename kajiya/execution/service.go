@@ -41,6 +41,8 @@ type Service struct {
 
 	// actionDigestDeduper merges multiple parallel requests for the same action.
 	actionDigestDeduper singleflight.Group
+
+	quiet bool
 }
 
 // ExecutorInterface is an interface of Executor.
@@ -135,7 +137,9 @@ func (s *Service) Execute(request *repb.ExecuteRequest, executeServer repb.Execu
 		return err
 	}
 
-	log.Printf("🎉 Execute(%v) => OK (%v)", request.ActionDigest, duration)
+	if !s.quiet {
+		log.Printf("🎉 Execute(%v) => OK (%v)", request.ActionDigest, duration)
+	}
 	return nil
 }
 

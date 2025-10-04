@@ -28,8 +28,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
-
-	"go.chromium.org/build/kajiya/options"
 )
 
 const (
@@ -42,13 +40,23 @@ type Service struct {
 	repb.UnimplementedContentAddressableStorageServer
 	bspb.UnimplementedByteStreamServer
 
-	cas       *ContentAddressableStorage
-	uploadDir string
+	cas            *ContentAddressableStorage
+	uploadDir      string
+	discardUploads bool
+}
+
+type Option func(*Service)
+
+// DiscardUploadedBlobs configures the blobstore service to discard uploaded content.
+func DiscardUploadedBlobs(enabled bool) Option {
+	return func(s *Service) {
+		s.discardUploads = enabled
+	}
 }
 
 // Register creates and registers a new Service with the given gRPC server.
 // The dataDir is created if it does not exist.
-func Register(s *grpc.Server, cas *ContentAddressableStorage, dataDir string, opts ...options.Option[*Service]) error {
+func Register(s *grpc.Server, cas *ContentAddressableStorage, dataDir string, opts ...Option) error {
 	service, err := NewService(cas, dataDir, opts...)
 	if err != nil {
 		return err
@@ -59,7 +67,7 @@ func Register(s *grpc.Server, cas *ContentAddressableStorage, dataDir string, op
 }
 
 // NewService creates a new Service.
-func NewService(cas *ContentAddressableStorage, uploadDir string, opts ...options.Option[*Service]) (*Service, error) {
+func NewService(cas *ContentAddressableStorage, uploadDir string, opts ...Option) (*Service, error) {
 	if uploadDir == "" {
 		return nil, errors.New("uploadDir must be set")
 	}
@@ -386,9 +394,11 @@ func (s *Service) write(server bspb.ByteStream_WriteServer) (resource string, er
 				return resource, status.Errorf(codes.InvalidArgument, "computed digest %v did not match expected digest %v", d, expectedDigest)
 			}
 
-			// Move the temporary file to the CAS.
-			if err := s.cas.Adopt(expectedDigest, tempPath); err != nil {
-				return resource, status.Errorf(codes.Internal, "failed to move file into CAS: %v", err)
+			if !s.discardUploads {
+				// Move the temporary file to the CAS.
+				if err := s.cas.Adopt(expectedDigest, tempPath); err != nil {
+					return resource, status.Errorf(codes.Internal, "failed to move file into CAS: %v", err)
+				}
 			}
 
 			// Send the response to the client.
@@ -436,12 +446,19 @@ func (s *Service) write(server bspb.ByteStream_WriteServer) (resource string, er
 
 		// Create the file for the pending upload if this is the first write.
 		if tempFile == nil && !finishedWriting {
-			tempFile, err = os.OpenFile(tempPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
-			if err != nil {
-				if errors.Is(err, fs.ErrExist) {
-					return resource, status.Error(codes.InvalidArgument, "upload with same uuid already in progress")
+			if !s.discardUploads {
+				tempFile, err = os.OpenFile(tempPath, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0644)
+				if err != nil {
+					if errors.Is(err, fs.ErrExist) {
+						return resource, status.Error(codes.InvalidArgument, "upload with same uuid already in progress")
+					}
+					return resource, status.Errorf(codes.Internal, "could not create temporary file for upload: %v", err)
 				}
-				return resource, status.Errorf(codes.Internal, "could not create temporary file for upload: %v", err)
+			} else {
+				tempFile, err = os.OpenFile(os.DevNull, os.O_WRONLY, 0644)
+				if err != nil {
+					return resource, status.Errorf(codes.Internal, "could not open /dev/null: %v", err)
+				}
 			}
 			finalDest := io.MultiWriter(tempFile, ourHash, committedSize)
 			switch comp {
@@ -603,15 +620,17 @@ func (s *Service) batchUploadBlobs(request *repb.BatchUpdateBlobsRequest) (*repb
 			return nil, status.Errorf(codes.InvalidArgument, "invalid digest: %v", err)
 		}
 
-		// Store the blob in our CAS.
-		actualDigest, err := s.cas.Put(blob.Data)
-		if err != nil {
-			return nil, status.Errorf(codes.Internal, "could not store blob in CAS: %v", err)
-		}
+		if !s.discardUploads {
+			// Store the blob in our CAS.
+			actualDigest, err := s.cas.Put(blob.Data)
+			if err != nil {
+				return nil, status.Errorf(codes.Internal, "could not store blob in CAS: %v", err)
+			}
 
-		// Check that the calculated digest matches the data.
-		if actualDigest != expectedDigest {
-			return nil, status.Errorf(codes.InvalidArgument, "digest does not match data (expected %s, actual %s)", expectedDigest, actualDigest)
+			// Check that the calculated digest matches the data.
+			if actualDigest != expectedDigest {
+				return nil, status.Errorf(codes.InvalidArgument, "digest does not match data (expected %s, actual %s)", expectedDigest, actualDigest)
+			}
 		}
 
 		// Add the response to the list.

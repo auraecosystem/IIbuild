@@ -30,6 +30,7 @@ import (
 	"go.chromium.org/build/kajiya/blobstore"
 	"go.chromium.org/build/kajiya/capabilities"
 	"go.chromium.org/build/kajiya/execution"
+	"go.chromium.org/build/kajiya/options"
 
 	_ "net/http/pprof" // import to let pprof register its HTTP handlers
 )
@@ -44,6 +45,7 @@ var (
 	tlsCertFile     = flag.String("tls_cert_file", "", "TLS certificate file")
 	tlsKeyFile      = flag.String("tls_key_file", "", "TLS key file")
 	sandboxStrategy = flag.String("sandbox", "overlayfs", "sandbox strategy to use (one of: files, overlayfs, nested-overlayfs)")
+	discardUploads  = flag.Bool("discard_uploads", false, "if true, discard all uploaded CAS data (useful for testing)")
 
 	sb execution.SandboxStrategy
 )
@@ -189,8 +191,10 @@ func createServer(dataDir string) (*grpc.Server, error) {
 
 	// CAS service.
 	uploadDir := filepath.Join(casDir, "tmp")
-	err = blobstore.Register(s, cas, uploadDir)
-	if err != nil {
+	blobstoreOpts := []options.Option[*blobstore.Service]{
+		blobstore.DiscardUploadedBlobs(*discardUploads),
+	}
+	if err := blobstore.Register(s, cas, uploadDir, blobstoreOpts...); err != nil {
 		return nil, err
 	}
 	log.Printf("✅ content-addressable storage service")

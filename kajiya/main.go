@@ -16,7 +16,6 @@ import (
 	"os"
 	"os/signal"
 	"path/filepath"
-	"runtime"
 	"runtime/pprof"
 	"strings"
 	"syscall"
@@ -30,6 +29,7 @@ import (
 	"go.chromium.org/build/kajiya/blobstore"
 	"go.chromium.org/build/kajiya/capabilities"
 	"go.chromium.org/build/kajiya/execution"
+	"go.chromium.org/build/kajiya/execution/localexec"
 
 	_ "net/http/pprof" // import to let pprof register its HTTP handlers
 )
@@ -46,8 +46,6 @@ var (
 	sandboxStrategy = flag.String("sandbox", "overlayfs", "sandbox strategy to use (one of: files, overlayfs, nested-overlayfs)")
 	discardUploads  = flag.Bool("discard_uploads", false, "if true, discard all uploaded CAS data (useful for testing)")
 	quiet           = flag.Bool("quiet", false, "if true, suppress non-error log output")
-
-	sb execution.SandboxStrategy
 )
 
 func getDefaultDataDir() string {
@@ -60,21 +58,6 @@ func getDefaultDataDir() string {
 
 func main() {
 	flag.Parse()
-
-	// Validate the sandbox strategy flag.
-	switch *sandboxStrategy {
-	case "files":
-		sb = execution.Files
-	case "overlayfs":
-		sb = execution.OverlayFS
-	case "nested-overlayfs":
-		sb = execution.NestedOverlayFS
-	default:
-		log.Fatalf("invalid sandbox strategy %q", *sandboxStrategy)
-	}
-	if sb != execution.Files && runtime.GOOS != "linux" {
-		log.Fatalf("sandbox strategy %q is only supported on Linux", *sandboxStrategy)
-	}
 
 	// Enable the internal randomness pool for UUID generation, which can improve
 	// performance when generating many UUIDs.
@@ -191,45 +174,42 @@ func createServer(dataDir string) (*grpc.Server, error) {
 
 	s := grpc.NewServer(opts...)
 
+	// REAPI Capabilities service
 	capabilities.Register(s)
 	if !*quiet {
 		log.Printf("✅ capabilities service")
 	}
 
-	// Create a CAS backed by a local filesystem.
+	// REAPI ContentAddressableStorage and ByteStream services
 	casDir := filepath.Join(dataDir, "cas")
 	cas, err := blobstore.New(casDir)
 	if err != nil {
 		return nil, err
 	}
-
-	// CAS service.
 	uploadDir := filepath.Join(casDir, "tmp")
 	blobstoreOpts := []blobstore.Option{
+		blobstore.WithLocalStorage(cas),
+		blobstore.WithUploadDir(uploadDir),
 		blobstore.DiscardUploadedBlobs(*discardUploads),
 		blobstore.Quiet(*quiet),
 	}
-	if err := blobstore.Register(s, cas, uploadDir, blobstoreOpts...); err != nil {
+	if err := blobstore.Register(s, blobstoreOpts...); err != nil {
 		return nil, err
 	}
 	if !*quiet {
 		log.Printf("✅ content-addressable storage service")
 	}
 
-	// Action cache service.
+	// REAPI ActionCache service
 	var ac *actioncache.ActionCache
 	if *enableCache {
 		acDir := filepath.Join(dataDir, "ac")
-		ac, err = actioncache.New(acDir)
-		if err != nil {
-			return nil, err
-		}
-
 		actioncacheOpts := []actioncache.Option{
+			actioncache.WithLocalCache(acDir),
+			actioncache.WithCAS(cas),
 			actioncache.Quiet(*quiet),
 		}
-		err = actioncache.Register(s, ac, cas, actioncacheOpts...)
-		if err != nil {
+		if err := actioncache.Register(s, actioncacheOpts...); err != nil {
 			return nil, err
 		}
 		if !*quiet {
@@ -239,19 +219,27 @@ func createServer(dataDir string) (*grpc.Server, error) {
 		log.Printf("⚠️ action cache service disabled")
 	}
 
-	// Execution service.
+	// REAPI Execution service
 	if *enableExecution {
 		execDir := filepath.Join(dataDir, "exec")
-		executor, err := execution.New(execDir, cas, sb)
+		localExecOpts := []localexec.Option{
+			localexec.WithBaseDir(execDir),
+			localexec.WithCAS(cas),
+			localexec.WithSandboxStrategy(*sandboxStrategy),
+			localexec.Quiet(*quiet),
+		}
+		executor, err := localexec.New(localExecOpts...)
 		if err != nil {
 			return nil, err
 		}
 
 		executionOpts := []execution.Option{
+			execution.WithActionCache(ac),
+			execution.WithCAS(cas),
+			execution.WithExecutor(executor),
 			execution.Quiet(*quiet),
 		}
-		err = execution.Register(s, executor, ac, cas, executionOpts...)
-		if err != nil {
+		if err := execution.Register(s, executionOpts...); err != nil {
 			return nil, err
 		}
 		if !*quiet {
@@ -261,7 +249,7 @@ func createServer(dataDir string) (*grpc.Server, error) {
 		log.Printf("⚠️ execution service disabled")
 	}
 
-	// Register the reflection service provided by gRPC.
+	// gRPC Reflection service
 	reflection.Register(s)
 	if !*quiet {
 		log.Printf("✅ gRPC reflection service")

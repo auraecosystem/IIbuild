@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package execution
+package localexec
 
 import (
 	"errors"
@@ -25,14 +25,11 @@ type TreeRepository struct {
 	// Base directory for all trees
 	baseDir string
 
-	// The CAS to use for fetching directory protos and files.
-	cas *blobstore.ContentAddressableStorage
-
 	// Synchronization mechanism to prevent multiple concurrent materializations of the same directory.
 	materializeSyncer singleflight.Group
 }
 
-func newTreeRepository(baseDir string, cas *blobstore.ContentAddressableStorage) (*TreeRepository, error) {
+func newTreeRepository(baseDir string) (*TreeRepository, error) {
 	if baseDir == "" {
 		return nil, fmt.Errorf("baseDir must not be empty")
 	}
@@ -51,7 +48,6 @@ func newTreeRepository(baseDir string, cas *blobstore.ContentAddressableStorage)
 
 	return &TreeRepository{
 		baseDir: baseDir,
-		cas:     cas,
 	}, nil
 }
 
@@ -62,7 +58,7 @@ func (t *TreeRepository) Path(dirDigest digest.Digest) string {
 
 // EnsureDirectory ensures that the *repb.Directory for a given digest.Digest, is present in the
 // tree repository, including all its subdirectories, materializing them first if necessary.
-func (t *TreeRepository) EnsureDirectory(dirTrie *model.DirectoryTrie) (err error) {
+func (t *TreeRepository) EnsureDirectory(cas *blobstore.ContentAddressableStorage, dirTrie *model.DirectoryTrie) (err error) {
 	dirTrie.Root().Walk(func(k []byte, kd *model.KajiyaDirectory) bool {
 		// Check if we already have the directory materialized on disk.
 		// If yes, we trust its contents and reuse it, instead of materializing it again.
@@ -87,7 +83,7 @@ func (t *TreeRepository) EnsureDirectory(dirTrie *model.DirectoryTrie) (err erro
 			}
 
 			// Materialize the directory itself.
-			if err = MaterializeDirectory(t.cas, tmpPath, kd, false); err != nil {
+			if err = MaterializeDirectory(cas, tmpPath, kd, false); err != nil {
 				return nil, fmt.Errorf("failed to materialize directory: %w", err)
 			}
 

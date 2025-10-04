@@ -28,6 +28,7 @@ import (
 	"go.chromium.org/build/kajiya/actioncache"
 	"go.chromium.org/build/kajiya/blobstore"
 	"go.chromium.org/build/kajiya/execution/model"
+	"go.chromium.org/build/kajiya/options"
 )
 
 // Service implements the REAPI Execution service.
@@ -48,8 +49,8 @@ type ExecutorInterface interface {
 }
 
 // Register creates and registers a new Service with the given gRPC server.
-func Register(s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage) error {
-	service, err := NewService(executor, ac, cas)
+func Register(s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage, opts ...options.Option[*Service]) error {
+	service, err := NewService(executor, ac, cas, opts...)
 	if err != nil {
 		return err
 	}
@@ -58,7 +59,7 @@ func Register(s *grpc.Server, executor ExecutorInterface, ac *actioncache.Action
 }
 
 // NewService creates a new Service.
-func NewService(executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage) (*Service, error) {
+func NewService(executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage, opts ...options.Option[*Service]) (*Service, error) {
 	if executor == nil {
 		return nil, fmt.Errorf("executor must be set")
 	}
@@ -67,11 +68,17 @@ func NewService(executor ExecutorInterface, ac *actioncache.ActionCache, cas *bl
 		return nil, fmt.Errorf("cas must be set")
 	}
 
-	return &Service{
+	service := &Service{
 		executor:    executor,
 		actionCache: ac,
 		cas:         cas,
-	}, nil
+	}
+
+	for _, opt := range opts {
+		opt(service)
+	}
+
+	return service, nil
 }
 
 func Metadata(ctx context.Context) (*repb.RequestMetadata, error) {

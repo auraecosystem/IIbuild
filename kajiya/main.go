@@ -45,6 +45,7 @@ var (
 	tlsKeyFile      = flag.String("tls_key_file", "", "TLS key file")
 	sandboxStrategy = flag.String("sandbox", "overlayfs", "sandbox strategy to use (one of: files, overlayfs, nested-overlayfs)")
 	discardUploads  = flag.Bool("discard_uploads", false, "if true, discard all uploaded CAS data (useful for testing)")
+	quiet           = flag.Bool("quiet", false, "if true, suppress non-error log output")
 
 	sb execution.SandboxStrategy
 )
@@ -85,7 +86,9 @@ func main() {
 
 	// Enable CPU profiling if requested.
 	if *cpuprofile != "" {
-		log.Printf("📈 CPU profiling enabled, writing to %v", *cpuprofile)
+		if !*quiet {
+			log.Printf("📈 CPU profiling enabled, writing to %v", *cpuprofile)
+		}
 		f, err := os.Create(*cpuprofile)
 		if err != nil {
 			log.Fatalf("failed to create file for CPU profile: %v", err)
@@ -100,9 +103,13 @@ func main() {
 	// Start an HTTP server that can be used to profile Kajiya during runtime if requested.
 	if *pprofAddr != "" {
 		// https://pkg.go.dev/net/http/pprof
-		log.Printf("⏱️ pprof is enabled, listening at http://%s/debug/pprof/\n", *pprofAddr)
+		if !*quiet {
+			log.Printf("⏱️ pprof is enabled, listening at http://%s/debug/pprof/\n", *pprofAddr)
+		}
 		go func() {
-			log.Printf("pprof http listener: %v", http.ListenAndServe(*pprofAddr, nil))
+			if err := http.ListenAndServe(*pprofAddr, nil); err != http.ErrServerClosed {
+				log.Fatalf("pprof http listener: %v", err)
+			}
 		}()
 		defer func() {
 			log.Printf("pprof is still listening at http://%s/debug/pprof/\n", *pprofAddr)
@@ -117,7 +124,9 @@ func main() {
 	if *dataDir == "" {
 		log.Fatalf("no data directory specified")
 	}
-	log.Printf("💾 using data directory: %v", *dataDir)
+	if !*quiet {
+		log.Printf("💾 using data directory: %v", *dataDir)
+	}
 	if err := os.MkdirAll(*dataDir, 0755); err != nil {
 		log.Fatalf("failed to create data directory: %v", err)
 	}
@@ -128,7 +137,9 @@ func main() {
 	if err != nil {
 		log.Fatalf("failed to listen: %v", err)
 	}
-	log.Printf("🛜 listening on %v", listener.Addr())
+	if !*quiet {
+		log.Printf("🛜 listening on %v", listener.Addr())
+	}
 
 	// Create the gRPC server and register the services.
 	grpcServer, err := createServer(*dataDir)
@@ -168,7 +179,9 @@ func createServer(dataDir string) (*grpc.Server, error) {
 	// Create tls based credential.
 	var opts []grpc.ServerOption
 	if *tlsCertFile != "" {
-		log.Printf("🔒 using TLS certificate %v and key %v", filepath.Base(*tlsCertFile), filepath.Base(*tlsKeyFile))
+		if !*quiet {
+			log.Printf("🔒 using TLS certificate %v and key %v", filepath.Base(*tlsCertFile), filepath.Base(*tlsKeyFile))
+		}
 		creds, err := credentials.NewServerTLSFromFile(*tlsCertFile, *tlsKeyFile)
 		if err != nil {
 			log.Fatalf("failed to load TLS certificate and key: %v", err)
@@ -179,7 +192,9 @@ func createServer(dataDir string) (*grpc.Server, error) {
 	s := grpc.NewServer(opts...)
 
 	capabilities.Register(s)
-	log.Printf("✅ capabilities service")
+	if !*quiet {
+		log.Printf("✅ capabilities service")
+	}
 
 	// Create a CAS backed by a local filesystem.
 	casDir := filepath.Join(dataDir, "cas")
@@ -192,11 +207,14 @@ func createServer(dataDir string) (*grpc.Server, error) {
 	uploadDir := filepath.Join(casDir, "tmp")
 	blobstoreOpts := []blobstore.Option{
 		blobstore.DiscardUploadedBlobs(*discardUploads),
+		blobstore.Quiet(*quiet),
 	}
 	if err := blobstore.Register(s, cas, uploadDir, blobstoreOpts...); err != nil {
 		return nil, err
 	}
-	log.Printf("✅ content-addressable storage service")
+	if !*quiet {
+		log.Printf("✅ content-addressable storage service")
+	}
 
 	// Action cache service.
 	var ac *actioncache.ActionCache
@@ -207,11 +225,16 @@ func createServer(dataDir string) (*grpc.Server, error) {
 			return nil, err
 		}
 
-		err = actioncache.Register(s, ac, cas)
+		actioncacheOpts := []actioncache.Option{
+			actioncache.Quiet(*quiet),
+		}
+		err = actioncache.Register(s, ac, cas, actioncacheOpts...)
 		if err != nil {
 			return nil, err
 		}
-		log.Printf("✅ action cache service")
+		if !*quiet {
+			log.Printf("✅ action cache service")
+		}
 	} else {
 		log.Printf("⚠️ action cache service disabled")
 	}
@@ -224,18 +247,25 @@ func createServer(dataDir string) (*grpc.Server, error) {
 			return nil, err
 		}
 
-		err = execution.Register(s, executor, ac, cas)
+		executionOpts := []execution.Option{
+			execution.Quiet(*quiet),
+		}
+		err = execution.Register(s, executor, ac, cas, executionOpts...)
 		if err != nil {
 			return nil, err
 		}
-		log.Printf("✅ execution service")
+		if !*quiet {
+			log.Printf("✅ execution service")
+		}
 	} else {
 		log.Printf("⚠️ execution service disabled")
 	}
 
 	// Register the reflection service provided by gRPC.
 	reflection.Register(s)
-	log.Printf("✅ gRPC reflection service")
+	if !*quiet {
+		log.Printf("✅ gRPC reflection service")
+	}
 
 	return s, nil
 }

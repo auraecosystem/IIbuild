@@ -40,6 +40,18 @@ type Service struct {
 
 	// actionDigestDeduper merges multiple parallel requests for the same action.
 	actionDigestDeduper singleflight.Group
+
+	quiet bool
+}
+
+// Option is a configuration option for the execution Service.
+type Option func(*Service)
+
+// Quiet configures the execution service to suppress non-error log output.
+func Quiet(enabled bool) Option {
+	return func(s *Service) {
+		s.quiet = enabled
+	}
 }
 
 // ExecutorInterface is an interface of Executor.
@@ -48,8 +60,8 @@ type ExecutorInterface interface {
 }
 
 // Register creates and registers a new Service with the given gRPC server.
-func Register(s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage) error {
-	service, err := NewService(executor, ac, cas)
+func Register(s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage, opts ...Option) error {
+	service, err := NewService(executor, ac, cas, opts...)
 	if err != nil {
 		return err
 	}
@@ -58,7 +70,7 @@ func Register(s *grpc.Server, executor ExecutorInterface, ac *actioncache.Action
 }
 
 // NewService creates a new Service.
-func NewService(executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage) (*Service, error) {
+func NewService(executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage, opts ...Option) (*Service, error) {
 	if executor == nil {
 		return nil, fmt.Errorf("executor must be set")
 	}
@@ -130,7 +142,9 @@ func (s *Service) Execute(request *repb.ExecuteRequest, executeServer repb.Execu
 		return err
 	}
 
-	log.Printf("🎉 Execute(%v) => OK (%v)", request.ActionDigest, duration)
+	if !s.quiet {
+		log.Printf("🎉 Execute(%v) => OK (%v)", request.ActionDigest, duration)
+	}
 	return nil
 }
 

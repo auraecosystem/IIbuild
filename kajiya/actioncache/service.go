@@ -30,20 +30,33 @@ type Service struct {
 
 	// The blobstore.ContentAddressableStorage to use for reading blobs.
 	cas *blobstore.ContentAddressableStorage
+
+	quiet bool
+}
+
+// Option is a configuration option for the actioncache Service.
+type Option func(*Service)
+
+// Quiet configures the actioncache service to suppress non-error log output.
+func Quiet(enabled bool) Option {
+	return func(s *Service) {
+		s.quiet = enabled
+	}
 }
 
 // Register creates and registers a new Service with the given gRPC server.
-func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressableStorage) error {
-	service, err := NewService(ac, cas)
+func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressableStorage, opts ...Option) error {
+	service, err := NewService(ac, cas, opts...)
 	if err != nil {
 		return err
 	}
+
 	repb.RegisterActionCacheServer(s, service)
 	return nil
 }
 
 // NewService creates a new Service.
-func NewService(ac *ActionCache, cas *blobstore.ContentAddressableStorage) (*Service, error) {
+func NewService(ac *ActionCache, cas *blobstore.ContentAddressableStorage, opts ...Option) (*Service, error) {
 	if ac == nil {
 		return nil, fmt.Errorf("ac must be set")
 	}
@@ -65,12 +78,16 @@ func (s Service) GetActionResult(ctx context.Context, request *repb.GetActionRes
 	response, err := s.getActionResult(request)
 	if err != nil {
 		if status.Code(err) == codes.NotFound {
-			log.Printf("⚠️ GetActionResult(%v) => Cache miss", request.ActionDigest)
+			if !s.quiet {
+				log.Printf("⚠️ GetActionResult(%v) => Cache miss", request.ActionDigest)
+			}
 		} else {
 			log.Printf("🚨 GetActionResult(%v) => Error: %v", request.ActionDigest, err)
 		}
 	} else {
-		log.Printf("🎉 GetActionResult(%v) => Cache hit", request.ActionDigest)
+		if !s.quiet {
+			log.Printf("🎉 GetActionResult(%v) => Cache hit", request.ActionDigest)
+		}
 	}
 	return response, err
 }
@@ -103,7 +120,9 @@ func (s Service) UpdateActionResult(ctx context.Context, request *repb.UpdateAct
 	if err != nil {
 		log.Printf("🚨 UpdateActionResult(%v) => Error: %v", request.ActionDigest, err)
 	} else {
-		log.Printf("✅ UpdateActionResult(%v) => OK", request.ActionDigest)
+		if !s.quiet {
+			log.Printf("✅ UpdateActionResult(%v) => OK", request.ActionDigest)
+		}
 	}
 	return response, err
 }

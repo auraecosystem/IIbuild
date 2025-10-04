@@ -19,6 +19,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"go.chromium.org/build/kajiya/blobstore"
+	"go.chromium.org/build/kajiya/options"
 )
 
 // Service implements the REAPI ActionCache service.
@@ -33,8 +34,8 @@ type Service struct {
 }
 
 // Register creates and registers a new Service with the given gRPC server.
-func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressableStorage) error {
-	service, err := NewService(ac, cas)
+func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressableStorage, opts ...options.Option[*Service]) error {
+	service, err := NewService(ac, cas, opts...)
 	if err != nil {
 		return err
 	}
@@ -43,19 +44,25 @@ func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressable
 }
 
 // NewService creates a new Service.
-func NewService(ac *ActionCache, cas *blobstore.ContentAddressableStorage) (Service, error) {
+func NewService(ac *ActionCache, cas *blobstore.ContentAddressableStorage, opts ...options.Option[*Service]) (*Service, error) {
 	if ac == nil {
-		return Service{}, fmt.Errorf("ac must be set")
+		return nil, fmt.Errorf("ac must be set")
 	}
 
 	if cas == nil {
-		return Service{}, fmt.Errorf("cas must be set")
+		return nil, fmt.Errorf("cas must be set")
 	}
 
-	return Service{
+	service := &Service{
 		ac:  ac,
 		cas: cas,
-	}, nil
+	}
+
+	for _, opt := range opts {
+		opt(service)
+	}
+
+	return service, nil
 }
 
 // GetActionResult returns the ActionResult for a given action digest.

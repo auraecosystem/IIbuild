@@ -28,6 +28,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+
+	"go.chromium.org/build/kajiya/options"
 )
 
 const (
@@ -46,8 +48,8 @@ type Service struct {
 
 // Register creates and registers a new Service with the given gRPC server.
 // The dataDir is created if it does not exist.
-func Register(s *grpc.Server, cas *ContentAddressableStorage, dataDir string) error {
-	service, err := NewService(cas, dataDir)
+func Register(s *grpc.Server, cas *ContentAddressableStorage, dataDir string, opts ...options.Option[*Service]) error {
+	service, err := NewService(cas, dataDir, opts...)
 	if err != nil {
 		return err
 	}
@@ -57,7 +59,7 @@ func Register(s *grpc.Server, cas *ContentAddressableStorage, dataDir string) er
 }
 
 // NewService creates a new Service.
-func NewService(cas *ContentAddressableStorage, uploadDir string) (*Service, error) {
+func NewService(cas *ContentAddressableStorage, uploadDir string, opts ...options.Option[*Service]) (*Service, error) {
 	if uploadDir == "" {
 		return nil, errors.New("uploadDir must be set")
 	}
@@ -67,10 +69,16 @@ func NewService(cas *ContentAddressableStorage, uploadDir string) (*Service, err
 		return nil, err
 	}
 
-	return &Service{
+	service := &Service{
 		cas:       cas,
 		uploadDir: uploadDir,
-	}, nil
+	}
+
+	for _, opt := range opts {
+		opt(service)
+	}
+
+	return service, nil
 }
 
 // parseReadResource parses a ReadRequest.ResourceName and returns the validated Digest and the compressor.

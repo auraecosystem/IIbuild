@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package execution
+package localexec
 
 import (
 	"bytes"
@@ -35,58 +35,106 @@ type Executor struct {
 	sandboxBase     string
 	sandboxStrategy SandboxStrategy
 	trees           *TreeRepository
+	quiet           bool
+}
+
+type Option func(*Executor) error
+
+// WithBaseDir sets the base directory for the executor in which it can create temporary files
+// required during execution, such as sandbox directories.
+func WithBaseDir(baseDir string) Option {
+	return func(e *Executor) error {
+		// Create the data directory if it doesn't exist.
+		err := os.Mkdir(baseDir, 0755)
+		if err != nil && !errors.Is(err, fs.ErrExist) {
+			return fmt.Errorf("failed to create directory %q: %w", baseDir, err)
+		}
+
+		// Create the image repository.
+		e.images, err = NewImageRepository(filepath.Join(baseDir, "images"))
+		if err != nil {
+			return fmt.Errorf("failed to create image repository: %w", err)
+		}
+
+		// Create the base directory for sandboxes.
+		e.sandboxBase = filepath.Join(baseDir, "tmp")
+		if err := os.Mkdir(e.sandboxBase, 0755); err != nil && !errors.Is(err, fs.ErrExist) {
+			return fmt.Errorf("failed to create directory %q: %w", e.sandboxBase, err)
+		}
+
+		// Create the tree repository.
+		e.trees, err = newTreeRepository(filepath.Join(baseDir, "trees"))
+		if err != nil {
+			return fmt.Errorf("failed to create tree repository: %w", err)
+		}
+
+		return nil
+	}
+}
+
+// WithCAS sets the ContentAddressableStorage to use for fetching and uploading blobs.
+func WithCAS(cas *blobstore.ContentAddressableStorage) Option {
+	return func(e *Executor) error {
+		if cas == nil {
+			return fmt.Errorf("cas must be set")
+		}
+		e.cas = cas
+		return nil
+	}
+}
+
+// WithSandboxStrategy sets the sandbox strategy to use for executing actions.
+func WithSandboxStrategy(strategy string) Option {
+	return func(e *Executor) error {
+		var sb SandboxStrategy
+		switch strategy {
+		case "files":
+			sb = Files
+		case "overlayfs":
+			sb = OverlayFS
+		case "nested-overlayfs":
+			sb = NestedOverlayFS
+		default:
+			return fmt.Errorf("invalid sandbox strategy %q", strategy)
+		}
+		if sb != Files && runtime.GOOS != "linux" {
+			return fmt.Errorf("sandbox strategy %q is only supported on Linux", strategy)
+		}
+		e.sandboxStrategy = sb
+		return nil
+	}
+}
+
+// Quiet suppresses purely informational log output. Warnings and errors are still logged.
+func Quiet(enabled bool) Option {
+	return func(s *Executor) error {
+		s.quiet = enabled
+		return nil
+	}
 }
 
 // New creates a new Executor.
 // baseDir is a directory used to store temporary files required during execution, such as
 // sandbox directories.
 // cas is the ContentAddressableStorage to use for fetching and uploading blobs.
-func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStrategy) (*Executor, error) {
-	if baseDir == "" {
-		return nil, fmt.Errorf("baseDir must be set")
-	}
-
-	if cas == nil {
-		return nil, fmt.Errorf("cas must be set")
-	}
-
-	// Create the data directory if it doesn't exist.
-	if err := os.Mkdir(baseDir, 0755); err != nil && !errors.Is(err, fs.ErrExist) {
-		return nil, fmt.Errorf("failed to create directory %q: %w", baseDir, err)
-	}
-
-	images, err := NewImageRepository(filepath.Join(baseDir, "images"))
-	if err != nil {
-		return nil, fmt.Errorf("failed to create image repository: %w", err)
-	}
-
-	sandboxBase := filepath.Join(baseDir, "tmp")
-	if err := os.Mkdir(sandboxBase, 0755); err != nil && !errors.Is(err, fs.ErrExist) {
-		return nil, fmt.Errorf("failed to create directory %q: %w", sandboxBase, err)
+func New(opts ...Option) (*Executor, error) {
+	executor := &Executor{}
+	for _, opt := range opts {
+		if err := opt(executor); err != nil {
+			return nil, err
+		}
 	}
 
 	// Try to find nsjail in the PATH.
-	nsjailPath := ""
 	if runtime.GOOS == "linux" {
-		nsjailPath, err = exec.LookPath("nsjail")
+		var err error
+		executor.nsjailPath, err = exec.LookPath("nsjail")
 		if err != nil {
 			return nil, fmt.Errorf("🚨 required tool 'nsjail' not found in PATH")
 		}
 	}
 
-	trees, err := newTreeRepository(filepath.Join(baseDir, "trees"), cas)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create tree repository: %w", err)
-	}
-
-	return &Executor{
-		cas:             cas,
-		images:          images,
-		nsjailPath:      nsjailPath,
-		sandboxBase:     sandboxBase,
-		sandboxStrategy: sb,
-		trees:           trees,
-	}, nil
+	return executor, nil
 }
 
 // Execute executes the given action and returns the result.

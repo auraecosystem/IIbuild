@@ -44,10 +44,31 @@ type Service struct {
 	quiet bool
 }
 
-// Option is a configuration option for the execution Service.
+// Option is a configuration option for the REAPI Execution service.
 type Option func(*Service)
 
-// Quiet configures the execution service to suppress non-error log output.
+// WithActionCache sets the action cache for the execution service.
+func WithActionCache(ac *actioncache.ActionCache) Option {
+	return func(s *Service) {
+		s.actionCache = ac
+	}
+}
+
+// WithCAS sets the content addressable storage for the REAPI Execution service.
+func WithCAS(cas *blobstore.ContentAddressableStorage) Option {
+	return func(s *Service) {
+		s.cas = cas
+	}
+}
+
+// WithExecutor sets the action executor for the REAPI Execution service.
+func WithExecutor(executor ExecutorInterface) Option {
+	return func(s *Service) {
+		s.executor = executor
+	}
+}
+
+// Quiet suppresses purely informational log output. Warnings and errors are still logged.
 func Quiet(enabled bool) Option {
 	return func(s *Service) {
 		s.quiet = enabled
@@ -59,33 +80,23 @@ type ExecutorInterface interface {
 	Execute(*model.Action) (*repb.ActionResult, error)
 }
 
-// Register creates and registers a new Service with the given gRPC server.
-func Register(s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage, opts ...Option) error {
-	service, err := NewService(executor, ac, cas, opts...)
-	if err != nil {
-		return err
+// Register creates and registers an REAPI Execution service with the given gRPC server.
+func Register(s *grpc.Server, options ...Option) error {
+	service := &Service{}
+	for _, option := range options {
+		option(service)
 	}
+
+	if service.executor == nil {
+		return fmt.Errorf("executor must be set")
+	}
+
+	if service.cas == nil {
+		return fmt.Errorf("cas must be set")
+	}
+
 	repb.RegisterExecutionServer(s, service)
 	return nil
-}
-
-// NewService creates a new Service.
-func NewService(executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage, opts ...Option) (*Service, error) {
-	if executor == nil {
-		return nil, fmt.Errorf("executor must be set")
-	}
-
-	if cas == nil {
-		return nil, fmt.Errorf("cas must be set")
-	}
-
-	service := &Service{
-		executor:    executor,
-		actionCache: ac,
-		cas:         cas,
-	}
-
-	return service, nil
 }
 
 func Metadata(ctx context.Context) (*repb.RequestMetadata, error) {

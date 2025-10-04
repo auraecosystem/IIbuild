@@ -19,14 +19,10 @@ type Service struct {
 	repb.UnimplementedCapabilitiesServer
 }
 
-// Register creates and registers a new Service with the given gRPC server.
+// Register creates and registers a new REAPI Capabilities service with the given gRPC server.
 func Register(s *grpc.Server) {
-	repb.RegisterCapabilitiesServer(s, NewService())
-}
-
-// NewService creates a new Service.
-func NewService() *Service {
-	return &Service{}
+	service := &Service{}
+	repb.RegisterCapabilitiesServer(s, service)
 }
 
 // GetCapabilities returns the capabilities of the server.

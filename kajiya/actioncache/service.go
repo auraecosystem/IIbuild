@@ -21,7 +21,7 @@ import (
 	"go.chromium.org/build/kajiya/blobstore"
 )
 
-// Service implements the REAPI ActionCache service.
+// Service implements the REAPI Action Cache service.
 type Service struct {
 	repb.UnimplementedActionCacheServer
 
@@ -34,43 +34,58 @@ type Service struct {
 	quiet bool
 }
 
-// Option is a configuration option for the actioncache Service.
-type Option func(*Service)
+// Option is a configuration option for the REAPI ActionCache service.
+type Option func(*Service) error
 
-// Quiet configures the actioncache service to suppress non-error log output.
-func Quiet(enabled bool) Option {
-	return func(s *Service) {
-		s.quiet = enabled
+// WithLocalCache uses an action cache backed by a directory on the local filesystem.
+func WithLocalCache(acDir string) Option {
+	return func(s *Service) error {
+		ac, err := New(acDir)
+		if err != nil {
+			return err
+		}
+		s.ac = ac
+		return nil
 	}
 }
 
-// Register creates and registers a new Service with the given gRPC server.
-func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressableStorage, opts ...Option) error {
-	service, err := NewService(ac, cas, opts...)
-	if err != nil {
-		return err
+// WithCAS optionally let's the action cache validate that blobs referenced from an ActionResult are
+// present in the content addressable storage prior to returning it to the client.
+func WithCAS(cas *blobstore.ContentAddressableStorage) Option {
+	return func(s *Service) error {
+		s.cas = cas
+		return nil
+	}
+}
+
+// Quiet suppresses purely informational log output. Warnings and errors are still logged.
+func Quiet(enabled bool) Option {
+	return func(s *Service) error {
+		s.quiet = enabled
+		return nil
+	}
+}
+
+// Register creates and registers a new REAPI ActionCache service with the given gRPC server.
+func Register(s *grpc.Server, options ...Option) error {
+	service := &Service{}
+	for _, option := range options {
+		if err := option(service); err != nil {
+			return err
+		}
+	}
+
+	if service.ac == nil {
+		return fmt.Errorf("ac must be set")
+	}
+
+	if service.cas == nil {
+		return fmt.Errorf("cas must be set")
 	}
 
 	repb.RegisterActionCacheServer(s, service)
+
 	return nil
-}
-
-// NewService creates a new Service.
-func NewService(ac *ActionCache, cas *blobstore.ContentAddressableStorage, opts ...Option) (*Service, error) {
-	if ac == nil {
-		return nil, fmt.Errorf("ac must be set")
-	}
-
-	if cas == nil {
-		return nil, fmt.Errorf("cas must be set")
-	}
-
-	service := &Service{
-		ac:  ac,
-		cas: cas,
-	}
-
-	return service, nil
 }
 
 // GetActionResult returns the ActionResult for a given action digest.

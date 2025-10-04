@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package execution
+package localexec
 
 import (
 	"errors"
@@ -77,7 +77,7 @@ func (sb *Sandbox) Prepare(action *model.Action) (err error) {
 	switch sb.strategy {
 	case NestedOverlayFS:
 		// Ensure that we have all directories required to build our sandbox.
-		if err = sb.trees.EnsureDirectory(action.InputTrie); err != nil {
+		if err = sb.trees.EnsureDirectory(sb.cas, action.InputTrie); err != nil {
 			return err
 		}
 		fallthrough

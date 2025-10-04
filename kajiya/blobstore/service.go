@@ -46,60 +46,71 @@ type Service struct {
 	quiet          bool
 }
 
-type Option func(*Service)
+// Option is a configuration option for the REAPI ContentAddressableStorage and ByteStream services.
+type Option func(*Service) error
 
-// DiscardUploadedBlobs configures the blobstore service to discard uploaded content.
+// WithLocalStorage configures the CAS that the service should use to fetch and store blobs.
+func WithLocalStorage(cas *ContentAddressableStorage) Option {
+	return func(s *Service) error {
+		s.cas = cas
+		return nil
+	}
+}
+
+// WithUploadDir sets the directory in which the service creates temporary files for in-progress
+// uploads of blobs. The directory is created if it does not exist yet.
+func WithUploadDir(uploadDir string) Option {
+	return func(s *Service) error {
+		if err := os.Mkdir(uploadDir, 0755); err != nil && !errors.Is(err, fs.ErrExist) {
+			return err
+		}
+		s.uploadDir = uploadDir
+		return nil
+	}
+}
+
+// DiscardUploadedBlobs enables a debugging-only feature where the blobstore service discards
+// uploaded content instead of saving it to the CAS. This can be useful to benchmark the
+// upload performance of the client and the network to the blobstore, removing the disk I/O
+// as a bottleneck.
 func DiscardUploadedBlobs(enabled bool) Option {
-	return func(s *Service) {
+	return func(s *Service) error {
 		s.discardUploads = enabled
+		return nil
 	}
 }
 
-// Quiet configures the blobstore service to suppress non-error log output.
+// Quiet suppresses purely informational log output. Warnings and errors are still logged.
 func Quiet(enabled bool) Option {
-	return func(s *Service) {
+	return func(s *Service) error {
 		s.quiet = enabled
+		return nil
 	}
 }
 
-// Register creates and registers a new Service with the given gRPC server.
-// The dataDir is created if it does not exist.
-func Register(s *grpc.Server, cas *ContentAddressableStorage, dataDir string, opts ...Option) error {
-	service, err := NewService(cas, dataDir, opts...)
-	if err != nil {
-		return err
+// Register creates and registers a REAPI ContentAddressableStorage and ByteStream service with the
+// given gRPC server.
+func Register(s *grpc.Server, opts ...Option) error {
+	service := &Service{}
+	for _, opt := range opts {
+		if err := opt(service); err != nil {
+			return err
+		}
 	}
+
+	if service.uploadDir == "" {
+		return errors.New("uploadDir must be set")
+	}
+
 	bspb.RegisterByteStreamServer(s, service)
 	repb.RegisterContentAddressableStorageServer(s, service)
+
 	return nil
 }
 
-// NewService creates a new Service.
-func NewService(cas *ContentAddressableStorage, uploadDir string, opts ...Option) (*Service, error) {
-	if uploadDir == "" {
-		return nil, errors.New("uploadDir must be set")
-	}
-
-	// Ensure that our temporary upload directory exists.
-	if err := os.Mkdir(uploadDir, 0755); err != nil && !errors.Is(err, fs.ErrExist) {
-		return nil, err
-	}
-
-	service := &Service{
-		cas:       cas,
-		uploadDir: uploadDir,
-	}
-
-	for _, opt := range opts {
-		opt(service)
-	}
-
-	return service, nil
-}
-
-// parseReadResource parses a ReadRequest.ResourceName and returns the validated Digest and the compressor.
-// There is a difference on the resource name form between uncompressed data and compressed data.
-// For uncompressed data, it is in the following form:
+// parseReadResource parses a ReadRequest.ResourceName and returns the validated Digest and the
+// compressor. There is a difference on the resource name form between uncompressed data and
+// compressed data. For uncompressed data, it is in the following form:
 //
 // `{instance_name}/blobs/{hash}/{size}`
 //

@@ -14,6 +14,7 @@ import (
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"github.com/google/go-cmp/cmp"
 
+	"go.chromium.org/build/kajiya/execution/model"
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/reapitest"
@@ -39,15 +40,15 @@ func TestBuild_EdgeRule(t *testing.T) {
 	t.Logf("first build")
 	// make sure replace / accumulate works
 	fakere := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
 			cmd := &rpb.Command{}
-			err := fakere.FetchProto(ctx, action.CommandDigest, cmd)
+			err := fakere.FetchProto(ctx, action.CommandDigest.ToProto(), cmd)
 			if err != nil {
 				return nil, err
 			}
 			switch {
 			case cmp.Equal(cmd.Arguments, []string{"python3", "../../tools/clang.py", "-c", "../../foo.cc", "-o", "obj/foo.o"}):
-				tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+				tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 				fn, err := tree.LookupFileNode(ctx, "foo.cc")
 				if err != nil {
 					t.Logf("missing foo.cc: %v", err)
@@ -75,7 +76,7 @@ func TestBuild_EdgeRule(t *testing.T) {
 				}, nil
 
 			case cmp.Equal(cmd.Arguments, []string{"python3", "../../tools/clang.py", "-c", "gen/bar.cc", "-o", "obj/bar.o"}):
-				tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+				tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 				fn, err := tree.LookupFileNode(ctx, "out/siso/gen/bar.cc")
 				if err != nil {
 					t.Logf("gen/bar.cc not found by gen/bar.cc: %v", err)
@@ -103,7 +104,7 @@ func TestBuild_EdgeRule(t *testing.T) {
 				}, nil
 
 			case cmp.Equal(cmd.Arguments, []string{"python3", "../../tools/ar.py", "-c", "obj/bar.a", "obj/bar.o"}):
-				tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+				tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 				_, err := tree.LookupFileNode(ctx, "out/siso/obj/bar.o")
 				if err != nil {
 					t.Logf("missing obj/bar.o: %v", err)
@@ -133,7 +134,7 @@ func TestBuild_EdgeRule(t *testing.T) {
 
 			case cmp.Equal(cmd.Arguments, []string{"python3", "../../tools/link.py", "obj/foo.o", "obj/bar.a", "-o", "obj/foo.so"}):
 				var buf bytes.Buffer
-				tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+				tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 				for _, input := range []string{"obj/foo.o", "obj/bar.a"} {
 					fn, err := tree.LookupFileNode(ctx, path.Join("out/siso", input))
 					if err != nil {
@@ -253,8 +254,8 @@ func TestBuild_EdgeRule_solibs(t *testing.T) {
 	t.Logf("first build")
 	// make sure solibs is used in input.
 	fakere := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
-			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
+			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 			for _, input := range []string{
 				"../../protobuf/protoc_wrapper.py",
 				"protoc",
@@ -359,8 +360,8 @@ func TestBuild_EdgeRule_solibs_recursive(t *testing.T) {
 	t.Logf("first build")
 	// make sure solibs is used in input.
 	fakere := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
-			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
+			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 			for _, input := range []string{
 				"../../build/gn_run_binary.py",
 				"generate_fontconfig_caches",
@@ -466,9 +467,9 @@ func TestBuild_EdgeRule_stamp_solibs(t *testing.T) {
 	t.Logf("-- first build")
 	// make sure solibs is used in input.
 	fakere := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
 			t.Logf("action %#v", action)
-			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 			for _, input := range []string{
 				"../../build/gn_run_binary.py",
 				"flatc",

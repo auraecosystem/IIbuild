@@ -15,6 +15,7 @@ import (
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 
+	"go.chromium.org/build/kajiya/execution/model"
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/reapitest"
@@ -318,8 +319,8 @@ func TestBuild_PhonyReplace(t *testing.T) {
 	setupFiles(t, dir, t.Name(), nil)
 
 	refake := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
-			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
+			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 			_, err := tree.LookupFileNode(ctx, "cp.py")
 			if err != nil {
 				t.Logf("missing cp.py: %v", err)
@@ -401,9 +402,9 @@ func TestBuild_PhonyIndirectInputs(t *testing.T) {
 	setupFiles(t, dir, t.Name(), nil)
 
 	refake := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
 			cmd := &rpb.Command{}
-			err := fakere.FetchProto(ctx, action.CommandDigest, cmd)
+			err := fakere.FetchProto(ctx, action.CommandDigest.ToProto(), cmd)
 			if err != nil {
 				return nil, err
 			}
@@ -449,7 +450,7 @@ func TestBuild_PhonyIndirectInputs(t *testing.T) {
 				}, nil
 			}
 
-			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 			_, err = tree.LookupFileNode(ctx, "mojom_parser.py")
 			if err != nil {
 				t.Logf("missing mojom_parser.py: %v", err)

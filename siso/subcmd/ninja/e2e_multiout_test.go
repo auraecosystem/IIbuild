@@ -12,6 +12,7 @@ import (
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 
+	"go.chromium.org/build/kajiya/execution/model"
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/reapitest"
@@ -70,7 +71,7 @@ func TestBuild_MultiOut_Remote(t *testing.T) {
 	setupFiles(t, dir, t.Name(), nil)
 	var out1, out2 *rpb.Digest
 	fakere := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
 			var err error
 			out1, err = fakere.Put(ctx, []byte("out1"))
 			if err != nil {

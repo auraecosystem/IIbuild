@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cecc0c8d_41635e0e",
+        "filename": "gong/gn/build/function_rebase_path.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 122,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-06T02:48:14Z",
+      "side": 1,
+      "message": "switch v :\u003d input.(type) {\ncase *resolve.StringValue:\n ..\ncase *resolve.ListValue:\n  ..\n  \n?",
+      "revId": "8429da89f313c967bea1355873f9ad100ca06dec",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9a09167d_358e4b37",
+        "filename": "gong/gn/build/function_rebase_path_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-06T02:48:14Z",
+      "side": 1,
+      "message": "what if\n- path is directory path? e.g. \"//foo/bar/\"\nor\n- newBase is not a directory? e.g. \"//foo/baz.txt\"\n\n?",
+      "revId": "8429da89f313c967bea1355873f9ad100ca06dec",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "53630292_3b498ce4",
+        "filename": "gong/gn/resolve/functions.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-06T02:48:14Z",
+      "side": 1,
+      "message": "what is IsTarget() ? better to have a comment?",
+      "revId": "8429da89f313c967bea1355873f9ad100ca06dec",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

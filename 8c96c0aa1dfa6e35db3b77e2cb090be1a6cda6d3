@@ -41,6 +41,48 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "abaea3ee_7530ac5d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-06T04:54:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5d3f966e_58d9a99a",
+      "revId": "8c96c0aa1dfa6e35db3b77e2cb090be1a6cda6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5d5ccfd_80e82172",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-06T04:54:18Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "3e4e1100_e7a3a8b7",
+      "range": {
+        "startLine": 9,
+        "startChar": 98,
+        "endLine": 9,
+        "endChar": 147
+      },
+      "revId": "8c96c0aa1dfa6e35db3b77e2cb090be1a6cda6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6e3ef5c0_fcdf57e6",
@@ -64,6 +106,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f004ef41_8eeb464a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-06T04:54:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6e3ef5c0_fcdf57e6",
+      "range": {
+        "startLine": 14,
+        "startChar": 0,
+        "endLine": 14,
+        "endChar": 3
+      },
+      "revId": "8c96c0aa1dfa6e35db3b77e2cb090be1a6cda6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "34745ee9_57402f1a",
@@ -77,6 +143,30 @@
       "writtenOn": "2025-10-06T04:43:47Z",
       "side": 1,
       "message": "Instead of suppressing the lint error, a better approach would be to refactor the `analyze` function to roll back the current working directory in \nhttps://source.chromium.org/chromium/build/+/main:siso/subcmd/query/ide_analysis.go\nThis will minimize side effects.",
+      "range": {
+        "startLine": 122,
+        "startChar": 26,
+        "endLine": 122,
+        "endChar": 46
+      },
+      "revId": "8c96c0aa1dfa6e35db3b77e2cb090be1a6cda6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "98409879_576a7b1d",
+        "filename": "siso/subcmd/query/ide_analysis_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 122,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-06T04:54:18Z",
+      "side": 1,
+      "message": "Thanks for the suggestion!",
+      "parentUuid": "34745ee9_57402f1a",
       "range": {
         "startLine": 122,
         "startChar": 26,

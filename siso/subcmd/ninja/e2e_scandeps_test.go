@@ -11,6 +11,8 @@ import (
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 
+	"go.chromium.org/build/kajiya/execution/model"
+
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/digest"
@@ -45,9 +47,9 @@ func TestBuild_ScanDeps_ClangCL_FI(t *testing.T) {
 
 	setupFiles(t, dir, t.Name(), nil)
 	fakere := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
-			t.Logf("-- remote action %s", action)
-			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
+			t.Logf("-- remote action %+v", action)
+			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 			_, err := tree.LookupFileNode(ctx, "third_party/ffmpeg/compat/msvcrt/snprintf.h")
 			if err != nil {
 				t.Logf("-- error: third_party/ffmpeg/compat/msvc/snprintf.h does not exists")
@@ -108,9 +110,9 @@ func TestBuild_ScanDeps_Timeout(t *testing.T) {
 	setupFiles(t, dir, "TestBuild_ScanDeps_ClangCL_FI", nil)
 
 	fakere := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
-			t.Logf("-- remote action %s", action)
-			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
+			t.Logf("-- remote action %+v", action)
+			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 			_, err := tree.LookupFileNode(ctx, "third_party/ffmpeg/compat/msvcrt/snprintf.h")
 			if err != nil {
 				t.Logf("-- error: third_party/ffmpeg/compat/msvc/snprintf.h does not exists")

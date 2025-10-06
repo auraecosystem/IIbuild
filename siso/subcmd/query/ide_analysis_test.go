@@ -119,7 +119,7 @@ func TestIDEAnalysis(t *testing.T) {
 		c.dir = "out/siso"
 
 		defer func() {
-			err = os.Chdir("../..")
+			err = os.Chdir("../..") //nolint:usetesting
 			if err != nil {
 				t.Error(err)
 			}
@@ -249,7 +249,7 @@ func TestIDEAnalysis(t *testing.T) {
 		c.dir = "out/siso"
 
 		defer func() {
-			err = os.Chdir("../..")
+			err = os.Chdir("../..") //nolint:usetesting
 			if err != nil {
 				t.Error(err)
 			}
@@ -379,7 +379,7 @@ func TestIDEAnalysis(t *testing.T) {
 		c.dir = "out/siso"
 
 		defer func() {
-			err = os.Chdir("../..")
+			err = os.Chdir("../..") //nolint:usetesting
 			if err != nil {
 				t.Error(err)
 			}
@@ -509,7 +509,7 @@ func TestIDEAnalysis(t *testing.T) {
 		c.dir = "out/siso"
 
 		defer func() {
-			err = os.Chdir("../..")
+			err = os.Chdir("../..") //nolint:usetesting
 			if err != nil {
 				t.Error(err)
 			}

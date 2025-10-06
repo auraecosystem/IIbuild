@@ -57,6 +57,30 @@
       },
       "revId": "cfe41123682f6b78f0c7e4b7dbc56bdfc45d1376",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8ef8e316_ee58a661",
+        "filename": "siso/subcmd/ninja/e2e_symlink_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 253,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-06T08:30:38Z",
+      "side": 1,
+      "message": "yes. this is the root of problem.\ni.e. filepath.Join(filepath.Dir(\"system/core/include/utils/Errors.h\"), \"../../binder/include/utils/Errors.h\") doesn\u0027t point the correct location.",
+      "parentUuid": "101cb505_35039df0",
+      "range": {
+        "startLine": 249,
+        "startChar": 0,
+        "endLine": 253,
+        "endChar": 0
+      },
+      "revId": "cfe41123682f6b78f0c7e4b7dbc56bdfc45d1376",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

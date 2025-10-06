@@ -145,7 +145,7 @@ in3
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = c.run(context.Background(), flagSet.Args())
+			err = c.run(context.Background())
 			if err != nil {
 				t.Fatal(err)
 			}

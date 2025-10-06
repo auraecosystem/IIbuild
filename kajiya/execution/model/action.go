@@ -114,6 +114,11 @@ func LoadAction(d *repb.Digest, cas *blobstore.ContentAddressableStorage) (ka *A
 		DoNotCache:   action.DoNotCache,
 	}
 
+	ka.InputRootDigest, err = digest.NewFromProto(action.InputRootDigest)
+	if err != nil {
+		return nil, err
+	}
+
 	// Verify that the timeout is well-formed.
 	if action.Timeout != nil {
 		err := action.Timeout.CheckValid()

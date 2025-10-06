@@ -22,8 +22,8 @@ func rusage(cmd *exec.Cmd) *epb.Rusage {
 			Majflt:  u.Majflt,
 			Inblock: u.Inblock,
 			Oublock: u.Oublock,
-			Utime:   &durationpb.Duration{Seconds: u.Utime.Sec, Nanos: int32(u.Utime.Usec)},
-			Stime:   &durationpb.Duration{Seconds: u.Stime.Sec, Nanos: int32(u.Stime.Usec)},
+			Utime:   &durationpb.Duration{Seconds: u.Utime.Sec, Nanos: u.Utime.Usec},
+			Stime:   &durationpb.Duration{Seconds: u.Stime.Sec, Nanos: u.Stime.Usec},
 		}
 	}
 	return nil

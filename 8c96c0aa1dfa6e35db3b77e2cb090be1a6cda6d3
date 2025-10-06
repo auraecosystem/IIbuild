@@ -1,0 +1,90 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e4e1100_e7a3a8b7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-06T04:43:47Z",
+      "side": 1,
+      "message": "Since this is an open-source project, use publicly accessible links. For example, instead of a screenshot, you can link to the code on source.chromium.org: https://source.chromium.org/chromium/build/+/main:siso/subcmd/query/ide_analysis.go;l\u003d164;drc\u003daf5d315578f6ee6e9916e9c8d9d988fae31c54e3",
+      "range": {
+        "startLine": 9,
+        "startChar": 98,
+        "endLine": 9,
+        "endChar": 147
+      },
+      "revId": "8c96c0aa1dfa6e35db3b77e2cb090be1a6cda6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5d3f966e_58d9a99a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-06T04:43:47Z",
+      "side": 1,
+      "message": "To improve readability, use the \u0027Format\u0027 button to wrap long lines. You can see an example here: https://screenshot.googleplex.com/3WEswhXzhCCNxLx",
+      "revId": "8c96c0aa1dfa6e35db3b77e2cb090be1a6cda6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6e3ef5c0_fcdf57e6",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-06T04:43:47Z",
+      "side": 1,
+      "message": "Use `Fixed:` instead of `Fix:` in the commit message to automatically close the associated bug. You can find more details in the Chromium documentation: https://www.chromium.org/developers/contributing-code/-bug-syntax/#:~:text\u003dtheir%20project%20name.-,Fixed%3A,-The%20same%20as",
+      "range": {
+        "startLine": 14,
+        "startChar": 0,
+        "endLine": 14,
+        "endChar": 3
+      },
+      "revId": "8c96c0aa1dfa6e35db3b77e2cb090be1a6cda6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34745ee9_57402f1a",
+        "filename": "siso/subcmd/query/ide_analysis_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 122,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-06T04:43:47Z",
+      "side": 1,
+      "message": "Instead of suppressing the lint error, a better approach would be to refactor the `analyze` function to roll back the current working directory in \nhttps://source.chromium.org/chromium/build/+/main:siso/subcmd/query/ide_analysis.go\nThis will minimize side effects.",
+      "range": {
+        "startLine": 122,
+        "startChar": 26,
+        "endLine": 122,
+        "endChar": 46
+      },
+      "revId": "8c96c0aa1dfa6e35db3b77e2cb090be1a6cda6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

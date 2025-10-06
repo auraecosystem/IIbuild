@@ -394,7 +394,7 @@ func treeToTrie(cas *blobstore.ContentAddressableStorage, rootDigest *repb.Diges
 
 		// Add the directory to the trie. Ensure that the directory name ends with a slash,
 		// so that we can prefix-match paths safely in the trie later.
-		if _, didUpdate := trieBuilder.Insert([]byte(dirNode.Name+"/"), &kd); didUpdate {
+		if _, didUpdate := trieBuilder.Insert([]byte(filepath.ToSlash(dirNode.Name)+"/"), &kd); didUpdate {
 			return nil, fmt.Errorf("duplicate directory name in tree %q", dirNode.Name)
 		}
 	}

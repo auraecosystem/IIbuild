@@ -52,6 +52,24 @@
       "parentUuid": "4c591bc2_95d0d58f",
       "revId": "fa6fd3ac8d723114ed811e1109bc3324632331fe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6869dd66_93f0fe62",
+        "filename": "siso/execute/localexec/rusage_unix.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-06T08:11:14Z",
+      "side": 1,
+      "message": "\u003e This is covered by tests already? \n\nIf we remove int32 type conversion in x64 linux, we\u0027ll see build error like\n```\n# go.chromium.org/build/siso/execute/localexec\nexecute/localexec/rusage_unix.go:25:63: cannot use u.Utime.Usec (variable of type int64) as int32 value in struct literal\nexecute/localexec/rusage_unix.go:26:63: cannot use u.Stime.Usec (variable of type int64) as int32 value in struct literal\n```\n\nI feel it is safer to use `Utime.Nano() * time.Nanoseconds` as it is more easy to understand rather than requiring knowledge that `time.Duration` is equivalent to int64 counting nanoseconds.",
+      "parentUuid": "8cddcd5a_d297eca7",
+      "revId": "fa6fd3ac8d723114ed811e1109bc3324632331fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eeebac59_2e0b19ba",
+        "filename": "siso/execute/localexec/rusage_unix.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-06T07:32:37Z",
+      "side": 1,
+      "message": "For this, I think you saw the warning due to difference between \nhttps://cs.opensource.google/go/go/+/refs/tags/go1.25.1:src/syscall/ztypes_linux_amd64.go;l\u003d29;drc\u003d807e01db4840e25e4d98911b28a8fa54244b8dfa\nand\nhttps://cs.opensource.google/go/go/+/refs/tags/go1.25.1:src/syscall/ztypes_darwin_arm64.go;l\u003d28;drc\u003d807e01db4840e25e4d98911b28a8fa54244b8dfa\n\nSo this won\u0027t work on x64 linux.\n\nCould you use https://pkg.go.dev/syscall#Timeval.Nano and Duration to set the fields?\ne.g.\n```\nUtime: durationpb.New(u.Utime.Nano() * time.Nanoseconds)\n```",
+      "revId": "fa6fd3ac8d723114ed811e1109bc3324632331fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

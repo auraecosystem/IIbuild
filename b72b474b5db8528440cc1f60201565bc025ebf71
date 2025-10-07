@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8315f344_b95a0682",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 182,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-07T01:18:11Z",
+      "side": 1,
+      "message": "ka.InputRootDigest, err \u003d digest.NewFromProto(action.InputRootDigest)\n\t\nhere?",
+      "revId": "b72b474b5db8528440cc1f60201565bc025ebf71",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

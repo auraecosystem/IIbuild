@@ -22,6 +22,30 @@
       },
       "revId": "0f422098e6d54df734ec7585ad7cbe4452eb580c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2baf57f3_168b736d",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 920,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T09:00:36Z",
+      "side": 1,
+      "message": "Ah, changed to update end time instead and updated comment.",
+      "parentUuid": "1b32213e_ce3b18ae",
+      "range": {
+        "startLine": 919,
+        "startChar": 0,
+        "endLine": 920,
+        "endChar": 9
+      },
+      "revId": "0f422098e6d54df734ec7585ad7cbe4452eb580c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

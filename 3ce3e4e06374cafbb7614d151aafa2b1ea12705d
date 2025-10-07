@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5887d016_1df36264",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 391,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-07T01:15:17Z",
+      "side": 1,
+      "message": "filepath.ToSlash here (too) ?",
+      "revId": "3ce3e4e06374cafbb7614d151aafa2b1ea12705d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "58abbe21_8c93afcd",
+        "filename": "siso/build/trace_sys_default.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T08:51:22Z",
+      "side": 1,
+      "message": "Ah, you can remove this `_` too like https://go.dev/play/p/bgyyLllJ_Tq.",
+      "range": {
+        "startLine": 21,
+        "startChar": 25,
+        "endLine": 21,
+        "endChar": 26
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3afc900a_67cc4916",
+        "filename": "siso/subcmd/ninja/e2e_gn_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T08:51:22Z",
+      "side": 1,
+      "message": "Same with other comment.",
+      "range": {
+        "startLine": 174,
+        "startChar": 16,
+        "endLine": 174,
+        "endChar": 17
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b565de70_288fe6f6",
+        "filename": "siso/subcmd/ninja/e2e_gn_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T08:51:22Z",
+      "side": 1,
+      "message": "Same with other comment.",
+      "range": {
+        "startLine": 214,
+        "startChar": 16,
+        "endLine": 214,
+        "endChar": 17
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2f6a7db9_d8cc6d3b",
+        "filename": "siso/sync/semaphore/semaphore_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 201,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T08:51:22Z",
+      "side": 1,
+      "message": "Why do we need this linter suppression here?",
+      "range": {
+        "startLine": 201,
+        "startChar": 1,
+        "endLine": 201,
+        "endChar": 17
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d823514_69a21fdf",
+        "filename": "siso/sync/semaphore/semaphore_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T08:51:22Z",
+      "side": 1,
+      "message": "Same with other comment.",
+      "range": {
+        "startLine": 202,
+        "startChar": 11,
+        "endLine": 202,
+        "endChar": 12
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

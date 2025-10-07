@@ -915,6 +915,10 @@ func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
 	// TODO: b/298594790 - Use the same mtime with hashFS.
 	start := time.Duration(s.metrics.ActionStartTime).Milliseconds()
 	end := time.Duration(s.metrics.ActionEndTime).Milliseconds()
+	if start == end {
+		// This is to set positive duration for better visibility in trace viewer.
+		start--
+	}
 
 	// Remove prefixed working directory path from Outputs.
 	outputs := make([]string, 0, len(s.cmd.Outputs))

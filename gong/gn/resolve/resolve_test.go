@@ -253,6 +253,28 @@ func TestExecuteNode(t *testing.T) {
 			wantErrKind: syntax.ErrTypeMismatch,
 		},
 		{
+			name:  "binary_assign_integer",
+			scope: &Scope{values: map[string]record{}},
+			node: &parse.BinaryOpNode{
+				Op:    syntax.MakeToken(syntax.TokenEqual, "="),
+				Left:  &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "a")},
+				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "123")},
+			},
+			want:        &IntegerValue{value: 123},
+			wantErrKind: syntax.ErrNone,
+		},
+		{
+			name:  "binary_assign_string",
+			scope: &Scope{values: map[string]record{}},
+			node: &parse.BinaryOpNode{
+				Op:    syntax.MakeToken(syntax.TokenEqual, "="),
+				Left:  &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "a")},
+				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenString, `"b"`)},
+			},
+			want:        &StringValue{value: "b"},
+			wantErrKind: syntax.ErrNone,
+		},
+		{
 			name:  "function_call_success",
 			scope: &Scope{functions: map[string]FunctionInfo{"mock_func": &mockFunction{value: 42}}},
 			node: &parse.FunctionCallNode{

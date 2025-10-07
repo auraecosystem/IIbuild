@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "935d64ec_f025cf7a",
+        "filename": "siso/build/trace_sys_default.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-10-07T09:32:23Z",
+      "side": 1,
+      "message": "```\n\tfor _, o :\u003d range te.traceMemStats(t) {\n\t\tte.write(ctx, w, o)\n\t}\n\tfor _, o :\u003d range te.rusage.sample(t) {\n\t\tte.write(ctx, w, o)\n\t}\n\tfor _, o :\u003d range te.sys.sample(t) {\n\t\tte.write(ctx, w, o)\n\t}\n```\n\nThe caller looks like this (sys and rusage are different types), and I intended to align the signature of the sample method with the others.\nIf deleting the variable is a priority, I will delete it.",
+      "parentUuid": "58abbe21_8c93afcd",
+      "range": {
+        "startLine": 21,
+        "startChar": 25,
+        "endLine": 21,
+        "endChar": 26
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3afc900a_67cc4916",
         "filename": "siso/subcmd/ninja/e2e_gn_test.go",
         "patchSetId": 8
@@ -37,6 +61,30 @@
       "writtenOn": "2025-10-07T08:51:22Z",
       "side": 1,
       "message": "Same with other comment.",
+      "range": {
+        "startLine": 174,
+        "startChar": 16,
+        "endLine": 174,
+        "endChar": 17
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b867b2e7_3f598872",
+        "filename": "siso/subcmd/ninja/e2e_gn_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-10-07T09:32:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3afc900a_67cc4916",
       "range": {
         "startLine": 174,
         "startChar": 16,
@@ -60,6 +108,30 @@
       "writtenOn": "2025-10-07T08:51:22Z",
       "side": 1,
       "message": "Same with other comment.",
+      "range": {
+        "startLine": 214,
+        "startChar": 16,
+        "endLine": 214,
+        "endChar": 17
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c1ae0f0e_27818714",
+        "filename": "siso/subcmd/ninja/e2e_gn_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-10-07T09:32:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b565de70_288fe6f6",
       "range": {
         "startLine": 214,
         "startChar": 16,
@@ -95,6 +167,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "124c6473_f4ac6deb",
+        "filename": "siso/sync/semaphore/semaphore_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 201,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-10-07T09:32:23Z",
+      "side": 1,
+      "message": "That warning is expected because this is an intentional design for the test.\n\nWe need to provide a function that returns an error to match the required signature, but since this is the success case, it always returns nil. The nolint directive makes this explicit.",
+      "parentUuid": "2f6a7db9_d8cc6d3b",
+      "range": {
+        "startLine": 201,
+        "startChar": 1,
+        "endLine": 201,
+        "endChar": 17
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2d823514_69a21fdf",
         "filename": "siso/sync/semaphore/semaphore_test.go",
         "patchSetId": 8
@@ -106,6 +202,30 @@
       "writtenOn": "2025-10-07T08:51:22Z",
       "side": 1,
       "message": "Same with other comment.",
+      "range": {
+        "startLine": 202,
+        "startChar": 11,
+        "endLine": 202,
+        "endChar": 12
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1a6b4289_93638db8",
+        "filename": "siso/sync/semaphore/semaphore_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-10-07T09:32:23Z",
+      "side": 1,
+      "message": "This is because `sema.Do` requires the signature.",
+      "parentUuid": "2d823514_69a21fdf",
       "range": {
         "startLine": 202,
         "startChar": 11,

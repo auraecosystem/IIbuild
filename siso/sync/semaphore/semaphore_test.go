@@ -198,7 +198,8 @@ func TestDo(t *testing.T) {
 	}
 
 	var called atomic.Int32
-	f := func(ctx context.Context) error {
+	//nolint:unparam
+	f := func(_ context.Context) error {
 		called.Add(1)
 		return nil
 	}

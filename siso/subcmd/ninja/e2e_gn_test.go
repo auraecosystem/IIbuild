@@ -171,7 +171,7 @@ func TestBuild_GNGen(t *testing.T) {
 	})
 
 	t.Run("failure_regen", func(t *testing.T) {
-		ninja := func(s string, lastFailedTargets []string) (build.Stats, error) {
+		ninja := func(_ string, lastFailedTargets []string) (build.Stats, error) {
 			opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{
 				StateFile: ".siso_fs_state",
 			})
@@ -211,7 +211,7 @@ func TestBuild_GNGen(t *testing.T) {
 	})
 
 	t.Run("failure_missing_targets", func(t *testing.T) {
-		ninja := func(s string, lastFailedTargets []string) (build.Stats, error) {
+		ninja := func(_ string, lastFailedTargets []string) (build.Stats, error) {
 			opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{
 				StateFile: ".siso_fs_state",
 			})

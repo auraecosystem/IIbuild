@@ -16,6 +16,52 @@
       "message": "ka.InputRootDigest, err \u003d digest.NewFromProto(action.InputRootDigest)\n\t\nhere?",
       "revId": "b72b474b5db8528440cc1f60201565bc025ebf71",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bdf43714_ebd35356",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 182,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T01:59:05Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "8315f344_b95a0682",
+      "fixSuggestions": [
+        {
+          "fixId": "8e8c6d90_35850878",
+          "description": "GET_AI_FIX_FOR_COMMENT prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "kajiya/execution/model/action.go",
+              "range": {
+                "startLine": 116,
+                "startChar": 0,
+                "endLine": 121,
+                "endChar": 0
+              },
+              "replacement": ""
+            },
+            {
+              "path": "kajiya/execution/model/action.go",
+              "range": {
+                "startLine": 183,
+                "startChar": 0,
+                "endLine": 183,
+                "endChar": 0
+              },
+              "replacement": "\tka.InputRootDigest, err \u003d digest.NewFromProto(action.InputRootDigest)\n\tif err !\u003d nil {\n\t\treturn nil, err\n\t}\n"
+            }
+          ]
+        }
+      ],
+      "revId": "b72b474b5db8528440cc1f60201565bc025ebf71",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

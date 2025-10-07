@@ -35,6 +35,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "efd074ee_f03609ae",
+        "filename": "siso/go.mod",
+        "patchSetId": 10
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T07:00:45Z",
+      "side": 1,
+      "message": "Made https://crrev.com/c/7015768",
+      "parentUuid": "5f6347f6_1a3b7457",
+      "revId": "6ee1fe556c862e9f9ff9d6654dd48b7470e647f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "42b4a246_a8abbd8a",
@@ -52,6 +70,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9499372c_c806cecd",
+        "filename": "siso/reapi/reapitest/reapitest.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T07:00:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "42b4a246_a8abbd8a",
+      "revId": "6ee1fe556c862e9f9ff9d6654dd48b7470e647f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2f863589_002a205c",
@@ -65,6 +101,24 @@
       "writtenOn": "2025-10-07T06:48:20Z",
       "side": 1,
       "message": "need to separate import group?",
+      "revId": "6ee1fe556c862e9f9ff9d6654dd48b7470e647f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "90b4856b_8f455f4f",
+        "filename": "siso/subcmd/ninja/e2e_cross_win_test.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T07:00:45Z",
+      "side": 1,
+      "message": "This is to satisfy\nhttps://source.chromium.org/chromium/build/+/main:.golangci.yml;l\u003d123-126;drc\u003d93dee953e0ed40f5ae172fb9ecbe6836f9650931",
+      "parentUuid": "2f863589_002a205c",
       "revId": "6ee1fe556c862e9f9ff9d6654dd48b7470e647f0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

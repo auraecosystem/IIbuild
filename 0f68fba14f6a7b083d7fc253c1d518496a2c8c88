@@ -16,6 +16,24 @@
       "message": "By the way, could use CQ+1 to test CL in our builders when you send review request?",
       "revId": "0f68fba14f6a7b083d7fc253c1d518496a2c8c88",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c1724ae8_0a1b3060",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T09:48:09Z",
+      "side": 1,
+      "message": "And there is build error in CQ, could you fix that?",
+      "parentUuid": "4d9f0094_b901e7f9",
+      "revId": "0f68fba14f6a7b083d7fc253c1d518496a2c8c88",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

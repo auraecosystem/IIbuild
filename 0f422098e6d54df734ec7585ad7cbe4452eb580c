@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1b32213e_ce3b18ae",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 920,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-07T08:55:01Z",
+      "side": 1,
+      "message": "The solution is to artificially move the start time backwards by 1ms? If so I feel like that is a better comment here?\n\nIf the solution is to artificially reduce the start time, then it\u0027s not important for start times to be correct?\n\nIs it possible to have a negative -1ms start time as a result of this change? Would that result in issues?",
+      "range": {
+        "startLine": 919,
+        "startChar": 0,
+        "endLine": 920,
+        "endChar": 9
+      },
+      "revId": "0f422098e6d54df734ec7585ad7cbe4452eb580c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

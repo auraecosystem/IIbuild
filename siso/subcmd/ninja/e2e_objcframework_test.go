@@ -11,6 +11,8 @@ import (
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 
+	"go.chromium.org/build/kajiya/execution/model"
+
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/reapitest"
@@ -44,8 +46,8 @@ func TestBuild_ObjcxxFrameworks(t *testing.T) {
 
 	setupFiles(t, dir, t.Name(), nil)
 	fakere := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
-			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
+			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 			var d *rpb.Digest
 			for _, fname := range []string{
 				"../../ios/foo.mm",

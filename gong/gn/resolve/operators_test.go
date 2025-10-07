@@ -265,8 +265,10 @@ func TestBinaryOps_Assignment(t *testing.T) {
 			// maybe consider using integration tests with GN native assert func?
 		},
 		{
-			name:  "assign_accessor_not_implemented",
-			scope: &Scope{values: map[string]record{}},
+			name: "assign_accessor",
+			scope: &Scope{values: map[string]record{
+				"a": {value: &ScopeValue{scope: &Scope{values: map[string]record{}}}},
+			}},
 			node: &parse.BinaryOpNode{
 				Op: syntax.MakeToken(syntax.TokenEqual, "="),
 				Left: &parse.AccessorNode{
@@ -275,7 +277,8 @@ func TestBinaryOps_Assignment(t *testing.T) {
 				},
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "123")},
 			},
-			wantErrKind: syntax.ErrNotImplemented,
+			want:        &IntegerValue{value: 123}},
+			wantErrKind: syntax.ErrNone,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

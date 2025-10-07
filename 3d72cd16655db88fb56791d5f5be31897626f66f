@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1c6e8937_75099ca4",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 920,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-07T09:02:10Z",
+      "side": 1,
+      "message": "Nit: that do not properly handle 0 duration steps.",
+      "range": {
+        "startLine": 920,
+        "startChar": 5,
+        "endLine": 920,
+        "endChar": 21
+      },
+      "revId": "3d72cd16655db88fb56791d5f5be31897626f66f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

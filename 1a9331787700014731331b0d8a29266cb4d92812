@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "bdeed2dd_a69395d2",
+        "filename": "siso/build/trace_sys_default.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T09:43:29Z",
+      "side": 1,
+      "message": "I meant that you can write like\n\n```suggestion\nfunc (*sysRecord) sample(time.Time) []traceEventObject {\n```\ninstead of using `_`.",
+      "parentUuid": "935d64ec_f025cf7a",
+      "range": {
+        "startLine": 21,
+        "startChar": 25,
+        "endLine": 21,
+        "endChar": 26
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3afc900a_67cc4916",
         "filename": "siso/subcmd/ninja/e2e_gn_test.go",
         "patchSetId": 8
@@ -179,6 +203,30 @@
       "side": 1,
       "message": "That warning is expected because this is an intentional design for the test.\n\nWe need to provide a function that returns an error to match the required signature, but since this is the success case, it always returns nil. The nolint directive makes this explicit.",
       "parentUuid": "2f6a7db9_d8cc6d3b",
+      "range": {
+        "startLine": 201,
+        "startChar": 1,
+        "endLine": 201,
+        "endChar": 17
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "acf629ab_6f540102",
+        "filename": "siso/sync/semaphore/semaphore_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 201,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-07T09:43:29Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "124c6473_f4ac6deb",
       "range": {
         "startLine": 201,
         "startChar": 1,

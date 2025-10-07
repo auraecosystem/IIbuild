@@ -16,6 +16,8 @@ import (
 	cpb "github.com/bazelbuild/remote-apis-sdks/go/api/command"
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 
+	"go.chromium.org/build/kajiya/execution/model"
+
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/execute/reproxyexec/reproxytest"
 	"go.chromium.org/build/siso/hashfs"
@@ -155,7 +157,7 @@ func TestBuild_Fail_Remote(t *testing.T) {
 	t.Logf("first build")
 	setupFiles(t, dir, t.Name(), nil)
 	fakereSuccess := &reapitest.Fake{
-		ExecuteFunc: func(re *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
+		ExecuteFunc: func(re *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
 			t.Logf("remote succeed")
 			return &rpb.ActionResult{
 				ExitCode: 0,
@@ -208,7 +210,7 @@ func TestBuild_Fail_Remote(t *testing.T) {
 	})
 
 	fakereErr := &reapitest.Fake{
-		ExecuteFunc: func(re *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
+		ExecuteFunc: func(re *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
 			t.Logf("remote fail")
 			return &rpb.ActionResult{
 				ExitCode:  1,

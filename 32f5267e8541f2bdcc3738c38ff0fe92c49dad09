@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f1d8b6cc_6e1d771c",
+        "filename": "gong/gn/resolve/operators_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-07T05:33:50Z",
+      "side": 1,
+      "message": "https://g3doc.corp.google.com/company/teams/go-community/gotip/episodes/50.md?cl\u003dhead\n?\n\u003e The simplest recommendation is to break each disjunction branch into a separate table test.",
+      "parentUuid": "bb5023db_f21dc668",
+      "revId": "32f5267e8541f2bdcc3738c38ff0fe92c49dad09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "a029a043_915f3a0f",
         "filename": "gong/gn/resolve/resolve_test.go",
         "patchSetId": 1

@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "bb5023db_f21dc668",
+        "filename": "gong/gn/resolve/operators_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-07T05:30:46Z",
+      "side": 1,
+      "message": "What\u0027s a good way to do this?\n\ne.g. accept function to check for side effects? Or separate test function for binary ops where side effects are expected?",
+      "parentUuid": "8b580fec_fb4307e9",
+      "revId": "32f5267e8541f2bdcc3738c38ff0fe92c49dad09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "a029a043_915f3a0f",
         "filename": "gong/gn/resolve/resolve_test.go",
         "patchSetId": 1
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-07T05:23:39Z",
       "side": 1,
       "message": "need both this and TestBinaryOps ?\n\nrather than having too many internal unit tests, \nbetter to implement `assert` function and have test at gn level?",
+      "revId": "32f5267e8541f2bdcc3738c38ff0fe92c49dad09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "49ba90c5_fdc97309",
+        "filename": "gong/gn/resolve/resolve_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 256,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-07T05:30:46Z",
+      "side": 1,
+      "message": "Ah yeah, that\u0027s now possible because functions are available.\n\nThat\u0027s a much better idea, I\u0027ll look into that as a followup.",
+      "parentUuid": "a029a043_915f3a0f",
       "revId": "32f5267e8541f2bdcc3738c38ff0fe92c49dad09",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

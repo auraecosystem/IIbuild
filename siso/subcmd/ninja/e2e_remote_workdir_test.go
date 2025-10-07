@@ -11,6 +11,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"go.chromium.org/build/kajiya/execution/model"
+
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/digest"
@@ -43,13 +45,13 @@ func TestBuild_RemoteWorkDir(t *testing.T) {
 	}
 	setupFiles(t, dir, t.Name(), nil)
 	fakere := &reapitest.Fake{
-		ExecuteFunc: func(fakere *reapitest.Fake, action *rpb.Action) (*rpb.ActionResult, error) {
+		ExecuteFunc: func(fakere *reapitest.Fake, action *model.Action) (*rpb.ActionResult, error) {
 			cmd := &rpb.Command{}
-			err := fakere.FetchProto(ctx, action.CommandDigest, cmd)
+			err := fakere.FetchProto(ctx, action.CommandDigest.ToProto(), cmd)
 			if err != nil {
 				return nil, err
 			}
-			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest}
+			tree := reapitest.InputTree{CAS: fakere.CAS, Root: action.InputRootDigest.ToProto()}
 			_, err = tree.LookupDirectoryNode(ctx, cmd.WorkingDirectory)
 			if err != nil {
 				return nil, status.Errorf(codes.FailedPrecondition, "working directory is not an input directory %s: %v", cmd.WorkingDirectory, err)

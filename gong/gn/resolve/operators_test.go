@@ -21,6 +21,38 @@ func TestBinaryOps(t *testing.T) {
 		wantErrKind syntax.ErrKind
 	}{
 		{
+			name: "assign_integer",
+			node: &parse.BinaryOpNode{
+				Op:    syntax.MakeToken(syntax.TokenEqual, "="),
+				Left:  &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "a")},
+				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "123")},
+			},
+			want:        &IntegerValue{value: 123},
+			wantErrKind: syntax.ErrNone,
+		},
+		{
+			name: "assign_string",
+			node: &parse.BinaryOpNode{
+				Op:    syntax.MakeToken(syntax.TokenEqual, "="),
+				Left:  &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "a")},
+				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenString, `"b"`)},
+			},
+			want:        &StringValue{value: "b"},
+			wantErrKind: syntax.ErrNone,
+		},
+		{
+			name: "assign_accessor_not_implemented",
+			node: &parse.BinaryOpNode{
+				Op: syntax.MakeToken(syntax.TokenEqual, "="),
+				Left: &parse.AccessorNode{
+					Base:   syntax.MakeToken(syntax.TokenIdentifier, "a"),
+					Member: &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "b")},
+				},
+				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "123")},
+			},
+			wantErrKind: syntax.ErrNotImplemented,
+		},
+		{
 			name: "integers_equal",
 			node: &parse.BinaryOpNode{
 				Op:    syntax.MakeToken(syntax.TokenEqualEqual, "=="),
@@ -183,7 +215,7 @@ func TestBinaryOps(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got, err := executeBinaryOperator(tc.node, &Scope{})
+			got, err := executeBinaryOperator(tc.node, &Scope{values: map[string]record{}})
 			wantErr := tc.wantErrKind != syntax.ErrNone
 			gotErr := err != nil
 

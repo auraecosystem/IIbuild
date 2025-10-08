@@ -16,6 +16,24 @@
       "message": "need this type?",
       "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4523213b_21d67eda",
+        "filename": "gong/gn/build/functions.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-08T04:36:34Z",
+      "side": 1,
+      "message": "If `resolve` package is considered as \"GN language\" implementation, then documentation that says \"If the condition is false, the build will fail with an error.\" seems strange.\n\nHence, override in `build` package.\n\nAlternatively, WDYT of remove Help() and HelpShort() from resolve.FunctionInfo and add\n\n```\npackage build\n\ntype FunctionInfo interface {\n  resolve.FunctionInfo\n  HelpShort()\n  Help()\n}\n```\n\n?",
+      "parentUuid": "bdfe27ed_1b0ac3cb",
+      "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

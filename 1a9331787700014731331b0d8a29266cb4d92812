@@ -72,6 +72,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d6b677b2_7de4b9ad",
+        "filename": "siso/build/trace_sys_default.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-10-08T04:48:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bdeed2dd_a69395d2",
+      "range": {
+        "startLine": 21,
+        "startChar": 25,
+        "endLine": 21,
+        "endChar": 26
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3afc900a_67cc4916",
@@ -274,6 +298,30 @@
       "side": 1,
       "message": "This is because `sema.Do` requires the signature.",
       "parentUuid": "2d823514_69a21fdf",
+      "range": {
+        "startLine": 202,
+        "startChar": 11,
+        "endLine": 202,
+        "endChar": 12
+      },
+      "revId": "1a9331787700014731331b0d8a29266cb4d92812",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "74494d19_e1a4f4e3",
+        "filename": "siso/sync/semaphore/semaphore_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-10-08T04:48:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1a6b4289_93638db8",
       "range": {
         "startLine": 202,
         "startChar": 11,

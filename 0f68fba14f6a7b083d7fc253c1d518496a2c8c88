@@ -70,6 +70,24 @@
       "parentUuid": "770204f2_2555967b",
       "revId": "0f68fba14f6a7b083d7fc253c1d518496a2c8c88",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "603c57bf_b853729c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-10-08T05:04:06Z",
+      "side": 1,
+      "message": "```\n# go.chromium.org/build/siso/build\nbuild/trace.go:277:34: not enough arguments in call to te.sys.sample\n\thave (time.Time)\n\twant (context.Context, time.Time)\n```\n\nSorry, by done I meant that CQ+1 was done.\n\nThere\u0027s something a little strange about the error; I\u0027ve already deleted the context from the sample function arguments, but it\u0027s not reflected.\n\nDo you have any ideas? Is there some kind of cache or something listening to this?",
+      "parentUuid": "d3fd7091_8ddab345",
+      "revId": "0f68fba14f6a7b083d7fc253c1d518496a2c8c88",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -88,6 +88,24 @@
       "parentUuid": "631feb47_0a1dfd87",
       "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cdd0b5a6_d9160deb",
+        "filename": "gong/gn/build/functions.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-08T04:51:38Z",
+      "side": 1,
+      "message": "Yes, my problem is that `gn help assert` says\n\n\u003e If the condition is false, the build will fail with an error.\n\nBut only `build` package is performing build of .ninja files?\n\nSo documentation that describes `assert()` will \"fail the build\" if just evaluating gn language seems incorrect? Rather it should say \"will fail evaluation\" or \"will fail execution\"?\n\nHence I think options are\n\n1. Have documentation in mainly `resolve` package if possible but it should not refer to .ninja building, but override in `build` package to include language specific to .ninja building?\n\n2. Only have documentation in `build` package?",
+      "parentUuid": "8a901c94_d8e08360",
+      "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cc69a43e_ed5b955d",
+        "filename": "siso/build/mtimecheck.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 252,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-08T08:37:24Z",
+      "side": 1,
+      "message": "ah, android platform may have bad symlink...\n\n```\ndeps for out/soong/.intermediates/build/soong/fsgen/aosp_cf_x86_64_only_phone_generated_device/android_x86_64_silvermont/product_out_copy_timestamp missing-inputs: inupt out/target/product/vsoc_x86_64_only/odm/lib/modules: stat out/target/product/vsoc_x86_64_only/odm/lib/modules: lstat /odm_dlkm/lib/modules: no such file or directory\n```",
+      "revId": "ceb713c563036fd85cef07b18f38e37d9b333e88",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

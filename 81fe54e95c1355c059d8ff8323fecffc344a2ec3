@@ -52,6 +52,24 @@
       "parentUuid": "4523213b_21d67eda",
       "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "631feb47_0a1dfd87",
+        "filename": "gong/gn/build/functions.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-08T04:41:12Z",
+      "side": 1,
+      "message": "\"the build\" \u003d `gn gen` \u003d build .ninja files?\n\n`resolve` package does not understand concept of GN build",
+      "parentUuid": "40d48b81_297ca708",
+      "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

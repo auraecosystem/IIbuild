@@ -70,6 +70,24 @@
       "parentUuid": "40d48b81_297ca708",
       "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8a901c94_d8e08360",
+        "filename": "gong/gn/build/functions.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-08T04:47:29Z",
+      "side": 1,
+      "message": "both are evaluating gn language, aren\u0027t they?",
+      "parentUuid": "631feb47_0a1dfd87",
+      "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

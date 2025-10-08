@@ -81,6 +81,24 @@
       "parentUuid": "b40dc98a_471afb26",
       "revId": "21a7a9d0e3a8da67a53c9d18ba5c83078054a91b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "acb2b599_1da59131",
+        "filename": "siso/hashfs/filesystem.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-08T06:48:38Z",
+      "side": 1,
+      "message": "so we only try resolve when there\u0027s err.. o/w we just return when it\u0027s the 1st time of hitting for-loop... gotcha..",
+      "parentUuid": "8e0d54e5_abdd2b52",
+      "revId": "21a7a9d0e3a8da67a53c9d18ba5c83078054a91b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

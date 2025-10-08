@@ -142,6 +142,24 @@
       "parentUuid": "15cf46dd_dfe5c0b5",
       "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "65280656_77b09a70",
+        "filename": "gong/gn/build/functions.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-08T05:01:15Z",
+      "side": 1,
+      "message": "I feel documentation should correctly reflect package purpose?\n\nHowever if `gn desc` also fails with assert then yes, technically assert documentation is already not \"correct\".\n\nRemoved this type.",
+      "parentUuid": "d3740576_244f9111",
+      "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

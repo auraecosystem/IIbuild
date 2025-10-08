@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "29c92e1c_3f74f156",
+        "filename": "siso/build/deps_gcc_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 242,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-08T06:23:45Z",
+      "side": 1,
+      "message": "Why do you need to change this test for the refactoring?",
+      "range": {
+        "startLine": 242,
+        "startChar": 0,
+        "endLine": 242,
+        "endChar": 53
+      },
+      "revId": "8352a09a8b6894cb9ab7047e7a3515097ca4a35c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34774bc8_5da0c29a",
+        "filename": "siso/scandeps/scandeps_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 370,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-08T06:23:45Z",
+      "side": 1,
+      "message": "Same here. Why do you need to change this test?",
+      "revId": "8352a09a8b6894cb9ab7047e7a3515097ca4a35c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

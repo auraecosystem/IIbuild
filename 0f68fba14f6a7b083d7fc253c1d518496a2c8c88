@@ -106,6 +106,24 @@
       "parentUuid": "603c57bf_b853729c",
       "revId": "0f68fba14f6a7b083d7fc253c1d518496a2c8c88",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3469b085_d0f0232c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-10-08T05:18:02Z",
+      "side": 1,
+      "message": "Done.\nEven if lint passes locally, it is a blind spot that it cannot check files that depend on the environment.",
+      "parentUuid": "4255ef31_dc7d6d9a",
+      "revId": "0f68fba14f6a7b083d7fc253c1d518496a2c8c88",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

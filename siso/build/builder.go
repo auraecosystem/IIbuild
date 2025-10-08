@@ -1144,34 +1144,34 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 
 // progressStepCacheHit shows progress of the cache hit step.
 func (b *Builder) progressStepCacheHit(step *Step) {
-	b.progress.step(b, step, progressPrefixCacheHit+step.cmd.Desc)
+	b.progress.step(b, step, progressPrefixCacheHit+step.cmd.Desc+fmt.Sprintf(" (weight %d)", step.weight))
 }
 
 // progressStepStarted shows progress of the started step.
 func (b *Builder) progressStepStarted(step *Step) {
 	step.setPhase(stepStart)
-	b.progress.step(b, step, progressPrefixStart+step.cmd.Desc)
+	b.progress.step(b, step, progressPrefixStart+step.cmd.Desc+fmt.Sprintf(" (weight %d)", step.weight))
 }
 
 // progressStepFinished shows progress of the finished step.
 func (b *Builder) progressStepFinished(step *Step) {
 	step.setPhase(stepDone)
-	b.progress.step(b, step, progressPrefixFinish+step.cmd.Desc)
+	b.progress.step(b, step, progressPrefixFinish+step.cmd.Desc+fmt.Sprintf(" (weight %d)", step.weight))
 }
 
 // progressStepRetry shows progress of the retried step.
 func (b *Builder) progressStepRetry(step *Step) {
-	b.progress.step(b, step, progressPrefixRetry+step.cmd.Desc)
+	b.progress.step(b, step, progressPrefixRetry+step.cmd.Desc+fmt.Sprintf(" (weight %d)", step.weight))
 }
 
 // progressStepFallback shows progress of the fallback step.
 func (b *Builder) progressStepFallback(step *Step) {
-	b.progress.step(b, step, progressPrefixFallback+step.cmd.Desc)
+	b.progress.step(b, step, progressPrefixFallback+step.cmd.Desc+fmt.Sprintf(" (weight %d)", step.weight))
 }
 
 // progressStepCacheWrite shows progress of the cache-write step.
 func (b *Builder) progressStepCacheWrite(step *Step) {
-	b.progress.step(b, step, progressPrefixCacheWrite+step.cmd.Desc)
+	b.progress.step(b, step, progressPrefixCacheWrite+step.cmd.Desc+fmt.Sprintf(" (weight %d)", step.weight))
 }
 
 var errNotRelocatable = errors.New("request is not relocatable")

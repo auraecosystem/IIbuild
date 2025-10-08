@@ -34,6 +34,24 @@
       "parentUuid": "bdfe27ed_1b0ac3cb",
       "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "40d48b81_297ca708",
+        "filename": "gong/gn/build/functions.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-08T04:40:16Z",
+      "side": 1,
+      "message": "still not sure what is difference. why differs?\nwhat does \"the build\" mean here?",
+      "parentUuid": "4523213b_21d67eda",
+      "revId": "81fe54e95c1355c059d8ff8323fecffc344a2ec3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

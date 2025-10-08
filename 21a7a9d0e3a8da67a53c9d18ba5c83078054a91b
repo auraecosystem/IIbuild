@@ -63,6 +63,24 @@
       "message": "Is it a golang specific thing that we return for each time  in a for-loop?",
       "revId": "21a7a9d0e3a8da67a53c9d18ba5c83078054a91b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8e0d54e5_abdd2b52",
+        "filename": "siso/hashfs/filesystem.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-08T06:27:43Z",
+      "side": 1,
+      "message": "if it is not a symlink, it returns from here, exit loop.",
+      "parentUuid": "b40dc98a_471afb26",
+      "revId": "21a7a9d0e3a8da67a53c9d18ba5c83078054a91b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

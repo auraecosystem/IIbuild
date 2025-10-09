@@ -167,7 +167,7 @@ func NewMetricProvider(ctx context.Context, rbeProject string, exporter smetric.
 	meterProvider := smetric.NewMeterProvider(
 		smetric.WithResource(res),
 		smetric.WithReader(smetric.NewPeriodicReader(exporter,
-			smetric.WithInterval(1*time.Minute))),
+			smetric.WithInterval(2*time.Minute))),
 		smetric.WithView(views...),
 	)
 	return meterProvider, nil

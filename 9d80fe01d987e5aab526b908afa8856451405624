@@ -39,6 +39,30 @@
       },
       "revId": "9d80fe01d987e5aab526b908afa8856451405624",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3d9ab7f6_7aa68162",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-09T08:35:58Z",
+      "side": 1,
+      "message": "Yeah. Looking from disk stats of https://ci.chromium.org/ui/p/chromium/builders/build/linux-rbe-untrusted-test/3605/infra, it already utilizes limit of 48 MiB/s write throughput limit\nhttps://screenshot.googleplex.com/C8wPBVTC6PA5boF\n\nBut as there are some unused CPU capacity in https://screenshot.googleplex.com/AdKk37c88TTqzdU, I hope this doesn\u0027t introduce large overhead for the builder.",
+      "parentUuid": "bc440c58_dabe102b",
+      "range": {
+        "startLine": 52,
+        "startChar": 64,
+        "endLine": 52,
+        "endChar": 66
+      },
+      "revId": "9d80fe01d987e5aab526b908afa8856451405624",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

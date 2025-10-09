@@ -46,6 +46,30 @@
       },
       "revId": "504f533dec44e5c377cc7f4def76ddd0431fb0f2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "13d79106_e87d6203",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-09T03:56:07Z",
+      "side": 1,
+      "message": "\u003e since that tip doc is in chromium/src\n\nAh, yeah missed that... thnaks",
+      "parentUuid": "d57e9d2e_a7d9750c",
+      "range": {
+        "startLine": 106,
+        "startChar": 6,
+        "endLine": 106,
+        "endChar": 44
+      },
+      "revId": "504f533dec44e5c377cc7f4def76ddd0431fb0f2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

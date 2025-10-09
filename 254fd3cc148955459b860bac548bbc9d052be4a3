@@ -22,6 +22,30 @@
       },
       "revId": "254fd3cc148955459b860bac548bbc9d052be4a3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a06ba73f_183a8f9d",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1546,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-09T02:28:29Z",
+      "side": 1,
+      "message": "`e.lready \u003c- true` is done by this goroutine, or do nothing if the channel is already full (as it is expected that one true in the chan, empty chan or closed)\n\nspawning goroutint for `e.lready \u003c- true` makes it more subtle behavior (not sure when the send is actually performed)",
+      "parentUuid": "5b0a666a_9f0b99d5",
+      "range": {
+        "startLine": 1544,
+        "startChar": 0,
+        "endLine": 1546,
+        "endChar": 0
+      },
+      "revId": "254fd3cc148955459b860bac548bbc9d052be4a3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

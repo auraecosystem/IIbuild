@@ -16,6 +16,29 @@
       "message": "Oh, wow. This is a great improvement!",
       "revId": "9d80fe01d987e5aab526b908afa8856451405624",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bc440c58_dabe102b",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-09T08:18:42Z",
+      "side": 1,
+      "message": "I have a concern that it may not perform well on pd-standard. Let\u0027s check the builds on https://ci.chromium.org/p/chromium/g/chromium.build.test/console, which don\u0027t use ssd.",
+      "range": {
+        "startLine": 52,
+        "startChar": 64,
+        "endLine": 52,
+        "endChar": 66
+      },
+      "revId": "9d80fe01d987e5aab526b908afa8856451405624",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

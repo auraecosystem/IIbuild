@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8a4c6df7_dda1cda2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-09T09:02:48Z",
+      "side": 1,
+      "message": "fyi: the limit is to protect from thread exhaustion,\nas go will spawn new thread for slow syscall (e.g. disk i/o), and go runtime limits max number of threads.",
+      "revId": "a79cdb5f0cc409ac97b12be3b6747c0a50913323",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

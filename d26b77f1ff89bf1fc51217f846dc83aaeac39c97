@@ -38,6 +38,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "5daa4c1d_d683a81a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2025-10-09T14:34:15Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "117b4796_79423f53",
+      "revId": "d26b77f1ff89bf1fc51217f846dc83aaeac39c97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "0163f36a_5e22f5ec",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1
@@ -66,6 +84,30 @@
       "writtenOn": "2025-10-09T13:19:49Z",
       "side": 1,
       "message": "Disabling blob-level compression doesn\u0027t necessarily mean that gRPC level compression is available. In fact, Google RBE doesn\u0027t support gRPC level compression for a technical reason. So, I\u0027d propose to have a new flag to enable gRPC compression, which forcibly disable blob-level compression.\n\ne.g.\n\n```\nif opt.EnableGRPCCompression {\n  dopts \u003d append(dopts, grpc.WithDefaultCallOptions(grpc.UseCompressor(gzip.Name)))\n  if opt.CompressedBlob !\u003d 0 {\n    opt.CompressedBlob \u003d 0\n    // We may want to print a warning message here?\n  }\n}\n```",
+      "range": {
+        "startLine": 371,
+        "startChar": 0,
+        "endLine": 371,
+        "endChar": 83
+      },
+      "revId": "d26b77f1ff89bf1fc51217f846dc83aaeac39c97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6c93959d_555f94e9",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 371,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2025-10-09T14:34:15Z",
+      "side": 1,
+      "message": "Thanks!  I\u0027ve updated the CL to use a new flag, which disables CompressedBlob and logs a warning",
+      "parentUuid": "d3fa1bb2_29d5ed0e",
       "range": {
         "startLine": 371,
         "startChar": 0,

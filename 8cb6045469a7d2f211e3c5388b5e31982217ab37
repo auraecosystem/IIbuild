@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6f430330_63dffd36",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-09T06:06:10Z",
+      "side": 1,
+      "message": "Can you add `siso:` prefix? There are multiple projects in the repo.",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 8
+      },
+      "revId": "8cb6045469a7d2f211e3c5388b5e31982217ab37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1e06e645_db65899a",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-09T06:06:10Z",
+      "side": 1,
+      "message": "Can you leave a comment and reference why the interval needs to be customized? I don\u0027t fully understand why the default doesn\u0027t work, though.",
+      "range": {
+        "startLine": 170,
+        "startChar": 24,
+        "endLine": 170,
+        "endChar": 37
+      },
+      "revId": "8cb6045469a7d2f211e3c5388b5e31982217ab37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

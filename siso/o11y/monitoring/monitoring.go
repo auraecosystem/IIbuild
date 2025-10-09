@@ -166,8 +166,9 @@ func NewMetricProvider(ctx context.Context, rbeProject string, exporter smetric.
 	}
 	meterProvider := smetric.NewMeterProvider(
 		smetric.WithResource(res),
+		// Refer to https://cloud.google.com/stackdriver/docs/managed-prometheus/troubleshooting#timeseries-collisions
 		smetric.WithReader(smetric.NewPeriodicReader(exporter,
-			smetric.WithInterval(1*time.Minute))),
+			smetric.WithInterval(5*time.Minute))),
 		smetric.WithView(views...),
 	)
 	return meterProvider, nil

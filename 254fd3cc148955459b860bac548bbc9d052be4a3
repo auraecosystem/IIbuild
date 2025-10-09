@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5b0a666a_9f0b99d5",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1546,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-09T02:20:12Z",
+      "side": 1,
+      "message": "When it goes here, is the `e.lready \u003c- true` done by another goroutine? So that it doesn\u0027t need to do anything here?",
+      "range": {
+        "startLine": 1544,
+        "startChar": 0,
+        "endLine": 1546,
+        "endChar": 0
+      },
+      "revId": "254fd3cc148955459b860bac548bbc9d052be4a3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -737,7 +737,7 @@ loop:
 			b.plan.dump(ctx, b.graph)
 			return context.Cause(ctx)
 		}
-		b.plan.pushReady()
+		b.plan.pushReadyWithLock(nil)
 		wg.Add(1)
 		go func(step *Step) {
 			defer wg.Done()

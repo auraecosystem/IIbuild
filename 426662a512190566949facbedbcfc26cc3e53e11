@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a84db1f3_cee7195b",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-09T05:47:33Z",
+      "side": 1,
+      "message": "What\u0027s the merit of getting this variable declaration down here rather than doing \n```\nvar t string //at the beginning\n...\nt \u003d xx // each usage down below\n```\n\n(sorry I haven\u0027t written golang for a long time :D...)",
+      "revId": "426662a512190566949facbedbcfc26cc3e53e11",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

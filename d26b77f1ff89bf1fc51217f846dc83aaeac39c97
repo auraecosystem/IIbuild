@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "f807b9f3_0bcf42a8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-09T13:27:25Z",
+      "side": 1,
+      "message": "https://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/remote_execution.proto#L321\n\u003e Clients SHOULD NOT use gRPC-level compression, since this would compress already-compressed data.\n?",
+      "revId": "d26b77f1ff89bf1fc51217f846dc83aaeac39c97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "0163f36a_5e22f5ec",

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e3130abf_753ef22c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-09T06:27:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6f430330_63dffd36",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 8
+      },
+      "revId": "8cb6045469a7d2f211e3c5388b5e31982217ab37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1e06e645_db65899a",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-10-09T06:06:10Z",
       "side": 1,
       "message": "Can you leave a comment and reference why the interval needs to be customized? I don\u0027t fully understand why the default doesn\u0027t work, though.",
+      "range": {
+        "startLine": 170,
+        "startChar": 24,
+        "endLine": 170,
+        "endChar": 37
+      },
+      "revId": "8cb6045469a7d2f211e3c5388b5e31982217ab37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e4d445cb_a7529c53",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-09T06:27:59Z",
+      "side": 1,
+      "message": "Actually now I\u0027m unsure myself. The original github discussion I found has increased interval to 5 seconds, and we are way over that. I found https://cloud.google.com/stackdriver/docs/managed-prometheus/troubleshooting#timeseries-collisions article which I\u0027m reading now. The issue seems to be name collisions, however we also need to understand how serious it is. Is there a way for us to understand how frequent those errors are?",
+      "parentUuid": "1e06e645_db65899a",
       "range": {
         "startLine": 170,
         "startChar": 24,

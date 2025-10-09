@@ -94,10 +94,12 @@ This should be enough to make suggestions, find definition, etc work.
 ## Profiling
 
 If you call Siso with the flag `-pprof_addr=localhost:6060`, it will start an
-HTTP server on this socket that serves runtime profiling data. This is useful
-for inspecting and debugging various aspects of Siso's performance. Please see
-the documentation of [go tool pprof](https://pkg.go.dev/net/http/pprof) for
-instructions and examples how to use it effectively.
+HTTP server on this socket that serves runtime profiling data. Specifically, you
+could add the flag into `chromium/src/build/config/siso/.sisorc` so `autoninja`
+is able to pick it up when you build chromium. This is useful for inspecting and
+debugging various aspects of Siso's performance. Please see the documentation of
+[go tool pprof](https://pkg.go.dev/net/http/pprof) for instructions and examples
+how to use it effectively.
 
 Alternatively, you can use `-cpuprofile=cpu.prof` or `-memprofile=memory.prof`
 to collect profiling data and save it to disk.

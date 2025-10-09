@@ -156,8 +156,8 @@ type targetInfo struct {
 type plan struct {
 	mu     sync.Mutex
 	closed bool
-	q      chan *Step // queue for ready to run
-	ready  []*Step    // spilled over from q
+	q      chan *Step // queue for next step to run
+	ready  []*Step
 	// indexed by Target
 	targets   []targetInfo
 	npendings int
@@ -583,13 +583,7 @@ func (s *scheduler) add(ctx context.Context, step *Step) {
 		if log.V(1) {
 			clog.Infof(ctx, "step state: %s ready to run", step.String())
 		}
-		select {
-		case s.plan.q <- step:
-		default:
-			step.queueTime = time.Now()
-			step.queueSize = len(s.plan.ready)
-			s.plan.ready = append(s.plan.ready, step)
-		}
+		s.plan.pushReady(step)
 		return
 	}
 	if log.V(1) {
@@ -612,17 +606,36 @@ func (p *plan) stats() planStats {
 	}
 }
 
-func (p *plan) pushReady() {
+// pushReadyWithLock pushes a ready step with lock.
+func (p *plan) pushReadyWithLock(s *Step) {
 	p.mu.Lock()
 	defer p.mu.Unlock()
+	p.pushReady(s)
+}
+
+// pushReady pushes a ready step to q.
+func (p *plan) pushReady(s *Step) {
+	if s != nil {
+		s.queueTime = time.Now()
+		s.queueSize = len(p.ready)
+		p.ready = append(p.ready, s)
+	}
 	if len(p.ready) == 0 {
 		return
 	}
+	// select the highest priority step from `ready` pool.
+	// TODO: Use heap to optimize the performance.
+	idx := 0
+	for i := 1; i < len(p.ready); i++ {
+		if p.ready[i].weight > p.ready[idx].weight {
+			idx = i
+		}
+	}
 	select {
-	case p.q <- p.ready[0]:
-		p.ready[0].queueDuration = time.Since(p.ready[0].queueTime)
-		// Deallocate p.ready[0] explicitly.
-		copy(p.ready, p.ready[1:])
+	case p.q <- p.ready[idx]:
+		p.ready[idx].queueDuration = time.Since(p.ready[idx].queueTime)
+		// Deallocate the enqueued step explicitly.
+		p.ready[idx] = p.ready[len(p.ready)-1]
 		p.ready[len(p.ready)-1] = nil
 		p.ready = p.ready[:len(p.ready)-1]
 	default:
@@ -665,13 +678,7 @@ func (p *plan) done(ctx context.Context, step *Step) {
 				if log.V(1) {
 					clog.Infof(ctx, "step state: %s ready to run %q", s.String(), s.def.Outputs(ctx)[0])
 				}
-				select {
-				case p.q <- s:
-				default:
-					s.queueTime = time.Now()
-					s.queueSize = len(ready)
-					ready = append(ready, s)
-				}
+				p.pushReady(s)
 				continue
 			}
 			p.targets[out].waits[i] = s

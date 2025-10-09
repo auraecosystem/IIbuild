@@ -16,6 +16,24 @@
       "message": "fyi: the limit is to protect from thread exhaustion,\nas go will spawn new thread for slow syscall (e.g. disk i/o), and go runtime limits max number of threads.",
       "revId": "a79cdb5f0cc409ac97b12be3b6747c0a50913323",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9ce7ea31_e8b9fa5b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-09T09:11:00Z",
+      "side": 1,
+      "message": "Ah, I see. But I hope 10,000 is still higher than the number of threads after this CL.\ne.g. https://pkg.go.dev/runtime/debug#SetMaxThreads:~:text\u003dThe%20initial%20setting%20is%2010%2C000%20threads.\n\nIf that is not the case, I\u0027ll increase the limit for the machine having many cpu cores.",
+      "parentUuid": "8a4c6df7_dda1cda2",
+      "revId": "a79cdb5f0cc409ac97b12be3b6747c0a50913323",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

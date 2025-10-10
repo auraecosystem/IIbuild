@@ -26,6 +26,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"text/tabwriter"
 	"time"
 
@@ -448,10 +449,12 @@ func (f *batchFlag) Set(v string) error {
 }
 
 func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
+	var closers []func()
+
 	ctx, cancel := context.WithCancelCause(ctx)
-	defer signals.HandleInterrupt(ctx, func() {
+	closers = append(closers, signals.HandleInterrupt(ctx, func() {
 		cancel(errInterrupted{})
-	})()
+	}))
 	err = c.debugMode.check()
 	if err != nil {
 		return stats, flagError{err: err}
@@ -563,7 +566,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 				}
 				break
 			}
-			defer func() {
+			closers = append(closers, func() {
 				err := lock.Unlock()
 				if err != nil {
 					ui.Default.Errorf("failed to unlock %s: %v\n", lockFilename, err)
@@ -572,7 +575,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 				if err != nil {
 					ui.Default.Errorf("failed to close %s: %v\n", lockFilename, err)
 				}
-			}()
+			})
 		}
 	}
 
@@ -586,7 +589,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if err != nil {
 		return stats, err
 	}
-	defer resetCrashOutput()
+	closers = append(closers, resetCrashOutput)
 
 	buildPath := build.NewPath(execRoot, c.dir)
 
@@ -696,7 +699,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 			return stats, err
 		}
 		ui.Default.Warningf("https://btx.cloud.google.com/invocations/%s\n", c.buildID)
-		defer func() {
+		closers = append(closers, func() {
 			spin.Start("finishing upload to resultstore")
 			exitCode := 0
 			if err != nil {
@@ -707,7 +710,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 				clog.Warningf(ctx, "failed to close resultstore: %v", cerr)
 			}
 			spin.Stop(cerr)
-		}()
+		})
 	}
 	if c.enableCloudProfiler {
 		c.initCloudProfiler(ctx, projectID, credential)
@@ -730,7 +733,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		if err != nil {
 			return stats, err
 		}
-		defer func() {
+		closers = append(closers, func() {
 			// Report build metrics.
 			var cacheHitRatio float64
 			if stats.CacheHit+stats.Remote > 0 {
@@ -745,12 +748,16 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 				clog.Warningf(ctx, "failed to close Cloud monitoring exporter: %v", cerr)
 			}
 			spin.Stop(cerr)
-		}()
+		})
 	}
 	var traceExporter *trace.Exporter
 	if c.enableCloudTrace {
 		traceExporter = c.initCloudTrace(ctx, projectID, credential)
-		defer traceExporter.Close(ctx)
+		closers = append(closers, func() {
+			if traceExporter != nil {
+				traceExporter.Close(ctx)
+			}
+		})
 	}
 	// upload build pprof
 
@@ -787,12 +794,12 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if err != nil {
 		return stats, err
 	}
-	defer func() {
+	closers = append(closers, func() {
 		err := ds.Close(ctx)
 		if err != nil {
 			clog.Errorf(ctx, "close datasource: %v", err)
 		}
-	}()
+	})
 	c.fsopt.DataSource = ds
 	c.fsopt.OutputLocal, err = c.initOutputLocal()
 	if err != nil {
@@ -886,7 +893,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if err != nil {
 		return stats, err
 	}
-	defer func() {
+	closers = append(closers, func() {
 		if c.dryRun {
 			return
 		}
@@ -927,14 +934,14 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 				clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
 			}
 		}
-	}()
-	defer func() {
+	})
+	closers = append(closers, func() {
 		hashFS.SetBuildTargets(ctx, targets, !c.dryRun && c.subtool == "" && !c.prepare && err == nil)
 		err := hashFS.Close(ctx)
 		if err != nil {
 			clog.Errorf(ctx, "close hashfs: %v", err)
 		}
-	}()
+	})
 	hashFSErr := hashFS.LoadErr()
 	if hashFSErr != nil {
 		ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("unable to do incremental build as fs state is corrupted: %v\n", hashFSErr)))
@@ -954,7 +961,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	}
 
 	if c.resultstoreUploader != nil {
-		defer func() {
+		closers = append(closers, func() {
 			var ents []merkletree.Entry
 
 			var files []string
@@ -979,19 +986,21 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 				clog.Warningf(ctx, "failed to upload results: %v", uerr)
 			}
 			spin.Stop(uerr)
-		}()
+		})
 	}
 
 	bopts, done, err := c.initBuildOpts(ctx, projectID, buildPath, config, ds, hashFS, limits, traceExporter)
 	if err != nil {
 		return stats, err
 	}
-	defer done(&err)
+	closers = append(closers, func() { done(&err) })
 	spin.Start("loading/recompacting deps log")
 	err = eg.Wait()
 	spin.Stop(err)
 	if localDepsLog != nil {
-		defer localDepsLog.Close()
+		closers = append(closers, func() {
+			localDepsLog.Close()
+		})
 	}
 	// TODO(b/286501388): init concurrently for .siso_config/.siso_filegroups, build.ninja.
 	spin.Start("load siso config")
@@ -1043,6 +1052,19 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if err := os.WriteFile(filepath.Join(c.stateDir, sisoMetadataFilename), j, 0644); err != nil {
 		return stats, err
 	}
+
+	// Cleanup actions.
+	defer func() {
+		var wg sync.WaitGroup
+		for _, f := range closers {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				f()
+			}()
+		}
+		wg.Wait()
+	}()
 
 	return runNinja(ctx, c.fname, graph, bopts, targets, runNinjaOpts{
 		checkFailedTargets: lastFailedTargets,

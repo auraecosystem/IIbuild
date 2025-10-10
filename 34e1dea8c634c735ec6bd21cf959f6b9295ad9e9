@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6b7943b0_c6d69b63",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 1147,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T02:03:01Z",
+      "side": 1,
+      "message": "need to print weight here?\nit may lost lots of information in desc when typical terminal size.",
+      "revId": "34e1dea8c634c735ec6bd21cf959f6b9295ad9e9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "580dd6d6_73ce7de4",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 627,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T02:05:55Z",
+      "side": 1,
+      "message": "can\u0027t use container/heap ?",
+      "revId": "5e4c41337059c0a59cf1bc38729e76cfec1490b3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6e0882a7_c7b8347d",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 630,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T02:05:55Z",
+      "side": 1,
+      "message": "better to pick older step (old queueTime) if weight is same?",
+      "revId": "5e4c41337059c0a59cf1bc38729e76cfec1490b3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

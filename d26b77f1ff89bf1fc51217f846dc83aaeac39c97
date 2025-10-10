@@ -56,6 +56,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "a25bc8c5_63121f63",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T00:53:51Z",
+      "side": 1,
+      "message": "hmm?\nThe reason is that request would be already-compressed data,\nso why just apply it to bytestream and not to batch access?",
+      "parentUuid": "5daa4c1d_d683a81a",
+      "revId": "d26b77f1ff89bf1fc51217f846dc83aaeac39c97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "0163f36a_5e22f5ec",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1

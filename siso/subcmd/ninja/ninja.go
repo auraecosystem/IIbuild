@@ -621,7 +621,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		spin.Stop(nil)
 	}
 	if c.enableCloudLogging {
-		logCtx, loggerURL, done, err := c.initCloudLogging(ctx, projectID, execRoot, credential)
+		logCtx, loggerURL, err := c.initCloudLogging(ctx, projectID, execRoot, credential)
 		if err != nil {
 			// b/335295396 Compile step hitting write requests quota
 			// rather than build fails, fallback to glog.
@@ -631,7 +631,6 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		} else {
 			// use stderr for confirm no-op step. b/288534744
 			ui.Default.Warningf("%s\n", loggerURL)
-			defer done()
 			ctx = logCtx
 		}
 	}
@@ -1337,7 +1336,7 @@ func (c *Command) initWorkdirs(ctx context.Context) (string, error) {
 	return execRoot, err
 }
 
-func (c *Command) initCloudLogging(ctx context.Context, projectID, execRoot string, credential cred.Cred) (context.Context, string, func(), error) {
+func (c *Command) initCloudLogging(ctx context.Context, projectID, execRoot string, credential cred.Cred) (context.Context, string, error) {
 	log.Infof("enable cloud logging project=%s id=%s", projectID, c.buildID)
 
 	// log_id: "siso.log" and "siso.step"
@@ -1346,11 +1345,11 @@ func (c *Command) initCloudLogging(ctx context.Context, projectID, execRoot stri
 	// https://cloud.google.com/monitoring/api/resources#tag_generic_task
 	client, err := logging.NewClient(ctx, projectID, credential.ClientOptions()...)
 	if err != nil {
-		return ctx, "", func() {}, err
+		return ctx, "", err
 	}
 	hostname, err := os.Hostname()
 	if err != nil {
-		return ctx, "", func() {}, err
+		return ctx, "", err
 	}
 	logger, err := clog.New(ctx, client, "siso.log", "siso.step", &mrpb.MonitoredResource{
 		Type: "generic_task",
@@ -1365,29 +1364,12 @@ func (c *Command) initCloudLogging(ctx context.Context, projectID, execRoot stri
 		},
 	})
 	if err != nil {
-		return ctx, "", func() {}, err
+		return ctx, "", err
 	}
 	ctx = clog.NewContext(ctx, logger)
 	grpclog.SetLoggerV2(logger)
-	return ctx, logger.URL(), func() {
-		errch := make(chan error, 1)
-		go func() {
-			errch <- logger.Close()
-		}()
-		timeout := 1 * time.Second
-		if !c.fastExit {
-			timeout = 10 * time.Second
-		}
-		// Don't use clog as it's closing Cloud logging client.
-		select {
-		case <-time.After(timeout):
-			log.Warningf("close not finished in %s", timeout)
-		case err := <-errch:
-			if err != nil {
-				log.Warningf("falied to close Cloud logger: %v", err)
-			}
-		}
-	}, nil
+	defer logger.Close()
+	return ctx, logger.URL(), nil
 }
 
 func (c *Command) initCloudProfiler(ctx context.Context, projectID string, credential cred.Cred) {

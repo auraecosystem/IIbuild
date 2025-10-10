@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c244e5a8_0000ea91",
+        "filename": "gong/gn/resolve/resolve.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T06:05:28Z",
+      "side": 1,
+      "message": "no need to check n.Block !\u003d nil ?",
+      "revId": "117dfd7e47639617ab8737e9a5c7320ce0c3f295",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

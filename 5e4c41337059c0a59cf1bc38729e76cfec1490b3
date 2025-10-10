@@ -123,6 +123,24 @@
       "parentUuid": "6e0882a7_c7b8347d",
       "revId": "5e4c41337059c0a59cf1bc38729e76cfec1490b3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9d58462c_a3b4b070",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 630,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-10T08:45:54Z",
+      "side": 1,
+      "message": "With previous-log based weighs, the same weights probably don\u0027t exist that offten. So let\u0027s revisit this later.",
+      "parentUuid": "4285a098_9f2c2f70",
+      "revId": "5e4c41337059c0a59cf1bc38729e76cfec1490b3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

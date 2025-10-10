@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c1456cb_7f960dd4",
+        "filename": "infra/jj/config.toml",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2025-10-10T03:06:05Z",
+      "side": 1,
+      "message": "You don\u0027t need this if you have a copy of jj containing `jj gerrit upload`.\n\nI\u0027ve kept it around for legacy users in the other repo, since I\u0027ve assumed they\u0027re all on the google3 stable release, but if you\u0027re on the unstable release or using a copy of jj you built yourself, then you don\u0027t need it.",
+      "revId": "eac1793476cba0b74d3cc808bdcfca8dd85aa0ce",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "826cd021_dc32b7da",
+        "filename": "infra/jj/setup.sh",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2025-10-10T03:06:05Z",
+      "side": 1,
+      "message": "Nit: `-sf` (it was fixed in crhomium upstream recently)",
+      "revId": "eac1793476cba0b74d3cc808bdcfca8dd85aa0ce",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "60a56e60_1c27fa53",
+        "filename": "infra/jj/setup.sh",
+        "patchSetId": 2
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2025-10-10T03:06:05Z",
+      "side": 1,
+      "message": "You should be able to remove from here to line 19\n\nIt\u0027s only if you specifically have wierd `.gitattributes` files for specific files with wierd line endings",
+      "revId": "eac1793476cba0b74d3cc808bdcfca8dd85aa0ce",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

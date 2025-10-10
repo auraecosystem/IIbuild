@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7a5b203b_82f4de8c",
+        "filename": "gong/gn/resolve/functions.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T05:41:28Z",
+      "side": 1,
+      "message": "hmm, then why assertFailure needs to check block \u003d\u003d nil?",
+      "parentUuid": "353df7c1_2ef29dd5",
+      "revId": "a9bd901c044240d9a5f528401bfeff6c0bc0f273",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6d4e2f8a_ed4f2c9a",

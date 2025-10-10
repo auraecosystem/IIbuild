@@ -54,6 +54,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "faebd1ed_0f154271",
+        "filename": "gong/gn/resolve/functions.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-10T05:58:07Z",
+      "side": 1,
+      "message": "Ah, good point. Removed and added docstring to BlockFunctionInfo to clarify.",
+      "parentUuid": "7a5b203b_82f4de8c",
+      "revId": "a9bd901c044240d9a5f528401bfeff6c0bc0f273",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6d4e2f8a_ed4f2c9a",

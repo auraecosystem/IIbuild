@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2fa0431e_e3513ffd",
+        "filename": "gong/gn/resolve/functions.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T04:54:11Z",
+      "side": 1,
+      "message": "need to distinguish between simple and block?\n\nhttps://gn.googlesource.com/gn/+/main/docs/reference.md#grammar\n\u003e       Call          \u003d identifier \"(\" [ ExprList ] \")\" [ Block ] .\n\nsimple function may return error if block is given (if needed)?",
+      "revId": "a9bd901c044240d9a5f528401bfeff6c0bc0f273",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6d4e2f8a_ed4f2c9a",
+        "filename": "gong/gn/resolve/testdata/functions.gni",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T04:54:11Z",
+      "side": 1,
+      "message": "can test other failure case of assert_failure?\n\n```\nassert_failure(??) {\n  assert_failure(??) { assert(true) }\n}\n```\netc?",
+      "revId": "a9bd901c044240d9a5f528401bfeff6c0bc0f273",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

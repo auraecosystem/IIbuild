@@ -1375,25 +1375,7 @@ func (c *Command) initCloudLogging(ctx context.Context, projectID, execRoot stri
 	}
 	ctx = clog.NewContext(ctx, logger)
 	grpclog.SetLoggerV2(logger)
-	return ctx, logger.URL(), func() {
-		errch := make(chan error, 1)
-		go func() {
-			errch <- logger.Close()
-		}()
-		timeout := 1 * time.Second
-		if !c.fastExit {
-			timeout = 10 * time.Second
-		}
-		// Don't use clog as it's closing Cloud logging client.
-		select {
-		case <-time.After(timeout):
-			log.Warningf("close not finished in %s", timeout)
-		case err := <-errch:
-			if err != nil {
-				log.Warningf("falied to close Cloud logger: %v", err)
-			}
-		}
-	}, nil
+	return ctx, logger.URL(), func() { go func() { logger.Close() }() }, nil
 }
 
 func (c *Command) initCloudProfiler(ctx context.Context, projectID string, credential cred.Cred) {

@@ -33,6 +33,24 @@
       "message": "Did you check why TestResolveSymlinkPath failed on Windows?\nhttps://ci.chromium.org/ui/p/infra/builders/try/buildinfra-try-win/b8701436208371844753/test-results",
       "revId": "9d48f1f97c87b78b4b1f53f76c947bcc35577298",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8502f7a7_bd146965",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T04:39:19Z",
+      "side": 1,
+      "message": "ah, because IsAbs differs?\nno need to run this test on windows as it\u0027s for symlink.",
+      "parentUuid": "e899e8f0_7ca0f598",
+      "revId": "9d48f1f97c87b78b4b1f53f76c947bcc35577298",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

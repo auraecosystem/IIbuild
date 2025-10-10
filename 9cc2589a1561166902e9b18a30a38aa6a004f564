@@ -34,6 +34,24 @@
       "parentUuid": "41564411_89b7f8ef",
       "revId": "9cc2589a1561166902e9b18a30a38aa6a004f564",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8bb3e5ee_ea3849a4",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 609,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T02:12:46Z",
+      "side": 1,
+      "message": "yeah.\n\nbetter to use longer name for function that need more caution.",
+      "parentUuid": "0fc1bfd0_fb72bf7a",
+      "revId": "9cc2589a1561166902e9b18a30a38aa6a004f564",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -74,6 +74,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "e790c1d4_721c0fb9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2025-10-10T01:10:37Z",
+      "side": 1,
+      "message": "To clarify, there are two types of compression:\n\n1) blob-level (enabled by the `opt.CompressedBlob` setting, which is enabled by default)\n2) stream-level (enabled by the **new** `opt.EnableGRPCCompression` setting, which is disabled by default)\n\nIf the REAPI service doesn\u0027t support blob-level compression, then we can still get pretty good performance over far networks by using stream-level compression (which is built-in supported by GRPC, so the REAPI service doesn\u0027t need to do anything special to support it).\n\nThe line that you linked to in the REAPI proto spec says that we should not use both these types of compression simultaneously.  Therefore, my CL disables `opt.CompressedBlob` if the user enables `opt.EnableGRPCCompression`.",
+      "parentUuid": "a25bc8c5_63121f63",
+      "revId": "d26b77f1ff89bf1fc51217f846dc83aaeac39c97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "0163f36a_5e22f5ec",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1

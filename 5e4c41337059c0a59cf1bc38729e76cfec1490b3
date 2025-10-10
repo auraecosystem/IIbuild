@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "01e6a70b_4a99d8e6",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 627,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-10T02:36:35Z",
+      "side": 1,
+      "message": "Nop builds have a bit of regression. So, I will follow it up in another CL.\n\n```\n\u003e hyperfine --runs 5 \\\n-n baseline \"time autoninja -C out/default chrome -strict_remote -fast_nop\u003dfalse\" \\\n-n weight \"time SISO_PATH\u003d~/src/chrome_build/siso/siso autoninja -C out/default chrome -strict_remote -fast_nop\u003dfalse\"\nBenchmark 1: baseline\n  Time (mean ± σ):      6.069 s ±  0.098 s    [User: 39.696 s, System: 38.647 s]\n  Range (min … max):    5.911 s …  6.165 s    5 runs\n\nBenchmark 2: weight\n  Time (mean ± σ):      6.882 s ±  0.110 s    [User: 39.515 s, System: 31.409 s]\n  Range (min … max):    6.774 s …  7.018 s    5 runs\n\nSummary\n  baseline ran\n    1.13 ± 0.03 times faster than weight\n```",
+      "parentUuid": "885e8a44_55f9fda0",
+      "revId": "5e4c41337059c0a59cf1bc38729e76cfec1490b3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "6e0882a7_c7b8347d",
         "filename": "siso/build/plan.go",
         "patchSetId": 5

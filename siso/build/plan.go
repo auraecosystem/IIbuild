@@ -624,11 +624,19 @@ func (p *plan) pushReadyUnlocked(s *Step) {
 	if len(p.ready) == 0 {
 		return
 	}
+	// select the highest priority step from `ready` pool.
+	// TODO: Use heap to optimize the performance.
+	idx := 0
+	for i := 1; i < len(p.ready); i++ {
+		if p.ready[i].weight > p.ready[idx].weight {
+			idx = i
+		}
+	}
 	select {
-	case p.q <- p.ready[0]:
-		p.ready[0].queueDuration = time.Since(p.ready[0].queueTime)
-		// Deallocate p.ready[0] explicitly.
-		copy(p.ready, p.ready[1:])
+	case p.q <- p.ready[idx]:
+		p.ready[idx].queueDuration = time.Since(p.ready[idx].queueTime)
+		// Deallocate the enqueued step explicitly.
+		p.ready[idx] = p.ready[len(p.ready)-1]
 		p.ready[len(p.ready)-1] = nil
 		p.ready = p.ready[:len(p.ready)-1]
 	default:

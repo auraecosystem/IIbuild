@@ -164,6 +164,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "dc084f7d_3486cac7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T02:31:59Z",
+      "side": 1,
+      "message": "spec doesn\u0027t say\n \"do not use grpc level compression for compressed data\"\nnor explicitly allow grpc level compression for non-compression data.\n\nSo not use grpc level compression.\n\nor get spec updated.",
+      "parentUuid": "a801e613_3c194e33",
+      "revId": "d26b77f1ff89bf1fc51217f846dc83aaeac39c97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "0163f36a_5e22f5ec",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1

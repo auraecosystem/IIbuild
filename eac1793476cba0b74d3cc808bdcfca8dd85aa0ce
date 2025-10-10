@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6d9a7592_a3a8a6d8",
+        "filename": "infra/jj/config.toml",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-10T09:24:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6c1456cb_7f960dd4",
+      "revId": "eac1793476cba0b74d3cc808bdcfca8dd85aa0ce",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "826cd021_dc32b7da",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f5124a0a_6687f8cd",
+        "filename": "infra/jj/setup.sh",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-10T09:24:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "826cd021_dc32b7da",
+      "revId": "eac1793476cba0b74d3cc808bdcfca8dd85aa0ce",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "60a56e60_1c27fa53",
@@ -48,6 +84,24 @@
       "writtenOn": "2025-10-10T03:06:05Z",
       "side": 1,
       "message": "You should be able to remove from here to line 19\n\nIt\u0027s only if you specifically have wierd `.gitattributes` files for specific files with wierd line endings",
+      "revId": "eac1793476cba0b74d3cc808bdcfca8dd85aa0ce",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "53b90cfd_33bd5a32",
+        "filename": "infra/jj/setup.sh",
+        "patchSetId": 2
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-10T09:24:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "60a56e60_1c27fa53",
       "revId": "eac1793476cba0b74d3cc808bdcfca8dd85aa0ce",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

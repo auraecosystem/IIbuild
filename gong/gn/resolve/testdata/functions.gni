@@ -1,0 +1,9 @@
+# Copyright 2025 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# in GN, function kinds are strongly typed.
+# hence if a function wants a block it will be caught at execution time.
+assert_failure("This function call requires a block.") {
+    assert_failure()
+}

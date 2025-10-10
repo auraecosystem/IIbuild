@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "885e8a44_55f9fda0",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 627,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T02:18:51Z",
+      "side": 1,
+      "message": "I\u0027m concern more on nop build, as normal build may be dominated by actual step process time.\n\ncan you measure nop build?",
+      "parentUuid": "9860c652_8c09d028",
+      "revId": "5e4c41337059c0a59cf1bc38729e76cfec1490b3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "6e0882a7_c7b8347d",
         "filename": "siso/build/plan.go",
         "patchSetId": 5

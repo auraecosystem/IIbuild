@@ -146,6 +146,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "a801e613_3c194e33",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2025-10-10T02:27:21Z",
+      "side": 1,
+      "message": "I\u0027m curious why the Google RBE doesn\u0027t support it since it is built-into gRPC, and per my testing, it is a useful solution that gives a lot of the benefits that we are currently missing due to the Batch blob-level compression not yet implemented in siso.",
+      "parentUuid": "9995c5ad_f5febda3",
+      "revId": "d26b77f1ff89bf1fc51217f846dc83aaeac39c97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "0163f36a_5e22f5ec",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1

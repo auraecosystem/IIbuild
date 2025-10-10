@@ -52,6 +52,24 @@
       "parentUuid": "0fc1bfd0_fb72bf7a",
       "revId": "9cc2589a1561166902e9b18a30a38aa6a004f564",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "43791fce_123573e9",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 609,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-10T02:27:26Z",
+      "side": 1,
+      "message": "That makes sense. I renamed them!",
+      "parentUuid": "8bb3e5ee_ea3849a4",
+      "revId": "9cc2589a1561166902e9b18a30a38aa6a004f564",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

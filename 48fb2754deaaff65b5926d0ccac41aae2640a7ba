@@ -52,6 +52,24 @@
       "parentUuid": "87e77d5a_0b7bf432",
       "revId": "48fb2754deaaff65b5926d0ccac41aae2640a7ba",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0bb5138a_ef4e38f7",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1372,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-10T10:39:34Z",
+      "side": 0,
+      "message": "Can you share the Cloud logging URLs for with/without this patch? If it successfully uploads all logs, that\u0027s fine.",
+      "parentUuid": "f6437ef9_afcf1948",
+      "revId": "48fb2754deaaff65b5926d0ccac41aae2640a7ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc94fd71_70cde0f2",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1371,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-10T10:39:34Z",
+      "side": 1,
+      "message": "`logger` gets closed when finishing `initCloudLogging()`.",
+      "range": {
+        "startLine": 1371,
+        "startChar": 0,
+        "endLine": 1371,
+        "endChar": 21
+      },
+      "revId": "f060bed316f7fcc357449cb70077110fec601d6c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

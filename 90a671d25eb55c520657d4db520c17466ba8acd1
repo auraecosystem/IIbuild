@@ -16,6 +16,23 @@
       "message": "PTAL",
       "revId": "90a671d25eb55c520657d4db520c17466ba8acd1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4fbf4ab8_a775999e",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 672,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T07:15:27Z",
+      "side": 1,
+      "message": "```\nnext :\u003d p.ready[0]\nselect {\ncase p.q \u003c- next:\n    heap.Pop(\u0026p.ready)\n    ..\ndefault:\n}\n```\n?",
+      "revId": "90a671d25eb55c520657d4db520c17466ba8acd1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

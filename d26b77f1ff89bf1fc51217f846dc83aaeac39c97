@@ -200,6 +200,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "380e6665_4ca973eb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2025-10-10T02:41:45Z",
+      "side": 1,
+      "message": "I think there might be some confusion/miscommunication about this.  The gRPC level compression is part of gRPC.  It is not part of the REAPI spec.  The REAPI spec only makes mention of it in passing when talking about the compressed blobs in bytestream/batch APIs.\n\nSince REAPI sits on top of gRPC, it would make sense to use the gRPC compression whenever possible.  That\u0027s what this CL enables.\n\nBlob-level compression is strictly part of the REAPI spec, unrelated to the gRPC compression.  The only connection between them is that the REAPI spec (which sits on top of gRPC) says we \"should not\" use gRPC compression and blob-level compression together.  This CL honors that recommendation by disabling blob-level compression when gRPC compression is enabled.",
+      "parentUuid": "dc084f7d_3486cac7",
+      "revId": "d26b77f1ff89bf1fc51217f846dc83aaeac39c97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "0163f36a_5e22f5ec",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1

@@ -72,6 +72,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "580556b7_f3fb13d1",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 627,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-10T06:57:57Z",
+      "side": 1,
+      "message": "The latest patch uses `container/heap`. The overhead is much smaller now.\n\n```\n❯ hyperfine --runs 5 \\\n-n baseline \"autoninja -C out/default chrome -strict_remote -fast_nop\u003dfalse\" \\\n-n weight \"SISO_PATH\u003d~/src/chrome_build/siso/siso autoninja -C out/default chrome -strict_remote -fast_nop\u003dfalse\"\nBenchmark 1: baseline\n  Time (mean ± σ):      5.955 s ±  0.070 s    [User: 39.138 s, System: 36.509 s]\n  Range (min … max):    5.888 s …  6.033 s    5 runs\n\nBenchmark 2: weight\n  Time (mean ± σ):      6.122 s ±  0.145 s    [User: 39.024 s, System: 35.946 s]\n  Range (min … max):    5.967 s …  6.321 s    5 runs\n\nSummary\n  baseline ran\n    1.03 ± 0.03 times faster than weight\n```",
+      "parentUuid": "01e6a70b_4a99d8e6",
+      "revId": "5e4c41337059c0a59cf1bc38729e76cfec1490b3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6e0882a7_c7b8347d",

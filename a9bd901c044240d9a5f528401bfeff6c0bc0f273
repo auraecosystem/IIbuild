@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "353df7c1_2ef29dd5",
+        "filename": "gong/gn/resolve/functions.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-10T05:06:29Z",
+      "side": 1,
+      "message": "C++ GN implements block functions in a similar way.\n\nIts equivalent to FunctionInfo has a field `generic_block_runner`. If that field is set then C++ GN checks whether the block is set when executing the function, rather than leaving it to individual functions to check: https://source.chromium.org/gn/gn/+/main:src/gn/functions.cc;l\u003d1550-1552;drc\u003daa3ecaecac29e23df1ee04e48b41bd274abd50ce\n\nI feel like because there\u0027s lots of different functions, it\u0027s safer and cleaner to use a similar approach. Seems like duplicate effort to require individual functions to check for unnecessary block or missing block?\n\nThis also makes sure the error message is always the same.",
+      "parentUuid": "2fa0431e_e3513ffd",
+      "revId": "a9bd901c044240d9a5f528401bfeff6c0bc0f273",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6d4e2f8a_ed4f2c9a",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-10T04:54:11Z",
       "side": 1,
       "message": "can test other failure case of assert_failure?\n\n```\nassert_failure(??) {\n  assert_failure(??) { assert(true) }\n}\n```\netc?",
+      "revId": "a9bd901c044240d9a5f528401bfeff6c0bc0f273",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0494039_1f39f724",
+        "filename": "gong/gn/resolve/testdata/functions.gni",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-10T05:06:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6d4e2f8a_ed4f2c9a",
       "revId": "a9bd901c044240d9a5f528401bfeff6c0bc0f273",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

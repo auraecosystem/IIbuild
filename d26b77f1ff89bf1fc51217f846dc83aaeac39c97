@@ -92,6 +92,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "b707ee7f_260e44a7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T02:10:18Z",
+      "side": 1,
+      "message": "I don\u0027t think it\u0027s good idea to support more variation for compression in API.",
+      "parentUuid": "e790c1d4_721c0fb9",
+      "revId": "d26b77f1ff89bf1fc51217f846dc83aaeac39c97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "0163f36a_5e22f5ec",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 1

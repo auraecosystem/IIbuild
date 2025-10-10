@@ -16,6 +16,24 @@
       "message": "I think this is a waiting logic rather than logging for closing. It waits for `logger.Close()` to complete until `timeout`.",
       "revId": "48fb2754deaaff65b5926d0ccac41aae2640a7ba",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "87e77d5a_0b7bf432",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1372,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-10T08:56:51Z",
+      "side": 0,
+      "message": "Hmm I\u0027m not really convinced. Please check out new revision - I dropped goroutine as well and it\u0027s still faster than the waiting implementation. https://screenshot.googleplex.com/7sJnTMTVQgXFYVy",
+      "parentUuid": "a614bd78_4cadd436",
+      "revId": "48fb2754deaaff65b5926d0ccac41aae2640a7ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

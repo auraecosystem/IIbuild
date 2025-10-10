@@ -16,6 +16,24 @@
       "message": "Doesn\u0027t it necessary to check the content of `out`?",
       "revId": "5cde6dbbacbe3e2d0b1ea2ba6759856ed31900b4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3ac3472d_42027d87",
+        "filename": "siso/subcmd/ninja/e2e_symlink_test.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 310,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-10T05:10:05Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "32d8735f_66a696af",
+      "revId": "5cde6dbbacbe3e2d0b1ea2ba6759856ed31900b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

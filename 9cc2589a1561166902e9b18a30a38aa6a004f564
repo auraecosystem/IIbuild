@@ -16,6 +16,24 @@
       "message": "call this just pushReady, and func called with mutex held is pushReadyLocked?\n\nhttps://g3doc.corp.google.com/base/g3doc/mutex.md?cl\u003dhead",
       "revId": "9cc2589a1561166902e9b18a30a38aa6a004f564",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0fc1bfd0_fb72bf7a",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 609,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-10T02:09:26Z",
+      "side": 1,
+      "message": "\u003e https://g3doc.corp.google.com/base/g3doc/mutex.md?cl\u003dhead\n\nThe only example that I found from the doc is `CountAccessesUnlocked`. So, should the function below be called `pushReadyUnlocked`?",
+      "parentUuid": "41564411_89b7f8ef",
+      "revId": "9cc2589a1561166902e9b18a30a38aa6a004f564",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

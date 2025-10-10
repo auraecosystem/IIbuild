@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "9860c652_8c09d028",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 627,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-10T02:15:39Z",
+      "side": 1,
+      "message": "Yeah, that\u0027s the plan. This patch is closest to the existing implementation in terms of memory deallocation. So, I just want to try it out on the benchmarking CI builds. (The scheduling overhead here wouldn\u0027t be a bottleneck in comparison to the total build time.)",
+      "parentUuid": "580dd6d6_73ce7de4",
+      "revId": "5e4c41337059c0a59cf1bc38729e76cfec1490b3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "6e0882a7_c7b8347d",
         "filename": "siso/build/plan.go",
         "patchSetId": 5
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-10T02:05:55Z",
       "side": 1,
       "message": "better to pick older step (old queueTime) if weight is same?",
+      "revId": "5e4c41337059c0a59cf1bc38729e76cfec1490b3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4285a098_9f2c2f70",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 630,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-10T02:15:39Z",
+      "side": 1,
+      "message": "I actually don\u0027t know if old queue should be prioritized or not. Probably better to try this as is and make a change in another CL to compare the performance on the benchmarking dashboards.",
+      "parentUuid": "6e0882a7_c7b8347d",
       "revId": "5e4c41337059c0a59cf1bc38729e76cfec1490b3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

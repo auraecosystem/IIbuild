@@ -46,6 +46,30 @@
       },
       "revId": "f060bed316f7fcc357449cb70077110fec601d6c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1536421e_b8287196",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1371,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-13T23:50:53Z",
+      "side": 1,
+      "message": "Reading more about defer, I agree with you here. Returned how it was before.",
+      "parentUuid": "dbf705e2_4739d2c2",
+      "range": {
+        "startLine": 1371,
+        "startChar": 0,
+        "endLine": 1371,
+        "endChar": 21
+      },
+      "revId": "f060bed316f7fcc357449cb70077110fec601d6c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

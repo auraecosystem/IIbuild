@@ -88,6 +88,24 @@
       "parentUuid": "0bb5138a_ef4e38f7",
       "revId": "48fb2754deaaff65b5926d0ccac41aae2640a7ba",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2bcc62c5_4f2ff091",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1372,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-13T23:09:53Z",
+      "side": 0,
+      "message": "The amount of log lines is the same, with 1 line difference somewhere.",
+      "parentUuid": "c3703876_719f60a3",
+      "revId": "48fb2754deaaff65b5926d0ccac41aae2640a7ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

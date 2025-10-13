@@ -70,6 +70,24 @@
       "parentUuid": "f6437ef9_afcf1948",
       "revId": "48fb2754deaaff65b5926d0ccac41aae2640a7ba",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c3703876_719f60a3",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1372,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-13T23:06:57Z",
+      "side": 0,
+      "message": "Without patch: https://pantheon.corp.google.com/logs/query;query\u003dresource.type%3D%22generic_task%22%0Aresource.labels.task_id%3D%2240a88e74-6073-4e55-85d1-e839e49017a1%22;cursorTimestamp\u003d2025-10-13T23:04:37.818975Z;duration\u003dPT1H?project\u003dgoma-foundry-experiments\n\nWith patch: https://pantheon.corp.google.com/logs/query;query\u003dresource.type%3D%22generic_task%22%0Aresource.labels.task_id%3D%22540857a9-5ebf-4f13-a1b8-d88684c7d73c%22;cursorTimestamp\u003d2025-10-13T23:03:06.527387Z;duration\u003dPT1H?project\u003dgoma-foundry-experiments\n\nTo me, it looks ok, the logs get uploaded regardless!",
+      "parentUuid": "0bb5138a_ef4e38f7",
+      "revId": "48fb2754deaaff65b5926d0ccac41aae2640a7ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

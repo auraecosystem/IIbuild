@@ -22,6 +22,30 @@
       },
       "revId": "f060bed316f7fcc357449cb70077110fec601d6c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dbf705e2_4739d2c2",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1371,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-13T23:41:08Z",
+      "side": 1,
+      "message": "If so then I guess logs won\u0027t get uploaded? This is not what\u0027s happening, and this method is recommended by the official tutorial: https://cloud.google.com/logging/docs/setup/go",
+      "parentUuid": "fc94fd71_70cde0f2",
+      "range": {
+        "startLine": 1371,
+        "startChar": 0,
+        "endLine": 1371,
+        "endChar": 21
+      },
+      "revId": "f060bed316f7fcc357449cb70077110fec601d6c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

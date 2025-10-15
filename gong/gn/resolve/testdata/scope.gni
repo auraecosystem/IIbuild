@@ -9,3 +9,8 @@ assert(a.b == "c")
 assert_failure("No value named \"c\" in scope \"a\"") {
     foo = a.c
 }
+
+# clobbering non-empty scopes not allowed
+assert_failure("Replacing nonempty scope.", "This overwrites a previously-defined nonempty scope.") {
+    a = { b = "c" }
+}

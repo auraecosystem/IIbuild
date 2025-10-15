@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "431bf878_ecaa9ffd",
+        "filename": "gong/gn/resolve/string_utils.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-15T05:42:58Z",
+      "side": 1,
+      "message": "rawInput :\u003d str[1:len(str)-1]\nfinalSize :\u003d len(rawInput)\n?\n\nmight want to check str[0] \u003d\u003d str[len(str)-1] (\u003d\u003d \u0027\"\u0027) ?",
+      "revId": "756d9d7f37c4b695a166d0f113c62dfa068a32bf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "79a9e846_f487db23",
+        "filename": "gong/gn/resolve/string_utils.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-15T05:42:58Z",
+      "side": 1,
+      "message": "TODO implement interpolation?",
+      "revId": "756d9d7f37c4b695a166d0f113c62dfa068a32bf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

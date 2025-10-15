@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c820b8c2_e1c4a68b",
+        "filename": "gong/gn/resolve/testdata/lists.gni",
+        "patchSetId": 1
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-15T07:46:36Z",
+      "side": 1,
+      "message": "how about\ni \u003d 0\nfoo[i]\n\nfoo[foo[1]]\n\nor so?",
+      "revId": "cef7fdc9f204c39903a6018b5288e4f5b09fb8a9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f5e204e7_c24e5bc3",
+        "filename": "gong/gn/resolve/testdata/scope.gni",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-15T07:46:36Z",
+      "side": 1,
+      "message": "a \u003d { b \u003d { c \u003d \"d\" }}\na.b.c\n?",
+      "revId": "cef7fdc9f204c39903a6018b5288e4f5b09fb8a9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

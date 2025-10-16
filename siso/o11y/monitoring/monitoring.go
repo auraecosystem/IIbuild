@@ -59,7 +59,7 @@ func otelHandleError(ctx context.Context) otel.ErrorHandlerFunc {
 }
 
 // SetupViews sets up monitoring views. This can only be run once.
-func SetupViews(ctx context.Context, version, rbeProject string, labels map[string]string) ([]smetric.View, error) {
+func SetupViews(ctx context.Context, version, rbeProject string, labels map[string][]string) ([]smetric.View, error) {
 	otel.SetErrorHandler(otelHandleError(ctx))
 
 	if len(staticMetricLabels) != 0 {
@@ -73,7 +73,13 @@ func SetupViews(ctx context.Context, version, rbeProject string, labels map[stri
 		attribute.String(versionKey, version),
 	}
 	for k, v := range labels {
-		staticMetricLabels = append(staticMetricLabels, attribute.String(k, v))
+		if len(v) == 0 {
+			continue
+		} else if len(v) == 1 {
+			staticMetricLabels = append(staticMetricLabels, attribute.String(k, v[0]))
+		} else {
+			staticMetricLabels = append(staticMetricLabels, attribute.StringSlice(k, v))
+		}
 	}
 	clog.Infof(ctx, "static labels for monitoring were set. %v", staticMetricLabels)
 

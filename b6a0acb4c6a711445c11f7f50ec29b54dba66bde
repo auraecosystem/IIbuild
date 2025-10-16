@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6503c630_f700c76a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-16T03:59:28Z",
+      "side": 1,
+      "message": "I usually take trace, which also tells blocking etc.\nor use `--pprof_addr` and --blockprof_rate, --mutexprof_frac and fetch profile data from pprof addr.",
+      "revId": "b6a0acb4c6a711445c11f7f50ec29b54dba66bde",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

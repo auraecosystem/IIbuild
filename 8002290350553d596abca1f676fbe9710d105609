@@ -69,6 +69,24 @@
       "parentUuid": "6b4f1aff_4f892211",
       "revId": "8002290350553d596abca1f676fbe9710d105609",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "792329a7_4a558202",
+        "filename": "gong/gn/resolve/operators.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-16T06:31:41Z",
+      "side": 1,
+      "message": "(Second TODO added to fix gong/gn/resolve/operators_test.go, because the assign test checks for return value of assign which is RHS, but it is stored into `a.b` not `a` so using ident to check would not work)",
+      "parentUuid": "37c74bb3_8b71dcb4",
+      "revId": "8002290350553d596abca1f676fbe9710d105609",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

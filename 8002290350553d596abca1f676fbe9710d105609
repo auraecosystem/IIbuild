@@ -51,6 +51,24 @@
       "parentUuid": "996fb399_7b407d27",
       "revId": "8002290350553d596abca1f676fbe9710d105609",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "37c74bb3_8b71dcb4",
+        "filename": "gong/gn/resolve/operators.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-16T06:24:17Z",
+      "side": 1,
+      "message": "Sorry, various uncaught issues https://crrev.com/c/7040843/3..9\n\nNot used to jj with presubmits/testing workflow yet",
+      "parentUuid": "6b4f1aff_4f892211",
+      "revId": "8002290350553d596abca1f676fbe9710d105609",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

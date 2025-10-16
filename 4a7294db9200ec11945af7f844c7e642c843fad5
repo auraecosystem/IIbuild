@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "05ba4742_ce6777bf",
+        "filename": "siso/o11y/trace/span.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-16T06:38:23Z",
+      "side": 1,
+      "message": "IIRC, it would be better to use consistent span id for same step\n(to compare later?)",
+      "revId": "4a7294db9200ec11945af7f844c7e642c843fad5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "22d0c47c_99f28da6",
+        "filename": "siso/o11y/trace/span.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-16T06:38:23Z",
+      "side": 1,
+      "message": "after parent is fixed?",
+      "revId": "4a7294db9200ec11945af7f844c7e642c843fad5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

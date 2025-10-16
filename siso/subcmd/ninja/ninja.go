@@ -82,7 +82,7 @@ type SisoMetadata struct {
 	// StartTime is the time that the ninja build started.
 	StartTime time.Time `json:"start_time"`
 	// MetricsLabels are arbitrary labels for the build.
-	MetricsLabels map[string]string `json:"metrics_labels,omitempty"`
+	MetricsLabels map[string][]string `json:"metrics_labels,omitempty"`
 }
 
 const ninjaUsage = `build the requested targets as ninja.
@@ -712,14 +712,20 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if c.enableCloudProfiler {
 		c.initCloudProfiler(ctx, projectID, credential)
 	}
-	metricsLabels := make(map[string]string)
+	metricsLabels := make(map[string][]string)
+	var prevKey string
 	for _, l := range strings.Split(c.metricsLabels, ",") {
 		kv := strings.Split(l, "=")
 		if len(kv) != 2 {
-			clog.Warningf(ctx, "metrics label must be in the form key=value. got %q", l)
+			if prevKey != "" && len(kv) == 1 {
+				metricsLabels[prevKey] = append(metricsLabels[prevKey], kv[0])
+			} else {
+				clog.Warningf(ctx, "metrics label must be in the form key=value. got %q", l)
+			}
 			continue
 		}
-		metricsLabels[kv[0]] = kv[1]
+		metricsLabels[kv[0]] = []string{kv[1]}
+		prevKey = kv[0]
 	}
 	if c.enableCloudMonitoring && c.reproxyAddr == "" {
 		metricsProject := projectID
@@ -1440,7 +1446,7 @@ func (c *Command) initCloudTrace(ctx context.Context, projectID string, credenti
 	return traceExporter
 }
 
-func (c *Command) initCloudMonitoring(ctx context.Context, credential cred.Cred, metricsProject, rbeProjectID string, labels map[string]string) (*smetric.MeterProvider, error) {
+func (c *Command) initCloudMonitoring(ctx context.Context, credential cred.Cred, metricsProject, rbeProjectID string, labels map[string][]string) (*smetric.MeterProvider, error) {
 	clog.Infof(ctx, "enable cloud monitoring in %s", metricsProject)
 	views, err := monitoring.SetupViews(ctx, c.version, rbeProjectID, labels)
 	if err != nil {

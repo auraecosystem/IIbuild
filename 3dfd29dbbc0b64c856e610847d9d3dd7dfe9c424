@@ -34,6 +34,24 @@
       "parentUuid": "8f5c3687_dff84584",
       "revId": "3dfd29dbbc0b64c856e610847d9d3dd7dfe9c424",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7772a79b_4c19d04a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2025-10-16T04:10:55Z",
+      "side": 1,
+      "message": "This CL sets the *default* compression, but it is possible to override the default for each message.  I found the following APIs which can allow this:\nhttps://pkg.go.dev/github.com/bwhour/go-grpc/lib/grpc#UseCompressor",
+      "parentUuid": "ad1545ec_9193285c",
+      "revId": "3dfd29dbbc0b64c856e610847d9d3dd7dfe9c424",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -33,6 +33,24 @@
       "message": "btw, can\u0027t handle this check in assign and returns error if it failed to assign?\n(or Value has assignable check method or so?)",
       "revId": "8002290350553d596abca1f676fbe9710d105609",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b4f1aff_4f892211",
+        "filename": "gong/gn/resolve/operators.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-16T05:37:21Z",
+      "side": 1,
+      "message": "Hm, feels like this needs more thought\n\nAdded a TODO to leave for followup",
+      "parentUuid": "996fb399_7b407d27",
+      "revId": "8002290350553d596abca1f676fbe9710d105609",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

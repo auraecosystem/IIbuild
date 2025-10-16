@@ -16,6 +16,24 @@
       "message": "@ukai@google.com do you still have any other concerns?",
       "revId": "3dfd29dbbc0b64c856e610847d9d3dd7dfe9c424",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad1545ec_9193285c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-16T03:44:44Z",
+      "side": 1,
+      "message": "grpc compression is so transparent, so difficult to tell/control each request/response is actually compressed or not?",
+      "parentUuid": "8f5c3687_dff84584",
+      "revId": "3dfd29dbbc0b64c856e610847d9d3dd7dfe9c424",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

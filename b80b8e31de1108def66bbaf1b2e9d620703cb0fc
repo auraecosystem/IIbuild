@@ -118,6 +118,30 @@
       },
       "revId": "b80b8e31de1108def66bbaf1b2e9d620703cb0fc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "baaa565e_123a53e7",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 85,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-17T06:31:24Z",
+      "side": 1,
+      "message": "Since we dropped the targets handling from siso.py, this CL isn\u0027t urgent. I would hold it until we figure out why the Cloud monitoring recognizes it as a string instead of a list.",
+      "parentUuid": "11367b11_4a567c79",
+      "range": {
+        "startLine": 85,
+        "startChar": 0,
+        "endLine": 85,
+        "endChar": 68
+      },
+      "revId": "b80b8e31de1108def66bbaf1b2e9d620703cb0fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

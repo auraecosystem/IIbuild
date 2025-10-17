@@ -16,6 +16,24 @@
       "message": "never returns non-nil error?\nhttps://pkg.go.dev/crypto/rand#Read",
       "revId": "ea684f46fd6f31aae993cc1b34b143defa6c189c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e0ff62a8_962c5020",
+        "filename": "siso/o11y/trace/span.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T01:45:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d1c76d88_d150a08f",
+      "revId": "ea684f46fd6f31aae993cc1b34b143defa6c189c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

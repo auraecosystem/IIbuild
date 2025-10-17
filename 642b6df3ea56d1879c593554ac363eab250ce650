@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "dbbb8cba_9057f677",
+        "filename": "gong/gn/resolve/scope.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 60,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-17T01:40:11Z",
+      "side": 1,
+      "message": "Removed, was formerly interface",
+      "parentUuid": "133db1ec_186a2fd5",
+      "revId": "642b6df3ea56d1879c593554ac363eab250ce650",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e1258a65_659f9e1a",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-17T00:35:18Z",
       "side": 1,
       "message": "why it takes parse.Node ?",
+      "revId": "642b6df3ea56d1879c593554ac363eab250ce650",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6e5abebc_2b5ec077",
+        "filename": "gong/gn/resolve/value_list.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-17T01:40:11Z",
+      "side": 1,
+      "message": "Implements valueDestination.\nAdded comment to here and scope.go",
+      "parentUuid": "e1258a65_659f9e1a",
       "revId": "642b6df3ea56d1879c593554ac363eab250ce650",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "23ccc3f5_c3a5fdd4",
+        "filename": "siso/o11y/trace/span.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T01:17:03Z",
+      "side": 1,
+      "message": "https://cloud.google.com/trace/docs/traces-and-spans#span_data_model\ndoesn\u0027t say such explanation. And I don\u0027t find other document saying so.",
+      "parentUuid": "05ba4742_ce6777bf",
+      "revId": "4a7294db9200ec11945af7f844c7e642c843fad5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "22d0c47c_99f28da6",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-16T06:38:23Z",
       "side": 1,
       "message": "after parent is fixed?",
+      "revId": "4a7294db9200ec11945af7f844c7e642c843fad5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3aa04457_43da65f6",
+        "filename": "siso/o11y/trace/span.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T01:17:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "22d0c47c_99f28da6",
       "revId": "4a7294db9200ec11945af7f844c7e642c843fad5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

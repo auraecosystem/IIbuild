@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d1c76d88_d150a08f",
+        "filename": "siso/o11y/trace/span.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-17T01:39:43Z",
+      "side": 1,
+      "message": "never returns non-nil error?\nhttps://pkg.go.dev/crypto/rand#Read",
+      "revId": "ea684f46fd6f31aae993cc1b34b143defa6c189c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

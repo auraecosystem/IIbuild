@@ -70,6 +70,30 @@
       },
       "revId": "b80b8e31de1108def66bbaf1b2e9d620703cb0fc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8bddece6_6a4daa83",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 85,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-17T05:20:44Z",
+      "side": 1,
+      "message": "Right, I will be sending you CLs now wrt that. I will resolve this comment when the code is prepared.",
+      "parentUuid": "24ac3a85_089e67dd",
+      "range": {
+        "startLine": 85,
+        "startChar": 0,
+        "endLine": 85,
+        "endChar": 68
+      },
+      "revId": "b80b8e31de1108def66bbaf1b2e9d620703cb0fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

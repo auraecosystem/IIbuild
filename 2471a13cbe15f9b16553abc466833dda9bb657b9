@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1dc13d25_e995f1ef",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T05:17:57Z",
+      "side": 1,
+      "message": "Use Fatalf here as the test cannot proceed after this error.",
+      "range": {
+        "startLine": 36,
+        "startChar": 4,
+        "endLine": 36,
+        "endChar": 10
+      },
+      "revId": "2471a13cbe15f9b16553abc466833dda9bb657b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34b2e4fe_1197ed04",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T05:17:57Z",
+      "side": 1,
+      "message": "Use Fatalf here as the test cannot proceed after this error.",
+      "range": {
+        "startLine": 41,
+        "startChar": 4,
+        "endLine": 41,
+        "endChar": 10
+      },
+      "revId": "2471a13cbe15f9b16553abc466833dda9bb657b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f971f1c6_7a14b04a",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T05:17:57Z",
+      "side": 1,
+      "message": "This loop is not necessary anymore?",
+      "range": {
+        "startLine": 45,
+        "startChar": 0,
+        "endLine": 45,
+        "endChar": 23
+      },
+      "revId": "2471a13cbe15f9b16553abc466833dda9bb657b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4d1cde6b_1acd7857",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T03:31:31Z",
+      "side": 1,
+      "message": "Done, oh I misread the bug, thought it was for all the subfolders under kajiya/ :(( I can prioritize the execution/ one.",
+      "parentUuid": "3efea333_e7995339",
+      "revId": "039dcedb6d7c408fb8d28567caa11f3c9c312b48",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c4b59a85_880ba8f9",
@@ -41,6 +59,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5ad1726a_a47d22b8",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T03:31:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c4b59a85_880ba8f9",
+      "range": {
+        "startLine": 1,
+        "startChar": 13,
+        "endLine": 1,
+        "endChar": 17
+      },
+      "revId": "039dcedb6d7c408fb8d28567caa11f3c9c312b48",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0819e1c2_fa3ffeea",
@@ -54,6 +96,30 @@
       "writtenOn": "2025-10-17T02:52:10Z",
       "side": 1,
       "message": "Better have name like TestAtomicWriteFile than just Test.",
+      "range": {
+        "startLine": 15,
+        "startChar": 5,
+        "endLine": 15,
+        "endChar": 9
+      },
+      "revId": "039dcedb6d7c408fb8d28567caa11f3c9c312b48",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8017716b_989273ea",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T03:31:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0819e1c2_fa3ffeea",
       "range": {
         "startLine": 15,
         "startChar": 5,
@@ -158,6 +224,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0741b602_23de9e1b",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T03:31:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "44fd45ee_bd806e2d",
+      "range": {
+        "startLine": 28,
+        "startChar": 23,
+        "endLine": 28,
+        "endChar": 37
+      },
+      "revId": "039dcedb6d7c408fb8d28567caa11f3c9c312b48",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3acb49e9_2119ce7a",
@@ -171,6 +261,24 @@
       "writtenOn": "2025-10-17T02:52:10Z",
       "side": 1,
       "message": "Better to show `err` in the error message.",
+      "revId": "039dcedb6d7c408fb8d28567caa11f3c9c312b48",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "01a1d47f_a1b86b0a",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T03:31:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3acb49e9_2119ce7a",
       "revId": "039dcedb6d7c408fb8d28567caa11f3c9c312b48",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

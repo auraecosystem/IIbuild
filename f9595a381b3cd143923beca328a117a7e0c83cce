@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eba4dec6_a9301646",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 1446,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-17T08:14:11Z",
+      "side": 1,
+      "message": "I think this change doesn\u0027t need anymore.",
+      "range": {
+        "startLine": 1446,
+        "startChar": 136,
+        "endLine": 1446,
+        "endChar": 144
+      },
+      "revId": "f9595a381b3cd143923beca328a117a7e0c83cce",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

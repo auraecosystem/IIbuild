@@ -25,7 +25,7 @@ type Settings struct {
 func NewSettings(buildSettings *BuildSettings) *Settings {
 	return &Settings{
 		buildSettings: buildSettings,
-		baseConfig: resolve.NewScope(&builtinProvider{
+		baseConfig:    resolve.NewScope(&builtinProvider{
 			buildSettings: buildSettings,
 		}, FunctionMap(buildSettings)),
 	}

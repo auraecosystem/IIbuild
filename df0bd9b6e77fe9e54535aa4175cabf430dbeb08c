@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "72b9627e_69bd4256",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T07:38:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "680f4e8f_9d484cce",
+      "range": {
+        "startLine": 23,
+        "startChar": 18,
+        "endLine": 23,
+        "endChar": 28
+      },
+      "revId": "df0bd9b6e77fe9e54535aa4175cabf430dbeb08c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3b25e06f_e45f9939",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c7ee3108_22896306",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T07:38:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3b25e06f_e45f9939",
+      "range": {
+        "startLine": 29,
+        "startChar": 72,
+        "endLine": 29,
+        "endChar": 74
+      },
+      "revId": "df0bd9b6e77fe9e54535aa4175cabf430dbeb08c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "04252a95_25c4d853",
@@ -60,6 +108,30 @@
       "writtenOn": "2025-10-17T06:15:08Z",
       "side": 1,
       "message": "I prefer to have a separate error reporting for size and content comparison.\nAlso better to follow https://go.dev/wiki/TestComments#got-before-want",
+      "range": {
+        "startLine": 44,
+        "startChar": 4,
+        "endLine": 44,
+        "endChar": 24
+      },
+      "revId": "df0bd9b6e77fe9e54535aa4175cabf430dbeb08c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1396933f_cebddad2",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T07:38:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "04252a95_25c4d853",
       "range": {
         "startLine": 44,
         "startChar": 4,

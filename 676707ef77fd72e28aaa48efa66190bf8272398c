@@ -1,0 +1,90 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2894ba0b_85a331ed",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T04:59:55Z",
+      "side": 1,
+      "message": "%v?",
+      "range": {
+        "startLine": 36,
+        "startChar": 51,
+        "endLine": 36,
+        "endChar": 53
+      },
+      "revId": "676707ef77fd72e28aaa48efa66190bf8272398c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3757cc4b_12af95f0",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T04:59:55Z",
+      "side": 1,
+      "message": "%v?",
+      "range": {
+        "startLine": 41,
+        "startChar": 38,
+        "endLine": 41,
+        "endChar": 40
+      },
+      "revId": "676707ef77fd72e28aaa48efa66190bf8272398c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e3097c51_288eb555",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T04:59:55Z",
+      "side": 1,
+      "message": "Check size of `contents` and just compare with `bytes.Repeat([]byte{byte(contents[0])}, 50)`?",
+      "revId": "676707ef77fd72e28aaa48efa66190bf8272398c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bc8c79a8_bf419342",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T04:59:55Z",
+      "side": 1,
+      "message": "Show contents too.",
+      "range": {
+        "startLine": 52,
+        "startChar": 11,
+        "endLine": 52,
+        "endChar": 18
+      },
+      "revId": "676707ef77fd72e28aaa48efa66190bf8272398c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

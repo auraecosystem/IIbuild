@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "565e7a8f_ad5c46e6",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T07:41:11Z",
+      "side": 1,
+      "message": "Show size of `content` with want size.",
+      "range": {
+        "startLine": 45,
+        "startChar": 63,
+        "endLine": 45,
+        "endChar": 71
+      },
+      "revId": "849020314cb1db663f0b88dbb9219e94194b3312",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "648fa7f8_62ffefda",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T07:41:11Z",
+      "side": 1,
+      "message": "Use t.Fatalf here as if `len(contents) \u003d\u003d 0`, `contents[0]` will panic below.",
+      "range": {
+        "startLine": 45,
+        "startChar": 4,
+        "endLine": 45,
+        "endChar": 10
+      },
+      "revId": "849020314cb1db663f0b88dbb9219e94194b3312",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

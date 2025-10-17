@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "76ac0fb0_49d71487",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T04:47:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "60917fa1_a2b5cc9f",
+      "range": {
+        "startLine": 23,
+        "startChar": 13,
+        "endLine": 23,
+        "endChar": 22
+      },
+      "revId": "3a90726fc8d51b3a2009cac8e6f3ab26a384ab82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d835d7d6_0336fff8",
@@ -37,6 +61,24 @@
       "writtenOn": "2025-10-17T04:21:48Z",
       "side": 1,
       "message": "Can we use 0~255 with https://pkg.go.dev/bytes#Repeat to populate the file contents?",
+      "revId": "3a90726fc8d51b3a2009cac8e6f3ab26a384ab82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b666daa6_657c1334",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T04:47:03Z",
+      "side": 1,
+      "message": "I wrote 256 times, each time with 50 bytes.",
+      "parentUuid": "d835d7d6_0336fff8",
       "revId": "3a90726fc8d51b3a2009cac8e6f3ab26a384ab82",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -64,6 +106,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "84de6428_9c6d9fed",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T04:47:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "55e43c60_1cc43229",
+      "range": {
+        "startLine": 42,
+        "startChar": 11,
+        "endLine": 42,
+        "endChar": 31
+      },
+      "revId": "3a90726fc8d51b3a2009cac8e6f3ab26a384ab82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "352e93ea_6506d061",
@@ -77,6 +143,30 @@
       "writtenOn": "2025-10-17T04:21:48Z",
       "side": 1,
       "message": "Better to show how it is incorrect.",
+      "range": {
+        "startLine": 54,
+        "startChar": 22,
+        "endLine": 54,
+        "endChar": 31
+      },
+      "revId": "3a90726fc8d51b3a2009cac8e6f3ab26a384ab82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a3f37e33_67d7393a",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T04:47:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "352e93ea_6506d061",
       "range": {
         "startLine": 54,
         "startChar": 22,

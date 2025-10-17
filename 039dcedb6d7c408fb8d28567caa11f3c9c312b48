@@ -225,6 +225,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a3f9ff0c_7ef8b114",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T04:47:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b6b5cea1_d1f5f182",
+      "range": {
+        "startLine": 21,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 19
+      },
+      "revId": "039dcedb6d7c408fb8d28567caa11f3c9c312b48",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "44fd45ee_bd806e2d",

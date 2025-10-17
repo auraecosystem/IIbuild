@@ -81,6 +81,8 @@ type SisoMetadata struct {
 	SisoVersion string `json:"siso_version"`
 	// StartTime is the time that the ninja build started.
 	StartTime time.Time `json:"start_time"`
+	// Targets of the build.
+	Targets []string `json:"targets,omitempty"`
 	// MetricsLabels are arbitrary labels for the build.
 	MetricsLabels map[string]string `json:"metrics_labels,omitempty"`
 }
@@ -1034,6 +1036,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	sisoMetadata := SisoMetadata{
 		SisoVersion:   c.version,
 		StartTime:     c.started,
+		Targets:       targets,
 		MetricsLabels: metricsLabels,
 	}
 	j, err := json.Marshal(sisoMetadata)
@@ -1440,7 +1443,7 @@ func (c *Command) initCloudTrace(ctx context.Context, projectID string, credenti
 	return traceExporter
 }
 
-func (c *Command) initCloudMonitoring(ctx context.Context, credential cred.Cred, metricsProject, rbeProjectID string, labels map[string]string) (*smetric.MeterProvider, error) {
+func (c *Command) initCloudMonitoring(ctx context.Context, credential cred.Cred, metricsProject, rbeProjectID string, labels map[string][]string) (*smetric.MeterProvider, error) {
 	clog.Infof(ctx, "enable cloud monitoring in %s", metricsProject)
 	views, err := monitoring.SetupViews(ctx, c.version, rbeProjectID, labels)
 	if err != nil {

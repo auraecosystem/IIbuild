@@ -1,0 +1,90 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "60917fa1_a2b5cc9f",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T04:21:48Z",
+      "side": 1,
+      "message": "Is it possible to use errgroup.Group instead of sync.WaitGroup? We can check err returned from atomicio.WriteFile in Wait function with errgroup.",
+      "range": {
+        "startLine": 23,
+        "startChar": 13,
+        "endLine": 23,
+        "endChar": 22
+      },
+      "revId": "3a90726fc8d51b3a2009cac8e6f3ab26a384ab82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d835d7d6_0336fff8",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T04:21:48Z",
+      "side": 1,
+      "message": "Can we use 0~255 with https://pkg.go.dev/bytes#Repeat to populate the file contents?",
+      "revId": "3a90726fc8d51b3a2009cac8e6f3ab26a384ab82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "55e43c60_1cc43229",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T04:21:48Z",
+      "side": 1,
+      "message": "Better to show how it is incorrect.",
+      "range": {
+        "startLine": 42,
+        "startChar": 11,
+        "endLine": 42,
+        "endChar": 31
+      },
+      "revId": "3a90726fc8d51b3a2009cac8e6f3ab26a384ab82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "352e93ea_6506d061",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T04:21:48Z",
+      "side": 1,
+      "message": "Better to show how it is incorrect.",
+      "range": {
+        "startLine": 54,
+        "startChar": 22,
+        "endLine": 54,
+        "endChar": 31
+      },
+      "revId": "3a90726fc8d51b3a2009cac8e6f3ab26a384ab82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

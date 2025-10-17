@@ -203,6 +203,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b6b5cea1_d1f5f182",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-17T04:21:48Z",
+      "side": 1,
+      "message": "Hmm, then I think it is better to test with file with more bytes rather than only one byte.",
+      "parentUuid": "b1f18ebf_1adbaf39",
+      "range": {
+        "startLine": 21,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 19
+      },
+      "revId": "039dcedb6d7c408fb8d28567caa11f3c9c312b48",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "44fd45ee_bd806e2d",
         "filename": "kajiya/atomicio/files_test.go",
         "patchSetId": 1

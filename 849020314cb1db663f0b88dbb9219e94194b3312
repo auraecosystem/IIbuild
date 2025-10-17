@@ -45,6 +45,54 @@
       },
       "revId": "849020314cb1db663f0b88dbb9219e94194b3312",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad8a5d0a_21ea13ef",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T07:47:25Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "648fa7f8_62ffefda",
+      "range": {
+        "startLine": 45,
+        "startChar": 4,
+        "endLine": 45,
+        "endChar": 10
+      },
+      "revId": "849020314cb1db663f0b88dbb9219e94194b3312",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3e319b93_eb5480ea",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-17T07:47:25Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "565e7a8f_ad5c46e6",
+      "range": {
+        "startLine": 45,
+        "startChar": 63,
+        "endLine": 45,
+        "endChar": 71
+      },
+      "revId": "849020314cb1db663f0b88dbb9219e94194b3312",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

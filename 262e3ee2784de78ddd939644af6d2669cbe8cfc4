@@ -16,6 +16,52 @@
       "message": "So one problem in the code itself is - if the file already gets closed but failed to be renamed, the original code will close it again, which will cause the issue.\n\nI also need to update the test, because WriteFile is meant to ensure the write atomicity, but when clients use the API on Windows it has to add locks to prevent an unsafe behavior specific to Windows under high contention.",
       "revId": "262e3ee2784de78ddd939644af6d2669cbe8cfc4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7f92d23_8644153f",
+        "filename": "kajiya/atomicio/files.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-20T04:26:04Z",
+      "side": 1,
+      "message": "This refers only err in L17, but not L34, L37, L40 as they use `err :\u003d` instead of `err \u003d `.",
+      "range": {
+        "startLine": 24,
+        "startChar": 5,
+        "endLine": 24,
+        "endChar": 8
+      },
+      "revId": "262e3ee2784de78ddd939644af6d2669cbe8cfc4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b249b2f2_3434ecaa",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-20T04:26:04Z",
+      "side": 1,
+      "message": "If you use mutex here, using go routine isn\u0027t necessary?",
+      "range": {
+        "startLine": 31,
+        "startChar": 0,
+        "endLine": 32,
+        "endChar": 21
+      },
+      "revId": "262e3ee2784de78ddd939644af6d2669cbe8cfc4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

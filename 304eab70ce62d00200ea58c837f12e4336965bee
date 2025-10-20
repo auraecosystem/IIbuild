@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cc76c8bc_cb300dca",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-20T12:15:07Z",
+      "side": 1,
+      "message": "CC: Takuto as it may affect your profiling for b/450446294.",
+      "revId": "304eab70ce62d00200ea58c837f12e4336965bee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

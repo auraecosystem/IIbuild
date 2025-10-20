@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7709a820_b4361e0b",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 699,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-20T03:18:37Z",
+      "side": 0,
+      "message": "This looks unnecessary.",
+      "range": {
+        "startLine": 699,
+        "startChar": 0,
+        "endLine": 699,
+        "endChar": 37
+      },
+      "revId": "031de0a6c1a9f72d4d074760843224ef3cea21ad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -69,6 +69,23 @@
       "message": "@ukai@google.com do you have any other concerns?  I believe this CL just needs one more LGTM before it can be submitted.  Thanks!",
       "revId": "3dfd29dbbc0b64c856e610847d9d3dd7dfe9c424",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "62d2dd4e_2da2536e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-10-20T23:54:13Z",
+      "side": 1,
+      "message": "I think this change is good. I don\u0027t have any concerns with supporting gRPC-level compression if its implementation is as lightweight in the code as this. Thanks!",
+      "revId": "3dfd29dbbc0b64c856e610847d9d3dd7dfe9c424",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

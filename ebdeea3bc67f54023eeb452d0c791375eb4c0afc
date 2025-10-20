@@ -22,6 +22,30 @@
       },
       "revId": "ebdeea3bc67f54023eeb452d0c791375eb4c0afc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf3d340b_faefc062",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T05:04:27Z",
+      "side": 1,
+      "message": "The WriteFile function is trying to achieve the atomicity by writing to a temp location and then renaming/copying it. On windows, if you have a high contention rename can cause a conflict, but that doesn\u0027t affect the ability of WriteFile ensureing atomic writes, meaning it can still either succeeded or failed. I think when people try to use this WriteFile() on Windows they should add mutex themselves to avoid unwanted behavior that\u0027s why I was adding this to the test files too. For other platforms this seems fine. Does it make sense?",
+      "parentUuid": "d7b4a6a0_ea8d87d0",
+      "range": {
+        "startLine": 23,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 11
+      },
+      "revId": "ebdeea3bc67f54023eeb452d0c791375eb4c0afc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

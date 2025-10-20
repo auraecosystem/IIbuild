@@ -41,6 +41,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b4f04bd0_dfabaad4",
+        "filename": "kajiya/atomicio/files.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T04:43:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c7f92d23_8644153f",
+      "range": {
+        "startLine": 24,
+        "startChar": 5,
+        "endLine": 24,
+        "endChar": 8
+      },
+      "revId": "262e3ee2784de78ddd939644af6d2669cbe8cfc4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b249b2f2_3434ecaa",
@@ -54,6 +78,30 @@
       "writtenOn": "2025-10-20T04:26:04Z",
       "side": 1,
       "message": "If you use mutex here, using go routine isn\u0027t necessary?",
+      "range": {
+        "startLine": 31,
+        "startChar": 0,
+        "endLine": 32,
+        "endChar": 21
+      },
+      "revId": "262e3ee2784de78ddd939644af6d2669cbe8cfc4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9d9a07da_22ebf684",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T04:43:11Z",
+      "side": 1,
+      "message": "Done, I removed the error group and rely on mutex now",
+      "parentUuid": "b249b2f2_3434ecaa",
       "range": {
         "startLine": 31,
         "startChar": 0,

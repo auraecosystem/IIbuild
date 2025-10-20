@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "00579bb1_8956871d",
+        "filename": "kajiya/atomicio/files.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-20T07:19:48Z",
+      "side": 1,
+      "message": "Better to not overwrite original err here and L28.",
+      "range": {
+        "startLine": 25,
+        "startChar": 6,
+        "endLine": 25,
+        "endChar": 11
+      },
+      "revId": "e11e9010e60b0136dbe89552feec4d2c9bf3a2dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7a391752_383d9828",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-20T07:19:48Z",
+      "side": 1,
+      "message": "This check is not necessary as we don\u0027t do index access to `contents` anymore.",
+      "range": {
+        "startLine": 30,
+        "startChar": 0,
+        "endLine": 33,
+        "endChar": 2
+      },
+      "revId": "e11e9010e60b0136dbe89552feec4d2c9bf3a2dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

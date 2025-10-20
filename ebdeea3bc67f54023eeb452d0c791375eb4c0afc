@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e2a6ef14_aef4926e",
+        "filename": "kajiya/atomicio/files.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T07:10:41Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0d744fe8_d4e8a100",
+      "revId": "ebdeea3bc67f54023eeb452d0c791375eb4c0afc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9b122654_1d5ed73e",
@@ -31,6 +49,30 @@
       "writtenOn": "2025-10-20T05:16:58Z",
       "side": 1,
       "message": "Could you add newline here and below?",
+      "range": {
+        "startLine": 26,
+        "startChar": 51,
+        "endLine": 26,
+        "endChar": 53
+      },
+      "revId": "ebdeea3bc67f54023eeb452d0c791375eb4c0afc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "68085c83_a19e33a4",
+        "filename": "kajiya/atomicio/files.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T07:10:41Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9b122654_1d5ed73e",
       "range": {
         "startLine": 26,
         "startChar": 51,
@@ -102,6 +144,30 @@
       "side": 1,
       "message": "In this test, WriteFile doens\u0027t run concurrently even if mutex is not used. So I don\u0027t think it makes sense to use a mutex here. Also using for loop here doesn\u0027t add meaningful coverage to test WriteFile as result of file always has 256 after this for loop now.\n\nIf we were taking care of contention, mutex should be inside WriteFile, otherwise we cannot prevent contention from other call site. But that is another discussion to be done or not.",
       "parentUuid": "cf3d340b_faefc062",
+      "range": {
+        "startLine": 23,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 11
+      },
+      "revId": "ebdeea3bc67f54023eeb452d0c791375eb4c0afc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4d437203_4cf5e677",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T07:10:41Z",
+      "side": 1,
+      "message": "Discussed offline we should just start with a simple test.",
+      "parentUuid": "5e3f7f7d_942e0170",
       "range": {
         "startLine": 23,
         "startChar": 0,

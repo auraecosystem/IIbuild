@@ -21,7 +21,7 @@ func WriteFile(filename string, data []byte) error {
 
 	// Best effort cleanup in case something goes wrong.
 	defer func() {
-		if f != nil {
+		if err != nil {
 			if err := f.Close(); err != nil {
 				fmt.Printf("Failed to close temporary file %q: %v", f.Name(), err)
 			}
@@ -31,16 +31,15 @@ func WriteFile(filename string, data []byte) error {
 		}
 	}()
 
-	if _, err := f.Write(data); err != nil {
+	if _, err = f.Write(data); err != nil {
 		return err
 	}
-	if err := f.Close(); err != nil {
+	if err = f.Close(); err != nil {
 		return err
 	}
-	if err := os.Rename(f.Name(), filename); err != nil {
+	if err = os.Rename(f.Name(), filename); err != nil {
 		return err
 	}
-	f = nil // prevent defer from trying to remove the temporary file
 
 	return nil
 }

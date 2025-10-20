@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a5322582_d9c22a13",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 13
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-20T07:21:09Z",
+      "side": 1,
+      "message": "Follow\nhttps://chromium.googlesource.com/chromium/src.git/+/refs/heads/main/docs/contributing.md#Uploading-a-change-for-review:~:text\u003dA%20short%20subject%20and%20a%20blank%20line%20after%20the%20subject%20are%20crucial%3A%20git%20uses%20this%20as%20a%20heuristic%20for%20tools%20like%20git%20log%20%2D%2Doneline.",
+      "revId": "e11e9010e60b0136dbe89552feec4d2c9bf3a2dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "00579bb1_8956871d",
         "filename": "kajiya/atomicio/files.go",
         "patchSetId": 13

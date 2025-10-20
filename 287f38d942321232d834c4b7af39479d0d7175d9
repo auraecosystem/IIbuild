@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "457dc1f4_ac93fa28",
+        "filename": "kajiya/atomicio/files.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T07:48:02Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2d73cd00_4fe5d2d9",
+      "range": {
+        "startLine": 26,
+        "startChar": 6,
+        "endLine": 26,
+        "endChar": 16
+      },
+      "revId": "287f38d942321232d834c4b7af39479d0d7175d9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "006f0bc7_4868c661",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-10-20T07:44:00Z",
       "side": 1,
       "message": "Add newline at the end of this log line instead of middle of this message here and below.",
+      "range": {
+        "startLine": 28,
+        "startChar": 51,
+        "endLine": 28,
+        "endChar": 53
+      },
+      "revId": "287f38d942321232d834c4b7af39479d0d7175d9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0c5bef77_03a5f077",
+        "filename": "kajiya/atomicio/files.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T07:48:02Z",
+      "side": 1,
+      "message": "Ah I got your point",
+      "parentUuid": "006f0bc7_4868c661",
       "range": {
         "startLine": 28,
         "startChar": 51,
@@ -70,6 +118,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3fac03b5_f07edaec",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T07:48:02Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ff24b634_0f05b286",
+      "range": {
+        "startLine": 17,
+        "startChar": 7,
+        "endLine": 17,
+        "endChar": 17
+      },
+      "revId": "287f38d942321232d834c4b7af39479d0d7175d9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e5d94e48_f0b17391",
@@ -83,6 +155,30 @@
       "writtenOn": "2025-10-20T07:44:00Z",
       "side": 1,
       "message": "This newline isn\u0027t necessary?",
+      "range": {
+        "startLine": 27,
+        "startChar": 37,
+        "endLine": 27,
+        "endChar": 39
+      },
+      "revId": "287f38d942321232d834c4b7af39479d0d7175d9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "25aaa452_bec4495a",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T07:48:02Z",
+      "side": 1,
+      "message": "It\u0027s not necessary because this is a Fatalf and it\u0027s also in the test files?",
+      "parentUuid": "e5d94e48_f0b17391",
       "range": {
         "startLine": 27,
         "startChar": 37,

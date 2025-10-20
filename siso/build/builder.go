@@ -521,6 +521,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 	b.plan = sched.plan
 	b.stats = newStats(sched.total)
 	b.statusReporter.PlanHasTotalSteps(sched.total)
+	// return fmt.Errorf("scheduling finished. stop for debugging.\n")
 
 	stat := b.Stats()
 	if stat.Total == 0 {

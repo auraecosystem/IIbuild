@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a0c98a85_dc17b4c1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 11
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T02:30:39Z",
+      "side": 1,
+      "message": "So one problem in the code itself is - if the file already gets closed but failed to be renamed, the original code will close it again, which will cause the issue.\n\nI also need to update the test, because WriteFile is meant to ensure the write atomicity, but when clients use the API on Windows it has to add locks to prevent an unsafe behavior specific to Windows under high contention.",
+      "revId": "262e3ee2784de78ddd939644af6d2669cbe8cfc4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

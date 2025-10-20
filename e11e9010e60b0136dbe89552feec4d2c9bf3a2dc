@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8c03cd3e_e5f6b963",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 13
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T07:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a5322582_d9c22a13",
+      "revId": "e11e9010e60b0136dbe89552feec4d2c9bf3a2dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "00579bb1_8956871d",
@@ -41,6 +59,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "adc1d6b7_d004ce5e",
+        "filename": "kajiya/atomicio/files.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T07:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "00579bb1_8956871d",
+      "range": {
+        "startLine": 25,
+        "startChar": 6,
+        "endLine": 25,
+        "endChar": 11
+      },
+      "revId": "e11e9010e60b0136dbe89552feec4d2c9bf3a2dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7a391752_383d9828",
@@ -54,6 +96,30 @@
       "writtenOn": "2025-10-20T07:19:48Z",
       "side": 1,
       "message": "This check is not necessary as we don\u0027t do index access to `contents` anymore.",
+      "range": {
+        "startLine": 30,
+        "startChar": 0,
+        "endLine": 33,
+        "endChar": 2
+      },
+      "revId": "e11e9010e60b0136dbe89552feec4d2c9bf3a2dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a243109f_3ec18511",
+        "filename": "kajiya/atomicio/files_test.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-20T07:39:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7a391752_383d9828",
       "range": {
         "startLine": 30,
         "startChar": 0,

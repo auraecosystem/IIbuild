@@ -51,6 +51,24 @@
       "message": "```\ninTarget.criticalPathWeight \u003d max(inTarget.criticalPathWeight, criticalPathWeight)\nif inTarget.step !\u003d nil {\n   inTarget.step.weight \u003d inTarget.criticalPathWeight\n}\n```\n?",
       "revId": "d42bde0cbdbd7045e93016d4ac413fdc9f731e87",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b43371f_37983587",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 632,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-21T04:57:48Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "81fd29fc_d5ef9fcf",
+      "revId": "d42bde0cbdbd7045e93016d4ac413fdc9f731e87",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

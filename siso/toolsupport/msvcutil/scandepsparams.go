@@ -31,6 +31,9 @@ type ScanDepsParams struct {
 	// Dirs are include directories.
 	Dirs []string
 
+	// QuotedDirs are include directories specified by -iquote.
+	QuotedDirs []string
+
 	// Frameworks are framework directories.
 	Frameworks []string
 
@@ -105,6 +108,8 @@ func ExtractScanDepsParams(ctx context.Context, args, env []string, fsys fs.FS) 
 			res.Dirs = append(res.Dirs, filepath.ToSlash(strings.TrimPrefix(arg, "-I")))
 		case strings.HasPrefix(arg, "/I"):
 			res.Dirs = append(res.Dirs, filepath.ToSlash(strings.TrimPrefix(arg, "/I")))
+		case strings.HasPrefix(arg, "-iquote"):
+			res.QuotedDirs = append(res.QuotedDirs, filepath.ToSlash(strings.TrimPrefix(arg, "-iquote")))
 
 		case strings.HasPrefix(arg, "-D"):
 			defineMacro(res.Defines, strings.TrimPrefix(arg, "-D"))

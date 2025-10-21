@@ -54,6 +54,9 @@ func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.
 	for i := range params.Dirs {
 		params.Dirs[i] = b.path.MaybeFromWD(ctx, params.Dirs[i])
 	}
+	for i := range params.QuotedDirs {
+		params.QuotedDirs[i] = b.path.MaybeFromWD(ctx, params.QuotedDirs[i])
+	}
 	for i := range params.Sysroots {
 		params.Sysroots[i] = b.path.MaybeFromWD(ctx, params.Sysroots[i])
 	}
@@ -70,6 +73,7 @@ func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.
 	// include directory must be included, even if no include files there.
 	// without the dir, it may fail for `#include "../config.h"`
 	inputs = append(inputs, params.Dirs...)
+	inputs = append(inputs, params.QuotedDirs...)
 	// sysroot directory must be included, eve if no include files there.
 	// or error with
 	// clang++: error: no such sysroot directory: ... [-Werror, -Wmissing-sysroot]
@@ -98,7 +102,7 @@ func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.
 	if msvc.treeInput != nil {
 		fn = msvc.treeInput
 	}
-	cmd.TreeInputs = append(cmd.TreeInputs, treeInputs(ctx, fn, params.Sysroots, params.Dirs)...)
+	cmd.TreeInputs = append(cmd.TreeInputs, treeInputs(ctx, fn, params.Sysroots, append(params.Dirs, params.QuotedDirs...))...)
 	clog.Infof(ctx, "treeInputs=%v", cmd.TreeInputs)
 	return inputs, nil
 }
@@ -234,16 +238,20 @@ func (depsMSVC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string,
 		for i := range params.Dirs {
 			params.Dirs[i] = b.path.MaybeFromWD(ctx, params.Dirs[i])
 		}
+		for i := range params.QuotedDirs {
+			params.QuotedDirs[i] = b.path.MaybeFromWD(ctx, params.QuotedDirs[i])
+		}
 		for i := range params.Sysroots {
 			params.Sysroots[i] = b.path.MaybeFromWD(ctx, params.Sysroots[i])
 		}
 		req := scandeps.Request{
-			Defines:  params.Defines,
-			Sources:  params.Sources,
-			Includes: params.Includes,
-			Dirs:     params.Dirs,
-			Sysroots: params.Sysroots,
-			Timeout:  step.cmd.Timeout,
+			Defines:    params.Defines,
+			Sources:    params.Sources,
+			Includes:   params.Includes,
+			Dirs:       params.Dirs,
+			QuotedDirs: params.QuotedDirs,
+			Sysroots:   params.Sysroots,
+			Timeout:    step.cmd.Timeout,
 		}
 		if !b.localFallbackEnabled() {
 			// no-fallback has longer timeout for scandeps

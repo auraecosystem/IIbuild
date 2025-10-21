@@ -385,6 +385,70 @@ func TestScanDeps_Framework(t *testing.T) {
 	}
 }
 
+func TestScanDeps_QuotedDirs(t *testing.T) {
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	for fname, content := range map[string]string{
+		"app/app.cc": `
+#include "app/app.h"
+`,
+		"app/app.h": `
+// app.h
+`,
+		"secondary/app/app.h": `
+#include <app/app.h>
+`,
+	} {
+		fname := filepath.Join(dir, fname)
+		err := os.MkdirAll(filepath.Dir(fname), 0755)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = os.WriteFile(fname, []byte(content), 0644)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	inputDeps := map[string][]string{}
+
+	hashFS, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	scanDeps := New(hashFS, inputDeps, nil)
+
+	req := Request{
+		Sources: []string{
+			"app/app.cc",
+		},
+		Dirs: []string{
+			"",
+		},
+		QuotedDirs: []string{
+			"secondary",
+		},
+	}
+
+	got, err := scanDeps.Scan(ctx, dir, req)
+	if err != nil {
+		t.Errorf("scandeps()=%v, %v; want nil err", got, err)
+	}
+
+	want := []string{
+		"app",
+		"app/app.cc",
+		"app/app.h",
+		"secondary",
+		"secondary/app",
+		"secondary/app/app.h",
+	}
+	if diff := cmp.Diff(want, got, cmpopts.SortSlices(func(a, b string) bool { return a < b })); diff != "" {
+		t.Errorf("scandeps diff -want +got:\n%s", diff)
+	}
+}
+
 func TestScanDeps_AbsPath(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skipf("need to check on darwin only for swift generated header, and fails on windows in handling abs path?")

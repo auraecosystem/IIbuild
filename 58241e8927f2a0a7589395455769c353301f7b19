@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "888323e1_ba2f9e5c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-21T23:54:01Z",
+      "side": 1,
+      "message": "Do we really need to support this?\n\nWhy not just use `-I` ?\nI think chromium or android platform build don\u0027t need this.",
+      "revId": "58241e8927f2a0a7589395455769c353301f7b19",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

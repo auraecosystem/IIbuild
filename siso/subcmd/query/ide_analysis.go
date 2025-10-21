@@ -437,6 +437,9 @@ func (a *ideAnalyzer) analyzeCPP(ctx context.Context, edge *ninjautil.Edge, resu
 	for i := range params.Dirs {
 		params.Dirs[i] = a.path.MaybeFromWD(ctx, params.Dirs[i])
 	}
+	for i := range params.QuotedDirs {
+		params.QuotedDirs[i] = a.path.MaybeFromWD(ctx, params.QuotedDirs[i])
+	}
 	for i := range params.Frameworks {
 		params.Frameworks[i] = a.path.MaybeFromWD(ctx, params.Frameworks[i])
 	}
@@ -448,6 +451,7 @@ func (a *ideAnalyzer) analyzeCPP(ctx context.Context, edge *ninjautil.Edge, resu
 		Sources:    params.Sources,
 		Includes:   params.Includes,
 		Dirs:       params.Dirs,
+		QuotedDirs: params.QuotedDirs,
 		Frameworks: params.Frameworks,
 		Sysroots:   params.Sysroots,
 	}

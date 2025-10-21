@@ -197,6 +197,14 @@ func (s *scanner) addSource(ctx context.Context, fname string) {
 	}
 }
 
+func (s *scanner) addQuotedDir(ctx context.Context, dir string) {
+	// -iquote is specified, so add the directory to #include "..." search path.
+	s.pushDir(ctx, filepath.ToSlash(dir))
+	if log.V(1) {
+		clog.Infof(ctx, "quoted dir %q", dir)
+	}
+}
+
 func (s *scanner) addDir(ctx context.Context, dir string) {
 	s.fsview.addDir(ctx, dir, includeSearchPath)
 }
@@ -243,14 +251,14 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 		return "", io.EOF
 	}
 	form := name[0] // '"' or '<'
-	name = name[1 : len(name)-1]
+	fname := name[1 : len(name)-1]
 	included, ok := s.included[name]
 	if !ok {
 		included = make(map[string]bool)
 		s.included[name] = included
 	}
-	if filepath.IsAbs(name) {
-		rel, err := filepath.Rel(s.fsview.execRoot, name)
+	if filepath.IsAbs(fname) {
+		rel, err := filepath.Rel(s.fsview.execRoot, fname)
 		if err != nil || !filepath.IsLocal(rel) {
 			return "", fmt.Errorf("unacceptable abs include path %q: %w", name, err)
 		}
@@ -261,7 +269,8 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		s.macroCheck(ctx, ".", rel, incpath, sr.includes)
+		formStr := string(form)
+		s.macroCheck(ctx, ".", formStr+rel+formStr, incpath, sr.includes)
 		dir := path.Dir(incpath)
 		s.pushDir(ctx, dir)
 		s.updateMacros(sr.defines)
@@ -292,11 +301,11 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 			}
 			included[dir] = true
 			if log.V(1) {
-				clog.Infof(ctx, "find check %s/%s", dir, name)
+				clog.Infof(ctx, "find check %s/%s", dir, fname)
 			}
-			incpath, sr, err := s.fsview.get(ctx, dir, name)
+			incpath, sr, err := s.fsview.get(ctx, dir, fname)
 			if log.V(1) {
-				clog.Infof(ctx, "fsview get %s/%s -> %q: %v", dir, name, incpath, err)
+				clog.Infof(ctx, "fsview get %s/%s -> %q: %v", dir, fname, incpath, err)
 			}
 			if err != nil {
 				continue
@@ -326,7 +335,7 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 		s.nameDirs[name] = len(ds) - mi
 	}
 	if len(s.fsview.frameworkPaths) > 0 {
-		fwdir, base, found := strings.Cut(name, "/")
+		fwdir, base, found := strings.Cut(fname, "/")
 		if found {
 			// framework import "Foo/Bar.h" -> "Foo.framework/Headers/Bar.h"
 			fwname := path.Join(fwdir+".framework", "Headers", base)

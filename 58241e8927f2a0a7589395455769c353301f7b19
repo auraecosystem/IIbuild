@@ -34,6 +34,24 @@
       "parentUuid": "888323e1_ba2f9e5c",
       "revId": "58241e8927f2a0a7589395455769c353301f7b19",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a8eb4cf9_585c446a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T06:29:54Z",
+      "side": 1,
+      "message": "if it\u0027s just ordering, why not put -iquote before -I ?",
+      "parentUuid": "ff8a376f_5d6eeccc",
+      "revId": "58241e8927f2a0a7589395455769c353301f7b19",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

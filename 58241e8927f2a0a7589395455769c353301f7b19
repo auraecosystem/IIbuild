@@ -70,6 +70,24 @@
       "parentUuid": "a8eb4cf9_585c446a",
       "revId": "58241e8927f2a0a7589395455769c353301f7b19",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7c72d578_25278c13",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T07:08:36Z",
+      "side": 1,
+      "message": "if you always put -iquote before -I, then ok?\n(scandeps may find unnecessary files for \u003c\u003e in iquote, but it would not be a problem?)",
+      "parentUuid": "3d0264d3_aacbc451",
+      "revId": "58241e8927f2a0a7589395455769c353301f7b19",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

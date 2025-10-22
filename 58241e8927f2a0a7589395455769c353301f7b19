@@ -16,6 +16,24 @@
       "message": "Do we really need to support this?\n\nWhy not just use `-I` ?\nI think chromium or android platform build don\u0027t need this.",
       "revId": "58241e8927f2a0a7589395455769c353301f7b19",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ff8a376f_5d6eeccc",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-10-22T06:25:18Z",
+      "side": 1,
+      "message": "\u003e Do we really need to support this?\n\nYes, please.\n\nThis flag exists both in clang/gcc and can be used by downstream projects, it enables prioritized lookup for `#include \"\"` form while `-I` makes includes be available both to `\"\"` and `\u003c\u003e` forms.\n\nIt has it uses, and I\u0027d like Siso to support it correctly.",
+      "parentUuid": "888323e1_ba2f9e5c",
+      "revId": "58241e8927f2a0a7589395455769c353301f7b19",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

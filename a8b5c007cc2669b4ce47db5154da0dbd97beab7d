@@ -16,6 +16,24 @@
       "message": "it\u0027s for reducing memory allocation or escaping",
       "revId": "a8b5c007cc2669b4ce47db5154da0dbd97beab7d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1d6b6c24_f646b043",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T03:51:41Z",
+      "side": 1,
+      "message": "fyi: go/go/performance?polyglot\u003dgoogle3-running-locally#memory-optimizations\n\u003e Local variables that escape from their declaration scope get promoted into heap allocations. Compiler generally can\u0027t prove that several variables have the same life time, so it allocates each such variable separately. So you can use the above advise for local variables as well. ...\n\u003e This replaces two memory allocations with a single allocation",
+      "parentUuid": "af9a6245_ed51c492",
+      "revId": "a8b5c007cc2669b4ce47db5154da0dbd97beab7d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

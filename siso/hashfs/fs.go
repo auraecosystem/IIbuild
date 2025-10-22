@@ -2210,12 +2210,7 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 			v, loaded := d.m.LoadOrStore(fname, e)
 			if !loaded {
 				if log.V(8) {
-					lv := struct {
-						origFname string
-						d         *directory
-						fname     string
-					}{pe.origFname, d, fname}
-					clog.Infof(ctx, "store %s -> %p %s", lv.origFname, lv.d, lv.fname)
+					clog.Infof(ctx, "store %s -> %p %s", pe.origFname, d, fname)
 				}
 				return e, "", nil
 			}
@@ -2239,34 +2234,16 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 			actionchanged := ee.action != e.action
 			if e.target != "" && ee.target != e.target {
 				if log.V(1) {
-					lv := struct {
-						origFname         string
-						cmdchanged        bool
-						edgechanged       bool
-						eetarget, etarget string
-					}{pe.origFname, cmdchanged, edgechanged, ee.target, e.target}
-					clog.Infof(ctx, "store %s: cmdchange:%t edgechanged:%t s:%q to %q", lv.origFname, lv.cmdchanged, lv.edgechanged, lv.eetarget, lv.etarget)
+					clog.Infof(ctx, "store %s: cmdchange:%t edgechanged:%t s:%q to %q", pe.origFname, cmdchanged, edgechanged, ee.target, e.target)
 				}
 			} else if !e.d.IsZero() && eed != e.d && eed.SizeBytes != 0 && e.d.SizeBytes != 0 {
 				if log.V(1) {
 					// don't log nil to digest of empty file (size=0)
-					lv := struct {
-						origFname   string
-						cmdchanged  bool
-						edgechanged bool
-						eed, ed     digest.Digest
-					}{pe.origFname, cmdchanged, edgechanged, eed, e.d}
-					clog.Infof(ctx, "store %s: cmdchange:%t edgechanged:%t d:%v to %v", lv.origFname, lv.cmdchanged, lv.edgechanged, lv.eed, lv.ed)
+					clog.Infof(ctx, "store %s: cmdchange:%t edgechanged:%t d:%v to %v", pe.origFname, cmdchanged, edgechanged, eed, e.d)
 				}
 			} else if cmdchanged || edgechanged || actionchanged {
 				if log.V(1) {
-					lv := struct {
-						origFname     string
-						cmdchanged    bool
-						edgechanged   bool
-						actionchanged bool
-					}{pe.origFname, cmdchanged, edgechanged, actionchanged}
-					clog.Infof(ctx, "store %s: cmdchange:%t edgechanged:%t actionchange:%t", lv.origFname, lv.cmdchanged, lv.edgechanged, lv.actionchanged)
+					clog.Infof(ctx, "store %s: cmdchange:%t edgechanged:%t actionchange:%t", pe.origFname, cmdchanged, edgechanged, actionchanged)
 				}
 			} else if ee.target == e.target && ee.size == e.size && ee.mode == e.mode && (e.d.IsZero() || eed == e.d) {
 				// no change?
@@ -2284,12 +2261,7 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 				ee.isChanged = e.isChanged
 				ee.mu.Unlock()
 				if log.V(1) {
-					lv := struct {
-						origFname   string
-						mtime       time.Time
-						updatedTime time.Time
-					}{pe.origFname, ee.getMtime(), ee.getUpdatedTime()}
-					clog.Infof(ctx, "store %s: mtime updated %v %v", lv.origFname, lv.mtime, lv.updatedTime)
+					clog.Infof(ctx, "store %s: mtime updated %v %v", pe.origFname, ee.getMtime(), ee.getUpdatedTime())
 				}
 				return ee, "", nil
 			} else if ee.getDir() != nil && e.getDir() != nil {
@@ -2422,12 +2394,7 @@ func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*
 			target := dent.target
 			subdir := dent.getDir()
 			if log.V(9) {
-				lv := struct {
-					origFname, elem string
-					d               *directory
-					dent            *entry
-				}{pe.origFname, elem, d, dent}
-				clog.Infof(ctx, "store %s subdir0 %s -> %s (%v)", lv.origFname, lv.elem, lv.d, lv.dent)
+				clog.Infof(ctx, "store %s subdir0 %s -> %s (%v)", pe.origFname, elem, d, dent)
 			}
 			if subdir == nil && target == "" {
 				if log.V(9) {
@@ -2439,11 +2406,7 @@ func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*
 		}
 		deleted := d.m.CompareAndDelete(elem, dent)
 		if log.V(9) {
-			lv := struct {
-				origFname, elem string
-				deleted         bool
-			}{pe.origFname, elem, deleted}
-			clog.Infof(ctx, "store %s delete missing %s to create dir deleted: %t", lv.origFname, lv.elem, lv.deleted)
+			clog.Infof(ctx, "store %s delete missing %s to create dir deleted: %t", pe.origFname, elem, deleted)
 		}
 	}
 	// create intermediate dir of elem.
@@ -2508,12 +2471,7 @@ func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*
 	}
 	subdir := dent.getDir()
 	if log.V(9) {
-		lv := struct {
-			origFname, elem string
-			subdir          *directory
-			dent            *entry
-		}{pe.origFname, elem, subdir, dent}
-		clog.Infof(ctx, "store %s subdir1 %s -> %s (%v)", lv.origFname, lv.elem, lv.subdir, lv.dent)
+		clog.Infof(ctx, "store %s subdir1 %s -> %s (%v)", pe.origFname, elem, subdir, dent)
 	}
 	d = subdir
 	if d == nil && target == "" {

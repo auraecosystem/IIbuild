@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "691f67b2_f049250c",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-22T02:41:52Z",
+      "side": 1,
+      "message": "Yep",
+      "parentUuid": "4bb3fb6a_c5310eca",
+      "revId": "786d159dbb479ca5fbf73c139ca8100fda9519fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e491923e_027da84e",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-22T02:40:10Z",
       "side": 1,
       "message": "glog.VDepth(1, \n?\n\nfirst argument is depth of stack, not verbose level",
+      "revId": "786d159dbb479ca5fbf73c139ca8100fda9519fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4415ad2b_37df30b4",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-22T02:41:52Z",
+      "side": 1,
+      "message": "Ah now I get it",
+      "parentUuid": "e491923e_027da84e",
       "revId": "786d159dbb479ca5fbf73c139ca8100fda9519fc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3376f729_bbcaeba8",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 534,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-22T02:41:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5e607a9e_58c830be",
+      "revId": "786d159dbb479ca5fbf73c139ca8100fda9519fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f62759df_265d3d1a",
@@ -65,6 +119,24 @@
       "writtenOn": "2025-10-22T02:40:10Z",
       "side": 1,
       "message": "unnecessary blank line?",
+      "revId": "786d159dbb479ca5fbf73c139ca8100fda9519fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bb18c30f_aaa21fa4",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1356,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-22T02:41:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f62759df_265d3d1a",
       "revId": "786d159dbb479ca5fbf73c139ca8100fda9519fc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

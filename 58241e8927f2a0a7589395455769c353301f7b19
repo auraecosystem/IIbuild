@@ -88,6 +88,24 @@
       "parentUuid": "3d0264d3_aacbc451",
       "revId": "58241e8927f2a0a7589395455769c353301f7b19",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7e4f9cca_64366ff8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-10-22T07:31:56Z",
+      "side": 1,
+      "message": "\u003e (scandeps may find unnecessary files for \u003c\u003e in iquote, but it would not be a problem?)\n\nThat is the actual problem :).\n\nCurrent scandeps logic will find files in `-iqoute` dir even if you use `#include \u003c\u003e` form. The correct logic is:\n* ignore `-iqoute` dirs when you have `#include \u003c\u003e`. \n* use `-iqoute` dirs before looking into `-I` when you have `#include \"\"`.\n\nThese are the two key features of this flag that I\u0027m trying to fix here.",
+      "parentUuid": "7c72d578_25278c13",
+      "revId": "58241e8927f2a0a7589395455769c353301f7b19",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

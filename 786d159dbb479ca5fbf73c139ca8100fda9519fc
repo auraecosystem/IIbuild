@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4bb3fb6a_c5310eca",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:40:10Z",
+      "side": 1,
+      "message": "maybe, no need to check logger?",
+      "revId": "786d159dbb479ca5fbf73c139ca8100fda9519fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e491923e_027da84e",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:40:10Z",
+      "side": 1,
+      "message": "glog.VDepth(1, \n?\n\nfirst argument is depth of stack, not verbose level",
+      "revId": "786d159dbb479ca5fbf73c139ca8100fda9519fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e607a9e_58c830be",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 534,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:40:10Z",
+      "side": 1,
+      "message": "glog.VDepth(1, glog.Level(level)) ?\n\nfirst argument is depth of stack, not verbose level",
+      "revId": "786d159dbb479ca5fbf73c139ca8100fda9519fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f62759df_265d3d1a",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1356,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:40:10Z",
+      "side": 1,
+      "message": "unnecessary blank line?",
+      "revId": "786d159dbb479ca5fbf73c139ca8100fda9519fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

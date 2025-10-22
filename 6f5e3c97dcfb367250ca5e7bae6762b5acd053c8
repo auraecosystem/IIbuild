@@ -102,6 +102,24 @@
       "parentUuid": "5d5d059a_185e2b57",
       "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "326216bd_9f809f77",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1361,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-22T02:15:15Z",
+      "side": 1,
+      "message": "SwitchableGRPCLogger is a kind of glog. hmm, I wonder if there is an easy way.\nHow about `grpclog.SetLoggerV2(grpclog.NewLoggerV2(ioutil.Discard, ioutil.Discard, os.Stderr))` or something until the clog logger gets ready?",
+      "parentUuid": "dda872f4_3b146aef",
+      "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

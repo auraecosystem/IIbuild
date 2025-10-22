@@ -35,6 +35,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "79f318a8_dd0369dd",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-22T02:33:10Z",
+      "side": 1,
+      "message": "SG, removed use of deferred unlocking.",
+      "parentUuid": "5277c659_24e44f3c",
+      "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f0474db3_0e7b523b",
@@ -52,6 +70,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0fb83ed5_356b82e9",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-22T02:33:10Z",
+      "side": 1,
+      "message": "Something like this?",
+      "parentUuid": "f0474db3_0e7b523b",
+      "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b8212e31_ebc8487b",
@@ -65,6 +101,24 @@
       "writtenOn": "2025-10-22T02:06:17Z",
       "side": 1,
       "message": "ah, better to use glog.VDepth(1, ..)\n?",
+      "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cc3fac76_e0e41996",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 524,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-22T02:33:10Z",
+      "side": 1,
+      "message": "Like so?",
+      "parentUuid": "b8212e31_ebc8487b",
       "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -118,6 +172,24 @@
       "side": 1,
       "message": "SwitchableGRPCLogger is a kind of glog. hmm, I wonder if there is an easy way.\nHow about `grpclog.SetLoggerV2(grpclog.NewLoggerV2(ioutil.Discard, ioutil.Discard, os.Stderr))` or something until the clog logger gets ready?",
       "parentUuid": "dda872f4_3b146aef",
+      "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7989592f_a908154e",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1361,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-22T02:33:10Z",
+      "side": 1,
+      "message": "This is exactly default behavior, check out init() function, and this will cause a race when we change it, because getting new logger writes grpclogs already. Basically we create our own pointer and switch out the implementation behind it with mutexes. We can\u0027t really use their implementations because nothing is protected there. Disabling mutexes causes races during the switchout.",
+      "parentUuid": "326216bd_9f809f77",
       "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

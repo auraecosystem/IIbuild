@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e7a53086_f0dffb51",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T01:48:06Z",
+      "side": 1,
+      "message": "atomic.Int32 ?",
+      "revId": "28c7354170510d86af21dd1c32819dcba017b863",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f6aa6ded_7d2c402e",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T01:48:06Z",
+      "side": 1,
+      "message": "semaphore.PrioritySemaphore seems stutter?\n\nhttps://go.dev/wiki/CodeReviewComments#package-names\ngo/go-style/decisions#repetition",
+      "revId": "28c7354170510d86af21dd1c32819dcba017b863",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae0d673b_022a155a",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T01:48:06Z",
+      "side": 1,
+      "message": "semaphore.NewPrioritySemaphore seems stutter?",
+      "revId": "28c7354170510d86af21dd1c32819dcba017b863",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1b645f72_ea82e82b",
+        "filename": "siso/sync/semaphore/priority_semaphore_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T01:48:06Z",
+      "side": 1,
+      "message": "make(chan error, 1)\nnot leak the following goroutine?",
+      "revId": "28c7354170510d86af21dd1c32819dcba017b863",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

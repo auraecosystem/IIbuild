@@ -442,7 +442,7 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	if log.V(1) {
 		clog.Infof(ctx, "stat new entry %s %s", fullname, e)
 	}
-	if errors.Is(e.err, context.Canceled) {
+	if errors.Is(e.err, context.Canceled) || errors.Is(e.err, fs.ErrNotExist) {
 		return FileInfo{}, e.err
 	}
 	var err error

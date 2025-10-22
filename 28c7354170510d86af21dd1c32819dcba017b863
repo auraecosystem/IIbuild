@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a4690619_2b49cf7a",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-22T02:25:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e7a53086_f0dffb51",
+      "revId": "28c7354170510d86af21dd1c32819dcba017b863",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f6aa6ded_7d2c402e",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5049c838_b2668f10",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-22T02:25:17Z",
+      "side": 1,
+      "message": "Yeah, there is Sempaphore struct in sempahore.go. So, this is just a renamed version of it.",
+      "parentUuid": "f6aa6ded_7d2c402e",
+      "revId": "28c7354170510d86af21dd1c32819dcba017b863",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ae0d673b_022a155a",
@@ -48,6 +84,24 @@
       "writtenOn": "2025-10-22T01:48:06Z",
       "side": 1,
       "message": "semaphore.NewPrioritySemaphore seems stutter?",
+      "revId": "28c7354170510d86af21dd1c32819dcba017b863",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e408f18e_0043cbf1",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-22T02:25:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ae0d673b_022a155a",
       "revId": "28c7354170510d86af21dd1c32819dcba017b863",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

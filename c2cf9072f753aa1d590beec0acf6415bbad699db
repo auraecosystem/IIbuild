@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0e3744d8_b615c28e",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:30:30Z",
+      "side": 1,
+      "message": "Prioritized ?",
+      "revId": "c2cf9072f753aa1d590beec0acf6415bbad699db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2c07a504_85d5791e",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 99,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:30:30Z",
+      "side": 1,
+      "message": "need output parameter names?",
+      "revId": "c2cf9072f753aa1d590beec0acf6415bbad699db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

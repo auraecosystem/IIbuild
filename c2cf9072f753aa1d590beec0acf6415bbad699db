@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6ca07606_1fd5f14f",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-22T03:12:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0e3744d8_b615c28e",
+      "revId": "c2cf9072f753aa1d590beec0acf6415bbad699db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2c07a504_85d5791e",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-22T02:30:30Z",
       "side": 1,
       "message": "need output parameter names?",
+      "revId": "c2cf9072f753aa1d590beec0acf6415bbad699db",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "991e63f3_49433529",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 99,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-22T03:12:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2c07a504_85d5791e",
       "revId": "c2cf9072f753aa1d590beec0acf6415bbad699db",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

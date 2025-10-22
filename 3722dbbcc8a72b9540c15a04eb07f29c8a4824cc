@@ -34,6 +34,24 @@
       "parentUuid": "362daf45_c9c6ea49",
       "revId": "3722dbbcc8a72b9540c15a04eb07f29c8a4824cc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c9f38358_d17c115c",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 384,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-22T07:35:50Z",
+      "side": 1,
+      "message": "Let me submit this as-is. I\u0027ll address if you clarify your suggesion in follow up CL.",
+      "parentUuid": "a968a3dd_1a8d5f05",
+      "revId": "3722dbbcc8a72b9540c15a04eb07f29c8a4824cc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

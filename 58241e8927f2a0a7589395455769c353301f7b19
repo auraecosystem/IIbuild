@@ -52,6 +52,24 @@
       "parentUuid": "ff8a376f_5d6eeccc",
       "revId": "58241e8927f2a0a7589395455769c353301f7b19",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3d0264d3_aacbc451",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-10-22T07:04:53Z",
+      "side": 1,
+      "message": "It\u0027s not only about ordering. Includes listed via `-iqoute` are not accessible via `#include \u003c\u003e` form.\n\n`scan.go` is modified to use include name with `\u003c\u003e` or `\"\"` part as a key to `included`, `macroDirs`, `nameDirs` map to differentiate them.",
+      "parentUuid": "a8eb4cf9_585c446a",
+      "revId": "58241e8927f2a0a7589395455769c353301f7b19",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

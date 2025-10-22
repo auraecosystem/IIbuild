@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3cab90c8_0344e987",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-22T11:58:26Z",
+      "side": 1,
+      "message": "It seems to improve the Android clean builds.\n\nBefore: 1985s (median of 3 runs)\nAfter: 1716s (only 1 run)\nNinja: 1483s (median of 3 runs)\n\nIt\u0027s still slower than the Android Ninja builds. But, 15% faster than the previous Siso build.",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 14,
+        "endChar": 0
+      },
+      "revId": "6bf8e6aedd7c80a5de8cbebe5be21ffce2f964f6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

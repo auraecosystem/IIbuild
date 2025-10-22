@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "362daf45_c9c6ea49",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 384,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T06:24:12Z",
+      "side": 1,
+      "message": "also test if we add exist_dir/not_exist_dir/foo by Update ?",
+      "revId": "3722dbbcc8a72b9540c15a04eb07f29c8a4824cc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

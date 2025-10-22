@@ -124,6 +124,24 @@
       "parentUuid": "7e4f9cca_64366ff8",
       "revId": "58241e8927f2a0a7589395455769c353301f7b19",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a103157d_dd63d272",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-10-22T12:00:38Z",
+      "side": 1,
+      "message": "@ukai@google.com thank you for your patience! I\u0027ve tried your suggestion and it indeed did work! I wasn\u0027t aware that current scandeps is a bit greedy so we can use it for our advantage.\n\nHere\u0027s a simpler fix that makes Siso detect required dependencies correctly and also doesn\u0027t add much complexity: https://chromium-review.googlesource.com/c/build/+/7072166. I hope you\u0027ll be fine with that. Reordering `-iquote` and `-I` flags is not that easy without modifying GN.",
+      "parentUuid": "ffd5e17d_65bd869a",
+      "revId": "58241e8927f2a0a7589395455769c353301f7b19",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

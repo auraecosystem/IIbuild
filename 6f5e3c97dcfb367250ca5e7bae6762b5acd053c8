@@ -192,6 +192,24 @@
       "parentUuid": "326216bd_9f809f77",
       "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "541b9f53_428f3919",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1361,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-22T02:34:05Z",
+      "side": 1,
+      "message": "These races are not the end of the world and we operated just fine with them. However this is noise that might hide the actual race issue behind it eventually, so the purpose here is to clean up false positive.",
+      "parentUuid": "7989592f_a908154e",
+      "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

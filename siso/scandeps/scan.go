@@ -20,6 +20,12 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 )
 
+var scannerPool = sync.Pool{
+	New: func() interface{} {
+		return &scanner{}
+	},
+}
+
 // scanner is a C++ dependency scanner per request.
 type scanner struct {
 	fsview *fsview
@@ -69,6 +75,22 @@ type scanner struct {
 	names []string
 }
 
+func (s *scanner) reset() {
+	s.fsview = nil
+	s.dirstack = s.dirstack[:0]
+	s.maxDirstack = 0
+	s.inputs = s.inputs[:0]
+	clear(s.macros)
+	clear(s.included)
+	clear(s.macroUsed)
+	clear(s.macroInclude)
+	clear(s.macroDirs)
+	clear(s.nameDirs)
+	clear(s.hmaps)
+	s.ds = s.ds[:0]
+	s.names = s.names[:0]
+}
+
 // scanResult contains includes, defines directives required for scandeps
 // for an include file.
 type scanResult struct {
@@ -87,25 +109,54 @@ type scanResult struct {
 }
 
 func (fsys *filesystem) scanner(ctx context.Context, execRoot string, inputDeps map[string][]string, precomputedTrees []string) *scanner {
-	s := &scanner{
-		fsview: &fsview{
-			fs:               fsys,
-			execRoot:         execRoot,
-			inputDeps:        inputDeps,
-			precomputedTrees: precomputedTrees,
-			visited:          make(map[string]bool),
-			dirs:             make(map[string]bool),
-			files:            make(map[string]*scanResult),
-			topEnts:          make(map[string]*sync.Map),
-		},
-		macros:       make(map[string][]string),
-		included:     make(map[string]map[string]bool),
-		macroUsed:    make(map[string]map[string]bool),
-		macroInclude: make(map[string]bool),
-		macroDirs:    make(map[string][]string),
-		nameDirs:     make(map[string]int),
-		hmaps:        make(map[string][]string),
+	s := scannerPool.Get().(*scanner)
+	s.reset()
+
+	fv := fsviewPool.Get().(*fsview)
+	fv.reset()
+
+	s.fsview = fv
+
+	fv.fs = fsys
+	fv.execRoot = execRoot
+	fv.inputDeps = inputDeps
+	fv.precomputedTrees = append(fv.precomputedTrees, precomputedTrees...)
+
+	if fv.dirs == nil {
+		fv.dirs = make(map[string]bool)
 	}
+	if fv.files == nil {
+		fv.files = make(map[string]*scanResult)
+	}
+	if fv.topEnts == nil {
+		fv.topEnts = make(map[string]*sync.Map)
+	}
+	if fv.visited == nil {
+		fv.visited = make(map[string]bool)
+	}
+
+	if s.macros == nil {
+		s.macros = make(map[string][]string)
+	}
+	if s.included == nil {
+		s.included = make(map[string]map[string]bool)
+	}
+	if s.macroUsed == nil {
+		s.macroUsed = make(map[string]map[string]bool)
+	}
+	if s.macroInclude == nil {
+		s.macroInclude = make(map[string]bool)
+	}
+	if s.macroDirs == nil {
+		s.macroDirs = make(map[string][]string)
+	}
+	if s.nameDirs == nil {
+		s.nameDirs = make(map[string]int)
+	}
+	if s.hmaps == nil {
+		s.hmaps = make(map[string][]string)
+	}
+
 	for _, dir := range precomputedTrees {
 		s.fsview.addDir(ctx, dir, noSearchPath)
 	}

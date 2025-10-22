@@ -26,6 +26,26 @@ import (
 
 var cppScanSema = semaphore.New("cppscan", runtimex.NumCPU())
 
+var fsviewPool = sync.Pool{
+	New: func() interface{} {
+		return &fsview{}
+	},
+}
+
+func (fv *fsview) reset() {
+	fv.fs = nil
+	fv.execRoot = ""
+	fv.inputDeps = nil
+	fv.precomputedTrees = fv.precomputedTrees[:0]
+	fv.searchPaths = fv.searchPaths[:0]
+	fv.frameworkPaths = fv.frameworkPaths[:0]
+	clear(fv.dirs)
+	clear(fv.files)
+	clear(fv.topEnts)
+	clear(fv.visited)
+	fv.pathbuf.Reset()
+}
+
 // fsview is a view of filesystem per scandeps process.
 // It will reduce unnecessary contention to filesystem.
 type fsview struct {

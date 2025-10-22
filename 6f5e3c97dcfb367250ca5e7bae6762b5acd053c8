@@ -20,6 +20,57 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5277c659_24e44f3c",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:06:17Z",
+      "side": 1,
+      "message": "better not holding lock during log call\n\ns.mu.Lock()\nlogger :\u003d s.logger\ns.mu.Unlock()\nif logger !\u003d nil { ... }\n\nor might want to have helper method to get logger (or use atomic.Pointer?)",
+      "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f0474db3_0e7b523b",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:06:17Z",
+      "side": 1,
+      "message": "better to use glog.VDepth ?",
+      "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b8212e31_ebc8487b",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 524,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:06:17Z",
+      "side": 1,
+      "message": "ah, better to use glog.VDepth(1, ..)\n?",
+      "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5d5d059a_185e2b57",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 1
@@ -31,6 +82,24 @@
       "writtenOn": "2025-10-22T01:38:23Z",
       "side": 1,
       "message": "Is it not a solution to call grpclog.SetLoggerV2() here with glog? and call SetLoggerV2 again at L1382?",
+      "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dda872f4_3b146aef",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1361,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:06:17Z",
+      "side": 1,
+      "message": "logger is not created here yet?",
+      "parentUuid": "5d5d059a_185e2b57",
       "revId": "6f5e3c97dcfb367250ca5e7bae6762b5acd053c8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

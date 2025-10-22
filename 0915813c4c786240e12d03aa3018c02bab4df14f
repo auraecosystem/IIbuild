@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9762cccd_80361643",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1354,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T02:06:17Z",
+      "side": 0,
+      "message": "why remove this comments?",
+      "revId": "0915813c4c786240e12d03aa3018c02bab4df14f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

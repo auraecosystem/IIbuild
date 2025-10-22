@@ -381,8 +381,7 @@ func TestStat_NonExistentIntermediateDirectory(t *testing.T) {
 		t.Errorf("hfs.Stat(ctx, %q, %q)=_, %v; want %v", dir, "exist_dir/not_exist_dir/foo", err, fs.ErrNotExist)
 	}
 
-	// TODO(b/453883005): This should return fs.ErrNotExist instead of nil err.
-	if _, err := hfs.Stat(ctx, dir, "exist_dir/not_exist_dir"); err != nil {
+	if _, err := hfs.Stat(ctx, dir, "exist_dir/not_exist_dir"); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("hfs.Stat(ctx, %q, %q)=_, %v; want %v", dir, "exist_dir/not_exist_dir", err, fs.ErrNotExist)
 	}
 }
@@ -431,10 +430,10 @@ func BenchmarkStat(b *testing.B) {
 }
 
 func TestStatAllocs(t *testing.T) {
-	allocBase := 0.0
+	allocBase := 15.0
 	if runtime.GOOS == "windows" {
 		// TODO(ukai): why it has allocations on windows only?
-		allocBase = 7.0
+		allocBase += 7.0
 	}
 
 	ctx := t.Context()
@@ -2258,7 +2257,11 @@ func TestRemoveFlush(t *testing.T) {
 				}
 				return
 			}
-			if err != nil {
+			if name == "new-entry" {
+				if !errors.Is(err, fs.ErrNotExist) {
+					t.Errorf("Flush(ctx, dir, {%q})=%v; want %v", name, err, fs.ErrNotExist)
+				}
+			} else if err != nil {
 				t.Fatalf("Flush(ctx, dir, {%q})=%v; want nil err", name, err)
 			}
 			lfi, err := os.Lstat(filepath.Join(dir, name))

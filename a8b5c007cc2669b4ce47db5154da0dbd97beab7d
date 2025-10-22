@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af9a6245_ed51c492",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-22T03:04:15Z",
+      "side": 1,
+      "message": "it\u0027s for reducing memory allocation or escaping",
+      "revId": "a8b5c007cc2669b4ce47db5154da0dbd97beab7d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

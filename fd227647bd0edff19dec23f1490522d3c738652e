@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "427ab8a5_09198818",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-23T13:45:18Z",
+      "side": 1,
+      "message": "Probably, this CL fixed the Android build performance issue.\n\n```\n❯ hyperfine --export-json benchmarks.2025-10-23.json --runs\u003d3 \\\n-n siso --prepare \"rm -rf out.siso\" \"USE_RBE\u003dtrue USE_REWRAPPER\u003dtrue SOONG_NINJA\u003dsiso OUT_DIR\u003dout.siso m droid\"\nBenchmark 1: siso\n  Time (mean ± σ):     1554.055 s ± 33.675 s    [User: 50242.049 s, System: 16725.133 s]\n  Range (min … max):   1516.106 s … 1580.371 s    3 runs\n```\n\n- Ninja: 1564s\n- Siso without this fix: 1746s\n- Siso without weighted scheduling: 1985s",
+      "revId": "fd227647bd0edff19dec23f1490522d3c738652e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

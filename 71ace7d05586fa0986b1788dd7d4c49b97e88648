@@ -16,6 +16,24 @@
       "message": "why it adds more alloc?\nit seems not good",
       "revId": "71ace7d05586fa0986b1788dd7d4c49b97e88648",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "efbb7044_c14e3721",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 464,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-23T06:58:27Z",
+      "side": 1,
+      "message": "Changed to return err after creating entry for those path.",
+      "parentUuid": "767113ea_ab79c681",
+      "revId": "71ace7d05586fa0986b1788dd7d4c49b97e88648",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

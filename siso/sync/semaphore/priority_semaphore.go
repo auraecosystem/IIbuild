@@ -99,9 +99,7 @@ func NewPrioritized(name string, n int) *Prioritized {
 func (s *Prioritized) WaitAcquire(ctx context.Context, weight int) (context.Context, func(error), error) {
 	_, waitSpan := trace.NewSpan(ctx, s.waitSpanName)
 	waitSpan.SetAttr("weight", weight)
-	s.waits.Add(1)
 	defer waitSpan.Close(nil)
-	defer s.waits.Add(-1)
 	now := time.Now()
 
 	s.mu.Lock()
@@ -124,6 +122,9 @@ func (s *Prioritized) WaitAcquire(ctx context.Context, weight int) (context.Cont
 	}
 	heap.Push(&s.pq, req)
 	s.mu.Unlock()
+
+	s.waits.Add(1)
+	defer s.waits.Add(-1)
 
 	select {
 	case tid := <-req.ready:

@@ -16,6 +16,24 @@
       "message": "can we move waitSpan too?",
       "revId": "6631ccd7b44ac88f02e1e725644ac066c8042d59",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e81a6249_7b0e15c4",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-23T08:57:12Z",
+      "side": 1,
+      "message": "Actually, it\u0027s not that wrong that waits gets incremented at the beginning of the function. There can be \"wait\" time for s.mu.Lock(). Will revert the change.",
+      "parentUuid": "8f452507_c6d8fbdf",
+      "revId": "6631ccd7b44ac88f02e1e725644ac066c8042d59",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

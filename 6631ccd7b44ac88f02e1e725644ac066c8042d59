@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8f452507_c6d8fbdf",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-23T08:50:43Z",
+      "side": 1,
+      "message": "can we move waitSpan too?",
+      "revId": "6631ccd7b44ac88f02e1e725644ac066c8042d59",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

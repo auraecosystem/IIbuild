@@ -465,7 +465,7 @@ func (b numBytes) String() string {
 }
 
 // Build builds args with the name.
-func (b *Builder) Build(ctx context.Context, name string, args ...string) (err error) {
+func (b *Builder) Build(ctx context.Context, name string, knownWeights map[string]int, args ...string) (err error) {
 	started := time.Now()
 	b.statusReporter.BuildStarted()
 	defer b.statusReporter.BuildFinished()
@@ -504,11 +504,28 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 
 	// scheduling
 	// TODO: run asynchronously?
+	knownTargetWeights := make(map[Target]int)
+	if len(knownWeights) > 0 {
+		paths := make([]string, 0, len(knownWeights))
+		for path := range knownWeights {
+			paths = append(paths, path)
+		}
+		targets, err := b.graph.Targets(ctx, paths...)
+		if err != nil {
+			clog.Warningf(ctx, "failed to get targets for known weights: %v", err)
+		}
+		for i, path := range paths {
+			if i < len(targets) {
+				knownTargetWeights[targets[i]] = knownWeights[path]
+			}
+		}
+	}
 	schedOpts := schedulerOption{
-		NumTargets: b.graph.NumTargets(),
-		Path:       b.path,
-		HashFS:     b.hashFS,
-		Prepare:    b.prepare,
+		NumTargets:   b.graph.NumTargets(),
+		Path:         b.path,
+		HashFS:       b.hashFS,
+		Prepare:      b.prepare,
+		KnownWeights: knownTargetWeights,
 	}
 	sched := newScheduler(ctx, schedOpts)
 	err = schedule(ctx, sched, b.graph, args...)

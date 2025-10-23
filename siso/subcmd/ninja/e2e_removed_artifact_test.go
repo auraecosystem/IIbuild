@@ -42,9 +42,9 @@ func TestBuild_RemovedArtifact(t *testing.T) {
 				t.Fatalf("b.Close()=%v; want nil err", err)
 			}
 		}()
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		if err != nil {
-			t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
+			t.Fatalf(`b.Build(ctx, "build", nil, "all")=%v; want nil err`, err)
 		}
 		_, err = os.Stat(filepath.Join(dir, "out/siso/output1"))
 		if err != nil {
@@ -80,9 +80,9 @@ func TestBuild_RemovedArtifact(t *testing.T) {
 				t.Fatalf("b.Close()=%v; want nil err", err)
 			}
 		}()
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		if err != nil {
-			t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
+			t.Fatalf(`b.Build(ctx, "build", nil, "all")=%v; want nil err`, err)
 		}
 		_, err = os.Stat(filepath.Join(dir, "out/siso/output1"))
 		if err != nil {

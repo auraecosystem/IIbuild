@@ -29,7 +29,7 @@ func TestBuild_MultiOut(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer b.Close()
-	err = b.Build(ctx, "build", "all")
+	err = b.Build(ctx, "build", nil, "all")
 	if err != nil {
 		t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
 	}

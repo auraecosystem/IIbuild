@@ -56,9 +56,9 @@ func TestBuild_Restat(t *testing.T) {
 				t.Errorf("b.Close()=%v", err)
 			}
 		}()
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		if err != nil {
-			t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
+			t.Fatalf(`b.Build(ctx, "build", nil, "all")=%v; want nil err`, err)
 		}
 		if err := exists("foo.out"); err != nil {
 			t.Errorf("foo.out doesn't exist: %v", err)
@@ -87,9 +87,9 @@ func TestBuild_Restat(t *testing.T) {
 			}
 		}()
 
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		if err != nil {
-			t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
+			t.Fatalf(`b.Build(ctx, "build", nil, "all")=%v; want nil err`, err)
 		}
 		stat := b.Stats()
 		if stat.Skipped != 2 { // all(phony) and bar.out
@@ -136,9 +136,9 @@ func TestBuild_Restat(t *testing.T) {
 				t.Errorf("b.Close()=%v", err)
 			}
 		}()
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		if err != nil {
-			t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
+			t.Fatalf(`b.Build(ctx, "build", nil, "all")=%v; want nil err`, err)
 		}
 		stat := b.Stats()
 		if stat.Skipped != 1 { // all(phony)
@@ -209,9 +209,9 @@ func TestBuild_Restat_RestatContent(t *testing.T) {
 				t.Errorf("b.Close()=%v", err)
 			}
 		}()
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		if err != nil {
-			t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
+			t.Fatalf(`b.Build(ctx, "build", nil, "all")=%v; want nil err`, err)
 		}
 		if err := exists("foo.out"); err != nil {
 			t.Errorf("foo.out doesn't exist: %v", err)
@@ -240,9 +240,9 @@ func TestBuild_Restat_RestatContent(t *testing.T) {
 			}
 		}()
 
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		if err != nil {
-			t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
+			t.Fatalf(`b.Build(ctx, "build", nil, "all")=%v; want nil err`, err)
 		}
 		stat := b.Stats()
 		if stat.Skipped != 2 { // all(phony) and bar.out
@@ -289,9 +289,9 @@ func TestBuild_Restat_RestatContent(t *testing.T) {
 				t.Errorf("b.Close()=%v", err)
 			}
 		}()
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		if err != nil {
-			t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
+			t.Fatalf(`b.Build(ctx, "build", nil, "all")=%v; want nil err`, err)
 		}
 		stat := b.Stats()
 		if stat.Skipped != 1 { // all(phony)
@@ -363,9 +363,9 @@ func TestBuild_RestatMultiout(t *testing.T) {
 				t.Errorf("b.Close()=%v", err)
 			}
 		}()
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		if err != nil {
-			t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
+			t.Fatalf(`b.Build(ctx, "build", nil, "all")=%v; want nil err`, err)
 		}
 		if err := exists("foo.out"); err != nil {
 			t.Errorf("foo.out doesn't exist: %v", err)
@@ -401,9 +401,9 @@ func TestBuild_RestatMultiout(t *testing.T) {
 			}
 		}()
 
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		if err != nil {
-			t.Fatalf(`b.Build(ctx, "build", "all")=%v; want nil err`, err)
+			t.Fatalf(`b.Build(ctx, "build", nil, "all")=%v; want nil err`, err)
 		}
 		stat := b.Stats()
 		if stat.Skipped != 1 { // all(phony)

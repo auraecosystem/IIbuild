@@ -121,7 +121,7 @@ type Command struct {
 	offline         bool
 	fastNop         bool
 	fastLocal       bool
-	fastLastFailure bool
+	fastLastFailure bool // TODO: Always prioritize last failed targets.
 	fastExit        bool
 
 	quiet           bool
@@ -1061,7 +1061,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 }
 
 type runNinjaOpts struct {
-	// build the last failed targets first.
+	// prioritize the last failed targets and their dependencies.
 	checkFailedTargets []string
 
 	// whether to perform cleandead or not.
@@ -1076,7 +1076,6 @@ type runNinjaOpts struct {
 }
 
 func runNinja(ctx context.Context, fname string, graph *ninjabuild.Graph, bopts build.Options, targets []string, nopts runNinjaOpts) (build.Stats, error) {
-	var stats build.Stats
 	spin := ui.Default.NewSpinner()
 
 	builddir := graph.Binding("builddir")
@@ -1099,50 +1098,14 @@ func runNinja(ctx context.Context, fname string, graph *ninjabuild.Graph, bopts 
 
 	for {
 		clog.Infof(ctx, "build starts")
+		knownWeights := make(map[string]int)
 		if len(nopts.checkFailedTargets) > 0 {
-			failedTargets := nopts.checkFailedTargets
-			ui.Default.PrintLines(fmt.Sprintf("Building last failed targets: %s...\n", failedTargets))
-			var err error
-			stats, err = doBuild(ctx, graph, bopts, nopts, failedTargets...)
-			if errors.Is(err, build.ErrManifest) {
-				return stats, err
-			}
-			if errors.Is(err, build.ErrManifestModified) {
-				if bopts.DryRun {
-					return stats, nil
-				}
-				clog.Infof(ctx, "%s modified.", fname)
-				spin.Start("reloading")
-				err := graph.Reload(ctx)
-				if err != nil {
-					spin.Stop(err)
-					return stats, err
-				}
-				spin.Stop(nil)
-				ui.Default.PrintLines("\n", "\n")
-				clog.Infof(ctx, "reload done. build retry")
-				continue
-			}
-			var errBuild buildError
-			if errors.As(err, &errBuild) {
-				var stepError build.StepError
-				if errors.As(errBuild.err, &stepError) {
-					// last failed is not fixed yet.
-					return stats, err
-				}
-			}
-			nopts.checkFailedTargets = nil
-			if err != nil {
-				ui.Default.PrintLines(fmt.Sprintf(" %s: %s: %v\n\n", ui.SGR(ui.Yellow, "err in last failed targets, rebuild again"), failedTargets, err))
-			} else {
-				ui.Default.PrintLines(fmt.Sprintf(" %s: %s\n\n", ui.SGR(ui.Green, "last failed targets fixed"), failedTargets))
-			}
-			err = graph.Reset(ctx)
-			if err != nil {
-				return stats, err
+			ui.Default.PrintLines(fmt.Sprintf("Prioritizing last failed targets: %s...\n", nopts.checkFailedTargets))
+			for _, target := range nopts.checkFailedTargets {
+				knownWeights[target] = math.MaxInt
 			}
 		}
-		stats, err := doBuild(ctx, graph, bopts, nopts, targets...)
+		stats, err := doBuild(ctx, graph, bopts, nopts, knownWeights, targets...)
 		if errors.Is(err, build.ErrManifestModified) {
 			if bopts.DryRun {
 				return stats, nil
@@ -1770,7 +1733,7 @@ func rebuildManifest(ctx context.Context, graph *ninjabuild.Graph, bopts build.O
 		return err
 	}
 
-	err = mfb.Build(ctx, "rebuild manifest", graph.Filename())
+	err = mfb.Build(ctx, "rebuild manifest", nil, graph.Filename())
 	cerr := mfb.Close()
 	if cerr != nil {
 		return fmt.Errorf("failed to close builder: %w", cerr)
@@ -1778,7 +1741,7 @@ func rebuildManifest(ctx context.Context, graph *ninjabuild.Graph, bopts build.O
 	return err
 }
 
-func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, nopts runNinjaOpts, args ...string) (stats build.Stats, err error) {
+func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, nopts runNinjaOpts, knownWeights map[string]int, args ...string) (stats build.Stats, err error) {
 	err = rebuildManifest(ctx, graph, bopts)
 	if err != nil {
 		return stats, err
@@ -1839,7 +1802,7 @@ func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, 
 		}
 	}(ctx)
 	// prof := newCPUProfiler(ctx, "build")
-	err = b.Build(ctx, "build", args...)
+	err = b.Build(ctx, "build", knownWeights, args...)
 	// prof.stop(ctx)
 
 	if err != nil {

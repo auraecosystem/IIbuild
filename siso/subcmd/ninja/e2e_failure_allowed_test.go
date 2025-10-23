@@ -33,9 +33,9 @@ func TestBuild_SwallowFailures(t *testing.T) {
 			t.Fatalf("b.Close()=%v; want nil err", err)
 		}
 	}()
-	err = b.Build(ctx, "build", "all")
+	err = b.Build(ctx, "build", nil, "all")
 	if err == nil {
-		t.Fatal(`b.Build(ctx, "build", "all")=nil, want err`)
+		t.Fatal(`b.Build(ctx, "build", nil, "all")=nil, want err`)
 	}
 
 	stats := b.Stats()
@@ -64,9 +64,9 @@ func TestBuild_SwallowFailuresLimit(t *testing.T) {
 			t.Fatalf("b.Close()=%v; want nil err", err)
 		}
 	}()
-	err = b.Build(ctx, "build", "all")
+	err = b.Build(ctx, "build", nil, "all")
 	if err == nil {
-		t.Fatal(`b.Build(ctx, "build", "all")=nil, want err`)
+		t.Fatal(`b.Build(ctx, "build", nil, "all")=nil, want err`)
 	}
 
 	stats := b.Stats()
@@ -92,9 +92,9 @@ func TestBuild_KeepGoing(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer b.Close()
-	err = b.Build(ctx, "build", "all")
+	err = b.Build(ctx, "build", nil, "all")
 	if err == nil {
-		t.Fatal(`b.Build(ctx, "build", "all")=nil, want err`)
+		t.Fatal(`b.Build(ctx, "build", nil, "all")=nil, want err`)
 	}
 
 	stats := b.Stats()

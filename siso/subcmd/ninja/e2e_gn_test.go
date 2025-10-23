@@ -44,7 +44,7 @@ func TestBuild_GNGen(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		err = manifestBuild.Build(ctx, "rebuild manifest", "build.ninja")
+		err = manifestBuild.Build(ctx, "rebuild manifest", nil, "build.ninja")
 		manifestBuild.Close()
 		stats := manifestBuild.Stats()
 		if errors.Is(err, build.ErrManifestModified) {
@@ -62,7 +62,7 @@ func TestBuild_GNGen(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer b.Close()
-		err = b.Build(ctx, "build", "all")
+		err = b.Build(ctx, "build", nil, "all")
 		stats = b.Stats()
 		var metrics []build.StepMetric
 		dec := json.NewDecoder(bytes.NewReader(metricsBuffer.buf.Bytes()))

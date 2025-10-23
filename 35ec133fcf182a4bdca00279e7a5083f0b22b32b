@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "76e22e2e_4e10639d",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 522,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-23T13:54:16Z",
+      "side": 1,
+      "message": "It might be better to get target one by one as b.graph.Targets() may not return all targets for the paths.",
+      "range": {
+        "startLine": 509,
+        "startChar": 0,
+        "endLine": 522,
+        "endChar": 0
+      },
+      "revId": "35ec133fcf182a4bdca00279e7a5083f0b22b32b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "46444d99_ead66439",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1065,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-23T13:54:16Z",
+      "side": 1,
+      "message": "It may make sense to move this to `build.Options`.",
+      "range": {
+        "startLine": 1065,
+        "startChar": 1,
+        "endLine": 1065,
+        "endChar": 19
+      },
+      "revId": "35ec133fcf182a4bdca00279e7a5083f0b22b32b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

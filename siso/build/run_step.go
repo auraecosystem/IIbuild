@@ -213,6 +213,15 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 			return fmt.Errorf("%s emit stdout/stderr", step)
 		}
 	}
+	if b.lastFailureTargets != nil {
+		for _, out := range step.def.Outputs(ctx) {
+			wdOut := b.path.MaybeToWD(ctx, out)
+			if _, ok := b.lastFailureTargets[wdOut]; ok {
+				ui.Default.PrintLines(fmt.Sprintf(ui.SGR(ui.Green, "last failed target fixed: %s\n\n"), wdOut))
+				delete(b.lastFailureTargets, wdOut)
+			}
+		}
+	}
 	b.plan.completeStep(ctx, step)
 	return nil
 }

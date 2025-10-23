@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -144,6 +145,9 @@ type Options struct {
 
 	// Upload Build Ninja files over REAPI
 	UploadBuildNinjaFiles bool
+
+	// FastLastFailureTargets is a list of targets that failed in the previous build.
+	FastLastFailureTargets []string
 }
 
 // Builder is a builder.
@@ -232,12 +236,13 @@ type Builder struct {
 
 	fastExit bool
 
-	prepare               bool
-	verbose               bool
-	verboseFailures       bool
-	dryRun                bool
-	strictRemote          bool
-	UploadBuildNinjaFiles bool
+	prepare                bool
+	verbose                bool
+	verboseFailures        bool
+	dryRun                 bool
+	strictRemote           bool
+	UploadBuildNinjaFiles  bool
+	fastLastFailureTargets []string
 
 	failures failures
 
@@ -357,34 +362,35 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		actionSalt:         opts.ActionSalt,
 		reapiclient:        opts.REAPIClient,
 
-		outputLocal:           opts.OutputLocal,
-		cacheSema:             semaphore.New("cache", opts.Limits.Cache),
-		cache:                 opts.Cache,
-		failureSummaryWriter:  opts.FailureSummaryWriter,
-		failedCommandsWriter:  opts.FailedCommandsWriter,
-		outputLogWriter:       opts.OutputLogWriter,
-		explainWriter:         ew,
-		ninjaLogWriter:        nw,
-		localexecLogWriter:    lelw,
-		metricsJSONWriter:     mw,
-		traceExporter:         opts.TraceExporter,
-		traceEvents:           newTraceEvents(opts.TraceJSON, opts.Metadata),
-		traceStats:            newTraceStats(),
-		tracePprof:            newTracePprof(opts.Pprof),
-		pprofUploader:         opts.PprofUploader,
-		resultstoreUploader:   opts.ResultstoreUploader,
-		clobber:               opts.Clobber,
-		fastExit:              opts.FastExit,
-		prepare:               opts.Prepare,
-		verbose:               opts.Verbose,
-		verboseFailures:       opts.VerboseFailures,
-		dryRun:                opts.DryRun,
-		strictRemote:          opts.StrictRemote,
-		failures:              failures{allowed: opts.FailuresAllowed},
-		keepRSP:               opts.KeepRSP,
-		keepDepfile:           opts.KeepDepfile,
-		rebuildManifest:       opts.RebuildManifest,
-		UploadBuildNinjaFiles: opts.UploadBuildNinjaFiles,
+		outputLocal:            opts.OutputLocal,
+		cacheSema:              semaphore.New("cache", opts.Limits.Cache),
+		cache:                  opts.Cache,
+		failureSummaryWriter:   opts.FailureSummaryWriter,
+		failedCommandsWriter:   opts.FailedCommandsWriter,
+		outputLogWriter:        opts.OutputLogWriter,
+		explainWriter:          ew,
+		ninjaLogWriter:         nw,
+		localexecLogWriter:     lelw,
+		metricsJSONWriter:      mw,
+		traceExporter:          opts.TraceExporter,
+		traceEvents:            newTraceEvents(opts.TraceJSON, opts.Metadata),
+		traceStats:             newTraceStats(),
+		tracePprof:             newTracePprof(opts.Pprof),
+		pprofUploader:          opts.PprofUploader,
+		resultstoreUploader:    opts.ResultstoreUploader,
+		clobber:                opts.Clobber,
+		fastExit:               opts.FastExit,
+		prepare:                opts.Prepare,
+		verbose:                opts.Verbose,
+		verboseFailures:        opts.VerboseFailures,
+		dryRun:                 opts.DryRun,
+		strictRemote:           opts.StrictRemote,
+		failures:               failures{allowed: opts.FailuresAllowed},
+		keepRSP:                opts.KeepRSP,
+		keepDepfile:            opts.KeepDepfile,
+		rebuildManifest:        opts.RebuildManifest,
+		UploadBuildNinjaFiles:  opts.UploadBuildNinjaFiles,
+		fastLastFailureTargets: opts.FastLastFailureTargets,
 	}
 	if opts.Limits.StartLocal > 0 {
 		b.startLocalCounter.Store(int32(opts.Limits.StartLocal))
@@ -504,11 +510,22 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 
 	// scheduling
 	// TODO: run asynchronously?
+	knownTargetWeights := make(map[Target]int)
+	if len(b.fastLastFailureTargets) > 0 {
+		targets, err := b.graph.Targets(ctx, b.fastLastFailureTargets...)
+		if err != nil {
+			clog.Warningf(ctx, "failed to get targets for known weights: %v", err)
+		}
+		for _, t := range targets {
+			knownTargetWeights[t] = math.MaxInt
+		}
+	}
 	schedOpts := schedulerOption{
-		NumTargets: b.graph.NumTargets(),
-		Path:       b.path,
-		HashFS:     b.hashFS,
-		Prepare:    b.prepare,
+		NumTargets:   b.graph.NumTargets(),
+		Path:         b.path,
+		HashFS:       b.hashFS,
+		Prepare:      b.prepare,
+		KnownWeights: knownTargetWeights,
 	}
 	sched := newScheduler(ctx, schedOpts)
 	err = schedule(ctx, sched, b.graph, args...)

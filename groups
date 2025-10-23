@@ -1,4 +1,5 @@
 # UUID                  	Group Name
 #
+mdb:chrome-build-admin  	mdb/chrome-build-admin
 mdb:chrome-git-admins   	mdb/chrome-git-admins
 mdb:copybara-git-writers	mdb/copybara-git-writers

@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -144,6 +145,9 @@ type Options struct {
 
 	// Upload Build Ninja files over REAPI
 	UploadBuildNinjaFiles bool
+
+	// LastFailureTargets is a list of targets that failed in the previous build.
+	LastFailureTargets []string
 }
 
 // Builder is a builder.
@@ -238,6 +242,7 @@ type Builder struct {
 	dryRun                bool
 	strictRemote          bool
 	UploadBuildNinjaFiles bool
+	lastFailureTargets    []string
 
 	failures failures
 
@@ -385,6 +390,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		keepDepfile:           opts.KeepDepfile,
 		rebuildManifest:       opts.RebuildManifest,
 		UploadBuildNinjaFiles: opts.UploadBuildNinjaFiles,
+		lastFailureTargets:    opts.LastFailureTargets,
 	}
 	if opts.Limits.StartLocal > 0 {
 		b.startLocalCounter.Store(int32(opts.Limits.StartLocal))
@@ -504,11 +510,22 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 
 	// scheduling
 	// TODO: run asynchronously?
+	knownTargetWeights := make(map[Target]int)
+	if len(b.lastFailureTargets) > 0 {
+		targets, err := b.graph.Targets(ctx, b.lastFailureTargets...)
+		if err != nil {
+			clog.Warningf(ctx, "failed to get targets for known weights: %v", err)
+		}
+		for _, t := range targets {
+			knownTargetWeights[t] = math.MaxInt
+		}
+	}
 	schedOpts := schedulerOption{
-		NumTargets: b.graph.NumTargets(),
-		Path:       b.path,
-		HashFS:     b.hashFS,
-		Prepare:    b.prepare,
+		NumTargets:   b.graph.NumTargets(),
+		Path:         b.path,
+		HashFS:       b.hashFS,
+		Prepare:      b.prepare,
+		KnownWeights: knownTargetWeights,
 	}
 	sched := newScheduler(ctx, schedOpts)
 	err = schedule(ctx, sched, b.graph, args...)

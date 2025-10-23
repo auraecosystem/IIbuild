@@ -26,6 +26,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"text/tabwriter"
 	"time"
 
@@ -452,6 +453,30 @@ func (f *batchFlag) Set(v string) error {
 }
 
 func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
+	// Cleanup function to run after serial cleanups in parallel.
+	var pCleanups []func()
+	// Cleanup function to run in LIFO order before parallel cleanups.
+	var sCleanups []func()
+
+	defer func() {
+		// Run serial cleanups first in LIFO order.
+		slices.Reverse(sCleanups)
+		for _, cleanup := range sCleanups {
+			cleanup()
+		}
+
+		// Run parallel cleanups in parallel.
+		var wg sync.WaitGroup
+		for _, cleanup := range pCleanups {
+			wg.Add(1)
+			go func(cl func()) {
+				defer wg.Done()
+				cl()
+			}(cleanup)
+		}
+		wg.Wait()
+	}()
+
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer signals.HandleInterrupt(ctx, func() {
 		cancel(errInterrupted{})
@@ -593,7 +618,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if err != nil {
 		return stats, err
 	}
-	defer resetCrashOutput()
+	sCleanups = append(sCleanups, resetCrashOutput)
 
 	buildPath := build.NewPath(execRoot, c.dir)
 
@@ -644,7 +669,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		} else {
 			// use stderr for confirm no-op step. b/288534744
 			ui.Default.Warningf("%s\n", loggerURL)
-			defer done()
+			pCleanups = append(pCleanups, done)
 			ctx = logCtx
 		}
 	}
@@ -703,7 +728,8 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 			return stats, err
 		}
 		ui.Default.Warningf("https://btx.cloud.google.com/invocations/%s\n", c.buildID)
-		defer func() {
+		sCleanups = append(sCleanups, func() {
+			spin := ui.Default.NewSpinner()
 			spin.Start("finishing upload to resultstore")
 			exitCode := 0
 			if err != nil {
@@ -714,7 +740,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 				clog.Warningf(ctx, "failed to close resultstore: %v", cerr)
 			}
 			spin.Stop(cerr)
-		}()
+		})
 	}
 	if c.enableCloudProfiler {
 		c.initCloudProfiler(ctx, projectID, credential)
@@ -737,35 +763,36 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		if err != nil {
 			return stats, err
 		}
-		defer func() {
+		// Export all the metrics before shutting down as we still need the cloud logger to be present.
+		sCleanups = append(sCleanups, func() {
 			// Report build metrics.
 			var cacheHitRatio float64
 			if stats.CacheHit+stats.Remote > 0 {
 				cacheHitRatio = float64(stats.CacheHit) / float64(stats.CacheHit+stats.Remote)
 			}
 			isErr := err != nil && !errors.Is(err, errNothingToDo)
-			shutdownStart := time.Now()
 			monitoring.ExportBuildMetrics(ctx, time.Since(c.started), cacheHitRatio, isErr)
-
-			spin.Start("finishing upload metrics to Cloud monitoring")
+		})
+		pCleanups = append(pCleanups, func() {
+			shutdownStart := time.Now()
 			cerr := e.Shutdown(ctx)
 			shutdownDuration := time.Since(shutdownStart)
-			clog.Infof(ctx, "cloud monitoring shutdown took: %s", shutdownDuration)
+			// Cloud logger is getting shut down in parallel, report locally.
+			log.Infof("cloud monitoring shutdown took: %s", shutdownDuration)
 			if cerr != nil {
-				clog.Warningf(ctx, "failed to close Cloud monitoring exporter: %v", cerr)
+				log.Warningf("failed to close Cloud monitoring exporter: %v", cerr)
 			}
-			spin.Stop(cerr)
-		}()
+		})
 	}
 	var traceExporter *trace.Exporter
 	if c.enableCloudTrace {
 		traceExporter = c.initCloudTrace(ctx, projectID, credential)
-		defer func() {
+		sCleanups = append(sCleanups, func() {
 			closeStart := time.Now()
 			traceExporter.Close(ctx)
 			closeDuration := time.Since(closeStart)
 			clog.Infof(ctx, "cloud trace shutdown took: %s", closeDuration)
-		}()
+		})
 	}
 	// upload build pprof
 
@@ -802,12 +829,12 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if err != nil {
 		return stats, err
 	}
-	defer func() {
+	sCleanups = append(sCleanups, func() {
 		err := ds.Close(ctx)
 		if err != nil {
 			clog.Errorf(ctx, "close datasource: %v", err)
 		}
-	}()
+	})
 	c.fsopt.DataSource = ds
 	c.fsopt.OutputLocal, err = c.initOutputLocal()
 	if err != nil {
@@ -900,7 +927,11 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if err != nil {
 		return stats, err
 	}
-	defer func() {
+	sCleanups = append(sCleanups, func() {
+		hashFS.SetBuildTargets(ctx, targets, !c.dryRun && c.subtool == "" && !c.prepare && err == nil)
+		if herr := hashFS.Close(ctx); herr != nil {
+			clog.Errorf(ctx, "close hashfs: %v", herr)
+		}
 		if c.dryRun {
 			return
 		}
@@ -941,14 +972,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 				clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
 			}
 		}
-	}()
-	defer func() {
-		hashFS.SetBuildTargets(ctx, targets, !c.dryRun && c.subtool == "" && !c.prepare && err == nil)
-		err := hashFS.Close(ctx)
-		if err != nil {
-			clog.Errorf(ctx, "close hashfs: %v", err)
-		}
-	}()
+	})
 	hashFSErr := hashFS.LoadErr()
 	if hashFSErr != nil {
 		ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("unable to do incremental build as fs state is corrupted: %v\n", hashFSErr)))
@@ -968,7 +992,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	}
 
 	if c.resultstoreUploader != nil {
-		defer func() {
+		sCleanups = append(sCleanups, func() {
 			var ents []merkletree.Entry
 
 			var files []string
@@ -993,19 +1017,19 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 				clog.Warningf(ctx, "failed to upload results: %v", uerr)
 			}
 			spin.Stop(uerr)
-		}()
+		})
 	}
 
 	bopts, done, err := c.initBuildOpts(ctx, projectID, buildPath, config, ds, hashFS, limits, traceExporter)
 	if err != nil {
 		return stats, err
 	}
-	defer done(&err)
+	sCleanups = append(sCleanups, func() { done(&err) })
 	spin.Start("loading/recompacting deps log")
 	err = eg.Wait()
 	spin.Stop(err)
 	if localDepsLog != nil {
-		defer localDepsLog.Close()
+		sCleanups = append(sCleanups, func() { localDepsLog.Close() })
 	}
 	// TODO(b/286501388): init concurrently for .siso_config/.siso_filegroups, build.ninja.
 	if c.fsopt.KeepTainted {

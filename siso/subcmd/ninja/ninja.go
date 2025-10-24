@@ -996,6 +996,36 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		}()
 	}
 
+	// TODO: Measure time to read the metricsJSON.
+	// TODO: Read from all metrics JSON or read from a dedicated file.
+	knownTargetWeights := make(map[string]int)
+	metricsFile := c.logFilename(c.metricsJSON, "")
+	if _, err := os.Stat(metricsFile); err == nil {
+		b, err := os.ReadFile(metricsFile)
+		if err != nil {
+			clog.Warningf(ctx, "failed to read metrics file %s: %v", metricsFile, err)
+		} else {
+			for _, line := range bytes.Split(b, []byte{'\n'}) {
+				if len(line) == 0 {
+					continue
+				}
+				var m build.StepMetric
+				err := json.Unmarshal(line, &m)
+				if err != nil {
+					clog.Warningf(ctx, "failed to parse metrics line: %q: %v", line, err)
+					continue
+				}
+				if m.Output != "" {
+					w := int(time.Duration(m.Duration).Milliseconds())
+					if w < 1 {
+						w = 1
+					}
+					knownTargetWeights[m.Output] = w
+				}
+			}
+		}
+	}
+
 	bopts, done, err := c.initBuildOpts(ctx, projectID, buildPath, config, ds, hashFS, limits, traceExporter)
 	if err != nil {
 		return stats, err
@@ -1044,8 +1074,14 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		if len(lastFailedTargets) > 0 {
 			bopts.LastFailureTargets = lastFailedTargets
 			ui.Default.PrintLines(fmt.Sprintf(ui.SGR(ui.Yellow, "Prioritizing last failed targets: %s\n"), lastFailedTargets))
+			// The highest priority will be set to the last failred targets.
+			for _, t := range lastFailedTargets {
+				knownTargetWeights[t] = math.MaxInt
+			}
 		}
 	}
+	bopts.KnownTargetWeights = knownTargetWeights
+
 	err = os.Remove(failedTargetsFilename)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		clog.Warningf(ctx, "failed to remove %s: %v", failedTargetsFilename, err)

@@ -12,8 +12,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"maps"
-	"math"
 	"net/http"
 	"net/url"
 	"os"
@@ -149,6 +147,9 @@ type Options struct {
 
 	// LastFailureTargets is a list of targets that failed in the previous build.
 	LastFailureTargets []string
+
+	// KnownTargetWeights is a map from target path to its weight.
+	KnownTargetWeights map[string]int
 }
 
 // Builder is a builder.
@@ -252,6 +253,7 @@ type Builder struct {
 
 	rebuildManifest string
 
+	knownTargetWeights map[string]int
 	lastFailureTargets map[string]struct{}
 }
 
@@ -392,6 +394,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		keepDepfile:           opts.KeepDepfile,
 		rebuildManifest:       opts.RebuildManifest,
 		UploadBuildNinjaFiles: opts.UploadBuildNinjaFiles,
+		knownTargetWeights:    opts.KnownTargetWeights,
 		lastFailureTargets:    make(map[string]struct{}),
 	}
 	for _, t := range opts.LastFailureTargets {
@@ -515,15 +518,23 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 
 	// scheduling
 	// TODO: run asynchronously?
+
+	// Create knownTargetWeights from the durations of the previous build.
 	knownTargetWeights := make(map[Target]int)
-	if len(b.lastFailureTargets) > 0 {
-		targets, err := b.graph.Targets(ctx, slices.Collect(maps.Keys(b.lastFailureTargets))...)
-		if err != nil {
-			clog.Warningf(ctx, "failed to get targets for known weights: %v", err)
+	if len(b.knownTargetWeights) > 0 {
+		for p, w := range b.knownTargetWeights {
+			t, err := b.graph.Targets(ctx, p)
+			if err != nil {
+				clog.Warningf(ctx, "failed to find target for %q: %v\n", p, err)
+				continue
+			}
+			if len(t) == 0 {
+				clog.Warningf(ctx, "failed to find target for %q without error\n", p)
+				continue
+			}
+			knownTargetWeights[t[0]] = w
 		}
-		for _, t := range targets {
-			knownTargetWeights[t] = math.MaxInt
-		}
+
 	}
 	schedOpts := schedulerOption{
 		NumTargets:   b.graph.NumTargets(),

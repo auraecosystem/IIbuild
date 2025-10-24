@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3106290d_a817f430",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T05:28:11Z",
+      "side": 1,
+      "message": "You can associate http://b/348530235.",
+      "revId": "5dd5d36e1362fa8cba9e7d59a492d3f9aec17637",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1976a5d8_59c671a8",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 1

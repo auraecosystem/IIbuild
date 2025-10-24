@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62dfa34f_5d8c3972",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 648,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T05:44:35Z",
+      "side": 1,
+      "message": "nit: closeStart, closeDuration may sound more make sense for closing.",
+      "range": {
+        "startLine": 648,
+        "startChar": 4,
+        "endLine": 648,
+        "endChar": 16
+      },
+      "revId": "05fb106665b95c83b8472633665ce0b3029a0864",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e34f5fc1_649b1c67",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 652,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T05:44:35Z",
+      "side": 1,
+      "message": "Why not measuring this inside done() in initCloudLogging?",
+      "range": {
+        "startLine": 648,
+        "startChar": 0,
+        "endLine": 652,
+        "endChar": 0
+      },
+      "revId": "05fb106665b95c83b8472633665ce0b3029a0864",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cbc98f2b_86f98e5d",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 758,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T05:44:35Z",
+      "side": 1,
+      "message": "nit: shutdown",
+      "range": {
+        "startLine": 758,
+        "startChar": 37,
+        "endLine": 758,
+        "endChar": 44
+      },
+      "revId": "05fb106665b95c83b8472633665ce0b3029a0864",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de1505ea_8c5b8af7",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 769,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T05:44:35Z",
+      "side": 1,
+      "message": "nit: closeStart",
+      "range": {
+        "startLine": 769,
+        "startChar": 3,
+        "endLine": 769,
+        "endChar": 15
+      },
+      "revId": "05fb106665b95c83b8472633665ce0b3029a0864",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1644b3cd_a8c63a7e",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 771,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T05:44:35Z",
+      "side": 1,
+      "message": "nit: closeDuration",
+      "range": {
+        "startLine": 771,
+        "startChar": 3,
+        "endLine": 771,
+        "endChar": 18
+      },
+      "revId": "05fb106665b95c83b8472633665ce0b3029a0864",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

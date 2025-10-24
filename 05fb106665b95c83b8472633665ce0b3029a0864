@@ -50,6 +50,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "6e980fdd_59fa62dd",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 651,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T06:33:47Z",
+      "side": 1,
+      "message": "You can\u0027t use clog here after closing it.",
+      "range": {
+        "startLine": 651,
+        "startChar": 4,
+        "endLine": 651,
+        "endChar": 8
+      },
+      "revId": "05fb106665b95c83b8472633665ce0b3029a0864",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e34f5fc1_649b1c67",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 2
@@ -85,6 +108,30 @@
       "side": 1,
       "message": "I just find this tight statement more obvious. If I drop it inside done() then it will be quite wide apart.",
       "parentUuid": "e34f5fc1_649b1c67",
+      "range": {
+        "startLine": 648,
+        "startChar": 0,
+        "endLine": 652,
+        "endChar": 0
+      },
+      "revId": "05fb106665b95c83b8472633665ce0b3029a0864",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9fd81425_6d8ea554",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 652,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T06:33:47Z",
+      "side": 1,
+      "message": "I think it\u0027s opposite. It\u0027s apart from \"close not finished in ...\" and \"falied to close Cloud logger\" logs. \nhttps://source.chromium.org/chromium/build/+/main:siso/subcmd/ninja/ninja.go;l\u003d1443;drc\u003d7663f038a32aba253fab3cc914490e9358fe31ee\n\n\n```\n\t\tselect {\n\t\tcase \u003c-time.After(timeout):\n\t\t\tlog.Warningf(\"close not finished in %s\", timeout)\n\t\tcase err :\u003d \u003c-errch:\n\t\t\tif err !\u003d nil {\n\t\t\t\tlog.Warningf(\"falied to close Cloud logger: %v\", err)\n\t\t\t} else {\n\t\t\t\tlog.Loggingf(\"cloud monitoring close took %s\", ....)\n\t\t\t\n\t\t\t}\n\t\t}\n```",
+      "parentUuid": "2115b908_3e6464df",
       "range": {
         "startLine": 648,
         "startChar": 0,

@@ -1,0 +1,61 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1976a5d8_59c671a8",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 750,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T05:27:44Z",
+      "side": 1,
+      "message": "Is it intentional that `log` is used instead of `clog`?",
+      "range": {
+        "startLine": 750,
+        "startChar": 3,
+        "endLine": 750,
+        "endChar": 6
+      },
+      "revId": "5dd5d36e1362fa8cba9e7d59a492d3f9aec17637",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "63c5783d_78410cf3",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 754,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T05:27:44Z",
+      "side": 1,
+      "message": "Please measure the elapsed time of the shutdown.",
+      "revId": "5dd5d36e1362fa8cba9e7d59a492d3f9aec17637",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dc3d3b74_17cf75b4",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1415,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T05:27:44Z",
+      "side": 1,
+      "message": "Please measure the elapsed time for closing the logger.",
+      "revId": "5dd5d36e1362fa8cba9e7d59a492d3f9aec17637",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

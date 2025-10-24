@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5ea30be_5532e7ed",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-24T05:35:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3106290d_a817f430",
+      "revId": "5dd5d36e1362fa8cba9e7d59a492d3f9aec17637",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1976a5d8_59c671a8",
@@ -31,6 +49,30 @@
       "writtenOn": "2025-10-24T05:27:44Z",
       "side": 1,
       "message": "Is it intentional that `log` is used instead of `clog`?",
+      "range": {
+        "startLine": 750,
+        "startChar": 3,
+        "endLine": 750,
+        "endChar": 6
+      },
+      "revId": "5dd5d36e1362fa8cba9e7d59a492d3f9aec17637",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f95ba8b1_c70f7f03",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 750,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-24T05:35:07Z",
+      "side": 1,
+      "message": "No, fixed.",
+      "parentUuid": "1976a5d8_59c671a8",
       "range": {
         "startLine": 750,
         "startChar": 3,
@@ -58,6 +100,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ebfd3264_fd9f2848",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 754,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-24T05:35:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "63c5783d_78410cf3",
+      "revId": "5dd5d36e1362fa8cba9e7d59a492d3f9aec17637",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "dc3d3b74_17cf75b4",
@@ -71,6 +131,24 @@
       "writtenOn": "2025-10-24T05:27:44Z",
       "side": 1,
       "message": "Please measure the elapsed time for closing the logger.",
+      "revId": "5dd5d36e1362fa8cba9e7d59a492d3f9aec17637",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "00566ae4_78f20480",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1415,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-24T05:35:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dc3d3b74_17cf75b4",
       "revId": "5dd5d36e1362fa8cba9e7d59a492d3f9aec17637",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

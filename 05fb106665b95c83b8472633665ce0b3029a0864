@@ -71,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a2e5d35c_adc9c280",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 651,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-24T06:36:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6e980fdd_59fa62dd",
+      "range": {
+        "startLine": 651,
+        "startChar": 4,
+        "endLine": 651,
+        "endChar": 8
+      },
+      "revId": "05fb106665b95c83b8472633665ce0b3029a0864",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e34f5fc1_649b1c67",
@@ -156,6 +180,30 @@
       "side": 1,
       "message": "(Oops. posted without completing the message. I suggested the sample code to distinguish the error cases from the good case.)",
       "parentUuid": "9fd81425_6d8ea554",
+      "range": {
+        "startLine": 648,
+        "startChar": 0,
+        "endLine": 652,
+        "endChar": 0
+      },
+      "revId": "05fb106665b95c83b8472633665ce0b3029a0864",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "417dad75_0f8be1b3",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 652,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-24T06:36:23Z",
+      "side": 1,
+      "message": "I see what you mean now, done.",
+      "parentUuid": "6970d2df_9d260b51",
       "range": {
         "startLine": 648,
         "startChar": 0,

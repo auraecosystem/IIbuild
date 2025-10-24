@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52039e64_85e1e302",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-24T05:28:33Z",
+      "side": 1,
+      "message": "sufficient",
+      "range": {
+        "startLine": 12,
+        "startChar": 4,
+        "endLine": 12,
+        "endChar": 15
+      },
+      "revId": "3f647c9b4c9f4d24d1d0d1a881f69b97dc426144",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1c1cef6a_992edd3c",
+        "filename": "siso/toolsupport/ninjautil/manifest_parser.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-10-24T05:28:33Z",
+      "side": 1,
+      "message": "Load vs LoadFile naming seems not trivial to differentiate\n\nWDYT of `LoadSingle`?\n\n(Other suggestions I don\u0027t think are as good LoadOnly, LoadShallow, LazyLoad, LoadNonRecursive)",
+      "range": {
+        "startLine": 109,
+        "startChar": 25,
+        "endLine": 109,
+        "endChar": 33
+      },
+      "revId": "3f647c9b4c9f4d24d1d0d1a881f69b97dc426144",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -16,6 +16,24 @@
       "message": "Is this rebuildManifest still necessary?",
       "revId": "834db89b5b9bafbde9385a7d50be82c9d5e7ee8a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b6246ec0_b9bfa615",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1813,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-24T05:37:07Z",
+      "side": 1,
+      "message": "in case main build.ninja doesn\u0027t have build rule for build.ninja, but subninja has such rule?",
+      "parentUuid": "7b3e93c4_f62ba8ba",
+      "revId": "834db89b5b9bafbde9385a7d50be82c9d5e7ee8a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

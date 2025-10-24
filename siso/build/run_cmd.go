@@ -61,9 +61,6 @@ func (b *Builder) actionStarted(step *Step) {
 	}
 }
 
-func (b *Builder) actionFinished(ctx context.Context, step *Step) {
-	if ctx.Err() != nil {
-		return
-	}
+func (b *Builder) actionFinished(step *Step) {
 	b.statusReporter.BuildActionFinished(step)
 }

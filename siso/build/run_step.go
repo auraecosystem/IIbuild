@@ -178,7 +178,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 
 	// BuildActionStarted is called just before remote exec calls or
 	// local execution.
-	defer b.actionFinished(ctx, step)
+	defer b.actionFinished(step)
 	runCmd := b.runStrategy(ctx, step)
 	err = runCmd(ctx, step)
 	clog.Infof(ctx, "done err=%v", err)

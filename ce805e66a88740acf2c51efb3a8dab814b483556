@@ -22,6 +22,30 @@
       },
       "revId": "ce805e66a88740acf2c51efb3a8dab814b483556",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e274bff0_43565387",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1076,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-24T05:34:49Z",
+      "side": 1,
+      "message": "gn puts it in main bulid.ninja.\nnote: soong doesn\u0027t have such rule.\n\nif build rule exists in other ninja files, it will be checked in doBiuld",
+      "parentUuid": "fd15f6c0_da66501c",
+      "range": {
+        "startLine": 1076,
+        "startChar": 0,
+        "endLine": 1076,
+        "endChar": 32
+      },
+      "revId": "ce805e66a88740acf2c51efb3a8dab814b483556",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

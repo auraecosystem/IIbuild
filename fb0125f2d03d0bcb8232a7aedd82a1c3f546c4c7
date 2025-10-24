@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fea0b35e_9340073b",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1420,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-24T06:39:45Z",
+      "side": 1,
+      "message": "very nit: you can directly use `time.Since(closeStart)` here since it\u0027s already self descriptive.",
+      "range": {
+        "startLine": 1420,
+        "startChar": 49,
+        "endLine": 1420,
+        "endChar": 62
+      },
+      "revId": "fb0125f2d03d0bcb8232a7aedd82a1c3f546c4c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

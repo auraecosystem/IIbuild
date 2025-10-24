@@ -747,6 +747,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 			monitoring.ExportBuildMetrics(ctx, time.Since(c.started), cacheHitRatio, isErr)
 
 			spin.Start("finishing upload metrics to Cloud monitoring")
+			log.Info("Proceeding with closing Cloud monitoring.")
 			cerr := e.Shutdown(ctx)
 			if cerr != nil {
 				clog.Warningf(ctx, "failed to close Cloud monitoring exporter: %v", cerr)
@@ -757,7 +758,10 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	var traceExporter *trace.Exporter
 	if c.enableCloudTrace {
 		traceExporter = c.initCloudTrace(ctx, projectID, credential)
-		defer traceExporter.Close(ctx)
+		defer func() {
+			log.Info("Proceeding with closing traceExporter")
+			traceExporter.Close(ctx)
+		}()
 	}
 	// upload build pprof
 
@@ -1399,6 +1403,7 @@ func (c *Command) initCloudLogging(ctx context.Context, projectID, execRoot stri
 		if !c.fastExit {
 			timeout = 10 * time.Second
 		}
+		log.Info("Proceeding with closing Cloud logging client.")
 		// Don't use clog as it's closing Cloud logging client.
 		select {
 		case <-time.After(timeout):

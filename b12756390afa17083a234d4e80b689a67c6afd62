@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f36acd0_8292748c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-10-27T12:31:38Z",
+      "side": 1,
+      "message": "Hey folks, so what\u0027s your final opinion on this? Do you really want to drop support for this flag, or can we make it work correctly together please?\n\nI get that `-iquote` isn’t common in Chromium builds, but it does have valid use cases - for example, downstream we override includes while still allowing access to the original upstream files. For this to work those includes need to be part of `scandeps` and appear in the correct order. I believe it’s not something that can be replaced with filegroups or similar tricks (I tried) 😞\n\nAs a last resort, we could fork Siso to fix this ourselves, but we’d really rather not - this feels like something that should just work in a tool meant to replace ninja+reclient.",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

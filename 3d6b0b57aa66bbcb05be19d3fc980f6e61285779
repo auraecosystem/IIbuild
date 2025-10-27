@@ -46,6 +46,30 @@
       },
       "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a50bd205_d5fba6cc",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 774,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T03:05:47Z",
+      "side": 1,
+      "message": "Ah, sorry. I meant to comment on `e.Shutdown`.\nIt actually uploads the buffered metrics, iiuc.\nhttps://pkg.go.dev/go.opentelemetry.io/otel/sdk/metric#MeterProvider.Shutdown",
+      "parentUuid": "ce32dd63_b301499f",
+      "range": {
+        "startLine": 774,
+        "startChar": 14,
+        "endLine": 774,
+        "endChar": 32
+      },
+      "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

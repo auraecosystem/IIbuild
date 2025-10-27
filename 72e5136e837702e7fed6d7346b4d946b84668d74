@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "93380e40_87c5a27a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T04:44:21Z",
+      "side": 1,
+      "message": "(Checking the entire CL again.)",
+      "revId": "72e5136e837702e7fed6d7346b4d946b84668d74",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "90870e23_f6169cf7",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 781,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T04:44:21Z",
+      "side": 1,
+      "message": "Ah, it\u0027s possible to switch to the local log? That looks good to me :)",
+      "range": {
+        "startLine": 778,
+        "startChar": 0,
+        "endLine": 781,
+        "endChar": 0
+      },
+      "revId": "72e5136e837702e7fed6d7346b4d946b84668d74",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

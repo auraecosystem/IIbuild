@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0de795a1_f4467bf3",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 774,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T02:00:26Z",
+      "side": 1,
+      "message": "It might be tricky to close Cloud metrics in parallel with closing Cloud logging, since there is an handler that uses `clog`.\nhttps://source.chromium.org/chromium/build/+/main:siso/o11y/monitoring/monitoring.go;l\u003d57;drc\u003db2d053d5acc85e50e962c616070ea23bcac22f2b",
+      "range": {
+        "startLine": 774,
+        "startChar": 14,
+        "endLine": 774,
+        "endChar": 32
+      },
+      "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

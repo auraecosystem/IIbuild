@@ -1515,17 +1515,16 @@ func (c *Command) initCloudMonitoring(ctx context.Context, credential cred.Cred,
 		}),
 	)
 	if err != nil {
-		return nil, err
-	}
-	mp, err := monitoring.NewMetricProvider(ctx, rbeProjectID, exporter, views)
-	if err != nil {
-		return nil, err
-	}
-	otel.SetMeterProvider(mp)
-	clog.Infof(ctx, "OpenTelemetry exporter has started in %q for RBE project %q", metricsProject, rbeProjectID)
-	return mp, nil
-}
-
+					return nil, err
+				}
+				mp, err := monitoring.NewMetricProvider(ctx, rbeProjectID, "127.0.0.1:4317", exporter, views)
+						if err != nil {
+							return nil, err
+						}
+						otel.SetMeterProvider(mp)
+						clog.Infof(ctx, "OpenTelemetry exporter has started in %q for RBE project %q", metricsProject, rbeProjectID)
+						return mp, nil			}
+		
 func (c *Command) initLogDir(ctx context.Context) error {
 	if !filepath.IsAbs(c.logDir) {
 		logDir, err := filepath.Abs(c.logDir)

@@ -8,6 +8,7 @@ package monitoring
 import (
 	"context"
 	"errors"
+	"fmt"
 	"runtime"
 	"sync"
 	"time"
@@ -15,11 +16,14 @@ import (
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc"
 	"go.opentelemetry.io/otel/metric"
 	smetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/resource"
 	semconv "go.opentelemetry.io/otel/semconv/v1.20.0"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 
 	"go.chromium.org/build/siso/o11y/clog"
@@ -153,7 +157,7 @@ func SetupViews(ctx context.Context, version, rbeProject string, labels map[stri
 }
 
 // NewMetricProvider returns a new Cloud monitoring metrics provider.
-func NewMetricProvider(ctx context.Context, rbeProject string, exporter smetric.Exporter, views []smetric.View) (*smetric.MeterProvider, error) {
+func NewMetricProvider(ctx context.Context, rbeProject string, collectorAddr string, exporter smetric.Exporter, views []smetric.View) (*smetric.MeterProvider, error) {
 	res, err := resource.New(ctx,
 		resource.WithTelemetrySDK(),
 		resource.WithOS(),
@@ -164,6 +168,20 @@ func NewMetricProvider(ctx context.Context, rbeProject string, exporter smetric.
 	if err != nil && !errors.Is(err, resource.ErrPartialResource) && !errors.Is(err, resource.ErrSchemaURLConflict) {
 		return nil, err
 	}
+
+	if collectorAddr != "" {
+		clog.Infof(ctx, "using OTLP collector at %s", collectorAddr)
+		conn, err := grpc.NewClient(collectorAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+		if err != nil {
+			return nil, fmt.Errorf("failed to create gRPC connection to OTLP collector: %w", err)
+		}
+		otlpExporter, err := otlpmetricgrpc.New(ctx, otlpmetricgrpc.WithGRPCConn(conn))
+		if err != nil {
+			return nil, fmt.Errorf("failed to create OTLP metric exporter: %w", err)
+		}
+		exporter = otlpExporter
+	}
+
 	meterProvider := smetric.NewMeterProvider(
 		smetric.WithResource(res),
 		smetric.WithReader(smetric.NewPeriodicReader(exporter,

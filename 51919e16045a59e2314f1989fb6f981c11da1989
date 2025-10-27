@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "33f051e0_020ab05f",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 685,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-27T05:59:52Z",
+      "side": 1,
+      "message": "it will overwrite given known weight?\n\nmaybe, set 1 by default in newScheduler\nand set to 0 here when it is known to be phony ?",
+      "revId": "51919e16045a59e2314f1989fb6f981c11da1989",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "791ba7c2_d75d5107",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 692,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-27T05:59:52Z",
+      "side": 1,
+      "message": "ditto",
+      "revId": "51919e16045a59e2314f1989fb6f981c11da1989",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

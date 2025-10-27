@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "968e45b4_65ef85e6",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 636,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T05:32:32Z",
+      "side": 1,
+      "message": "inTarget.criticalPathWeight \u003d\u003d max.MaxInt case may happen:\n\nGiven there are targetA (criticalPathWeight: MaxInt) and targetB (criticalPathWeight: 10), and the both targets depends on inTarget,\n\nAssuming the reverse topological order is [targetA, targetB, inTarget], \n\nWhen it process targetB, `inTarget.criticalPathWeight` is already MaxInt because `targetA.criticalPathWeight` was propagated.",
+      "parentUuid": "f004c70d_1b387107",
+      "range": {
+        "startLine": 632,
+        "startChar": 6,
+        "endLine": 636,
+        "endChar": 17
+      },
+      "revId": "31d95812f3b1df0f49f509567d848beb1a4907c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "07a6deda_250dcf26",
         "filename": "siso/build/plan.go",
         "patchSetId": 11

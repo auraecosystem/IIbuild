@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f3304ef2_909a15e9",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 685,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T06:46:12Z",
+      "side": 1,
+      "message": "Oops... updated it. PTAL",
+      "parentUuid": "33f051e0_020ab05f",
+      "revId": "51919e16045a59e2314f1989fb6f981c11da1989",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "791ba7c2_d75d5107",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-10-27T05:59:52Z",
       "side": 1,
       "message": "ditto",
+      "revId": "51919e16045a59e2314f1989fb6f981c11da1989",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fd4ca6f6_a2857aec",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 692,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T06:46:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "791ba7c2_d75d5107",
       "revId": "51919e16045a59e2314f1989fb6f981c11da1989",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

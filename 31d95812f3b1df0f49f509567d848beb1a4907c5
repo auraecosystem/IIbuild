@@ -107,6 +107,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "13be2d98_2076fa60",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 636,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T05:54:28Z",
+      "side": 1,
+      "message": "Ah, good point! The code is much simpler now. Thanks!",
+      "parentUuid": "3a7bbd3f_c12c2db5",
+      "range": {
+        "startLine": 632,
+        "startChar": 6,
+        "endLine": 636,
+        "endChar": 17
+      },
+      "revId": "31d95812f3b1df0f49f509567d848beb1a4907c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "07a6deda_250dcf26",

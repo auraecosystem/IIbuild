@@ -1,5 +1,23 @@
 {
-  "comments": [],
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "214fa0ce_f086672c",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 463,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-27T05:26:46Z",
+      "side": 1,
+      "message": "spinner for cleanups?\n\n```\nspin.Start(\"shutdown cloud logging/monitoring\")\nfor _, cleanup :\u003d range pCleanups {\n  ...\n}\nwg.Wait()\nspin.Stop(nil)\n```\n?",
+      "revId": "ca8aa7a776ea83e1191acbf20a1ef9038323d7f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ],
   "submitRequirementResults": [
     {
       "submitRequirement": {

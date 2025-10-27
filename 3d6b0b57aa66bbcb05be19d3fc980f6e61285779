@@ -118,6 +118,30 @@
       },
       "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "970000aa_c338284e",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 774,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T03:15:54Z",
+      "side": 1,
+      "message": "This CL is necessary to avoid 2s overhead when we enable both Cloud logging and metrics at the same time. The overall time shouldn\u0027t change only with either of them.\nSo, how about taking the following steps without this CL?  \n\n- Enable Cloud metrics, which will add 1s overhead the shutdown.\n- Offload metrics exporting to the collector, which should eliminate 1s. \n- Make logging OTEL compatible.\n- Enable Cloud logging via the OTEL collector, which shouldn\u0027t have any overhead.",
+      "parentUuid": "ba2c44fd_34df532c",
+      "range": {
+        "startLine": 774,
+        "startChar": 14,
+        "endLine": 774,
+        "endChar": 32
+      },
+      "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

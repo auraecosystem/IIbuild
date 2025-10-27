@@ -1509,7 +1509,7 @@ func (c *Command) initCloudMonitoring(ctx context.Context, credential cred.Cred,
 	if err != nil {
 		return nil, err
 	}
-	mp, err := monitoring.NewMetricProvider(ctx, rbeProjectID, exporter, views)
+	mp, err := monitoring.NewMetricProvider(ctx, rbeProjectID, "127.0.0.1:4317", exporter, views)
 	if err != nil {
 		return nil, err
 	}

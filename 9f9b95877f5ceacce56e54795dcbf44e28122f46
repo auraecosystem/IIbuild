@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e596d787_e894a573",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T05:08:10Z",
+      "side": 1,
+      "message": "You can remove this part now?",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 154
+      },
+      "revId": "9f9b95877f5ceacce56e54795dcbf44e28122f46",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8801d2de_15d80ecd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T05:08:10Z",
+      "side": 1,
+      "message": "\"after finishing other defers.\"",
+      "range": {
+        "startLine": 11,
+        "startChar": 122,
+        "endLine": 11,
+        "endChar": 134
+      },
+      "revId": "9f9b95877f5ceacce56e54795dcbf44e28122f46",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "764f9f8d_1c9c8d01",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 456,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T05:08:10Z",
+      "side": 1,
+      "message": "Can you elaborate the comment a bit more, mentioning about the overhead of closing Cloud logging and monitoring?",
+      "revId": "9f9b95877f5ceacce56e54795dcbf44e28122f46",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

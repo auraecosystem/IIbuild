@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4b57a1bf_1c950a6e",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 582,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-27T05:18:15Z",
+      "side": 1,
+      "message": "can\u0027t initialize weight in plan.targets here\nso no need to keep knownWeights in *scheduler?\n\n(may need to set 0 if phony later?)",
+      "revId": "31d95812f3b1df0f49f509567d848beb1a4907c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f004c70d_1b387107",
         "filename": "siso/build/plan.go",
         "patchSetId": 11
@@ -20,6 +37,23 @@
         "endLine": 636,
         "endChar": 17
       },
+      "revId": "31d95812f3b1df0f49f509567d848beb1a4907c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "07a6deda_250dcf26",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 687,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-27T05:18:15Z",
+      "side": 1,
+      "message": "also phony step? (phonyOutput is for phony_output\u003dtrue binding)",
       "revId": "31d95812f3b1df0f49f509567d848beb1a4907c5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

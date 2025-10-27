@@ -22,6 +22,30 @@
       },
       "revId": "fe2b7a3fcf1ab53c0b60710118015c85308384cd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "90f7ab14_698a2e31",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-27T05:18:15Z",
+      "side": 1,
+      "message": "maybe?\n\nfailed targets only records the first output\nhttps://chromium.googlesource.com/build/+/refs/heads/main/siso/build/run_step.go#204",
+      "parentUuid": "784aabcd_b6c4b31d",
+      "range": {
+        "startLine": 217,
+        "startChar": 22,
+        "endLine": 217,
+        "endChar": 43
+      },
+      "revId": "fe2b7a3fcf1ab53c0b60710118015c85308384cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -65,6 +65,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "493b5f5b_86d62503",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 466,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T04:54:23Z",
+      "side": 1,
+      "message": "Yeah, only `pCleanups` part would be sufficient as the standard defers are executed already in LIFO order.",
+      "parentUuid": "187cec91_9c82efd5",
+      "range": {
+        "startLine": 459,
+        "startChar": 0,
+        "endLine": 466,
+        "endChar": 3
+      },
+      "revId": "72e5136e837702e7fed6d7346b4d946b84668d74",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "90870e23_f6169cf7",

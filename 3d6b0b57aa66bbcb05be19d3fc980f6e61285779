@@ -142,6 +142,30 @@
       },
       "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9e7350f9_308251b3",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 774,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-27T03:18:11Z",
+      "side": 1,
+      "message": "That would be the perfect solution IF collector works within our ecosystem. That is yet to be seen however. So we can have this CL submitted with metric flags enabled following that while we investigate, or we investigate, and until then this CL is stashed. Should we stash it for now or work in parallel?",
+      "parentUuid": "970000aa_c338284e",
+      "range": {
+        "startLine": 774,
+        "startChar": 14,
+        "endLine": 774,
+        "endChar": 32
+      },
+      "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

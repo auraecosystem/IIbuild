@@ -166,6 +166,30 @@
       },
       "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4209edb7_904a7e97",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 774,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T03:32:47Z",
+      "side": 1,
+      "message": "Oops, I missed this comment.\n\n\u003e IIUC this code should be called: https://github.com/GoogleCloudPlatform/opentelemetry-operations-go/blob/214376d00c74923436243b766d25f46a652890e6/exporter/metric/metric.go#L94. I don\u0027t really see an issue closing it with cloud logging already closed, wdyt?\n\nProbably, this is called as part of OTEL MeterProvider\u0027s Shutdown.\nhttps://github.com/open-telemetry/opentelemetry-go/blob/84e3f3ac8b25204f3a0f77a805437a5e08573b35/sdk/metric/provider.go#L142\n\nIf this is the only step, e.Shutdown() shouldn\u0027t take 1s as it just closes the channel. So, I suspect there are more things happening during e.Shutdown().",
+      "parentUuid": "9e7350f9_308251b3",
+      "range": {
+        "startLine": 774,
+        "startChar": 14,
+        "endLine": 774,
+        "endChar": 32
+      },
+      "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

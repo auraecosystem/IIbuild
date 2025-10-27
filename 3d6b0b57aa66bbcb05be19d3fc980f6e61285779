@@ -214,6 +214,30 @@
       },
       "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ec0e385f_5f8e850a",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 774,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T03:54:13Z",
+      "side": 1,
+      "message": "I\u0027m saying that \"Shutdown shuts down the MeterProvider flushing all pending telemetry\" mean exporting metrics to Cloud metrics, which may fail and call `otelHandleError` with clog.",
+      "parentUuid": "174e5cb7_7f6b0cff",
+      "range": {
+        "startLine": 774,
+        "startChar": 14,
+        "endLine": 774,
+        "endChar": 32
+      },
+      "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -190,6 +190,30 @@
       },
       "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "174e5cb7_7f6b0cff",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 774,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-27T03:49:47Z",
+      "side": 1,
+      "message": "Well the whole argument here is whether e.Shutdown() is using cloud logging or not. I think it doesn\u0027t as the context is not consumed during the shutdown so there should be no way for it to know where to push the logs in the first place. Reducing shutdown time itself should be possible either with deeper understanding what does it do exactly do, committing into GCP Otel or creating collector, which is a separate issue.",
+      "parentUuid": "4209edb7_904a7e97",
+      "range": {
+        "startLine": 774,
+        "startChar": 14,
+        "endLine": 774,
+        "endChar": 32
+      },
+      "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

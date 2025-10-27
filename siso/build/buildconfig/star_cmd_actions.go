@@ -225,6 +225,11 @@ func starActionsCopy(thread *starlark.Thread, fn *starlark.Builtin, args starlar
 // if src is a file, it just copies the file.
 func actionsCopyRecursively(ctx context.Context, cmd *execute.Cmd, src, dst string, t time.Time, cmdhash, edgehash []byte) ([]string, error) {
 	fi, err := cmd.HashFS.Stat(ctx, cmd.ExecRoot, src)
+	if errors.Is(err, fs.ErrNotExist) {
+		clog.Warningf(ctx, "copy src not exists %s: %v", src, err)
+		// just ignores
+		return nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "21ace60f_83544bec",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-27T05:14:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e596d787_e894a573",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 154
+      },
+      "revId": "9f9b95877f5ceacce56e54795dcbf44e28122f46",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8801d2de_15d80ecd",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5dc6a87a_a3c8ca81",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-27T05:14:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8801d2de_15d80ecd",
+      "range": {
+        "startLine": 11,
+        "startChar": 122,
+        "endLine": 11,
+        "endChar": 134
+      },
+      "revId": "9f9b95877f5ceacce56e54795dcbf44e28122f46",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "764f9f8d_1c9c8d01",
@@ -60,6 +108,24 @@
       "writtenOn": "2025-10-27T05:08:10Z",
       "side": 1,
       "message": "Can you elaborate the comment a bit more, mentioning about the overhead of closing Cloud logging and monitoring?",
+      "revId": "9f9b95877f5ceacce56e54795dcbf44e28122f46",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ecfc6de3_d2689c55",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 456,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-27T05:14:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "764f9f8d_1c9c8d01",
       "revId": "9f9b95877f5ceacce56e54795dcbf44e28122f46",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

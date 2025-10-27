@@ -238,6 +238,30 @@
       },
       "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "66e9edfd_55b6e148",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 774,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-27T03:57:53Z",
+      "side": 1,
+      "message": "Ah I see now! I think we would like to know why export has failed, but I don\u0027t think we care that much why shutdown might have failed. So it makes sense to redirect the logs. I will make the change.",
+      "parentUuid": "ec0e385f_5f8e850a",
+      "range": {
+        "startLine": 774,
+        "startChar": 14,
+        "endLine": 774,
+        "endChar": 32
+      },
+      "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

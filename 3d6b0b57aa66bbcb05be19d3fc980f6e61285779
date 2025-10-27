@@ -94,6 +94,30 @@
       },
       "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "65c33cba_9f23bb04",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 774,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-10-27T03:13:16Z",
+      "side": 1,
+      "message": "IIUC this code should be called: https://github.com/GoogleCloudPlatform/opentelemetry-operations-go/blob/214376d00c74923436243b766d25f46a652890e6/exporter/metric/metric.go#L94. I don\u0027t really see an issue closing it with cloud logging already closed, wdyt?",
+      "parentUuid": "ba2c44fd_34df532c",
+      "range": {
+        "startLine": 774,
+        "startChar": 14,
+        "endLine": 774,
+        "endChar": 32
+      },
+      "revId": "3d6b0b57aa66bbcb05be19d3fc980f6e61285779",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

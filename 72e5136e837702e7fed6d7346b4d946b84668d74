@@ -18,6 +18,29 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "ed74b275_45c967d2",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 466,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-27T04:50:02Z",
+      "side": 1,
+      "message": "Does it make sense to handle only Cloud logging/monitoring closures differently? \n\ne.g.\n```\ndefer func() {\n  // Close Cloud logging and monitoring in parallel\n}\n\ndefer A()\ndefer B()\n...\n\nThe order of defers would be:\n- B()\n- A()\n- the first defer for Cloud logging/monitoring.\n```",
+      "range": {
+        "startLine": 459,
+        "startChar": 0,
+        "endLine": 466,
+        "endChar": 3
+      },
+      "revId": "72e5136e837702e7fed6d7346b4d946b84668d74",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "90870e23_f6169cf7",

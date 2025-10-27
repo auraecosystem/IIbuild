@@ -67,6 +67,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3a7bbd3f_c12c2db5",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 636,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-27T05:47:27Z",
+      "side": 1,
+      "message": "For `inTarget.criticalPathWeight \u003d\u003d max.MaxInt` case, else branch also sets `max.MaxInt` to `inTarget.criticalPathWeight` anyway?\nI\u0027m wondering we can avoid using `slices.Contains` for better readability and performance.",
+      "parentUuid": "968e45b4_65ef85e6",
+      "range": {
+        "startLine": 632,
+        "startChar": 6,
+        "endLine": 636,
+        "endChar": 17
+      },
+      "revId": "31d95812f3b1df0f49f509567d848beb1a4907c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "07a6deda_250dcf26",
         "filename": "siso/build/plan.go",
         "patchSetId": 11

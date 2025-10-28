@@ -94,6 +94,30 @@
       },
       "revId": "ecaa5df04a081ab41c4de168b58616789e2c5e35",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0c8806f0_ea7d7d3d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-28T02:14:09Z",
+      "side": 1,
+      "message": "ah, it might be regression of quick gn gen too and probably fixed by https://chromium-review.googlesource.com/c/build/+/7089451?\n\n- \"gn gen\" calls prepare_framework_version.py, which removes old versions in framework dir\nhttps://source.chromium.org/chromium/chromium/src/+/main:build/config/mac/rules.gni;l\u003d242?q\u003dprepare_framework_version.py%20file:.gn\u0026ss\u003dchromium\nhttps://source.chromium.org/chromium/chromium/src/+/main:build/config/mac/prepare_framework_version.py;l\u003d26\n\n- siso quick gn gen failed to refresh hashfs, so not detected the removal\n- copy handler gets the old version dir entry, but readdir gets not exist error since the directory doesn\u0027t exist on disk.",
+      "parentUuid": "4787317f_2b822f98",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 10
+      },
+      "revId": "ecaa5df04a081ab41c4de168b58616789e2c5e35",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

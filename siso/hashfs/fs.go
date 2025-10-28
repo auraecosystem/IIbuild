@@ -2145,12 +2145,12 @@ func (d *directory) lookupEntry(ctx context.Context, fname string) (*entry, *dir
 		}
 		fname = rest
 		pe.n++
-		subdir, target, ok := resolveNextDir(ctx, d, lookupNextDir, pe, elem, fname)
+		subdir, target, err := resolveNextDir(ctx, d, lookupNextDir, pe, elem, fname)
 		if subdir == nil {
 			if target != "" {
 				return nil, nil, target, false
 			}
-			if !ok {
+			if err != nil {
 				return nil, nil, "", false
 			}
 		}
@@ -2329,12 +2329,12 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 		pe.n++
 		pe.elems = append(pe.elems, elem)
 		fname = rest
-		subdir, resolved, ok := resolveNextDir(ctx, d, nextDir, pe, elem, fname)
+		subdir, resolved, err := resolveNextDir(ctx, d, nextDir, pe, elem, fname)
 		if resolved != "" {
 			return nil, resolved, nil
 		}
-		if !ok {
-			return nil, "", fmt.Errorf("store resolve next dir %s failed: %s", elem, pe.origFname)
+		if err != nil {
+			return nil, "", fmt.Errorf("store resolve next dir %s failed: %s, %w", elem, pe.origFname, err)
 		}
 		d = subdir
 	}
@@ -2347,9 +2347,9 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 // `next` will return string if `elem` entry is symlink.
 // resolveNextDir returns directory if resolved `elem` is directory.
 // resolveNextDir returns resolved path name as string if resolved `elem` is symlink.
-func resolveNextDir(ctx context.Context, d *directory, next func(context.Context, *directory, pathElements, string) (*directory, string, bool), pe pathElements, elem, rest string) (*directory, string, bool) {
+func resolveNextDir(ctx context.Context, d *directory, next func(context.Context, *directory, pathElements, string) (*directory, string, error), pe pathElements, elem, rest string) (*directory, string, error) {
 	for i := range maxSymlinks {
-		nextDir, target, ok := next(ctx, d, pe, elem)
+		nextDir, target, err := next(ctx, d, pe, elem)
 		if target != "" {
 			if len(pe.elems) != pe.n {
 				// reconstruct elems for lookup
@@ -2375,7 +2375,7 @@ func resolveNextDir(ctx context.Context, d *directory, next func(context.Context
 				if log.V(1) {
 					clog.Infof(ctx, "resolve symlink -> %s", resolved)
 				}
-				return nil, resolved, false
+				return nil, resolved, nil
 			}
 			pe.elems[len(pe.elems)-1] = target
 			pe.elems = append(pe.elems, rest)
@@ -2383,14 +2383,14 @@ func resolveNextDir(ctx context.Context, d *directory, next func(context.Context
 			if log.V(1) {
 				clog.Infof(ctx, "resolve symlink -> %s", resolved)
 			}
-			return nil, resolved, false
+			return nil, resolved, nil
 		}
 
-		if !ok {
-			return nil, "", false
+		if err != nil {
+			return nil, "", fmt.Errorf("failed to get next for %s: %w", elem, err)
 		}
 		if nextDir != nil {
-			return nextDir, "", true
+			return nextDir, "", nil
 		}
 		if log.V(1) {
 			clog.Infof(ctx, "next %s %d", elem, i)
@@ -2399,33 +2399,33 @@ func resolveNextDir(ctx context.Context, d *directory, next func(context.Context
 	if log.V(1) {
 		clog.Warningf(ctx, "resolve loop?")
 	}
-	return nil, "", false
+	return nil, "", fmt.Errorf("resolve loop for %s?", elem)
 }
 
 // next for lookup case.
-func lookupNextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*directory, string, bool) {
+func lookupNextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*directory, string, error) {
 	v, ok := d.m.Load(elem)
 	if !ok {
-		return nil, "", false
+		return nil, "", fmt.Errorf("lookup %s not found", elem)
 	}
 	dent := v.(*entry)
 	if dent != nil {
 		if dent.err != nil {
-			return nil, "", false
+			return nil, "", fmt.Errorf("lookup %s: %w", elem, dent.err)
 		}
 		target := dent.target
 		subdir := dent.getDir()
 		if subdir == nil && target == "" {
-			return nil, "", false
+			return nil, "", fmt.Errorf("lookup %s no dir, no symlink", elem)
 		}
-		return subdir, target, true
+		return subdir, target, nil
 	}
-	return nil, "", false
+	return nil, "", fmt.Errorf("lookup %s not found", elem)
 }
 
 // next for store case.
 // nextDir will create next dir entry if needed.
-func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*directory, string, bool) {
+func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*directory, string, error) {
 	v, ok := d.m.Load(elem)
 	if ok {
 		dent := v.(*entry)
@@ -2445,9 +2445,9 @@ func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*
 				if log.V(9) {
 					clog.Infof(ctx, "store %s no dir, no symlink", pe.origFname)
 				}
-				return nil, "", false
+				return nil, "", fmt.Errorf("store %s no dir, no symlink", pe.origFname)
 			}
-			return subdir, target, true
+			return subdir, target, nil
 		}
 		deleted := d.m.CompareAndDelete(elem, dent)
 		if log.V(9) {
@@ -2475,7 +2475,7 @@ func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*
 			target, err := os.Readlink(fullname)
 			if err != nil {
 				clog.Warningf(ctx, "readlink %s: %v", fullname, err)
-				return nil, "", false
+				return nil, "", fmt.Errorf("readlink %s: %w", fullname, err)
 			}
 			lready := make(chan bool, 1)
 			lready <- true
@@ -2493,10 +2493,10 @@ func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*
 			if dent.mode != newDent.mode || dent.target != newDent.target {
 				clog.Warningf(ctx, "store %s symlink dir: race? store %s %s / loaded %s %s", pe.origFname, newDent.mode, newDent.target, dent.mode, dent.target)
 			}
-			return nil, target, true
+			return nil, target, nil
 		default:
 			clog.Warningf(ctx, "unexpected mode %s: %s", fullname, dfi.Mode().Type())
-			return nil, "", false
+			return nil, "", fmt.Errorf("unexpected mode %s: %s", fullname, dfi.Mode().Type())
 		}
 	}
 	lready := make(chan bool, 1)
@@ -2532,9 +2532,9 @@ func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*
 	d = subdir
 	if d == nil && target == "" {
 		clog.Warningf(ctx, "store %s no dir, no symlink", pe.origFname)
-		return nil, "", false
+		return nil, "", fmt.Errorf("store %s no dir, no symlink", pe.origFname)
 	}
-	return d, target, true
+	return d, target, nil
 }
 
 func (d *directory) delete(fname string) {

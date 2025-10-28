@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f473fff8_55559efe",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 2464,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-28T02:16:05Z",
+      "side": 1,
+      "message": "if len(ents) !\u003d 1 then error, but we want 0? \nIs it incorrect or incorrect on purpose because the code now is wrong and we need a fix later?",
+      "revId": "a73140d88d39226fd17b27b30d63286edb792572",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

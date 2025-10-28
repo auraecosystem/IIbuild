@@ -494,19 +494,31 @@ func (hfs *HashFS) ReadDir(ctx context.Context, root, name string) (dents []DirE
 		e = newLocalEntry()
 		e.init(ctx, dname, hfs.executables, hfs.OS)
 		if errors.Is(e.err, context.Canceled) {
-			return nil, e.err
+			return nil, &fs.PathError{
+				Op:   "readdir",
+				Path: dname,
+				Err:  e.err,
+			}
 		}
 		var err error
 		e, err = hfs.directory.store(ctx, dname, e)
 		if err != nil {
 			clog.Warningf(ctx, "failed to store %s %s: %v", dname, e, err)
-			return nil, err
+			return nil, &fs.PathError{
+				Op:   "readdir",
+				Path: dname,
+				Err:  err,
+			}
 		}
 		clog.Infof(ctx, "stat new dir entry %s %s", dname, e)
 	}
 	err = e.err
 	if err != nil {
-		return nil, fmt.Errorf("read dir %s: %w", dname, err)
+		return nil, &fs.PathError{
+			Op:   "readdir",
+			Path: dname,
+			Err:  err,
+		}
 	}
 	if e.target != "" {
 		relDname, err := filepath.Rel(root, dname)
@@ -517,7 +529,11 @@ func (hfs *HashFS) ReadDir(ctx context.Context, root, name string) (dents []DirE
 		return nil, SymlinkError{Path: relDname, Target: e.target}
 	}
 	if e.directory == nil {
-		return nil, fmt.Errorf("read dir %s: not dir: %w", dname, os.ErrPermission)
+		return nil, &fs.PathError{
+			Op:   "readdir",
+			Path: dname,
+			Err:  fmt.Errorf("not dir: %w", os.ErrPermission),
+		}
 	}
 	// TODO(ukai): fix race in updateDir -> store.
 	names := e.updateDir(ctx, hfs, dname)

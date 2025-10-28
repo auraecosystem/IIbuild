@@ -46,6 +46,30 @@
       },
       "revId": "ecaa5df04a081ab41c4de168b58616789e2c5e35",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "638b9eda_9dc037f2",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-28T01:43:05Z",
+      "side": 1,
+      "message": "can I land this to see error details (i.e. what operation returned lstat err?)",
+      "parentUuid": "75510e75_92705c89",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 10
+      },
+      "revId": "ecaa5df04a081ab41c4de168b58616789e2c5e35",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

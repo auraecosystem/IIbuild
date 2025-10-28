@@ -16,6 +16,24 @@
       "message": "nit: its",
       "revId": "0fa170ddcd7f7a37f522606f6991f80c0c90edf1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "da728119_ef615786",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-28T08:11:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "62377d7a_401804c0",
+      "revId": "0fa170ddcd7f7a37f522606f6991f80c0c90edf1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

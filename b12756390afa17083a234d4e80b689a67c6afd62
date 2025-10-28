@@ -34,6 +34,24 @@
       "parentUuid": "3f36acd0_8292748c",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "95370e87_321ccf96",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-28T05:25:17Z",
+      "side": 1,
+      "message": "The recommendations from our side:\n\n1) Modify the order of include directories\nYou mentioned that \"Reordering -iquote and -I flags is not that easy without modifying GN.\". Please elaborate that. It might be discuss on a bug.\n\n2) Siso `inputs_requiring_clang_scandeps` step config flag.\n\nThis flag switches the logic to the clang\u0027s scandeps.\nhttps://chromium.googlesource.com/build/+/main/siso/docs/starlark_config.md#:~:text\u003dinputs_requiring_clang_scandeps",
+      "parentUuid": "18eea226_5271d82b",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

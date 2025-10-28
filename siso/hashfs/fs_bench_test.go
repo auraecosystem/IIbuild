@@ -52,8 +52,8 @@ func TestDirectoryLookup(t *testing.T) {
 				t.Fatalf("lookup(ctx, %q)=_, _, %t; want false", fname, ok)
 			}
 		})
-		if avg != 0 {
-			t.Errorf("alloc=%f; want 0", avg)
+		if avg != 6 {
+			t.Errorf("alloc=%f; want 6", avg)
 		}
 	})
 

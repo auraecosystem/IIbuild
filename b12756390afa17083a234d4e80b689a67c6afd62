@@ -52,6 +52,24 @@
       "parentUuid": "18eea226_5271d82b",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef784969_34c8018c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-10-28T16:13:57Z",
+      "side": 1,
+      "message": "\u003e I don\u0027t understand why this requiers `-iquote`. Still we can achieve this by modifying order of include directory?\n\nFiles in the overrides directory should be able to include original upstream files. This is done via `#include \u003c\u003e` form which is possible **only when `-iquote` is used**. Example `clang -I../.. -iquote../../subtree`:\n```\n// Points to ../../subtree/base/file.h if exists, otherwise ../../base/file.h\n#include \"base/file.h\"  \n\n// Ignores ../../subtree and always points to ../../base/file.h\n// We use this in an override to include original file.\n#include \u003cbase/file.h\u003e\n```\n\nWe considered `#include_next`, but it breaks `clangd` code navigation and doesn\u0027t work in `.cc` files (we have Siso handler to adjust command line to point to `.cc` file in `subtree` if it exists).\n\n---\n\n\u003e The recommendations from our side:\n\u003e 1) Modify the order of include directories\nYou mentioned that \"Reordering -iquote and -I flags is not that easy without modifying GN.\". Please elaborate that. It might be discuss on a bug.\n\nSorry, here I wasn\u0027t clear enough: we pass `-iquote` as `cflag`, so what you\u0027re suggesting is to modify all toolchains declared in GN files (`{apple/gcc/win}/toolchain.gni`), by replacing `{{include_dirs}} {{cflags}}` with `{{cflags}} {{include_dirs}}` instead of fixing the broken flag handling in Siso? While this may work, with all due respect, it doesn\u0027t feel right.\n\n\u003e 2) Siso `inputs_requiring_clang_scandeps` step config flag.\n\nThis is something I saw and was looking into, but in the end this requires listing ALL source files, because any file can include an overridden header deep in the include chain. It would be reasonable if we had to use it only for a handful of files, but that\u0027s not how it works.\n\n---\n\nChromium has a lot of things to ease downstream projects development process. The flag we discuss here is not new, but an existing one that did work. I\u0027m not trying to convince you to add brand new logic, I just want to fix the existing one to work as intended.",
+      "parentUuid": "95370e87_321ccf96",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

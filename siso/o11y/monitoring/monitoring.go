@@ -16,8 +16,12 @@ import (
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/attribute"
+	"go.opentelemetry.io/otel/exporters/otlp/otlplog/otlploggrpc"
 	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc"
+	otelog "go.opentelemetry.io/otel/log"
+	"go.opentelemetry.io/otel/log/global"
 	"go.opentelemetry.io/otel/metric"
+	sdklog "go.opentelemetry.io/otel/sdk/log"
 	smetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/resource"
 	semconv "go.opentelemetry.io/otel/semconv/v1.20.0"
@@ -180,6 +184,22 @@ func NewMetricProvider(ctx context.Context, rbeProject string, collectorAddr str
 			return nil, fmt.Errorf("failed to create OTLP metric exporter: %w", err)
 		}
 		exporter = otlpExporter
+
+		logExporter, err := otlploggrpc.New(ctx, otlploggrpc.WithGRPCConn(conn))
+		if err != nil {
+			return nil, fmt.Errorf("failed to create OTLP log exporter: %w", err)
+		}
+		logProvider := sdklog.NewLoggerProvider(
+			sdklog.WithProcessor(sdklog.NewSimpleProcessor(logExporter)),
+			sdklog.WithResource(res),
+		)
+		global.SetLoggerProvider(logProvider)
+
+		logger := global.Logger("siso")
+		rec := otelog.Record{}
+		rec.SetTimestamp(time.Now())
+		rec.SetBody(otelog.StringValue("test log message"))
+		logger.Emit(ctx, rec)
 	}
 
 	meterProvider := smetric.NewMeterProvider(

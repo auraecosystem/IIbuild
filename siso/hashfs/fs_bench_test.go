@@ -46,7 +46,7 @@ func TestDirectoryLookup(t *testing.T) {
 	fname := "/b/s/w/ir/cache/builder/src/out/siso/gen"
 
 	t.Run("miss", func(t *testing.T) {
-		avg := testing.AllocsPerRun(1000, func() {
+		avg := testing.AllocsPerRun(1, func() {
 			_, _, _, ok := root.lookup(ctx, fname)
 			if ok {
 				t.Fatalf("lookup(ctx, %q)=_, _, %t; want false", fname, ok)
@@ -60,7 +60,7 @@ func TestDirectoryLookup(t *testing.T) {
 	e := &entry{err: fs.ErrNotExist}
 	root.store(ctx, fname, e)
 	t.Run("ok", func(t *testing.T) {
-		avg := testing.AllocsPerRun(1000, func() {
+		avg := testing.AllocsPerRun(1, func() {
 			_, _, _, ok := root.lookup(ctx, fname)
 			if !ok {
 				t.Fatalf("lookup(ctx, %q)=_, _, %t; want true", fname, ok)

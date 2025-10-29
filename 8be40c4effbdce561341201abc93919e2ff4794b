@@ -16,6 +16,24 @@
       "message": "it uses low clock time resolution?\nbetter to fix the system to use higher clock time resolution?\n\nsuch low clock time resolution would be problematic, not only for the test...",
       "revId": "8be40c4effbdce561341201abc93919e2ff4794b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2c1eb0ba_e4a07877",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-10-29T03:03:56Z",
+      "side": 1,
+      "message": "It throws me errors still when I tried something like: \n```\nwindows.TimeBeginPeriod(5)\ndefer windows.TimeEndPeriod(5)\n```\n\nTried period as 1,5,10,20,100,1000 but nothing worked.",
+      "parentUuid": "866c3737_5feb021e",
+      "revId": "8be40c4effbdce561341201abc93919e2ff4794b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

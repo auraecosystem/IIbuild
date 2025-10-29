@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/hashfs"
@@ -115,6 +116,9 @@ func TestBuild_Restat(t *testing.T) {
 			}
 		}
 	}()
+
+	// Ensure sufficient time for some gWindows machines.
+	time.Sleep(300 * time.Millisecond)
 
 	func() {
 		t.Logf("third build, update base/foo.in")
@@ -268,6 +272,9 @@ func TestBuild_Restat_RestatContent(t *testing.T) {
 			}
 		}
 	}()
+
+	// Ensure sufficient time for some gWindows machines.
+	time.Sleep(300 * time.Millisecond)
 
 	func() {
 		t.Logf("third build, update base/foo.in")

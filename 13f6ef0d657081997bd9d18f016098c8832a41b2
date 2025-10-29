@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9677c107_ce788125",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-29T06:40:39Z",
+      "side": 1,
+      "message": "Oh, good to know that it\u0027s a drop-in replacement.\nWe just need to switch between the exporters based on a flag or something. e.g. --enable_cloud_monitoring --use_otel_collector",
+      "revId": "13f6ef0d657081997bd9d18f016098c8832a41b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

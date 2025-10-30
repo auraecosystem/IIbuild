@@ -229,11 +229,16 @@ func actionsCopyRecursively(ctx context.Context, cmd *execute.Cmd, src, dst stri
 		return nil, err
 	}
 	if fi.IsDir() {
-		err := cmd.HashFS.Mkdir(ctx, cmd.ExecRoot, dst, cmdhash, edgehash)
+		ents, err := cmd.HashFS.ReadDir(ctx, cmd.ExecRoot, src)
+		if errors.Is(err, fs.ErrNotExist) {
+			// hashfs Stat exists, but ReadDir may detect missing dir on local disk.
+			clog.Warningf(ctx, "copy src not exists %s: %v", src, err)
+			return nil, nil
+		}
 		if err != nil {
 			return nil, err
 		}
-		ents, err := cmd.HashFS.ReadDir(ctx, cmd.ExecRoot, src)
+		err = cmd.HashFS.Mkdir(ctx, cmd.ExecRoot, dst, cmdhash, edgehash)
 		if err != nil {
 			return nil, err
 		}

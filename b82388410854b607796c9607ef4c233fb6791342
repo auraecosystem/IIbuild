@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "daa9bccf_be0446dd",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 236,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-30T02:49:33Z",
+      "side": 1,
+      "message": "Hmm, I feel like it\u0027s risky to always ignore missing source dir... Does it make sense to provide a flag to ignore ErrNotExist explicitly?\ne.g. `copy(src, out, recursive\u003dTrue, ignore_errors\u003dTrue)`",
+      "range": {
+        "startLine": 236,
+        "startChar": 15,
+        "endLine": 236,
+        "endChar": 18
+      },
+      "revId": "b82388410854b607796c9607ef4c233fb6791342",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

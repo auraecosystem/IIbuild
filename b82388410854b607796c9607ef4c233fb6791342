@@ -22,6 +22,30 @@
       },
       "revId": "b82388410854b607796c9607ef4c233fb6791342",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "09af9327_3d269373",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 236,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-30T02:57:14Z",
+      "side": 1,
+      "message": "actually, it would be mitigation for bad build step like download_from_google_storage, and it is already handled for file at L261 below, and here is for dir.\n\nnote that hashfs ReadDir won\u0027t return entry that has error, so ErrNotExist here means that hashfs knows the dir exists in memory, but not exists on disk.",
+      "parentUuid": "daa9bccf_be0446dd",
+      "range": {
+        "startLine": 236,
+        "startChar": 15,
+        "endLine": 236,
+        "endChar": 18
+      },
+      "revId": "b82388410854b607796c9607ef4c233fb6791342",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

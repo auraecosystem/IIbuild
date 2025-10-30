@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a476ff38_e6226861",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-30T07:18:37Z",
+      "side": 1,
+      "message": "Could you write how much of decrease happens by this change?",
+      "range": {
+        "startLine": 17,
+        "startChar": 36,
+        "endLine": 20,
+        "endChar": 0
+      },
+      "revId": "196722dda5e921682c510b3f9493045bb315a860",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

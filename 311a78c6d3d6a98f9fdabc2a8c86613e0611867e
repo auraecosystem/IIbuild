@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e3b6c1e_dc3559bb",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-30T05:14:34Z",
+      "side": 1,
+      "message": "+1\nPlease follow up the Siso configs to make it false by default.",
+      "range": {
+        "startLine": 195,
+        "startChar": 27,
+        "endLine": 195,
+        "endChar": 58
+      },
+      "revId": "311a78c6d3d6a98f9fdabc2a8c86613e0611867e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

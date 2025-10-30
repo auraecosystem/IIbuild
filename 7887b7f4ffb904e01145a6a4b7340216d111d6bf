@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c65487ed_c5e94e15",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-30T03:08:13Z",
+      "side": 1,
+      "message": "Please correct me if I\u0027m wrong since I\u0027m new to testing.AllocsPerRun.\n\nIs the purpose of running many times to detect unexpected memory leak?",
+      "range": {
+        "startLine": 10,
+        "startChar": 16,
+        "endLine": 11,
+        "endChar": 17
+      },
+      "revId": "7887b7f4ffb904e01145a6a4b7340216d111d6bf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

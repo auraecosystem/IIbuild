@@ -46,6 +46,30 @@
       },
       "revId": "0109ab3521fca956b8442891465835b6c1f519b4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "14d35e27_87bbfa01",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-31T03:33:59Z",
+      "side": 1,
+      "message": "I thought ignore missing is ignoring missing regardless of whether if it\u0027s top or not. So, when ignoring missing \"intermediate\" dirs happen with copy()?\n\nDoes it happen with the following conditions?\n- Hashfs records intermediate dirs from the previous builds.\n- Some of them don\u0027t exist anymore.",
+      "parentUuid": "d246061f_86f56f52",
+      "range": {
+        "startLine": 214,
+        "startChar": 0,
+        "endLine": 214,
+        "endChar": 54
+      },
+      "revId": "0109ab3521fca956b8442891465835b6c1f519b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

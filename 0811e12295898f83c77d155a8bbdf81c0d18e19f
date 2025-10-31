@@ -74,6 +74,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "fd507400_9d7993d5",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-31T02:54:42Z",
+      "side": 1,
+      "message": "Still not a simple revert, though. Please consider changing the CL title.",
+      "parentUuid": "07af2649_250a92a6",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 55
+      },
+      "revId": "0811e12295898f83c77d155a8bbdf81c0d18e19f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "0eee253c_5edb08c1",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 7

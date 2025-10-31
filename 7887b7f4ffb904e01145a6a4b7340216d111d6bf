@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "429923e9_8451cf3a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-31T00:01:42Z",
+      "side": 1,
+      "message": "how about reducing count for AllocsPerRun if log.V(1) ?\n\n```\nnum :\u003d 1000\nif log.V(1) { num \u003d 1 }\n... testing.AllocsPerRun(num, ..)\n```",
+      "revId": "7887b7f4ffb904e01145a6a4b7340216d111d6bf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c65487ed_c5e94e15",
         "filename": "/COMMIT_MSG",
         "patchSetId": 3

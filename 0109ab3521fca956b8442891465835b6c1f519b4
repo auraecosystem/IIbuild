@@ -70,6 +70,30 @@
       },
       "revId": "0109ab3521fca956b8442891465835b6c1f519b4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0f13eb1d_7a07fc0a",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-31T03:37:07Z",
+      "side": 1,
+      "message": "my intention of ignore missings that it ignores missings under the directory in recursive copy, since such files/dirs may not be fully specified in build graph, so siso may fail to detect the removal etc. ignore missings is mitigation for such cases.\n\ntoplevel dir is expressed by build graph, so it must exist by its intention or should raise error if it doesn\u0027t exist.",
+      "parentUuid": "14d35e27_87bbfa01",
+      "range": {
+        "startLine": 214,
+        "startChar": 0,
+        "endLine": 214,
+        "endChar": 54
+      },
+      "revId": "0109ab3521fca956b8442891465835b6c1f519b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

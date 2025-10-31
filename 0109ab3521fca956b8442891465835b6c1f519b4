@@ -94,6 +94,30 @@
       },
       "revId": "0109ab3521fca956b8442891465835b6c1f519b4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f65dee0_eaf70ed3",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-31T03:45:24Z",
+      "side": 1,
+      "message": "Ok, should the flag be renamed to `ignore_missing_intermediates`? \nThe name isn\u0027t great. But, we should stop downloading frameworks anyway to not require this flag to be set, anyway.",
+      "parentUuid": "0f13eb1d_7a07fc0a",
+      "range": {
+        "startLine": 214,
+        "startChar": 0,
+        "endLine": 214,
+        "endChar": 54
+      },
+      "revId": "0109ab3521fca956b8442891465835b6c1f519b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

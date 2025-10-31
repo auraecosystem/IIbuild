@@ -209,6 +209,12 @@ func starActionsCopy(thread *starlark.Thread, fn *starlark.Builtin, args starlar
 		if err != nil {
 			return starlark.None, err
 		}
+		_, err = c.cmd.HashFS.Stat(c.ctx, c.cmd.ExecRoot, src)
+		if err != nil {
+			// toplevel src must exist even if ignore_missings.
+			// it would be build graph error.
+			return starlark.None, err
+		}
 		var files []string
 		files, err = actionsCopyRecursively(c.ctx, c.cmd, src, dst, time.Now(), c.cmd.CmdHash, c.cmd.EdgeHash, ignoreMissings)
 		if err == nil && len(files) > 0 {
@@ -226,6 +232,11 @@ func starActionsCopy(thread *starlark.Thread, fn *starlark.Builtin, args starlar
 // if src is a file, it just copies the file.
 func actionsCopyRecursively(ctx context.Context, cmd *execute.Cmd, src, dst string, t time.Time, cmdhash, edgehash []byte, ignoreMissings bool) ([]string, error) {
 	fi, err := cmd.HashFS.Stat(ctx, cmd.ExecRoot, src)
+	if ignoreMissings && errors.Is(err, fs.ErrNotExist) {
+		clog.Warningf(ctx, "copy src not exists %s: %v", src, err)
+		// just ignores
+		return nil, nil
+	}
 	if err != nil {
 		return nil, err
 	}

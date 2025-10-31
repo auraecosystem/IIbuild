@@ -22,6 +22,30 @@
       },
       "revId": "0109ab3521fca956b8442891465835b6c1f519b4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d246061f_86f56f52",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-10-31T01:58:10Z",
+      "side": 1,
+      "message": "it would be error of build graph, as commit description says?",
+      "parentUuid": "33679136_6d62d2a9",
+      "range": {
+        "startLine": 214,
+        "startChar": 0,
+        "endLine": 214,
+        "endChar": 54
+      },
+      "revId": "0109ab3521fca956b8442891465835b6c1f519b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

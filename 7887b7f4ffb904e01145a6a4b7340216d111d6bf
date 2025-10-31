@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b32050c5_c5b1288a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-31T07:00:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "429923e9_8451cf3a",
+      "revId": "7887b7f4ffb904e01145a6a4b7340216d111d6bf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c65487ed_c5e94e15",
@@ -79,6 +97,30 @@
       "side": 1,
       "message": "Is the purpose to reduce the complexity by just running once as åvg of running once v.s. running 1000 times seem equivalent? What about \u0027This is to show relevant logs once when we increase verbosity for debugging. \u0027 part?",
       "parentUuid": "b043f65d_972ee413",
+      "range": {
+        "startLine": 10,
+        "startChar": 16,
+        "endLine": 11,
+        "endChar": 17
+      },
+      "revId": "7887b7f4ffb904e01145a6a4b7340216d111d6bf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "49801b61_2a0dbe3a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-10-31T07:00:51Z",
+      "side": 1,
+      "message": "Updated description to explain more about my intention.",
+      "parentUuid": "671429b2_73fc7cf8",
       "range": {
         "startLine": 10,
         "startChar": 16,

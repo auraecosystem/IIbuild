@@ -22,6 +22,30 @@
       },
       "revId": "f98034aeb46b2d61cbb78cbc0b29e8a8f0a1124f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3c7d1e11_beb2e622",
+        "filename": "siso/runtimex/os_windows.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-10-31T01:24:50Z",
+      "side": 1,
+      "message": "That\u0027s even better! Thanks. https://crrev.com/c/7104458",
+      "parentUuid": "7151f281_13f7de83",
+      "range": {
+        "startLine": 16,
+        "startChar": 1,
+        "endLine": 16,
+        "endChar": 130
+      },
+      "revId": "f98034aeb46b2d61cbb78cbc0b29e8a8f0a1124f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ],
   "submitRequirementResults": [

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62cd8d7a_b3e04c97",
+        "filename": "gong/gn/resolve/value_list.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-11-05T05:06:17Z",
+      "side": 1,
+      "message": "Nit: would it make sense similar to gong/gn/resolve/value.go to instead have `result.WriteString(\"]\")` then `return result.String()`",
+      "range": {
+        "startLine": 106,
+        "startChar": 1,
+        "endLine": 106,
+        "endChar": 29
+      },
+      "revId": "fc0d0722ec49f6b804ac462a8af2cae863b676b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cfec160d_20d8a7d9",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 606,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-11-05T05:06:17Z",
+      "side": 1,
+      "message": "Note to self: https://go.dev/blog/testing-b-loop",
+      "range": {
+        "startLine": 605,
+        "startChar": 0,
+        "endLine": 606,
+        "endChar": 15
+      },
+      "revId": "fc0d0722ec49f6b804ac462a8af2cae863b676b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

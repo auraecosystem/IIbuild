@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7e4e8a87_95dbd46b",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-06T11:08:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3ebfff4d_176a6f44",
+      "revId": "fe4b7e8efa9aa389359c4aa4c9943e3c69a41fa2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d9c98986_c72adc15",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-11-06T02:00:53Z",
       "side": 1,
       "message": "Mutex is not necessary as this is not accessed by multiple goroutines?",
+      "revId": "fe4b7e8efa9aa389359c4aa4c9943e3c69a41fa2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "140569de_c792f819",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-06T11:08:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d9c98986_c72adc15",
       "revId": "fe4b7e8efa9aa389359c4aa4c9943e3c69a41fa2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

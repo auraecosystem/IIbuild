@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c27bfbb_5f48e442",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-06T13:38:24Z",
+      "side": 1,
+      "message": "This is not necessary as nil slice is valid.",
+      "range": {
+        "startLine": 22,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 24
+      },
+      "revId": "efa57c533a6717c0d96f3dd0ffbdfd6a56e6118f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f902fb99_a15c8565",
+        "filename": "siso/scandeps/path_table_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-06T13:38:24Z",
+      "side": 1,
+      "message": "Do not use subtest if subtest depends on other subtests.",
+      "revId": "efa57c533a6717c0d96f3dd0ffbdfd6a56e6118f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -22,6 +22,30 @@
       },
       "revId": "878812c4111dcfeb5ec78dfaab5babcfae07412d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7228659a_cf32601d",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 439,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-11-07T06:01:32Z",
+      "side": 1,
+      "message": "go1.22\n\nThere were no changes to http.Handle syntax in go1.23 or go1.24",
+      "parentUuid": "a894c0bd_7bd06800",
+      "range": {
+        "startLine": 439,
+        "startChar": 5,
+        "endLine": 439,
+        "endChar": 11
+      },
+      "revId": "878812c4111dcfeb5ec78dfaab5babcfae07412d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

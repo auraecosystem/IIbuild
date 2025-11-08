@@ -16,6 +16,23 @@
       "message": "This fix looks correct to me.",
       "revId": "8de9fc6f8d678442b8d6a1ac55650e738cac2a95",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eeee2371_e373b0af",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 307,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-11-08T17:08:20Z",
+      "side": 1,
+      "message": "Could we avoid allocating additional memory in the usual case by only calling slices.Clone when we need to modify the args?",
+      "revId": "8de9fc6f8d678442b8d6a1ac55650e738cac2a95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

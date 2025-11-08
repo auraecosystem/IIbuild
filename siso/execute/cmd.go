@@ -304,7 +304,7 @@ func (c *Cmd) remoteArgsWithWrapper() ([]string, error) {
 // RemoteArgs returns arguments to the remote command.
 // The original args are adjusted with RemoteCommand, Platform.
 func (c *Cmd) RemoteArgs() ([]string, error) {
-	args := c.Args
+	args := slices.Clone(c.Args)
 	if len(args) == 0 {
 		return nil, errors.New("0 args")
 	}

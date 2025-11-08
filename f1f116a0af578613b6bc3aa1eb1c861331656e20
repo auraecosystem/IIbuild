@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "03c6a470_9a9992af",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3285520
+      },
+      "writtenOn": "2025-11-08T09:36:34Z",
+      "side": 1,
+      "message": "Hi, reviewers!\n\nI found this bug when compiling on Windows but connects to Linux worker. You can check the linked bug in commit message for more detail, thanks!",
+      "revId": "f1f116a0af578613b6bc3aa1eb1c861331656e20",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -70,6 +70,11 @@ func (c *REProxyConfig) Copy() *REProxyConfig {
 	return &copy
 }
 
+type localExecStore struct {
+	localArgs                     []string
+	platformInputRootAbsolutePath *string
+}
+
 // Cmd includes all the information required to run a build command.
 type Cmd struct {
 	// ID is used as a unique identifier for this action in logs and tracing.
@@ -245,6 +250,9 @@ type Cmd struct {
 	remoteFallbackError error
 
 	outputResult string
+
+	// Save args for local exec before entering remote exec, restore after leaving it.
+	localExec *localExecStore
 }
 
 // String returns an ID of the cmd.
@@ -301,22 +309,58 @@ func (c *Cmd) remoteArgsWithWrapper() ([]string, error) {
 	return args, nil
 }
 
+func (c *Cmd) PrepareRemoteExecArgs(ctx context.Context) {
+	if c.localExec != nil {
+		clog.Fatalf(ctx, "can't prepare local exec args already stored")
+		return
+	}
+
+	// Store args for restore local exec.
+	c.localExec = &localExecStore{
+		// Don't clone args if nothing is changed.
+		localArgs: c.Args,
+	}
+
+	// Cross-compile Windows builds on Linux workers.
+	if runtime.GOOS == "windows" && c.Platform["OSFamily"] != "Windows" {
+		RemoveVolumeName := func(s string) string {
+			s = filepath.ToSlash(s)
+			s = strings.TrimPrefix(s, filepath.VolumeName(s))
+			return s
+		}
+
+		args := c.Args
+		c.localExec.localArgs = slices.Clone(args)
+		args[0] = RemoveVolumeName(args[0])
+		if rootPath, ok := c.Platform["InputRootAbsolutePath"]; ok {
+			c.localExec.platformInputRootAbsolutePath = &rootPath
+			rootPath = RemoveVolumeName(rootPath)
+			c.Platform["InputRootAbsolutePath"] = rootPath
+		}
+	}
+}
+
+func (c *Cmd) RestoreLocalExecArgs(ctx context.Context) {
+	if c.localExec == nil {
+		clog.Fatalf(ctx, "local exec args are not stored")
+		return
+	}
+
+	// Restore args for local exec
+	c.Args = c.localExec.localArgs
+	if c.localExec.platformInputRootAbsolutePath != nil {
+		c.Platform["InputRootAbsolutePath"] = *c.localExec.platformInputRootAbsolutePath
+	}
+
+	c.localExec = nil
+}
+
 // RemoteArgs returns arguments to the remote command.
-// The original args are adjusted with RemoteCommand, Platform.
+// The original args are adjusted with RemoteCommand, Platform at PrepareRemoteExecArgs.
 func (c *Cmd) RemoteArgs() ([]string, error) {
 	args := c.Args
 	if len(args) == 0 {
 		return nil, errors.New("0 args")
-	}
-	// Cross-compile Windows builds on Linux workers.
-	if runtime.GOOS == "windows" && c.Platform["OSFamily"] != "Windows" {
-		args[0] = filepath.ToSlash(args[0])
-		args[0] = strings.TrimPrefix(args[0], filepath.VolumeName(args[0]))
-		if rootPath, ok := c.Platform["InputRootAbsolutePath"]; ok {
-			rootPath = filepath.ToSlash(rootPath)
-			rootPath = strings.TrimPrefix(rootPath, filepath.VolumeName(rootPath))
-			c.Platform["InputRootAbsolutePath"] = rootPath
-		}
 	}
 	if c.RemoteCommand != "" {
 		// Replace the first args. But don't modify the Cmd.Args for fallback.

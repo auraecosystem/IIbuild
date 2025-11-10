@@ -61,6 +61,11 @@ func (re *RemoteExec) prepareInputs(ctx context.Context, cmd *execute.Cmd) (dige
 
 // Run runs a cmd.
 func (re *RemoteExec) Run(ctx context.Context, cmd *execute.Cmd) error {
+	// Some of args maybe changed during remote exec and might cause local exec to fail.
+	// Save and restore these args after remote exec is finished.
+	cmd.PrepareRemoteExecArgs(ctx)
+	defer cmd.RestoreLocalExecArgs(ctx)
+
 	ctx, span := trace.NewSpan(ctx, "remote-exec")
 	defer span.Close(nil)
 	actionDigest, err := re.prepareInputs(ctx, cmd)

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c14675e8_416fbc3d",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-10T06:52:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6c27bfbb_5f48e442",
+      "range": {
+        "startLine": 22,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 24
+      },
+      "revId": "efa57c533a6717c0d96f3dd0ffbdfd6a56e6118f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f902fb99_a15c8565",
@@ -37,6 +61,24 @@
       "writtenOn": "2025-11-06T13:38:24Z",
       "side": 1,
       "message": "Do not use subtest if subtest depends on other subtests.",
+      "revId": "efa57c533a6717c0d96f3dd0ffbdfd6a56e6118f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d2009481_4e1b10ee",
+        "filename": "siso/scandeps/path_table_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-10T06:52:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f902fb99_a15c8565",
       "revId": "efa57c533a6717c0d96f3dd0ffbdfd6a56e6118f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

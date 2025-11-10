@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5cd98c59_17a2a811",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-10T08:46:07Z",
+      "side": 1,
+      "message": "Since reclient is not allowed in Siso from now [1], I\u0027d like you to look into this change once more. Tbh I\u0027d merge this already to fix the broken flag handling and end this discussion.\n\n1. https://chromium-review.googlesource.com/c/chromium/src/+/7099418",
+      "revId": "ca967710e0fb34db40f3ffda69c38b9336a253be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

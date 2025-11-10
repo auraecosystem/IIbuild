@@ -35,6 +35,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "432bdb29_4c0dd240",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 307,
+      "author": {
+        "id": 3285520
+      },
+      "writtenOn": "2025-11-10T07:34:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "eeee2371_e373b0af",
+      "revId": "8de9fc6f8d678442b8d6a1ac55650e738cac2a95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8f3539e4_b95b19c4",
@@ -48,6 +66,30 @@
       "writtenOn": "2025-11-10T04:53:59Z",
       "side": 1,
       "message": "@jwata@google.com \nI found this part might also be a side-effect, this will also replace this command\u0027s `c.Platform[\"InputRootAbsolutePath\"]`. \n\nMaybe this logic could be moved to a seperate function that clones the whole command? e.g. before enter remote_exec, clones the command for remote execution, and later if remote failed still use local command for local_exec?",
+      "range": {
+        "startLine": 315,
+        "startChar": 1,
+        "endLine": 319,
+        "endChar": 1
+      },
+      "revId": "8de9fc6f8d678442b8d6a1ac55650e738cac2a95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1ed1004d_e56bc116",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 319,
+      "author": {
+        "id": 3285520
+      },
+      "writtenOn": "2025-11-10T07:34:47Z",
+      "side": 1,
+      "message": "Purposed a more \"correct\" way of fixing it! Please check that out. Thanks!",
+      "parentUuid": "8f3539e4_b95b19c4",
       "range": {
         "startLine": 315,
         "startChar": 1,

@@ -88,6 +88,24 @@
       "parentUuid": "ef784969_34c8018c",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0fa827c1_26781dbb",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-11T07:35:42Z",
+      "side": 1,
+      "message": "\u003e `clang -I../../subtree -I../..`\n\nWe used this setup long time ago, but it was awkward to use because the number of `../` varies by file depth. For example, in `subtree/components/autofill/core/browser/file.h`, you had to write `#include \"../../../../../components/autofill/core/browser/file.h\"`. With many such overrides, this became a painful chore to write and review.\n\nAfter reconsidering this we switched to `-I../../..`, which worked well. It allowed us to use `#include \"src/...\"` to reference original files, but it required setting `exec_root` one level higher. As you might expect, this stopped working when Siso was introduced, because `exec_root` cannot be changed when `use_siso \u003d true`.\n\nThis led us to the `-iquote` approach, which works well: it\u0027s easy to understand, supported by clangd, and compatible with Siso (turns out only with reclient).",
+      "parentUuid": "2c71ec4e_8375a6ba",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

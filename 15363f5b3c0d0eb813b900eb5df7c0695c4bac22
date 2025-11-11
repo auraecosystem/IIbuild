@@ -22,6 +22,30 @@
       },
       "revId": "15363f5b3c0d0eb813b900eb5df7c0695c4bac22",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "123e85da_59ee1574",
+        "filename": "siso/subcmd/auth/logout.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-11T09:30:24Z",
+      "side": 0,
+      "message": "This is meme worthy rofl",
+      "parentUuid": "ac205481_de1c0f7d",
+      "range": {
+        "startLine": 46,
+        "startChar": 19,
+        "endLine": 46,
+        "endChar": 24
+      },
+      "revId": "15363f5b3c0d0eb813b900eb5df7c0695c4bac22",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

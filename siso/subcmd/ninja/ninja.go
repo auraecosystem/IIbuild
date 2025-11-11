@@ -39,12 +39,15 @@ import (
 	"github.com/google/uuid"
 	"github.com/klauspost/cpuid/v2"
 	"go.opentelemetry.io/otel"
+	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc"
 	smetric "go.opentelemetry.io/otel/sdk/metric"
 	"go.opentelemetry.io/otel/sdk/metric/metricdata"
 	"golang.org/x/sync/errgroup"
 	mrpb "google.golang.org/genproto/googleapis/api/monitoredres"
 	rspb "google.golang.org/genproto/googleapis/devtools/resultstore/v2"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/grpclog"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/types/known/timestamppb"
@@ -182,6 +185,7 @@ type Command struct {
 
 	enableCloudLogging bool
 	enableResultstore  bool
+	enableCollector    bool
 	// enableCPUProfiler bool
 	enableCloudProfiler         bool
 	cloudProfilerServiceName    string
@@ -541,6 +545,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		c.reopt = new(reapi.Option)
 		c.reopt.Insecure = true
 		c.projectID = ""
+		c.enableCollector = false
 		c.enableCloudLogging = false
 		c.enableResultstore = false
 		c.enableCloudProfiler = false
@@ -1305,6 +1310,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.DurationVar(&c.traceThreshold, "trace_threshold", 1*time.Minute, "threshold for trace record")
 	flagSet.DurationVar(&c.traceSpanThreshold, "trace_span_threshold", 100*time.Millisecond, "theshold for trace span record")
 
+	flagSet.BoolVar(&c.enableCollector, "enable_collector", false, "enable OTEL collector")
 	flagSet.BoolVar(&c.enableCloudLogging, "enable_cloud_logging", false, "enable cloud logging")
 	flagSet.BoolVar(&c.enableResultstore, "enable_resultstore", false, "enable resultstore")
 	flagSet.BoolVar(&c.enableCloudProfiler, "enable_cloud_profiler", false, "enable cloud profiler")
@@ -1503,15 +1509,21 @@ func (c *Command) initCloudMonitoring(ctx context.Context, credential cred.Cred,
 	if err != nil {
 		return nil, err
 	}
-	exporter, err := cloudmetric.New(
-		cloudmetric.WithProjectID(metricsProject),
-		cloudmetric.WithMonitoringClientOptions(credential.ClientOptions()...),
-		cloudmetric.WithMetricDescriptorTypeFormatter(func(metrics metricdata.Metrics) string {
-			return fmt.Sprintf("workload.googleapis.com/siso/%s", metrics.Name)
-		}),
-	)
-	if err != nil {
-		return nil, err
+	var exporter smetric.Exporter
+	if c.enableCollector {
+		exporter = newOTELMetricsExporter(ctx)
+	}
+	if exporter == nil {
+		exporter, err = cloudmetric.New(
+			cloudmetric.WithProjectID(metricsProject),
+			cloudmetric.WithMonitoringClientOptions(credential.ClientOptions()...),
+			cloudmetric.WithMetricDescriptorTypeFormatter(func(metrics metricdata.Metrics) string {
+				return fmt.Sprintf("workload.googleapis.com/siso/%s", metrics.Name)
+			}),
+		)
+		if err != nil {
+			return nil, err
+		}
 	}
 	mp, err := monitoring.NewMetricProvider(ctx, rbeProjectID, exporter, views)
 	if err != nil {
@@ -2222,6 +2234,22 @@ func (c *Command) initOutputLocal() (func(context.Context, string) bool, error) 
 	default:
 		return nil, fmt.Errorf("unknown output local strategy: %q. should be full/greedy/minimum", c.outputLocalStrategy)
 	}
+}
+
+func newOTELMetricsExporter(ctx context.Context) *otlpmetricgrpc.Exporter {
+	const collectorAddr = "127.0.0.1:4317"
+	clog.Infof(ctx, "using OTLP collector at %s", collectorAddr)
+	conn, err := grpc.NewClient(collectorAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
+	if err != nil {
+		clog.Warningf(ctx, "failed to create gRPC connection to OTLP collector: %v", err)
+		return nil
+	}
+	otlpExporter, err := otlpmetricgrpc.New(ctx, otlpmetricgrpc.WithGRPCConn(conn))
+	if err != nil {
+		clog.Warningf(ctx, "failed to create OTLP metric exporter: %v", err)
+		return nil
+	}
+	return otlpExporter
 }
 
 type lastTargets struct {

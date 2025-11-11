@@ -146,6 +146,30 @@
       },
       "revId": "8de9fc6f8d678442b8d6a1ac55650e738cac2a95",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d6066a07_069a964d",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 319,
+      "author": {
+        "id": 3285520
+      },
+      "writtenOn": "2025-11-11T08:13:03Z",
+      "side": 1,
+      "message": "Ok for me, let me know if you\u0027d like to change back to Patchset 1. I\u0027ll add a comment for this. Thanks!",
+      "parentUuid": "a2ee170d_8a31bbfd",
+      "range": {
+        "startLine": 315,
+        "startChar": 1,
+        "endLine": 319,
+        "endChar": 1
+      },
+      "revId": "8de9fc6f8d678442b8d6a1ac55650e738cac2a95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

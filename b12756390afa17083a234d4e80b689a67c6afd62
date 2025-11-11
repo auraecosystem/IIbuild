@@ -70,6 +70,24 @@
       "parentUuid": "95370e87_321ccf96",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2c71ec4e_8375a6ba",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-11T05:13:51Z",
+      "side": 1,
+      "message": "For override, can we just do `clang -I../../subtree -I../..` with relative include from override directory like\n```\n// Ignores ../../subtree and always points to ../../base/file.h\n// We use this in an override to include original file.\n#include \"../../base/file.h\"\n```\n?",
+      "parentUuid": "ef784969_34c8018c",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

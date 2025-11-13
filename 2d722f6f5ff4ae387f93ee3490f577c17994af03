@@ -22,6 +22,30 @@
       },
       "revId": "2d722f6f5ff4ae387f93ee3490f577c17994af03",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "67b93d7a_a7721fb2",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 457,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-13T08:13:49Z",
+      "side": 0,
+      "message": "AFAIK, this test is just to confirm that allocation won\u0027t happen for repeated call of hfs.Stat. And actual value of `fname` is not important if that is valid path.",
+      "parentUuid": "2f586adc_d66ea326",
+      "range": {
+        "startLine": 457,
+        "startChar": 11,
+        "endLine": 457,
+        "endChar": 20
+      },
+      "revId": "2d722f6f5ff4ae387f93ee3490f577c17994af03",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

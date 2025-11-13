@@ -454,7 +454,7 @@ func TestStatAllocs(t *testing.T) {
 			t.Fatalf("hfs.Close=%v", err)
 		}
 	}()
-	fname := "out/siso/gen/base/base/base.o.d"
+	fname := "base.o.d"
 	t.Run("not_exist", func(t *testing.T) {
 		num := 1000
 		if log.V(1) {

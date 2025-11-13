@@ -16,6 +16,23 @@
       "message": "Since reclient is not allowed in Siso from now [1], I\u0027d like you to look into this change once more. Tbh I\u0027d merge this already to fix the broken flag handling and end this discussion.\n\n1. https://chromium-review.googlesource.com/c/chromium/src/+/7099418",
       "revId": "ca967710e0fb34db40f3ffda69c38b9336a253be",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "98042f1a_5cf28486",
+        "filename": "siso/scandeps/scandeps_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 392,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-13T05:51:15Z",
+      "side": 1,
+      "message": "Can we add have more simple test like\n\n```\na.cc\niquoted/header.h\ni/header.h\n```\nand `a.cc` having\n```cc\n#include \"header.h\"\n```\nwith empty `iquoted/header.h` and `i/header.h`.\nAnd make sure that `a.cc` only includes `iquoted/header.h` with `clang -iquoteiquoted -Ii a.cc`.\n\nAnd also test with `a.cc` having\n```cc\n#include \u003cheader.h\u003e\n```\nonly includes `i/header.h` with the same command line?\n\nI think this test is bit complex and having simpler testcases is useful to confirm more primitive behavior of `iquote`.",
+      "revId": "ca967710e0fb34db40f3ffda69c38b9336a253be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

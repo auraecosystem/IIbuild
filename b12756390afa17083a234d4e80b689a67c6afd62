@@ -124,6 +124,24 @@
       "parentUuid": "0fa827c1_26781dbb",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "69b55a0c_0e723b55",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-13T06:14:19Z",
+      "side": 1,
+      "message": "\u003e but it required setting exec_root one level higher. As you might expect, this stopped working when Siso was introduced, because exec_root cannot be changed when use_siso \u003d true.\n\nWhat about changing `-config_repo_dir` from default `build/config/siso` to `src/build/config/siso`? Does that help?",
+      "parentUuid": "4a77d970_42a21dfe",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

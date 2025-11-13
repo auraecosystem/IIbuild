@@ -385,6 +385,109 @@ func TestScanDeps_Framework(t *testing.T) {
 	}
 }
 
+func testScanDepsIQuoteDirs(t *testing.T, files map[string]string, want []string) {
+	t.Helper()
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	for fname, content := range files {
+		fname := filepath.Join(dir, fname)
+		err := os.MkdirAll(filepath.Dir(fname), 0755)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = os.WriteFile(fname, []byte(content), 0644)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	inputDeps := map[string][]string{}
+
+	hashFS, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	scanDeps := New(hashFS, inputDeps, nil)
+
+	req := Request{
+		Sources: []string{
+			"a.cc",
+		},
+		Dirs: []string{
+			"i",
+		},
+		QuoteDirs: []string{
+			"iquote",
+		},
+	}
+
+	got, err := scanDeps.Scan(ctx, dir, req)
+	if err != nil {
+		t.Errorf("scandeps()=%v, %v; want nil err", got, err)
+	}
+
+	if diff := cmp.Diff(want, got, cmpopts.SortSlices(func(a, b string) bool { return a < b })); diff != "" {
+		t.Errorf("scandeps diff -want +got:\n%s", diff)
+	}
+}
+
+func TestScanDeps_IQuoteDirs_DoubleQuoteInclude(t *testing.T) {
+	testScanDepsIQuoteDirs(t, map[string]string{
+		"a.cc": `
+#include "header.h"
+`,
+		"i/header.h": `
+`,
+		"iquote/header.h": `
+`,
+	}, []string{
+		".",
+		"a.cc",
+		"i",
+		"iquote",
+		"iquote/header.h",
+	})
+}
+
+func TestScanDeps_IQuoteDirs_AngleBracketInclude(t *testing.T) {
+	testScanDepsIQuoteDirs(t, map[string]string{
+		"a.cc": `
+#include <header.h>
+`,
+		"i/header.h": `
+`,
+		"iquote/header.h": `
+`,
+	}, []string{
+		".",
+		"a.cc",
+		"i",
+		"i/header.h",
+		"iquote",
+	})
+}
+
+func TestScanDeps_IQuoteDirs_BothStyleInclude(t *testing.T) {
+	testScanDepsIQuoteDirs(t, map[string]string{
+		"a.cc": `
+#include "header.h"
+`,
+		"i/header.h": `
+`,
+		"iquote/header.h": `
+#include <header.h>
+`,
+	}, []string{
+		".",
+		"a.cc",
+		"i",
+		"i/header.h",
+		"iquote",
+		"iquote/header.h",
+	})
+}
+
 func TestScanDeps_AbsPath(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skipf("need to check on darwin only for swift generated header, and fails on windows in handling abs path?")

@@ -16,6 +16,24 @@
       "message": "Where is `github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/collector` used?",
       "revId": "00b2c706f75e976faf7d47ac66c7c958e06977b5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "27ab8b21_b9a028d9",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-13T06:33:57Z",
+      "side": 1,
+      "message": "We use it indirectly via \"github.com/open-telemetry/opentelemetry-collector-contrib/exporter/googlecloudexporter\", check out components.go.",
+      "parentUuid": "2f29788e_af2d5107",
+      "revId": "00b2c706f75e976faf7d47ac66c7c958e06977b5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

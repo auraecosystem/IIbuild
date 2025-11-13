@@ -142,6 +142,24 @@
       "parentUuid": "4a77d970_42a21dfe",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de56982c_510b77dc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-13T15:04:07Z",
+      "side": 1,
+      "message": "\u003e What about changing `-config_repo_dir` from default `build/config/siso` to `src/build/config/siso`? Does that help?\n\nThis breaks `args.gn` parser on `import(\"//...\")` (it tries to load it from a wrong directory). Not sure what else will break down the line.",
+      "parentUuid": "69b55a0c_0e723b55",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

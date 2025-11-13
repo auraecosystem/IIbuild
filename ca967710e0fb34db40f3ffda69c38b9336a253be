@@ -33,6 +33,24 @@
       "message": "Can we add have more simple test like\n\n```\na.cc\niquoted/header.h\ni/header.h\n```\nand `a.cc` having\n```cc\n#include \"header.h\"\n```\nwith empty `iquoted/header.h` and `i/header.h`.\nAnd make sure that `a.cc` only includes `iquoted/header.h` with `clang -iquoteiquoted -Ii a.cc`.\n\nAnd also test with `a.cc` having\n```cc\n#include \u003cheader.h\u003e\n```\nonly includes `i/header.h` with the same command line?\n\nI think this test is bit complex and having simpler testcases is useful to confirm more primitive behavior of `iquote`.",
       "revId": "ca967710e0fb34db40f3ffda69c38b9336a253be",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "23a5ed04_84ed3d63",
+        "filename": "siso/scandeps/scandeps_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 392,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-13T15:04:07Z",
+      "side": 1,
+      "message": "Thanks. Simplified tests a bit. Confirmed with this change we can build `linux`, `mac` and `windows` builds from `linux`, `mac` and `windows` hosts using native RBE in Siso!",
+      "parentUuid": "98042f1a_5cf28486",
+      "revId": "ca967710e0fb34db40f3ffda69c38b9336a253be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2f29788e_af2d5107",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-13T06:29:51Z",
+      "side": 1,
+      "message": "Where is `github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/collector` used?",
+      "revId": "00b2c706f75e976faf7d47ac66c7c958e06977b5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

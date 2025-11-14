@@ -106,6 +106,24 @@
       "parentUuid": "c42138fc_0cc51bdd",
       "revId": "c11e7fd9da20e619a324ed8473599ceaeecd2360",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "77a976f8_11555fb9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 11
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-14T05:50:42Z",
+      "side": 1,
+      "message": "want to know why we need GOOGLE_API_USE_CLIENT_CERTIFICATE\u003dfalse...\nhttp://b/460615462 investigate timeout without GOOGLE_API_USE_CLIENT_CERTIFICATE\u003dfalse",
+      "parentUuid": "35747842_c6632d9a",
+      "revId": "c11e7fd9da20e619a324ed8473599ceaeecd2360",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

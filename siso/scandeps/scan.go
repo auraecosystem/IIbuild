@@ -203,6 +203,14 @@ func (s *scanner) addDir(ctx context.Context, dir string) {
 	s.fsview.addDir(ctx, dir, includeSearchPath)
 }
 
+func (s *scanner) addQuoteDir(ctx context.Context, dir string) {
+	// -iquote is specified, so add the directory to #include "..." search path.
+	s.pushDir(ctx, filepath.ToSlash(dir))
+	if log.V(1) {
+		clog.Infof(ctx, "quoted dir %q", dir)
+	}
+}
+
 func (s *scanner) addFrameworkDir(ctx context.Context, dir string) {
 	s.fsview.addDir(ctx, dir, frameworkSearchPath)
 }

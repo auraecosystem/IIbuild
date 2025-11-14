@@ -124,6 +124,23 @@
       "parentUuid": "35747842_c6632d9a",
       "revId": "c11e7fd9da20e619a324ed8473599ceaeecd2360",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "125d4e24_ffcc0cdf",
+        "filename": "siso/go.mod",
+        "patchSetId": 11
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-14T06:20:20Z",
+      "side": 1,
+      "message": "don\u0027t use replace. It makes it unable to `go install go.chromium.org/build/siso@\u003cversion\u003e`\nhttps://go.dev/ref/mod#go-install\n\nwhy it needs to define go module for shutdownextension?\nit may be ok as package under siso\u0027s o11y/collector/extensions or so?",
+      "revId": "c11e7fd9da20e619a324ed8473599ceaeecd2360",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

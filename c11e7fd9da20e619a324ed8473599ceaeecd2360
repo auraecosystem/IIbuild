@@ -52,6 +52,24 @@
       "parentUuid": "72d14391_882d5758",
       "revId": "c11e7fd9da20e619a324ed8473599ceaeecd2360",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ae0cdc72_56fa9e92",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 11
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-14T05:46:40Z",
+      "side": 1,
+      "message": "Yep, accounted for. Full command:\n\nset GOOGLE_API_USE_CLIENT_CERTIFICATE false;  ~/cr/siso_builds/siso_collector collector -config\u003dDocuments/collector/config.yaml\n\nDoes it run successfully for you?",
+      "parentUuid": "7c48586c_81d60492",
+      "revId": "c11e7fd9da20e619a324ed8473599ceaeecd2360",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

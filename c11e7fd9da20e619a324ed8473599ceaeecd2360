@@ -34,6 +34,24 @@
       "parentUuid": "a4e8f8ad_32bc89c3",
       "revId": "c11e7fd9da20e619a324ed8473599ceaeecd2360",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7c48586c_81d60492",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 11
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-14T05:45:58Z",
+      "side": 1,
+      "message": "requires GOOGLE_API_USE_CLIENT_CERTIFICATE\u003dfalse ?",
+      "parentUuid": "72d14391_882d5758",
+      "revId": "c11e7fd9da20e619a324ed8473599ceaeecd2360",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

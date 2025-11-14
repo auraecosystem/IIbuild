@@ -196,6 +196,24 @@
       "parentUuid": "e9243d38_198b0cff",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3d721b0b_65a3cad2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-14T07:59:56Z",
+      "side": 1,
+      "message": "\u003e Can you elaborate how it gets broken? Is it a Siso issue? or a GN config layout issue?\n\nThe built-in `args.gn` parser in Siso reads `import(//brave/build/args/default.gni)` from:\n`D:/brave/5/brave/build/args/default.gni`\nwhile the file is located at:\n`D:/brave/5/src/brave/build/args/default.gni`\n\nHere\u0027s the error:\n```\nautoninja -C D:\\brave\\5\\src\\out\\Static base -config_repo_dir\u003dsrc/build/config/siso\n...\n58.01s Error: failed to run init[@config//main.star:40:1:init]: readfile brave/build/args/default.gni: read file D:/brave/5/brave/build/args/default.gni: GetFileAttributesEx D:/brave/5/brave/build/args/default.gni: The system cannot find the path specified.\n```",
+      "parentUuid": "fa922a75_590eba34",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

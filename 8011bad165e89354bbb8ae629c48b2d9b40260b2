@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38260b48_3ed2b96a",
+        "filename": "siso/scandeps/scandeps_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 435,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-14T03:52:47Z",
+      "side": 1,
+      "message": "I think you can use table driven tests for these.\nhttps://go.dev/wiki/TableDrivenTests",
+      "revId": "8011bad165e89354bbb8ae629c48b2d9b40260b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

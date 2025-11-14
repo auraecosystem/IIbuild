@@ -372,8 +372,8 @@ func (hfs *HashFS) dirLookup(ctx context.Context, root, fname string) (*entry, s
 	return nil, fname, nil, false
 }
 
-func (hfs *HashFS) dirStoreAndNotify(ctx context.Context, fullname string, e *entry) error {
-	ee, err := hfs.directory.store(ctx, fullname, e)
+func (hfs *HashFS) dirStoreAndNotify(ctx context.Context, fullname string, e *entry, fromReadOnly bool) error {
+	ee, err := hfs.directory.store(ctx, fullname, e, fromReadOnly)
 	if err != nil {
 		return err
 	}
@@ -448,12 +448,12 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	}
 	var err error
 	if dir != nil {
-		e, err = dir.store(ctx, filepath.Base(fullname), e)
+		e, err = dir.store(ctx, filepath.Base(fullname), e, true)
 		if errors.Is(err, errRootSymlink) {
-			e, err = hfs.directory.store(ctx, fullname, e)
+			e, err = hfs.directory.store(ctx, fullname, e, true)
 		}
 	} else {
-		e, err = hfs.directory.store(ctx, fullname, e)
+		e, err = hfs.directory.store(ctx, fullname, e, true)
 	}
 	if err != nil {
 		clog.Warningf(ctx, "failed to store %s %s in %s: %v", fullname, e, dir, err)
@@ -497,7 +497,7 @@ func (hfs *HashFS) ReadDir(ctx context.Context, root, name string) (dents []DirE
 			return nil, e.err
 		}
 		var err error
-		e, err = hfs.directory.store(ctx, dname, e)
+		e, err = hfs.directory.store(ctx, dname, e, true)
 		if err != nil {
 			clog.Warningf(ctx, "failed to store %s %s: %v", dname, e, err)
 			return nil, err
@@ -560,7 +560,7 @@ func (hfs *HashFS) ReadFile(ctx context.Context, root, fname string) ([]byte, er
 			return nil, e.err
 		}
 		var err error
-		e, err = hfs.directory.store(ctx, fname, e)
+		e, err = hfs.directory.store(ctx, fname, e, true)
 		if err != nil {
 			clog.Warningf(ctx, "failed to store %s %s: %v", fname, e, err)
 			return nil, err
@@ -649,7 +649,7 @@ func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, 
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
-	err := hfs.dirStoreAndNotify(ctx, fname, e)
+	err := hfs.dirStoreAndNotify(ctx, fname, e, false)
 	clog.Infof(ctx, "writefile %s x:%t mtime:%s: %v", fname, isExecutable, mtime, err)
 	if err != nil {
 		return err
@@ -677,7 +677,7 @@ func (hfs *HashFS) Symlink(ctx context.Context, root, target, linkpath string, m
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
-	err := hfs.dirStoreAndNotify(ctx, linkfname, e)
+	err := hfs.dirStoreAndNotify(ctx, linkfname, e, false)
 	clog.Infof(ctx, "symlink @%s %s -> %s: %v", root, linkpath, target, err)
 	if err != nil {
 		return err
@@ -706,7 +706,7 @@ func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.T
 			return e.err
 		}
 		var err error
-		e, err := hfs.directory.store(ctx, srcfname, e)
+		e, err := hfs.directory.store(ctx, srcfname, e, true)
 		if err != nil {
 			clog.Warningf(ctx, "failed to store copy src %s: %v", srcfname, err)
 			return err
@@ -747,7 +747,7 @@ func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.T
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
-	err := hfs.dirStoreAndNotify(ctx, dstfname, newEnt)
+	err := hfs.dirStoreAndNotify(ctx, dstfname, newEnt, false)
 	if err != nil {
 		return err
 	}
@@ -796,7 +796,7 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
-	err = hfs.dirStoreAndNotify(ctx, dirname, e)
+	err = hfs.dirStoreAndNotify(ctx, dirname, e, false)
 	var serr storeRaceError
 	if errors.As(err, &serr) {
 		curEntry, ok := serr.curEntry.(*entry)
@@ -830,7 +830,7 @@ func (hfs *HashFS) Remove(ctx context.Context, root, fname string) error {
 		lready: lready,
 		err:    fs.ErrNotExist,
 	}
-	_, err := hfs.directory.store(ctx, fname, e)
+	_, err := hfs.directory.store(ctx, fname, e, false)
 	clog.Infof(ctx, "remove %s: %v", fname, err)
 	return err
 }
@@ -853,7 +853,7 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 		lready: lready,
 		err:    err,
 	}
-	_, err = hfs.directory.store(ctx, name, e)
+	_, err = hfs.directory.store(ctx, name, e, false)
 	clog.Infof(ctx, "removeAll %s [%v]: %v", name, e.err, err)
 	return err
 }
@@ -1024,7 +1024,7 @@ func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([
 		if log.V(1) {
 			clog.Infof(ctx, "tree new entry %s", fname)
 		}
-		e, err := hfs.directory.store(ctx, fname, e)
+		e, err := hfs.directory.store(ctx, fname, e, true)
 		if err != nil {
 			return nil, err
 		}
@@ -1083,7 +1083,7 @@ func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([
 						clog.Infof(ctx, "tree new entry %s", name)
 					}
 					var err error
-					elink, err = hfs.directory.store(ctx, name, elink)
+					elink, err = hfs.directory.store(ctx, name, elink, true)
 					if err != nil {
 						return nil, err
 					}
@@ -1252,7 +1252,7 @@ func (hfs *HashFS) Update(ctx context.Context, execRoot string, entries []Update
 				return e.err
 			}
 			// notify this output to scandeps.
-			err := hfs.dirStoreAndNotify(ctx, fname, e)
+			err := hfs.dirStoreAndNotify(ctx, fname, e, false)
 			if err != nil {
 				return err
 			}
@@ -1300,7 +1300,7 @@ func (hfs *HashFS) Update(ctx context.Context, execRoot string, entries []Update
 				updatedTime: ent.UpdatedTime,
 				isChanged:   ent.IsChanged,
 			}
-			err := hfs.dirStoreAndNotify(ctx, fname, e)
+			err := hfs.dirStoreAndNotify(ctx, fname, e, false)
 			if err != nil {
 				return err
 			}
@@ -1337,7 +1337,7 @@ func (hfs *HashFS) Update(ctx context.Context, execRoot string, entries []Update
 				updatedTime: ent.UpdatedTime,
 				isChanged:   ent.IsChanged,
 			}
-			err := hfs.dirStoreAndNotify(ctx, fname, e)
+			err := hfs.dirStoreAndNotify(ctx, fname, e, false)
 			if err != nil {
 				return err
 			}
@@ -1364,7 +1364,7 @@ func (hfs *HashFS) Update(ctx context.Context, execRoot string, entries []Update
 				updatedTime: ent.UpdatedTime,
 				isChanged:   ent.IsChanged,
 			}
-			err := hfs.dirStoreAndNotify(ctx, fname, e)
+			err := hfs.dirStoreAndNotify(ctx, fname, e, false)
 			if err != nil {
 				return err
 			}
@@ -2146,7 +2146,7 @@ func (d *directory) lookupEntry(ctx context.Context, fname string) (*entry, *dir
 		}
 		fname = rest
 		pe.n++
-		subdir, target, ok := resolveNextDir(ctx, d, lookupNextDir, pe, elem, fname)
+		subdir, target, ok := resolveNextDir(ctx, d, lookupNextDir, pe, elem, fname, true)
 		if subdir == nil {
 			if target != "" {
 				return nil, nil, target, false
@@ -2159,16 +2159,16 @@ func (d *directory) lookupEntry(ctx context.Context, fname string) (*entry, *dir
 	}
 	if log.V(1) {
 		logOrigFname := pe.origFname
-		clog.Infof(ctx, "lookup %s fname empty", logOrigFname)
+		clog.Infof(ctx, "lookupEntry %s fname empty", logOrigFname)
 	}
 	return nil, nil, "", false
 }
 
 var errRootSymlink = errors.New("symlink resolved from root")
 
-func (d *directory) store(ctx context.Context, fname string, e *entry) (*entry, error) {
+func (d *directory) store(ctx context.Context, fname string, e *entry, fromReadOnly bool) (*entry, error) {
 	for range maxSymlinks {
-		ent, resolved, err := d.storeEntry(ctx, fname, e)
+		ent, resolved, err := d.storeEntry(ctx, fname, e, fromReadOnly)
 		if resolved != "" {
 			if !d.isRoot {
 				if filepath.IsAbs(resolved) {
@@ -2198,7 +2198,7 @@ func (e storeRaceError) Error() string {
 	return fmt.Sprintf("store race %s: %p -> %p -> %p %t", e.fname, e.prevEntry, e.entry, e.curEntry, e.exists)
 }
 
-func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*entry, string, error) {
+func (d *directory) storeEntry(ctx context.Context, fname string, e *entry, fromReadOnly bool) (*entry, string, error) {
 	pe := pathElements{
 		origFname: fname,
 		elems:     make([]string, 0, strings.Count(fname, "/")+1),
@@ -2330,7 +2330,7 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 		pe.n++
 		pe.elems = append(pe.elems, elem)
 		fname = rest
-		subdir, resolved, ok := resolveNextDir(ctx, d, nextDir, pe, elem, fname)
+		subdir, resolved, ok := resolveNextDir(ctx, d, nextDir, pe, elem, fname, fromReadOnly)
 		if resolved != "" {
 			return nil, resolved, nil
 		}
@@ -2348,9 +2348,10 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 // `next` will return string if `elem` entry is symlink.
 // resolveNextDir returns directory if resolved `elem` is directory.
 // resolveNextDir returns resolved path name as string if resolved `elem` is symlink.
-func resolveNextDir(ctx context.Context, d *directory, next func(context.Context, *directory, pathElements, string) (*directory, string, bool), pe pathElements, elem, rest string) (*directory, string, bool) {
+func resolveNextDir(ctx context.Context, d *directory, next func(context.Context, *directory, pathElements, string, bool) (*directory, string, bool), pe pathElements, elem, rest string, fromReadOnly bool) (*directory, string, bool) {
 	for i := range maxSymlinks {
-		nextDir, target, ok := next(ctx, d, pe, elem)
+		nextDir, target, ok := next(ctx, d, pe, elem, fromReadOnly)
+
 		if target != "" {
 			if len(pe.elems) != pe.n {
 				// reconstruct elems for lookup
@@ -2404,13 +2405,19 @@ func resolveNextDir(ctx context.Context, d *directory, next func(context.Context
 }
 
 // next for lookup case.
-func lookupNextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*directory, string, bool) {
+func lookupNextDir(ctx context.Context, d *directory, pe pathElements, elem string, fromReadOnly bool) (*directory, string, bool) {
 	v, ok := d.m.Load(elem)
 	if !ok {
 		return nil, "", false
 	}
 	dent := v.(*entry)
 	if dent != nil {
+		if !fromReadOnly && errors.Is(dent.err, fs.ErrNotExist) {
+			// If this function is called from virtually creating entry, we need to make this entry for directory.
+			dent.err = nil
+			dent.mode = fs.ModeDir
+			dent.directory = &directory{}
+		}
 		if dent.err != nil {
 			return nil, "", false
 		}
@@ -2426,7 +2433,7 @@ func lookupNextDir(ctx context.Context, d *directory, pe pathElements, elem stri
 
 // next for store case.
 // nextDir will create next dir entry if needed.
-func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*directory, string, bool) {
+func nextDir(ctx context.Context, d *directory, pe pathElements, elem string, fromReadOnly bool) (*directory, string, bool) {
 	v, ok := d.m.Load(elem)
 	if ok {
 		dent := v.(*entry)
@@ -2510,6 +2517,11 @@ func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*
 		// mtime will be updated by updateDir
 		// when all dirents have been loaded.
 		directory: &directory{},
+	}
+	if fromReadOnly {
+		// If this function is indirectly called from read only operation like Stat, Entries etc., this entry should have actual err from os.Lstat.
+		// If this is called from functions virtually creating entry like WriteFile, we don't need to consider err from actual file system.
+		newDent.err = err
 	}
 	dent := newDent
 	v, ok = d.m.LoadOrStore(elem, dent)

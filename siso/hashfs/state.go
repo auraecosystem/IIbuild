@@ -562,7 +562,7 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 			if e == nil {
 				continue
 			}
-			_, err := hfs.directory.store(ctx, ent.Name, e)
+			_, err := hfs.directory.store(ctx, ent.Name, e, false)
 			if err != nil {
 				hfs.clean.Store(false)
 				hfs.setStateCh <- fmt.Errorf("failed to store dir %s: %w", ent.Name, err)
@@ -574,7 +574,7 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 			if e == nil {
 				continue
 			}
-			_, err := hfs.directory.store(ctx, ent.Name, e)
+			_, err := hfs.directory.store(ctx, ent.Name, e, false)
 			if err != nil {
 				hfs.clean.Store(false)
 				hfs.setStateCh <- fmt.Errorf("failed to store file %s: %w", ent.Name, err)

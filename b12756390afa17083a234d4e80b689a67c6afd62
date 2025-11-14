@@ -178,6 +178,24 @@
       "parentUuid": "de56982c_510b77dc",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fa922a75_590eba34",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-14T02:30:40Z",
+      "side": 1,
+      "message": "@builtin//gn.star assumes // as exec root, but need to use .gn root.\nI think most input_deps/filegroups etc needs to fix for different exec root...\n\nhttps://issuetracker.google.com/429949683 support any depths of out directory",
+      "parentUuid": "e9243d38_198b0cff",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

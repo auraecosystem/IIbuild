@@ -16,6 +16,24 @@
       "message": "Ohh interesting.. Let me test it out",
       "revId": "c11e7fd9da20e619a324ed8473599ceaeecd2360",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "72d14391_882d5758",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 11
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-14T05:43:26Z",
+      "side": 1,
+      "message": "@ukai@google.com this gets returned on start: 2025-11-14T14:42:53.233+0900    warn    grpc@v1.76.0/clientconn.go:1407 [core] [Channel #7 SubChannel #8] grpc: addrConn.createTransport failed to connect to {Addr: \"monitoring.mtls.googleapis.com:443\", ServerName: \"monitoring.mtls.googleapis.com:443\", }. Err: connection error: desc \u003d \"error reading server preface: remote error: tls: certificate required\"   {\"resource\": {\"service.instance.id\": \"bc56730d-3c45-4feb-9263-fe5c37363b03\", \"service.name\": \"otelcol-custom\", \"service.version\": \"v1.4.18\"}, \"grpc_log\": true}",
+      "parentUuid": "a4e8f8ad_32bc89c3",
+      "revId": "c11e7fd9da20e619a324ed8473599ceaeecd2360",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

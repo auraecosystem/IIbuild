@@ -160,6 +160,24 @@
       "parentUuid": "69b55a0c_0e723b55",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e9243d38_198b0cff",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-14T02:22:11Z",
+      "side": 1,
+      "message": "\u003e This breaks args.gn parser on import(\"//...\") (it tries to load it from a wrong directory). Not sure what else will break down the line.\n\nCan you elaborate how it gets broken? Is it a Siso issue? or a GN config layout issue?",
+      "parentUuid": "de56982c_510b77dc",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

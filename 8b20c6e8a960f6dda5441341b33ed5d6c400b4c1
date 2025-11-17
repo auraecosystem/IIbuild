@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9a4fdd68_bc7585d9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-17T09:32:23Z",
+      "side": 1,
+      "message": "hmm, this is because Stat for non-exist file will create intermediate dir?\n\nmaybe, store don\u0027t need to create missing intermediate dirs if storing entry is fs.ErrNotExist? i.e. if nextDir can\u0027t find dir when storing not-exist entry, return early?\n\nif dir doesn\u0027t exists, all files under the dir are considered as not-exist.",
+      "revId": "8b20c6e8a960f6dda5441341b33ed5d6c400b4c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -14,11 +14,11 @@ func TestNewPathTable(t *testing.T) {
 	if err == nil {
 		t.Fatalf("Expected error for index 0 on a new table, but got none")
 	}
-	if len(pt.pathToIdx) != 0 {
-		t.Errorf("Expected pathToIdx to be empty, got %d entries", len(pt.pathToIdx))
+	if len(pt.handleToIdx) != 0 {
+		t.Errorf("Expected handleToIdx to be empty, got %d entries", len(pt.handleToIdx))
 	}
-	if len(pt.idxToPath) != 0 {
-		t.Errorf("Expected idxToPath to be empty, got %d", len(pt.idxToPath))
+	if len(pt.idxToHandle) != 0 {
+		t.Errorf("Expected idxToHandle to be empty, got %d", len(pt.idxToHandle))
 	}
 }
 

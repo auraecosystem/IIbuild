@@ -2434,120 +2434,136 @@ func lookupNextDir(ctx context.Context, d *directory, pe pathElements, elem stri
 // next for store case.
 // nextDir will create next dir entry if needed.
 func nextDir(ctx context.Context, d *directory, pe pathElements, elem string, fromReadOnly bool) (*directory, string, bool) {
-	v, ok := d.m.Load(elem)
-	if ok {
-		dent := v.(*entry)
-		if dent != nil && dent.err == nil {
-			target := dent.target
-			subdir := dent.getDir()
+	for {
+		v, ok := d.m.Load(elem)
+		if ok {
+			dent := v.(*entry)
+			if dent != nil && dent.err == nil {
+				target := dent.target
+				subdir := dent.getDir()
+				if log.V(9) {
+					// lv is to reduce the number of memory allocations when variables are escaping to heap.
+					lv := struct {
+						origFname, elem string
+						d               *directory
+						dent            *entry
+					}{pe.origFname, elem, d, dent}
+					clog.Infof(ctx, "store %s subdir0 %s -> %s (%v)", lv.origFname, lv.elem, lv.d, lv.dent)
+				}
+				if subdir == nil && target == "" {
+					if log.V(9) {
+						clog.Infof(ctx, "store %s no dir, no symlink", pe.origFname)
+					}
+					return nil, "", false
+				}
+				return subdir, target, true
+			}
+			deleted := d.m.CompareAndDelete(elem, dent)
 			if log.V(9) {
 				// lv is to reduce the number of memory allocations when variables are escaping to heap.
 				lv := struct {
 					origFname, elem string
-					d               *directory
-					dent            *entry
-				}{pe.origFname, elem, d, dent}
-				clog.Infof(ctx, "store %s subdir0 %s -> %s (%v)", lv.origFname, lv.elem, lv.d, lv.dent)
+					deleted         bool
+				}{pe.origFname, elem, deleted}
+				clog.Infof(ctx, "store %s delete missing %s to create dir deleted: %t", lv.origFname, lv.elem, lv.deleted)
 			}
-			if subdir == nil && target == "" {
-				if log.V(9) {
-					clog.Infof(ctx, "store %s no dir, no symlink", pe.origFname)
+		}
+		// create intermediate dir of elem.
+		mtime := time.Now()
+		if runtime.GOOS == "windows" && !strings.HasSuffix(pe.elems[0], `\`) {
+			// elems[0] is drive letter. e.g "c:"
+			pe.elems[0] += `\`
+		}
+		fullname := filepath.Join(pe.elems...)
+		dfi, err := os.Lstat(fullname)
+		if err == nil {
+			mtime = dfi.ModTime()
+			switch {
+			case dfi.IsDir():
+			case dfi.Mode().Type() == fs.ModeSymlink:
+				target, err := os.Readlink(fullname)
+				if err != nil {
+					clog.Warningf(ctx, "readlink %s: %v", fullname, err)
+					return nil, "", false
 				}
+				lready := make(chan bool, 1)
+				lready <- true
+				newDent := &entry{
+					lready: lready,
+					mode:   0644 | fs.ModeSymlink,
+					mtime:  mtime,
+					target: target,
+				}
+				dent := newDent
+				v, ok := d.m.LoadOrStore(elem, dent)
+				if ok {
+					dent = v.(*entry)
+				}
+				// If we are creating a directory (!fromReadOnly), we should not accept an entry with error.
+				// Such entry might be created by concurrent Stat (read only) operation which failed to find the directory on the disk.
+				// We should ignore such entry and try to create a new entry (or wait for valid entry).
+				if !fromReadOnly && dent.err != nil {
+					continue
+				}
+
+				if dent.mode != newDent.mode || dent.target != newDent.target {
+					clog.Warningf(ctx, "store %s symlink dir: race? store %s %s / loaded %s %s", pe.origFname, newDent.mode, newDent.target, dent.mode, dent.target)
+				}
+				return nil, target, true
+			default:
+				clog.Warningf(ctx, "unexpected mode %s: %s", fullname, dfi.Mode().Type())
 				return nil, "", false
 			}
-			return subdir, target, true
 		}
-		deleted := d.m.CompareAndDelete(elem, dent)
+		lready := make(chan bool, 1)
+		lready <- true
+		newDent := &entry{
+			lready: lready,
+			mode:   0644 | fs.ModeDir,
+			mtime:  mtime,
+			// don't set directory.mtime for intermediate dir.
+			// mtime will be updated by updateDir
+			// when all dirents have been loaded.
+			directory: &directory{},
+		}
+		if fromReadOnly {
+			// If this function is indirectly called from read only operation like Stat, Entries etc., this entry should have actual err from os.Lstat.
+			// If this is called from functions virtually creating entry like WriteFile, we don't need to consider err from actual file system.
+			newDent.err = err
+		}
+		dent := newDent
+		v, ok = d.m.LoadOrStore(elem, dent)
+		if ok {
+			dent = v.(*entry)
+		}
+		// If we are creating a directory (!fromReadOnly), we should not accept an entry with error.
+		// Such entry might be created by concurrent Stat (read only) operation which failed to find the directory on the disk.
+		// We should ignore such entry and try to create a new entry (or wait for valid entry).
+		if !fromReadOnly && dent.err != nil {
+			continue
+		}
+
+		var target string
+		if dent != nil {
+			target = dent.target
+		}
+		subdir := dent.getDir()
 		if log.V(9) {
 			// lv is to reduce the number of memory allocations when variables are escaping to heap.
 			lv := struct {
 				origFname, elem string
-				deleted         bool
-			}{pe.origFname, elem, deleted}
-			clog.Infof(ctx, "store %s delete missing %s to create dir deleted: %t", lv.origFname, lv.elem, lv.deleted)
+				subdir          *directory
+				dent            *entry
+			}{pe.origFname, elem, subdir, dent}
+			clog.Infof(ctx, "store %s subdir1 %s -> %s (%v)", lv.origFname, lv.elem, lv.subdir, lv.dent)
 		}
-	}
-	// create intermediate dir of elem.
-	mtime := time.Now()
-	if runtime.GOOS == "windows" && !strings.HasSuffix(pe.elems[0], `\`) {
-		// elems[0] is drive letter. e.g "c:"
-		pe.elems[0] += `\`
-	}
-	fullname := filepath.Join(pe.elems...)
-	dfi, err := os.Lstat(fullname)
-	if err == nil {
-		mtime = dfi.ModTime()
-		switch {
-		case dfi.IsDir():
-		case dfi.Mode().Type() == fs.ModeSymlink:
-			target, err := os.Readlink(fullname)
-			if err != nil {
-				clog.Warningf(ctx, "readlink %s: %v", fullname, err)
-				return nil, "", false
-			}
-			lready := make(chan bool, 1)
-			lready <- true
-			newDent := &entry{
-				lready: lready,
-				mode:   0644 | fs.ModeSymlink,
-				mtime:  mtime,
-				target: target,
-			}
-			dent := newDent
-			v, ok := d.m.LoadOrStore(elem, dent)
-			if ok {
-				dent = v.(*entry)
-			}
-			if dent.mode != newDent.mode || dent.target != newDent.target {
-				clog.Warningf(ctx, "store %s symlink dir: race? store %s %s / loaded %s %s", pe.origFname, newDent.mode, newDent.target, dent.mode, dent.target)
-			}
-			return nil, target, true
-		default:
-			clog.Warningf(ctx, "unexpected mode %s: %s", fullname, dfi.Mode().Type())
+		d = subdir
+		if d == nil && target == "" {
+			clog.Warningf(ctx, "store %s no dir, no symlink", pe.origFname)
 			return nil, "", false
 		}
+		return d, target, true
 	}
-	lready := make(chan bool, 1)
-	lready <- true
-	newDent := &entry{
-		lready: lready,
-		mode:   0644 | fs.ModeDir,
-		mtime:  mtime,
-		// don't set directory.mtime for intermediate dir.
-		// mtime will be updated by updateDir
-		// when all dirents have been loaded.
-		directory: &directory{},
-	}
-	if fromReadOnly {
-		// If this function is indirectly called from read only operation like Stat, Entries etc., this entry should have actual err from os.Lstat.
-		// If this is called from functions virtually creating entry like WriteFile, we don't need to consider err from actual file system.
-		newDent.err = err
-	}
-	dent := newDent
-	v, ok = d.m.LoadOrStore(elem, dent)
-	if ok {
-		dent = v.(*entry)
-	}
-	var target string
-	if dent != nil {
-		target = dent.target
-	}
-	subdir := dent.getDir()
-	if log.V(9) {
-		// lv is to reduce the number of memory allocations when variables are escaping to heap.
-		lv := struct {
-			origFname, elem string
-			subdir          *directory
-			dent            *entry
-		}{pe.origFname, elem, subdir, dent}
-		clog.Infof(ctx, "store %s subdir1 %s -> %s (%v)", lv.origFname, lv.elem, lv.subdir, lv.dent)
-	}
-	d = subdir
-	if d == nil && target == "" {
-		clog.Warningf(ctx, "store %s no dir, no symlink", pe.origFname)
-		return nil, "", false
-	}
-	return d, target, true
 }
 
 func (d *directory) delete(fname string) {

@@ -54,6 +54,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e63a2e9_d8e76b79",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-17T10:11:42Z",
+      "side": 1,
+      "message": "https://chromium-review.googlesource.com/c/build/+/7161296",
+      "parentUuid": "a507cbee_baecd78f",
+      "revId": "3f4392085aab8e7a9ddb278bc25e13eaeae4c012",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cf9cb6e5_29be2941",
@@ -91,6 +109,30 @@
       "side": 1,
       "message": "Actually, thread safety isn\u0027t required here, so I removed them but forgot to update the comments. I\u0027ll fix the comments right away. Thanks.",
       "parentUuid": "cf9cb6e5_29be2941",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 36
+      },
+      "revId": "3f4392085aab8e7a9ddb278bc25e13eaeae4c012",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "59d71a2b_09d803b0",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-17T10:11:42Z",
+      "side": 1,
+      "message": "Resolved by https://chromium-review.googlesource.com/c/build/+/7156112",
+      "parentUuid": "5a82f392_186b6243",
       "range": {
         "startLine": 12,
         "startChar": 0,

@@ -258,6 +258,9 @@ type Logger struct {
 	trace  string
 	spanID string
 	labels map[string]string
+
+	// Extra property that will be set if the user is wishing to always have local logs.
+	AlwaysLocalLogging bool
 }
 
 // URL returns url of cloud logging.
@@ -298,18 +301,25 @@ func (l *Logger) Log(e logging.Entry) {
 }
 
 func (l *Logger) log(e logging.Entry) {
-	if l != nil && l.logger != nil {
-		m, err := logging.ToLogEntry(e, "log-entry-project-name")
-		if err != nil {
-			glog.Warningf("toLogEntry: %v\n%v", err, m)
-		} else if s := proto.Size(m); s > logEntrySizeLimit {
-			glog.Warningf("exceed size: %d\n%v", s, m)
+	if l != nil {
+		if l.AlwaysLocalLogging {
+			l.glogEntry(e)
+		}
+		if l.logger != nil {
+			m, err := logging.ToLogEntry(e, "log-entry-project-name")
+			if err != nil {
+				glog.Warningf("toLogEntry: %v\n%v", err, m)
+			} else if s := proto.Size(m); s > logEntrySizeLimit {
+				glog.Warningf("exceed size: %d\n%v", s, m)
+			}
 		}
 	}
 	if e.HTTPRequest != nil {
-		if l == nil || l.accessLogger == nil {
+		if l == nil || l.accessLogger == nil || l.AlwaysLocalLogging {
 			l.glogEntry(e)
-			return
+			if l == nil || l.accessLogger == nil {
+				return
+			}
 		}
 		if e.Severity >= logging.Warning && e.HTTPRequest.Status >= 400 && e.HTTPRequest.Status < 499 {
 			e.Severity = logging.Error
@@ -317,9 +327,11 @@ func (l *Logger) log(e logging.Entry) {
 		l.accessLogger.Log(e)
 		return
 	}
-	if l == nil || l.logger == nil {
+	if l == nil || l.logger == nil || l.AlwaysLocalLogging {
 		l.glogEntry(e)
-		return
+		if l == nil || l.logger == nil {
+			return
+		}
 	}
 	l.logger.Log(e)
 }

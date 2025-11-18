@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "68fe84e5_7b0ca240",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-18T09:57:38Z",
+      "side": 1,
+      "message": "As I don\u0027t need cloud logging, I can just get local log by passing `-enable_cloud_logging\u003dfalse` or have that in .sisorc.\nAnd this CL doesn\u0027t remove such customization from me to get local log.\n\nI can still use this flag if you want log from my build on cloud logging, but I\u0027m not so sure that anyone will use or highly depend on that in near future.",
+      "parentUuid": "b76b8416_4247c931",
+      "revId": "30df81119e8b548f94655e11ebf8099ca46b9bc8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "42f15ac1_7664a278",

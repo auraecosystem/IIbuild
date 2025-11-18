@@ -214,6 +214,24 @@
       "parentUuid": "fa922a75_590eba34",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "251fc5c3_f6853923",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-18T14:32:12Z",
+      "side": 1,
+      "message": "\u003e https://issuetracker.google.com/429949683 support any depths of out directory\n\n\u003e The built-in args.gn parser in Siso reads import(//brave/build/args/default.gni) from:\n\nOh, I see. I understand why it doesn\u0027t work now...\n\n@akhoroshilov@brave.com\n\nWould it work if `brave` moves under chromium\u0027s `src`?  \n\n@ukai@google.com \n\nSounds like we need to resolve http://crbug.com/429949683 or accept \"-iquote\" as a workaround.",
+      "parentUuid": "3d721b0b_65a3cad2",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

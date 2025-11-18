@@ -70,6 +70,24 @@
       "parentUuid": "9ccc5b5c_64bdbfaa",
       "revId": "f373d0ed245754eb1b19d1e6d1cb49cb18e16110",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f2784670_aff09bc6",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-18T07:17:03Z",
+      "side": 1,
+      "message": "@tikuta@chromium.org alright, how about this gets addressed in siso.py or autoninja?",
+      "parentUuid": "03b7971e_16af7176",
+      "revId": "f373d0ed245754eb1b19d1e6d1cb49cb18e16110",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cdb7ff2c_0b101af7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-18T07:03:18Z",
+      "side": 1,
+      "message": "@ukai@google.com addressed but perhaps you have an idea on how to make it cleaner?",
+      "revId": "3db52a691e2b966ca64cc2552ab0fdfc8228441c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

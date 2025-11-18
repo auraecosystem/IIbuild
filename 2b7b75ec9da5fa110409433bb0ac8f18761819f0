@@ -95,6 +95,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0787f53d_3ce99f09",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-18T09:46:47Z",
+      "side": 1,
+      "message": "That is right, using unique.Handle[string] directly instead of an int index would certainly simplify the PathTable implementation by removing the mapping layer.\n\nOn the other hand, there\u0027s a potential memory trade-off to consider. The size of unique.Handle is likely as large as a pointer, whereas if the number of unique paths is small enough, we could use a smaller integer type for the index.\nI was discussing with @tikuta@chromium.org san the possibility of using smaller types like uint8 or uint16 for keys in some of scandeps\u0027 large maps to optimize memory usage.",
+      "parentUuid": "3dd2ba3a_04cdb0e9",
+      "revId": "2b7b75ec9da5fa110409433bb0ac8f18761819f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "29f03c4e_3743d978",
         "filename": "siso/scandeps/path_table.go",
         "patchSetId": 1

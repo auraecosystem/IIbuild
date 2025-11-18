@@ -22,6 +22,30 @@
       },
       "revId": "b4a298863231f793679fc700227d77322c108ef6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7295288c_96daa011",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 700,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T07:49:30Z",
+      "side": 0,
+      "message": "how?\n\nit needs to wait b.plan.targets are all updated,\nand the following loop need to wait prepareAllOutDirs before step runs?",
+      "parentUuid": "3930a80a_19bb44ed",
+      "range": {
+        "startLine": 700,
+        "startChar": 0,
+        "endLine": 700,
+        "endChar": 31
+      },
+      "revId": "b4a298863231f793679fc700227d77322c108ef6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

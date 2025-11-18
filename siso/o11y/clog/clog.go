@@ -188,7 +188,13 @@ var defaultFormatter = func(e logging.Entry) string {
 }
 
 // New creates a new Logger.
-func New(ctx context.Context, client *logging.Client, logID, accessLogID string, res *mrpb.MonitoredResource, opts ...logging.LoggerOption) (*Logger, error) {
+func New(ctx context.Context,
+	client *logging.Client,
+	logID, accessLogID string,
+	res *mrpb.MonitoredResource,
+	alwaysLogLocally bool,
+	opts ...logging.LoggerOption) (*Logger, error) {
+
 	client.OnError = func(err error) {
 		glog.Warningf("logger: %v", err)
 	}
@@ -200,11 +206,12 @@ func New(ctx context.Context, client *logging.Client, logID, accessLogID string,
 	// recommends to use logging.CommonResource to set default resource for log entry.
 	opts = append(opts, logging.CommonResource(res))
 	logger := &Logger{
-		Formatter:    defaultFormatter,
-		client:       client,
-		logger:       client.Logger(logID, opts...),
-		accessLogger: client.Logger(accessLogID, opts...),
-		res:          res,
+		Formatter:        defaultFormatter,
+		client:           client,
+		logger:           client.Logger(logID, opts...),
+		accessLogger:     client.Logger(accessLogID, opts...),
+		res:              res,
+		alwaysLogLocally: alwaysLogLocally,
 	}
 	glog.Infof("cloud logging is ready: %s", logger.URL())
 
@@ -258,6 +265,9 @@ type Logger struct {
 	trace  string
 	spanID string
 	labels map[string]string
+
+	// Extra property that will be set if the user is wishing to always have local logs.
+	alwaysLogLocally bool
 }
 
 // URL returns url of cloud logging.
@@ -306,9 +316,14 @@ func (l *Logger) log(e logging.Entry) {
 			glog.Warningf("exceed size: %d\n%v", s, m)
 		}
 	}
+	if l.alwaysLogLocally {
+		l.glogEntry(e)
+	}
 	if e.HTTPRequest != nil {
 		if l == nil || l.accessLogger == nil {
-			l.glogEntry(e)
+			if !l.alwaysLogLocally {
+				l.glogEntry(e)
+			}
 			return
 		}
 		if e.Severity >= logging.Warning && e.HTTPRequest.Status >= 400 && e.HTTPRequest.Status < 499 {
@@ -318,7 +333,9 @@ func (l *Logger) log(e logging.Entry) {
 		return
 	}
 	if l == nil || l.logger == nil {
-		l.glogEntry(e)
+		if !l.alwaysLogLocally {
+			l.glogEntry(e)
+		}
 		return
 	}
 	l.logger.Log(e)

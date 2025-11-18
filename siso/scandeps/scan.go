@@ -263,7 +263,7 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		s.macroCheck(ctx, s.pt.GetIndex("."), rel, incpath, sr.includes)
+		s.macroCheck(ctx, s.pt.Index("."), rel, incpath, sr.includes)
 		dir := path.Dir(incpath)
 		s.pushDir(ctx, dir)
 		s.updateMacros(sr.defines)
@@ -289,7 +289,7 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 		// TODO: lookup hmap appropriately.
 		s.ds = ds
 		for i, dir := range ds {
-			dirIndex := s.pt.GetIndex(dir)
+			dirIndex := s.pt.Index(dir)
 			if _, ok := included[dirIndex]; ok {
 				continue
 			}
@@ -337,7 +337,7 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 				clog.Infof(ctx, "check framework %s -> %s : %s", name, fwname, s.fsview.frameworkPaths)
 			}
 			for _, dir := range s.fsview.frameworkPaths {
-				dirIndex := s.pt.GetIndex(dir)
+				dirIndex := s.pt.Index(dir)
 				if _, ok := included[dirIndex]; ok {
 					continue
 				}
@@ -382,7 +382,7 @@ func (s *scanner) macroCheck(ctx context.Context, dirIndex int, name, incpath st
 			// need to try include again
 			// because macro value may have been changed.
 			if !s.macroInclude[incpath] {
-				dir, err := s.pt.GetPath(dirIndex)
+				dir, err := s.pt.Path(dirIndex)
 				if err != nil {
 					clog.Warningf(ctx, "failed to get path for index %d: %v", dirIndex, err)
 					return

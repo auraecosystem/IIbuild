@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "b76b8416_4247c931",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-18T09:17:20Z",
+      "side": 1,
+      "message": "WDYM, we are making this flag specifically for you so that you can have both cloud logging (for us) and local logging (for yourself)",
+      "parentUuid": "b3260808_390ce976",
+      "revId": "30df81119e8b548f94655e11ebf8099ca46b9bc8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "42f15ac1_7664a278",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 4
@@ -52,6 +70,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7bf5c397_cc2fd640",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 312,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-18T09:17:20Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "27d7f686_9ce4a3ea",
+      "revId": "30df81119e8b548f94655e11ebf8099ca46b9bc8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ad3b3560_1235787f",
@@ -65,6 +101,24 @@
       "writtenOn": "2025-11-18T08:02:41Z",
       "side": 1,
       "message": "```\nif l \u003d\u003d nil || l.accessLogger \u003d\u003d nil || l.AlwaysLocalLogging {\n   l.glogEntry(e)\n   if l \u003d\u003d nil || l.accessLogger \u003d\u003d nil {\n       return\n    }\n}\n```\n?",
+      "revId": "30df81119e8b548f94655e11ebf8099ca46b9bc8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a08a5ea4_83c99c20",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 316,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-18T09:17:20Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ad3b3560_1235787f",
       "revId": "30df81119e8b548f94655e11ebf8099ca46b9bc8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -86,6 +140,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3b3643f2_bf6a8140",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 328,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-18T09:17:20Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "47edc484_de9a4664",
+      "revId": "30df81119e8b548f94655e11ebf8099ca46b9bc8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f2b92d14_23975349",
@@ -99,6 +171,24 @@
       "writtenOn": "2025-11-18T08:02:41Z",
       "side": 1,
       "message": "enable local logging even if cloud logging is enabled\n?",
+      "revId": "30df81119e8b548f94655e11ebf8099ca46b9bc8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "66d72a40_7dbcd50f",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1308,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-18T09:17:20Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f2b92d14_23975349",
       "revId": "30df81119e8b548f94655e11ebf8099ca46b9bc8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

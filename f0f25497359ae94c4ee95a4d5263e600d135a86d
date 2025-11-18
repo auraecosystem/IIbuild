@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0d5183e4_84f8e362",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 297,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-18T09:17:18Z",
+      "side": 1,
+      "message": "Why don\u0027t you wait inside `finish`?",
+      "range": {
+        "startLine": 289,
+        "startChar": 0,
+        "endLine": 297,
+        "endChar": 0
+      },
+      "revId": "f0f25497359ae94c4ee95a4d5263e600d135a86d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e7a61360_a3d14d52",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 933,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-18T09:17:18Z",
+      "side": 1,
+      "message": "Can you leave a TODO to remove this logic after https://crbug.com/gn/461698357 is resolved?",
+      "revId": "f0f25497359ae94c4ee95a4d5263e600d135a86d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

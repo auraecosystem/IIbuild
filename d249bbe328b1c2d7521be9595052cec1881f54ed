@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f5e62d4d_58373ba3",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 191,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T07:20:16Z",
+      "side": 1,
+      "message": "func signature on one line\ngo/go-style/decisions#func-formatting",
+      "revId": "d249bbe328b1c2d7521be9595052cec1881f54ed",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "54e83471_aba74811",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T07:20:16Z",
+      "side": 1,
+      "message": "maybe ok to export this \n(and drop alwaysLogLocally from New?)",
+      "revId": "d249bbe328b1c2d7521be9595052cec1881f54ed",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "259922fe_b03ce514",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1308,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T07:20:16Z",
+      "side": 1,
+      "message": "always_local_logging ?",
+      "revId": "d249bbe328b1c2d7521be9595052cec1881f54ed",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

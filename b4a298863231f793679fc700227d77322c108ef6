@@ -70,6 +70,30 @@
       },
       "revId": "b4a298863231f793679fc700227d77322c108ef6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e72d987d_da62be0b",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 700,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T08:04:21Z",
+      "side": 0,
+      "message": "it may be possible?\nbut while scheduling, most cores are idle, so it\u0027s fine to use that to prepare out dirs?",
+      "parentUuid": "23e87bb7_d2bf6298",
+      "range": {
+        "startLine": 700,
+        "startChar": 0,
+        "endLine": 700,
+        "endChar": 31
+      },
+      "revId": "b4a298863231f793679fc700227d77322c108ef6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

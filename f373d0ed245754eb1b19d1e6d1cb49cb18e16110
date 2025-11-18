@@ -160,6 +160,24 @@
       "parentUuid": "f84c1833_d6aedce0",
       "revId": "f373d0ed245754eb1b19d1e6d1cb49cb18e16110",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d512756d_fddcebaa",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-18T07:27:34Z",
+      "side": 1,
+      "message": "Ah now I see what `load_sisorc` is for. Yeah Takuto can just specify the flag there, no extra code needed.",
+      "parentUuid": "780d50fa_c1ce3706",
+      "revId": "f373d0ed245754eb1b19d1e6d1cb49cb18e16110",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

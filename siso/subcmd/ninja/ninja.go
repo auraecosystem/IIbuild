@@ -181,6 +181,7 @@ type Command struct {
 	artfsEndpoint string
 
 	enableCloudLogging bool
+	enableLocalLogging bool
 	enableResultstore  bool
 	// enableCPUProfiler bool
 	enableCloudProfiler         bool
@@ -1304,6 +1305,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.DurationVar(&c.traceSpanThreshold, "trace_span_threshold", 100*time.Millisecond, "theshold for trace span record")
 
 	flagSet.BoolVar(&c.enableCloudLogging, "enable_cloud_logging", false, "enable cloud logging")
+	flagSet.BoolVar(&c.enableLocalLogging, "enable_local_logging", false, "enable local logging")
 	flagSet.BoolVar(&c.enableResultstore, "enable_resultstore", false, "enable resultstore")
 	flagSet.BoolVar(&c.enableCloudProfiler, "enable_cloud_profiler", false, "enable cloud profiler")
 	flagSet.StringVar(&c.cloudProfilerServiceName, "cloud_profiler_service_name", "siso", "cloud profiler service name")
@@ -1421,7 +1423,8 @@ func (c *Command) initCloudLogging(ctx context.Context, projectID, execRoot stri
 			"location":   hostname,
 			"namespace":  execRoot,
 		},
-	})
+	},
+		c.enableLocalLogging)
 	if err != nil {
 		return ctx, "", func() {}, err
 	}

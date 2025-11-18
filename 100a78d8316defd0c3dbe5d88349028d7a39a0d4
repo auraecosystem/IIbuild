@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "70624461_d3718c3b",
+        "filename": "siso/subcmd/collector/components.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 85,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-18T04:21:45Z",
+      "side": 1,
+      "message": "Is this the auth trick that got rid of the need to use luci-auth?",
+      "range": {
+        "startLine": 73,
+        "startChar": 0,
+        "endLine": 85,
+        "endChar": 0
+      },
+      "revId": "100a78d8316defd0c3dbe5d88349028d7a39a0d4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

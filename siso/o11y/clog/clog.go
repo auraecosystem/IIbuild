@@ -258,6 +258,9 @@ type Logger struct {
 	trace  string
 	spanID string
 	labels map[string]string
+
+	// Extra property that will be set if the user is wishing to always have local logs.
+	AlwaysLocalLogging bool
 }
 
 // URL returns url of cloud logging.
@@ -306,9 +309,14 @@ func (l *Logger) log(e logging.Entry) {
 			glog.Warningf("exceed size: %d\n%v", s, m)
 		}
 	}
+	if l.AlwaysLocalLogging {
+		l.glogEntry(e)
+	}
 	if e.HTTPRequest != nil {
 		if l == nil || l.accessLogger == nil {
-			l.glogEntry(e)
+			if !l.AlwaysLocalLogging {
+				l.glogEntry(e)
+			}
 			return
 		}
 		if e.Severity >= logging.Warning && e.HTTPRequest.Status >= 400 && e.HTTPRequest.Status < 499 {
@@ -318,7 +326,9 @@ func (l *Logger) log(e logging.Entry) {
 		return
 	}
 	if l == nil || l.logger == nil {
-		l.glogEntry(e)
+		if !l.AlwaysLocalLogging {
+			l.glogEntry(e)
+		}
 		return
 	}
 	l.logger.Log(e)

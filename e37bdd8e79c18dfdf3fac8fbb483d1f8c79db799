@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "11e5a369_6061bc73",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2025-11-18T05:50:04Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "d706609a_3353190e",
+      "revId": "e37bdd8e79c18dfdf3fac8fbb483d1f8c79db799",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "859153b9_d650bcb9",
@@ -37,6 +55,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "56b30739_2b1ddc7a",
+        "filename": "siso/build/cache.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 107,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2025-11-18T05:50:04Z",
+      "side": 1,
+      "message": "I could move it.. however, I put it here because it matches more closely what the non-cache codepath looks like:\nhttps://source.chromium.org/chromium/build/+/main:siso/execute/remoteexec/remoteexec.go;l\u003d213-216;drc\u003d6901350dfb65dc7d9d685e521753aa821cb5655b\n\nand there is a comment there that says `RecordOutputs` should only be called if the step succeeded.",
+      "parentUuid": "859153b9_d650bcb9",
+      "revId": "e37bdd8e79c18dfdf3fac8fbb483d1f8c79db799",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4100906a_0acf3070",
         "filename": "siso/build/exec_remote.go",
         "patchSetId": 1
@@ -48,6 +84,24 @@
       "writtenOn": "2025-11-18T05:36:36Z",
       "side": 1,
       "message": "return errors.New(\"\n?\n\nIt should not be handled as cache hit?",
+      "revId": "e37bdd8e79c18dfdf3fac8fbb483d1f8c79db799",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d82f7142_22418949",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 119,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2025-11-18T05:50:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4100906a_0acf3070",
       "revId": "e37bdd8e79c18dfdf3fac8fbb483d1f8c79db799",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

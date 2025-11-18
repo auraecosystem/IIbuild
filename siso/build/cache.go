@@ -103,6 +103,11 @@ func (c *Cache) GetActionResult(ctx context.Context, cmd *execute.Cmd) error {
 		clog.Warningf(ctx, "cache-get (elapsed %s): failed to set stderr to action result: %v", time.Since(now), err)
 		return err
 	}
+	if result.GetExitCode() != 0 {
+		return execute.ExitError{
+			ExitCode: int(result.GetExitCode()),
+		}
+	}
 	err = cmd.RecordOutputs(ctx, c.store, now)
 	if err != nil {
 		clog.Warningf(ctx, "cache-get (elapsed %s): failed to record outputs from cache: %v", time.Since(now), err)

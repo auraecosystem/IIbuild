@@ -142,6 +142,24 @@
       "parentUuid": "f84c1833_d6aedce0",
       "revId": "f373d0ed245754eb1b19d1e6d1cb49cb18e16110",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "780d50fa_c1ce3706",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-18T07:25:58Z",
+      "side": 1,
+      "message": "But we should handle it on the depot_tools side, right? I will send a CL after this one.",
+      "parentUuid": "f84c1833_d6aedce0",
+      "revId": "f373d0ed245754eb1b19d1e6d1cb49cb18e16110",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

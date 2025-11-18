@@ -16,6 +16,24 @@
       "message": "is the order correct?",
       "revId": "0c2bbaaeae2dc8abd5ec07e0ab01238ef95283f1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4f694367_fe3b36e6",
+        "filename": "siso/scandeps/scandeps.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 118,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-18T13:42:07Z",
+      "side": 1,
+      "message": "Nice catch! It is correct now.",
+      "parentUuid": "e0a77d6b_129e377b",
+      "revId": "0c2bbaaeae2dc8abd5ec07e0ab01238ef95283f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

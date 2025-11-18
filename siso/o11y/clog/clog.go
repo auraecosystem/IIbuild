@@ -307,8 +307,8 @@ func (l *Logger) log(e logging.Entry) {
 		}
 	}
 	if e.HTTPRequest != nil {
+		l.glogEntry(e)
 		if l == nil || l.accessLogger == nil {
-			l.glogEntry(e)
 			return
 		}
 		if e.Severity >= logging.Warning && e.HTTPRequest.Status >= 400 && e.HTTPRequest.Status < 499 {

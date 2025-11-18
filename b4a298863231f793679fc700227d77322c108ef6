@@ -46,6 +46,30 @@
       },
       "revId": "b4a298863231f793679fc700227d77322c108ef6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "23e87bb7_d2bf6298",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 700,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-18T08:01:39Z",
+      "side": 0,
+      "message": "Hmm, I see. It wasn\u0027t obvious this is the only place that `prepareAllOutDirs` can run. \n\nBtw, how much performance benefit would it get just by removing this? We had an idea to create output directories as part of `gn gen`. So, I wonder if we pursue that way, instead. (Assuming Soong also can create all the out dirs)",
+      "parentUuid": "7295288c_96daa011",
+      "range": {
+        "startLine": 700,
+        "startChar": 0,
+        "endLine": 700,
+        "endChar": 31
+      },
+      "revId": "b4a298863231f793679fc700227d77322c108ef6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

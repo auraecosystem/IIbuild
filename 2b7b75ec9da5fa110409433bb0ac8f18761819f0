@@ -56,6 +56,57 @@
       "message": "Thanks for the suggestion. :)",
       "revId": "2b7b75ec9da5fa110409433bb0ac8f18761819f0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3dd2ba3a_04cdb0e9",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T02:27:57Z",
+      "side": 1,
+      "message": "need to use unique integer index?\ncan\u0027t use unique.Handle[string] instead of int?",
+      "revId": "2b7b75ec9da5fa110409433bb0ac8f18761819f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "29f03c4e_3743d978",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T02:27:57Z",
+      "side": 1,
+      "message": "drop get prefix",
+      "revId": "2b7b75ec9da5fa110409433bb0ac8f18761819f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f7493453_0b829c91",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T02:27:57Z",
+      "side": 1,
+      "message": "drop get prefix",
+      "revId": "2b7b75ec9da5fa110409433bb0ac8f18761819f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

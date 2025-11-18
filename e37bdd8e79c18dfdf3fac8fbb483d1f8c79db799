@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d706609a_3353190e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T05:36:36Z",
+      "side": 1,
+      "message": "oh, RBE doesn\u0027t cache failure result.",
+      "revId": "e37bdd8e79c18dfdf3fac8fbb483d1f8c79db799",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "859153b9_d650bcb9",
+        "filename": "siso/build/cache.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 107,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T05:36:36Z",
+      "side": 1,
+      "message": "better to return nil error here,\nbut check result\u0027s exit code after run_remote\u0027s execRemoteCache call?",
+      "revId": "e37bdd8e79c18dfdf3fac8fbb483d1f8c79db799",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4100906a_0acf3070",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 119,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-18T05:36:36Z",
+      "side": 1,
+      "message": "return errors.New(\"\n?\n\nIt should not be handled as cache hit?",
+      "revId": "e37bdd8e79c18dfdf3fac8fbb483d1f8c79db799",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

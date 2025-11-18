@@ -203,6 +203,17 @@ func (s *scanner) addDir(ctx context.Context, dir string) {
 	s.fsview.addDir(ctx, dir, includeSearchPath)
 }
 
+func (s *scanner) addQuoteDir(ctx context.Context, dir string) {
+	s.dirstack = append([]string{dir}, s.dirstack...)
+	if len(s.dirstack) > s.maxDirstack {
+		s.maxDirstack = len(s.dirstack)
+	}
+	s.fsview.addDir(ctx, dir, includeSearchPath)
+	if log.V(1) {
+		clog.Infof(ctx, "quote dir %q", dir)
+	}
+}
+
 func (s *scanner) addFrameworkDir(ctx context.Context, dir string) {
 	s.fsview.addDir(ctx, dir, frameworkSearchPath)
 }

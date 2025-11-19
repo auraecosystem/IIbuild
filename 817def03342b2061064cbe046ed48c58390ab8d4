@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0bfeab78_e1c3af79",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-19T08:12:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "51a56a5e_2a353f33",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 18,
+        "endChar": 7
+      },
+      "revId": "817def03342b2061064cbe046ed48c58390ab8d4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2178b04a_84fc092e",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-11-19T08:02:41Z",
       "side": 1,
       "message": "It is simpler to convert type here.",
+      "range": {
+        "startLine": 273,
+        "startChar": 20,
+        "endLine": 273,
+        "endChar": 34
+      },
+      "revId": "817def03342b2061064cbe046ed48c58390ab8d4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e1c71f2f_5bdadb29",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 273,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-19T08:12:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2178b04a_84fc092e",
       "range": {
         "startLine": 273,
         "startChar": 20,

@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "636b176a_8f84f965",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-19T05:41:08Z",
+      "side": 1,
+      "message": "Leave a comment why we use uint16 here.",
+      "range": {
+        "startLine": 14,
+        "startChar": 22,
+        "endLine": 14,
+        "endChar": 28
+      },
+      "revId": "d64457be48cd9eea224fd3097ff40a02ef4d8a80",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b6690e97_d1eeaa7e",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-19T05:41:08Z",
+      "side": 1,
+      "message": "Could you check that this does not overflow?",
+      "revId": "d64457be48cd9eea224fd3097ff40a02ef4d8a80",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

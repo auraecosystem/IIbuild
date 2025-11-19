@@ -16,6 +16,24 @@
       "message": "We don\u0027t need to remove this check?",
       "revId": "3126cccd0b3389c59a057271e7d85315efb15f3e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e8075809_90625342",
+        "filename": "siso/scandeps/path_table_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-19T08:12:51Z",
+      "side": 0,
+      "message": "Done",
+      "parentUuid": "1165e899_4f5cd005",
+      "revId": "3126cccd0b3389c59a057271e7d85315efb15f3e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

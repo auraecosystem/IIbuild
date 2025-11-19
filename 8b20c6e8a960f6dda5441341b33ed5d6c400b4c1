@@ -34,6 +34,24 @@
       "parentUuid": "9a4fdd68_bc7585d9",
       "revId": "8b20c6e8a960f6dda5441341b33ed5d6c400b4c1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "68bb15fb_5a4e91dd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-19T08:08:24Z",
+      "side": 1,
+      "message": "if it can\u0027t find valid intermediate dir (which is ErrNotExist), it can return ErrNotExist for any subdirs or leaf files?",
+      "parentUuid": "a43523f5_62282251",
+      "revId": "8b20c6e8a960f6dda5441341b33ed5d6c400b4c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

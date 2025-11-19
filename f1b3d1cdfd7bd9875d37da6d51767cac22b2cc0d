@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "32f47306_55cd3b41",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-19T07:58:49Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "f9e8ae20_89b105bb",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 107
+      },
+      "revId": "f1b3d1cdfd7bd9875d37da6d51767cac22b2cc0d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d22ccd03_e238e150",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "046eeaa0_5babc4d7",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-19T07:58:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d22ccd03_e238e150",
+      "range": {
+        "startLine": 34,
+        "startChar": 25,
+        "endLine": 34,
+        "endChar": 34
+      },
+      "revId": "f1b3d1cdfd7bd9875d37da6d51767cac22b2cc0d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "dc318013_aa1d03c3",
@@ -60,6 +108,30 @@
       "writtenOn": "2025-11-19T05:56:48Z",
       "side": 1,
       "message": "Use math.MaxUint16?",
+      "range": {
+        "startLine": 89,
+        "startChar": 16,
+        "endLine": 89,
+        "endChar": 23
+      },
+      "revId": "f1b3d1cdfd7bd9875d37da6d51767cac22b2cc0d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d2a99d20_4763212f",
+        "filename": "siso/scandeps/path_table_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-19T07:58:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dc318013_aa1d03c3",
       "range": {
         "startLine": 89,
         "startChar": 16,

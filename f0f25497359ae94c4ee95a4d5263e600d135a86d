@@ -81,6 +81,24 @@
       "parentUuid": "e7a61360_a3d14d52",
       "revId": "f0f25497359ae94c4ee95a4d5263e600d135a86d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b3465018_a57d7d08",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 933,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-19T02:15:13Z",
+      "side": 1,
+      "message": "filed http://b/461917619",
+      "parentUuid": "a1517acf_828b083c",
+      "revId": "f0f25497359ae94c4ee95a4d5263e600d135a86d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

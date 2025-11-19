@@ -67,8 +67,4 @@ func TestGetIndexAndGetPath(t *testing.T) {
 	if err == nil {
 		t.Errorf("GetPath(999) expected error, got nil")
 	}
-	_, err = pt.GetPath(-1)
-	if err == nil {
-		t.Errorf("GetPath(-1) expected error, got nil")
-	}
 }

@@ -15,6 +15,8 @@ import (
 	"strings"
 	"sync"
 
+	"math"
+
 	log "github.com/golang/glog"
 
 	"go.chromium.org/build/siso/o11y/clog"
@@ -44,7 +46,7 @@ type scanner struct {
 	macros map[string][]string
 
 	// name -> dirIndex -> visited
-	included map[string]map[int]struct{}
+	included map[string]map[uint16]struct{}
 
 	// macro name -> value -> used?
 	macroUsed map[string]map[string]bool
@@ -101,7 +103,7 @@ func (fsys *filesystem) scanner(ctx context.Context, execRoot string, inputDeps 
 			topEnts:          make(map[string]*sync.Map),
 		},
 		macros:       make(map[string][]string),
-		included:     make(map[string]map[int]struct{}),
+		included:     make(map[string]map[uint16]struct{}),
 		macroUsed:    make(map[string]map[string]bool),
 		macroInclude: make(map[string]bool),
 		macroDirs:    make(map[string][]string),
@@ -248,7 +250,7 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 	name = name[1 : len(name)-1]
 	included, ok := s.included[name]
 	if !ok {
-		included = make(map[int]struct{})
+		included = make(map[uint16]struct{})
 		s.included[name] = included
 	}
 	if filepath.IsAbs(name) {
@@ -263,7 +265,12 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 		if err != nil {
 			return "", err
 		}
-		s.macroCheck(ctx, s.pt.GetIndex("."), rel, incpath, sr.includes)
+		dirIndex := s.pt.GetIndex(".")
+		if dirIndex > math.MaxUint16 {
+			return "", fmt.Errorf("path table overflow: %d", dirIndex)
+		}
+		u16DotDirIndex := uint16(dirIndex)
+		s.macroCheck(ctx, u16DotDirIndex, rel, incpath, sr.includes)
 		dir := path.Dir(incpath)
 		s.pushDir(ctx, dir)
 		s.updateMacros(sr.defines)
@@ -290,10 +297,14 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 		s.ds = ds
 		for i, dir := range ds {
 			dirIndex := s.pt.GetIndex(dir)
-			if _, ok := included[dirIndex]; ok {
+			if dirIndex > math.MaxUint16 {
+				return "", fmt.Errorf("path table overflow: %d", dirIndex)
+			}
+			u16DirIndex := uint16(dirIndex)
+			if _, ok := included[u16DirIndex]; ok {
 				continue
 			}
-			included[dirIndex] = struct{}{}
+			included[u16DirIndex] = struct{}{}
 			if log.V(1) {
 				clog.Infof(ctx, "find check %s/%s", dir, name)
 			}
@@ -304,7 +315,7 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 			if err != nil {
 				continue
 			}
-			s.macroCheck(ctx, dirIndex, name, incpath, sr.includes)
+			s.macroCheck(ctx, u16DirIndex, name, incpath, sr.includes)
 
 			// `#include "xx"` in incpath may include "xx"
 			// from the dir of incpath.
@@ -338,10 +349,14 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 			}
 			for _, dir := range s.fsview.frameworkPaths {
 				dirIndex := s.pt.GetIndex(dir)
-				if _, ok := included[dirIndex]; ok {
+				if dirIndex > math.MaxUint16 {
+					return "", fmt.Errorf("path table overflow: %d", dirIndex)
+				}
+				u16DirIndex := uint16(dirIndex)
+				if _, ok := included[u16DirIndex]; ok {
 					continue
 				}
-				included[dirIndex] = struct{}{}
+				included[u16DirIndex] = struct{}{}
 				if log.V(1) {
 					clog.Infof(ctx, "find check %s/%s", dir, fwname)
 				}
@@ -352,7 +367,7 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 				if err != nil {
 					continue
 				}
-				s.macroCheck(ctx, dirIndex, name, incpath, sr.includes)
+				s.macroCheck(ctx, u16DirIndex, name, incpath, sr.includes)
 
 				// `#include "xx"` in incpath may include "xx"
 				// from the dir of incpath.
@@ -375,14 +390,14 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 	return "", fs.ErrNotExist
 }
 
-func (s *scanner) macroCheck(ctx context.Context, dirIndex int, name, incpath string, incnames []string) {
+func (s *scanner) macroCheck(ctx context.Context, dirIndex uint16, name, incpath string, incnames []string) {
 	for _, iname := range incnames {
 		if isMacro(iname) && !s.macroAllUsed(ctx, iname) {
 			// incname uses macro.
 			// need to try include again
 			// because macro value may have been changed.
 			if !s.macroInclude[incpath] {
-				dir, err := s.pt.GetPath(dirIndex)
+				dir, err := s.pt.GetPath(int(dirIndex))
 				if err != nil {
 					clog.Warningf(ctx, "failed to get path for index %d: %v", dirIndex, err)
 					return

@@ -22,6 +22,30 @@
       },
       "revId": "31ccfa3f2a4fb53831415f9ee65fb18c69eedbbb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aaf5839c_498db3df",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-11-19T08:51:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5a723995_5f0b5f9b",
+      "range": {
+        "startLine": 48,
+        "startChar": 25,
+        "endLine": 48,
+        "endChar": 31
+      },
+      "revId": "31ccfa3f2a4fb53831415f9ee65fb18c69eedbbb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f9e8ae20_89b105bb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-19T05:56:48Z",
+      "side": 1,
+      "message": "Could you make a separate CL for this? I prefer to follow http://go/small-cl.",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 107
+      },
+      "revId": "f1b3d1cdfd7bd9875d37da6d51767cac22b2cc0d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d22ccd03_e238e150",
+        "filename": "siso/scandeps/path_table.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-19T05:56:48Z",
+      "side": 1,
+      "message": "Better to compare with `math.MaxUint16`?\n```suggestion\n\tif len(pt.idxToPath) \u003e math.MaxUint16 {\n```",
+      "range": {
+        "startLine": 34,
+        "startChar": 25,
+        "endLine": 34,
+        "endChar": 34
+      },
+      "revId": "f1b3d1cdfd7bd9875d37da6d51767cac22b2cc0d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dc318013_aa1d03c3",
+        "filename": "siso/scandeps/path_table_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-11-19T05:56:48Z",
+      "side": 1,
+      "message": "Use math.MaxUint16?",
+      "range": {
+        "startLine": 89,
+        "startChar": 16,
+        "endLine": 89,
+        "endChar": 23
+      },
+      "revId": "f1b3d1cdfd7bd9875d37da6d51767cac22b2cc0d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

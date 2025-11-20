@@ -20,6 +20,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "67ae8c9f_b36e8ed7",
+        "filename": "siso/o11y/collector/extensions/shutdownextension/config_test.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T05:40:59Z",
+      "side": 1,
+      "message": "Do we want to use them in Siso repository?",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 0
+      },
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5b5c26ed_a2cf2aab",
         "filename": "siso/o11y/collector/extensions/shutdownextension/extension.go",
         "patchSetId": 16

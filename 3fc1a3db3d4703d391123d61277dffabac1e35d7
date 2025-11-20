@@ -106,6 +106,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "af50c2e9_fa42319c",
+        "filename": "siso/o11y/collector/extensions/shutdownextension/config_test.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-20T06:02:45Z",
+      "side": 1,
+      "message": "1) Renamed test config file with it too but good test nonetheless.\n\n2) We don\u0027t use metadata here, so can\u0027t do.",
+      "parentUuid": "e283459d_0dcc197f",
+      "range": {
+        "startLine": 20,
+        "startChar": 67,
+        "endLine": 20,
+        "endChar": 75
+      },
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d08b719e_a91c5aff",
@@ -119,6 +143,24 @@
       "writtenOn": "2025-11-20T05:46:41Z",
       "side": 1,
       "message": "nit: probably you want to check the default cfg, too.\n\ne.g.\nhttps://github.com/open-telemetry/opentelemetry-collector-contrib/blob/main/extension/azureauthextension/config_test.go",
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "699955a0_66f8ede2",
+        "filename": "siso/o11y/collector/extensions/shutdownextension/config_test.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-20T06:02:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d08b719e_a91c5aff",
       "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

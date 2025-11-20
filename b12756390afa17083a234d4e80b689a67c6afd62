@@ -232,6 +232,24 @@
       "parentUuid": "3d721b0b_65a3cad2",
       "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7542b731_dbde245b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-20T05:58:14Z",
+      "side": 1,
+      "message": "\u003e @akhoroshilov@brave.com\n\u003e \n\u003e Would it work if `brave` moves under chromium\u0027s `src`?\n\nWe already put `brave` at `src/brave`.\n\n@ukai@google.com ptal?",
+      "parentUuid": "251fc5c3_f6853923",
+      "revId": "b12756390afa17083a234d4e80b689a67c6afd62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

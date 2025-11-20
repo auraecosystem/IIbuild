@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "258fcf1a_74ba69c2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 16
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-20T05:45:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5544d2a6_35d249f5",
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "67ae8c9f_b36e8ed7",
@@ -64,6 +82,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5aef2892_c0bc1fe4",
+        "filename": "siso/o11y/collector/extensions/shutdownextension/extension.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-20T05:45:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5b5c26ed_a2cf2aab",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 25
+      },
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c3be8fde_489fc0df",
@@ -87,6 +129,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "79f333ab_fb87daf5",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-20T05:45:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c3be8fde_489fc0df",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 63
+      },
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bfb8c921_f7e590d6",
@@ -100,6 +166,24 @@
       "writtenOn": "2025-11-20T05:36:44Z",
       "side": 1,
       "message": "Please use `_unix.go` suffix with `go:build unix`.\ne.g.\nhttps://source.chromium.org/search?q\u003df:siso%20f:_unix.go%20-file:%5Eout%20-file:%5Egen",
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9032bc85_2d749dd7",
+        "filename": "siso/subcmd/collector/collector_others.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-20T05:45:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bfb8c921_f7e590d6",
       "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

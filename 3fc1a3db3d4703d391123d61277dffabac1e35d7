@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5544d2a6_35d249f5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 16
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T05:23:42Z",
+      "side": 1,
+      "message": "The new files are missing copy light headers. \ne.g.\nhttps://source.chromium.org/chromium/build/+/main:siso/scandeps/scandeps.go;l\u003d1-3\n\nBtw, why isn\u0027t this caught by presubmits?",
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5b5c26ed_a2cf2aab",
+        "filename": "siso/o11y/collector/extensions/shutdownextension/extension.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T05:23:42Z",
+      "side": 1,
+      "message": "Please add a package doc comment.\ne.g.\nhttps://source.chromium.org/chromium/build/+/main:siso/scandeps/doc.go;l\u003d5?q\u003df:siso%20doc.go%20-file:%5Eout%20-file:%5Egen",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 25
+      },
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

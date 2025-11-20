@@ -59,6 +59,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "57c5b3c7_20641be7",
+        "filename": "siso/o11y/collector/extensions/shutdownextension/config_test.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-20T05:46:40Z",
+      "side": 1,
+      "message": "Initially I wanted to get rid of those, but then the collector imports them indirectly anyway - it\u0027s used somewhere inside of it. So as we will get it either way I kept them.\n\nI\u0027ve learned of this lib from the examples.",
+      "parentUuid": "67ae8c9f_b36e8ed7",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 0
+      },
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5b5c26ed_a2cf2aab",

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "44eb9d8e_ec5431b4",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 24
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T07:49:24Z",
+      "side": 1,
+      "message": "Ah, you can get rid of this because you already have `doc.go`",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 0
+      },
+      "revId": "2c2778fe9fd4cd1a58ec16507a54594a1c437e07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "31ecf8c5_af7751d7",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 24
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T07:49:24Z",
+      "side": 1,
+      "message": "Discussed offline: we can bake config into the subcommand.",
+      "range": {
+        "startLine": 97,
+        "startChar": 0,
+        "endLine": 97,
+        "endChar": 61
+      },
+      "revId": "2c2778fe9fd4cd1a58ec16507a54594a1c437e07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

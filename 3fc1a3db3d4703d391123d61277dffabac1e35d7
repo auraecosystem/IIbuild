@@ -39,6 +39,46 @@
       },
       "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c3be8fde_489fc0df",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T05:36:44Z",
+      "side": 1,
+      "message": "Please update the package doc.",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 63
+      },
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bfb8c921_f7e590d6",
+        "filename": "siso/subcmd/collector/collector_others.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T05:36:44Z",
+      "side": 1,
+      "message": "Please use `_unix.go` suffix with `go:build unix`.\ne.g.\nhttps://source.chromium.org/search?q\u003df:siso%20f:_unix.go%20-file:%5Eout%20-file:%5Egen",
+      "revId": "3fc1a3db3d4703d391123d61277dffabac1e35d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

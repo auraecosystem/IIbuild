@@ -1,0 +1,142 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ec58d369_1f60635d",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T07:44:55Z",
+      "side": 1,
+      "message": "\"OTEL collector daemon\"",
+      "range": {
+        "startLine": 46,
+        "startChar": 20,
+        "endLine": 46,
+        "endChar": 36
+      },
+      "revId": "410b4a883698a6ab927d199c0a2e786d397167d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b8adf5a5_187a67a8",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T07:44:55Z",
+      "side": 1,
+      "message": "The lifecycle can be managed anyone. So I will drop this sentence.",
+      "range": {
+        "startLine": 50,
+        "startChar": 38,
+        "endLine": 50,
+        "endChar": 83
+      },
+      "revId": "410b4a883698a6ab927d199c0a2e786d397167d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "479e98df_3f11b602",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T07:44:55Z",
+      "side": 1,
+      "message": "\"OTEL collector daemon\"",
+      "range": {
+        "startLine": 50,
+        "startChar": 20,
+        "endLine": 50,
+        "endChar": 36
+      },
+      "revId": "410b4a883698a6ab927d199c0a2e786d397167d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "097df299_8ee41d3d",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T07:44:55Z",
+      "side": 1,
+      "message": "\"siso\" makes sense?",
+      "range": {
+        "startLine": 64,
+        "startChar": 24,
+        "endLine": 64,
+        "endChar": 30
+      },
+      "revId": "410b4a883698a6ab927d199c0a2e786d397167d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d3ede655_20bb3e3b",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T07:44:55Z",
+      "side": 1,
+      "message": "subcommand",
+      "range": {
+        "startLine": 65,
+        "startChar": 46,
+        "endLine": 65,
+        "endChar": 52
+      },
+      "revId": "410b4a883698a6ab927d199c0a2e786d397167d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ccf8c817_0da618d7",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T07:44:55Z",
+      "side": 1,
+      "message": "Do we need to update these versions ever time when we update?",
+      "range": {
+        "startLine": 86,
+        "startChar": 135,
+        "endLine": 86,
+        "endChar": 142
+      },
+      "revId": "410b4a883698a6ab927d199c0a2e786d397167d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

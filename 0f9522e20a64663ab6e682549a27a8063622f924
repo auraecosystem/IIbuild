@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce811792_6a9baadc",
+        "filename": "siso/o11y/collector/extensions/shutdownextension/extension.go",
+        "patchSetId": 17
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-20T07:44:55Z",
+      "side": 1,
+      "message": "Chatted offline: This extension can do just returning pid, so that autoninja can kill it. But, this isn\u0027t important as we don\u0027t assume shutdown happens in a normal case.\n\nOr you can just get \n\n```\n\u003e lsof -t -i:41911\n644444\n```",
+      "revId": "0f9522e20a64663ab6e682549a27a8063622f924",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f00ce114_15963e91",
+        "filename": "siso/hashfs/fs_bench_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-20T06:08:57Z",
+      "side": 0,
+      "message": "ok to drop ResetTimer?\nhttps://cs.opensource.google/go/go/+/refs/tags/go1.25.4:src/testing/benchmark.go;l\u003d497",
+      "revId": "f31907f8e52581446eabdcc67402fa8d09356826",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

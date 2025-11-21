@@ -70,6 +70,30 @@
       },
       "revId": "d73e622686d3b31ca51bcf08528335ff9913d7fb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce846398_be12a65f",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-21T06:51:36Z",
+      "side": 1,
+      "message": "Oh I see, that would be great if it works. Let me experiment a bit, I\u0027ll get back to you on that.",
+      "parentUuid": "c17c241a_3975f06d",
+      "range": {
+        "startLine": 126,
+        "startChar": 36,
+        "endLine": 126,
+        "endChar": 62
+      },
+      "revId": "d73e622686d3b31ca51bcf08528335ff9913d7fb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

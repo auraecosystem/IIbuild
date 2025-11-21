@@ -46,6 +46,30 @@
       },
       "revId": "d73e622686d3b31ca51bcf08528335ff9913d7fb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c17c241a_3975f06d",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-21T06:50:34Z",
+      "side": 1,
+      "message": "Just to be clear: \nMy idea is to send both the yaml file for the fixed configs and the yaml text for the dynamic project parameter. So that you don\u0027t have to generate a new file at all.",
+      "parentUuid": "b78013dc_25add953",
+      "range": {
+        "startLine": 126,
+        "startChar": 36,
+        "endLine": 126,
+        "endChar": 62
+      },
+      "revId": "d73e622686d3b31ca51bcf08528335ff9913d7fb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

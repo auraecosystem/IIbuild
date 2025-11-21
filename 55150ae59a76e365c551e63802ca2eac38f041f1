@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4bf2f4c7_a86671fc",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-21T09:41:45Z",
+      "side": 1,
+      "message": "Please leave a comment explaining why `DeferDigest` is needed.",
+      "range": {
+        "startLine": 65,
+        "startChar": 0,
+        "endLine": 65,
+        "endChar": 17
+      },
+      "revId": "55150ae59a76e365c551e63802ca2eac38f041f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0d438bc4_5917c313",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 253,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-21T09:41:45Z",
+      "side": 1,
+      "message": "This function is too long and complex that nobody can change except Ukai-san... Please consider refactoring it.",
+      "range": {
+        "startLine": 253,
+        "startChar": 19,
+        "endLine": 253,
+        "endChar": 27
+      },
+      "revId": "55150ae59a76e365c551e63802ca2eac38f041f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

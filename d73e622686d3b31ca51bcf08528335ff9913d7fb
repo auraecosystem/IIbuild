@@ -22,6 +22,30 @@
       },
       "revId": "d73e622686d3b31ca51bcf08528335ff9913d7fb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b78013dc_25add953",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-11-21T06:27:56Z",
+      "side": 1,
+      "message": "I did try that however if you send text instead of file path the code becomes really brittle. I tried my best to fix it but I was running in a whole bunch of obscure OTEL issues I didn\u0027t care enough to fix, so I opted back to using a temp file.",
+      "parentUuid": "509d3b46_daf17425",
+      "range": {
+        "startLine": 126,
+        "startChar": 36,
+        "endLine": 126,
+        "endChar": 62
+      },
+      "revId": "d73e622686d3b31ca51bcf08528335ff9913d7fb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

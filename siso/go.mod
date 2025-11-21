@@ -19,6 +19,7 @@ require (
 	github.com/bazelbuild/remote-apis v0.0.0-20250915115802-824e1ba94b2d
 	github.com/bazelbuild/remote-apis-sdks v0.0.0-20250818214745-5c719541ba4a
 	github.com/biogo/hts v1.4.5
+	github.com/goccy/go-yaml v1.18.0
 	github.com/golang/glog v1.2.5
 	github.com/google/go-cmp v0.7.0
 	github.com/google/subcommands v1.2.0

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "509d3b46_daf17425",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-21T06:23:54Z",
+      "side": 1,
+      "message": "I\u0027m not fully sure about the spec. But, otel config seems very flexible so that you can combine multiple configs...?\nhttps://opentelemetry.io/docs/collector/configuration/\n\nI wonder if it\u0027s possible to do something like \n```\ncollector\n  --config\u003dfile:/path/to/config.yaml\n  --config\u003d\"yaml:exporters::googlecloud::project: rbe-chromium-untrusted\"\n```",
+      "range": {
+        "startLine": 126,
+        "startChar": 36,
+        "endLine": 126,
+        "endChar": 62
+      },
+      "revId": "d73e622686d3b31ca51bcf08528335ff9913d7fb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

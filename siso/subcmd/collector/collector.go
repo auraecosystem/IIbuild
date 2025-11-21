@@ -18,14 +18,20 @@ import (
 	httpsprovider "go.opentelemetry.io/collector/confmap/provider/httpsprovider"
 	yamlprovider "go.opentelemetry.io/collector/confmap/provider/yamlprovider"
 	"go.opentelemetry.io/collector/otelcol"
+	"github.com/goccy/go-yaml"
 
 	"go.chromium.org/build/siso/auth/cred"
+
+	_ "embed"
 )
 
+//go:embed config.yaml
+var collectorConfig []byte
+
 type Command struct {
-	authOpts   cred.Options
-	version    string
-	configFile string
+	authOpts  cred.Options
+	version   string
+	projectID string
 }
 
 func Cmd(authOpts cred.Options, version string) *Command {
@@ -48,12 +54,48 @@ func (*Command) Usage() string {
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
-	flagSet.StringVar(&c.configFile, "config", "", "path to config file or the config itself in yaml format.")
+	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
 }
+
 func (c *Command) Execute(ctx context.Context, f *flag.FlagSet, args ...any) subcommands.ExitStatus {
 	credential, err := cred.New(ctx, "https://logging.googleapis.com/", c.authOpts)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return subcommands.ExitFailure
+	}
+
+	var configData map[string]any
+	err = yaml.Unmarshal(collectorConfig, &configData)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error unmarshaling embedded config: %v\n", err)
+		return subcommands.ExitFailure
+	}
+	if c.projectID != "" {
+		exporters, ok := configData["exporters"].(map[string]any)
+		if ok {
+			googlecloud, ok := exporters["googlecloud"].(map[string]any)
+			if ok {
+				googlecloud["project"] = c.projectID
+			}
+		}
+	}
+	modifiedCollectorConfig, err := yaml.Marshal(configData)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error marshaling modified config: %v\n", err)
+		return subcommands.ExitFailure
+	}
+	tmpfile, err := os.CreateTemp("", "collector-config-*.yaml")
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error creating temp config file: %v\n", err)
+		return subcommands.ExitFailure
+	}
+
+	if _, err := tmpfile.Write(modifiedCollectorConfig); err != nil {
+		fmt.Fprintf(os.Stderr, "Error writing to temp config file: %v\n", err)
+		return subcommands.ExitFailure
+	}
+	if err := tmpfile.Close(); err != nil {
+		fmt.Fprintf(os.Stderr, "Error closing temp config file: %v\n", err)
 		return subcommands.ExitFailure
 	}
 
@@ -83,9 +125,7 @@ func (c *Command) Execute(ctx context.Context, f *flag.FlagSet, args ...any) sub
 	}
 
 	otelcolArgs := f.Args()
-	if c.configFile != "" {
-		otelcolArgs = append(otelcolArgs, "--config", c.configFile)
-	}
+	otelcolArgs = append(otelcolArgs, "--config", tmpfile.Name())
 
 	if err := run(set, otelcolArgs); err != nil {
 		log.Fatal(err)

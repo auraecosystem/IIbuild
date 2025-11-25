@@ -10,8 +10,8 @@ import (
 	"fmt"
 	"log"
 	"os"
-	"text/template"
 
+	template "github.com/google/safetext/yamltemplate"
 	"github.com/google/subcommands"
 	"go.opentelemetry.io/collector/confmap"
 	envprovider "go.opentelemetry.io/collector/confmap/provider/envprovider"

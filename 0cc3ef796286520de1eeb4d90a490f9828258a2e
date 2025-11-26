@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7fa38be2_2ec31fd1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-26T04:20:16Z",
+      "side": 1,
+      "message": "Just FYI: \nI think you accidentally +1 to Code-Review. This will block CL submission in some project.",
+      "revId": "0cc3ef796286520de1eeb4d90a490f9828258a2e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -52,6 +52,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e2dc6720_e10565fd",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 211,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-26T07:01:36Z",
+      "side": 1,
+      "message": "upon a closer look this doesn\u0027t seem necessary. Replaced with `noSearchPath`.",
+      "parentUuid": "9551277d_8ce59a40",
+      "revId": "1b7585f268142cdb0b24e22dd40654a0d96977c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cb3ffc56_95edd152",
@@ -65,6 +83,24 @@
       "writtenOn": "2025-11-26T01:28:09Z",
       "side": 1,
       "message": "no pop for quote dirs?",
+      "revId": "1b7585f268142cdb0b24e22dd40654a0d96977c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b4ee7b38_c0eeaf55",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 235,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-26T07:01:36Z",
+      "side": 1,
+      "message": "no, they are added at the very start of a scan request and stay there to be available when looking at `\u0027\"\u0027` include form.",
+      "parentUuid": "cb3ffc56_95edd152",
       "revId": "1b7585f268142cdb0b24e22dd40654a0d96977c0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

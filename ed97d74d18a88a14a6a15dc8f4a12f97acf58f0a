@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a8dcd376_0a37147d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-26T01:51:47Z",
+      "side": 1,
+      "message": "Something like this? Can you add a sample output to the CL description?\n\n\u003e 25.46s Error: failed in schedule out/e04631b572e7f249/chrome: schedule out/e04631b572e7f249/obj/chrome/chrome_initial/chrome_exe_main_aura.o: schedule out/e04631b572e7f249/phony/chrome/chrome_initial.inputdeps: schedule out/e04631b572e7f249/phony/chrome/packed_resources_extra: schedule out/e04631b572e7f249/resources.pak: schedule out/e04631b572e7f249/gen/chrome/browser/actor/resources/actor_browser_resources.pak: schedule chrome/browser/actor/resources/internal/browser_resources.grd: \"../../chrome/browser/actor/resources/internal/browser_resources.grd\", needed by \"gen/chrome/browser/actor/resources/grit_grit.d.stamp\", Operation not permitted\"n\n\n\nAlso, it\u0027s out of the scope of this CL. But, can we make it more readable by having line breaks? I wonder how Ninja prints this error originally.",
+      "parentUuid": "6b84ec95_2d31cd38",
+      "revId": "ed97d74d18a88a14a6a15dc8f4a12f97acf58f0a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f38a0791_70b7ee53",

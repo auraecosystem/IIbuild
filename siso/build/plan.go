@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"io/fs"
 	"math"
 	"os"
 	"path/filepath"
@@ -109,13 +110,18 @@ func (e TargetError) Error() string {
 type MissingSourceError struct {
 	Target   string
 	NeededBy string
+	Err      error
 }
 
 func (e MissingSourceError) Error() string {
-	if e.NeededBy != "" {
-		return fmt.Sprintf("%q, needed by %q, missing and no known rule to make it", e.Target, e.NeededBy)
+	errmsg := "missing and no known rule to make it"
+	if !errors.Is(e.Err, fs.ErrNotExist) {
+		errmsg = fmt.Sprintf("no known rule to make it: %v", e.Err)
 	}
-	return fmt.Sprintf("%q missing and no known rule to make it", e.Target)
+	if e.NeededBy != "" {
+		return fmt.Sprintf("%q, needed by %q, %s", e.Target, e.NeededBy, errmsg)
+	}
+	return fmt.Sprintf("%q %s", e.Target, errmsg)
 }
 
 type scanState int
@@ -610,6 +616,7 @@ func (s *scheduler) mark(ctx context.Context, graph Graph, target Target, next S
 		return MissingSourceError{
 			Target:   s.path.MaybeToWD(ctx, fname),
 			NeededBy: neededBy,
+			Err:      err,
 		}
 	}
 	s.plan.targets[target].source = true

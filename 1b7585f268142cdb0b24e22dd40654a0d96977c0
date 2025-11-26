@@ -33,6 +33,40 @@
       "message": "ukai@google.com could you please look at last comment from Aleksei? Thank you",
       "revId": "1b7585f268142cdb0b24e22dd40654a0d96977c0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9551277d_8ce59a40",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 211,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-26T01:28:09Z",
+      "side": 1,
+      "message": "do we need to add this to seachPaths?",
+      "revId": "1b7585f268142cdb0b24e22dd40654a0d96977c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cb3ffc56_95edd152",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 235,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-26T01:28:09Z",
+      "side": 1,
+      "message": "no pop for quote dirs?",
+      "revId": "1b7585f268142cdb0b24e22dd40654a0d96977c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

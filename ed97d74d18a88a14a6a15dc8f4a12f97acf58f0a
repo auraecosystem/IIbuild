@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b84ec95_2d31cd38",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-26T01:47:18Z",
+      "side": 1,
+      "message": "operation not permitted or so?",
+      "parentUuid": "a40ab26c_1b7496ed",
+      "revId": "ed97d74d18a88a14a6a15dc8f4a12f97acf58f0a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f38a0791_70b7ee53",
@@ -31,6 +49,30 @@
       "writtenOn": "2025-11-26T01:44:50Z",
       "side": 1,
       "message": "Do we need this?",
+      "range": {
+        "startLine": 119,
+        "startChar": 24,
+        "endLine": 119,
+        "endChar": 32
+      },
+      "revId": "ed97d74d18a88a14a6a15dc8f4a12f97acf58f0a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c4ccdb5f_4eb2f97f",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 119,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-26T01:47:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f38a0791_70b7ee53",
       "range": {
         "startLine": 119,
         "startChar": 24,

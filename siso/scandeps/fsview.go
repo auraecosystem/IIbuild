@@ -39,6 +39,9 @@ type fsview struct {
 	// search path: i.e. -I
 	searchPaths []string
 
+	// iquote search path: i.e. -iquote
+	iquotePaths []string
+
 	// framework search path: i.e. -F
 	frameworkPaths []string
 
@@ -62,6 +65,7 @@ type searchPathType int
 const (
 	noSearchPath searchPathType = iota
 	includeSearchPath
+	iquoteSearchPath
 	frameworkSearchPath
 )
 
@@ -89,6 +93,14 @@ func (fv *fsview) addDir(ctx context.Context, dir string, searchPath searchPathT
 			fv.searchPaths = append(fv.searchPaths, dir)
 			if log.V(1) {
 				clog.Infof(ctx, "add dir:%d %s", len(fv.searchPaths), dir)
+			}
+		}
+	case iquoteSearchPath:
+		seen := slices.Contains(fv.iquotePaths, dir)
+		if !seen {
+			fv.iquotePaths = append(fv.iquotePaths, dir)
+			if log.V(1) {
+				clog.Infof(ctx, "add dir[iquote]:%d %s", len(fv.iquotePaths), dir)
 			}
 		}
 	case frameworkSearchPath:

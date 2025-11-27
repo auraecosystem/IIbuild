@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e2eedc3a_1749a703",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 236,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-27T11:43:05Z",
+      "side": 1,
+      "message": "yeah, I guess you\u0027re right, I\u0027m not that familiar with all possible edge cases here. Thank you for looking into this in such detail.",
+      "parentUuid": "d7c93b19_a36372db",
+      "revId": "dd7680440ee7a9622950545b34cf61d62b2e616c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ba016fbd_ff761f4b",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-11-27T07:01:38Z",
       "side": 1,
       "message": "might be better to introduce quoted dir list in fsview (instead of using dirstack/noSearchPath) and add them here?",
+      "revId": "dd7680440ee7a9622950545b34cf61d62b2e616c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "044f68ec_138ac89e",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 289,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-11-27T11:43:05Z",
+      "side": 1,
+      "message": "thanks. I actually thought about this yesterday, but felt it would require more changes. \n\nIn reality it turns out short and in-line with the existing approach, and without this awkward piggy-backing on `dirstack`.",
+      "parentUuid": "ba016fbd_ff761f4b",
       "revId": "dd7680440ee7a9622950545b34cf61d62b2e616c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

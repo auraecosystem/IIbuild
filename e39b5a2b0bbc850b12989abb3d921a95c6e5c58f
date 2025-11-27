@@ -142,6 +142,75 @@
       },
       "revId": "e39b5a2b0bbc850b12989abb3d921a95c6e5c58f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8e2de4ed_c483f793",
+        "filename": "siso/hashfs/digester.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-27T07:54:58Z",
+      "side": 1,
+      "message": "Is empty id expected?",
+      "range": {
+        "startLine": 111,
+        "startChar": 6,
+        "endLine": 111,
+        "endChar": 18
+      },
+      "revId": "e39b5a2b0bbc850b12989abb3d921a95c6e5c58f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "530822f6_aabbfef4",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1731,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-27T07:54:58Z",
+      "side": 1,
+      "message": "Just curious: What\u0027s the benefit of defining this struct inline?",
+      "range": {
+        "startLine": 1728,
+        "startChar": 0,
+        "endLine": 1731,
+        "endChar": 3
+      },
+      "revId": "e39b5a2b0bbc850b12989abb3d921a95c6e5c58f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d438b69d_dc7e3aa7",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1739,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-27T07:54:58Z",
+      "side": 1,
+      "message": "Is it ok to not close `e.dch` here?",
+      "range": {
+        "startLine": 1739,
+        "startChar": 0,
+        "endLine": 1739,
+        "endChar": 28
+      },
+      "revId": "e39b5a2b0bbc850b12989abb3d921a95c6e5c58f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

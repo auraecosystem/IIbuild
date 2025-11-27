@@ -238,6 +238,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "08b01dfd_c262d1a3",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1731,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-27T08:11:22Z",
+      "side": 1,
+      "message": "So, it\u0027s only for limiting the scope of the type, right?",
+      "parentUuid": "fc8c3db8_fddef809",
+      "range": {
+        "startLine": 1728,
+        "startChar": 0,
+        "endLine": 1731,
+        "endChar": 3
+      },
+      "revId": "e39b5a2b0bbc850b12989abb3d921a95c6e5c58f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d438b69d_dc7e3aa7",

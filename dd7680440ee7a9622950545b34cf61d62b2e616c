@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d7c93b19_a36372db",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 236,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-27T07:01:38Z",
+      "side": 1,
+      "message": "it might pop quote dir?",
+      "revId": "dd7680440ee7a9622950545b34cf61d62b2e616c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba016fbd_ff761f4b",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 289,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-11-27T07:01:38Z",
+      "side": 1,
+      "message": "might be better to introduce quoted dir list in fsview (instead of using dirstack/noSearchPath) and add them here?",
+      "revId": "dd7680440ee7a9622950545b34cf61d62b2e616c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

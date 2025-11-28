@@ -16,6 +16,29 @@
       "message": "AI summary of this CL.\n\n```\nThis CL refactors the SetState function in siso/hashfs/state.go.\n\nThe main change is the introduction of a new initialEntryStates struct. The logic for processing entries from the .siso_fs_state file, comparing them with the local filesystem, and updating the in-memory state has been moved out of the monolithic SetState function and into methods on this new struct.\n\nAs a result, SetState is now much shorter and acts as an orchestrator, delegating the steps of state initialization (preparing, updating from disk, storing entries) to the initialEntryStates helper.\n\nAdditionally, the clog package was modified to allow a logger to have an io.Writer. This is used in SetState to provide more detailed logging during the state initialization process.\n```",
       "revId": "3633f8799986200e524cd645c96658b2a8b4535e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "10453673_5b8c3227",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-11-28T07:45:35Z",
+      "side": 1,
+      "message": "Will these fields be used after initializtion?",
+      "range": {
+        "startLine": 267,
+        "startChar": 0,
+        "endLine": 270,
+        "endChar": 56
+      },
+      "revId": "3633f8799986200e524cd645c96658b2a8b4535e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

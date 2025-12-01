@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d81acf51_418e4130",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-01T01:44:29Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "192da0de_e769c3be",
+      "revId": "3633f8799986200e524cd645c96658b2a8b4535e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "10453673_5b8c3227",
@@ -31,6 +49,30 @@
       "writtenOn": "2025-11-28T07:45:35Z",
       "side": 1,
       "message": "Will these fields be used after initializtion?",
+      "range": {
+        "startLine": 267,
+        "startChar": 0,
+        "endLine": 270,
+        "endChar": 56
+      },
+      "revId": "3633f8799986200e524cd645c96658b2a8b4535e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b27e06bf_cb35c995",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-01T01:44:29Z",
+      "side": 1,
+      "message": "no.\nthis struct is not used when SetState (including background storing process) is finished.",
+      "parentUuid": "10453673_5b8c3227",
       "range": {
         "startLine": 267,
         "startChar": 0,

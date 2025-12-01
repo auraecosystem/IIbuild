@@ -16,6 +16,24 @@
       "message": "Take this?",
       "revId": "f84775f5d6186a0284d2938761206752920b1150",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e1364b77_2a65acd4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-01T06:51:00Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4fa7a3b6_ff5bcd2b",
+      "revId": "f84775f5d6186a0284d2938761206752920b1150",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

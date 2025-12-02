@@ -16,6 +16,24 @@
       "message": "Keep this empty line?",
       "revId": "8cc125af9c20dbe6b75fdca53627c8e97de91360",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0f5098ca_40bfd596",
+        "filename": "siso/scandeps/scan.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 413,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2025-12-02T10:28:44Z",
+      "side": 0,
+      "message": "Done",
+      "parentUuid": "a2ec1ae6_c6a04c6e",
+      "revId": "8cc125af9c20dbe6b75fdca53627c8e97de91360",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -16,6 +16,24 @@
       "message": "sockets -\u003e socket ?",
       "revId": "4d2e14132dd69730dd10a249d1dc8b129d428dbf",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c8caf040_f35b0f68",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 1315,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-03T06:14:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ecf85af6_5cd7c215",
+      "revId": "4d2e14132dd69730dd10a249d1dc8b129d428dbf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

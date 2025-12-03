@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "680c9b4f_a245c245",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 1507,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-03T02:39:49Z",
+      "side": 1,
+      "message": "SG, done.",
+      "parentUuid": "3c915f6a_192f267b",
+      "revId": "5ce44d800a1dd8eacdd431d4bf5f7736b7f8c0bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7a90f47e_5ace90cc",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-12-03T02:36:48Z",
       "side": 1,
       "message": "create func to create exporter?\n\nexporter \u003d newOTELMetricExporter(ctx)",
+      "revId": "5ce44d800a1dd8eacdd431d4bf5f7736b7f8c0bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "42c0ecd6_63dae7fb",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 1515,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-03T02:39:49Z",
+      "side": 1,
+      "message": "I like this one, thanks!",
+      "parentUuid": "7a90f47e_5ace90cc",
       "revId": "5ce44d800a1dd8eacdd431d4bf5f7736b7f8c0bd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

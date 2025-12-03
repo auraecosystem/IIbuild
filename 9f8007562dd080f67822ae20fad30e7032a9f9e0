@@ -34,6 +34,24 @@
       "parentUuid": "38d3a3d1_edaaa0f5",
       "revId": "9f8007562dd080f67822ae20fad30e7032a9f9e0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2525a17d_9de9865c",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 2240,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-03T03:25:08Z",
+      "side": 1,
+      "message": "Discussed offline - we will use sockets for unix and tcp for windows. I will notify when I\u0027m done.",
+      "parentUuid": "0a215a4f_fa5c5fd8",
+      "revId": "9f8007562dd080f67822ae20fad30e7032a9f9e0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

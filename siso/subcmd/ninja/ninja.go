@@ -1431,7 +1431,7 @@ func (c *Command) initCloudLogging(ctx context.Context, projectID, execRoot stri
 			"location":   hostname,
 			"namespace":  execRoot,
 		},
-	}, c.enableCollector, c.getCollectorAddr())
+	}, c.enableCollector, c.getCollectorAddr(ctx))
 	if err != nil {
 		return ctx, "", func() {}, err
 	}
@@ -2238,16 +2238,30 @@ func (c *Command) initOutputLocal() (func(context.Context, string) bool, error) 
 	}
 }
 
-func (c *Command) getCollectorAddr() string {
-	collectorAddr := "127.0.0.1:4317"
+func (c *Command) getCollectorAddr(ctx context.Context) string {
+	tcpConnection := "127.0.0.1:4317"
 	if c.collectorSocketPath != "" {
-		collectorAddr = "unix://" + c.collectorSocketPath
+		socketFileTries := 3
+		for range socketFileTries {
+			file, err := os.Lstat(c.collectorSocketPath)
+			if err != nil {
+				clog.Warningf(ctx, "unable to verify %s socket: %v", c.collectorSocketPath, err)
+				time.Sleep(30 * time.Millisecond)
+				continue
+			}
+			if file.Mode().Type() != os.ModeSocket.Type() {
+				clog.Warningf(ctx, "created socket %s is of a wrong type %s. Backing up to TCP connection.", c.collectorSocketPath, file.Mode().String())
+				return tcpConnection
+			}
+			return "unix://" + c.collectorSocketPath
+		}
+		clog.Warningf(ctx, "failed to verify socket file creation after %d tries. Backing up to TCP connection.", socketFileTries)
 	}
-	return collectorAddr
+	return tcpConnection
 }
 
 func (c *Command) newOTELMetricsExporter(ctx context.Context) *otlpmetricgrpc.Exporter {
-	collectorAddr := c.getCollectorAddr()
+	collectorAddr := c.getCollectorAddr(ctx)
 	conn, err := grpc.NewClient(collectorAddr, grpc.WithTransportCredentials(insecure.NewCredentials()))
 	if err != nil {
 		clog.Warningf(ctx, "failed to create connection to OTLP collector: %v", err)

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e5b82dc_e9521f2f",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-03T04:47:08Z",
+      "side": 1,
+      "message": "Done, and I think having custom listen address would overcomplicate things.. WDYT?",
+      "parentUuid": "43d704aa_68a29060",
+      "revId": "ae0281f38bb9833607207c13500a8cd7e8481524",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a66d92d3_968b15ca",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9a30ad39_894c4e56",
+        "filename": "siso/subcmd/collector/components.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-03T04:47:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a66d92d3_968b15ca",
+      "revId": "ae0281f38bb9833607207c13500a8cd7e8481524",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "90ed34c1_2dfe9692",
@@ -48,6 +84,24 @@
       "writtenOn": "2025-12-03T04:44:17Z",
       "side": 1,
       "message": "better to use 127.0.0.1 ?",
+      "revId": "ae0281f38bb9833607207c13500a8cd7e8481524",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fd554dab_f7fb6dea",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-03T04:47:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "90ed34c1_2dfe9692",
       "revId": "ae0281f38bb9833607207c13500a8cd7e8481524",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -70,7 +70,19 @@ func (p *fileParser) parseFile(ctx context.Context, fname string) error {
 	p.fileState.filenames = append(p.fileState.filenames, fname)
 	t := time.Now()
 	var err error
-	p.buf, err = p.readFile(ctx, fname)
+	// Retry readFile operation up to 3 times to handle file contention on Windows.
+	for attempt := 1; attempt <= 3; attempt++ {
+		p.buf, err = p.readFile(ctx, fname)
+		if err == nil {
+			break
+		}
+		if attempt < 3 {
+			if log.V(1) {
+				clog.Infof(ctx, "read %s failed (attempt %d/3): %v, retrying...", fname, attempt, err)
+			}
+			time.Sleep(time.Duration(attempt*100) * time.Millisecond) // exponential backoff
+		}
+	}
 	if log.V(1) {
 		clog.Infof(ctx, "read %s %v: %s", fname, err, time.Since(t))
 	}

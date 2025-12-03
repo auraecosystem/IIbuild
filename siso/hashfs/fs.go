@@ -67,7 +67,7 @@ type HashFS struct {
 	directory *directory
 
 	// initial loaded data from .siso_fs_state file.
-	initial *initialEntryStates
+	initial atomic.Pointer[initialEntryStates]
 
 	notifies []NotifyFunc
 
@@ -352,6 +352,30 @@ func makeFullpath(root, fname string) string {
 	return filepath.ToSlash(filepath.Join(root, fname))
 }
 
+func (hfs *HashFS) lookupEntryFromInitial(ctx context.Context, root, fname string) (*entry, bool) {
+	initial := hfs.initial.Load()
+	if initial == nil {
+		return nil, false
+	}
+	fname = makeFullpath(root, fname)
+	e, err := initial.lookupEntry(ctx, fname)
+	if err == nil {
+		return e, true
+	}
+	return nil, false
+}
+
+func (hfs *HashFS) EnsureSetState(ctx context.Context) {
+	initial := hfs.initial.Load()
+	if initial == nil {
+		return
+	}
+	err := initial.setState(ctx, hfs)
+	if err != nil {
+		clog.Warningf(ctx, "failed to set state: %v", err)
+	}
+}
+
 func (hfs *HashFS) dirLookup(ctx context.Context, root, fname string) (*entry, string, *directory, bool) {
 	if filepath.IsAbs(fname) {
 		return hfs.directory.lookup(ctx, filepath.ToSlash(fname))
@@ -401,9 +425,13 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	if log.V(1) {
 		clog.Infof(ctx, "stat @%s %s", root, fname)
 	}
-	e, fname, dir, ok := hfs.dirLookup(ctx, root, fname)
-	if log.V(1) {
-		clog.Infof(ctx, "stat @%s -> %s", root, fname)
+	var dir *directory
+	e, ok := hfs.lookupEntryFromInitial(ctx, root, fname)
+	if !ok {
+		e, fname, dir, ok = hfs.dirLookup(ctx, root, fname)
+		if log.V(1) {
+			clog.Infof(ctx, "stat @%s -> %s", root, fname)
+		}
 	}
 	if ok {
 		if e.err != nil {
@@ -497,7 +525,10 @@ func (hfs *HashFS) ReadDir(ctx context.Context, root, name string) (dents []DirE
 		}()
 	}
 	dname := makeFullpath(root, name)
-	e, dname, _, ok := hfs.directory.lookup(ctx, dname)
+	e, ok := hfs.lookupEntryFromInitial(ctx, "", dname)
+	if !ok {
+		e, dname, _, ok = hfs.directory.lookup(ctx, dname)
+	}
 	if !ok {
 		e = newLocalEntry()
 		e.init(ctx, dname, hfs.executables, hfs.OS)
@@ -560,7 +591,10 @@ func (hfs *HashFS) ReadFile(ctx context.Context, root, fname string) ([]byte, er
 	}
 	fname = makeFullpath(root, fname)
 	span.SetAttr("fname", fname)
-	e, fname, _, ok := hfs.directory.lookup(ctx, fname)
+	e, ok := hfs.lookupEntryFromInitial(ctx, "", fname)
+	if !ok {
+		e, fname, _, ok = hfs.directory.lookup(ctx, fname)
+	}
 	if !ok {
 		e = newLocalEntry()
 		e.init(ctx, fname, hfs.executables, hfs.OS)
@@ -634,6 +668,7 @@ func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, 
 	if log.V(1) {
 		clog.Infof(ctx, "writefile @%s %s x:%t mtime:%s", root, fname, isExecutable, mtime)
 	}
+	hfs.EnsureSetState(ctx)
 	hfs.clean.Store(false)
 	data := digest.FromBytes(fname, b)
 	fname = makeFullpath(root, fname)
@@ -671,6 +706,7 @@ func (hfs *HashFS) Symlink(ctx context.Context, root, target, linkpath string, m
 	if log.V(1) {
 		clog.Infof(ctx, "symlink @%s %s -> %s", root, linkpath, target)
 	}
+	hfs.EnsureSetState(ctx)
 	hfs.clean.Store(false)
 	linkfname := makeFullpath(root, linkpath)
 	lready := make(chan bool, 1)
@@ -700,6 +736,7 @@ func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.T
 	if log.V(1) {
 		clog.Infof(ctx, "copy @%s %s to %s", root, src, dst)
 	}
+	hfs.EnsureSetState(ctx)
 	hfs.clean.Store(false)
 	srcfname := makeFullpath(root, src)
 	dstfname := makeFullpath(root, dst)
@@ -769,6 +806,7 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 	if log.V(1) {
 		clog.Infof(ctx, "mkdir @%s %s", root, dirname)
 	}
+	hfs.EnsureSetState(ctx)
 	hfs.clean.Store(false)
 	dirname = makeFullpath(root, dirname)
 	fi, err := hfs.OS.Lstat(ctx, dirname)
@@ -830,6 +868,7 @@ func (hfs *HashFS) Remove(ctx context.Context, root, fname string) error {
 	if log.V(1) {
 		clog.Infof(ctx, "remove @%s %s", root, fname)
 	}
+	hfs.EnsureSetState(ctx)
 	hfs.clean.Store(false)
 	fname = makeFullpath(root, fname)
 	lready := make(chan bool, 1)
@@ -849,6 +888,7 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 	if log.V(1) {
 		clog.Infof(ctx, "removeAll @%s %s", root, name)
 	}
+	hfs.EnsureSetState(ctx)
 	hfs.clean.Store(false)
 	name = makeFullpath(root, name)
 	err := os.RemoveAll(name)

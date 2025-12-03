@@ -251,6 +251,9 @@ func fromDigest(d digest.Digest) *pb.Digest {
 
 // entryState is used to convert *pb.Entry,local disk to *entry.
 type entryState struct {
+	once sync.Once
+	err  error
+
 	ent *pb.Entry      // file entry state at the last build.
 	et  entryStateType // indicate mtime difference from local disk
 
@@ -264,10 +267,13 @@ type entryState struct {
 
 // initialEntryStates initializes file entries from *pb.State and local disk.
 type initialEntryStates struct {
+	m     map[string]*entryState
 	alloc []entryState
 
 	missingDigests []string // missing digests in *pb.State
 	missingOutputs []string // missing outputs in *pb.State
+
+	once sync.Once
 
 	// interfaces to be used during initialization
 	fsm         FileInfoer
@@ -289,11 +295,13 @@ type initialEntryStates struct {
 }
 
 // prepare prepares alloc/missingDigests/missingOutputs from state.
-func (ies *initialEntryStates) prepare(ctx context.Context, state *pb.State) {
+func (ies *initialEntryStates) prepare(ctx context.Context, state *pb.State, hfs *HashFS) []string {
 	started := time.Now()
 	ies.missingDigests = state.MissingDigests
 	ies.missingOutputs = state.MissingOutputs
 	ndirs := 0
+	var prevGenerated []string
+	ies.m = make(map[string]*entryState, len(state.Entries))
 	ies.alloc = make([]entryState, len(state.Entries))
 
 	for i, ent := range state.Entries {
@@ -307,18 +315,69 @@ func (ies *initialEntryStates) prepare(ctx context.Context, state *pb.State) {
 			clog.Infof(ctx, "ignore %q", ent.Name)
 			continue
 		}
-
 		if ent.Digest == nil && ent.Target == "" {
 			// directory
 			ndirs++
+			err := ies.updateEntryFromDisk(ctx, s)
+			if err != nil {
+				clog.Warningf(ctx, "failed to update dir entry from disk %q: %v", ent.Name, err)
+				continue
+			}
+			if s.ftype == "dir" {
+				// store dir early.
+				// otherwise, flaky confirm no-op failure
+				// for step that outputs dir and dir/file.
+				// i.e. if dir/file is stored before dir,
+				// dir/file's cmdhash etc will be lost.
+				_, err = hfs.directory.store(ctx, ent.Name, &s.e)
+				if err != nil {
+					clog.Warningf(ctx, "failed to store dir %q: %v", ent.Name, err)
+					continue
+				}
+			}
+		}
+		ies.m[ent.Name] = s
+		if len(s.ent.CmdHash) > 0 {
+			prevGenerated = append(prevGenerated, ent.Name)
+			s.prevGenerated = true
 		}
 	}
-	clog.Infof(ctx, "initial entryState init %d (dirs=%d) %s", len(state.Entries), ndirs, time.Since(started))
+	clog.Infof(ctx, "initial entryState init %d (dirs=%d generated=%d) %s", len(state.Entries), ndirs, len(prevGenerated), time.Since(started))
+	return prevGenerated
+}
+
+func (ies *initialEntryStates) setState(ctx context.Context, hfs *HashFS) error {
+	var taintedFiles []string
+	var err error
+	ies.once.Do(func() {
+		start := time.Now()
+		clog.Infof(ctx, "set state start")
+		taintedFiles, err = ies.updateFromDisk(ctx)
+		if err != nil {
+			clog.Warningf(ctx, "failed in SetState updateFromDisk: %v", err)
+			return
+		}
+		hfs.clean.Store(ies.clean())
+
+		err = ies.storeNonDirs(ctx, hfs)
+		if err != nil {
+			clog.Warningf(ctx, "failed to store non dirs: %v", err)
+			return
+		}
+		hfs.loaded.Store(true)
+		hfs.initial.Store(nil)
+		clog.Infof(ctx, "set state done: clean:%t loaded:true %s", hfs.clean.Load(), time.Since(start))
+	})
+	if err != nil {
+		clog.Warningf(ctx, "failed to set state: %v", err)
+	}
+	hfs.taintedFiles = taintedFiles
+	return err
 }
 
 // updateFromDisk updates file entries from *pb.State and local disk
-// and returns previouslyGeneratedFiles and taintedFiles.
-func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]string, []string, error) {
+// and returns taintedFiles.
+func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]string, error) {
 	started := time.Now()
 	eg, ctx := errgroup.WithContext(ctx)
 	eg.SetLimit(runtimex.NumCPU())
@@ -338,55 +397,70 @@ func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]string, []
 	}
 	err := eg.Wait()
 	if err != nil {
-		return nil, nil, err
+		return nil, err
 	}
-	var previouslyGeneratedFiles, taintedFiles []string
+	var taintedFiles []string
 	for i := range ies.alloc {
 		es := &ies.alloc[i]
-		if es.prevGenerated {
-			previouslyGeneratedFiles = append(previouslyGeneratedFiles, es.ent.Name)
-		}
 		if es.tainted {
 			taintedFiles = append(taintedFiles, es.ent.Name)
 		}
 	}
 	clog.Infof(ctx, "update from disk %s", time.Since(started))
-	return previouslyGeneratedFiles, taintedFiles, nil
-
+	return taintedFiles, nil
 }
 
 // updateEntryFromDisk updates entry in es from *pb.Entry and local disk.
 func (ies *initialEntryStates) updateEntryFromDisk(ctx context.Context, es *entryState) error {
-	fi, err := ies.fsm.FileInfo(ctx, es.ent)
-	if errors.Is(err, fs.ErrNotExist) {
-		ies.initNotExist(ctx, es)
-		return nil
-	}
-	if err != nil {
-		ies.initErr(ctx, es, err)
-		return nil
-	}
-	err = waitUntilModTime(ctx, es.ent.Name, fi.ModTime())
-	if err != nil {
-		return err
-	}
-	ies.initStateEntry(ctx, es, fi.ModTime())
+	es.once.Do(func() {
+		fi, err := ies.fsm.FileInfo(ctx, es.ent)
+		if errors.Is(err, fs.ErrNotExist) {
+			ies.initNotExist(ctx, es)
+			return
+		}
+		if err != nil {
+			ies.initErr(ctx, es, err)
+			return
+		}
+		err = waitUntilModTime(ctx, es.ent.Name, fi.ModTime())
+		if err != nil {
+			es.err = err
+			return
+		}
+		ies.initStateEntry(ctx, es, fi.ModTime())
 
-	switch es.ftype {
-	case "dir":
-		if !ies.initDir(ctx, es, fi) {
-			return nil
+		switch es.ftype {
+		case "dir":
+			if !ies.initDir(ctx, es, fi) {
+				return
+			}
+		case "symlink":
+			if !ies.initSymlink(ctx, es) {
+				return
+			}
+		case "file":
+			if !ies.initFile(ctx, es, fi) {
+				return
+			}
 		}
-	case "symlink":
-		if !ies.initSymlink(ctx, es) {
-			return nil
+		err = ies.handleModTime(ctx, es, fi)
+		if err != nil {
+			es.err = err
 		}
-	case "file":
-		if !ies.initFile(ctx, es, fi) {
-			return nil
-		}
+	})
+	return es.err
+}
+
+func (ies *initialEntryStates) lookupEntry(ctx context.Context, fname string) (*entry, error) {
+	es, ok := ies.m[fname]
+	if !ok {
+		return nil, fs.ErrNotExist
 	}
-	return ies.handleModTime(ctx, es, fi)
+	err := ies.updateEntryFromDisk(ctx, es)
+	if err != nil {
+		return nil, err
+	}
+	return &es.e, nil
 }
 
 // initNotExist initializes an entry for file that doesn't exist on local disk.
@@ -645,26 +719,6 @@ func (ies *initialEntryStates) clean() bool {
 	return ies.nnew.Load() == 0 && ies.nnotexist.Load() == 0 && ies.nfail.Load() == 0 && ies.ninvalidate.Load() == 0 && len(ies.missingOutputs) == 0 && len(ies.missingDigests) == 0
 }
 
-// storeDirs stores dir entries in hfs.
-func (ies *initialEntryStates) storeDirs(ctx context.Context, hfs *HashFS) error {
-	eg, ctx := errgroup.WithContext(ctx)
-	eg.SetLimit(runtimex.NumCPU())
-	for i := range ies.alloc {
-		es := &ies.alloc[i]
-		if es.ftype != "dir" {
-			continue
-		}
-		eg.Go(func() error {
-			_, err := hfs.directory.store(ctx, es.ent.Name, &es.e)
-			if err != nil {
-				return fmt.Errorf("failed to store dir %q: %w", es.ent.Name, err)
-			}
-			return nil
-		})
-	}
-	return eg.Wait()
-}
-
 // storeNonDirs stores non-dir entries (files, symlinks) in hfs.
 func (ies *initialEntryStates) storeNonDirs(ctx context.Context, hfs *HashFS) error {
 	eg, ctx := errgroup.WithContext(ctx)
@@ -739,49 +793,46 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 			fsm = f
 		}
 	}
-	hfs.initial = new(initialEntryStates)
-	hfs.initial.fsm = fsm
-	hfs.initial.ignore = hfs.opt.Ignore
-	hfs.initial.outputLocal = hfs.opt.OutputLocal
-	hfs.initial.dataSource = hfs.opt.DataSource
-	hfs.initial.osfs = hfs.OS
-	hfs.initial.keepTainted = hfs.opt.KeepTainted
+	initial := new(initialEntryStates)
+	hfs.initial.Store(initial)
+	initial.fsm = fsm
+	initial.ignore = hfs.opt.Ignore
+	initial.outputLocal = hfs.opt.OutputLocal
+	initial.dataSource = hfs.opt.DataSource
+	initial.osfs = hfs.OS
+	initial.keepTainted = hfs.opt.KeepTainted
 
-	hfs.initial.prepare(ctx, state)
-
-	var err error
-	hfs.previouslyGeneratedFiles, hfs.taintedFiles, err = hfs.initial.updateFromDisk(ctx)
-	if err != nil {
-		clog.Warningf(ctx, "failed in SetState updateFromDisk: %v", err)
-		hfs.initial = nil
-		return err
-	}
+	hfs.previouslyGeneratedFiles = initial.prepare(ctx, state, hfs)
 
 	hfs.setStateCh = make(chan error, 1)
+	if hfs.opt.DeferDigest {
+		// make it ready early
+		// Stat/ReadFile/ReadDir will use initial.lookupEntry.
+		// if it misses, setState all of entry states.
+		hfs.setStateCh <- nil
+		clog.Infof(ctx, "load state done: %s prevGenerated:%d %s", initial.info(), len(hfs.previouslyGeneratedFiles), time.Since(start))
+		return nil
+	}
 
-	clean := hfs.initial.clean()
+	var err error
+	hfs.taintedFiles, err = initial.updateFromDisk(ctx)
+	if err != nil {
+		clog.Warningf(ctx, "failed in SetState updateFromDisk: %v", err)
+		hfs.initial.Store(nil)
+		return err
+	}
+	clean := initial.clean()
 	hfs.clean.Store(clean)
 	// store in background.
 	go func() {
 		ctx := octx // use ctx without logw.
 		defer close(hfs.setStateCh)
 		defer func() {
-			hfs.initial = nil
+			hfs.initial.Store(nil)
 		}()
 		// name is sorted in state.Entries.
 
-		// store dir early.
-		// otherwise, flaky confirm no-op failure
-		// for step that outputs dir and dir/file.
-		// i.e. if dir/file is stored before dir,
-		// dir/file's cmdhash etc will be lost.
-		err := hfs.initial.storeDirs(ctx, hfs)
-		if err != nil {
-			hfs.clean.Store(false)
-			hfs.setStateCh <- err
-			return
-		}
-		err = hfs.initial.storeNonDirs(ctx, hfs)
+		err = initial.storeNonDirs(ctx, hfs)
 		if err != nil {
 			hfs.clean.Store(false)
 			hfs.setStateCh <- err
@@ -792,11 +843,11 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 		if hfs.opt.DeferDigest {
 			clog.Infof(ctx, "deferred stat missing_digests=%d", len(state.MissingDigests))
 		} else {
-			hfs.initial.triggerDigestCalculation(ctx, hfs)
+			initial.triggerDigestCalculation(ctx, hfs)
 		}
 		hfs.setStateCh <- nil
 	}()
-	clog.Infof(ctx, "load state done: %s tainted:%d prevGenerated:%d %s", hfs.initial.info(), len(hfs.taintedFiles), len(hfs.previouslyGeneratedFiles), time.Since(start))
+	clog.Infof(ctx, "load state done: %s tainted:%d prevGenerated:%d %s", initial.info(), len(hfs.taintedFiles), len(hfs.previouslyGeneratedFiles), time.Since(start))
 	return nil
 }
 

@@ -46,7 +46,12 @@ func (b *Builder) needToRun(ctx context.Context, stepDef StepDef, stepManifest *
 		// nothing to run for phony target.
 		return false
 	}
-	return !b.checkUpToDate(ctx, stepDef, stepManifest)
+	upToDate := b.checkUpToDate(ctx, stepDef, stepManifest)
+	if !upToDate {
+		b.hashFS.EnsureSetState(ctx)
+		return true
+	}
+	return false
 }
 
 // checkUpToDate returns true if outputs are already up-to-date and

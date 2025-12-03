@@ -7,7 +7,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
-	"log"
+	"net"
 	"os"
 
 	"github.com/google/subcommands"
@@ -20,6 +20,7 @@ import (
 	"go.opentelemetry.io/collector/otelcol"
 
 	"go.chromium.org/build/siso/auth/cred"
+	"go.chromium.org/build/siso/o11y/clog"
 
 	_ "embed"
 )
@@ -65,9 +66,20 @@ func (c *Command) Execute(ctx context.Context, f *flag.FlagSet, args ...any) sub
 		return subcommands.ExitFailure
 	}
 
+	// Path for the socket file. Filled in only if path is provided and the file is created successfully.
+	var socketPath string
+	if c.otelSocket != "" {
+		err := createSocketFile(c.otelSocket)
+		if err != nil {
+			clog.Infof(ctx, "failed to create socket under %s path: %v. Backing up to TCP upload.", c.otelSocket, err)
+		} else {
+			socketPath = c.otelSocket
+		}
+	}
+
 	set := otelcol.CollectorSettings{
 		Factories: func() (otelcol.Factories, error) {
-			return components(credential, c.projectID, c.otelSocket)
+			return components(credential, c.projectID, socketPath)
 		},
 		ConfigProviderSettings: otelcol.ConfigProviderSettings{
 			ResolverSettings: confmap.ResolverSettings{
@@ -94,17 +106,32 @@ func (c *Command) Execute(ctx context.Context, f *flag.FlagSet, args ...any) sub
 	otelcolArgs = append(otelcolArgs, "--config", "yaml:"+string(collectorConfig))
 
 	if err := run(set, otelcolArgs); err != nil {
-		log.Fatal(err)
+		clog.Warningf(ctx, "failed to start collector: %v", err)
 		return subcommands.ExitFailure
 	}
 	return subcommands.ExitSuccess
+}
+
+// We need to create socket file ourselves as OTEL Collector, as practice shows, does not create one for us.
+// Instead, it expects the file to be there and be accessible. If any of these conditions fail,
+// no export will be performed.
+func createSocketFile(path string) error {
+	if err := os.Remove(path); err != nil && !os.IsNotExist(err) {
+		return fmt.Errorf("failed to remove existing socket: %v", err)
+	}
+	listener, err := net.Listen("unix", path)
+	if err != nil {
+		return fmt.Errorf("failed to listen on socket: %v", err)
+	}
+	listener.Close()
+	return nil
 }
 
 func runInteractive(params otelcol.CollectorSettings, args []string) error {
 	cmd := otelcol.NewCommand(params)
 	cmd.SetArgs(args)
 	if err := cmd.Execute(); err != nil {
-		log.Fatalf("collector server run finished with error: %v", err)
+		return fmt.Errorf("collector server run finished with error: %v", err)
 	}
 
 	return nil

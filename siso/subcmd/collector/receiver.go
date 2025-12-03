@@ -5,6 +5,10 @@
 package collector
 
 import (
+	"log"
+	"net"
+	"os"
+
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/config/configoptional"
 	"go.opentelemetry.io/collector/receiver"
@@ -21,6 +25,14 @@ func (f *otlpFactory) CreateDefaultConfig() component.Config {
 
 	grpcCfg := cfg.Protocols.GRPC.GetOrInsertDefault()
 	if f.otelSocket != "" {
+		if err := os.Remove(f.otelSocket); err != nil && !os.IsNotExist(err) {
+			log.Fatalf("Failed to remove existing socket: %v", err)
+		}
+		listener, err := net.Listen("unix", f.otelSocket)
+		if err != nil {
+			log.Fatalf("Failed to listen on socket: %v", err)
+		}
+		listener.Close()
 		grpcCfg.NetAddr.Endpoint = f.otelSocket
 		grpcCfg.NetAddr.Transport = "unix"
 	} else {

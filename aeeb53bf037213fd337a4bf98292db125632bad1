@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "af17671a_bc6d436d",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 687,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-03T12:24:24Z",
+      "side": 1,
+      "message": "Not really, pushed below.",
+      "parentUuid": "ac761c4f_8f808e1b",
+      "revId": "aeeb53bf037213fd337a4bf98292db125632bad1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9132bd32_56bca809",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-12-03T02:52:54Z",
       "side": 1,
       "message": "ok to close before flush?",
+      "revId": "aeeb53bf037213fd337a4bf98292db125632bad1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0b60c91_e44d4f32",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 692,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-03T12:24:24Z",
+      "side": 1,
+      "message": "ditto",
+      "parentUuid": "9132bd32_56bca809",
       "revId": "aeeb53bf037213fd337a4bf98292db125632bad1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

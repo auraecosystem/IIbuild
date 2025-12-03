@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d096c626_43a0cc3b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1185936
+      },
+      "writtenOn": "2025-12-03T18:28:56Z",
+      "side": 1,
+      "message": "The Electron team is still experiencing the issue of Windows builds with siso failing with the error \"failed to load build.ninja: open ...filename.ninja: The parameter is incorrect.\".  I\u0027m hoping that adding a retry for the file read will resolve this issue.",
+      "revId": "cf7c1ca363524b2260b2fbe5075b1bb7c8425ce8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38d3a3d1_edaaa0f5",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 2240,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-03T02:42:53Z",
+      "side": 1,
+      "message": "not sure it\u0027s ok to use insecure tcp, as it might not work well on multi-user environment?\n\ncan\u0027t we use unix domain socket?",
+      "revId": "9f8007562dd080f67822ae20fad30e7032a9f9e0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

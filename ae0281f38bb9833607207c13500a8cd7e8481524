@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "43d704aa_68a29060",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-03T04:44:17Z",
+      "side": 1,
+      "message": "\"otel_socket\" ?\n\n127.0.0.1 ?\nbetter not to accept from remote?\n\nor take listen addr?",
+      "revId": "ae0281f38bb9833607207c13500a8cd7e8481524",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a66d92d3_968b15ca",
+        "filename": "siso/subcmd/collector/components.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-03T04:44:17Z",
+      "side": 1,
+      "message": ", projectID, otelSocket string)",
+      "revId": "ae0281f38bb9833607207c13500a8cd7e8481524",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "90ed34c1_2dfe9692",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-03T04:44:17Z",
+      "side": 1,
+      "message": "better to use 127.0.0.1 ?",
+      "revId": "ae0281f38bb9833607207c13500a8cd7e8481524",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

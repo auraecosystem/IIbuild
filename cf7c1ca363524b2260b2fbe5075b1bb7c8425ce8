@@ -34,6 +34,24 @@
       "parentUuid": "d096c626_43a0cc3b",
       "revId": "cf7c1ca363524b2260b2fbe5075b1bb7c8425ce8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "379b9100_29ba4d77",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1185936
+      },
+      "writtenOn": "2025-12-04T17:28:44Z",
+      "side": 1,
+      "message": "@Fumitoshi Ukai we have tried to ensure that there is no antivirus running and we still have this issue.  Would it be possible to merge this CL to help alleviate the problem for slow disk access?  It shouldn\u0027t hurt anything to add this retry.  There is an open Go issue that seems to be the same thing so maybe this is an underlying issue with Go: https://github.com/golang/go/issues/67834.",
+      "parentUuid": "8fb88ee7_26aa64c8",
+      "revId": "cf7c1ca363524b2260b2fbe5075b1bb7c8425ce8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

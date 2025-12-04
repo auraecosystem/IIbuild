@@ -59,6 +59,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "aad2a65a_7fcea133",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-04T08:27:46Z",
+      "side": 1,
+      "message": "maybe, better to reuse buffer to reduce allocations/GC?",
+      "parentUuid": "b3bfc0ad_17fbd7f1",
+      "range": {
+        "startLine": 202,
+        "startChar": 20,
+        "endLine": 202,
+        "endChar": 29
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2d3ebb1e_357db415",
@@ -72,6 +96,30 @@
       "writtenOn": "2025-12-04T08:22:13Z",
       "side": 1,
       "message": "Is io.CopyBuffer appropriate for custom buffer?\nhttps://pkg.go.dev/io#CopyBuffer",
+      "range": {
+        "startLine": 231,
+        "startChar": 11,
+        "endLine": 231,
+        "endChar": 18
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "73aca95b_03682d5d",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-04T08:27:46Z",
+      "side": 1,
+      "message": "if r (reapi bytestream) uses smaller chunk than buffer, it is used.\ni.e. it won\u0027t fill buffer and then write to w.\n?",
+      "parentUuid": "2d3ebb1e_357db415",
       "range": {
         "startLine": 231,
         "startChar": 11,

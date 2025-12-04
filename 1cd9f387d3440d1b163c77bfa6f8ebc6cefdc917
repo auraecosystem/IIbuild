@@ -16,6 +16,24 @@
       "message": "ah, better to use sync.Pool to reuse buffer?",
       "revId": "1cd9f387d3440d1b163c77bfa6f8ebc6cefdc917",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1062ac7b_f81a1471",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 221,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-04T08:12:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d1693e0c_5e30a71b",
+      "revId": "1cd9f387d3440d1b163c77bfa6f8ebc6cefdc917",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

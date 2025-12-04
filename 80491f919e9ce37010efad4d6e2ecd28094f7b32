@@ -70,6 +70,30 @@
       },
       "revId": "80491f919e9ce37010efad4d6e2ecd28094f7b32",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9e13dca0_51977224",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 207,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-04T14:21:51Z",
+      "side": 1,
+      "message": "\u003e use return instead of nested if-statements?\n\nAh, I see. \n\n\u003e maybe, named func would be fine?\n\n+1. newOtelCollectorClient() or something?",
+      "parentUuid": "ad6af9e5_2ab9811b",
+      "range": {
+        "startLine": 207,
+        "startChar": 33,
+        "endLine": 207,
+        "endChar": 106
+      },
+      "revId": "80491f919e9ce37010efad4d6e2ecd28094f7b32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -26,6 +26,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3d6a8d55_3e0e0082",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-04T05:45:12Z",
+      "side": 1,
+      "message": "need to create socket at this point?\n\nit will be created when otel start listening?",
+      "revId": "630e3c3784c377f7ed44af175e6aa94131b1058b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "55b3e56d_8e33834b",
         "filename": "siso/subcmd/collector/receiver.go",
         "patchSetId": 3

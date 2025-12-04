@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "9704f9ae_64996bb4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-04T13:41:26Z",
+      "side": 1,
+      "message": "Ideally we want to have a tool like http://go/abtd which allows you to benchmark with your changes before submission. However, we don\u0027t have a mechanism to compile Siso binary and run it on the build perf builders at this moment. \nRunning benchmarks on all platforms (possibly various machine specs like pd-standard) consistently would not be easy without such tool. \nSo, it\u0027s much easier to let the build perf builders to run the benchmarking after submitting this CL, and check if there is any obvious regression, if the code doesn\u0027t look harmful.",
+      "parentUuid": "cf1156bf_41fec704",
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b3bfc0ad_17fbd7f1",
         "filename": "siso/hashfs/osfs/osfs.go",
         "patchSetId": 2
@@ -103,6 +121,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ca9d10a5_cf157a88",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-04T13:41:26Z",
+      "side": 1,
+      "message": "I understand that it may be useful. But, I think it\u0027s better to measure it. If there is no improvement, we don\u0027t need it at this moment.",
+      "parentUuid": "aad2a65a_7fcea133",
+      "range": {
+        "startLine": 202,
+        "startChar": 20,
+        "endLine": 202,
+        "endChar": 29
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2d3ebb1e_357db415",
         "filename": "siso/hashfs/osfs/osfs.go",
         "patchSetId": 2
@@ -138,6 +180,30 @@
       "side": 1,
       "message": "if r (reapi bytestream) uses smaller chunk than buffer, it is used.\ni.e. it won\u0027t fill buffer and then write to w.\n?",
       "parentUuid": "2d3ebb1e_357db415",
+      "range": {
+        "startLine": 231,
+        "startChar": 11,
+        "endLine": 231,
+        "endChar": 18
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2fca7570_6e47b162",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-04T13:41:26Z",
+      "side": 1,
+      "message": "If that\u0027s a problem, isn\u0027t it already happening with the　`io.Copy`\u0027s internal 32kb buffer?\nhttps://cs.opensource.google/go/go/+/refs/tags/go1.25.5:src/io/io.go;l\u003d426;drc\u003dbeea7c1ba6a93c2a2991e79936ac4050bae851c4\n\nHere is a sample with `io.CopyBuffer`: https://go.dev/play/p/DhHeYg0n7BR",
+      "parentUuid": "73aca95b_03682d5d",
       "range": {
         "startLine": 231,
         "startChar": 11,

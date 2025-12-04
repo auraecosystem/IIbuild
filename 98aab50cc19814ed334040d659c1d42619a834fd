@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "cf1156bf_41fec704",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-04T08:36:28Z",
+      "side": 1,
+      "message": "on P620, no significant difference?\n\n```\nukai@ukai ...src/chromium/src % SISO_PATH\u003d siso ninja -C out/siso \ndepot_tools/siso.py: ninja --verbose_failures\u003dfalse --enable_cloud_logging\u003dfalse -C out/siso\nninja: Entering directory `out/siso\u0027\nuse RBE instance \"projects/rbe-chrome-untrusted/instances/default_instance\"\n 5.33s Regenerating ninja files\n 2.44s load siso config\nbuild finished\nlocal:11476 remote:141 cache:79340 cache-write:0(err:0) fallback:0 retry:0 skip:39661\nreapi: ops: 79790(err:154) / r:201041(err:0) 11.63GiB / w:998(err:0) 10.93MiB\nfs: ops: 5786128(err:781420) / r:396948(err:0) 77.58GiB / w:134200(err:0) 9.48GiB\n   resource/capa used(err)  wait-avg |   s m |  serv-avg |   s m |\n pool\u003daction/128   5955(0)     1.51s |█▂▃█   |     0.56s | ▇█▃▂▂ |\n3m24.75s Build Succeeded: 90957 steps - 444.24/s\nukai@ukai ...src/chromium/src % gn clean out/siso\nukai@ukai ...src/chromium/src % siso ninja -C out/siso           \ndepot_tools/siso.py: Using Siso binary from SISO_PATH: /usr/local/google/home/ukai/go/bin/siso.\ndepot_tools/siso.py: ninja --verbose_failures\u003dfalse --enable_cloud_logging\u003dfalse -C out/siso\nninja: Entering directory `out/siso\u0027\nuse RBE instance \"projects/rbe-chrome-untrusted/instances/default_instance\"\n 5.22s Regenerating ninja files\n 2.51s load siso config\nbuild finished\nlocal:11471 remote:105 cache:79381 cache-write:0(err:0) fallback:0 retry:0 skip:39661\nreapi: ops: 79722(err:115) / r:201052(err:0) 11.63GiB / w:919(err:0) 10.91MiB\nfs: ops: 5786653(err:782253) / r:397244(err:0) 78.63GiB / w:134206(err:1) 9.48GiB\n   resource/capa used(err)  wait-avg |   s m |  serv-avg |   s m |\n pool\u003daction/128   5955(0)     1.52s |█▂▃█   |     0.58s | ▆█▃▂▂ |\n3m23.94s Build Succeeded: 90957 steps - 445.99/s\n```\n\nI don\u0027t have good windows now. anyone can benchmark?",
+      "parentUuid": "b2bc3553_680d6f39",
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b3bfc0ad_17fbd7f1",
         "filename": "siso/hashfs/osfs/osfs.go",
         "patchSetId": 2

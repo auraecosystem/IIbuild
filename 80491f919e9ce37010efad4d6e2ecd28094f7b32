@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "24cf4fdd_b3e8d9dc",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 207,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-04T02:54:24Z",
+      "side": 1,
+      "message": "Just curious why does it need this anonymous function?",
+      "range": {
+        "startLine": 207,
+        "startChar": 33,
+        "endLine": 207,
+        "endChar": 106
+      },
+      "revId": "80491f919e9ce37010efad4d6e2ecd28094f7b32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

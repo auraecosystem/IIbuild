@@ -6,6 +6,7 @@
 package osfs
 
 import (
+	"bufio"
 	"context"
 	"errors"
 	"flag"
@@ -14,6 +15,7 @@ import (
 	"io/fs"
 	"os"
 	"runtime"
+	"sync"
 	"time"
 
 	"github.com/pkg/xattr"
@@ -197,6 +199,18 @@ func (ofs *OSFS) WriteFile(ctx context.Context, name string, data []byte, perm f
 	return err
 }
 
+var bufwriterPool = sync.Pool{
+	New: func() any {
+		// for standard-pd, Write IOPS per GiB is 1.5 and Throughput
+		// per GiB (MiBps) is 0.12.
+		// If it uses max IOPS, we can write at most 0.12*1024/1.5 =
+		// 81.3KB per IOPS.
+		// Use 96KB buffer to reduce IOPS.
+		const bufsize = 96 * 1024
+		return bufio.NewWriterSize(io.Discard, bufsize)
+	},
+}
+
 // WriteDigestData writes digest source into the named file.
 func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.Source, perm fs.FileMode) error {
 	started := time.Now()
@@ -211,9 +225,16 @@ func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.So
 		if err != nil {
 			return err
 		}
-		n, err = io.Copy(w, r)
+		bufw := bufwriterPool.Get().(*bufio.Writer)
+		defer bufwriterPool.Put(bufw)
+		bufw.Reset(w)
+		n, err = io.Copy(bufw, r)
 		if err != nil {
 			err = fmt.Errorf("failed to call io.Copy, read %d bytes in %s: %w", n, time.Since(started), err)
+		}
+		berr := bufw.Flush()
+		if err == nil {
+			err = berr
 		}
 		cerr := w.Close()
 		if err == nil {

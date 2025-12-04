@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9e4061e0_80a9aed3",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1753,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-04T14:29:06Z",
+      "side": 1,
+      "message": "When it fails to calculate a digest, isn\u0027t it returned here? or L1745?\nWhat is the select case handling between L1763-L1767 for?",
+      "revId": "d57b2efc5a322c2ff61e825c4efbaa88f444eb45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

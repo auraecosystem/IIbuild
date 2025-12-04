@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b3bfc0ad_17fbd7f1",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-04T08:22:13Z",
+      "side": 1,
+      "message": "Do we need this sync.Pool? IIUC, io.Copy already creates a temp buffer internally every time.",
+      "range": {
+        "startLine": 202,
+        "startChar": 20,
+        "endLine": 202,
+        "endChar": 29
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d3ebb1e_357db415",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-04T08:22:13Z",
+      "side": 1,
+      "message": "Is io.CopyBuffer appropriate for custom buffer?\nhttps://pkg.go.dev/io#CopyBuffer",
+      "range": {
+        "startLine": 231,
+        "startChar": 11,
+        "endLine": 231,
+        "endChar": 18
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

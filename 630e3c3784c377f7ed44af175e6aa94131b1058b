@@ -72,6 +72,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c690cdc7_f0508845",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-05T02:39:45Z",
+      "side": 1,
+      "message": "No actual reason, and without it we can do nice things like backup to TCP. Check out the new code!",
+      "parentUuid": "8930e0ef_4929a41d",
+      "range": {
+        "startLine": 29,
+        "startChar": 0,
+        "endLine": 29,
+        "endChar": 58
+      },
+      "revId": "630e3c3784c377f7ed44af175e6aa94131b1058b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3d6a8d55_3e0e0082",
@@ -121,6 +145,24 @@
       "side": 1,
       "message": "need to start collector and wait listening before dialing?",
       "parentUuid": "06128b08_76aba409",
+      "revId": "630e3c3784c377f7ed44af175e6aa94131b1058b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "819054bf_339f879e",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-05T02:39:45Z",
+      "side": 1,
+      "message": "Addressed in the comment: unfortunately the OTEL expects us to provide working socket file for it, else it won\u0027t do anything.",
+      "parentUuid": "7ce1052c_5d77b7c1",
       "revId": "630e3c3784c377f7ed44af175e6aa94131b1058b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

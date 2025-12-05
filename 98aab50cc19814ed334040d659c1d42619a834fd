@@ -278,6 +278,30 @@
       },
       "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a61ef1dc_a802b8f7",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-05T03:56:46Z",
+      "side": 1,
+      "message": "I see. How do we confirm if it actually reduces the number of IO operations? Is it observable in the build summary printed at the end of each build?",
+      "parentUuid": "233c31d8_f5aec0a4",
+      "range": {
+        "startLine": 231,
+        "startChar": 11,
+        "endLine": 231,
+        "endChar": 18
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

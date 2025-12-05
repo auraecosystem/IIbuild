@@ -74,6 +74,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "156ff981_d7c4c293",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T02:08:12Z",
+      "side": 1,
+      "message": "yeah..",
+      "parentUuid": "9704f9ae_64996bb4",
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b3bfc0ad_17fbd7f1",
         "filename": "siso/hashfs/osfs/osfs.go",
         "patchSetId": 2
@@ -133,6 +151,30 @@
       "side": 1,
       "message": "I understand that it may be useful. But, I think it\u0027s better to measure it. If there is no improvement, we don\u0027t need it at this moment.",
       "parentUuid": "aad2a65a_7fcea133",
+      "range": {
+        "startLine": 202,
+        "startChar": 20,
+        "endLine": 202,
+        "endChar": 29
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4f0795eb_6c12a8ab",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T02:08:12Z",
+      "side": 1,
+      "message": "ok.",
+      "parentUuid": "ca9d10a5_cf157a88",
       "range": {
         "startLine": 202,
         "startChar": 20,
@@ -204,6 +246,30 @@
       "side": 1,
       "message": "If that\u0027s a problem, isn\u0027t it already happening with the　`io.Copy`\u0027s internal 32kb buffer?\nhttps://cs.opensource.google/go/go/+/refs/tags/go1.25.5:src/io/io.go;l\u003d426;drc\u003dbeea7c1ba6a93c2a2991e79936ac4050bae851c4\n\nHere is a sample with `io.CopyBuffer`: https://go.dev/play/p/DhHeYg0n7BR",
       "parentUuid": "73aca95b_03682d5d",
+      "range": {
+        "startLine": 231,
+        "startChar": 11,
+        "endLine": 231,
+        "endChar": 18
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "233c31d8_f5aec0a4",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T02:08:12Z",
+      "side": 1,
+      "message": "io.Copy or io.CopyBuffer controls buffer to read from reader, and just write readed data to writer.\n\nif we use bufio.Writer, the writer accumulates data in buffer and flushes to the underying writer when buffer is full or flush is called. So better control about write timing than io.Copy*",
+      "parentUuid": "2fca7570_6e47b162",
       "range": {
         "startLine": 231,
         "startChar": 11,

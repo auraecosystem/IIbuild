@@ -111,6 +111,30 @@
       },
       "revId": "d57b2efc5a322c2ff61e825c4efbaa88f444eb45",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0de91003_cd723092",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 993,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T05:04:46Z",
+      "side": 1,
+      "message": "I expect it is fixed, but I\u0027m afraid some edge case still missed..",
+      "parentUuid": "62037206_61de8a01",
+      "range": {
+        "startLine": 991,
+        "startChar": 0,
+        "endLine": 993,
+        "endChar": 63
+      },
+      "revId": "d57b2efc5a322c2ff61e825c4efbaa88f444eb45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

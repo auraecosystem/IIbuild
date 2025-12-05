@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e82afe3_41ba84ea",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T04:38:07Z",
+      "side": 1,
+      "message": "https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-io_counters ?",
+      "revId": "6f85a8109a410f4ea0f6280169718bb158547639",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

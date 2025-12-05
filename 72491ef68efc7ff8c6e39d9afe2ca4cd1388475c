@@ -3,6 +3,40 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b100bb74_07e4cd97",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T02:44:53Z",
+      "side": 1,
+      "message": "use siso/o11y/clog?",
+      "revId": "72491ef68efc7ff8c6e39d9afe2ca4cd1388475c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ded1e2af_9a91cf01",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T02:44:53Z",
+      "side": 1,
+      "message": "need to use log.Fatal here?",
+      "revId": "72491ef68efc7ff8c6e39d9afe2ca4cd1388475c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f9218649_92fb7ad8",
         "filename": "siso/subcmd/collector/collector.go",
         "patchSetId": 5
@@ -14,6 +48,23 @@
       "writtenOn": "2025-12-05T02:42:46Z",
       "side": 1,
       "message": "I guess it would create when start listening, but not fast enough by the time siso dial to it?\n\nfor tcp, it might retry in dialing, but won\u0027t retry in unix domain socket case?",
+      "revId": "72491ef68efc7ff8c6e39d9afe2ca4cd1388475c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bf120168_eef92725",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 134,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T02:44:53Z",
+      "side": 1,
+      "message": "why fatal? return error?",
       "revId": "72491ef68efc7ff8c6e39d9afe2ca4cd1388475c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

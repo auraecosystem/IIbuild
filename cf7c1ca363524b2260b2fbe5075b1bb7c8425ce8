@@ -52,6 +52,24 @@
       "parentUuid": "8fb88ee7_26aa64c8",
       "revId": "cf7c1ca363524b2260b2fbe5075b1bb7c8425ce8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d098905e_4e56ee70",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T01:42:08Z",
+      "side": 1,
+      "message": "I don\u0027t think https://github.com/golang/go/issues/67834 is related with this, as the issue is for just drive paths, but your case is full path of build.ninja?\n\nI don\u0027t think it is good solution for the issue. error might hit for any file operations not only siso, but also other commands invoked by siso?\nOr is there any strong reason that only happens here?",
+      "parentUuid": "379b9100_29ba4d77",
+      "revId": "cf7c1ca363524b2260b2fbe5075b1bb7c8425ce8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

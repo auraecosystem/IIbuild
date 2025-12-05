@@ -162,6 +162,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b545a164_b498f5e7",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-05T03:42:21Z",
+      "side": 1,
+      "message": "I\u0027ve checked some more and it seems like a data race - sometimes grpc.NewClient will be started before sock file gets created. If I add some slight delay, the file seems to be resolved correctly. \nProbably just checking if file exists in ninja might work. Do you think os.Stat(c.collectorSocketPath) (whether file exists or not) is enough for this, or should we have more sophisticated socket check?",
+      "parentUuid": "eca75c11_86bc575e",
+      "revId": "72491ef68efc7ff8c6e39d9afe2ca4cd1388475c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "bf120168_eef92725",
         "filename": "siso/subcmd/collector/collector.go",
         "patchSetId": 5

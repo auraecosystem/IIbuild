@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f9218649_92fb7ad8",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T02:42:46Z",
+      "side": 1,
+      "message": "I guess it would create when start listening, but not fast enough by the time siso dial to it?\n\nfor tcp, it might retry in dialing, but won\u0027t retry in unix domain socket case?",
+      "revId": "72491ef68efc7ff8c6e39d9afe2ca4cd1388475c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

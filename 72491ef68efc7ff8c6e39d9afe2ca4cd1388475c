@@ -126,6 +126,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b9f515c9_5ed2b7a0",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-05T03:13:45Z",
+      "side": 1,
+      "message": "Actually disregard me, it disappears after I shut down the collector. So the file does get created even without this code.",
+      "parentUuid": "1b146f5c_8d4e6449",
+      "revId": "72491ef68efc7ff8c6e39d9afe2ca4cd1388475c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "bf120168_eef92725",
         "filename": "siso/subcmd/collector/collector.go",
         "patchSetId": 5

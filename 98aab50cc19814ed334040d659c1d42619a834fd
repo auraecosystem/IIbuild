@@ -398,6 +398,30 @@
       },
       "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c76aa7c9_d88ee2de",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-05T06:23:21Z",
+      "side": 1,
+      "message": "Hmm, I couldn\u0027t tell if there is an obvious difference with this CL. We should be able to check the \"output\" performance difference from siso_metrics.json. \nSo, let\u0027s try this on the builder.",
+      "parentUuid": "7bdabec9_64dda22a",
+      "range": {
+        "startLine": 231,
+        "startChar": 11,
+        "endLine": 231,
+        "endChar": 18
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

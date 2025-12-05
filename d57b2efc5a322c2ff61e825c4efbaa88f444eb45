@@ -34,6 +34,24 @@
       "parentUuid": "9e4061e0_80a9aed3",
       "revId": "d57b2efc5a322c2ff61e825c4efbaa88f444eb45",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4c79b5ea_e25f7b4e",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1753,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-05T04:24:31Z",
+      "side": 1,
+      "message": "Please correct me if I\u0027m wrong:\n\nWhen doCompute\u003dtrue, \nThe goroutine L1733-L1736 is waited by this select-case.\n\nWhen doCompute\u003dfalse,\nAnother goroutine is calculating the digest. It waits at L1762-L1766 of the previous patch. \n\nIs this change necessary to return `e.err` populated by another goroutine?",
+      "parentUuid": "3051cbb4_b4b776d2",
+      "revId": "d57b2efc5a322c2ff61e825c4efbaa88f444eb45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

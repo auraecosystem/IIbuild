@@ -106,6 +106,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b146f5c_8d4e6449",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-05T03:10:38Z",
+      "side": 1,
+      "message": "Actually I ran the Collector on its own and no file gets created with file path provided. So maybe there is no file creation in the code after all?",
+      "parentUuid": "7849353b_3612fe68",
+      "revId": "72491ef68efc7ff8c6e39d9afe2ca4cd1388475c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bf120168_eef92725",

@@ -302,6 +302,30 @@
       },
       "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "593604f1_bd38356c",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-05T03:58:41Z",
+      "side": 1,
+      "message": "\u003e Is it observable in the build summary printed at the end of each build?\n\nIt\u0027s not because `ofs.WriteDone(int(n), err)` is called per the function call.",
+      "parentUuid": "a61ef1dc_a802b8f7",
+      "range": {
+        "startLine": 231,
+        "startChar": 11,
+        "endLine": 231,
+        "endChar": 18
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

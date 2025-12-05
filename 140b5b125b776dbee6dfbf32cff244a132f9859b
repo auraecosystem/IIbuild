@@ -16,6 +16,24 @@
       "message": "it would wait 90 msec if no unix domain socket?\ni.e. always 90ms for windows?",
       "revId": "140b5b125b776dbee6dfbf32cff244a132f9859b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e0f0cb29_a13a77e6",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 2244,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-05T06:08:33Z",
+      "side": 1,
+      "message": "Windows will not get socket, so it will immediatelly shortcut to tcp - siso.py will make sure of that.",
+      "parentUuid": "63f1152a_7571eca5",
+      "revId": "140b5b125b776dbee6dfbf32cff244a132f9859b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

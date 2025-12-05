@@ -70,6 +70,47 @@
       "parentUuid": "4c79b5ea_e25f7b4e",
       "revId": "d57b2efc5a322c2ff61e825c4efbaa88f444eb45",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3d994cce_ddd1226f",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1753,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-05T04:58:28Z",
+      "side": 1,
+      "message": "Ok, it makes sense. Thank you!",
+      "parentUuid": "20c7a47f_4494e201",
+      "revId": "d57b2efc5a322c2ff61e825c4efbaa88f444eb45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62037206_61de8a01",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 993,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-05T04:58:28Z",
+      "side": 1,
+      "message": "Why don\u0027t you put them in the `if err !\u003d nil` at L985? \nIs it possible that err is nil, and e.digest() also return zero?",
+      "range": {
+        "startLine": 991,
+        "startChar": 0,
+        "endLine": 993,
+        "endChar": 63
+      },
+      "revId": "d57b2efc5a322c2ff61e825c4efbaa88f444eb45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

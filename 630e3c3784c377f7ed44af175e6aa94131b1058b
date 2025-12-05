@@ -83,6 +83,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7ce1052c_5d77b7c1",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T01:35:11Z",
+      "side": 1,
+      "message": "need to start collector and wait listening before dialing?",
+      "parentUuid": "06128b08_76aba409",
+      "revId": "630e3c3784c377f7ed44af175e6aa94131b1058b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "55b3e56d_8e33834b",

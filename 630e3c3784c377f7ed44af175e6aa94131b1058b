@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8930e0ef_4929a41d",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-05T02:02:26Z",
+      "side": 1,
+      "message": "Is \"CreateDefaultConfig\" really a good place to do this? Can you elaborate why you need to this rather than Execute() in subcmd/collector/collector.go?",
+      "parentUuid": "0d5fb1d8_4cf99f1f",
+      "range": {
+        "startLine": 29,
+        "startChar": 0,
+        "endLine": 29,
+        "endChar": 58
+      },
+      "revId": "630e3c3784c377f7ed44af175e6aa94131b1058b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3d6a8d55_3e0e0082",
         "filename": "siso/subcmd/collector/receiver.go",
         "patchSetId": 3

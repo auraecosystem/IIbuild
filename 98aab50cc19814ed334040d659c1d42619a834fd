@@ -326,6 +326,30 @@
       },
       "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ac4b07d0_5a291709",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T04:32:16Z",
+      "side": 1,
+      "message": "yeah.\nmaybe, we need to getursage for siso self and see ru_inblock/ru_oublock or so?\ndon\u0027t know how to get such info on windows...",
+      "parentUuid": "593604f1_bd38356c",
+      "range": {
+        "startLine": 231,
+        "startChar": 11,
+        "endLine": 231,
+        "endChar": 18
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

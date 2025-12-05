@@ -52,6 +52,24 @@
       "parentUuid": "3051cbb4_b4b776d2",
       "revId": "d57b2efc5a322c2ff61e825c4efbaa88f444eb45",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "20c7a47f_4494e201",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1753,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T04:35:40Z",
+      "side": 1,
+      "message": "yeah, better to return entry\u0027s error as it failed to compute digest,\nrather than nil-err but digest is still unknown.\n\ni.e. if compute returns nil, digest is ready. otherwise, digest is unknown.",
+      "parentUuid": "4c79b5ea_e25f7b4e",
+      "revId": "d57b2efc5a322c2ff61e825c4efbaa88f444eb45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

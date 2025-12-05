@@ -350,6 +350,30 @@
       },
       "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f0021a0d_84123745",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-05T05:04:43Z",
+      "side": 1,
+      "message": "This seems to give some data.\n\n```\n\u003e Get-Counter \"\\Process(siso)\\IO Write Operations/sec\" -Continuous\n\nTimestamp                  CounterSamples\n---------                  --------------\n12/5/2025 2:03:09 PM       \\\\jwata-p620\\process(siso)\\io write operations/sec :\n                           0.989211168391933\n\n12/5/2025 2:03:10 PM       \\\\jwata-p620\\process(siso)\\io write operations/sec :\n                           0\n\n12/5/2025 2:03:11 PM       \\\\jwata-p620\\process(siso)\\io write operations/sec :\n                           20.7385777838874\n\n12/5/2025 2:03:12 PM       \\\\jwata-p620\\process(siso)\\io write operations/sec :\n                           43.9303015502808\n...\n```",
+      "parentUuid": "ac4b07d0_5a291709",
+      "range": {
+        "startLine": 231,
+        "startChar": 11,
+        "endLine": 231,
+        "endChar": 18
+      },
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

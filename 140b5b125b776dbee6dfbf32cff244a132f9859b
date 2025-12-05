@@ -70,6 +70,24 @@
       "parentUuid": "a5f559af_ef750d01",
       "revId": "140b5b125b776dbee6dfbf32cff244a132f9859b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0eec454e_1d4385ad",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 2244,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-05T06:44:01Z",
+      "side": 1,
+      "message": "either collector or tcp --\u003e socket or tcp",
+      "parentUuid": "682145ac_a0733da9",
+      "revId": "140b5b125b776dbee6dfbf32cff244a132f9859b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

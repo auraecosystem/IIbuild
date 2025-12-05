@@ -106,6 +106,24 @@
       "parentUuid": "682145ac_a0733da9",
       "revId": "140b5b125b776dbee6dfbf32cff244a132f9859b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bcce2360_e7889006",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 2244,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-05T06:49:38Z",
+      "side": 1,
+      "message": "Ah I see now. Unfortunately the answer is no, we can\u0027t jump between connections unless we restart the collector, which siso is not designed to do, only siso.py. In this case the only way we can do any check is in siso.py. I will move the logic there. This CL is effectively abandoned, maybe sometime later I\u0027ll send a CL for logs fix, no rush right now.",
+      "parentUuid": "a2b2a768_e69df6f8",
+      "revId": "140b5b125b776dbee6dfbf32cff244a132f9859b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

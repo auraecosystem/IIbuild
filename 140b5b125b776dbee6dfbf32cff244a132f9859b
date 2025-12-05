@@ -34,6 +34,24 @@
       "parentUuid": "63f1152a_7571eca5",
       "revId": "140b5b125b776dbee6dfbf32cff244a132f9859b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5f559af_ef750d01",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 2244,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T06:41:03Z",
+      "side": 1,
+      "message": "ah, c.collectorSocketPath \u003d\u003d \"\" on windows.\n\nis it better to fallback to tcp?\ndoes collector accept on tcp when collectorSocketPath is set?",
+      "parentUuid": "e0f0cb29_a13a77e6",
+      "revId": "140b5b125b776dbee6dfbf32cff244a132f9859b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

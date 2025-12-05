@@ -144,6 +144,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "eca75c11_86bc575e",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-05T03:29:39Z",
+      "side": 1,
+      "message": "typically wait ready before calling, but it might slow down startup?\n\nwhen unix domain socket file exists, but no listener, does grpc.NewClient returns immediately (but calling on the conn will fail until listener start receiving or otel will retry such case?), or grpc.NewClent waits until listener start listening on the socket file? (if so, add retry logic in caller side?)",
+      "parentUuid": "b9f515c9_5ed2b7a0",
+      "revId": "72491ef68efc7ff8c6e39d9afe2ca4cd1388475c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "bf120168_eef92725",
         "filename": "siso/subcmd/collector/collector.go",
         "patchSetId": 5

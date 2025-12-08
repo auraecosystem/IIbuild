@@ -27,10 +27,10 @@ import (
 var collectorConfig []byte
 
 type Command struct {
-	authOpts   cred.Options
-	version    string
-	projectID  string
-	otelSocket string
+	authOpts            cred.Options
+	version             string
+	projectID           string
+	collectorConnection string
 }
 
 func Cmd(authOpts cred.Options, version string) *Command {
@@ -54,7 +54,7 @@ func (*Command) Usage() string {
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
-	flagSet.StringVar(&c.otelSocket, "otel_socket", "", `path to otel socket. If empty, "127.0.0.1:4317" tcp port is used.`)
+	flagSet.StringVar(&c.collectorConnection, "collector_connection", "127.0.0.1:4317", `path for otel. Can be path for unix socket unix:///path/to/socket or host:port.`)
 }
 
 func (c *Command) Execute(ctx context.Context, f *flag.FlagSet, args ...any) subcommands.ExitStatus {
@@ -66,7 +66,7 @@ func (c *Command) Execute(ctx context.Context, f *flag.FlagSet, args ...any) sub
 
 	set := otelcol.CollectorSettings{
 		Factories: func() (otelcol.Factories, error) {
-			return components(credential, c.projectID, c.otelSocket)
+			return components(credential, c.projectID, c.collectorConnection)
 		},
 		ConfigProviderSettings: otelcol.ConfigProviderSettings{
 			ResolverSettings: confmap.ResolverSettings{

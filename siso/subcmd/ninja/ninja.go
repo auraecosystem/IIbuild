@@ -2241,7 +2241,7 @@ func (c *Command) initOutputLocal() (func(context.Context, string) bool, error) 
 func (c *Command) getCollectorAddr() string {
 	collectorAddr := "127.0.0.1:4317"
 	if c.collectorSocketPath != "" {
-		collectorAddr = "unix://" + c.collectorSocketPath
+		collectorAddr = c.collectorSocketPath
 	}
 	return collectorAddr
 }

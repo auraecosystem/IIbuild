@@ -52,6 +52,24 @@
       "parentUuid": "a9379aff_d4ccbc7c",
       "revId": "cc9ead8d5d319a5389affdb71872017840eafd44",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7ec00568_24b1d835",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-08T08:18:51Z",
+      "side": 1,
+      "message": "Ah, yeah. That sounds good.\n\nFYI: Reclient has a single `-server_address`.\nhttps://github.com/bazelbuild/reclient/blob/96efcbc51059cffd6804e7c10bdec8fd4b9b6e41/cmd/reproxy/main.go#L84\n\u003e The server address in the format of host:port for network, or unix:///file for unix domain sockets.\n\n[ipc.Listen()](https://github.com/bazelbuild/reclient/blob/96efcbc51059cffd6804e7c10bdec8fd4b9b6e41/cmd/reproxy/main.go#L257) is implemented differently on Windows and non-Windows.\n\n- https://github.com/bazelbuild/reclient/blob/main/internal/pkg/ipc/listen_posix.go\n- https://github.com/bazelbuild/reclient/blob/main/internal/pkg/ipc/listen_windows.go",
+      "parentUuid": "e8d35980_b4a63ce0",
+      "revId": "cc9ead8d5d319a5389affdb71872017840eafd44",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

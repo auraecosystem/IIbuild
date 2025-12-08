@@ -63,7 +63,9 @@ func (c *Command) Execute(ctx context.Context, f *flag.FlagSet, args ...any) sub
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return subcommands.ExitFailure
 	}
-
+	if c.projectID == "" {
+		c.projectID = "rbe-chrome-untrusted"
+	}
 	set := otelcol.CollectorSettings{
 		Factories: func() (otelcol.Factories, error) {
 			return components(credential, c.projectID, c.otelSocket)

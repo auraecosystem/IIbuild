@@ -5,6 +5,8 @@
 package collector
 
 import (
+	"strings"
+
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/config/configoptional"
 	"go.opentelemetry.io/collector/receiver"
@@ -13,19 +15,22 @@ import (
 
 type otlpFactory struct {
 	receiver.Factory
-	otelSocket string
+	collectorAddress string
 }
 
 func (f *otlpFactory) CreateDefaultConfig() component.Config {
 	cfg := f.Factory.CreateDefaultConfig().(*otlpreceiver.Config)
 
 	grpcCfg := cfg.GRPC.GetOrInsertDefault()
-	if f.otelSocket != "" {
-		grpcCfg.NetAddr.Endpoint = f.otelSocket
-		grpcCfg.NetAddr.Transport = "unix"
-	} else {
-		// this is default, but to be explicit.
+	switch {
+	case f.collectorAddress == "":
 		grpcCfg.NetAddr.Endpoint = "127.0.0.1:4317"
+		grpcCfg.NetAddr.Transport = "tcp"
+	case strings.HasPrefix(f.collectorAddress, "/"):
+		grpcCfg.NetAddr.Endpoint = f.collectorAddress
+		grpcCfg.NetAddr.Transport = "unix"
+	case strings.Contains(f.collectorAddress, ":"):
+		grpcCfg.NetAddr.Endpoint = f.collectorAddress
 		grpcCfg.NetAddr.Transport = "tcp"
 	}
 	cfg.GRPC = configoptional.Default(*grpcCfg)

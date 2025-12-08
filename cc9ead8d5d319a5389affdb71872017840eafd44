@@ -34,6 +34,24 @@
       "parentUuid": "e8d35980_b4a63ce0",
       "revId": "cc9ead8d5d319a5389affdb71872017840eafd44",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba3d34dd_7b5275ce",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-08T08:14:46Z",
+      "side": 1,
+      "message": "I don\u0027t think it\u0027s magical?\n\nreclient also uses that for server_address\n(and noticed that reclient uses named pipe on windows, by pipe://reproxy.pipe )",
+      "parentUuid": "a9379aff_d4ccbc7c",
+      "revId": "cc9ead8d5d319a5389affdb71872017840eafd44",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

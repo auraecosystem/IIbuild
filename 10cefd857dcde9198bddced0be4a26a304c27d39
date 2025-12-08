@@ -48,6 +48,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1f1b0deb_856891bb",
+        "filename": "siso/o11y/clog/clog.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 313,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-08T02:53:05Z",
+      "side": 1,
+      "message": "Can we avoid",
+      "parentUuid": "5b03b76b_81f7173a",
+      "range": {
+        "startLine": 313,
+        "startChar": 5,
+        "endLine": 313,
+        "endChar": 27
+      },
+      "revId": "10cefd857dcde9198bddced0be4a26a304c27d39",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0aae1949_28e37fed",
@@ -79,6 +103,24 @@
       "side": 1,
       "message": "If we don\u0027t set anything the startup will fail, so as a safeguard.",
       "parentUuid": "0aae1949_28e37fed",
+      "revId": "10cefd857dcde9198bddced0be4a26a304c27d39",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a679b38c_5d1822d3",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-08T02:53:05Z",
+      "side": 1,
+      "message": "Can you avoid hardcoding the default project ID? This might be used by Android platform builds, too.",
+      "parentUuid": "74c74215_f5db0878",
       "revId": "10cefd857dcde9198bddced0be4a26a304c27d39",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

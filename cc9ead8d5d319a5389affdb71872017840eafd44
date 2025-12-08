@@ -16,6 +16,24 @@
       "message": "better to take just listen/dial address?\ne.g. unix:///tmp/sock, 127.0.0.1:4317 or so?",
       "revId": "cc9ead8d5d319a5389affdb71872017840eafd44",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a9379aff_d4ccbc7c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-08T08:12:44Z",
+      "side": 1,
+      "message": "We were just discussing the exact opposite of that with Junji that it\u0027s better to avoid magical values.. @jwata@google.com",
+      "parentUuid": "e8d35980_b4a63ce0",
+      "revId": "cc9ead8d5d319a5389affdb71872017840eafd44",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

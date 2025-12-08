@@ -13,18 +13,19 @@ import (
 
 type otlpFactory struct {
 	receiver.Factory
-	otelSocket string
+	otelSocket     string
+	connectionType string
 }
 
 func (f *otlpFactory) CreateDefaultConfig() component.Config {
 	cfg := f.Factory.CreateDefaultConfig().(*otlpreceiver.Config)
 
 	grpcCfg := cfg.GRPC.GetOrInsertDefault()
-	if f.otelSocket != "" {
+	switch f.connectionType {
+	case ConnectionTypeUNIX:
 		grpcCfg.NetAddr.Endpoint = f.otelSocket
 		grpcCfg.NetAddr.Transport = "unix"
-	} else {
-		// this is default, but to be explicit.
+	case ConnectionTypeTCP:
 		grpcCfg.NetAddr.Endpoint = "127.0.0.1:4317"
 		grpcCfg.NetAddr.Transport = "tcp"
 	}

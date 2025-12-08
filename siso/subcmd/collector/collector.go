@@ -8,6 +8,8 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"slices"
+	"strings"
 
 	"github.com/google/subcommands"
 	"go.opentelemetry.io/collector/confmap"
@@ -27,10 +29,11 @@ import (
 var collectorConfig []byte
 
 type Command struct {
-	authOpts   cred.Options
-	version    string
-	projectID  string
-	otelSocket string
+	authOpts       cred.Options
+	version        string
+	projectID      string
+	otelSocket     string
+	connectionType string
 }
 
 func Cmd(authOpts cred.Options, version string) *Command {
@@ -54,7 +57,8 @@ func (*Command) Usage() string {
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
-	flagSet.StringVar(&c.otelSocket, "otel_socket", "", `path to otel socket. If empty, "127.0.0.1:4317" tcp port is used.`)
+	flagSet.StringVar(&c.otelSocket, "otel_socket", "", `path to otel socket. Must be set for UNIX connection_type.`)
+	flagSet.StringVar(&c.connectionType, "connection_type", ConnectionTypeTCP, `what type of connection to use. Accepts "TCP" or "UNIX". "TCP" is the default.`)
 }
 
 func (c *Command) Execute(ctx context.Context, f *flag.FlagSet, args ...any) subcommands.ExitStatus {
@@ -63,10 +67,20 @@ func (c *Command) Execute(ctx context.Context, f *flag.FlagSet, args ...any) sub
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return subcommands.ExitFailure
 	}
+	c.connectionType = strings.ToUpper(c.connectionType)
+	if !slices.Contains([]string{ConnectionTypeTCP, ConnectionTypeUNIX}, c.connectionType) {
+		fmt.Fprintf(os.Stderr, "Error: unsupported connection type %s\n", c.connectionType)
+		return subcommands.ExitFailure
+	}
+
+	if c.connectionType == ConnectionTypeUNIX && c.otelSocket == "" {
+		fmt.Fprint(os.Stderr, "Error: otel_socket must be set for UNIX connection type\n")
+		return subcommands.ExitFailure
+	}
 
 	set := otelcol.CollectorSettings{
 		Factories: func() (otelcol.Factories, error) {
-			return components(credential, c.projectID, c.otelSocket)
+			return components(credential, c.projectID, c.otelSocket, c.connectionType)
 		},
 		ConfigProviderSettings: otelcol.ConfigProviderSettings{
 			ResolverSettings: confmap.ResolverSettings{

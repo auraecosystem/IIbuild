@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "145acad9_8bdf8f36",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 15
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T07:20:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5c1c1ef8_29f2c1c8",
+      "revId": "2c1fa1caf5c89dad2af21bc7507601a005c4b003",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "75554b2b_61685939",
@@ -53,6 +71,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fa71df40_4965b94a",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T07:20:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "902ad58a_923ac520",
+      "revId": "2c1fa1caf5c89dad2af21bc7507601a005c4b003",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c4de3865_92893333",
@@ -70,6 +106,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1c77d2fc_71605173",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T07:20:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c4de3865_92893333",
+      "revId": "2c1fa1caf5c89dad2af21bc7507601a005c4b003",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c6bed2f4_9e089dbf",
@@ -83,6 +137,24 @@
       "writtenOn": "2025-12-09T07:15:08Z",
       "side": 1,
       "message": "need this case?",
+      "revId": "2c1fa1caf5c89dad2af21bc7507601a005c4b003",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffa33fea_0f5b3a42",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T07:20:39Z",
+      "side": 1,
+      "message": "Maybe we would like to have a special port, so why not.",
+      "parentUuid": "c6bed2f4_9e089dbf",
       "revId": "2c1fa1caf5c89dad2af21bc7507601a005c4b003",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "868da56a_298602eb",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1393273
+      },
+      "writtenOn": "2025-12-09T02:15:22Z",
+      "side": 1,
+      "message": "Thank you for the quick review! @tikuta@chromium.org can you please take a look (since you reviewed [siso: environment support](https://chromium-review.googlesource.com/c/infra/infra/+/4403007))? Thank you!",
+      "revId": "8a1e6fe6d93013f5b81936726c18b17e4fe95a76",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

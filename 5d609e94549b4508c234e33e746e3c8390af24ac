@@ -16,6 +16,24 @@
       "message": "collector_address?\n\naddress to listen on for collector.\n?",
       "revId": "5d609e94549b4508c234e33e746e3c8390af24ac",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "797108b8_192339f0",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T01:06:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2cc756b2_dc7cdbb7",
+      "revId": "5d609e94549b4508c234e33e746e3c8390af24ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

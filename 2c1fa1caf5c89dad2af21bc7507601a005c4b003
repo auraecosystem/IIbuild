@@ -175,6 +175,24 @@
       "parentUuid": "ffa33fea_0f5b3a42",
       "revId": "2c1fa1caf5c89dad2af21bc7507601a005c4b003",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6987cd6e_a7b3dbbd",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T07:53:47Z",
+      "side": 1,
+      "message": "Sure, sg",
+      "parentUuid": "3efb5afa_04eb6820",
+      "revId": "2c1fa1caf5c89dad2af21bc7507601a005c4b003",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

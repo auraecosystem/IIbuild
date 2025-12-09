@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4a4c2329_1a4d8a67",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T06:16:23Z",
+      "side": 1,
+      "message": "Agreed",
+      "parentUuid": "f3df1f58_1bebb3be",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c91a1e00_d89ff57e",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-12-09T06:12:49Z",
       "side": 1,
       "message": "case strings.HasPrefix(f.collectorAddress, \"unix://\"):\n?",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1ef53fca_a4fb2c0c",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T06:16:23Z",
+      "side": 1,
+      "message": "Can\u0027t do, it expects file path.",
+      "parentUuid": "c91a1e00_d89ff57e",
       "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "13f016e4_b21c9e84",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T06:16:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bd04a85c_ab2e1f50",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3ddfb7a5_51d294d8",
@@ -69,6 +123,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "07f59328_7c8ece6b",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T06:16:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3ddfb7a5_51d294d8",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7462743f_ec88d283",
@@ -82,6 +154,24 @@
       "writtenOn": "2025-12-09T06:12:49Z",
       "side": 1,
       "message": "we need \"unix://\" prefix for collectorAddr ?",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "58c3ab70_c72d9226",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 2244,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T06:16:23Z",
+      "side": 1,
+      "message": "No, and I will trim one if it comes here. Submitting one will result in error.",
+      "parentUuid": "7462743f_ec88d283",
       "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

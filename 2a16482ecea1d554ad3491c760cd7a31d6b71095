@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f3df1f58_1bebb3be",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-09T06:12:49Z",
+      "side": 1,
+      "message": "unnecessary?\n\nflag\u0027s default is not \"\"?",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c91a1e00_d89ff57e",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-09T06:12:49Z",
+      "side": 1,
+      "message": "case strings.HasPrefix(f.collectorAddress, \"unix://\"):\n?",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bd04a85c_ab2e1f50",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-09T06:12:49Z",
+      "side": 1,
+      "message": "strings.TrimPrefix(f.collectorAddress, \"unix://\")\n?",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3ddfb7a5_51d294d8",
+        "filename": "siso/subcmd/collector/receiver.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-09T06:12:49Z",
+      "side": 1,
+      "message": "default:\n?",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7462743f_ec88d283",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 2244,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-09T06:12:49Z",
+      "side": 1,
+      "message": "we need \"unix://\" prefix for collectorAddr ?",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

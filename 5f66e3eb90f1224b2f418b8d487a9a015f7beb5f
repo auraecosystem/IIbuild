@@ -33,6 +33,24 @@
       "message": "update docs/environment_variables.md ?",
       "revId": "5f66e3eb90f1224b2f418b8d487a9a015f7beb5f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "87944d52_2ecfad30",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1393273
+      },
+      "writtenOn": "2025-12-09T01:45:19Z",
+      "side": 1,
+      "message": "Just found this doc and currently updating, thank you!",
+      "parentUuid": "5625c85e_6c674e19",
+      "revId": "5f66e3eb90f1224b2f418b8d487a9a015f7beb5f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

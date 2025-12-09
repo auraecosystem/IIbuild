@@ -174,6 +174,24 @@
       "parentUuid": "7462743f_ec88d283",
       "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "67d9630d_18334fee",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 2244,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T06:19:11Z",
+      "side": 1,
+      "message": "Oh wait I had CL leakage! Thanks for noticing, fixed.",
+      "parentUuid": "58c3ab70_c72d9226",
+      "revId": "2a16482ecea1d554ad3491c760cd7a31d6b71095",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

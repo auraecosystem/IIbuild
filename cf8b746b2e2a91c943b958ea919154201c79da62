@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "642278aa_72b5649c",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 1315,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T06:21:34Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "959af9fa_7453d792",
+      "revId": "cf8b746b2e2a91c943b958ea919154201c79da62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9bfab47c_111caa51",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-12-09T06:14:12Z",
       "side": 1,
       "message": "c.collectorAddress should be \"unix:///path/to/socket\" or \"host:port\",\nso we don\u0027t need this func?",
+      "revId": "cf8b746b2e2a91c943b958ea919154201c79da62",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ae7e2612_d647c943",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 2243,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-09T06:21:34Z",
+      "side": 1,
+      "message": "The thing is that collector experts /path, and here it expects unix:///. It\u0027s confusing, so to make sure I myself don\u0027t get confused in this I trim it on Collector side and add it on ninja side if it\u0027s missing.",
+      "parentUuid": "9bfab47c_111caa51",
       "revId": "cf8b746b2e2a91c943b958ea919154201c79da62",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

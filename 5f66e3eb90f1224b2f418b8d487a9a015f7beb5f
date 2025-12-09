@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "77151b35_5763f69f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1393273
+      },
+      "writtenOn": "2025-12-09T01:41:44Z",
+      "side": 1,
+      "message": "Hi @ukai@google.com, this is a small change to bring `-reapi_cas_address` in line with `-reapi_address`.\n\nIt\u0027s related to this effort: [Ensure UTR works for external devs](https://issues.chromium.org/383157192). Today, at Edge, we use the `-reapi_cas_address` flag to pass a cas address in `autoninja.py`, but UTR calls Siso directly and does not pick up this flag.\n\nThis change will let us specify this flag via environment variable (which is picked up by Siso). With it, we can eventually use `build/config/siso/.sisoenv` and add support for it in UTR itself.\n\nThank you for your time!",
+      "revId": "5f66e3eb90f1224b2f418b8d487a9a015f7beb5f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fd2d6c7b_97201b29",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-12-10T08:12:45Z",
+      "side": 1,
+      "message": "Done. linter will complain so I also changed the naming a bit.",
+      "parentUuid": "7ddef406_f4ac2559",
+      "revId": "4384c0f2e23e0d3d9c923d8d871200560615449f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "374981cf_c6cc6c4f",
@@ -31,6 +49,24 @@
       "writtenOn": "2025-12-10T07:31:22Z",
       "side": 1,
       "message": "no need to define MarshalJSON on this type?",
+      "revId": "4384c0f2e23e0d3d9c923d8d871200560615449f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "08465f92_4042f3a6",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-12-10T08:12:45Z",
+      "side": 1,
+      "message": "I\u0027m fine with both but don\u0027t think it will throw error as DepsLogState is just int? https://source.chromium.org/chromium/build/+/main:siso/build/ninjabuild/step_def.go;l\u003d446-447?q\u003dDepsLogState\n\nI added the marshaljson method for completeness",
+      "parentUuid": "374981cf_c6cc6c4f",
       "revId": "4384c0f2e23e0d3d9c923d8d871200560615449f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8d1b3769_82a8ac62",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-12-10T08:12:45Z",
+      "side": 1,
+      "message": "Maybe not? I found examples online that json.NewEncoder(os.Stdout) can be used directly and didn\u0027t find clear arguments that wrap it with bufio.NewWriter will improve the efficiency",
+      "parentUuid": "d300c2fa_8e99fb1d",
+      "revId": "4384c0f2e23e0d3d9c923d8d871200560615449f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "eee8248b_304ce8b4",
@@ -65,6 +119,24 @@
       "writtenOn": "2025-12-10T07:31:22Z",
       "side": 1,
       "message": "return fmt.Errorf(\"failed to encode json: %w\", err)\n?",
+      "revId": "4384c0f2e23e0d3d9c923d8d871200560615449f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aec4300e_f8e90e3e",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 190,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-12-10T08:12:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "eee8248b_304ce8b4",
       "revId": "4384c0f2e23e0d3d9c923d8d871200560615449f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

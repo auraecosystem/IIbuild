@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7ddef406_f4ac2559",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T07:31:22Z",
+      "side": 1,
+      "message": "need to use exported fields for json?\nhttps://pkg.go.dev/encoding/json#Marshal\n\nalso better to have json tag for each field?",
+      "revId": "4384c0f2e23e0d3d9c923d8d871200560615449f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "374981cf_c6cc6c4f",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T07:31:22Z",
+      "side": 1,
+      "message": "no need to define MarshalJSON on this type?",
+      "revId": "4384c0f2e23e0d3d9c923d8d871200560615449f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d300c2fa_8e99fb1d",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T07:31:22Z",
+      "side": 1,
+      "message": "no need to use bufio writer?",
+      "revId": "4384c0f2e23e0d3d9c923d8d871200560615449f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eee8248b_304ce8b4",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 190,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T07:31:22Z",
+      "side": 1,
+      "message": "return fmt.Errorf(\"failed to encode json: %w\", err)\n?",
+      "revId": "4384c0f2e23e0d3d9c923d8d871200560615449f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

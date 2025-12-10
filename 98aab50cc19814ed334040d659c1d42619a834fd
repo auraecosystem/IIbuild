@@ -90,6 +90,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e8d37cc_a2865a51",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-12-10T00:20:08Z",
+      "side": 1,
+      "message": "Sounds good. Thanks for checking on P620, we can watch the perf builders for any other regressions.",
+      "parentUuid": "156ff981_d7c4c293",
+      "revId": "98aab50cc19814ed334040d659c1d42619a834fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b3bfc0ad_17fbd7f1",

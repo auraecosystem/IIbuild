@@ -124,6 +124,24 @@
       "parentUuid": "11be274e_cc11109f",
       "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "25a05fab_77d054aa",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T06:23:00Z",
+      "side": 1,
+      "message": "I think https://chromium-review.googlesource.com/c/build/+/7244831 fixes the issue?\n\nio.Copy from io.Reader (no WriteTo) to io.Writer (with bufio.ReadFrom), so it calls bufio.ReadFrom to copy from reader.\nbufio underlying io.Writer is not io.ReaderFrom, so bufio.ReadFrom reads from reader with its 96KB buffer and flush when buffer is full.",
+      "parentUuid": "d8da340b_d5fc6326",
+      "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

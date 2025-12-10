@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4fc5c1c7_3826a8ce",
+        "filename": "kajiya/options/options.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T00:29:26Z",
+      "side": 1,
+      "message": "need copyright header and package comment",
+      "revId": "112bd06cfb9c534d9d5f62320b4a6a5a32155b41",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "56342f41_25a221f8",
+        "filename": "kajiya/options/options.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 4,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T00:29:26Z",
+      "side": 1,
+      "message": "is it worth to use generics?",
+      "revId": "112bd06cfb9c534d9d5f62320b4a6a5a32155b41",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

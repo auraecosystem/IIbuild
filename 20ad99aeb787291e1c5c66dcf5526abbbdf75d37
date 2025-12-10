@@ -106,6 +106,24 @@
       "parentUuid": "52695de4_0458f4ab",
       "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d8da340b_d5fc6326",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-12-10T06:18:18Z",
+      "side": 1,
+      "message": "`bufio.Writer.Write` is not called from `io.Copy` if `dst` implements `ReadFrom` \nhttps://cs.opensource.google/go/go/+/master:src/io/io.go;l\u003d415;drc\u003d481c6df7b9006e59febbb24689ab8bf686695e9d",
+      "parentUuid": "11be274e_cc11109f",
+      "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

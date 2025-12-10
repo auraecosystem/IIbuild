@@ -7,6 +7,7 @@ package collector
 import (
 	googlecloudexporter "github.com/open-telemetry/opentelemetry-collector-contrib/exporter/googlecloudexporter"
 	healthcheckv2extension "github.com/open-telemetry/opentelemetry-collector-contrib/extension/healthcheckv2extension"
+	namedpipereceiver "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/namedpipereceiver"
 	"go.opentelemetry.io/collector/component"
 	"go.opentelemetry.io/collector/connector"
 	"go.opentelemetry.io/collector/exporter"
@@ -42,12 +43,19 @@ func components(credential cred.Cred, projectID, collectorAddress string) (otelc
 	}
 	factories.Receivers, err = otelcol.MakeFactoryMap[receiver.Factory](
 		receiverFactory,
+		namedpipereceiver.NewFactory(),
 	)
 	if err != nil {
 		return otelcol.Factories{}, err
 	}
+	factories, err = addPlatformSpecificReceivers(factories)
+	if err != nil {
+		return otelcol.Factories{}, err
+	}
+
 	factories.ReceiverModules = make(map[component.Type]string, len(factories.Receivers))
 	factories.ReceiverModules[otlpreceiver.NewFactory().Type()] = "go.opentelemetry.io/collector/receiver/otlpreceiver"
+	factories.ReceiverModules[namedpipereceiver.NewFactory().Type()] = "github.com/open-telemetry/opentelemetry-collector-contrib/receiver/namedpipereceiver"
 	exporterFactory := &gceFactory{
 		Factory:    googlecloudexporter.NewFactory(),
 		credential: credential,

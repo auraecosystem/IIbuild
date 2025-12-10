@@ -8,6 +8,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"runtime"
 
 	"github.com/google/subcommands"
 	"go.opentelemetry.io/collector/confmap"
@@ -23,8 +24,11 @@ import (
 	_ "embed"
 )
 
-//go:embed config.yaml
-var collectorConfig []byte
+//go:embed config_unix.yaml
+var unixCollectorConfig []byte
+
+//go:embed config_windows.yaml
+var windowsCollectorConfig []byte
 
 type Command struct {
 	authOpts         cred.Options
@@ -89,6 +93,12 @@ func (c *Command) Execute(ctx context.Context, f *flag.FlagSet, args ...any) sub
 		ConverterModules: []string{},
 	}
 
+	var collectorConfig []byte
+	if runtime.GOOS == "windows" {
+		collectorConfig = windowsCollectorConfig
+	} else {
+		collectorConfig = unixCollectorConfig
+	}
 	otelcolArgs := f.Args()
 	otelcolArgs = append(otelcolArgs, "--config", "yaml:"+string(collectorConfig))
 

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "82447134_28f6a999",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1393273
+      },
+      "writtenOn": "2025-12-10T21:10:38Z",
+      "side": 1,
+      "message": "@jwata@google.com Do you mind taking a look? It looks like @tikuta@chromium.org may be out. Thank you for your time!",
+      "revId": "e6e2c0f91444a94e46d32683f3973cb18be5c3ea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

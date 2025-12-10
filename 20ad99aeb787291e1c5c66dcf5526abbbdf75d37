@@ -34,6 +34,24 @@
       "parentUuid": "1fae28fb_43c88303",
       "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "09ea03b8_9622d125",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-12-10T06:06:02Z",
+      "side": 1,
+      "message": "If `bufio.Writer.ReadFrom` uses `ReadFrom` of internal writer, `bufio.Writer`\u0027s buffer is not accessible from `ReadFrom` of internal writer `bufio.Writer.w`.\n\nOr do you see code path filling `bufio.Writer.buf` even if `bufio.Writer.w` implements `ReadFrom`?",
+      "parentUuid": "86fc8b02_e0bb43c5",
+      "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

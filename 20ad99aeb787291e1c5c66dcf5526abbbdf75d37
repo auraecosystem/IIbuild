@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1fae28fb_43c88303",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-12-10T05:55:31Z",
+      "side": 1,
+      "message": "I think this may not use given buffer due to its implementation.\n\n`io.Copy` calls `ReadFrom` in\nhttps://cs.opensource.google/go/go/+/master:src/io/io.go;l\u003d415;drc\u003d481c6df7b9006e59febbb24689ab8bf686695e9d\nas `bufio.Writer` implements that and `bufio.Writer` also calls `ReadFrom` of internal internal writer `w` which is `os.File` in most cases instead of `bufio.Writer.Read` to fill given buffer.\nhttps://cs.opensource.google/go/go/+/master:src/bufio/bufio.go;l\u003d797;drc\u003d925a3cdcd13472c8f78d51c9ce99a59e77d46eb4\nand that fallbacks to `genericReadFrom` in\nhttps://cs.opensource.google/go/go/+/master:src/os/file.go;l\u003d181;drc\u003d0451816430486a25966dd76aa92735ac0588b8e5\nwhich calls `io.Copy` and that still uses default 32KiB buffer.\nhttps://cs.opensource.google/go/go/+/master:src/io/io.go;l\u003d418;drc\u003d1274d58dacc92204f5bb233b22a93c30a37f34e5",
+      "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

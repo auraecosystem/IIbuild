@@ -16,6 +16,24 @@
       "message": "doc comment on exported API",
       "revId": "b2fb1017703437f8fc2eea3564ba7e127fe0c76c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cae6a5eb_6ad344c8",
+        "filename": "gong/gn/build/fs/source_file.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-10T07:03:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "be780e6a_b7272021",
+      "revId": "b2fb1017703437f8fc2eea3564ba7e127fe0c76c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

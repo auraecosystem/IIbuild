@@ -70,6 +70,24 @@
       "parentUuid": "09ea03b8_9622d125",
       "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52695de4_0458f4ab",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-12-10T06:12:49Z",
+      "side": 1,
+      "message": "Seems not if `bufio.Writer.w` implements `ReadFrom`\nhttps://cs.opensource.google/go/go/+/master:src/bufio/bufio.go;l\u003d797;drc\u003d925a3cdcd13472c8f78d51c9ce99a59e77d46eb4\nas `io.Copy` doesn\u0027t fill `bufio.Writer.buf` before calling `ReadFrom`.",
+      "parentUuid": "0b06b240_ad2bfbc1",
+      "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

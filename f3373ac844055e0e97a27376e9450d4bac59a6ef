@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "746d3105_f7b298c0",
+        "filename": "kajiya/actioncache/service.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T01:15:12Z",
+      "side": 1,
+      "message": "better not use option for mandatory fields?",
+      "revId": "f3373ac844055e0e97a27376e9450d4bac59a6ef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f32ad6f_a78babda",
+        "filename": "kajiya/actioncache/service.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T01:15:12Z",
+      "side": 1,
+      "message": "better not use option for mandatory fields?",
+      "revId": "f3373ac844055e0e97a27376e9450d4bac59a6ef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aaf37038_d673796a",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T01:15:12Z",
+      "side": 1,
+      "message": "better not use option for mandatory fields?",
+      "revId": "f3373ac844055e0e97a27376e9450d4bac59a6ef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "784f0266_56b73228",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T01:15:12Z",
+      "side": 1,
+      "message": "better not use option for mandatory fields?",
+      "revId": "f3373ac844055e0e97a27376e9450d4bac59a6ef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ebb8c9a4_c8bfaac2",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T01:15:12Z",
+      "side": 1,
+      "message": "better not use option for mandatory fields?",
+      "revId": "f3373ac844055e0e97a27376e9450d4bac59a6ef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

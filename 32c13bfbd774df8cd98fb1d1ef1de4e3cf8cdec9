@@ -33,6 +33,24 @@
       "message": "make this as String method on dependencies type,\nso\n```\nvar fileDeps []dependencies\nfor _, target :\u003d range targets {\n  // same as loop as json as above\n  fileDeps \u003d append(fileDeps, dependenceis{...})\n}\nw :\u003d bufio.NewWriter(os.Stdout)\nswitch c.format {\ncase \"json\":\n   encoder :\u003d json.NewEncoder(w)\n   if err :\u003d encoder.Encode(fileDeps); err !\u003d nil {\n       ..\n   }\ncase \"text\":\n    for _, dep :\u003d range fileDeps {\n        fmt.Fprintln(w, dep)\n    }\ndefault:\n   return fmt.Errorf(\"wrong format %q\\n\", c.format)\n}\nreturn w.Flush()\n```",
       "revId": "32c13bfbd774df8cd98fb1d1ef1de4e3cf8cdec9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "832717c0_4d402b37",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-12-10T07:23:11Z",
+      "side": 1,
+      "message": "Done. Is introducing another loop / loading all things into memory in the \"text\" mode bearable?",
+      "parentUuid": "d15607be_23c11a29",
+      "revId": "32c13bfbd774df8cd98fb1d1ef1de4e3cf8cdec9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

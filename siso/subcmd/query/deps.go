@@ -8,6 +8,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -69,6 +70,12 @@ type depsCommand struct {
 	depsLogFile string
 	raw         bool
 	depfile     bool
+	format      string
+}
+
+type DepsKeyVal struct {
+	file string
+	deps string
 }
 
 func (c *depsCommand) SetFlags(flagSet *flag.FlagSet) {
@@ -81,6 +88,7 @@ func (c *depsCommand) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.depsLogFile, "deps_log", ".siso_deps", "deps log filename (relative to -C, -state_dir)")
 	flagSet.BoolVar(&c.raw, "raw", false, "just check deps log. (no build.ninja nor .siso_fs_state needed)")
 	flagSet.BoolVar(&c.depfile, "depfile", false, "check depfile too")
+	flagSet.StringVar(&c.format, "format", "text", "the format of dependencies (use text or json)")
 }
 
 func (c *depsCommand) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) subcommands.ExitStatus {
@@ -157,24 +165,59 @@ func (c *depsCommand) run(ctx context.Context, args []string) error {
 	if !c.depfile {
 		state = nil
 	}
+
 	w := bufio.NewWriter(os.Stdout)
 	bpath := build.NewPath(execRoot, c.dir)
-	for _, target := range targets {
-		depType, deps, depsTime, depState, err := lookupDeps(ctx, state, hashFS, depsLog, bpath, target)
-		if err != nil {
-			if errors.Is(err, ninjautil.ErrNoDepsLog) {
+	if c.format == "json" {
+		fileDeps := []DepsKeyVal{}
+		for _, target := range targets {
+			_, deps, _, _, err := lookupDeps(ctx, state, hashFS, depsLog, bpath, target)
+			if err != nil {
+				if errors.Is(err, ninjautil.ErrNoDepsLog) {
+					continue
+				}
+				fmt.Fprintf(w, "%s: deps log error: %v\n", target, err)
 				continue
 			}
-			fmt.Fprintf(w, "%s: deps log error: %v\n", target, err)
-			continue
+			var ccFile string
+			var depsStringBuilder strings.Builder
+			for _, d := range deps {
+				// A .cc file can also be a dependency, we only get the first
+				// .cc file when reading line by line.
+				if strings.HasSuffix(d, ".cc") && ccFile != "" {
+					ccFile = d
+				} else if !strings.HasSuffix(d, ".txt") && !strings.Contains(d, "third_party/llvm-build") {
+					// Ignore these files. (crbug.com/513826)
+					fmt.Fprintf(&depsStringBuilder, "%s\n", d)
+				}
+			}
+			// Some .o targets have no dependencies.
+			if ccFile != "" {
+				fileDeps = append(fileDeps, DepsKeyVal{file: ccFile, deps: depsStringBuilder.String()})
+			}
 		}
-		var buf bytes.Buffer
-		fmt.Fprintf(&buf, "%s: #%s %d, deps mtime %d (%s)\n",
-			target, depType, len(deps), depsTime.Nanosecond(), depState)
-		for _, d := range deps {
-			fmt.Fprintf(&buf, "    %s\n", d)
+		encoder := json.NewEncoder(os.Stdout)
+		if err = encoder.Encode(fileDeps); err != nil {
+			fmt.Fprintf(w, "json encoding error: %s\n", err)
 		}
-		fmt.Fprintln(w, buf.String())
+	} else {
+		for _, target := range targets {
+			depType, deps, depsTime, depState, err := lookupDeps(ctx, state, hashFS, depsLog, bpath, target)
+			if err != nil {
+				if errors.Is(err, ninjautil.ErrNoDepsLog) {
+					continue
+				}
+				fmt.Fprintf(w, "%s: deps log error: %v\n", target, err)
+				continue
+			}
+			var buf bytes.Buffer
+			fmt.Fprintf(&buf, "%s: #%s %d, deps mtime %d (%s)\n",
+				target, depType, len(deps), depsTime.Nanosecond(), depState)
+			for _, d := range deps {
+				fmt.Fprintf(&buf, "    %s\n", d)
+			}
+			fmt.Fprintln(w, buf.String())
+		}
 	}
 	return w.Flush()
 }

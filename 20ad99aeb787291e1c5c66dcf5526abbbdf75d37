@@ -88,6 +88,24 @@
       "parentUuid": "0b06b240_ad2bfbc1",
       "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "11be274e_cc11109f",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T06:14:11Z",
+      "side": 1,
+      "message": "then bufio.Write stores data in buffer and flush when buffer is full?\nhttps://cs.opensource.google/go/go/+/refs/tags/go1.25.5:src/bufio/bufio.go;l\u003d679",
+      "parentUuid": "52695de4_0458f4ab",
+      "revId": "20ad99aeb787291e1c5c66dcf5526abbbdf75d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

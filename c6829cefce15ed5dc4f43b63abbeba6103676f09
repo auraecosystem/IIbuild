@@ -16,6 +16,24 @@
       "message": "it would be fine to use json.Marshal and os.Stdout.Write if it outputs as one array of dependencies?\n\nor use json.Encoder for each dependencies to output as jsonl?\n(so output in loop, instead of accumulating in fileDeps?)",
       "revId": "c6829cefce15ed5dc4f43b63abbeba6103676f09",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ff78fd3f_aa7762ec",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-12-10T10:59:45Z",
+      "side": 1,
+      "message": "I prefer writing to stdout instead having a file so we don\u0027t need to remove that later.\n\nHowever I\u0027m also confused if os.Stdout.Write(json.Marshal(dependencies{xxx})) is a neat way as we need code like this for completeness:\n\ndata, err \u003d json.Marshal(xxx)\nif err!\u003d nil {}\n_, err \u003d os.Stdout.Write(data)\nif err !\u003d nil {}\n_, err \u003d os.Stdout.WriteString(\"\\n\")\nif err !\u003d nil {}\n\n\nIf we instead using json.NewEncoder(os.stdout).Encode(single_line) (which seems more clean), then it doesn\u0027t make sense to have switch-case inside the loop as  we need to initialize json.NewEncoder() or bufio.NewWriter() before the loop and pick which one to use inside the loop. If we want to do this line-by-line writing, the best way is still to copy paste the for-loop twice and make switch case outside of for loop.\n\nswitch c.format {\ncase \"json\":\n   encoder \u003d json.NewEncoder(os.Stdout)\n   for _, target :\u003d range targets {\n      encoder.Encode(dependencies{xxx})\n   }\ncase \"text\":\n   w \u003d bufio.NewWrite(os.Stdout)\n   for _, target :\u003d range targets {\n      var buf\n      fmt.Fprintf(\u0026buf, xxx)\n   }\n   w.flush()\n}\n\nWDYT?",
+      "parentUuid": "d3571d0e_ab05b9a9",
+      "revId": "c6829cefce15ed5dc4f43b63abbeba6103676f09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

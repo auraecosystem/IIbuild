@@ -18,7 +18,7 @@ type SourceFile struct {
 	value unique.Handle[string]
 }
 
-func makeSourceFile(value string) (SourceFile, error) {
+func MakeSourceFile(value string) (SourceFile, error) {
 	if !strings.HasPrefix(value, "/") {
 		return SourceFile{}, fmt.Errorf("should start with slash")
 	}

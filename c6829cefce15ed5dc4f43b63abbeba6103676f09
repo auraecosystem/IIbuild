@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d3571d0e_ab05b9a9",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-10T08:22:42Z",
+      "side": 1,
+      "message": "it would be fine to use json.Marshal and os.Stdout.Write if it outputs as one array of dependencies?\n\nor use json.Encoder for each dependencies to output as jsonl?\n(so output in loop, instead of accumulating in fileDeps?)",
+      "revId": "c6829cefce15ed5dc4f43b63abbeba6103676f09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

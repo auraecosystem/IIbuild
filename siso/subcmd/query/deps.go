@@ -8,6 +8,7 @@ import (
 	"bufio"
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -69,6 +70,14 @@ type depsCommand struct {
 	depsLogFile string
 	raw         bool
 	depfile     bool
+	format      string
+}
+
+type dependencies struct {
+	depType  string
+	deps     []string
+	depsTime time.Time
+	depState ninjabuild.DepsLogState
 }
 
 func (c *depsCommand) SetFlags(flagSet *flag.FlagSet) {
@@ -81,6 +90,7 @@ func (c *depsCommand) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.depsLogFile, "deps_log", ".siso_deps", "deps log filename (relative to -C, -state_dir)")
 	flagSet.BoolVar(&c.raw, "raw", false, "just check deps log. (no build.ninja nor .siso_fs_state needed)")
 	flagSet.BoolVar(&c.depfile, "depfile", false, "check depfile too")
+	flagSet.StringVar(&c.format, "format", "text", "the format of dependencies (use text or json)")
 }
 
 func (c *depsCommand) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) subcommands.ExitStatus {
@@ -157,26 +167,49 @@ func (c *depsCommand) run(ctx context.Context, args []string) error {
 	if !c.depfile {
 		state = nil
 	}
-	w := bufio.NewWriter(os.Stdout)
+
 	bpath := build.NewPath(execRoot, c.dir)
-	for _, target := range targets {
-		depType, deps, depsTime, depState, err := lookupDeps(ctx, state, hashFS, depsLog, bpath, target)
-		if err != nil {
-			if errors.Is(err, ninjautil.ErrNoDepsLog) {
+	switch c.format {
+	case "json":
+		var fileDeps []dependencies
+		for _, target := range targets {
+			depType, deps, depsTime, depState, err := lookupDeps(ctx, state, hashFS, depsLog, bpath, target)
+			if err != nil {
+				if errors.Is(err, ninjautil.ErrNoDepsLog) {
+					continue
+				}
+				fmt.Fprintf(os.Stderr, "%s: deps log error: %v\n", target, err)
 				continue
 			}
-			fmt.Fprintf(w, "%s: deps log error: %v\n", target, err)
-			continue
+			fileDeps = append(fileDeps, dependencies{depType: depType, deps: deps, depsTime: depsTime, depState: depState})
 		}
-		var buf bytes.Buffer
-		fmt.Fprintf(&buf, "%s: #%s %d, deps mtime %d (%s)\n",
-			target, depType, len(deps), depsTime.Nanosecond(), depState)
-		for _, d := range deps {
-			fmt.Fprintf(&buf, "    %s\n", d)
+		encoder := json.NewEncoder(os.Stdout)
+		if err = encoder.Encode(fileDeps); err != nil {
+			fmt.Fprintf(os.Stderr, "json encoding error: %s\n", err)
+			return err
 		}
-		fmt.Fprintln(w, buf.String())
+		return nil
+	default:
+		w := bufio.NewWriter(os.Stdout)
+		for _, target := range targets {
+			depType, deps, depsTime, depState, err := lookupDeps(ctx, state, hashFS, depsLog, bpath, target)
+			if err != nil {
+				if errors.Is(err, ninjautil.ErrNoDepsLog) {
+					continue
+				}
+				fmt.Fprintf(w, "%s: deps log error: %v\n", target, err)
+				continue
+			}
+			var buf bytes.Buffer
+			fmt.Fprintf(&buf, "%s: #%s %d, deps mtime %d (%s)\n",
+				target, depType, len(deps), depsTime.Nanosecond(), depState)
+			for _, d := range deps {
+				fmt.Fprintf(&buf, "    %s\n", d)
+			}
+			fmt.Fprintln(w, buf.String())
+		}
+		return w.Flush()
 	}
-	return w.Flush()
 }
 
 func lookupDeps(ctx context.Context, state *ninjautil.State, hashFS *hashfs.HashFS, depsLog *ninjautil.DepsLog, bpath *build.Path, target string) (string, []string, time.Time, ninjabuild.DepsLogState, error) {

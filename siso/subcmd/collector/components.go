@@ -46,6 +46,11 @@ func components(credential cred.Cred, projectID, collectorAddress string) (otelc
 	if err != nil {
 		return otelcol.Factories{}, err
 	}
+	factories, err = addPlatformSpecificReceivers(factories)
+	if err != nil {
+		return otelcol.Factories{}, err
+	}
+
 	factories.ReceiverModules = make(map[component.Type]string, len(factories.Receivers))
 	factories.ReceiverModules[otlpreceiver.NewFactory().Type()] = "go.opentelemetry.io/collector/receiver/otlpreceiver"
 	exporterFactory := &gceFactory{

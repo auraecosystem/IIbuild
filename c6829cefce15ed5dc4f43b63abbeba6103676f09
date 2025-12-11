@@ -34,6 +34,24 @@
       "parentUuid": "d3571d0e_ab05b9a9",
       "revId": "c6829cefce15ed5dc4f43b63abbeba6103676f09",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e80a85f3_4f558933",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-11T00:11:03Z",
+      "side": 1,
+      "message": "I tihnk jsonl would be fine, so I\u0027d write as\n\n```\ntype marshaller interface { Marshal(dependencies) error }\n\ntype jsonMarshaller struct { e *json.Encoder }\nfunc (m jsonMarshaller) Marshal(de[ dependencies) error { return m.e.Encode(dep) }\n\ntype testMarshaller struct { w io.Writer }\nfunc (m textMarshaller) Marshal(dep dependencies) error {\n   var buf bytes.Buffer\n   fmt.Fprintf(\u0026buf, \"%s: #%s..\n   for _, d :\u003d range dep.Deps { .. }\n   fmt.Fprintln(m.w, buf.String())\n   return nil\n}\n\n...\nw :\u003d bufio.NewWriter(os.Stdout)\nvar m marshaller\nswitch c.format {\ncase \"json\":\n   m \u003d jsonMarshaller{e: json.NewEncoder(w) }\ncase \"text\":\n   m \u003d textMarshaller{w: w}\ndefault:\n   return fmt.Errorf(...)\n}\n\n\nfor _, target :\u003d range targets {\n\tdepType, deps, depsTime, depState, err :\u003d lookupDeps(ctx, state, hashFS, depsLog, bpath, target)\n\tif err !\u003d nil {\n\t\tif errors.Is(err, ninjautil.ErrNoDepsLog) {\n\t\t\tcontinue\n\t\t}\n\t\tfmt.Fprintf(os.Stderr, \"%s: deps log error: %v\\n\", target, err)\n\t\tcontinue\n\t}\n\terr \u003d m.Marshal(dependencies{Target: target, DepType: depType, Deps: deps, DepsTime: depsTime, DepState: depState})\n\tif err !\u003d nil { return .. }\n}\nerr :\u003d w.Flush()\n```",
+      "parentUuid": "ff78fd3f_aa7762ec",
+      "revId": "c6829cefce15ed5dc4f43b63abbeba6103676f09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

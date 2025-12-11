@@ -69,6 +69,30 @@
       },
       "revId": "6ec0a94ac589a023cbc34afb2cfe0139e5368703",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "97822e96_ac64fe84",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 289,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-11T02:48:30Z",
+      "side": 1,
+      "message": "Done in https://chromium-review.googlesource.com/c/build/+/7249888",
+      "parentUuid": "51b65155_5b8b4e16",
+      "range": {
+        "startLine": 289,
+        "startChar": 0,
+        "endLine": 289,
+        "endChar": 33
+      },
+      "revId": "6ec0a94ac589a023cbc34afb2cfe0139e5368703",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

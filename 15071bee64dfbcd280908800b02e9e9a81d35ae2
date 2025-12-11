@@ -54,6 +54,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1f4092a2_cdc3def9",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 200,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-12-11T02:26:09Z",
+      "side": 1,
+      "message": "Thanks for the explanation!",
+      "parentUuid": "b26320e6_fb0387c4",
+      "revId": "15071bee64dfbcd280908800b02e9e9a81d35ae2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "45fd1370_91aad5e5",
@@ -67,6 +85,30 @@
       "writtenOn": "2025-12-11T02:21:06Z",
       "side": 1,
       "message": "Just to be clear, I\u0027m fine with writing jsonl to stdout as well, as Ukai-san suggested.",
+      "range": {
+        "startLine": 200,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 27
+      },
+      "revId": "15071bee64dfbcd280908800b02e9e9a81d35ae2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a61e5b4c_3eea0021",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-12-11T02:26:09Z",
+      "side": 1,
+      "message": "Thanks Junji-san, I just updated the code : )",
+      "parentUuid": "45fd1370_91aad5e5",
       "range": {
         "startLine": 200,
         "startChar": 0,

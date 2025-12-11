@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "149358ba_105153f7",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 200,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-11T02:18:03Z",
+      "side": 1,
+      "message": "why it needs to create a file?",
+      "revId": "15071bee64dfbcd280908800b02e9e9a81d35ae2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b26320e6_fb0387c4",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 200,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2025-12-11T02:21:43Z",
+      "side": 1,
+      "message": "jsonl means just format that json data per line.\n\njust print to stdout. caller can redirect to a file if needed.",
+      "parentUuid": "8da0ed5a_c5e02842",
+      "revId": "15071bee64dfbcd280908800b02e9e9a81d35ae2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "45fd1370_91aad5e5",
         "filename": "siso/subcmd/query/deps.go",
         "patchSetId": 8

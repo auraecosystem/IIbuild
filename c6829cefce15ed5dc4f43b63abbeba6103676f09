@@ -70,6 +70,24 @@
       "parentUuid": "e80a85f3_4f558933",
       "revId": "c6829cefce15ed5dc4f43b63abbeba6103676f09",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "105bf679_2e752479",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 4282079
+      },
+      "writtenOn": "2025-12-11T02:16:21Z",
+      "side": 1,
+      "message": "Updated, let me know how it looks like",
+      "parentUuid": "8f8d0681_5c953f09",
+      "revId": "c6829cefce15ed5dc4f43b63abbeba6103676f09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -46,6 +46,29 @@
       },
       "revId": "6ec0a94ac589a023cbc34afb2cfe0139e5368703",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "51b65155_5b8b4e16",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 289,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-11T02:44:12Z",
+      "side": 1,
+      "message": "Isn\u0027t this always zero at the beggining?",
+      "range": {
+        "startLine": 289,
+        "startChar": 0,
+        "endLine": 289,
+        "endChar": 33
+      },
+      "revId": "6ec0a94ac589a023cbc34afb2cfe0139e5368703",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

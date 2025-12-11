@@ -52,6 +52,24 @@
       "parentUuid": "ff78fd3f_aa7762ec",
       "revId": "c6829cefce15ed5dc4f43b63abbeba6103676f09",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8f8d0681_5c953f09",
+        "filename": "siso/subcmd/query/deps.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-11T00:40:07Z",
+      "side": 1,
+      "message": "+1 to jsonl for the deps data as it will also allow package_index to load it line by line.",
+      "parentUuid": "e80a85f3_4f558933",
+      "revId": "c6829cefce15ed5dc4f43b63abbeba6103676f09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

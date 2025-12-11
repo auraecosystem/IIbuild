@@ -70,6 +70,23 @@
       "parentUuid": "379b9100_29ba4d77",
       "revId": "cf7c1ca363524b2260b2fbe5075b1bb7c8425ce8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "41890ba0_6b87391a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-12-11T07:05:17Z",
+      "side": 1,
+      "message": "If reading from a local file requires doing retries with exponential backoff, IMHO something is very broken with the system.\n\nWorking it around with an approach like this in an individual tool like Siso does not solve the root cause, which likely will result in trouble in other places on the affected system, too.\n\nI can imagine that this must be very difficult to debug, but I would strongly recommend trying to find out the real issue on the system. I don\u0027t think we should merge this in Siso.",
+      "revId": "cf7c1ca363524b2260b2fbe5075b1bb7c8425ce8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -22,6 +22,30 @@
       },
       "revId": "a1a23a4ddda2a78f51045c313929fb9b63f08aab",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "536339c5_7022d619",
+        "filename": "gong/gn/build/loader.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-15T02:18:55Z",
+      "side": 1,
+      "message": "Added in setup.go#290",
+      "parentUuid": "a4f2bc57_f7917ba4",
+      "range": {
+        "startLine": 33,
+        "startChar": 38,
+        "endLine": 33,
+        "endChar": 45
+      },
+      "revId": "a1a23a4ddda2a78f51045c313929fb9b63f08aab",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

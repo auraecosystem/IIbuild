@@ -16,6 +16,24 @@
       "message": "Why do you remove submatch from the function?",
       "revId": "79582aae0b9ed0629ea9a8a4d09a392e51ff0142",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d40f11c1_4ce4d946",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-16T05:00:28Z",
+      "side": 1,
+      "message": "Ninja doesn\u0027t do this check. I think making this faster is more important than extending the coverage of spellchecks.\n\nhttps://github.com/ninja-build/ninja/blob/4b72b15aac766afe6a9a2c0dad535b0c2035a550/src/state.cc#L111-L126",
+      "parentUuid": "b1ff1157_ddc8d030",
+      "revId": "79582aae0b9ed0629ea9a8a4d09a392e51ff0142",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

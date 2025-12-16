@@ -52,6 +52,24 @@
       "parentUuid": "a43523f5_62282251",
       "revId": "8b20c6e8a960f6dda5441341b33ed5d6c400b4c1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "227dde4c_1e9e9a54",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-12-16T09:02:10Z",
+      "side": 1,
+      "message": "It seems that nextDir is called from WriteFile for virtual file entry. So, even if valid intermediate dir doesn\u0027t exist for the file, nextDir needs to handle ErrNotExist depending on whether the function is called for virtual entry or not.",
+      "parentUuid": "68bb15fb_5a4e91dd",
+      "revId": "8b20c6e8a960f6dda5441341b33ed5d6c400b4c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

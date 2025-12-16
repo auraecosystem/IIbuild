@@ -25,7 +25,7 @@ func BenchmarkDirectoryLookup(b *testing.B) {
 		}
 	})
 	e := &entry{err: fs.ErrNotExist}
-	root.store(ctx, fname, e)
+	root.store(ctx, fname, e, false)
 	b.Run("ok", func(b *testing.B) {
 		b.ReportAllocs()
 		for b.Loop() {
@@ -62,7 +62,7 @@ func TestDirectoryLookup(t *testing.T) {
 	})
 
 	e := &entry{err: fs.ErrNotExist}
-	root.store(ctx, fname, e)
+	root.store(ctx, fname, e, false)
 	t.Run("ok", func(t *testing.T) {
 		num := 1000
 		if log.V(1) {

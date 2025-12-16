@@ -58,7 +58,7 @@ type Graph interface {
 	Targets(context.Context, ...string) ([]Target, error)
 
 	// SpellcheckTarget returns the most similar target from given target.
-	SpellcheckTarget(string) (string, error)
+	SpellcheckTarget(context.Context, string) (string, error)
 
 	// TargetPath returns exec-root relative path of target.
 	TargetPath(context.Context, Target) (string, error)
@@ -928,12 +928,12 @@ func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...
 				continue
 			}
 		}
-		t, err := graph.SpellcheckTarget(target)
+		t, err := graph.SpellcheckTarget(ctx, target)
 		if err == nil {
 			suggests = append(suggests, t)
 			continue
 		}
-		t, err = graph.SpellcheckTarget(filepath.Join(rel, target))
+		t, err = graph.SpellcheckTarget(ctx, filepath.Join(rel, target))
 		if err == nil {
 			suggests = append(suggests, t+"^")
 			continue

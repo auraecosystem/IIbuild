@@ -31,11 +31,10 @@ func editDistance(s1, s2 string, max int) int {
 		previous := y - 1
 		for x := 1; x <= n; x++ {
 			oldRow := row[x]
-			p := previous
 			if s1[y-1] != s2[x-1] {
-				p++
+				previous++
 			}
-			row[x] = min(p, min(row[x-1], row[x])+1)
+			row[x] = min(previous, min(row[x-1], row[x])+1)
 			previous = oldRow
 			bestThisRow = min(bestThisRow, row[x])
 		}

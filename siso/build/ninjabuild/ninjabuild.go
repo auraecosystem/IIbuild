@@ -465,8 +465,8 @@ func (g *Graph) Targets(ctx context.Context, args ...string) ([]build.Target, er
 }
 
 // SpellcheckTarget finds closest target name from t.
-func (g *Graph) SpellcheckTarget(t string) (string, error) {
-	return g.globals.nstate.SpellcheckTarget(t)
+func (g *Graph) SpellcheckTarget(ctx context.Context, t string) (string, error) {
+	return g.globals.nstate.SpellcheckTarget(ctx, t)
 }
 
 // TargetPath returns exec-root relative path of the target.

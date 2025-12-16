@@ -93,6 +93,30 @@
       },
       "revId": "72b71f7677b9a39f5ee026606a31c47b7cadd5a3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4adf3548_bd6f6bb3",
+        "filename": "siso/toolsupport/ninjautil/state.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 341,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-16T07:40:48Z",
+      "side": 1,
+      "message": "I switched to use `sync.Mutex`. PTAL",
+      "parentUuid": "69a9bb82_c3f18cce",
+      "range": {
+        "startLine": 341,
+        "startChar": 5,
+        "endLine": 341,
+        "endChar": 12
+      },
+      "revId": "72b71f7677b9a39f5ee026606a31c47b7cadd5a3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

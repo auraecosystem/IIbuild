@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f06d85e_fb577f06",
+        "filename": "gong/gn/build/loader.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-16T06:08:43Z",
+      "side": 1,
+      "message": "Maybe remove it directly?",
+      "range": {
+        "startLine": 53,
+        "startChar": 1,
+        "endLine": 53,
+        "endChar": 10
+      },
+      "revId": "a2e5814205058b73d52d04a8b8312fbdc6625105",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

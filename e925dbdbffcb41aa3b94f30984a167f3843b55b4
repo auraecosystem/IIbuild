@@ -22,6 +22,30 @@
       },
       "revId": "e925dbdbffcb41aa3b94f30984a167f3843b55b4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "61e41f82_4cd4b471",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-16T12:04:09Z",
+      "side": 1,
+      "message": "\u003e If so then why not use floor?\n\n+1 if the purpose is to avoid rounding.",
+      "parentUuid": "59f148ba_089efee0",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 15,
+        "endChar": 20
+      },
+      "revId": "e925dbdbffcb41aa3b94f30984a167f3843b55b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

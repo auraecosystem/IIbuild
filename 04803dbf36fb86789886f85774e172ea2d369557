@@ -22,6 +22,30 @@
       },
       "revId": "04803dbf36fb86789886f85774e172ea2d369557",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "843cb3b0_eb527525",
+        "filename": "siso/toolsupport/ninjautil/state.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 329,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-16T08:11:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d81621aa_a8d0f3e1",
+      "range": {
+        "startLine": 329,
+        "startChar": 57,
+        "endLine": 329,
+        "endChar": 66
+      },
+      "revId": "04803dbf36fb86789886f85774e172ea2d369557",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

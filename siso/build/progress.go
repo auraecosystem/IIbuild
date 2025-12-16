@@ -281,7 +281,7 @@ func (p *progress) step(b *Builder, step *Step, s string) {
 		}
 		var cacheHitRatio string
 		if stat.Remote+stat.CacheHit > 0 {
-			cacheHitRatio = fmt.Sprintf("cache:%5.02f%% ", float64(stat.CacheHit)/float64(stat.CacheHit+stat.Remote)*100.0)
+			cacheHitRatio = fmt.Sprintf("cache:%6.03f%% ", float64(stat.CacheHit)/float64(stat.CacheHit+stat.Remote)*100.0)
 		}
 		var fallback string
 		if stat.LocalFallback > 0 {

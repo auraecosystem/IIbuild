@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6a346b67_b6907ce5",
+        "filename": "siso/toolsupport/ninjautil/state.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 333,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-12-16T07:27:07Z",
+      "side": 1,
+      "message": "go routine is not used?\n\n```suggestion\n\t\tgo func() {\n\t\t\tdefer wg.Done()\n```",
+      "range": {
+        "startLine": 332,
+        "startChar": 0,
+        "endLine": 333,
+        "endChar": 10
+      },
+      "revId": "72b71f7677b9a39f5ee026606a31c47b7cadd5a3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dd6e6057_10beda66",
+        "filename": "siso/toolsupport/ninjautil/state.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 341,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2025-12-16T07:27:07Z",
+      "side": 1,
+      "message": "This needs to be guarded by mutex if you use go routine?",
+      "range": {
+        "startLine": 341,
+        "startChar": 5,
+        "endLine": 341,
+        "endChar": 12
+      },
+      "revId": "72b71f7677b9a39f5ee026606a31c47b7cadd5a3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	"go.chromium.org/build/siso/scandeps"
 )
@@ -320,18 +321,31 @@ func (s *State) hatTarget(t string, seen map[string]bool) (*Node, bool) {
 // SpellcheckTarget returns the most similar target from given target.
 func (s *State) SpellcheckTarget(t string) (string, error) {
 	const maxEditDistance = 3
-	minDistance := maxEditDistance + 1
+	minDistance := int64(maxEditDistance + 1)
+	var wg sync.WaitGroup
 	var similar string
 	for _, n := range s.nodes {
 		if n == nil {
 			continue
 		}
-		d := editDistance(t, n.Path(), maxEditDistance)
-		if d < minDistance {
-			minDistance = d
-			similar = n.Path()
-		}
+		wg.Add(1)
+		defer wg.Done()
+		go func() {
+			d := int64(editDistance(t, n.Path(), maxEditDistance))
+			for {
+				old := atomic.LoadInt64(&minDistance)
+				if d >= old {
+					return
+				}
+				if atomic.CompareAndSwapInt64(&minDistance, old, d) {
+					similar = n.Path()
+					return
+				}
+				// retry
+			}
+		}()
 	}
+	wg.Wait()
 	if similar != "" {
 		return similar, nil
 	}

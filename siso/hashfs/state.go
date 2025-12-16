@@ -655,7 +655,7 @@ func (ies *initialEntryStates) storeDirs(ctx context.Context, hfs *HashFS) error
 			continue
 		}
 		eg.Go(func() error {
-			_, err := hfs.directory.store(ctx, es.ent.Name, &es.e)
+			_, err := hfs.directory.store(ctx, es.ent.Name, &es.e, false)
 			if err != nil {
 				return fmt.Errorf("failed to store dir %q: %w", es.ent.Name, err)
 			}
@@ -674,7 +674,7 @@ func (ies *initialEntryStates) storeNonDirs(ctx context.Context, hfs *HashFS) er
 		switch es.ftype {
 		case "symlink", "file":
 			eg.Go(func() error {
-				_, err := hfs.directory.store(ctx, es.ent.Name, &es.e)
+				_, err := hfs.directory.store(ctx, es.ent.Name, &es.e, false)
 				if err != nil {
 					return fmt.Errorf("failed to store %s %q: %w", es.ftype, es.ent.Name, err)
 				}

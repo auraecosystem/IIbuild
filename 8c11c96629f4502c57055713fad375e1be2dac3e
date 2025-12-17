@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "12c57f7f_3ff1ba3f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-12-17T01:18:23Z",
+      "side": 1,
+      "message": "FYIT, I\u0027ve already done this as part of crrev.com/c/7267664",
+      "revId": "8c11c96629f4502c57055713fad375e1be2dac3e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

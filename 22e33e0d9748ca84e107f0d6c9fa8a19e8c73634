@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "488fdb1d_8f3ff6be",
+        "filename": "gong/gn/build/loader.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-17T06:59:36Z",
+      "side": 1,
+      "message": "Obsolete",
+      "parentUuid": "b05c4026_b30765e3",
+      "range": {
+        "startLine": 115,
+        "startChar": 1,
+        "endLine": 115,
+        "endChar": 13
+      },
+      "revId": "22e33e0d9748ca84e107f0d6c9fa8a19e8c73634",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7826c127_c36ad290",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce665666_b204c2ad",
+        "filename": "gong/gn/build/loader.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-17T06:59:36Z",
+      "side": 1,
+      "message": "No? host_os and cpu must be available prior to exec? https://source.chromium.org/gn/gn/+/main:examples/simple_build/build/BUILDCONFIG.gn;l\u003d18;drc\u003d981f46c64d1456d2083b1a2fa1367e753e0cdc1b\n\nSee also https://source.chromium.org/gn/gn/+/main:src/gn/args.cc;l\u003d22-30;drc\u003d81dab9f25cb2381400c237fdea7030d5068f9a73\n\nHowever target_ and current_ seem like they can be left blank by default because the BUILDCONFIG.gn will override if unset",
+      "parentUuid": "7826c127_c36ad290",
+      "range": {
+        "startLine": 126,
+        "startChar": 3,
+        "endLine": 128,
+        "endChar": 20
+      },
+      "revId": "22e33e0d9748ca84e107f0d6c9fa8a19e8c73634",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "179bd478_b1212622",
@@ -60,6 +108,30 @@
       "writtenOn": "2025-12-17T06:50:08Z",
       "side": 1,
       "message": "ditto",
+      "range": {
+        "startLine": 129,
+        "startChar": 1,
+        "endLine": 129,
+        "endChar": 14
+      },
+      "revId": "22e33e0d9748ca84e107f0d6c9fa8a19e8c73634",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e8b9427d_cf7d54e8",
+        "filename": "gong/gn/build/loader.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 129,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-17T06:59:36Z",
+      "side": 1,
+      "message": "Obsolete",
+      "parentUuid": "179bd478_b1212622",
       "range": {
         "startLine": 129,
         "startChar": 1,

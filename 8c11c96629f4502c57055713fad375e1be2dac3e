@@ -34,6 +34,23 @@
       "parentUuid": "12c57f7f_3ff1ba3f",
       "revId": "8c11c96629f4502c57055713fad375e1be2dac3e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b5e471e_37107b25",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-17T01:22:26Z",
+      "side": 1,
+      "message": "Looks like we are missing CheckGoModTidy presubmit check in our repo? \nhttps://source.chromium.org/chromium/infra/infra_superproject/+/main:infra/go/src/go.chromium.org/luci/PRESUBMIT.py;l\u003d92;drc\u003d50b7bd75850311895fac95eb602df392d982345f",
+      "revId": "8c11c96629f4502c57055713fad375e1be2dac3e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

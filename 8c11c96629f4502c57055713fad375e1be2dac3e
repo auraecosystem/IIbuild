@@ -16,6 +16,24 @@
       "message": "FYIT, I\u0027ve already done this as part of crrev.com/c/7267664",
       "revId": "8c11c96629f4502c57055713fad375e1be2dac3e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1664e7d1_0631576b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2025-12-17T01:19:35Z",
+      "side": 1,
+      "message": "Ah, actually, good idea to split this into two CLs, so that if we have to rollback, the go.mod / go.sum changes don\u0027t cause issues! Thanks :)",
+      "parentUuid": "12c57f7f_3ff1ba3f",
+      "revId": "8c11c96629f4502c57055713fad375e1be2dac3e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

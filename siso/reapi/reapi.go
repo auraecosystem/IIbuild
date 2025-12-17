@@ -73,6 +73,10 @@ type Option struct {
 	// with WaitExecution to mitigate grpc/network issue.
 	KeepExecStream bool
 
+	// Threshold that decides whether to use ByteStream API instead of
+	// BatchReadBlobs if blob size is bigger than this.
+	ByteStreamReadThreshold int64
+
 	ConnPool        int
 	KeepAliveParams keepalive.ClientParameters
 
@@ -131,6 +135,8 @@ func (o *Option) RegisterFlags(fs *flag.FlagSet, envs map[string]string) {
 	fs.BoolVar(&o.EnableGRPCCompression, o.Prefix+"_enable_grpc_compression", false, "enable grpc compression.  if enabled, blob-level compression will be forcibly disabled."+purpose)
 
 	fs.BoolVar(&o.KeepExecStream, o.Prefix+"_keep_exec_stream", false, "keep Execute stream open as long as possible")
+
+	fs.Int64Var(&o.ByteStreamReadThreshold, o.Prefix+"_byte_stream_read_threshold", 2*1024*1024, "if blob size >= threshold, use ByteStream API (compression-aware)"+purpose)
 
 	fs.IntVar(&o.ConnPool, o.Prefix+"_grpc_conn_pool", 25, "grpc connection pool")
 

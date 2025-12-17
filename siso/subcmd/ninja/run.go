@@ -1,0 +1,709 @@
+// Copyright 2024 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package ninja
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"maps"
+	"math"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"slices"
+	"strings"
+	"sync"
+	"time"
+
+	log "github.com/golang/glog"
+	"github.com/google/uuid"
+	"go.opentelemetry.io/otel"
+	"golang.org/x/sync/errgroup"
+
+	"go.chromium.org/build/siso/auth/cred"
+	"go.chromium.org/build/siso/build"
+	"go.chromium.org/build/siso/build/ninjabuild"
+	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/o11y/monitoring"
+	"go.chromium.org/build/siso/o11y/resultstore"
+	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/merkletree"
+	"go.chromium.org/build/siso/signals"
+	"go.chromium.org/build/siso/toolsupport/artfsutil"
+	"go.chromium.org/build/siso/toolsupport/cogutil"
+	"go.chromium.org/build/siso/toolsupport/ninjautil"
+	"go.chromium.org/build/siso/toolsupport/watchmanutil"
+	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/siso/version"
+)
+
+// File name of siso metadata file.
+// This file is read by ninjalog_uploader.py, in order to populate metadata.
+const sisoMetadataFilename = "siso_metadata.json"
+
+// SisoMetadata contains metadata that is populated directly by siso.
+type SisoMetadata struct {
+	// SisoVersion is the SemVer of siso.
+	SisoVersion string `json:"siso_version"`
+	// StartTime is the time that the ninja build started.
+	StartTime time.Time `json:"start_time"`
+	// BuildID is the Ninja build ID used for analytics and identification.
+	BuildID string `json:"build_id"`
+	// Targets of the build.
+	Targets []string `json:"targets,omitempty"`
+	// MetricsLabels are arbitrary labels for the build.
+	MetricsLabels map[string]string `json:"metrics_labels,omitempty"`
+}
+
+func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
+	// Cleanup functions to run after serial cleanups in parallel.
+	// This mostly exists for logger and metrics functions cleanup.
+	// Each of these functions take about 1 second on no-op builds to finish,
+	// so to speed things up these 2 cleanups run in parallel, reducing 1 second or above from the build times.
+	var pCleanups []func()
+
+	defer func() {
+		var wg sync.WaitGroup
+		spin := ui.Default.NewSpinner()
+		spin.Start("shutdown cloud logging/monitoring")
+		for _, cleanup := range pCleanups {
+			wg.Go(cleanup)
+		}
+		wg.Wait()
+		spin.Stop(nil)
+	}()
+
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer signals.HandleInterrupt(ctx, func() {
+		cancel(errInterrupted{})
+	})()
+	err = c.debugMode.check()
+	if err != nil {
+		return stats, flagError{err: err}
+	}
+	switch c.subtool {
+	case "":
+	case "list":
+		return stats, flagError{
+			err: errors.New(`ninja subtools:
+  commands   Use "siso query commands" instead
+  deps       Use "siso query deps" instead
+  inputs     Use "siso query inputs" instead
+  targets    Use "siso query targets" instead
+  cleandead  clean built files that are no longer produced by the manifest`),
+		}
+	case "commands":
+		return stats, flagError{
+			err: errors.New("use `siso query commands` instead"),
+		}
+	case "deps":
+		return stats, flagError{
+			err: errors.New("use `siso query deps` instead"),
+		}
+	case "inputs":
+		return stats, flagError{
+			err: errors.New("use `siso query inputs` instead"),
+		}
+	case "targets":
+		return stats, flagError{
+			err: errors.New("use `siso query targets` instead"),
+		}
+
+	case "cleandead":
+		c.cleandead = true
+	default:
+		return stats, flagError{err: fmt.Errorf("unknown tool %q", c.subtool)}
+	}
+
+	if c.ninjaJobs >= 0 {
+		ui.Default.Warningf("-j is not supported. use -remote_jobs and -local_jobs instead\n")
+	}
+	if c.ninjaLoadLimit >= 0 {
+		ui.Default.Warningf("-l is not supported.\n")
+	}
+	if c.failuresAllowed <= 0 {
+		c.failuresAllowed = math.MaxInt
+	}
+	if c.failuresAllowed > 1 {
+		c.fastLastFailure = false
+	}
+
+	if c.adjustWarn != "" {
+		ui.Default.Warningf("-w is specified. but not supported. b/288807840\n")
+	}
+
+	if c.offline {
+		ui.Default.Warningf(ui.SGR(ui.Red, "offline mode\n"))
+		clog.Warningf(ctx, "offline mode")
+		c.reopt = new(reapi.Option)
+		c.reopt.Insecure = true
+		c.projectID = ""
+		c.enableCollector = false
+		c.enableCloudLogging = false
+		c.enableResultstore = false
+		c.enableCloudProfiler = false
+		c.enableCloudTrace = false
+		c.enableCloudMonitoring = false
+		c.reproxyAddr = ""
+	}
+
+	execRoot, err := c.initWorkdirs(ctx)
+	if err != nil {
+		return stats, err
+	}
+
+	if c.stateDir != "." && c.fsopt.StateFile != "" {
+		c.fsopt.StateFile = filepath.Join(c.stateDir, c.fsopt.StateFile)
+	}
+	lockFilename := filepath.Join(c.stateDir, ".siso_lock")
+	if !c.dryRun {
+		lock, err := newLockFile(ctx, lockFilename)
+		switch {
+		case errors.Is(err, errors.ErrUnsupported):
+			clog.Warningf(ctx, "lockfile is not supported")
+		case err != nil:
+			return stats, err
+		default:
+			var owner string
+			spin := ui.Default.NewSpinner()
+			for {
+				err = lock.Lock()
+				alreadyLocked := &errAlreadyLocked{}
+				if errors.As(err, &alreadyLocked) {
+					if owner != alreadyLocked.owner {
+						if owner != "" {
+							spin.Done("lock holder %s completed", owner)
+						}
+						owner = alreadyLocked.owner
+						spin.Start("waiting for lock holder %s..", owner)
+					}
+					select {
+					case <-ctx.Done():
+						return stats, context.Cause(ctx)
+					case <-time.After(500 * time.Millisecond):
+						continue
+					}
+				} else if err != nil {
+					spin.Stop(err)
+					return stats, err
+				}
+				if owner != "" {
+					spin.Done("lock holder %s completed", owner)
+				}
+				break
+			}
+			defer func() {
+				err := lock.Unlock()
+				if err != nil {
+					ui.Default.Errorf("failed to unlock %s: %v\n", lockFilename, err)
+				}
+				err = lock.Close()
+				if err != nil {
+					ui.Default.Errorf("failed to close %s: %v\n", lockFilename, err)
+				}
+			}()
+		}
+	}
+
+	err = c.initLogDir(ctx)
+	if err != nil {
+		return stats, err
+	}
+	clog.Infof(ctx, "siso log dir=%s", c.logDir)
+
+	resetCrashOutput, err := c.setupCrashOutput(ctx)
+	if err != nil {
+		return stats, err
+	}
+	defer resetCrashOutput()
+
+	buildPath := build.NewPath(execRoot, c.dir)
+
+	// compute default limits based on fstype of work dir (e.g. artfs),
+	// not of exec root.
+	limits := build.DefaultLimits(ctx)
+	if c.localJobs > 0 {
+		limits.Local = c.localJobs
+	}
+	if c.remoteJobs > 0 {
+		limits.Remote = c.remoteJobs
+		limits.REWrap = c.remoteJobs
+	}
+	if !c.fastLocal {
+		limits.FastLocal = 0
+		limits.StartLocal = 0
+	}
+
+	if err = uuid.Validate(c.buildID); err != nil {
+		return stats, flagError{err: fmt.Errorf("%q is an invalid build ID. -build_id must be a UUID", c.buildID)}
+	}
+	if len(c.jobID) > 1024 {
+		return stats, flagError{err: fmt.Errorf("-job_id length must be less than 1024")}
+	}
+
+	projectID := c.reopt.UpdateProjectID(c.projectID)
+
+	var credential cred.Cred
+	if !c.offline && (c.reopt.NeedCred() || c.enableCloudLogging || c.enableResultstore || c.enableCloudProfiler || c.enableCloudTrace || c.enableCloudMonitoring) {
+		// TODO: can be async until cred is needed?
+		spin := ui.Default.NewSpinner()
+		spin.Start("init credentials by %q", c.authOpts.Type)
+		credential, err = cred.New(ctx, c.reopt.ServiceURI(), c.authOpts)
+		if err != nil {
+			spin.Stop(errors.New(""))
+			return stats, err
+		}
+		spin.Stop(nil)
+	}
+	if c.enableCloudLogging {
+		spin := ui.Default.NewSpinner()
+		spin.Start("init cloud logging")
+		logCtx, loggerURL, done, err := c.initCloudLogging(ctx, projectID, execRoot, credential)
+		spin.Stop(err)
+		if err != nil {
+			// b/335295396 Compile step hitting write requests quota
+			// rather than build fails, fallback to glog.
+			ui.Default.Warningf("fallback to glog\n")
+			c.enableCloudLogging = false
+		} else {
+			// use stderr for confirm no-op step. b/288534744
+			ui.Default.Warningf("%s\n", loggerURL)
+			pCleanups = append(pCleanups, done)
+			ctx = logCtx
+		}
+	}
+	// logging is ready.
+	var properties resultstore.Properties
+	properties.Add("dir", c.dir)
+	info := cpuinfo()
+	clog.Infof(ctx, "%s", info)
+	properties.Add("cpu", info)
+	info = gcinfo()
+	clog.Infof(ctx, "%s", info)
+	properties.Add("memgc", info)
+
+	clog.Infof(ctx, "siso version %s", c.version)
+
+	ver, err := version.Current()
+	if err != nil {
+		clog.Warningf(ctx, "version err: %v", err)
+	} else if ver.IsProdCIPD() {
+		clog.Infof(ctx, "CIPD package name: %s", ver.CIPD.PackageName)
+		clog.Infof(ctx, "CIPD instance ID: %s", ver.CIPD.InstanceID)
+		properties.Add("cipd_package_name", ver.CIPD.PackageName)
+		properties.Add("cipd_instance_id", ver.CIPD.InstanceID)
+	} else if ver.Build != nil {
+		clog.Infof(ctx, "Go version: %s", ver.Build.GoVersion)
+		properties.Add("go_version", ver.Build.GoVersion)
+		clog.Infof(ctx, "module %s %s %s", ver.Build.Main.Path, ver.Build.Main.Version, ver.Build.Main.Sum)
+		properties.Add("go_module_path", ver.Build.Main.Path)
+		properties.Add("go_module_version", ver.Build.Main.Version)
+		properties.Add("go_module_sum", ver.Build.Main.Sum)
+		bs := ver.BuildSettings()
+		for _, k := range slices.Sorted(maps.Keys(bs)) {
+			v := bs[k]
+			clog.Infof(ctx, "%s=%s", k, v)
+			properties.Add(k, v)
+		}
+	}
+	c.checkResourceLimits(ctx, limits)
+
+	properties.Add("job_id", c.jobID)
+	clog.Infof(ctx, "job id: %q", c.jobID)
+	clog.Infof(ctx, "build id: %q", c.buildID)
+	clog.Infof(ctx, "project id: %q", projectID)
+	clog.Infof(ctx, "commandline %q", os.Args)
+	clog.Infof(ctx, "is_terminal=%t fast_nop=%t fast_local=%t fast_last_failure=%t fast_exit=%t", ui.IsTerminal(), c.fastNop, c.fastLocal, c.fastLastFailure, c.fastExit)
+
+	spin := ui.Default.NewSpinner()
+
+	if c.enableResultstore {
+		c.resultstoreUploader, err = resultstore.New(ctx, resultstore.Options{
+			InvocationID:  c.buildID,
+			Invocation:    c.invocation(ctx, c.buildID, projectID, execRoot, properties),
+			ClientOptions: credential.ClientOptions(),
+		})
+		if err != nil {
+			return stats, err
+		}
+		ui.Default.Warningf("https://btx.cloud.google.com/invocations/%s\n", c.buildID)
+		defer func() {
+			spin.Start("finishing upload to resultstore")
+			exitCode := 0
+			if err != nil {
+				exitCode = 1
+			}
+			cerr := c.resultstoreUploader.Close(ctx, exitCode)
+			if cerr != nil {
+				clog.Warningf(ctx, "failed to close resultstore: %v", cerr)
+			}
+			spin.Stop(cerr)
+		}()
+	}
+	if c.enableCloudProfiler {
+		c.initCloudProfiler(ctx, projectID, credential)
+	}
+	metricsLabels := make(map[string]string)
+	for l := range strings.SplitSeq(c.metricsLabels, ",") {
+		kv := strings.Split(l, "=")
+		if len(kv) != 2 {
+			clog.Warningf(ctx, "metrics label must be in the form key=value. got %q", l)
+			continue
+		}
+		metricsLabels[kv[0]] = kv[1]
+	}
+	if c.enableCloudMonitoring && c.reproxyAddr == "" {
+		metricsProject := projectID
+		if c.metricsProject != "" {
+			metricsProject = c.metricsProject
+		}
+		e, err := c.initCloudMonitoring(ctx, credential, metricsProject, projectID, metricsLabels)
+		if err != nil {
+			return stats, err
+		}
+		// Export all the metrics before shutting down as we still need the cloud logger to be present.
+		defer func() {
+			// Report build metrics.
+			var cacheHitRatio float64
+			if stats.CacheHit+stats.Remote > 0 {
+				cacheHitRatio = float64(stats.CacheHit) / float64(stats.CacheHit+stats.Remote)
+			}
+			isErr := err != nil && !errors.Is(err, errNothingToDo)
+			monitoring.ExportBuildMetrics(ctx, time.Since(c.started), cacheHitRatio, isErr)
+		}()
+		pCleanups = append(pCleanups, func() {
+			// Cloud logger is getting shut down in parallel, report locally.
+			otel.SetErrorHandler(otel.ErrorHandlerFunc(func(err error) {
+				log.Warningf("failed to export to OpenTelemetry: %v", err)
+			}))
+			shutdownStart := time.Now()
+			cerr := e.Shutdown(ctx)
+			shutdownDuration := time.Since(shutdownStart)
+			log.Infof("cloud monitoring shutdown took: %s", shutdownDuration)
+			if cerr != nil {
+				log.Warningf("failed to close Cloud monitoring exporter: %v", cerr)
+			}
+		})
+	}
+	var traceExporter *trace.Exporter
+	if c.enableCloudTrace {
+		traceExporter = c.initCloudTrace(ctx, projectID, credential)
+		defer func() {
+			closeStart := time.Now()
+			traceExporter.Close(ctx)
+			closeDuration := time.Since(closeStart)
+			clog.Infof(ctx, "cloud trace shutdown took: %s", closeDuration)
+		}()
+	}
+	// upload build pprof
+
+	targets := c.Flags.Args()
+	config, err := c.initConfig(ctx, execRoot, targets)
+	if err != nil {
+		return stats, err
+	}
+
+	failedTargetsFilename := filepath.Join(c.stateDir, failedTargetsFile)
+
+	var eg errgroup.Group
+	var localDepsLog *ninjautil.DepsLog
+	eg.Go(func() error {
+		depsLog, err := c.initDepsLog(ctx)
+		if err != nil {
+			return err
+		}
+		localDepsLog = depsLog
+		return nil
+	})
+
+	if err := c.reopt.CheckValid(); err == nil {
+		ui.Default.Infof(fmt.Sprintf("use %s\n", c.reopt))
+	} else {
+		if c.strictRemote {
+			return stats, flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --strict_remote: %w", err)}
+		}
+		if c.remoteJobs > 0 && c.reproxyAddr == "" {
+			return stats, flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --remote_jobs=%d: %w", c.remoteJobs, err)}
+		}
+	}
+	ds, err := c.initDataSource(ctx, credential)
+	if err != nil {
+		return stats, err
+	}
+	defer func() {
+		err := ds.Close(ctx)
+		if err != nil {
+			clog.Errorf(ctx, "close datasource: %v", err)
+		}
+	}()
+	c.fsopt.DataSource = ds
+	c.fsopt.OutputLocal, err = c.initOutputLocal()
+	if err != nil {
+		return stats, err
+	}
+	if c.logDir == "." || c.logDir == filepath.Join(execRoot, c.dir) {
+		cwd := filepath.Join(execRoot, c.dir)
+		// ignore siso files not to be captured by ReadDir
+		// (i.g. scandeps for -I.)
+		clog.Infof(ctx, "ignore siso files in %s", cwd)
+		c.fsopt.Ignore = func(ctx context.Context, fname string) bool {
+			dir, base := filepath.Split(fname)
+			// allow siso prefix in other dir.
+			// e.g. siso.gni exists in build/config/siso.
+			if filepath.Clean(dir) != cwd {
+				return false
+			}
+			if strings.HasPrefix(base, ".siso_") {
+				return true
+			}
+			if strings.HasPrefix(base, "siso.") {
+				return true
+			}
+			if strings.HasPrefix(base, "siso_") {
+				return true
+			}
+			if base == ".ninja_log" {
+				return true
+			}
+			return false
+		}
+	} else {
+		// expect logDir is out of exec root.
+		clog.Infof(ctx, "ignore .ninja_log")
+		ninjaLogFname := filepath.Join(execRoot, c.dir, ".ninja_log")
+		c.fsopt.Ignore = func(ctx context.Context, fname string) bool {
+			return fname == ninjaLogFname
+		}
+	}
+	cogfs, err := cogutil.New(ctx, execRoot)
+	if err != nil && !errors.Is(err, errors.ErrUnsupported) {
+		clog.Warningf(ctx, "unable to use cog? %v", err)
+	}
+	if cogfs != nil {
+		ui.Default.PrintLines(ui.SGR(ui.Yellow, fmt.Sprintf("build in cog: %s\n", cogfs.Info())))
+		c.fsopt.CogFS = cogfs
+	}
+	if c.artfsDir != "" && c.artfsEndpoint != "" {
+		artfs, err := artfsutil.New(ctx, c.artfsDir, c.artfsEndpoint)
+		if err != nil {
+			return stats, err
+		}
+		ui.Default.PrintLines(ui.SGR(ui.Yellow, "build on artfs\n"))
+		c.fsopt.ArtFS = artfs
+	}
+
+	if fsmonitor := os.Getenv("SISO_FSMONITOR"); fsmonitor != "" {
+		var fsmonitorPath string
+		if !filepath.IsAbs(fsmonitor) {
+			fsmonitorPath, err = exec.LookPath(fsmonitor)
+			if err != nil {
+				clog.Warningf(ctx, "failed to find fsmonitor %q: %v", fsmonitor, err)
+				ui.Default.Warningf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("SISO_FSMONITOR=%q: failed %v\n", fsmonitor, err)))
+			}
+		} else {
+			fsmonitorPath = fsmonitor
+		}
+		if fsmonitorPath != "" {
+			fsm := strings.TrimSuffix(filepath.Base(fsmonitor), filepath.Ext(fsmonitor))
+			switch fsm {
+			case "watchman":
+				fsm, err := watchmanutil.New(ctx, fsmonitorPath, execRoot)
+				if err != nil {
+					clog.Warningf(ctx, "failed to initialize watchman: %v", err)
+					ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("SISO_FSMONITOR=watchman: failed %v\n", err)))
+				} else {
+					ui.Default.Infof(ui.SGR(ui.Yellow, fmt.Sprintf("use watchman as fsmonitor: %s\n", fsmonitorPath)))
+					c.fsopt.FSMonitor = fsm
+				}
+			default:
+				ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("unknown SISO_FSMONITOR=%q (%q)\n", fsmonitor, fsm)))
+			}
+		}
+	}
+
+	spin.Start("loading fs state")
+
+	hashFS, err := hashfs.New(ctx, *c.fsopt)
+	spin.Stop(err)
+	if err != nil {
+		return stats, err
+	}
+	defer func() {
+		if c.dryRun {
+			return
+		}
+		if c.subtool != "" {
+			// don't modify .siso_failed_targets by subtool
+			return
+		}
+		if c.prepare {
+			// don't modify .siso_failed_targets for prepare (ide query).
+			return
+		}
+		if err != nil {
+			// Even when batch mode, it records failed targets.
+			// It will be read by Chromium recipe.
+			var errBuild buildError
+			if !errors.As(err, &errBuild) {
+				return
+			}
+			var stepError build.StepError
+			if !errors.As(errBuild.err, &stepError) {
+				rerr := os.Remove(logFilename(c.logDir, c.failedCommandsFile, ""))
+				if rerr != nil {
+					clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
+				}
+				return
+			}
+			// store failed targets only when build steps failed.
+			// i.e., don't store with error like context canceled, etc.
+			clog.Infof(ctx, "record failed targets: %q", stepError.Target)
+			serr := saveTargets(failedTargetsFilename, targets, []string{stepError.Target})
+			if serr != nil {
+				clog.Warningf(ctx, "failed to save failed targets: %v", serr)
+				return
+			}
+		} else {
+			rerr := os.Remove(logFilename(c.logDir, c.failedCommandsFile, ""))
+			if rerr != nil {
+				clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
+			}
+		}
+	}()
+	defer func() {
+		hashFS.SetBuildTargets(ctx, targets, !c.dryRun && c.subtool == "" && !c.prepare && err == nil)
+		err := hashFS.Close(ctx)
+		if err != nil {
+			clog.Errorf(ctx, "close hashfs: %v", err)
+		}
+	}()
+	hashFSErr := hashFS.LoadErr()
+	if hashFSErr != nil {
+		ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("unable to do incremental build as fs state is corrupted: %v\n", hashFSErr)))
+	}
+
+	_, err = os.Stat(failedTargetsFilename)
+	lastFailed := err == nil
+	isClean := hashFS.IsClean(targets)
+	clog.Infof(ctx, "hashfs loaderr: %v clean: %t (%q) last failed: %t", hashFSErr, isClean, targets, lastFailed)
+	// In prepare mode for ide_query, it won't record .siso_failed_targets
+	// and won't match with .siso_fs_state.
+	// in this case, don't shortcut noop build, but better to check
+	// build graph again.
+	if !c.clobber && c.fastNop && !c.dryRun && !c.debugMode.Explain && c.subtool != "cleandead" && !c.prepare && hashFSErr == nil && isClean && !lastFailed {
+		// TODO: better to check digest of .siso_fs_state?
+		return stats, errNothingToDo
+	}
+
+	if c.resultstoreUploader != nil {
+		defer func() {
+			var ents []merkletree.Entry
+
+			var files []string
+			if c.metricsJSON != "" {
+				files = append(files, c.metricsJSON)
+			}
+			// TODO(b/329564182): add other files? e.g. siso_output, siso_trace.json etc.
+			if len(files) != 0 {
+				var err error
+				ents, err = hashFS.Entries(ctx, filepath.Join(execRoot, c.dir), files)
+				if err != nil {
+					clog.Warningf(ctx, "failed to get entries for %q: %v", files, err)
+				}
+			}
+			ents = append(ents, merkletree.Entry{
+				Name: "build.log",
+				Data: c.resultstoreUploader.BuildLogData(),
+			})
+			spin.Start("uploading to resultstore")
+			uerr := c.resultstoreUploader.UploadFiles(ctx, ents)
+			if uerr != nil {
+				clog.Warningf(ctx, "failed to upload results: %v", uerr)
+			}
+			spin.Stop(uerr)
+		}()
+	}
+
+	bopts, done, err := c.initBuildOpts(ctx, projectID, buildPath, config, ds, hashFS, limits, traceExporter)
+	if err != nil {
+		return stats, err
+	}
+	defer done(&err)
+	spin.Start("loading/recompacting deps log")
+	err = eg.Wait()
+	spin.Stop(err)
+	if localDepsLog != nil {
+		defer localDepsLog.Close()
+	}
+	// TODO(b/286501388): init concurrently for .siso_config/.siso_filegroups, build.ninja.
+	if c.fsopt.KeepTainted {
+		tainted := hashFS.TaintedFiles()
+		if len(tainted) == 0 {
+			ui.Default.Warningf(ui.SGR(ui.Yellow, "no tainted generated files:\n"))
+		} else if len(tainted) < 5 {
+			ui.Default.Warningf(ui.SGR(ui.Yellow, fmt.Sprintf("keep %d tainted files:\n %s\n", len(tainted), strings.Join(tainted, "\n "))))
+		} else {
+			ui.Default.Warningf(ui.SGR(ui.Yellow, fmt.Sprintf("keep %d tainted files:\n %s\n ...more\n", len(tainted), strings.Join(tainted, "\n "))))
+		}
+	}
+
+	c.checkBuildNinja(ctx, buildPath, config, hashFS, localDepsLog, bopts)
+
+	spin.Start("load siso config")
+	stepConfig, err := ninjabuild.NewStepConfig(ctx, config, buildPath, hashFS, c.fname, c.stateDir)
+	if err != nil {
+		spin.Stop(err)
+		return stats, err
+	}
+	spin.Stop(nil)
+	spin.Start(fmt.Sprintf("load %s", c.fname))
+	nstate, err := ninjabuild.Load(ctx, c.fname, buildPath)
+	if err != nil {
+		spin.Stop(errors.New(""))
+		return stats, err
+	}
+	spin.Stop(nil)
+
+	graph := ninjabuild.NewGraph(ctx, c.fname, nstate, config, buildPath, hashFS, stepConfig, localDepsLog)
+
+	var lastFailedTargets []string
+	if c.fastLastFailure && !c.clobber {
+		lastFailedTargets, _ = checkTargets(ctx, failedTargetsFilename, targets)
+		if len(lastFailedTargets) > 0 {
+			bopts.LastFailureTargets = lastFailedTargets
+			ui.Default.PrintLines(fmt.Sprintf(ui.SGR(ui.Yellow, "Prioritizing last failed targets: %s\n"), lastFailedTargets))
+		}
+	}
+	err = os.Remove(failedTargetsFilename)
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		clog.Warningf(ctx, "failed to remove %s: %v", failedTargetsFilename, err)
+	}
+
+	sisoMetadata := SisoMetadata{
+		SisoVersion:   c.version,
+		StartTime:     c.started,
+		BuildID:       c.buildID,
+		Targets:       targets,
+		MetricsLabels: metricsLabels,
+	}
+	j, err := json.Marshal(sisoMetadata)
+	if err != nil {
+		return stats, err
+	}
+	if err := os.WriteFile(filepath.Join(c.logDir, sisoMetadataFilename), j, 0644); err != nil {
+		return stats, err
+	}
+
+	return runNinja(ctx, c.fname, graph, bopts, targets, runNinjaOpts{
+		cleandead:     c.cleandead,
+		subtool:       c.subtool,
+		enableStatusz: true,
+	})
+}

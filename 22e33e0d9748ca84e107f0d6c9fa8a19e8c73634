@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b05c4026_b30765e3",
+        "filename": "gong/gn/build/loader.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-17T06:50:08Z",
+      "side": 1,
+      "message": "Maybe var instead?",
+      "range": {
+        "startLine": 115,
+        "startChar": 1,
+        "endLine": 115,
+        "endChar": 13
+      },
+      "revId": "22e33e0d9748ca84e107f0d6c9fa8a19e8c73634",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7826c127_c36ad290",
+        "filename": "gong/gn/build/loader.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-17T06:50:08Z",
+      "side": 1,
+      "message": "Maybe we want to resolve first and then start setting stuff?",
+      "range": {
+        "startLine": 126,
+        "startChar": 3,
+        "endLine": 128,
+        "endChar": 20
+      },
+      "revId": "22e33e0d9748ca84e107f0d6c9fa8a19e8c73634",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "179bd478_b1212622",
+        "filename": "gong/gn/build/loader.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 129,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-17T06:50:08Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 129,
+        "startChar": 1,
+        "endLine": 129,
+        "endChar": 14
+      },
+      "revId": "22e33e0d9748ca84e107f0d6c9fa8a19e8c73634",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

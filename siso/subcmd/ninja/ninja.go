@@ -23,11 +23,9 @@ import (
 	"runtime"
 	"runtime/debug"
 	"slices"
-	"sort"
 	"strconv"
 	"strings"
 	"sync"
-	"text/tabwriter"
 	"time"
 
 	"cloud.google.com/go/compute/metadata"
@@ -37,7 +35,6 @@ import (
 	log "github.com/golang/glog"
 	"github.com/google/subcommands"
 	"github.com/google/uuid"
-	"github.com/klauspost/cpuid/v2"
 	"go.opentelemetry.io/otel"
 	"go.opentelemetry.io/otel/exporters/otlp/otlpmetric/otlpmetricgrpc"
 	smetric "go.opentelemetry.io/otel/sdk/metric"
@@ -314,15 +311,15 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 				msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
 			}
 			ui.Default.Errorf("\n%6s %s: %d done, %d failed, %d remaining - %.02f/s\n %v\n", dur, msgPrefix, stats.Done-stats.Skipped, stats.Fail, stats.Total-stats.Done, sps, errBuild.err)
-			suggest := fmt.Sprintf("see %s for full command line and output", c.logFilename(c.outputLogFile, c.startDir))
+			suggest := fmt.Sprintf("see %s for full command line and output", logFilename(c.logDir, c.outputLogFile, c.startDir))
 			if c.sisoInfoLog != "" {
-				suggest += fmt.Sprintf("\n or %s", c.logFilename(c.sisoInfoLog, c.startDir))
+				suggest += fmt.Sprintf("\n or %s", logFilename(c.logDir, c.sisoInfoLog, c.startDir))
 			}
-			failedCommandsFile := c.logFilename(c.failedCommandsFile, "")
+			failedCommandsFile := logFilename(c.logDir, c.failedCommandsFile, "")
 			if failedCommandsFile != "" {
 				_, err := os.Stat(failedCommandsFile)
 				if err == nil {
-					suggest += fmt.Sprintf("\nuse %s to re-run failed commands", c.logFilename(c.failedCommandsFile, c.startDir))
+					suggest += fmt.Sprintf("\nuse %s to re-run failed commands", logFilename(c.logDir, c.failedCommandsFile, c.startDir))
 				}
 			}
 			if ui.IsTerminal() {
@@ -349,35 +346,6 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	}
 	ui.Default.Warningf("%6s %s: %d steps - %.02f/s\n", dur, msgPrefix, stats.Done-stats.Skipped, sps)
 	return subcommands.ExitSuccess
-}
-
-// parse flags without stopping at non flags.
-func parseFlagsFully(flagSet *flag.FlagSet) error {
-	var targets []string
-	for {
-		args := flagSet.Args()
-		if len(args) == 0 {
-			break
-		}
-		argsRemaining := len(args)
-		for i, arg := range args {
-			if !strings.HasPrefix(arg, "-") {
-				targets = append(targets, arg)
-				argsRemaining--
-				continue
-			}
-			err := flagSet.Parse(args[i:])
-			if err != nil {
-				return err
-			}
-			break
-		}
-		if argsRemaining == 0 {
-			break
-		}
-	}
-	// targets are non-flags. set it to Args.
-	return flagSet.Parse(targets)
 }
 
 const (
@@ -907,7 +875,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 			}
 			var stepError build.StepError
 			if !errors.As(errBuild.err, &stepError) {
-				rerr := os.Remove(c.logFilename(c.failedCommandsFile, ""))
+				rerr := os.Remove(logFilename(c.logDir, c.failedCommandsFile, ""))
 				if rerr != nil {
 					clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
 				}
@@ -922,7 +890,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 				return
 			}
 		} else {
-			rerr := os.Remove(c.logFilename(c.failedCommandsFile, ""))
+			rerr := os.Remove(logFilename(c.logDir, c.failedCommandsFile, ""))
 			if rerr != nil {
 				clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
 			}
@@ -1705,35 +1673,8 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 	}, nil
 }
 
-// logFilename returns siso's log filename relative to startDir, or absolute path.
-func (c *Command) logFilename(fname, startDir string) string {
-	if fname == "" {
-		return ""
-	}
-	if !filepath.IsAbs(fname) {
-		fname = filepath.Join(c.logDir, fname)
-	}
-	if startDir == "" {
-		return fname
-	}
-	rel, err := filepath.Rel(startDir, fname)
-	if err != nil || !filepath.IsLocal(rel) {
-		return fname
-	}
-	return "." + string(os.PathSeparator) + rel
-}
-
-// glogFilename returns filename of glog logfile. i.e. siso.INFO.
-func (c *Command) glogFilename() string {
-	logFilename := "siso.INFO"
-	if runtime.GOOS == "windows" {
-		logFilename = "siso.exe.INFO"
-	}
-	return filepath.Join(c.logDir, logFilename)
-}
-
 func (c *Command) logWriter(ctx context.Context, fname string) (io.Writer, func(errp *error), error) {
-	fname = c.logFilename(fname, "")
+	fname = logFilename(c.logDir, fname, "")
 	if fname == "" {
 		return nil, func(*error) {}, nil
 	}
@@ -1749,15 +1690,6 @@ func (c *Command) logWriter(ctx context.Context, fname string) (io.Writer, func(
 			*errp = cerr
 		}
 	}, nil
-}
-
-func defaultCacheDir() string {
-	d, err := os.UserCacheDir()
-	if err != nil {
-		log.Warningf("Failed to get user cache dir: %v", err)
-		return ""
-	}
-	return filepath.Join(d, "siso")
 }
 
 func rebuildManifest(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options) error {
@@ -1939,68 +1871,8 @@ func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, 
 	return stats, err
 }
 
-func dumpResourceUsageTable(semaTraces map[string]semaTrace) string {
-	var semaNames []string
-	for key := range semaTraces {
-		semaNames = append(semaNames, key)
-	}
-	sort.Strings(semaNames)
-	var lsb, usb strings.Builder
-	var needToShow bool
-	ltw := tabwriter.NewWriter(&lsb, 10, 8, 1, ' ', tabwriter.AlignRight)
-	utw := tabwriter.NewWriter(&usb, 10, 8, 1, ' ', tabwriter.AlignRight)
-	fmt.Fprintf(ltw, "resource/capa\tused(err)\twait-avg\t|   s m |\tserv-avg\t|   s m |\t\n")
-	fmt.Fprintf(utw, "resource/capa\tused(err)\twait-avg\t|   s m |\tserv-avg\t|   s m |\t\n")
-	for _, key := range semaNames {
-		t := semaTraces[key]
-		fmt.Fprintf(ltw, "%s\t%d(%d)\t%s\t%s\t%s\t%s\t\n", t.name, t.n, t.nerr, t.waitAvg.Round(time.Millisecond), histogram(t.waitBuckets), t.servAvg.Round(time.Millisecond), histogram(t.servBuckets))
-		// bucket 5 = [1m,10m)
-		// bucket 6 = [10m,*)
-		if t.waitBuckets[5] > 0 || t.waitBuckets[6] > 0 || t.servBuckets[5] > 0 || t.servBuckets[6] > 0 {
-			needToShow = true
-			fmt.Fprintf(utw, "%s\t%d(%d)\t%s\t%s\t%s\t%s\t\n", t.name, t.n, t.nerr, ui.FormatDuration(t.waitAvg), histogram(t.waitBuckets), ui.FormatDuration(t.servAvg), histogram(t.servBuckets))
-		}
-	}
-	ltw.Flush()
-	utw.Flush()
-	if needToShow {
-		ui.Default.Infof("%s", usb.String())
-	}
-	return lsb.String()
-}
-
-var histchar = [...]string{"▂", "▃", "▄", "▅", "▆", "▇", "█"}
-
-func histogram(b [7]int) string {
-	max := 0
-	for _, n := range b {
-		if max < n {
-			max = n
-		}
-	}
-	var sb strings.Builder
-	sb.WriteRune('|')
-	for _, n := range b {
-		if n <= 0 {
-			sb.WriteRune(' ')
-			continue
-		}
-		i := len(histchar) * n / (max + 1)
-		sb.WriteString(histchar[i])
-	}
-	sb.WriteRune('|')
-	return sb.String()
-}
-
-type semaTrace struct {
-	name                     string
-	n, nerr                  int
-	waitAvg, servAvg         time.Duration
-	waitBuckets, servBuckets [7]int
-}
-
 func (c *Command) logSymlink(ctx context.Context) error {
-	logFilename := c.glogFilename()
+	logFilename := glogFilename(c.logDir)
 	rotateFiles(ctx, logFilename)
 	logfiles, err := log.Names("INFO")
 	if err != nil {
@@ -2126,37 +1998,6 @@ func (s source) String() string {
 	return fmt.Sprintf("dataSource:%s", s.fname)
 }
 
-func rotateFiles(ctx context.Context, fname string) {
-	ext := filepath.Ext(fname)
-	fnameBase := strings.TrimSuffix(fname, ext)
-
-	oldestFilename := fmt.Sprintf("%s.9%s", fnameBase, ext)
-	fi, err := os.Lstat(oldestFilename)
-	if err == nil && fi.Mode().Type() == fs.ModeSymlink {
-		target, err := os.Readlink(oldestFilename)
-		if err == nil {
-			if !filepath.IsAbs(target) {
-				target = filepath.Join(filepath.Dir(oldestFilename), target)
-			}
-			err = os.Remove(target)
-			clog.Infof(ctx, "remove oldest log %s: %v", target, err)
-		}
-	}
-	// oldestFilename itself will be replaced with <base>.8<ext>.
-	for i := 8; i >= 0; i-- {
-		err := os.Rename(
-			fmt.Sprintf("%s.%d%s", fnameBase, i, ext),
-			fmt.Sprintf("%s.%d%s", fnameBase, i+1, ext))
-		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			clog.Warningf(ctx, "rotate %s %d->%d failed: %v", fname, i, i+1, err)
-		}
-	}
-	err = os.Rename(fname, fmt.Sprintf("%s.0%s", fnameBase, ext))
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		clog.Warningf(ctx, "rotate %s ->0 failed: %v", fname, err)
-	}
-}
-
 func (c *Command) initOutputLocal() (func(context.Context, string) bool, error) {
 	switch c.outputLocalStrategy {
 	case "full":
@@ -2203,116 +2044,6 @@ func (c *Command) newOTELMetricsExporter(ctx context.Context) *otlpmetricgrpc.Ex
 	}
 	clog.Infof(ctx, "OTEL metrics exporter to %s", collectorAddr)
 	return exporter
-}
-
-type lastTargets struct {
-	Targets []string `json:"targets,omitempty"`
-	Failed  []string `json:"failed,omitempty"`
-}
-
-func loadTargets(targetsFile string) ([]string, []string, error) {
-	buf, err := os.ReadFile(targetsFile)
-	if err != nil {
-		return nil, nil, err
-	}
-	var last lastTargets
-	err = json.Unmarshal(buf, &last)
-	if err != nil {
-		return nil, nil, fmt.Errorf("parse error %s: %w", targetsFile, err)
-	}
-	return last.Targets, last.Failed, nil
-}
-
-func saveTargets(targetsFile string, targets, failed []string) error {
-	v := lastTargets{
-		Targets: targets,
-		Failed:  failed,
-	}
-	buf, err := json.Marshal(v)
-	if err != nil {
-		return fmt.Errorf("marshal last targets: %w", err)
-	}
-	err = os.WriteFile(targetsFile, buf, 0644)
-	if err != nil {
-		return fmt.Errorf("save last targets: %w", err)
-	}
-	return nil
-}
-
-func checkTargets(ctx context.Context, lastTargetsFilename string, targets []string) ([]string, bool) {
-	lastTargets, failed, err := loadTargets(lastTargetsFilename)
-	if err != nil {
-		clog.Warningf(ctx, "checkTargets: %v", err)
-		return nil, false
-	}
-	if len(targets) != len(lastTargets) {
-		return nil, false
-	}
-	sort.Strings(targets)
-	sort.Strings(lastTargets)
-	for i := range targets {
-		if targets[i] != lastTargets[i] {
-			return nil, false
-		}
-	}
-	return failed, true
-}
-
-func argsGN(args, key string) string {
-	for line := range strings.SplitSeq(args, "\n") {
-		i := strings.Index(line, "#")
-		if i >= 0 {
-			line = line[:i]
-		}
-		line = strings.TrimSpace(line)
-		if line == "" {
-			continue
-		}
-		if !strings.HasPrefix(line, key) {
-			continue
-		}
-		value := strings.TrimPrefix(line, key)
-		value = strings.TrimSpace(value)
-		if !strings.HasPrefix(value, "=") {
-			continue
-		}
-		value = strings.TrimPrefix(value, "=")
-		return strings.TrimSpace(value)
-	}
-	return ""
-}
-
-func cpuinfo() string {
-	var sb strings.Builder
-	fmt.Fprintf(&sb, "cpu family=%d model=%d stepping=%d ", cpuid.CPU.Family, cpuid.CPU.Model, cpuid.CPU.Stepping)
-	fmt.Fprintf(&sb, "brand=%q vendor=%q ", cpuid.CPU.BrandName, cpuid.CPU.VendorString)
-	fmt.Fprintf(&sb, "physicalCores=%d threadsPerCore=%d logicalCores=%d ", cpuid.CPU.PhysicalCores, cpuid.CPU.ThreadsPerCore, cpuid.CPU.LogicalCores)
-	fmt.Fprintf(&sb, "vm=%t features=%s", cpuid.CPU.VM(), cpuid.CPU.FeatureSet())
-	return sb.String()
-}
-
-func gcinfo() string {
-	var sb strings.Builder
-	memoryLimit := debug.SetMemoryLimit(-1) // not adjust the limit, but retrieve current limit
-	if memoryLimit == math.MaxInt64 {
-		// initial settings
-		fmt.Fprintf(&sb, "memory_limit=unlimited ")
-	} else {
-		fmt.Fprintf(&sb, "memory_limit=%d (GOMEMLIMIT=%s) ", memoryLimit, os.Getenv("GOMEMLIMIT"))
-	}
-
-	gcPercent := debug.SetGCPercent(100) // 100 is default
-	if gcPercent < 0 {
-		ui.Default.PrintLines(ui.SGR(ui.BackgroundRed, fmt.Sprintf("Garbage collection is disabled. GOGC=%s\n", os.Getenv("GOGC"))))
-		fmt.Fprintf(&sb, "gc=off")
-	} else {
-		fmt.Fprintf(&sb, "gc=%d", gcPercent)
-	}
-	debug.SetGCPercent(gcPercent) // restore original setting
-	if v := os.Getenv("GOGC"); v != "" {
-		fmt.Fprintf(&sb, " (GOGC=%s)", v)
-	}
-	return sb.String()
 }
 
 func (c *Command) invocation(ctx context.Context, buildID, projectID, execRoot string, properties resultstore.Properties) *rspb.Invocation {
@@ -2373,7 +2104,7 @@ func (c *Command) commandLines() []*rspb.CommandLine {
 }
 
 func (c *Command) setupCrashOutput(ctx context.Context) (func(), error) {
-	fname := c.logFilename("siso_crash", "")
+	fname := logFilename(c.logDir, "siso_crash", "")
 	rotateFiles(ctx, fname)
 	crashFile, err := os.Create(fname)
 	if err != nil {

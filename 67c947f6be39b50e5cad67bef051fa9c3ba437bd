@@ -22,6 +22,30 @@
       },
       "revId": "67c947f6be39b50e5cad67bef051fa9c3ba437bd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "86b42d75_e7684d1a",
+        "filename": "siso/subcmd/ninja/errors.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-17T08:36:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "78f11282_d1cc0975",
+      "range": {
+        "startLine": 1,
+        "startChar": 13,
+        "endLine": 1,
+        "endChar": 17
+      },
+      "revId": "67c947f6be39b50e5cad67bef051fa9c3ba437bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

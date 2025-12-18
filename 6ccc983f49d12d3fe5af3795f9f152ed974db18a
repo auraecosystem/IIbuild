@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a6c7d063_003e8a10",
+        "filename": "gong/gn/resolve/scope.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 334,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-18T08:13:56Z",
+      "side": 1,
+      "message": "This seems overengineered. Can\u0027t we just apply the DestinationMarkUsed to the value and ditch the function that can do only one thing?",
+      "range": {
+        "startLine": 331,
+        "startChar": 2,
+        "endLine": 334,
+        "endChar": 3
+      },
+      "revId": "6ccc983f49d12d3fe5af3795f9f152ed974db18a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

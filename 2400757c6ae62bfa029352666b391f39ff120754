@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8fab35a6_fc70b0fd",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 473,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-18T01:33:42Z",
+      "side": 1,
+      "message": "FYI: I was about to support compressions in the batch APIs. http://crbug.com/440815127.",
+      "range": {
+        "startLine": 473,
+        "startChar": 6,
+        "endLine": 473,
+        "endChar": 41
+      },
+      "revId": "2400757c6ae62bfa029352666b391f39ff120754",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dcce2617_bfa46ce0",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 476,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-18T01:33:42Z",
+      "side": 1,
+      "message": "Isn\u0027t CompressedBlob used for both read and write ByteStreamAPIs, while ByteStreamReadThreshold is only for read? \n\nI\u0027m not sure what value you are going to set to `opt.ByteStreamReadThreshold`. But, I would log `opt.ByteStreamReadThreshold` in a different line.",
+      "range": {
+        "startLine": 476,
+        "startChar": 0,
+        "endLine": 476,
+        "endChar": 77
+      },
+      "revId": "2400757c6ae62bfa029352666b391f39ff120754",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

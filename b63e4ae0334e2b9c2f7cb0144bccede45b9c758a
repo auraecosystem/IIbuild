@@ -22,6 +22,30 @@
       },
       "revId": "b63e4ae0334e2b9c2f7cb0144bccede45b9c758a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "908187c0_f7171d28",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 476,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-12-18T08:22:36Z",
+      "side": 1,
+      "message": "Do you want me to fix this or can we keep it as is currently? I don\u0027t think we really care about this value other than in the context of compression.",
+      "parentUuid": "43c3cbcf_c0c313d0",
+      "range": {
+        "startLine": 475,
+        "startChar": 0,
+        "endLine": 476,
+        "endChar": 98
+      },
+      "revId": "b63e4ae0334e2b9c2f7cb0144bccede45b9c758a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

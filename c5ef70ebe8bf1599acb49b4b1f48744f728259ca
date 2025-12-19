@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "af65fa98_f689a420",
+        "filename": "siso/subcmd/ninja/data_source.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-19T03:40:41Z",
+      "side": 1,
+      "message": "I wonder if it\u0027s possible to define the options related to data source in this file.\n\ne.g.\n```\ntype localCacheOptions {\n  localCacheEnabled bool\n  cacheDir string\n}\n\nfunc (c *Command) setLocalCacheFlags(flagSet *flag.FlagSet) {\n  flagSet.StringVar(\u0026c.cacheDir, \"cache_dir\", defaultCacheDir(), \"cache directory\")\n  flagSet.BoolVar(\u0026c.localCacheEnable, \"local_cache_enable\", false, \"local cache enable\")\n}\n```\n```\n# config.go\nfunc (c *Command) SetFlags(flagSet *flag.FlagSet) {\n  ...\n  c.setLocalCacheFlagas(flagSet)\n  ...\n}\n```\n```\n# ninja.go\ntype Command struct {\n  ...\n  localCacheOptions\n  ...\n}\n```\n\nWDYT?",
+      "revId": "c5ef70ebe8bf1599acb49b4b1f48744f728259ca",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5a380380_99ecb40a",
         "filename": "siso/subcmd/ninja/data_source.go",
         "patchSetId": 1

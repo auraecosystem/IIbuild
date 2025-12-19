@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b85737f8_619ec5df",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-19T02:44:59Z",
+      "side": 1,
+      "message": "@jwata@google.com alternatively all misc config functions can go into init.go. WDYT?",
+      "revId": "d8a1b3b8272e39d5790c79437b0e771da89fe158",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

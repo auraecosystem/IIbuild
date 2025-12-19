@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"io/fs"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -276,6 +277,53 @@ func (c *Command) initFlags(targets []string) map[string]string {
 	flags["is_terminal"] = strconv.FormatBool(ui.IsTerminal())
 	flags["targets"] = strings.Join(targets, " ")
 	return flags
+}
+
+func (c *Command) validateFlags() error {
+	var err error
+	err = c.debugMode.check()
+	if err != nil {
+		return flagError{err: err}
+	}
+	c.cleandead, err = checkSubtool(c.subtool)
+	if err != nil {
+		return err
+	}
+
+	if err = uuid.Validate(c.buildID); err != nil {
+		return flagError{err: fmt.Errorf("%q is an invalid build ID. -build_id must be a UUID", c.buildID)}
+	}
+	if len(c.jobID) > 1024 {
+		return flagError{err: fmt.Errorf("-job_id length must be less than 1024")}
+	}
+	if err := c.reopt.CheckValid(); err == nil {
+		ui.Default.Infof(fmt.Sprintf("use %s\n", c.reopt))
+	} else {
+		if c.strictRemote {
+			return flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --strict_remote: %w", err)}
+		}
+		if c.remoteJobs > 0 && c.reproxyAddr == "" {
+			return flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --remote_jobs=%d: %w", c.remoteJobs, err)}
+		}
+	}
+
+	if c.ninjaJobs >= 0 {
+		ui.Default.Warningf("-j is not supported. use -remote_jobs and -local_jobs instead\n")
+	}
+	if c.ninjaLoadLimit >= 0 {
+		ui.Default.Warningf("-l is not supported.\n")
+	}
+	if c.failuresAllowed <= 0 {
+		c.failuresAllowed = math.MaxInt
+	}
+	if c.failuresAllowed > 1 {
+		c.fastLastFailure = false
+	}
+
+	if c.adjustWarn != "" {
+		ui.Default.Warningf("-w is specified. but not supported. b/288807840\n")
+	}
+	return nil
 }
 
 func (c *Command) initConfig(ctx context.Context, execRoot string, targets []string) (*buildconfig.Config, error) {

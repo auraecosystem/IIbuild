@@ -10,6 +10,10 @@ assert("a" + "b" + "c" == "abc")
 # str + int,  int + str
 assert("1" + 1 == "11")
 assert(1 + "1" == "11")
+assert_failure("Incompatible types for binary operator.", "You can't do <integer> += <string>.") {
+    i = 1
+    i += "1"
+}
 
 # str + invalid,  invalid + str
 assert_failure("Incompatible types for binary operator.", "You can't do <string> + <boolean>.") {
@@ -17,6 +21,20 @@ assert_failure("Incompatible types for binary operator.", "You can't do <string>
 }
 assert_failure("Incompatible types for binary operator.", "You can't do <boolean> + <string>.") {
     invalid = true + "1"
+}
+
+# str += str
+s = "foo"
+s += "bar"
+assert(s == "foobar")
+
+# str += int
+s += 1
+assert(s == "foobar1")
+
+# str += invalid
+assert_failure("Incompatible types for binary operator.", "You can't do <string> += <boolean>.") {
+    s += true
 }
 
 # hex

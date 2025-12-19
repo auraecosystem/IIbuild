@@ -6,6 +6,7 @@ package ninja
 
 import (
 	"context"
+	"errors"
 	"flag"
 	"fmt"
 	"maps"
@@ -37,6 +38,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"go.chromium.org/build/siso/auth/cred"
+	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/monitoring"
@@ -396,4 +398,105 @@ func (c *Command) commandLines() []*rspb.CommandLine {
 	cmdline.Args = append(cmdline.Args, c.Flags.Args()...)
 	cmdlines = append(cmdlines, cmdline)
 	return cmdlines
+}
+
+func (c *Command) setupObservability(ctx context.Context, execRoot string, limits build.Limits, stats *build.Stats, errp *error) (context.Context, string, cred.Cred, map[string]string, *trace.Exporter, []func(), error) {
+	projectID := c.reopt.UpdateProjectID(c.projectID)
+
+	var credential cred.Cred
+	var err error
+	if !c.offline && (c.reopt.NeedCred() || c.enableCloudLogging || c.enableResultstore || c.enableCloudProfiler || c.enableCloudTrace || c.enableCloudMonitoring) {
+		// TODO: can be async until cred is needed?
+		spin := ui.Default.NewSpinner()
+		spin.Start("init credentials by %q", c.authOpts.Type)
+		credential, err = cred.New(ctx, c.reopt.ServiceURI(), c.authOpts)
+		if err != nil {
+			spin.Stop(errors.New(""))
+			return ctx, projectID, credential, nil, nil, nil, err
+		}
+		spin.Stop(nil)
+	}
+	var pCleanups []func()
+	if c.enableCloudLogging {
+		spin := ui.Default.NewSpinner()
+		spin.Start("init cloud logging")
+		logCtx, loggerURL, done, err := c.initCloudLogging(ctx, projectID, execRoot, credential)
+		spin.Stop(err)
+		if err != nil {
+			// b/335295396 Compile step hitting write requests quota
+			// rather than build fails, fallback to glog.
+			ui.Default.Warningf("fallback to glog\n")
+			c.enableCloudLogging = false
+		} else {
+			// use stderr for confirm no-op step. b/288534744
+			ui.Default.Warningf("%s\n", loggerURL)
+			pCleanups = append(pCleanups, done)
+			ctx = logCtx
+		}
+	}
+	// logging is ready.
+	err = c.initResultstore(ctx, projectID, execRoot, credential)
+	if err != nil {
+		return ctx, projectID, credential, nil, nil, pCleanups, err
+	}
+	if c.resultstoreUploader != nil {
+		pCleanups = append(pCleanups, c.finishResultstore(ctx, errp))
+	}
+	c.checkResourceLimits(ctx, limits)
+
+	clog.Infof(ctx, "is_terminal=%t fast_nop=%t fast_local=%t fast_last_failure=%t fast_exit=%t", ui.IsTerminal(), c.fastNop, c.fastLocal, c.fastLastFailure, c.fastExit)
+
+	if c.enableCloudProfiler {
+		c.initCloudProfiler(ctx, projectID, credential)
+	}
+
+	metricsLabels := make(map[string]string)
+	for l := range strings.SplitSeq(c.metricsLabels, ",") {
+		kv := strings.Split(l, "=")
+		if len(kv) != 2 {
+			clog.Warningf(ctx, "metrics label must be in the form key=value. got %q", l)
+			continue
+		}
+		metricsLabels[kv[0]] = kv[1]
+	}
+
+	if c.enableCloudMonitoring && c.reproxyAddr == "" {
+		metricsProject := projectID
+		if c.metricsProject != "" {
+			metricsProject = c.metricsProject
+		}
+		e, err := c.initCloudMonitoring(ctx, credential, metricsProject, projectID, metricsLabels)
+		if err != nil {
+			return ctx, projectID, credential, metricsLabels, nil, pCleanups, err
+		}
+		// Export all the metrics before shutting down as we still need the cloud logger to be present.
+		// Use a local variable to capture stats and errp.
+		pCleanups = append(pCleanups, func() {
+			// Report build metrics.
+			var cacheHitRatio float64
+			if stats.CacheHit+stats.Remote > 0 {
+				cacheHitRatio = float64(stats.CacheHit) / float64(stats.CacheHit+stats.Remote)
+			}
+			isErr := *errp != nil && !errors.Is(*errp, errNothingToDo)
+			monitoring.ExportBuildMetrics(ctx, time.Since(c.started), cacheHitRatio, isErr)
+		})
+		pCleanups = append(pCleanups, func() {
+			// Cloud logger is getting shut down in parallel, report locally.
+			otel.SetErrorHandler(otel.ErrorHandlerFunc(func(err error) {
+				log.Warningf("failed to export to OpenTelemetry: %v", err)
+			}))
+			shutdownStart := time.Now()
+			cerr := e.Shutdown(ctx)
+			shutdownDuration := time.Since(shutdownStart)
+			log.Infof("cloud monitoring shutdown took: %s", shutdownDuration)
+			if cerr != nil {
+				log.Warningf("failed to close Cloud monitoring exporter: %v", cerr)
+			}
+		})
+	}
+	var traceExporter *trace.Exporter
+	if c.enableCloudTrace {
+		traceExporter = c.initCloudTrace(ctx, projectID, credential)
+	}
+	return ctx, projectID, credential, metricsLabels, traceExporter, pCleanups, nil
 }

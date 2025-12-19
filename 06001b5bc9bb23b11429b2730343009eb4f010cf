@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc0da132_898331b2",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 789,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-19T04:10:03Z",
+      "side": 1,
+      "message": "The targets functions are coupled with the logics around here and below. So, probably better to keep them in this file for now. \nI don\u0027t have a good idea to move those logics to \"targets.go\" as this moment.",
+      "revId": "06001b5bc9bb23b11429b2730343009eb4f010cf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7360d90_e669fd29",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 821,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-19T04:10:03Z",
+      "side": 1,
+      "message": "related around here.",
+      "range": {
+        "startLine": 814,
+        "startChar": 0,
+        "endLine": 821,
+        "endChar": 154
+      },
+      "revId": "06001b5bc9bb23b11429b2730343009eb4f010cf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "53349241_5cbddaec",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 912,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-19T04:10:03Z",
+      "side": 1,
+      "message": "also here",
+      "range": {
+        "startLine": 901,
+        "startChar": 0,
+        "endLine": 912,
+        "endChar": 2
+      },
+      "revId": "06001b5bc9bb23b11429b2730343009eb4f010cf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -38,6 +38,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "33ef1622_8859bd9d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-19T03:18:56Z",
+      "side": 1,
+      "message": "By that I meant creating init.go, but we can do it in another CL and reevaluate if needed.",
+      "parentUuid": "7334a434_2347bc40",
+      "revId": "d8a1b3b8272e39d5790c79437b0e771da89fe158",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "3ac5429c_96e75f8f",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 1
@@ -49,6 +67,30 @@
       "writtenOn": "2025-12-19T03:10:26Z",
       "side": 1,
       "message": "Not related to this CL, but why is this struct here?",
+      "range": {
+        "startLine": 1048,
+        "startChar": 0,
+        "endLine": 1048,
+        "endChar": 20
+      },
+      "revId": "d8a1b3b8272e39d5790c79437b0e771da89fe158",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4d81867d_087e6e98",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1048,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-19T03:18:56Z",
+      "side": 1,
+      "message": "It seems it has clients here and there. How about data_source.go for it?",
+      "parentUuid": "3ac5429c_96e75f8f",
       "range": {
         "startLine": 1048,
         "startChar": 0,

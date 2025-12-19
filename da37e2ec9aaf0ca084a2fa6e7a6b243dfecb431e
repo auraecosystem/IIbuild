@@ -22,6 +22,30 @@
       },
       "revId": "da37e2ec9aaf0ca084a2fa6e7a6b243dfecb431e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "441c75ac_788df1bc",
+        "filename": "siso/subcmd/ninja/build_runner.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-19T02:30:27Z",
+      "side": 1,
+      "message": "Nice catch.",
+      "parentUuid": "af1cd01a_3d74786e",
+      "range": {
+        "startLine": 44,
+        "startChar": 6,
+        "endLine": 44,
+        "endChar": 16
+      },
+      "revId": "da37e2ec9aaf0ca084a2fa6e7a6b243dfecb431e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -48,6 +48,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a16b8953_a863d5f7",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 473,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-12-19T08:25:00Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "123c2076_6fb5bdfb",
+      "range": {
+        "startLine": 473,
+        "startChar": 6,
+        "endLine": 473,
+        "endChar": 41
+      },
+      "revId": "2400757c6ae62bfa029352666b391f39ff120754",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "dcce2617_bfa46ce0",

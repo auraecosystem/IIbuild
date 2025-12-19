@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aa4f5ab9_8823f9fd",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-12-19T08:25:00Z",
+      "side": 1,
+      "message": "PTAL once more. This needs two approvals to be merged.",
+      "revId": "a2d9262b5529cc3091b6ad1f3e0dff7373fec050",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -87,6 +87,30 @@
       },
       "revId": "b63e4ae0334e2b9c2f7cb0144bccede45b9c758a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5e50c9f0_3656724b",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 476,
+      "author": {
+        "id": 1493367
+      },
+      "writtenOn": "2025-12-19T08:25:00Z",
+      "side": 1,
+      "message": "Adjusted log displaying.",
+      "parentUuid": "8b1174be_48a13354",
+      "range": {
+        "startLine": 475,
+        "startChar": 0,
+        "endLine": 476,
+        "endChar": 98
+      },
+      "revId": "b63e4ae0334e2b9c2f7cb0144bccede45b9c758a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

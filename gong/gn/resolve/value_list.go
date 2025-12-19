@@ -68,6 +68,13 @@ func (a listValue) valueForValidation() Value {
 	return a.list.list[a.index]
 }
 
+// valueForMutation returns the current Value this list access `a[b]` represents,
+// such that operations can perform a mutation on it.
+func (a listValue) valueForMutation(origin parse.Node) Value {
+	// C++ GN does not use the origin, so we also ignore it.
+	return a.list.list[a.index]
+}
+
 func (v *ListValue) valueType() ValueType {
 	return ValueTypeList
 }

@@ -6,6 +6,7 @@ package resolve
 
 import (
 	"fmt"
+	"strconv"
 
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/syntax"
@@ -28,6 +29,16 @@ type valueDestination interface {
 	// TODO: maybe this can be enforced by moving Value into a separate package?
 	// alternatively handle check in assign, or new method in Value?
 	valueForValidation() Value
+	// valueForMutation returns the underlying Value if it can be modified. This
+	// will not search nested scopes since writes only go into the current scope.
+	// Returns nil if the value does not exist, or is not in the current scope
+	// (meaning assignments won't go to this value and it's not mutable). This
+	// is for implementing += and -=.
+	//
+	// If it exists, this will mark the origin of the value to be the passed-in
+	// node, and the value will be also marked unused (if possible) under the
+	// assumption that it will be modified in-place.
+	valueForMutation(parse.Node) Value
 }
 
 func makeIncompatibleTypeError(opNode *parse.BinaryOpNode, left, right Value) error {
@@ -128,6 +139,80 @@ func executeAnd(opNode *parse.BinaryOpNode, scope *Scope) (Value, error) {
 	return &BooleanValue{origin: opNode, value: rightBool.value}, nil
 }
 
+func executePlusEquals(opNode *parse.BinaryOpNode, scope *Scope) error {
+	lvalue, rvalue, err := prepareAssignOp(opNode, scope)
+	if err != nil {
+		return err
+	}
+
+	// There are several cases. Some things we can convert "foo += bar" to
+	// "foo = foo + bar". Some cases we can't (the 'sources' variable won't
+	// get the right filtering on the list). Some cases we don't want to (lists
+	// and strings will get unnecessary copying so we can to optimize these).
+	//
+	//  - Value is already mutable in the current scope:
+	//     1. List/string append: use it.
+	//     2. Other types: fall back to "foo = foo + bar"
+	//
+	//  - Value is not mutable in the current scope:
+	//     3. List/string append: copy into current scope and append to that.
+	//     4. Other types: fall back to "foo = foo + bar"
+	//
+	// The common case is to use += for list and string appends in the local
+	// scope, so this is written to avoid multiple variable lookups in that case.
+	mutableDest := lvalue.valueForMutation(opNode)
+	if mutableDest == nil {
+		existingValue := lvalue.valueForValidation()
+		if existingValue == nil {
+			// Undefined left-hand-size for +=.
+			return fmt.Errorf("oh noooooo")
+		}
+
+		if existingValue.valueType() != ValueTypeString && existingValue.valueType() != ValueTypeList {
+			// Case #4 above.
+			value, err := executePlus(opNode, existingValue, rvalue, false)
+			if err != nil {
+				return err
+			}
+			lvalue.assign(value, opNode)
+			return nil
+		}
+
+		// Case #3 above, copy to current scope and fall-through to appending.
+		mutableDest = lvalue.assign(existingValue, opNode)
+	} else if mutableDest.valueType() != ValueTypeString && mutableDest.valueType() != ValueTypeList {
+		// Case #2 above.
+		value, err := executePlus(opNode, mutableDest, rvalue, false)
+		if err != nil {
+			return err
+		}
+		lvalue.assign(value, opNode)
+	} // "else" is case #1 above.
+
+	if mutableDest.valueType() == ValueTypeString {
+		if rvalue.valueType() == ValueTypeInteger {
+			// String + int -> string concat.
+			mutableDest.(*StringValue).value += strconv.FormatInt(rvalue.(*IntegerValue).value, 10)
+		} else if rvalue.valueType() == ValueTypeString {
+			// String + string -> string concat.
+			mutableDest.(*StringValue).value += rvalue.(*StringValue).value
+		} else {
+			return makeIncompatibleTypeError(opNode, mutableDest, rvalue)
+		}
+	} else if mutableDest.valueType() == ValueTypeList {
+		// List concat.
+		if rvalue.valueType() == ValueTypeList {
+			// Normal list concat. This is a destructive move.
+			for _, value := range rvalue.(*ListValue).list {
+				mutableDest.(*ListValue).list = append(mutableDest.(*ListValue).list, value)
+			}
+		} else {
+			return fmt.Errorf("oh no incompatible types to add")
+		}
+	}
+	return nil
+}
+
 // prepareAssignOp prepares lvalue and rvalue for =, +=, -= operations.
 func prepareAssignOp(opNode *parse.BinaryOpNode, scope *Scope) (lvalue valueDestination, rvalue Value, err error) {
 	// First prepare lvalue.
@@ -199,7 +284,7 @@ func prepareAssignOp(opNode *parse.BinaryOpNode, scope *Scope) (lvalue valueDest
 	return lvalue, rvalue, nil
 }
 
-func executePlus(opNode *parse.BinaryOpNode, left, right Value) (Value, error) {
+func executePlus(opNode *parse.BinaryOpNode, left, right Value, allowLeftTypeConversion bool) (Value, error) {
 	// Left-hand-side integer.
 	if lvalue, ok := left.(*IntegerValue); ok {
 		if rvalue, ok := right.(*IntegerValue); ok {
@@ -208,7 +293,7 @@ func executePlus(opNode *parse.BinaryOpNode, left, right Value) (Value, error) {
 				origin: opNode,
 				value:  lvalue.value + rvalue.value,
 			}, nil
-		} else if rvalue, ok := right.(*StringValue); ok {
+		} else if rvalue, ok := right.(*StringValue); ok && allowLeftTypeConversion {
 			// Int + string -> string concat.
 			return &StringValue{
 				origin: opNode,
@@ -284,10 +369,12 @@ func executeBinaryOperator(opNode *parse.BinaryOpNode, scope *Scope) (Value, err
 		// Validation passed, perform the assignment.
 		return lvalue.assign(rvalue, opNode.Right), nil
 
-	case syntax.TokenPlusEquals,
-		syntax.TokenMinusEquals:
+	case syntax.TokenPlusEquals:
+		return nil, executePlusEquals(opNode, scope)
+
+	case syntax.TokenMinusEquals:
 		return nil, parse.MakeErrFromNode(opNode, syntax.ErrNotImplemented,
-			"Not implemented", "+= and -= aren't implemented yet.")
+			"Not implemented", "-= isn't implemented yet.")
 
 	// ||, &&.
 	case syntax.TokenBooleanOr:
@@ -312,7 +399,7 @@ func executeBinaryOperator(opNode *parse.BinaryOpNode, scope *Scope) (Value, err
 		return nil, parse.MakeErrFromNode(opNode, syntax.ErrNotImplemented,
 			"Not implemented", "- isn't implemented yet.")
 	case syntax.TokenPlus:
-		return executePlus(opNode, leftValue, rightValue)
+		return executePlus(opNode, leftValue, rightValue, true)
 
 	// ==, !=.
 	case syntax.TokenEqualEqual:

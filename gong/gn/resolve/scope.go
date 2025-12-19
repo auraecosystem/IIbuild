@@ -123,6 +123,21 @@ func (a scopeAccess) valueForValidation() Value {
 	return a.scope.Value(a.ident, true)
 }
 
+// valueForMutation returns the current Value this scope access `a.b` represents,
+// such that operations can perform a mutation on it.
+func (a scopeAccess) valueForMutation(origin parse.Node) Value {
+	if r, found := a.scope.values[a.ident]; found {
+		// The value will be written to, reset its tracking information.
+		newValue := r.value.CopyWithOrigin(origin)
+		a.scope.values[a.ident] = record{
+			used:  false,
+			value: newValue,
+		}
+		return newValue
+	}
+	return nil
+}
+
 // isolate makes this scope isolated when resolving variables, in other words
 // will force all variable resolution to happen in this scope only. If this
 // scope references a ExecContext object, that will also be ignored.

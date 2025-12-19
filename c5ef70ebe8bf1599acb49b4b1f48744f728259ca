@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d6edd180_8399772f",
+        "filename": "siso/subcmd/ninja/data_source.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-19T03:49:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2a7962ab_cf31d60e",
+      "revId": "c5ef70ebe8bf1599acb49b4b1f48744f728259ca",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5a380380_99ecb40a",

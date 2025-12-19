@@ -63,6 +63,30 @@
       },
       "revId": "b63e4ae0334e2b9c2f7cb0144bccede45b9c758a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8b1174be_48a13354",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 476,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-19T01:11:49Z",
+      "side": 1,
+      "message": "\u003e I don\u0027t think we really care about this value other than in the context of compression.\n\nSiso still switches between ByteStream read API and Batch read API based on the threshold regardless of if compression (only for byte stream as of now)  is enabled or not.",
+      "parentUuid": "908187c0_f7171d28",
+      "range": {
+        "startLine": 475,
+        "startChar": 0,
+        "endLine": 476,
+        "endChar": 98
+      },
+      "revId": "b63e4ae0334e2b9c2f7cb0144bccede45b9c758a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -59,7 +59,7 @@ func (c *Command) initLogWriters(ctx context.Context, buildPath *build.Path) (lo
 	var err error
 	var done cleanupFunc
 
-	writers.failureSummaryWriter, done, err = c.logWriter(ctx, c.failureSummaryFile)
+	writers.failureSummaryWriter, done, err = logWriter(ctx, c.failureSummaryFile, c.logDir)
 	if err != nil {
 		return writers, nil, err
 	}
@@ -70,7 +70,7 @@ func (c *Command) initLogWriters(ctx context.Context, buildPath *build.Path) (lo
 		}
 	})
 
-	writers.failedCommandsWriter, done, err = c.logWriter(ctx, c.failedCommandsFile)
+	writers.failedCommandsWriter, done, err = logWriter(ctx, c.failedCommandsFile, c.logDir)
 	if err != nil {
 		return writers, nil, err
 	}
@@ -91,13 +91,13 @@ func (c *Command) initLogWriters(ctx context.Context, buildPath *build.Path) (lo
 	fmt.Fprintf(writers.failedCommandsWriter, "cd %s%s", filepath.Join(buildPath.ExecRoot, buildPath.Dir), newline)
 	// TODO: for reproxy mode, may need to run reproxy for rewrapper commands.
 
-	writers.outputLogWriter, done, err = c.logWriter(ctx, c.outputLogFile)
+	writers.outputLogWriter, done, err = logWriter(ctx, c.outputLogFile, c.logDir)
 	if err != nil {
 		return writers, nil, err
 	}
 	dones = append(dones, done)
 
-	writers.explainWriter, done, err = c.logWriter(ctx, c.explainFile)
+	writers.explainWriter, done, err = logWriter(ctx, c.explainFile, c.logDir)
 	if err != nil {
 		return writers, nil, err
 	}
@@ -110,13 +110,13 @@ func (c *Command) initLogWriters(ctx context.Context, buildPath *build.Path) (lo
 		}
 	}
 
-	writers.localexecLogWriter, done, err = c.logWriter(ctx, c.localexecLogFile)
+	writers.localexecLogWriter, done, err = logWriter(ctx, c.localexecLogFile, c.logDir)
 	if err != nil {
 		return writers, nil, err
 	}
 	dones = append(dones, done)
 
-	writers.metricsJSONWriter, done, err = c.logWriter(ctx, c.metricsJSON)
+	writers.metricsJSONWriter, done, err = logWriter(ctx, c.metricsJSON, c.logDir)
 	if err != nil {
 		return writers, nil, err
 	}
@@ -145,12 +145,12 @@ func (c *Command) initLogDir(ctx context.Context) error {
 }
 
 // glogFilename returns filename of glog logfile. i.e. siso.INFO.
-func (c *Command) glogFilename() string {
+func glogFilename(logDir string) string {
 	logFilename := "siso.INFO"
 	if runtime.GOOS == "windows" {
 		logFilename = "siso.exe.INFO"
 	}
-	return filepath.Join(c.logDir, logFilename)
+	return filepath.Join(logDir, logFilename)
 }
 
 func rotateFiles(ctx context.Context, fname string) {
@@ -185,7 +185,7 @@ func rotateFiles(ctx context.Context, fname string) {
 }
 
 func (c *Command) logSymlink(ctx context.Context) error {
-	logFilename := c.glogFilename()
+	logFilename := glogFilename(c.logDir)
 	rotateFiles(ctx, logFilename)
 	logfiles, err := log.Names("INFO")
 	if err != nil {
@@ -212,12 +212,12 @@ func (c *Command) logSymlink(ctx context.Context) error {
 }
 
 // logFilename returns siso's log filename relative to startDir, or absolute path.
-func (c *Command) logFilename(fname, startDir string) string {
+func logFilename(fname, startDir, logDir string) string {
 	if fname == "" {
 		return ""
 	}
 	if !filepath.IsAbs(fname) {
-		fname = filepath.Join(c.logDir, fname)
+		fname = filepath.Join(logDir, fname)
 	}
 	if startDir == "" {
 		return fname
@@ -229,8 +229,8 @@ func (c *Command) logFilename(fname, startDir string) string {
 	return "." + string(os.PathSeparator) + rel
 }
 
-func (c *Command) logWriter(ctx context.Context, fname string) (io.Writer, func(errp *error), error) {
-	fname = c.logFilename(fname, "")
+func logWriter(ctx context.Context, fname, logDir string) (io.Writer, func(errp *error), error) {
+	fname = logFilename(fname, "", logDir)
 	if fname == "" {
 		return nil, func(*error) {}, nil
 	}
@@ -248,8 +248,8 @@ func (c *Command) logWriter(ctx context.Context, fname string) (io.Writer, func(
 	}, nil
 }
 
-func (c *Command) setupCrashOutput(ctx context.Context) (func(), error) {
-	fname := c.logFilename("siso_crash", "")
+func setupCrashOutput(ctx context.Context, logDir string) (func(), error) {
+	fname := logFilename("siso_crash", "", logDir)
 	rotateFiles(ctx, fname)
 	crashFile, err := os.Create(fname)
 	if err != nil {
@@ -275,4 +275,73 @@ func (c *Command) writeSisoMetadata(metricsLabels map[string]string, targets []s
 		return err
 	}
 	return os.WriteFile(filepath.Join(c.logDir, sisoMetadataFilename), j, 0644)
+}
+
+func (c *Command) setupFSIgnore(ctx context.Context, execRoot string) {
+	if c.logDir == "." || c.logDir == filepath.Join(execRoot, c.dir) {
+		cwd := filepath.Join(execRoot, c.dir)
+		// ignore siso files not to be captured by ReadDir
+		// (e.g. scandeps for -I.)
+		clog.Infof(ctx, "ignore siso files in %s", cwd)
+		c.fsopt.Ignore = func(ctx context.Context, fname string) bool {
+			dir, base := filepath.Split(fname)
+			// allow siso prefix in other dir.
+			// e.g. siso.gni exists in build/config/siso.
+			if filepath.Clean(dir) != cwd {
+				return false
+			}
+			if strings.HasPrefix(base, ".siso_") {
+				return true
+			}
+			if strings.HasPrefix(base, "siso.") {
+				return true
+			}
+			if strings.HasPrefix(base, "siso_") {
+				return true
+			}
+			if base == ".ninja_log" {
+				return true
+			}
+			return false
+		}
+	} else {
+		// expect logDir is out of exec root.
+		clog.Infof(ctx, "ignore .ninja_log")
+		ninjaLogFname := filepath.Join(execRoot, c.dir, ".ninja_log")
+		c.fsopt.Ignore = func(ctx context.Context, fname string) bool {
+			return fname == ninjaLogFname
+		}
+	}
+}
+
+func recordFailedTargets(ctx context.Context, failedTargetsFilename, failedCommandsFile, logDir string, targets []string, err error) {
+	if err != nil {
+		// Even when batch mode, it records failed targets.
+		// It will be read by Chromium recipe.
+		var errBuild buildError
+		if !errors.As(err, &errBuild) {
+			return
+		}
+		var stepError build.StepError
+		if !errors.As(errBuild.err, &stepError) {
+			rerr := os.Remove(logFilename(failedCommandsFile, "", logDir))
+			if rerr != nil {
+				clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
+			}
+			return
+		}
+		// store failed targets only when build steps failed.
+		// i.e., don't store with error like context canceled, etc.
+		clog.Infof(ctx, "record failed targets: %q", stepError.Target)
+		serr := saveTargets(failedTargetsFilename, targets, []string{stepError.Target})
+		if serr != nil {
+			clog.Warningf(ctx, "failed to save failed targets: %v", serr)
+			return
+		}
+	} else {
+		rerr := os.Remove(logFilename(failedCommandsFile, "", logDir))
+		if rerr != nil {
+			clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
+		}
+	}
 }

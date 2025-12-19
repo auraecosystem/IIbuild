@@ -12,7 +12,6 @@ import (
 	"flag"
 	"fmt"
 	"io/fs"
-	"math"
 	"os"
 	"path/filepath"
 	"sort"
@@ -181,15 +180,15 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 				msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
 			}
 			ui.Default.Errorf("\n%6s %s: %d done, %d failed, %d remaining - %.02f/s\n %v\n", dur, msgPrefix, stats.Done-stats.Skipped, stats.Fail, stats.Total-stats.Done, sps, errBuild.err)
-			suggest := fmt.Sprintf("see %s for full command line and output", c.logFilename(c.outputLogFile, c.startDir))
+			suggest := fmt.Sprintf("see %s for full command line and output", logFilename(c.outputLogFile, c.startDir, c.logDir))
 			if c.sisoInfoLog != "" {
-				suggest += fmt.Sprintf("\n or %s", c.logFilename(c.sisoInfoLog, c.startDir))
+				suggest += fmt.Sprintf("\n or %s", logFilename(c.sisoInfoLog, c.startDir, c.logDir))
 			}
-			failedCommandsFile := c.logFilename(c.failedCommandsFile, "")
+			failedCommandsFile := logFilename(c.failedCommandsFile, "", c.logDir)
 			if failedCommandsFile != "" {
 				_, err := os.Stat(failedCommandsFile)
 				if err == nil {
-					suggest += fmt.Sprintf("\nuse %s to re-run failed commands", c.logFilename(c.failedCommandsFile, c.startDir))
+					suggest += fmt.Sprintf("\nuse %s to re-run failed commands", logFilename(c.failedCommandsFile, c.startDir, c.logDir))
 				}
 			}
 			if ui.IsTerminal() {
@@ -274,45 +273,13 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	defer signals.HandleInterrupt(ctx, func() {
 		cancel(errInterrupted{})
 	})()
-	err = c.debugMode.check()
-	if err != nil {
-		return stats, flagError{err: err}
-	}
-	c.cleandead, err = checkSubtool(c.subtool)
+	err = c.validateFlags()
 	if err != nil {
 		return stats, err
 	}
 
-	if c.ninjaJobs >= 0 {
-		ui.Default.Warningf("-j is not supported. use -remote_jobs and -local_jobs instead\n")
-	}
-	if c.ninjaLoadLimit >= 0 {
-		ui.Default.Warningf("-l is not supported.\n")
-	}
-	if c.failuresAllowed <= 0 {
-		c.failuresAllowed = math.MaxInt
-	}
-	if c.failuresAllowed > 1 {
-		c.fastLastFailure = false
-	}
-
-	if c.adjustWarn != "" {
-		ui.Default.Warningf("-w is specified. but not supported. b/288807840\n")
-	}
-
 	if c.offline {
-		ui.Default.Warningf(ui.SGR(ui.Red, "offline mode\n"))
-		clog.Warningf(ctx, "offline mode")
-		c.reopt = new(reapi.Option)
-		c.reopt.Insecure = true
-		c.projectID = ""
-		c.enableCollector = false
-		c.enableCloudLogging = false
-		c.enableResultstore = false
-		c.enableCloudProfiler = false
-		c.enableCloudTrace = false
-		c.enableCloudMonitoring = false
-		c.reproxyAddr = ""
+		c.setupOfflineMode(ctx)
 	}
 
 	execRoot, err := c.initWorkdirs(ctx)
@@ -335,7 +302,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	}
 	clog.Infof(ctx, "siso log dir=%s", c.logDir)
 
-	resetCrashOutput, err := c.setupCrashOutput(ctx)
+	resetCrashOutput, err := setupCrashOutput(ctx, c.logDir)
 	if err != nil {
 		return stats, err
 	}
@@ -345,18 +312,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 
 	// compute default limits based on fstype of work dir (e.g. artfs),
 	// not of exec root.
-	limits := build.DefaultLimits(ctx)
-	if c.localJobs > 0 {
-		limits.Local = c.localJobs
-	}
-	if c.remoteJobs > 0 {
-		limits.Remote = c.remoteJobs
-		limits.REWrap = c.remoteJobs
-	}
-	if !c.fastLocal {
-		limits.FastLocal = 0
-		limits.StartLocal = 0
-	}
+	limits := c.buildLimits(ctx)
 
 	if err = uuid.Validate(c.buildID); err != nil {
 		return stats, flagError{err: fmt.Errorf("%q is an invalid build ID. -build_id must be a UUID", c.buildID)}
@@ -512,40 +468,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if err != nil {
 		return stats, err
 	}
-	if c.logDir == "." || c.logDir == filepath.Join(execRoot, c.dir) {
-		cwd := filepath.Join(execRoot, c.dir)
-		// ignore siso files not to be captured by ReadDir
-		// (i.g. scandeps for -I.)
-		clog.Infof(ctx, "ignore siso files in %s", cwd)
-		c.fsopt.Ignore = func(ctx context.Context, fname string) bool {
-			dir, base := filepath.Split(fname)
-			// allow siso prefix in other dir.
-			// e.g. siso.gni exists in build/config/siso.
-			if filepath.Clean(dir) != cwd {
-				return false
-			}
-			if strings.HasPrefix(base, ".siso_") {
-				return true
-			}
-			if strings.HasPrefix(base, "siso.") {
-				return true
-			}
-			if strings.HasPrefix(base, "siso_") {
-				return true
-			}
-			if base == ".ninja_log" {
-				return true
-			}
-			return false
-		}
-	} else {
-		// expect logDir is out of exec root.
-		clog.Infof(ctx, "ignore .ninja_log")
-		ninjaLogFname := filepath.Join(execRoot, c.dir, ".ninja_log")
-		c.fsopt.Ignore = func(ctx context.Context, fname string) bool {
-			return fname == ninjaLogFname
-		}
-	}
+	c.setupFSIgnore(ctx, execRoot)
 	cogfs, err := cogutil.New(ctx, execRoot)
 	if err != nil && !errors.Is(err, errors.ErrUnsupported) {
 		clog.Warningf(ctx, "unable to use cog? %v", err)
@@ -584,35 +507,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 			// don't modify .siso_failed_targets for prepare (ide query).
 			return
 		}
-		if err != nil {
-			// Even when batch mode, it records failed targets.
-			// It will be read by Chromium recipe.
-			var errBuild buildError
-			if !errors.As(err, &errBuild) {
-				return
-			}
-			var stepError build.StepError
-			if !errors.As(errBuild.err, &stepError) {
-				rerr := os.Remove(c.logFilename(c.failedCommandsFile, ""))
-				if rerr != nil {
-					clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
-				}
-				return
-			}
-			// store failed targets only when build steps failed.
-			// i.e., don't store with error like context canceled, etc.
-			clog.Infof(ctx, "record failed targets: %q", stepError.Target)
-			serr := saveTargets(failedTargetsFilename, targets, []string{stepError.Target})
-			if serr != nil {
-				clog.Warningf(ctx, "failed to save failed targets: %v", serr)
-				return
-			}
-		} else {
-			rerr := os.Remove(c.logFilename(c.failedCommandsFile, ""))
-			if rerr != nil {
-				clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
-			}
-		}
+		recordFailedTargets(ctx, failedTargetsFilename, c.failedCommandsFile, c.logDir, targets, err)
 	}()
 	defer func() {
 		hashFS.SetBuildTargets(ctx, targets, !c.dryRun && c.subtool == "" && !c.prepare && err == nil)
@@ -710,6 +605,37 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		subtool:       c.subtool,
 		enableStatusz: true,
 	})
+}
+
+func (c *Command) setupOfflineMode(ctx context.Context) {
+	ui.Default.Warningf(ui.SGR(ui.Red, "offline mode\n"))
+	clog.Warningf(ctx, "offline mode")
+	c.reopt = new(reapi.Option)
+	c.reopt.Insecure = true
+	c.projectID = ""
+	c.enableCollector = false
+	c.enableCloudLogging = false
+	c.enableResultstore = false
+	c.enableCloudProfiler = false
+	c.enableCloudTrace = false
+	c.enableCloudMonitoring = false
+	c.reproxyAddr = ""
+}
+
+func (c *Command) buildLimits(ctx context.Context) build.Limits {
+	limits := build.DefaultLimits(ctx)
+	if c.localJobs > 0 {
+		limits.Local = c.localJobs
+	}
+	if c.remoteJobs > 0 {
+		limits.Remote = c.remoteJobs
+		limits.REWrap = c.remoteJobs
+	}
+	if !c.fastLocal {
+		limits.FastLocal = 0
+		limits.StartLocal = 0
+	}
+	return limits
 }
 
 type lastTargets struct {

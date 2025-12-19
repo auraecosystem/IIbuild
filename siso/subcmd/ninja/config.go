@@ -10,6 +10,7 @@ import (
 	"flag"
 	"fmt"
 	"io/fs"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -276,6 +277,36 @@ func (c *Command) initFlags(targets []string) map[string]string {
 	flags["is_terminal"] = strconv.FormatBool(ui.IsTerminal())
 	flags["targets"] = strings.Join(targets, " ")
 	return flags
+}
+
+func (c *Command) validateFlags() error {
+	var err error
+	err = c.debugMode.check()
+	if err != nil {
+		return flagError{err: err}
+	}
+	c.cleandead, err = checkSubtool(c.subtool)
+	if err != nil {
+		return err
+	}
+
+	if c.ninjaJobs >= 0 {
+		ui.Default.Warningf("-j is not supported. use -remote_jobs and -local_jobs instead\n")
+	}
+	if c.ninjaLoadLimit >= 0 {
+		ui.Default.Warningf("-l is not supported.\n")
+	}
+	if c.failuresAllowed <= 0 {
+		c.failuresAllowed = math.MaxInt
+	}
+	if c.failuresAllowed > 1 {
+		c.fastLastFailure = false
+	}
+
+	if c.adjustWarn != "" {
+		ui.Default.Warningf("-w is specified. but not supported. b/288807840\n")
+	}
+	return nil
 }
 
 func (c *Command) initConfig(ctx context.Context, execRoot string, targets []string) (*buildconfig.Config, error) {

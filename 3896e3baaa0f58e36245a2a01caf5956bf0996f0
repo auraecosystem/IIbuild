@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3347dbb4_e3252ff3",
+        "filename": "gong/gn/resolve/scope_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-19T01:34:49Z",
+      "side": 1,
+      "message": "Linter breaks only on +1.. I wonder if we can change this behavior.",
+      "parentUuid": "2171d0bd_6afee511",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 39
+      },
+      "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e0723917_ed87b3fa",
         "filename": "gong/gn/resolve/scope_test.go",
         "patchSetId": 4

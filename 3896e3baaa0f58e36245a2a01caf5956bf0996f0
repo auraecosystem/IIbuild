@@ -39,6 +39,29 @@
       },
       "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e0723917_ed87b3fa",
+        "filename": "gong/gn/resolve/scope_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-19T01:31:24Z",
+      "side": 1,
+      "message": "nit. can this be dropped like this?\n\n```\nif gotErr {\n} else if tc.wantDestValue !\u003d nil {\n  ...\n}\n```",
+      "range": {
+        "startLine": 88,
+        "startChar": 3,
+        "endLine": 90,
+        "endChar": 14
+      },
+      "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

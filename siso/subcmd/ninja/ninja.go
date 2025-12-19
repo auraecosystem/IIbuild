@@ -27,15 +27,11 @@ import (
 
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/build"
-	"go.chromium.org/build/siso/build/ninjabuild"
-	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/resultstore"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/signals"
-	"go.chromium.org/build/siso/toolsupport/artfsutil"
-	"go.chromium.org/build/siso/toolsupport/cogutil"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 	"go.chromium.org/build/siso/toolsupport/soongutil"
 	"go.chromium.org/build/siso/ui"
@@ -243,11 +239,6 @@ func parseFlagsFully(flagSet *flag.FlagSet) error {
 	return flagSet.Parse(targets)
 }
 
-const (
-	// relative to -state_dir
-	failedTargetsFile = ".siso_failed_targets"
-)
-
 func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	// Cleanup functions to run after serial cleanups in parallel.
 	// This mostly exists for logger and metrics functions cleanup.
@@ -260,7 +251,9 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		spin := ui.Default.NewSpinner()
 		spin.Start("shutdown cloud logging/monitoring")
 		for _, cleanup := range pCleanups {
-			wg.Go(cleanup)
+			wg.Go(func() {
+				cleanup()
+			})
 		}
 		wg.Wait()
 		spin.Stop(nil)
@@ -336,8 +329,6 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 			clog.Infof(ctx, "cloud trace shutdown took: %s", closeDuration)
 		}()
 	}
-	spin := ui.Default.NewSpinner()
-	// upload build pprof
 
 	targets := c.Flags.Args()
 	config, err := c.initConfig(ctx, execRoot, targets)
@@ -358,19 +349,11 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		return nil
 	})
 
-	if err := c.reopt.CheckValid(); err == nil {
-		ui.Default.Infof(fmt.Sprintf("use %s\n", c.reopt))
-	} else {
-		if c.strictRemote {
-			return stats, flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --strict_remote: %w", err)}
-		}
-		if c.remoteJobs > 0 && c.reproxyAddr == "" {
-			return stats, flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --remote_jobs=%d: %w", c.remoteJobs, err)}
-		}
+	err = c.setupRemote()
+	if err != nil {
+		return stats, err
 	}
-	if !c.localCacheEnable {
-		c.cacheDir = ""
-	}
+
 	ds, err := initDataSource(ctx, credential, c.localCacheOptions, c.reopt)
 	if err != nil {
 		return stats, err
@@ -382,34 +365,13 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		}
 	}()
 	c.fsopt.DataSource = ds
-	c.fsopt.OutputLocal, err = initOutputLocal(c.outputLocalStrategy)
+
+	err = c.setupFS(ctx, execRoot)
 	if err != nil {
 		return stats, err
 	}
-	c.setupFSIgnore(ctx, execRoot)
-	cogfs, err := cogutil.New(ctx, execRoot)
-	if err != nil && !errors.Is(err, errors.ErrUnsupported) {
-		clog.Warningf(ctx, "unable to use cog? %v", err)
-	}
-	if cogfs != nil {
-		ui.Default.PrintLines(ui.SGR(ui.Yellow, fmt.Sprintf("build in cog: %s\n", cogfs.Info())))
-		c.fsopt.CogFS = cogfs
-	}
-	if c.artfsDir != "" && c.artfsEndpoint != "" {
-		artfs, err := artfsutil.New(ctx, c.artfsDir, c.artfsEndpoint)
-		if err != nil {
-			return stats, err
-		}
-		ui.Default.PrintLines(ui.SGR(ui.Yellow, "build on artfs\n"))
-		c.fsopt.ArtFS = artfs
-	}
 
-	c.fsopt.FSMonitor = initFSMonitor(ctx, execRoot)
-
-	spin.Start("loading fs state")
-
-	hashFS, err := hashfs.New(ctx, *c.fsopt)
-	spin.Stop(err)
+	hashFS, err := c.initHashFS(ctx, targets)
 	if err != nil {
 		return stats, err
 	}
@@ -434,23 +396,6 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 			clog.Errorf(ctx, "close hashfs: %v", err)
 		}
 	}()
-	hashFSErr := hashFS.LoadErr()
-	if hashFSErr != nil {
-		ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("unable to do incremental build as fs state is corrupted: %v\n", hashFSErr)))
-	}
-
-	_, err = os.Stat(failedTargetsFilename)
-	lastFailed := err == nil
-	isClean := hashFS.IsClean(targets)
-	clog.Infof(ctx, "hashfs loaderr: %v clean: %t (%q) last failed: %t", hashFSErr, isClean, targets, lastFailed)
-	// In prepare mode for ide_query, it won't record .siso_failed_targets
-	// and won't match with .siso_fs_state.
-	// in this case, don't shortcut noop build, but better to check
-	// build graph again.
-	if !c.clobber && c.fastNop && !c.dryRun && !c.debugMode.Explain && c.subtool != "cleandead" && !c.prepare && hashFSErr == nil && isClean && !lastFailed {
-		// TODO: better to check digest of .siso_fs_state?
-		return stats, errNothingToDo
-	}
 
 	pCleanups = append(pCleanups, c.uploadResultstoreFiles(ctx, hashFS, execRoot))
 	logWriters, done, err := c.initLogWriters(ctx, buildPath)
@@ -463,13 +408,17 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		return stats, err
 	}
 	defer done(&err)
+	spin := ui.Default.NewSpinner()
 	spin.Start("loading/recompacting deps log")
 	err = eg.Wait()
 	spin.Stop(err)
 	if localDepsLog != nil {
 		defer localDepsLog.Close()
 	}
-	// TODO(b/286501388): init concurrently for .siso_config/.siso_filegroups, build.ninja.
+	if err != nil {
+		return stats, err
+	}
+
 	if c.fsopt.KeepTainted {
 		tainted := hashFS.TaintedFiles()
 		if len(tainted) == 0 {
@@ -481,33 +430,11 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		}
 	}
 
-	checkBuildNinja(ctx, c.fname, buildPath, config, hashFS, localDepsLog, bopts)
-
-	spin.Start("load siso config")
-	stepConfig, err := ninjabuild.NewStepConfig(ctx, config, buildPath, hashFS, c.fname, c.stateDir)
+	graph, err := c.setupBuildGraph(ctx, buildPath, config, hashFS, localDepsLog, &bopts, targets)
 	if err != nil {
-		spin.Stop(err)
 		return stats, err
 	}
-	spin.Stop(nil)
-	spin.Start(fmt.Sprintf("load %s", c.fname))
-	nstate, err := ninjabuild.Load(ctx, c.fname, buildPath)
-	if err != nil {
-		spin.Stop(errors.New(""))
-		return stats, err
-	}
-	spin.Stop(nil)
 
-	graph := ninjabuild.NewGraph(ctx, c.fname, nstate, config, buildPath, hashFS, stepConfig, localDepsLog)
-
-	var lastFailedTargets []string
-	if c.fastLastFailure && !c.clobber {
-		lastFailedTargets, _ = checkTargets(ctx, failedTargetsFilename, targets)
-		if len(lastFailedTargets) > 0 {
-			bopts.LastFailureTargets = lastFailedTargets
-			ui.Default.PrintLines(fmt.Sprintf(ui.SGR(ui.Yellow, "Prioritizing last failed targets: %s\n"), lastFailedTargets))
-		}
-	}
 	err = os.Remove(failedTargetsFilename)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		clog.Warningf(ctx, "failed to remove %s: %v", failedTargetsFilename, err)

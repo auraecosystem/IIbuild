@@ -28,6 +28,8 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/toolsupport/artfsutil"
+	"go.chromium.org/build/siso/toolsupport/cogutil"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 	"go.chromium.org/build/siso/toolsupport/watchmanutil"
 	"go.chromium.org/build/siso/ui"
@@ -151,6 +153,11 @@ type NinjaFlags struct {
 	debugMode  debugMode
 	adjustWarn string
 }
+
+const (
+	// relative to -state_dir
+	failedTargetsFile = ".siso_failed_targets"
+)
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.dir, "C", ".", "ninja running directory")
@@ -669,4 +676,77 @@ func initFSMonitor(ctx context.Context, execRoot string) hashfs.FSMonitor {
 		ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("unknown SISO_FSMONITOR=%q (%q)\n", fsmonitor, fsm)))
 	}
 	return nil
+}
+
+func (c *Command) setupRemote() error {
+	if err := c.reopt.CheckValid(); err == nil {
+		ui.Default.Infof("use %s\n", c.reopt)
+	} else {
+		if c.strictRemote {
+			return flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --strict_remote: %w", err)}
+		}
+		if c.remoteJobs > 0 && c.reproxyAddr == "" {
+			return flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --remote_jobs=%d: %w", c.remoteJobs, err)}
+		}
+	}
+	if !c.localCacheEnable {
+		c.cacheDir = ""
+	}
+	return nil
+}
+
+func (c *Command) setupFS(ctx context.Context, execRoot string) error {
+	var err error
+	c.fsopt.OutputLocal, err = initOutputLocal(c.outputLocalStrategy)
+	if err != nil {
+		return err
+	}
+	c.setupFSIgnore(ctx, execRoot)
+	cogfs, err := cogutil.New(ctx, execRoot)
+	if err != nil && !errors.Is(err, errors.ErrUnsupported) {
+		clog.Warningf(ctx, "unable to use cog? %v", err)
+	}
+	if cogfs != nil {
+		ui.Default.PrintLines(ui.SGR(ui.Yellow, fmt.Sprintf("build in cog: %s\n", cogfs.Info())))
+		c.fsopt.CogFS = cogfs
+	}
+	if c.artfsDir != "" && c.artfsEndpoint != "" {
+		artfs, err := artfsutil.New(ctx, c.artfsDir, c.artfsEndpoint)
+		if err != nil {
+			return err
+		}
+		ui.Default.PrintLines(ui.SGR(ui.Yellow, "build on artfs\n"))
+		c.fsopt.ArtFS = artfs
+	}
+
+	c.fsopt.FSMonitor = initFSMonitor(ctx, execRoot)
+	return nil
+}
+
+func (c *Command) initHashFS(ctx context.Context, targets []string) (*hashfs.HashFS, error) {
+	spin := ui.Default.NewSpinner()
+	spin.Start("loading fs state")
+	hashFS, err := hashfs.New(ctx, *c.fsopt)
+	spin.Stop(err)
+	if err != nil {
+		return nil, err
+	}
+	hashFSErr := hashFS.LoadErr()
+	if hashFSErr != nil {
+		ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("unable to do incremental build as fs state is corrupted: %v\n", hashFSErr)))
+	}
+
+	failedTargetsFilename := filepath.Join(c.stateDir, failedTargetsFile)
+	_, err = os.Stat(failedTargetsFilename)
+	lastFailed := err == nil
+	isClean := hashFS.IsClean(targets)
+	clog.Infof(ctx, "hashfs loaderr: %v clean: %t (%q) last failed: %t", hashFSErr, isClean, targets, lastFailed)
+	// In prepare mode for ide_query, it won't record .siso_failed_targets
+	// and won't match with .siso_fs_state.
+	// in this case, don't shortcut noop build, but better to check
+	// build graph again.
+	if !c.clobber && c.fastNop && !c.dryRun && !c.debugMode.Explain && c.subtool != "cleandead" && !c.prepare && hashFSErr == nil && isClean && !lastFailed {
+		return hashFS, errNothingToDo
+	}
+	return hashFS, nil
 }

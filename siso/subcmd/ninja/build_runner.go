@@ -368,3 +368,35 @@ func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, 
 	// TODO(b/266518906): wait for completion of uploading manifest
 	return stats, err
 }
+
+func (c *Command) setupBuildGraph(ctx context.Context, buildPath *build.Path, config *buildconfig.Config, hashFS *hashfs.HashFS, localDepsLog *ninjautil.DepsLog, bopts *build.Options, targets []string) (*ninjabuild.Graph, error) {
+	checkBuildNinja(ctx, c.fname, buildPath, config, hashFS, localDepsLog, *bopts)
+
+	spin := ui.Default.NewSpinner()
+	spin.Start("load siso config")
+	stepConfig, err := ninjabuild.NewStepConfig(ctx, config, buildPath, hashFS, c.fname, c.stateDir)
+	if err != nil {
+		spin.Stop(err)
+		return nil, err
+	}
+	spin.Stop(nil)
+	spin.Start(fmt.Sprintf("load %s", c.fname))
+	nstate, err := ninjabuild.Load(ctx, c.fname, buildPath)
+	if err != nil {
+		spin.Stop(errors.New(""))
+		return nil, err
+	}
+	spin.Stop(nil)
+
+	graph := ninjabuild.NewGraph(ctx, c.fname, nstate, config, buildPath, hashFS, stepConfig, localDepsLog)
+
+	if c.fastLastFailure && !c.clobber {
+		failedTargetsFilename := filepath.Join(c.stateDir, failedTargetsFile)
+		lastFailedTargets, _ := checkTargets(ctx, failedTargetsFilename, targets)
+		if len(lastFailedTargets) > 0 {
+			bopts.LastFailureTargets = lastFailedTargets
+			ui.Default.PrintLines(fmt.Sprintf(ui.SGR(ui.Yellow, "Prioritizing last failed targets: %s\n"), lastFailedTargets))
+		}
+	}
+	return graph, nil
+}

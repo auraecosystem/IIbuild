@@ -108,6 +108,147 @@ func (*Command) Usage() string {
 	return ninjaUsage
 }
 
+func checkSubtool(subtool string) (bool, error) {
+	cleandead := false
+	switch subtool {
+	case "":
+	case "list":
+		return false, flagError{
+			err: errors.New(`ninja subtools:
+  commands   Use "siso query commands" instead
+  deps       Use "siso query deps" instead
+  inputs     Use "siso query inputs" instead
+  targets    Use "siso query targets" instead
+  cleandead  clean built files that are no longer produced by the manifest`),
+		}
+	case "commands":
+		return false, flagError{
+			err: errors.New("use `siso query commands` instead"),
+		}
+	case "deps":
+		return false, flagError{
+			err: errors.New("use `siso query deps` instead"),
+		}
+	case "inputs":
+		return false, flagError{
+			err: errors.New("use `siso query inputs` instead"),
+		}
+	case "targets":
+		return false, flagError{
+			err: errors.New("use `siso query targets` instead"),
+		}
+
+	case "cleandead":
+		cleandead = true
+	default:
+		return false, flagError{err: fmt.Errorf("unknown tool %q", subtool)}
+	}
+	return cleandead, nil
+}
+
+func initLock(ctx context.Context, dryRun bool, stateDir string) (func(), error) {
+	if dryRun {
+		return func() {}, nil
+	}
+	lockFilename := filepath.Join(stateDir, ".siso_lock")
+	lock, err := newLockFile(ctx, lockFilename)
+	switch {
+	case errors.Is(err, errors.ErrUnsupported):
+		clog.Warningf(ctx, "lockfile is not supported")
+		return func() {}, nil
+	case err != nil:
+		return nil, err
+	default:
+		var owner string
+		spin := ui.Default.NewSpinner()
+		for {
+			err = lock.Lock()
+			alreadyLocked := &errAlreadyLocked{}
+			if errors.As(err, &alreadyLocked) {
+				if owner != alreadyLocked.owner {
+					if owner != "" {
+						spin.Done("lock holder %s completed", owner)
+					}
+					owner = alreadyLocked.owner
+					spin.Start("waiting for lock holder %s..", owner)
+				}
+				select {
+				case <-ctx.Done():
+					return nil, context.Cause(ctx)
+				case <-time.After(500 * time.Millisecond):
+					continue
+				}
+			} else if err != nil {
+				spin.Stop(err)
+				return nil, err
+			}
+			if owner != "" {
+				spin.Done("lock holder %s completed", owner)
+			}
+			break
+		}
+		return func() {
+			err := lock.Unlock()
+			if err != nil {
+				ui.Default.Errorf("failed to unlock %s: %v\n", lockFilename, err)
+			}
+			err = lock.Close()
+			if err != nil {
+				ui.Default.Errorf("failed to close %s: %v\n", lockFilename, err)
+			}
+		}, nil
+	}
+}
+
+func (c *Command) initFSMonitor(ctx context.Context, execRoot string) error {
+	fsmonitor := os.Getenv("SISO_FSMONITOR")
+	if fsmonitor == "" {
+		return nil
+	}
+	var fsmonitorPath string
+	var err error
+	if !filepath.IsAbs(fsmonitor) {
+		fsmonitorPath, err = exec.LookPath(fsmonitor)
+		if err != nil {
+			clog.Warningf(ctx, "failed to find fsmonitor %q: %v", fsmonitor, err)
+			ui.Default.Warningf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("SISO_FSMONITOR=%q: failed %v\n", fsmonitor, err)))
+			return nil
+		}
+	} else {
+		fsmonitorPath = fsmonitor
+	}
+	fsm := strings.TrimSuffix(filepath.Base(fsmonitor), filepath.Ext(fsmonitor))
+	switch fsm {
+	case "watchman":
+		wm, err := watchmanutil.New(ctx, fsmonitorPath, execRoot)
+		if err != nil {
+			clog.Warningf(ctx, "failed to initialize watchman: %v", err)
+			ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("SISO_FSMONITOR=watchman: failed %v\n", err)))
+			return nil
+		}
+		ui.Default.Infof(ui.SGR(ui.Yellow, fmt.Sprintf("use watchman as fsmonitor: %s\n", fsmonitorPath)))
+		c.fsopt.FSMonitor = wm
+	default:
+		ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("unknown SISO_FSMONITOR=%q (%q)\n", fsmonitor, fsm)))
+	}
+	return nil
+}
+
+func (c *Command) writeSisoMetadata(metricsLabels map[string]string, targets []string) error {
+	sisoMetadata := SisoMetadata{
+		SisoVersion:   c.version,
+		StartTime:     c.started,
+		BuildID:       c.buildID,
+		Targets:       targets,
+		MetricsLabels: metricsLabels,
+	}
+	j, err := json.Marshal(sisoMetadata)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(c.logDir, sisoMetadataFilename), j, 0644)
+}
+
 func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) subcommands.ExitStatus {
 	c.Flags = flagSet
 	c.started = time.Now()
@@ -298,38 +439,9 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if err != nil {
 		return stats, flagError{err: err}
 	}
-	switch c.subtool {
-	case "":
-	case "list":
-		return stats, flagError{
-			err: errors.New(`ninja subtools:
-  commands   Use "siso query commands" instead
-  deps       Use "siso query deps" instead
-  inputs     Use "siso query inputs" instead
-  targets    Use "siso query targets" instead
-  cleandead  clean built files that are no longer produced by the manifest`),
-		}
-	case "commands":
-		return stats, flagError{
-			err: errors.New("use `siso query commands` instead"),
-		}
-	case "deps":
-		return stats, flagError{
-			err: errors.New("use `siso query deps` instead"),
-		}
-	case "inputs":
-		return stats, flagError{
-			err: errors.New("use `siso query inputs` instead"),
-		}
-	case "targets":
-		return stats, flagError{
-			err: errors.New("use `siso query targets` instead"),
-		}
-
-	case "cleandead":
-		c.cleandead = true
-	default:
-		return stats, flagError{err: fmt.Errorf("unknown tool %q", c.subtool)}
+	c.cleandead, err = checkSubtool(c.subtool)
+	if err != nil {
+		return stats, err
 	}
 
 	if c.ninjaJobs >= 0 {
@@ -372,55 +484,11 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if c.stateDir != "." && c.fsopt.StateFile != "" {
 		c.fsopt.StateFile = filepath.Join(c.stateDir, c.fsopt.StateFile)
 	}
-	lockFilename := filepath.Join(c.stateDir, ".siso_lock")
-	if !c.dryRun {
-		lock, err := newLockFile(ctx, lockFilename)
-		switch {
-		case errors.Is(err, errors.ErrUnsupported):
-			clog.Warningf(ctx, "lockfile is not supported")
-		case err != nil:
-			return stats, err
-		default:
-			var owner string
-			spin := ui.Default.NewSpinner()
-			for {
-				err = lock.Lock()
-				alreadyLocked := &errAlreadyLocked{}
-				if errors.As(err, &alreadyLocked) {
-					if owner != alreadyLocked.owner {
-						if owner != "" {
-							spin.Done("lock holder %s completed", owner)
-						}
-						owner = alreadyLocked.owner
-						spin.Start("waiting for lock holder %s..", owner)
-					}
-					select {
-					case <-ctx.Done():
-						return stats, context.Cause(ctx)
-					case <-time.After(500 * time.Millisecond):
-						continue
-					}
-				} else if err != nil {
-					spin.Stop(err)
-					return stats, err
-				}
-				if owner != "" {
-					spin.Done("lock holder %s completed", owner)
-				}
-				break
-			}
-			defer func() {
-				err := lock.Unlock()
-				if err != nil {
-					ui.Default.Errorf("failed to unlock %s: %v\n", lockFilename, err)
-				}
-				err = lock.Close()
-				if err != nil {
-					ui.Default.Errorf("failed to close %s: %v\n", lockFilename, err)
-				}
-			}()
-		}
+	doneLock, err := initLock(ctx, c.dryRun, c.stateDir)
+	if err != nil {
+		return stats, err
 	}
+	defer doneLock()
 
 	err = c.initLogDir(ctx)
 	if err != nil {
@@ -656,33 +724,9 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		c.fsopt.ArtFS = artfs
 	}
 
-	if fsmonitor := os.Getenv("SISO_FSMONITOR"); fsmonitor != "" {
-		var fsmonitorPath string
-		if !filepath.IsAbs(fsmonitor) {
-			fsmonitorPath, err = exec.LookPath(fsmonitor)
-			if err != nil {
-				clog.Warningf(ctx, "failed to find fsmonitor %q: %v", fsmonitor, err)
-				ui.Default.Warningf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("SISO_FSMONITOR=%q: failed %v\n", fsmonitor, err)))
-			}
-		} else {
-			fsmonitorPath = fsmonitor
-		}
-		if fsmonitorPath != "" {
-			fsm := strings.TrimSuffix(filepath.Base(fsmonitor), filepath.Ext(fsmonitor))
-			switch fsm {
-			case "watchman":
-				fsm, err := watchmanutil.New(ctx, fsmonitorPath, execRoot)
-				if err != nil {
-					clog.Warningf(ctx, "failed to initialize watchman: %v", err)
-					ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("SISO_FSMONITOR=watchman: failed %v\n", err)))
-				} else {
-					ui.Default.Infof(ui.SGR(ui.Yellow, fmt.Sprintf("use watchman as fsmonitor: %s\n", fsmonitorPath)))
-					c.fsopt.FSMonitor = fsm
-				}
-			default:
-				ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("unknown SISO_FSMONITOR=%q (%q)\n", fsmonitor, fsm)))
-			}
-		}
+	err = c.initFSMonitor(ctx, execRoot)
+	if err != nil {
+		return stats, err
 	}
 
 	spin.Start("loading fs state")
@@ -820,18 +864,8 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		clog.Warningf(ctx, "failed to remove %s: %v", failedTargetsFilename, err)
 	}
 
-	sisoMetadata := SisoMetadata{
-		SisoVersion:   c.version,
-		StartTime:     c.started,
-		BuildID:       c.buildID,
-		Targets:       targets,
-		MetricsLabels: metricsLabels,
-	}
-	j, err := json.Marshal(sisoMetadata)
+	err = c.writeSisoMetadata(metricsLabels, targets)
 	if err != nil {
-		return stats, err
-	}
-	if err := os.WriteFile(filepath.Join(c.logDir, sisoMetadataFilename), j, 0644); err != nil {
 		return stats, err
 	}
 

@@ -19,6 +19,20 @@ assert_failure("Incompatible types for binary operator.", "You can't do <boolean
     invalid = true + "1"
 }
 
+# str += str
+s = "foo"
+s += "bar"
+assert(s == "foobar")
+
+# str += int
+s += 1
+assert(s == "foobar1")
+
+# str += invalid
+assert_failure("Incompatible types for binary operator.", "You can't do <string> += <boolean>.") {
+    s += true
+}
+
 # hex
 assert("$0x41" == "A")
 

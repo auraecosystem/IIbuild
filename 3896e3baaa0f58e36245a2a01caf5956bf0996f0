@@ -41,6 +41,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fe35d36c_5e46fdf8",
+        "filename": "gong/gn/resolve/scope.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-19T02:57:56Z",
+      "side": 1,
+      "message": "Should not be, but for porting purposes kept this. Added comment",
+      "parentUuid": "992fcd78_f798b57a",
+      "range": {
+        "startLine": 21,
+        "startChar": 8,
+        "endLine": 21,
+        "endChar": 23
+      },
+      "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2171d0bd_6afee511",
@@ -78,6 +102,30 @@
       "side": 1,
       "message": "Linter breaks only on +1.. I wonder if we can change this behavior.",
       "parentUuid": "2171d0bd_6afee511",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 39
+      },
+      "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a4292c89_85f7bbde",
+        "filename": "gong/gn/resolve/scope_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-19T02:57:56Z",
+      "side": 1,
+      "message": "Ah, gofmt doesn\u0027t catch this",
+      "parentUuid": "3347dbb4_e3252ff3",
       "range": {
         "startLine": 10,
         "startChar": 0,
@@ -135,6 +183,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "57a0f279_22b2e98a",
+        "filename": "gong/gn/resolve/scope_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-19T02:57:56Z",
+      "side": 1,
+      "message": "nit - yes\n\nsecond comment - better to check `tc.wantDestValue \u003d\u003d nil` in case no want dest value? Added `\"No error on empty source\"` test case",
+      "parentUuid": "d199229c_77075f9e",
+      "range": {
+        "startLine": 88,
+        "startChar": 3,
+        "endLine": 90,
+        "endChar": 14
+      },
+      "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e959131a_092202d6",
@@ -148,6 +220,30 @@
       "writtenOn": "2025-12-19T01:42:40Z",
       "side": 1,
       "message": "better to check the value itself?\n\ne.g.\n```\nif dest.Value(\"_private\", false) !\u003d want {\n   t.Error(...)\n}\n```",
+      "range": {
+        "startLine": 105,
+        "startChar": 35,
+        "endLine": 105,
+        "endChar": 41
+      },
+      "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "66fc6aa2_328fce88",
+        "filename": "gong/gn/resolve/scope_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-19T02:57:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e959131a_092202d6",
       "range": {
         "startLine": 105,
         "startChar": 35,

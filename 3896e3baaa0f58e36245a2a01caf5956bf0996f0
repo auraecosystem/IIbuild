@@ -65,6 +65,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "96c2e2c1_20bc4047",
+        "filename": "gong/gn/resolve/scope.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-19T03:01:37Z",
+      "side": 1,
+      "message": "Make sense. Thank you for adding the comment!",
+      "parentUuid": "fe35d36c_5e46fdf8",
+      "range": {
+        "startLine": 21,
+        "startChar": 8,
+        "endLine": 21,
+        "endChar": 23
+      },
+      "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2171d0bd_6afee511",

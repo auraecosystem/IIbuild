@@ -20,6 +20,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "992fcd78_f798b57a",
+        "filename": "gong/gn/resolve/scope.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-19T01:42:40Z",
+      "side": 1,
+      "message": "Is an empty name valid?",
+      "range": {
+        "startLine": 21,
+        "startChar": 8,
+        "endLine": 21,
+        "endChar": 23
+      },
+      "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2171d0bd_6afee511",
         "filename": "gong/gn/resolve/scope_test.go",
         "patchSetId": 4
@@ -107,6 +130,29 @@
         "startChar": 3,
         "endLine": 90,
         "endChar": 14
+      },
+      "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e959131a_092202d6",
+        "filename": "gong/gn/resolve/scope_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-19T01:42:40Z",
+      "side": 1,
+      "message": "better to check the value itself?\n\ne.g.\n```\nif dest.Value(\"_private\", false) !\u003d want {\n   t.Error(...)\n}\n```",
+      "range": {
+        "startLine": 105,
+        "startChar": 35,
+        "endLine": 105,
+        "endChar": 41
       },
       "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"

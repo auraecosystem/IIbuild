@@ -16,6 +16,29 @@
       "message": "Looks good to me but maybe Junji has comments.",
       "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2171d0bd_6afee511",
+        "filename": "gong/gn/resolve/scope_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-19T01:22:10Z",
+      "side": 1,
+      "message": "Please separate `github.com/google/go-cmp/cmp` from the `go.chromium.org/build/gong/*` packages.\n\nI thought our linter is configured to distinguish between third part packages from the packages in this repo.",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 39
+      },
+      "revId": "3896e3baaa0f58e36245a2a01caf5956bf0996f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

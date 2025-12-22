@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cc8f2803_4f40839f",
+        "filename": "siso/subcmd/ninja/log.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 317,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-22T05:03:00Z",
+      "side": 1,
+      "message": "I think it\u0027s still better to keep it in run() since it\u0027s not just saving a log, but deciding wether to update the failedCommandsFile or not.",
+      "range": {
+        "startLine": 317,
+        "startChar": 0,
+        "endLine": 317,
+        "endChar": 134
+      },
+      "revId": "e706c0771edec515bd53d0c69709d42dfc937345",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "49d7afb1_9cb54e49",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 459,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-22T05:03:00Z",
+      "side": 1,
+      "message": "Is this also flag validation? But, the timing also might be important.",
+      "range": {
+        "startLine": 450,
+        "startChar": 0,
+        "endLine": 459,
+        "endChar": 2
+      },
+      "revId": "e706c0771edec515bd53d0c69709d42dfc937345",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

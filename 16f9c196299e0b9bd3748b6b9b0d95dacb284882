@@ -94,6 +94,30 @@
       },
       "revId": "16f9c196299e0b9bd3748b6b9b0d95dacb284882",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad948e16_22aaf187",
+        "filename": "siso/subcmd/ninja/o11y.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-22T03:26:53Z",
+      "side": 1,
+      "message": "Yeah, you need a conversion like this example above.\n\n```\n    var rsProps resultstore.Properties\n    for _, p in range props {\n      rs.Props.Add(p.key, p.value)\n    }\n```",
+      "parentUuid": "6c31e347_a03ab4e9",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 26
+      },
+      "revId": "16f9c196299e0b9bd3748b6b9b0d95dacb284882",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

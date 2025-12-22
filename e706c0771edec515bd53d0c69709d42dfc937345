@@ -69,6 +69,30 @@
       },
       "revId": "e706c0771edec515bd53d0c69709d42dfc937345",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9bf9fc73_1e2cba4a",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 459,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-22T06:06:49Z",
+      "side": 1,
+      "message": "Wait that literally was that CL, my bad.. I will resolve this after checking flags.",
+      "parentUuid": "4ca49adc_e41ff66d",
+      "range": {
+        "startLine": 450,
+        "startChar": 0,
+        "endLine": 459,
+        "endChar": 2
+      },
+      "revId": "e706c0771edec515bd53d0c69709d42dfc937345",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "84a952cd_c81c9a99",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 307,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-22T06:27:05Z",
+      "side": 0,
+      "message": "This looks touching `c.reopt`. So, please be careful the timing of running `c.reopt.CheckValid()`. It shouldn\u0027t work as before if you run it in c.validateFlags().",
+      "range": {
+        "startLine": 306,
+        "startChar": 0,
+        "endLine": 307,
+        "endChar": 25
+      },
+      "revId": "c927e32e08afe4524e0cdb3e13b45b3fe913cb75",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6f453515_74f59cf7",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 368,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-22T06:27:05Z",
+      "side": 0,
+      "message": "I think this also mutates `c.reopt`, too.",
+      "range": {
+        "startLine": 368,
+        "startChar": 0,
+        "endLine": 368,
+        "endChar": 50
+      },
+      "revId": "c927e32e08afe4524e0cdb3e13b45b3fe913cb75",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

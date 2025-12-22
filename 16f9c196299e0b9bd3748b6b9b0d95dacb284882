@@ -142,6 +142,30 @@
       },
       "revId": "16f9c196299e0b9bd3748b6b9b0d95dacb284882",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "73cfef2d_1165b2e7",
+        "filename": "siso/subcmd/ninja/o11y.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-22T03:41:44Z",
+      "side": 1,
+      "message": "Then, maybe keeping `initResultstoreProperties` and log them in run() would be more natural so that other clog.Infof lines can be located in the same place.\n\n```\nprops :\u003d c.initResultstoreProperties(..)\n\n// log build properties \nfor _, p :\u003d range props{\n  clog.Infof(ctx, \"%s: %q\", p.key, p.value)\n}\nclog.Infof(ctx, \"job id: %q\", c.jobID)\nclog.Infof(ctx, \"build id: %q\", c.buildID)\nclog.Infof(ctx, \"project id: %q\", projectID)\nclog.Infof(ctx, \"commandline %q\", os.Args)\nclog.Infof(ctx, \"is_terminal\u003d%t fast_nop\u003d%t fast_local\u003d%t \n```",
+      "parentUuid": "28fa4310_df23ce14",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 26
+      },
+      "revId": "16f9c196299e0b9bd3748b6b9b0d95dacb284882",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

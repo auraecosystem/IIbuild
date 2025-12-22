@@ -118,6 +118,30 @@
       },
       "revId": "16f9c196299e0b9bd3748b6b9b0d95dacb284882",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "28fa4310_df23ce14",
+        "filename": "siso/subcmd/ninja/o11y.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-22T03:30:07Z",
+      "side": 1,
+      "message": "Creating a struct and abandoning it seems like a waste of lines to me. Let\u0027s keep it as is as no one needs the new struct that will get converted into Properties anyway.",
+      "parentUuid": "ad948e16_22aaf187",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 26
+      },
+      "revId": "16f9c196299e0b9bd3748b6b9b0d95dacb284882",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

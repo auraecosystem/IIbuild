@@ -46,6 +46,30 @@
       },
       "revId": "16f9c196299e0b9bd3748b6b9b0d95dacb284882",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "da761609_0db7c509",
+        "filename": "siso/subcmd/ninja/o11y.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-22T03:03:19Z",
+      "side": 1,
+      "message": "Hmm, logging generic build properties in `initResultstoreProperties()` isn\u0027t intuitive. So, I would try logging in run().\nOne idea is to have \"buildProperties()\" function in ninja.go\n\ne.g.\n```\n# ninja.go\nfunc (c *Command) run(...) {\n  ...\n  props :\u003d c.buildProperties() \n  if c.enableResultstore {\n    var rsProps resultstore.Properties\n    for _, p in range props {\n      rs.Props.Add(p.key, p.value)\n    }\n    ...\n  }\n}\n\ntype buildProperty {\n  key string\n  value string\n}\n\nfunc (c *Command) buildProperties() []buildProperty {\n  // log and collect properties\n}\n```",
+      "parentUuid": "3f6aced0_4faced94",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 26
+      },
+      "revId": "16f9c196299e0b9bd3748b6b9b0d95dacb284882",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -138,8 +138,12 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 	if c.useCompressedBlob(d) {
 		switch comp := c.getCompressor(); comp {
 		case rpb.Compressor_ZSTD:
-			rd, err := zstd.NewReader(r)
-			return rd.IOReadCloser(), err
+			dec := c.zstdDecoderPool.Get().(*zstd.Decoder)
+			if err := dec.Reset(r); err != nil {
+				c.zstdDecoderPool.Put(dec)
+				return nil, err
+			}
+			return &pooledDecoder{Decoder: dec, pool: c.zstdDecoderPool}, nil
 		case rpb.Compressor_DEFLATE:
 			return flate.NewReader(r), nil
 		default:
@@ -149,7 +153,19 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 	return io.NopCloser(r), nil
 }
 
-// Get fetches the content of blob from CAS by digest and writes to w.
+type pooledDecoder struct {
+	*zstd.Decoder
+	pool *sync.Pool
+}
+
+func (d *pooledDecoder) Close() error {
+	d.Decoder.Reset(nil)
+	d.pool.Put(d.Decoder)
+	d.Decoder = nil
+	return nil
+}
+
+// Get fetches the content of blob from CAS by digest.
 // For small blobs, it uses BatchReadBlobs.
 // For large blobs, it uses Read method of the ByteStream API
 func (c *Client) Get(ctx context.Context, d digest.Digest, name string, w io.Writer) error {
@@ -422,9 +438,7 @@ func (c *Client) UploadAll(ctx context.Context, ds *digest.Store) (numUploaded i
 	return numUploaded, err
 }
 
-var (
-	errBlobNotInReq = errors.New("blob not in request")
-)
+var errBlobNotInReq = errors.New("blob not in request")
 
 type missingBlob struct {
 	Digest digest.Digest

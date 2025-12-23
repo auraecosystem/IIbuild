@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38be9325_2759f5e3",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 327,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-23T09:17:23Z",
+      "side": 1,
+      "message": "Shouldn\u0027t these fields be added to \"Command\"?",
+      "range": {
+        "startLine": 327,
+        "startChar": 5,
+        "endLine": 327,
+        "endChar": 19
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3ea3ea02_67f06c83",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 338,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-23T09:17:23Z",
+      "side": 1,
+      "message": "This function calls a lot of sub functions. Calling them from run() directly might be easier to understand than having nested function calls.",
+      "range": {
+        "startLine": 338,
+        "startChar": 18,
+        "endLine": 338,
+        "endChar": 31
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "828d29ca_f36692fd",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 437,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-23T09:17:23Z",
+      "side": 1,
+      "message": "Why isn\u0027t `traceExporter` set to Command as `resultstoreUploader` is?",
+      "range": {
+        "startLine": 437,
+        "startChar": 2,
+        "endLine": 437,
+        "endChar": 42
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

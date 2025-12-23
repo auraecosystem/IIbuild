@@ -323,6 +323,125 @@ func (c *Command) initCredentials(ctx context.Context) (cred.Cred, error) {
 	return credential, nil
 }
 
+type serviceDetails struct {
+	projectID     string
+	credential    cred.Cred
+	traceExporter *trace.Exporter
+	pCleanups     []func()
+	sCleanups     []func()
+	metricsLabels map[string]string
+}
+
+func (c *Command) setupServices(ctx context.Context, execRoot string, stats *build.Stats, errp *error) (context.Context, *serviceDetails, error) {
+	details := &serviceDetails{}
+	logCtx := ctx
+	var err error
+	details.projectID = c.reopt.UpdateProjectID(c.projectID)
+
+	details.credential, err = c.initCredentials(ctx)
+	if err != nil {
+		return ctx, nil, err
+	}
+	if c.enableCloudLogging {
+		spin := ui.Default.NewSpinner()
+		spin.Start("init cloud logging")
+		var loggerURL string
+		var done func()
+		logCtx, loggerURL, done, err = c.initCloudLogging(ctx, details.projectID, execRoot, details.credential)
+		spin.Stop(err)
+		if err != nil {
+			// b/335295396 Compile step hitting write requests quota
+			// rather than build fails, fallback to glog.
+			ui.Default.Warningf("fallback to glog\n")
+			c.enableCloudLogging = false
+		} else {
+			// use stderr for confirm no-op step. b/288534744
+			ui.Default.Warningf("%s\n", loggerURL)
+			details.pCleanups = append(details.pCleanups, done)
+		}
+	}
+	clog.Infof(logCtx, "siso version %s", c.version)
+	// logging is ready.
+	properties := c.buildProperties(logCtx)
+	// log build properties
+	for _, p := range properties {
+		clog.Infof(logCtx, "%s: %q", p.Key, p.Value)
+	}
+	clog.Infof(logCtx, "job id: %q", c.jobID)
+	clog.Infof(logCtx, "build id: %q", c.buildID)
+	clog.Infof(logCtx, "project id: %q", details.projectID)
+	clog.Infof(logCtx, "commandline %q", os.Args)
+	clog.Infof(logCtx, "is_terminal=%t fast_nop=%t fast_local=%t fast_last_failure=%t fast_exit=%t", ui.IsTerminal(), c.fastNop, c.fastLocal, c.fastLastFailure, c.fastExit)
+
+	if c.enableResultstore {
+		c.resultstoreUploader, err = resultstore.New(logCtx, resultstore.Options{
+			InvocationID:  c.buildID,
+			Invocation:    c.invocation(logCtx, c.buildID, details.projectID, execRoot, properties),
+			ClientOptions: details.credential.ClientOptions(),
+		})
+		if err != nil {
+			return logCtx, nil, err
+		}
+		ui.Default.Warningf("https://btx.cloud.google.com/invocations/%s\n", c.buildID)
+		details.pCleanups = append(details.pCleanups, c.finishResultstore(logCtx, errp))
+	}
+	if c.enableCloudProfiler {
+		c.initCloudProfiler(logCtx, details.projectID, details.credential)
+	}
+	details.metricsLabels = make(map[string]string)
+	for l := range strings.SplitSeq(c.metricsLabels, ",") {
+		kv := strings.Split(l, "=")
+		if len(kv) != 2 {
+			clog.Warningf(logCtx, "metrics label must be in the form key=value. got %q", l)
+			continue
+		}
+		details.metricsLabels[kv[0]] = kv[1]
+	}
+	if c.enableCloudMonitoring && c.reproxyAddr == "" {
+		metricsProject := details.projectID
+		if c.metricsProject != "" {
+			metricsProject = c.metricsProject
+		}
+		e, err := c.initCloudMonitoring(logCtx, details.credential, metricsProject, details.projectID, details.metricsLabels)
+		if err != nil {
+			return logCtx, nil, err
+		}
+		// Export all the metrics before shutting down as we still need the cloud logger to be present.
+		details.sCleanups = append(details.sCleanups, func() {
+			// Report build metrics.
+			var cacheHitRatio float64
+			if stats.CacheHit+stats.Remote > 0 {
+				cacheHitRatio = float64(stats.CacheHit) / float64(stats.CacheHit+stats.Remote)
+			}
+			isErr := (*errp) != nil && !errors.Is((*errp), errNothingToDo)
+			monitoring.ExportBuildMetrics(logCtx, time.Since(c.started), cacheHitRatio, isErr)
+		})
+		details.pCleanups = append(details.pCleanups, func() {
+			// Cloud logger is getting shut down in parallel, report locally.
+			otel.SetErrorHandler(otel.ErrorHandlerFunc(func(err error) {
+				log.Warningf("failed to export to OpenTelemetry: %v", err)
+			}))
+			shutdownStart := time.Now()
+			cerr := e.Shutdown(logCtx)
+			shutdownDuration := time.Since(shutdownStart)
+			log.Infof("cloud monitoring shutdown took: %s", shutdownDuration)
+			if cerr != nil {
+				log.Warningf("failed to close Cloud monitoring exporter: %v", cerr)
+			}
+		})
+	}
+	if c.enableCloudTrace {
+		details.traceExporter = c.initCloudTrace(logCtx, details.projectID, details.credential)
+		details.sCleanups = append(details.sCleanups, func() {
+			closeStart := time.Now()
+			details.traceExporter.Close(logCtx)
+			closeDuration := time.Since(closeStart)
+			clog.Infof(logCtx, "cloud trace shutdown took: %s", closeDuration)
+		})
+	}
+	return logCtx, details, nil
+}
+
 func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	// Cleanup functions to run after serial cleanups in parallel.
 	// This mostly exists for logger and metrics functions cleanup.
@@ -354,113 +473,18 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	defer resetCrashOutput()
 
 	buildPath := build.NewPath(execRoot, c.dir)
-
 	limits := c.computeLimits(ctx)
-	projectID := c.reopt.UpdateProjectID(c.projectID)
 
-	credential, err := c.initCredentials(ctx)
+	var details *serviceDetails
+	ctx, details, err = c.setupServices(ctx, execRoot, &stats, &err)
 	if err != nil {
 		return stats, err
 	}
-	if c.enableCloudLogging {
-		spin := ui.Default.NewSpinner()
-		spin.Start("init cloud logging")
-		logCtx, loggerURL, done, err := c.initCloudLogging(ctx, projectID, execRoot, credential)
-		spin.Stop(err)
-		if err != nil {
-			// b/335295396 Compile step hitting write requests quota
-			// rather than build fails, fallback to glog.
-			ui.Default.Warningf("fallback to glog\n")
-			c.enableCloudLogging = false
-		} else {
-			// use stderr for confirm no-op step. b/288534744
-			ui.Default.Warningf("%s\n", loggerURL)
-			pCleanups = append(pCleanups, done)
-			ctx = logCtx
-		}
+	pCleanups = append(pCleanups, details.pCleanups...)
+	for _, cleanup := range details.sCleanups {
+		defer cleanup()
 	}
-	clog.Infof(ctx, "siso version %s", c.version)
-	// logging is ready.
-	properties := c.buildProperties(ctx)
-	// log build properties
-	for _, p := range properties {
-		clog.Infof(ctx, "%s: %q", p.Key, p.Value)
-	}
-	clog.Infof(ctx, "job id: %q", c.jobID)
-	clog.Infof(ctx, "build id: %q", c.buildID)
-	clog.Infof(ctx, "project id: %q", projectID)
-	clog.Infof(ctx, "commandline %q", os.Args)
-	clog.Infof(ctx, "is_terminal=%t fast_nop=%t fast_local=%t fast_last_failure=%t fast_exit=%t", ui.IsTerminal(), c.fastNop, c.fastLocal, c.fastLastFailure, c.fastExit)
 
-	spin := ui.Default.NewSpinner()
-
-	if c.enableResultstore {
-		c.resultstoreUploader, err = resultstore.New(ctx, resultstore.Options{
-			InvocationID:  c.buildID,
-			Invocation:    c.invocation(ctx, c.buildID, projectID, execRoot, properties),
-			ClientOptions: credential.ClientOptions(),
-		})
-		if err != nil {
-			return stats, err
-		}
-		ui.Default.Warningf("https://btx.cloud.google.com/invocations/%s\n", c.buildID)
-		pCleanups = append(pCleanups, c.finishResultstore(ctx, &err))
-	}
-	if c.enableCloudProfiler {
-		c.initCloudProfiler(ctx, projectID, credential)
-	}
-	metricsLabels := make(map[string]string)
-	for l := range strings.SplitSeq(c.metricsLabels, ",") {
-		kv := strings.Split(l, "=")
-		if len(kv) != 2 {
-			clog.Warningf(ctx, "metrics label must be in the form key=value. got %q", l)
-			continue
-		}
-		metricsLabels[kv[0]] = kv[1]
-	}
-	if c.enableCloudMonitoring && c.reproxyAddr == "" {
-		metricsProject := projectID
-		if c.metricsProject != "" {
-			metricsProject = c.metricsProject
-		}
-		e, err := c.initCloudMonitoring(ctx, credential, metricsProject, projectID, metricsLabels)
-		if err != nil {
-			return stats, err
-		}
-		// Export all the metrics before shutting down as we still need the cloud logger to be present.
-		defer func() {
-			// Report build metrics.
-			var cacheHitRatio float64
-			if stats.CacheHit+stats.Remote > 0 {
-				cacheHitRatio = float64(stats.CacheHit) / float64(stats.CacheHit+stats.Remote)
-			}
-			isErr := err != nil && !errors.Is(err, errNothingToDo)
-			monitoring.ExportBuildMetrics(ctx, time.Since(c.started), cacheHitRatio, isErr)
-		}()
-		pCleanups = append(pCleanups, func() {
-			// Cloud logger is getting shut down in parallel, report locally.
-			otel.SetErrorHandler(otel.ErrorHandlerFunc(func(err error) {
-				log.Warningf("failed to export to OpenTelemetry: %v", err)
-			}))
-			shutdownStart := time.Now()
-			cerr := e.Shutdown(ctx)
-			shutdownDuration := time.Since(shutdownStart)
-			log.Infof("cloud monitoring shutdown took: %s", shutdownDuration)
-			if cerr != nil {
-				log.Warningf("failed to close Cloud monitoring exporter: %v", cerr)
-			}
-		})
-	}
-	var traceExporter *trace.Exporter
-	if c.enableCloudTrace {
-		traceExporter = c.initCloudTrace(ctx, projectID, credential)
-		defer func() {
-			closeStart := time.Now()
-			traceExporter.Close(ctx)
-			closeDuration := time.Since(closeStart)
-			clog.Infof(ctx, "cloud trace shutdown took: %s", closeDuration)
-		}()
-	}
 	// upload build pprof
 
 	targets := c.Flags.Args()
@@ -495,7 +519,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if !c.localCacheEnable {
 		c.cacheDir = ""
 	}
-	ds, err := initDataSource(ctx, credential, c.localCacheOptions, c.reopt)
+	ds, err := initDataSource(ctx, details.credential, c.localCacheOptions, c.reopt)
 	if err != nil {
 		return stats, err
 	}
@@ -563,6 +587,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 
 	c.fsopt.FSMonitor = initFSMonitor(ctx, execRoot)
 
+	spin := ui.Default.NewSpinner()
 	spin.Start("loading fs state")
 
 	hashFS, err := hashfs.New(ctx, *c.fsopt)
@@ -643,7 +668,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		return stats, err
 	}
 	defer done(&err)
-	bopts, done, err := c.initBuildOpts(ctx, projectID, buildPath, config, ds, hashFS, limits, traceExporter, logWriters)
+	bopts, done, err := c.initBuildOpts(ctx, details.projectID, buildPath, config, ds, hashFS, limits, details.traceExporter, logWriters)
 	if err != nil {
 		return stats, err
 	}
@@ -698,7 +723,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		clog.Warningf(ctx, "failed to remove %s: %v", failedTargetsFilename, err)
 	}
 
-	err = c.writeSisoMetadata(metricsLabels, targets)
+	err = c.writeSisoMetadata(details.metricsLabels, targets)
 	if err != nil {
 		return stats, err
 	}

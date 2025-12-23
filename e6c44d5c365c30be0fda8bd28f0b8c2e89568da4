@@ -22,6 +22,30 @@
       },
       "revId": "e6c44d5c365c30be0fda8bd28f0b8c2e89568da4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a7f19465_a87d637a",
+        "filename": "gong/gn/resolve/operators.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 222,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-23T05:47:23Z",
+      "side": 1,
+      "message": "Previous block must always return so no need for elif\n\nIntegerValue and StringValue aren\u0027t interchangeable, they\u0027re different concrete structs. (The common interface is Value)",
+      "parentUuid": "1c2b5a6c_bd5bd4a3",
+      "range": {
+        "startLine": 222,
+        "startChar": 2,
+        "endLine": 222,
+        "endChar": 37
+      },
+      "revId": "e6c44d5c365c30be0fda8bd28f0b8c2e89568da4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

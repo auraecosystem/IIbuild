@@ -366,7 +366,8 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	}
 	clog.Infof(ctx, "siso version %s", c.version)
 	// logging is ready.
-	properties := c.initBuildProperties(ctx, limits)
+	properties := c.initBuildProperties(ctx)
+	c.checkResourceLimits(ctx, limits)
 	// log build properties
 	for _, p := range properties {
 		clog.Infof(ctx, "%s: %q", p.Key, p.Value)

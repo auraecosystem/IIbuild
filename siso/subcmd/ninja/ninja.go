@@ -332,6 +332,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		limits.FastLocal = 0
 		limits.StartLocal = 0
 	}
+	c.checkResourceLimits(ctx, limits)
 
 	projectID := c.reopt.UpdateProjectID(c.projectID)
 
@@ -366,7 +367,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	}
 	clog.Infof(ctx, "siso version %s", c.version)
 	// logging is ready.
-	properties := c.initBuildProperties(ctx, limits)
+	properties := c.buildProperties(ctx)
 	// log build properties
 	for _, p := range properties {
 		clog.Infof(ctx, "%s: %q", p.Key, p.Value)

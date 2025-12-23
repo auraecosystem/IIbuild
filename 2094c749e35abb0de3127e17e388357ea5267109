@@ -22,6 +22,30 @@
       },
       "revId": "2094c749e35abb0de3127e17e388357ea5267109",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4fe28605_dec74029",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 383,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-23T04:59:02Z",
+      "side": 1,
+      "message": "https://chromium-review.googlesource.com/c/build/+/7299506",
+      "parentUuid": "808be407_8c9e806b",
+      "range": {
+        "startLine": 383,
+        "startChar": 42,
+        "endLine": 383,
+        "endChar": 48
+      },
+      "revId": "2094c749e35abb0de3127e17e388357ea5267109",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

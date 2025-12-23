@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "808be407_8c9e806b",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 383,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-23T04:54:06Z",
+      "side": 1,
+      "message": "Hmm, passing `limits` to `initBuildProperties()` seems strange. why?\n\nUpdate:\nIn `initBuildProperties()`, `limits` is passed to `checkResourceLimits()`. However, `checkResourceLimits()` doesn\u0027t look necessary to be in `initBuildProperties()`.\n\nCan you extract that?",
+      "range": {
+        "startLine": 383,
+        "startChar": 42,
+        "endLine": 383,
+        "endChar": 48
+      },
+      "revId": "2094c749e35abb0de3127e17e388357ea5267109",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

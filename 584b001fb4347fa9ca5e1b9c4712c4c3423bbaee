@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a9d5394a_eed41172",
+        "filename": "gong/gn/resolve/string_utils.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-23T05:46:32Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0004b6c3_c9c5d8be",
+      "range": {
+        "startLine": 25,
+        "startChar": 3,
+        "endLine": 25,
+        "endChar": 22
+      },
+      "revId": "584b001fb4347fa9ca5e1b9c4712c4c3423bbaee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e1d35d0b_31116310",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-12-19T08:39:27Z",
       "side": 1,
       "message": "We don\u0027t want to tell what token that was? Or we never did?",
+      "range": {
+        "startLine": 26,
+        "startChar": 22,
+        "endLine": 26,
+        "endChar": 72
+      },
+      "revId": "584b001fb4347fa9ca5e1b9c4712c4c3423bbaee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "30553888_caf8a250",
+        "filename": "gong/gn/resolve/string_utils.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-23T05:46:32Z",
+      "side": 1,
+      "message": "The error is generated using `token`, then for visualizing GN errors there\u0027s an arrow pointing at the exact token. So it\u0027ll be shown to the user",
+      "parentUuid": "e1d35d0b_31116310",
       "range": {
         "startLine": 26,
         "startChar": 22,

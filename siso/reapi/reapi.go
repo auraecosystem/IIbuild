@@ -16,12 +16,14 @@ import (
 	"io"
 	"os"
 	"path"
+	"runtime"
 	"strings"
 	"sync"
 	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	semverpb "github.com/bazelbuild/remote-apis/build/bazel/semver"
+	"github.com/klauspost/compress/zstd"
 	"google.golang.org/api/option"
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
@@ -256,6 +258,8 @@ type Client struct {
 	apiVersion   *semverpb.SemVer
 
 	knownDigests sync.Map // key:digest.Digest, value: *uploadOp or true
+
+	zstdDecoderPool *sync.Pool
 
 	m *iometrics.IOMetrics
 }
@@ -498,13 +502,26 @@ func NewFromConn(ctx context.Context, opt Option, conn, casConn grpcClientConn) 
 			}
 		}
 	}
+	zstdDecoderPool := &sync.Pool{}
+	zstdDecoderPool.New = func() any {
+		d, _ := zstd.NewReader(nil, zstd.WithDecoderConcurrency(1))
+		pd := &pooledDecoder{
+			Decoder: d,
+			pool:    zstdDecoderPool,
+		}
+		runtime.SetFinalizer(pd, func(pd *pooledDecoder) {
+			pd.Decoder.Close()
+		})
+		return pd
+	}
 	c := &Client{
-		opt:          opt,
-		conn:         conn,
-		casConn:      casConn,
-		capabilities: capa,
-		apiVersion:   apiVersion,
-		m:            iometrics.New("reapi"),
+		opt:             opt,
+		conn:            conn,
+		casConn:         casConn,
+		capabilities:    capa,
+		apiVersion:      apiVersion,
+		zstdDecoderPool: zstdDecoderPool,
+		m:               iometrics.New("reapi"),
 	}
 	c.knownDigests.Store(digest.Empty, true)
 	return c, nil

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "be6b2542_30e81b4d",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 369,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-23T05:02:48Z",
+      "side": 1,
+      "message": "Fair point",
+      "parentUuid": "2ba06572_32815b9a",
+      "range": {
+        "startLine": 369,
+        "startChar": 17,
+        "endLine": 369,
+        "endChar": 36
+      },
+      "revId": "790063266bee035f2c42a14294c84584b6dac6c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e4afea45_b15f4fe4",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-12-23T05:01:28Z",
       "side": 1,
       "message": "Please move this right after the limits setup after L334.",
+      "range": {
+        "startLine": 370,
+        "startChar": 0,
+        "endLine": 370,
+        "endChar": 35
+      },
+      "revId": "790063266bee035f2c42a14294c84584b6dac6c8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "19e9b5ff_5a118ae4",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 370,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-23T05:02:48Z",
+      "side": 1,
+      "message": "Ohh nice catch, way better now.",
+      "parentUuid": "e4afea45_b15f4fe4",
       "range": {
         "startLine": 370,
         "startChar": 0,

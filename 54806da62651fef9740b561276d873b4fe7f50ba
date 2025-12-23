@@ -22,6 +22,30 @@
       },
       "revId": "54806da62651fef9740b561276d873b4fe7f50ba",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "09993363_3b5638f7",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 252,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-23T04:45:36Z",
+      "side": 1,
+      "message": "I like setup more, done.",
+      "parentUuid": "f4919dcd_0555a45c",
+      "range": {
+        "startLine": 252,
+        "startChar": 18,
+        "endLine": 252,
+        "endChar": 30
+      },
+      "revId": "54806da62651fef9740b561276d873b4fe7f50ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

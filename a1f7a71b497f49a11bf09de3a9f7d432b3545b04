@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "945f16e5_de5cdb40",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 377,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-23T02:15:55Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4cd82d0f_70c4fe9f",
+      "range": {
+        "startLine": 377,
+        "startChar": 18,
+        "endLine": 377,
+        "endChar": 31
+      },
+      "revId": "a1f7a71b497f49a11bf09de3a9f7d432b3545b04",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "52922f39_e4b93e70",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-12-23T02:02:33Z",
       "side": 1,
       "message": "Can this be extracted as \"enableOfflineMode()\" or something? Then, you can call it from run() directly.",
+      "range": {
+        "startLine": 405,
+        "startChar": 0,
+        "endLine": 416,
+        "endChar": 20
+      },
+      "revId": "a1f7a71b497f49a11bf09de3a9f7d432b3545b04",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c9d735d2_896cb3cf",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 416,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-23T02:15:55Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "52922f39_e4b93e70",
       "range": {
         "startLine": 405,
         "startChar": 0,

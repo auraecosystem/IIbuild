@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3332687c_e286fac7",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 327,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-23T10:01:06Z",
+      "side": 1,
+      "message": "They were variables before, independent of state. So keeping them separate from Command.",
+      "parentUuid": "38be9325_2759f5e3",
+      "range": {
+        "startLine": 327,
+        "startChar": 5,
+        "endLine": 327,
+        "endChar": 19
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3ea3ea02_67f06c83",
@@ -84,6 +108,30 @@
       "writtenOn": "2025-12-23T09:17:23Z",
       "side": 1,
       "message": "Why isn\u0027t `traceExporter` set to Command as `resultstoreUploader` is?",
+      "range": {
+        "startLine": 437,
+        "startChar": 2,
+        "endLine": 437,
+        "endChar": 42
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5cd24957_da2ad1ac",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 437,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-23T10:01:06Z",
+      "side": 1,
+      "message": "Following the old code suite here, traceExporter never was a part of the state.",
+      "parentUuid": "828d29ca_f36692fd",
       "range": {
         "startLine": 437,
         "startChar": 2,

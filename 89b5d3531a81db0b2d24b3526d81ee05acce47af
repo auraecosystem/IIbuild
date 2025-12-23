@@ -49,6 +49,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "caee52bd_8f750c7d",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 338,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-23T09:58:11Z",
+      "side": 1,
+      "message": "Well that\u0027s the whole contention point here. I think it\u0027s better to have that logic split out even if it might be better in Run just to keep the function itself smaller. Maybe you have some other candidate to be split out intead?",
+      "parentUuid": "3ea3ea02_67f06c83",
+      "range": {
+        "startLine": 338,
+        "startChar": 18,
+        "endLine": 338,
+        "endChar": 31
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "828d29ca_f36692fd",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 8

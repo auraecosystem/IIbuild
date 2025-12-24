@@ -47,6 +47,33 @@ import (
 	"go.chromium.org/build/siso/version"
 )
 
+func (c *Command) enableO11yServices(ctx context.Context, projectID string, execRoot string, credential cred.Cred) (context.Context, func()) {
+	var dones []func()
+	if c.enableCloudLogging {
+		spin := ui.Default.NewSpinner()
+		spin.Start("init cloud logging")
+		logCtx, loggerURL, done, err := c.initCloudLogging(ctx, projectID, execRoot, credential)
+		spin.Stop(err)
+		if err != nil {
+			// b/335295396 Compile step hitting write requests quota
+			// rather than build fails, fallback to glog.
+			ui.Default.Warningf("fallback to glog\n")
+			c.enableCloudLogging = false
+		} else {
+			// use stderr for confirm no-op step. b/288534744
+			ui.Default.Warningf("%s\n", loggerURL)
+			ctx = logCtx
+			dones = append(dones, done)
+		}
+	}
+
+	return ctx, func() {
+		for _, d := range dones {
+			d()
+		}
+	}
+}
+
 func (c *Command) initCloudLogging(ctx context.Context, projectID, execRoot string, credential cred.Cred) (context.Context, string, func(), error) {
 	log.Infof("enable cloud logging project=%s id=%s", projectID, c.buildID)
 

@@ -6,6 +6,7 @@
 package reapi
 
 import (
+	"bytes"
 	"context"
 	"crypto/tls"
 	"crypto/x509"
@@ -518,11 +519,12 @@ func (c *Client) IOMetrics() *iometrics.IOMetrics {
 
 // Proto fetches contents of digest into proto message.
 func (c *Client) Proto(ctx context.Context, d digest.Digest, p proto.Message) error {
-	b, err := c.Get(ctx, d, fmt.Sprintf("%s -> %T", d, p))
+	var buf bytes.Buffer
+	err := c.Get(ctx, d, fmt.Sprintf("%s -> %T", d, p), &buf)
 	if err != nil {
 		return err
 	}
-	return proto.Unmarshal(b, p)
+	return proto.Unmarshal(buf.Bytes(), p)
 }
 
 // GetActionResult gets the action result by the digest.

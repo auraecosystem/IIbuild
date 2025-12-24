@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -52,7 +53,9 @@ func (c CacheStore) SetActionResult(ctx context.Context, d digest.Digest, ar *rp
 
 // GetContent gets contents for the fname identified by the digest.
 func (c CacheStore) GetContent(ctx context.Context, d digest.Digest, fname string) ([]byte, error) {
-	return c.client.Get(ctx, d, fname)
+	var buf bytes.Buffer
+	err := c.client.Get(ctx, d, fname, &buf)
+	return buf.Bytes(), err
 }
 
 // SetContent sets contents for the fname identified by the digest.

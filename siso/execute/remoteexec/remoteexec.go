@@ -237,12 +237,7 @@ func setStdout(ctx context.Context, client *reapi.Client, d *rpb.Digest, cmd *ex
 		return nil
 	}
 	w := cmd.StdoutWriter()
-	b, err := client.Get(ctx, digest.FromProto(d), "stdout")
-	if err != nil {
-		return err
-	}
-	w.Write(b)
-	return nil
+	return client.Get(ctx, digest.FromProto(d), "stdout", w)
 }
 
 func setStderr(ctx context.Context, client *reapi.Client, d *rpb.Digest, cmd *execute.Cmd) error {
@@ -250,10 +245,5 @@ func setStderr(ctx context.Context, client *reapi.Client, d *rpb.Digest, cmd *ex
 		return nil
 	}
 	w := cmd.StderrWriter()
-	b, err := client.Get(ctx, digest.FromProto(d), "stderr")
-	if err != nil {
-		return err
-	}
-	w.Write(b)
-	return nil
+	return client.Get(ctx, digest.FromProto(d), "stderr", w)
 }

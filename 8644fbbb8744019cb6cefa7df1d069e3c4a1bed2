@@ -97,6 +97,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "dc124966_7d766c30",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 496,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T07:21:43Z",
+      "side": 1,
+      "message": "Yeah, setupHashFS doesn\u0027t seem related to the failed targets/command files. The defer can be located later around the `os.Stat(failedTargetsFilename)`.",
+      "parentUuid": "547e41c3_e79bd845",
+      "range": {
+        "startLine": 496,
+        "startChar": 0,
+        "endLine": 496,
+        "endChar": 74
+      },
+      "revId": "8644fbbb8744019cb6cefa7df1d069e3c4a1bed2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ef1be67f_32e53d03",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 3

@@ -382,6 +382,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "71f4e7a9_cc982482",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 438,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T03:49:05Z",
+      "side": 1,
+      "message": "\u003e Repeating the old code here. pCleanups is only for metrics and Logs.\n\nIt seems resultstore also uses pCleanups for some reason.",
+      "parentUuid": "b1774870_be976c83",
+      "range": {
+        "startLine": 438,
+        "startChar": 10,
+        "endLine": 438,
+        "endChar": 19
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f7f3bf49_087af095",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 8
@@ -464,6 +488,30 @@
       "side": 1,
       "message": "When we have collector pCleanups will lose its value. So we can probably keep this around for now and then kick out pCleanups when collector is up and running?",
       "parentUuid": "f7f3bf49_087af095",
+      "range": {
+        "startLine": 668,
+        "startChar": 0,
+        "endLine": 668,
+        "endChar": 79
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ea279be3_ad13a6d1",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 668,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T03:49:05Z",
+      "side": 1,
+      "message": "We still don\u0027t have a plan to use collector on bots from recipe. So, the parallel closing would be useful for bots to upload logs/metrics.",
+      "parentUuid": "fa046a3b_3146eb58",
       "range": {
         "startLine": 668,
         "startChar": 0,

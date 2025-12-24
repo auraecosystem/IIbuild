@@ -28,8 +28,9 @@ import (
 type MerkleTree struct {
 	// dirname to Directory.
 	// empty dirname is root.
-	m     map[string]*rpb.Directory
-	store *digest.Store
+	m       map[string]*rpb.Directory
+	store   *digest.Store
+	lastDir dirstate
 }
 
 // New creates new merkle tree with digest store.
@@ -98,10 +99,6 @@ type dirstate struct {
 	dir  *rpb.Directory
 }
 
-func splitElem(fname string) []string {
-	return strings.Split(fname, "/")
-}
-
 // Set sets an entry.
 // It may return ErrAbsPath/ErrAmbigFileSymlink/ErrBadPath as error.
 func (m *MerkleTree) Set(entry Entry) error {
@@ -118,22 +115,27 @@ func (m *MerkleTree) Set(entry Entry) error {
 			return nil
 		}
 	}
-	elems := splitElem(fname)
-	if len(elems) == 0 {
-		if !entry.Data.IsZero() {
-			return fmt.Errorf("set %s: %w", fname, ErrBadPath)
-		}
-		return nil
-	}
+
 	cur := dirstate{
 		name: ".",
 		dir:  m.RootDirectory(),
 	}
+	rest := fname
+	// Try to use the cached directory state if possible.
+	if m.lastDir.dir != nil && strings.HasPrefix(fname, m.lastDir.name+"/") && !strings.Contains(fname, "..") {
+		// verify the cache is still valid
+		if d, ok := m.m[m.lastDir.name]; ok && d == m.lastDir.dir {
+			cur = m.lastDir
+			rest = fname[len(m.lastDir.name)+1:]
+		} else {
+			m.lastDir = dirstate{} // invalidate
+		}
+	}
+
 	var dirstack []dirstate
 	for {
-		var name string
-		name, elems = elems[0], elems[1:]
-		if len(elems) == 0 {
+		name, next, found := strings.Cut(rest, "/")
+		if !found {
 			// a leaf.
 			if entry.Data.IsZero() {
 				if name == "" {
@@ -153,12 +155,16 @@ func (m *MerkleTree) Set(entry Entry) error {
 						Name:   name,
 						Target: entry.Target,
 					})
+					// Symlinks are leaf nodes, so we update the cache to the parent directory.
+					m.lastDir = cur
 					return nil
 				}
-				_, err := m.setDir(cur, name)
+				var err error
+				cur, err = m.setDir(cur, name)
 				if err != nil {
 					return err
 				}
+				m.lastDir = cur
 				return nil
 			}
 			if name == "." || name == ".." {
@@ -172,8 +178,11 @@ func (m *MerkleTree) Set(entry Entry) error {
 				Digest:       entry.Data.Digest().Proto(),
 				IsExecutable: entry.IsExecutable,
 			})
+			m.lastDir = cur
 			return nil
 		}
+		rest = next
+
 		if name == "" {
 			continue
 		}
@@ -259,22 +268,16 @@ func (m *MerkleTree) SetTree(tentry TreeEntry) error {
 	if exists {
 		return fmt.Errorf("setTree %s: %w", dname, ErrPrecomputedSubTree)
 	}
-	elems := splitElem(dname)
-	if len(elems) == 0 {
-		if !tentry.Digest.IsZero() {
-			return fmt.Errorf("setTree %s: %w", dname, ErrBadPath)
-		}
-		return nil
-	}
+
 	cur := dirstate{
 		name: ".",
 		dir:  m.RootDirectory(),
 	}
 	var dirstack []dirstate
+	rest := dname
 	for {
-		var name string
-		name, elems = elems[0], elems[1:]
-		if len(elems) == 0 {
+		name, next, found := strings.Cut(rest, "/")
+		if !found {
 			// a leaf.
 			if name == "" {
 				return fmt.Errorf("setTree %s: empty path element: %w", dname, ErrBadPath)
@@ -285,6 +288,7 @@ func (m *MerkleTree) SetTree(tentry TreeEntry) error {
 			m.setTree(cur, name, tentry.Digest, tentry.Store)
 			return nil
 		}
+		rest = next
 		if name == "" {
 			continue
 		}
@@ -332,6 +336,9 @@ func (m *MerkleTree) setTree(cur dirstate, name string, d digest.Digest, store *
 
 // Build builds merkle tree and returns root's digest.
 func (m *MerkleTree) Build(ctx context.Context) (digest.Digest, error) {
+	// invalidate lastDir cache since we are resolving symlinks and might modify the tree structure
+	m.lastDir = dirstate{}
+
 	err := m.resolveSymlinkDir(ctx, m.RootDirectory(), "")
 	if err != nil {
 		return digest.Digest{}, err
@@ -397,15 +404,14 @@ func (m *MerkleTree) resolveSymlinkDir(ctx context.Context, curdir *rpb.Director
 
 // mergeDir merges dir into dirname's directory.
 func (m *MerkleTree) mergeDir(ctx context.Context, dirname string, dir *rpb.Directory) error {
-	elems := splitElem(dirname)
 	cur := dirstate{
 		name: ".",
 		dir:  m.RootDirectory(),
 	}
+	rest := dirname
 	for {
-		var name string
-		name, elems = elems[0], elems[1:]
-		if len(elems) == 0 {
+		name, next, found := strings.Cut(rest, "/")
+		if !found {
 			// leaf
 			cur, err := m.setDir(cur, name)
 			if err != nil {
@@ -421,6 +427,8 @@ func (m *MerkleTree) mergeDir(ctx context.Context, dirname string, dir *rpb.Dire
 			cur.dir.Directories = append(cur.dir.Directories, dir.Directories...)
 			return nil
 		}
+		rest = next
+
 		var err error
 		cur, err = m.setDir(cur, name)
 		if err != nil {

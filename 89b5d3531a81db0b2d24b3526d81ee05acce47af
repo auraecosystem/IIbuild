@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5a88f5c9_6562ecf5",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 60,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-24T02:50:23Z",
+      "side": 1,
+      "message": "I personally am not a big fan of \"states\" as now we have to deal with mutations as who knows when the value will change, its path is obfuscated now. I\u0027m completely with you on redundancy of resultstoreUploader statefullness, so I\u0027d better remove it from Command as well. I can do it in a separate CL.",
+      "parentUuid": "ab6a6aaa_6a1f9773",
+      "range": {
+        "startLine": 60,
+        "startChar": 5,
+        "endLine": 60,
+        "endChar": 12
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "38be9325_2759f5e3",
@@ -132,6 +156,30 @@
       "side": 1,
       "message": "In that case, I would probably put these logics in `setup()` rather than splitting two setup functions.",
       "parentUuid": "caee52bd_8f750c7d",
+      "range": {
+        "startLine": 338,
+        "startChar": 18,
+        "endLine": 338,
+        "endChar": 31
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "98d4e41b_28db0350",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 338,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-24T02:50:23Z",
+      "side": 1,
+      "message": "Yeah that\u0027s a good idea. Will resolve after the merge.",
+      "parentUuid": "5d2e417b_7148fe40",
       "range": {
         "startLine": 338,
         "startChar": 18,
@@ -284,6 +332,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b1774870_be976c83",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 438,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-24T02:50:23Z",
+      "side": 1,
+      "message": "Repeating the old code here. pCleanups is only for metrics and Logs.",
+      "parentUuid": "fa2672de_d1bb664a",
+      "range": {
+        "startLine": 438,
+        "startChar": 10,
+        "endLine": 438,
+        "endChar": 19
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f7f3bf49_087af095",
@@ -325,6 +397,54 @@
         "startChar": 33,
         "endLine": 668,
         "endChar": 55
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f7e6d35c_d398d355",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 668,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-24T02:50:23Z",
+      "side": 1,
+      "message": "That\u0027s a good call, but wrong CL. Let me address it separately. https://chromium-review.googlesource.com/c/build/+/7317096",
+      "parentUuid": "fac4be4a_a5ab0bc5",
+      "range": {
+        "startLine": 668,
+        "startChar": 33,
+        "endLine": 668,
+        "endChar": 55
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fa046a3b_3146eb58",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 668,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-24T02:50:23Z",
+      "side": 1,
+      "message": "When we have collector pCleanups will lose its value. So we can probably keep this around for now and then kick out pCleanups when collector is up and running?",
+      "parentUuid": "f7f3bf49_087af095",
+      "range": {
+        "startLine": 668,
+        "startChar": 0,
+        "endLine": 668,
+        "endChar": 79
       },
       "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"

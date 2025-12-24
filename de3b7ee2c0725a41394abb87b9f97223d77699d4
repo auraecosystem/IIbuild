@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "55fa8d74_12591c51",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 246,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T06:21:02Z",
+      "side": 1,
+      "message": "For me, this looks more like \"failedTargetsFilename\".",
+      "range": {
+        "startLine": 246,
+        "startChar": 0,
+        "endLine": 246,
+        "endChar": 43
+      },
+      "revId": "de3b7ee2c0725a41394abb87b9f97223d77699d4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7130e8e1_9a6f8feb",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 456,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T06:21:02Z",
+      "side": 1,
+      "message": "You can make extract this as a small helper function so that you don\u0027t need to pass `failedTargetsFilename`. \n\n```\nfunc (c *Command) failedTargetsFilePath() string {\n  // stateDir needs to be checked?\n  return filepath.Join(c.stateDir, failedTargetsFile)\n} \n```",
+      "range": {
+        "startLine": 456,
+        "startChar": 1,
+        "endLine": 456,
+        "endChar": 70
+      },
+      "revId": "de3b7ee2c0725a41394abb87b9f97223d77699d4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0ff2e3b4_e8b86e3a",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 598,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T06:21:02Z",
+      "side": 1,
+      "message": "The logic seems specific to manage failed targets file/failed command file.",
+      "range": {
+        "startLine": 598,
+        "startChar": 18,
+        "endLine": 598,
+        "endChar": 39
+      },
+      "revId": "de3b7ee2c0725a41394abb87b9f97223d77699d4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9fa292ef_d14e5edc",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 619,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T06:21:02Z",
+      "side": 1,
+      "message": "What\u0027s the difference between `c.logFilename(c.failedCommandsFile, \"\")` and `failedTargetsFilename`?",
+      "range": {
+        "startLine": 619,
+        "startChar": 21,
+        "endLine": 619,
+        "endChar": 60
+      },
+      "revId": "de3b7ee2c0725a41394abb87b9f97223d77699d4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

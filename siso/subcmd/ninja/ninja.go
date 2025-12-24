@@ -249,10 +249,10 @@ const (
 	failedTargetsFile = ".siso_failed_targets"
 )
 
-func (c *Command) setup(ctx context.Context) (execRoot string, doneLock func(), resetCrashOutput func(), err error) {
+func (c *Command) setup(ctx context.Context) (execRoot string, doneLock func(), resetCrashOutput func(), cr cred.Cred, projectID string, done func(), err error) {
 	err = c.resolveFlags()
 	if err != nil {
-		return "", nil, nil, err
+		return
 	}
 	if c.offline {
 		c.enableOfflineMode(ctx)
@@ -260,7 +260,7 @@ func (c *Command) setup(ctx context.Context) (execRoot string, doneLock func(), 
 
 	execRoot, err = c.initWorkdirs(ctx)
 	if err != nil {
-		return "", nil, nil, err
+		return
 	}
 
 	if c.stateDir != "." && c.fsopt.StateFile != "" {
@@ -268,22 +268,31 @@ func (c *Command) setup(ctx context.Context) (execRoot string, doneLock func(), 
 	}
 	doneLock, err = initLock(ctx, c.dryRun, c.stateDir)
 	if err != nil {
-		return "", nil, nil, err
+		return
 	}
 
 	err = c.initLogDir(ctx)
 	if err != nil {
 		doneLock()
-		return "", nil, nil, err
+		return
 	}
 	clog.Infof(ctx, "siso log dir=%s", c.logDir)
 
 	resetCrashOutput, err = c.setupCrashOutput(ctx)
 	if err != nil {
 		doneLock()
-		return "", nil, nil, err
+		return
 	}
-	return execRoot, doneLock, resetCrashOutput, nil
+
+	cr, err = c.initCredentials(ctx)
+	if err != nil {
+		doneLock()
+		return
+	}
+	projectID = c.reopt.UpdateProjectID(c.projectID)
+
+	c.enableO11yServices(ctx, projectID, execRoot, cr)
+	return execRoot, doneLock, resetCrashOutput, cr, projectID, nil
 }
 
 func (c *Command) computeLimits(ctx context.Context) build.Limits {
@@ -346,39 +355,16 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		cancel(errInterrupted{})
 	})()
 
-	execRoot, doneLock, resetCrashOutput, err := c.setup(ctx)
+	execRoot, doneLock, resetCrashOutput, credential, projectID, done, err := c.setup(ctx)
 	if err != nil {
 		return stats, err
 	}
 	defer doneLock()
 	defer resetCrashOutput()
+	pCleanups = append(pCleanups, done)
 
 	buildPath := build.NewPath(execRoot, c.dir)
 
-	limits := c.computeLimits(ctx)
-	projectID := c.reopt.UpdateProjectID(c.projectID)
-
-	credential, err := c.initCredentials(ctx)
-	if err != nil {
-		return stats, err
-	}
-	if c.enableCloudLogging {
-		spin := ui.Default.NewSpinner()
-		spin.Start("init cloud logging")
-		logCtx, loggerURL, done, err := c.initCloudLogging(ctx, projectID, execRoot, credential)
-		spin.Stop(err)
-		if err != nil {
-			// b/335295396 Compile step hitting write requests quota
-			// rather than build fails, fallback to glog.
-			ui.Default.Warningf("fallback to glog\n")
-			c.enableCloudLogging = false
-		} else {
-			// use stderr for confirm no-op step. b/288534744
-			ui.Default.Warningf("%s\n", loggerURL)
-			pCleanups = append(pCleanups, done)
-			ctx = logCtx
-		}
-	}
 	clog.Infof(ctx, "siso version %s", c.version)
 	// logging is ready.
 	properties := c.buildProperties(ctx)
@@ -638,12 +624,13 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	}
 
 	pCleanups = append(pCleanups, c.resultStoreCallbackFunc(ctx, hashFS, execRoot))
-	logWriters, done, err := c.initLogWriters(ctx, buildPath)
+	logWriters, closeLogWrigers, err := c.initLogWriters(ctx, buildPath)
 	if err != nil {
 		return stats, err
 	}
-	defer done(&err)
-	bopts := c.initBuildOpts(ctx, projectID, buildPath, config, ds, hashFS, limits, traceExporter, logWriters)
+	defer closeLogWrigers(&err)
+
+	bopts := c.initBuildOpts(ctx, projectID, buildPath, config, ds, hashFS, c.computeLimits(ctx), traceExporter, logWriters)
 	spin.Start("loading/recompacting deps log")
 	err = eg.Wait()
 	spin.Stop(err)

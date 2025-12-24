@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"compress/flate"
 	"context"
 	"errors"
@@ -37,10 +38,8 @@ import (
 	"go.chromium.org/build/siso/sync/semaphore"
 )
 
-var (
-	// FileSemaphore limits concurrent file access to create BatchUpdateBlobgs to protect from runtime thread exhaustion.
-	FileSemaphore = semaphore.New("reapi-cas-file", runtimex.NumCPU())
-)
+// FileSemaphore limits concurrent file access to create BatchUpdateBlobgs to protect from runtime thread exhaustion.
+var FileSemaphore = semaphore.New("reapi-cas-file", runtimex.NumCPU())
 
 const (
 	// defaultBatchUpdateByteLimit is bytes limit for cas BatchUpdateBlobs.
@@ -93,8 +92,10 @@ func (u *uploadOp) wait(ctx context.Context) error {
 	}
 }
 
-var errUploadNotFinished = errors.New("upload not finished")
-var errUploadNoResponse = errors.New("upload no response")
+var (
+	errUploadNotFinished = errors.New("upload not finished")
+	errUploadNoResponse  = errors.New("upload no response")
+)
 
 func (c *Client) useCompressedBlob(d digest.Digest) bool {
 	if c.opt.compressor == rpb.Compressor_IDENTITY {
@@ -145,15 +146,15 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 	return io.NopCloser(r), nil
 }
 
-// Get fetches the content of blob from CAS by digest.
+// Get fetches the content of blob from CAS by digest and writes to w.
 // For small blobs, it uses BatchReadBlobs.
 // For large blobs, it uses Read method of the ByteStream API
-func (c *Client) Get(ctx context.Context, d digest.Digest, name string) ([]byte, error) {
+func (c *Client) Get(ctx context.Context, d digest.Digest, name string, w io.Writer) error {
 	if c == nil {
-		return nil, fmt.Errorf("reapi is not configured")
+		return fmt.Errorf("reapi is not configured")
 	}
 	if d.SizeBytes == 0 {
-		return nil, nil
+		return nil
 	}
 
 	ctx, span := trace.NewSpan(ctx, "reapi-get")
@@ -161,9 +162,17 @@ func (c *Client) Get(ctx context.Context, d digest.Digest, name string) ([]byte,
 	span.SetAttr("sizebytes", d.SizeBytes)
 
 	if d.SizeBytes < c.opt.ByteStreamReadThreshold {
-		return c.getWithBatchReadBlobs(ctx, d, name)
+		b, err := c.getWithBatchReadBlobs(ctx, d, name)
+		if err != nil {
+			return err
+		}
+		_, err = w.Write(b)
+		return err
 	}
-	return c.getWithByteStream(ctx, d, name)
+	if buf, ok := w.(*bytes.Buffer); ok {
+		buf.Grow(int(d.SizeBytes))
+	}
+	return c.getWithByteStream(ctx, d, name, w)
 }
 
 // getWithBatchReadBlobs fetches the content of blob using BatchReadBlobs rpc of CAS.
@@ -198,13 +207,12 @@ func (c *Client) getWithBatchReadBlobs(ctx context.Context, d digest.Digest, nam
 }
 
 // getWithByteStream fetches the content of blob using the ByteStream API
-func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name string) ([]byte, error) {
+func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name string, w io.Writer) error {
 	started := time.Now()
 	resourceName := c.resourceName(d)
 	if log.V(1) {
 		clog.Infof(ctx, "getWithByteStream %s resourceName=%s", d, resourceName)
 	}
-	var buf []byte
 	err := retry.Do(ctx, func() error {
 		ctx, cancel := digest.ContextWithTimeout(ctx, d)
 		defer cancel()
@@ -219,18 +227,14 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 			return err
 		}
 		defer rd.Close()
-		buf = make([]byte, d.SizeBytes)
-		n, err := io.ReadFull(rd, buf)
-		c.m.ReadDone(n, err)
-		if err != nil {
-			return err
-		}
-		return nil
+		n, err := io.CopyN(w, rd, d.SizeBytes)
+		c.m.ReadDone(int(n), err)
+		return err
 	})
 	if err != nil {
-		return buf, fmt.Errorf("failed to read stream %s for %s in %s: %w", d, name, time.Since(started), err)
+		return fmt.Errorf("failed to read stream %s for %s in %s: %w", d, name, time.Since(started), err)
 	}
-	return buf, nil
+	return nil
 }
 
 // Missing returns digests of missing blobs.
@@ -418,9 +422,7 @@ func (c *Client) UploadAll(ctx context.Context, ds *digest.Store) (numUploaded i
 	return numUploaded, err
 }
 
-var (
-	errBlobNotInReq = errors.New("blob not in request")
-)
+var errBlobNotInReq = errors.New("blob not in request")
 
 type missingBlob struct {
 	Digest digest.Digest

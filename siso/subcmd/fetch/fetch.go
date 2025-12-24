@@ -6,6 +6,7 @@
 package fetch
 
 import (
+	"bytes"
 	"context"
 	"errors"
 	"flag"
@@ -171,12 +172,13 @@ func (c *Command) run(ctx context.Context) error {
 			fmt.Printf("list %s\n", d)
 		}
 
-		b, err := client.Get(ctx, d, d.String())
+		var buf bytes.Buffer
+		err := client.Get(ctx, d, d.String(), &buf)
 		if err != nil {
 			return err
 		}
 		pmsg := &rpb.Directory{}
-		err = c.protoUnmarshal(b, pmsg)
+		err = c.protoUnmarshal(buf.Bytes(), pmsg)
 		if err != nil {
 			return fmt.Errorf("failed to unmarshal %s as %T: %w", d, pmsg, err)
 		}
@@ -192,18 +194,19 @@ func (c *Command) run(ctx context.Context) error {
 		c.Flags.PrintDefaults()
 		return fmt.Errorf("unknown type %s\n%s\n%w", c.dataType, w.String(), flag.ErrHelp)
 	}
-	b, err := client.Get(ctx, d, d.String())
-	if err != nil {
-		return fmt.Errorf("error from client.Get: %w", err)
-	}
 	if pmsg == nil {
-		_, err = os.Stdout.Write(b)
+		err = client.Get(ctx, d, d.String(), os.Stdout)
 		if err != nil {
-			return err
+			return fmt.Errorf("error from client.Get: %w", err)
 		}
 		return nil
 	}
-	err = c.protoUnmarshal(b, pmsg)
+	var buf bytes.Buffer
+	err = client.Get(ctx, d, d.String(), &buf)
+	if err != nil {
+		return fmt.Errorf("error from client.Get: %w", err)
+	}
+	err = c.protoUnmarshal(buf.Bytes(), pmsg)
 	if err != nil {
 		return fmt.Errorf("failed to unmarshal %s as %T: %w", d, pmsg, err)
 	}

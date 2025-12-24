@@ -99,7 +99,7 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	} else if c.frontendFile != "" {
 		f := os.Stdout
 		if c.frontendFile != "-" {
-			f, err = os.OpenFile(c.frontendFile, os.O_WRONLY|os.O_APPEND, 0644)
+			f, err = os.OpenFile(c.frontendFile, os.O_WRONLY|os.O_APPEND, 0o644)
 			if err != nil {
 				ui.Default.Errorf("failed to open frontend file: %v\n", err)
 				return subcommands.ExitFailure

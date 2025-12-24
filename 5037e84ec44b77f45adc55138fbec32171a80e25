@@ -16,6 +16,29 @@
       "message": "This will actually break the setup CL. So I will have to return that uploader as a part of the struct, which sort of beats the purpose. WDYT? resultstoreUploader is a chekhov gun that is set up at the start and it fires in the end, so probably it makes more sense to leave it as a struct part..",
       "revId": "5037e84ec44b77f45adc55138fbec32171a80e25",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "72c83484_8b923ee3",
+        "filename": "siso/subcmd/ninja/o11y.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 267,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T03:39:42Z",
+      "side": 1,
+      "message": "Do you know why there are two callback functions `finishResultstore` and `resultStoreCallbackFunc` in the first place?",
+      "range": {
+        "startLine": 267,
+        "startChar": 18,
+        "endLine": 267,
+        "endChar": 35
+      },
+      "revId": "5037e84ec44b77f45adc55138fbec32171a80e25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

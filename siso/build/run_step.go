@@ -94,7 +94,10 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 			b.outputFailedCommands(ctx, step, err)
 		}
 		// unref for GC to reclaim memory.
-		step.cmd = nil
+		if step.cmd != nil {
+			step.cmd.Close()
+			step.cmd = nil
+		}
 	}(span)
 
 	stepManifest := newStepManifest(ctx, step.def)

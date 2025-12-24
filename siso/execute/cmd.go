@@ -16,6 +16,7 @@ import (
 	"slices"
 	"sort"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -244,7 +245,28 @@ type Cmd struct {
 	// This is used to distinguish from an error when local fallback happens.
 	remoteFallbackError error
 
+		// outputResult is a result message of the command.
 	outputResult string
+}
+
+var bufferPool = sync.Pool{
+	New: func() any {
+		return bytes.NewBuffer(make([]byte, 0, 32*1024))
+	},
+}
+
+// Close closes the cmd and returns buffers to the pool.
+func (c *Cmd) Close() {
+	if c.stdoutBuffer != nil {
+		c.stdoutBuffer.Reset()
+		bufferPool.Put(c.stdoutBuffer)
+		c.stdoutBuffer = nil
+	}
+	if c.stderrBuffer != nil {
+		c.stderrBuffer.Reset()
+		bufferPool.Put(c.stderrBuffer)
+		c.stderrBuffer = nil
+	}
 }
 
 // String returns an ID of the cmd.
@@ -332,7 +354,7 @@ func (c *Cmd) RemoteArgs() ([]string, error) {
 // StdoutWriter returns a writer set for stdout.
 func (c *Cmd) StdoutWriter() *bytes.Buffer {
 	if c.stdoutBuffer == nil {
-		c.stdoutBuffer = new(bytes.Buffer)
+		c.stdoutBuffer = bufferPool.Get().(*bytes.Buffer)
 	}
 	c.stdoutBuffer.Reset()
 	return c.stdoutBuffer
@@ -341,7 +363,7 @@ func (c *Cmd) StdoutWriter() *bytes.Buffer {
 // StderrWriter returns a writer set for stderr.
 func (c *Cmd) StderrWriter() *bytes.Buffer {
 	if c.stderrBuffer == nil {
-		c.stderrBuffer = new(bytes.Buffer)
+		c.stderrBuffer = bufferPool.Get().(*bytes.Buffer)
 	}
 	c.stderrBuffer.Reset()
 	return c.stderrBuffer

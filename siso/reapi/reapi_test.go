@@ -186,13 +186,17 @@ func TestUploadAll(t *testing.T) {
 		t.Fatalf("UploadAll()=%d,%v: want 2,nil", n, err)
 	}
 	// Download the small blob with BatchReadBlobs RPC
-	b, err := cl.Get(ctx, sd.Digest(), sd.String())
-	if !bytes.Equal(b, smallBlob) || err != nil {
-		t.Errorf("cl.Get()=%b,%v: want %v,nil", b, err, smallBlob)
+	buf.Reset()
+	buf.Grow(int(sd.Digest().SizeBytes))
+	err = cl.Get(ctx, sd.Digest(), sd.String(), &buf)
+	if !bytes.Equal(buf.Bytes(), smallBlob) || err != nil {
+		t.Errorf("cl.Get()=%b,%v: want %v,nil", buf.Bytes(), err, smallBlob)
 	}
 	// Download the large blob with ByteStream RPC
-	b, err = cl.Get(ctx, ld.Digest(), ld.String())
-	if !bytes.Equal(b, largeBlob) || err != nil {
+	buf.Reset()
+	buf.Grow(int(ld.Digest().SizeBytes))
+	err = cl.Get(ctx, ld.Digest(), ld.String(), &buf)
+	if !bytes.Equal(buf.Bytes(), largeBlob) || err != nil {
 		t.Errorf("cl.Get()=_,%v: want _,nil", err)
 	}
 }
@@ -233,13 +237,17 @@ func TestUploadAllWithCompression(t *testing.T) {
 		t.Fatalf("UploadAll()=%d,%v: want 2,nil", n, err)
 	}
 	// Download the small blob with BatchReadBlobs RPC
-	b, err := cl.Get(ctx, sd.Digest(), sd.String())
-	if !bytes.Equal(b, smallBlob) || err != nil {
-		t.Errorf("cl.Get()=%b,%v: want %v,nil", b, err, smallBlob)
+	buf.Reset()
+	buf.Grow(int(sd.Digest().SizeBytes))
+	err = cl.Get(ctx, sd.Digest(), sd.String(), &buf)
+	if !bytes.Equal(buf.Bytes(), smallBlob) || err != nil {
+		t.Errorf("cl.Get()=%b,%v: want %v,nil", buf.Bytes(), err, smallBlob)
 	}
 	// Download the large blob with ByteStream RPC
-	b, err = cl.Get(ctx, ld.Digest(), ld.String())
-	if !bytes.Equal(b, largeBlob) || err != nil {
+	buf.Reset()
+	buf.Grow(int(ld.Digest().SizeBytes))
+	err = cl.Get(ctx, ld.Digest(), ld.String(), &buf)
+	if !bytes.Equal(buf.Bytes(), largeBlob) || err != nil {
 		t.Errorf("cl.Get()=_,%v: want _,nil", err)
 	}
 }

@@ -2146,10 +2146,10 @@ func (s source) Open(ctx context.Context) (io.ReadCloser, error) {
 		// fallback
 	}
 	if s.dataSource.client != nil {
-		var buf []byte
-		buf, err = s.dataSource.client.Get(ctx, s.d, s.fname)
+		var buf bytes.Buffer
+		err = s.dataSource.client.Get(ctx, s.d, s.fname, &buf)
 		if err == nil {
-			return io.NopCloser(bytes.NewReader(buf)), nil
+			return io.NopCloser(bytes.NewReader(buf.Bytes())), nil
 		}
 		// fallback
 	}

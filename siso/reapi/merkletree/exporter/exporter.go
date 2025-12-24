@@ -6,6 +6,7 @@
 package exporter
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -24,7 +25,7 @@ import (
 
 // Client is an interface to access CAS.
 type Client interface {
-	Get(context.Context, digest.Digest, string) ([]byte, error)
+	Get(context.Context, digest.Digest, string, io.Writer) error
 }
 
 // Exporter is an exporter.
@@ -64,12 +65,13 @@ func (e *Exporter) exportDir(ctx context.Context, dir string, d digest.Digest, w
 	} else if dir != "." && dir != "" {
 		fmt.Fprintf(w, "%s\t%s\tdirectory\n", dir, d)
 	}
-	b, err := e.client.Get(ctx, d, dir)
+	var buf bytes.Buffer
+	err := e.client.Get(ctx, d, dir, &buf)
 	if err != nil {
 		return err
 	}
 	curdir := &rpb.Directory{}
-	err = proto.Unmarshal(b, curdir)
+	err = proto.Unmarshal(buf.Bytes(), curdir)
 	if err != nil {
 		return fmt.Errorf("failed to unmarshal dir for %s from %s: %w", dir, d, err)
 	}
@@ -112,15 +114,16 @@ func (e *Exporter) exportFile(ctx context.Context, fname string, d digest.Digest
 		}
 		return nil
 	}
-	b, err := e.client.Get(ctx, d, fname)
-	if err != nil {
-		return err
-	}
 	mode := os.FileMode(0644)
 	if isExecutable {
 		mode = os.FileMode(0755)
 	}
-	err = os.WriteFile(fname, b, mode)
+	f, err := os.OpenFile(fname, os.O_WRONLY|os.O_CREATE|os.O_TRUNC, mode)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+	err = e.client.Get(ctx, d, fname, f)
 	if err != nil {
 		return err
 	}

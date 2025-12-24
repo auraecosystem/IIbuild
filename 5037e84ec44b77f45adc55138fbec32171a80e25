@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "aa827a8d_2996321f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-24T04:03:27Z",
+      "side": 1,
+      "message": "We can have both actually after some changes later.",
+      "parentUuid": "bac1d44a_f536ae7e",
+      "revId": "5037e84ec44b77f45adc55138fbec32171a80e25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "72c83484_8b923ee3",
@@ -31,6 +49,30 @@
       "writtenOn": "2025-12-24T03:39:42Z",
       "side": 1,
       "message": "Do you know why there are two callback functions `finishResultstore` and `resultStoreCallbackFunc` in the first place?",
+      "range": {
+        "startLine": 267,
+        "startChar": 18,
+        "endLine": 267,
+        "endChar": 35
+      },
+      "revId": "5037e84ec44b77f45adc55138fbec32171a80e25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "53492692_f05b48ad",
+        "filename": "siso/subcmd/ninja/o11y.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 267,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-24T04:03:27Z",
+      "side": 1,
+      "message": "You know, no good reason actually. I have a follow up CL for this, let\u0027s handle it there. I will submit this CL so that we lock on the decision.",
+      "parentUuid": "72c83484_8b923ee3",
       "range": {
         "startLine": 267,
         "startChar": 18,

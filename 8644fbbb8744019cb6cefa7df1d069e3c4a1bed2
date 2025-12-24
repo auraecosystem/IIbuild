@@ -119,6 +119,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "961a0137_bf885e86",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 496,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-24T07:53:08Z",
+      "side": 1,
+      "message": "Hmm ok, let\u0027s handle this in another CL",
+      "parentUuid": "dc124966_7d766c30",
+      "range": {
+        "startLine": 496,
+        "startChar": 0,
+        "endLine": 496,
+        "endChar": 74
+      },
+      "revId": "8644fbbb8744019cb6cefa7df1d069e3c4a1bed2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ef1be67f_32e53d03",

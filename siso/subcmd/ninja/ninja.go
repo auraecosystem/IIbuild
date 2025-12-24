@@ -493,48 +493,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	if err != nil {
 		return stats, err
 	}
-	defer func() {
-		if c.dryRun {
-			return
-		}
-		if c.subtool != "" {
-			// don't modify .siso_failed_targets by subtool
-			return
-		}
-		if c.prepare {
-			// don't modify .siso_failed_targets for prepare (ide query).
-			return
-		}
-		if err != nil {
-			// Even when batch mode, it records failed targets.
-			// It will be read by Chromium recipe.
-			var errBuild buildError
-			if !errors.As(err, &errBuild) {
-				return
-			}
-			var stepError build.StepError
-			if !errors.As(errBuild.err, &stepError) {
-				rerr := os.Remove(c.logFilename(c.failedCommandsFile, ""))
-				if rerr != nil {
-					clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
-				}
-				return
-			}
-			// store failed targets only when build steps failed.
-			// i.e., don't store with error like context canceled, etc.
-			clog.Infof(ctx, "record failed targets: %q", stepError.Target)
-			serr := saveTargets(failedTargetsFilename, targets, []string{stepError.Target})
-			if serr != nil {
-				clog.Warningf(ctx, "failed to save failed targets: %v", serr)
-				return
-			}
-		} else {
-			rerr := os.Remove(c.logFilename(c.failedCommandsFile, ""))
-			if rerr != nil {
-				clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
-			}
-		}
-	}()
+	defer c.handleBuildCompletion(ctx, &err, failedTargetsFilename, targets)
 	defer func() {
 		hashFS.SetBuildTargets(ctx, targets, !c.dryRun && c.subtool == "" && !c.prepare && err == nil)
 		err := hashFS.Close(ctx)
@@ -634,6 +593,49 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		subtool:       c.subtool,
 		enableStatusz: true,
 	})
+}
+
+func (c *Command) handleBuildCompletion(ctx context.Context, errPtr *error, failedTargetsFilename string, targets []string) {
+	if c.dryRun {
+		return
+	}
+	if c.subtool != "" {
+		// don't modify .siso_failed_targets by subtool
+		return
+	}
+	if c.prepare {
+		// don't modify .siso_failed_targets for prepare (ide query).
+		return
+	}
+	if *errPtr != nil {
+		// Even when batch mode, it records failed targets.
+		// It will be read by Chromium recipe.
+		var errBuild buildError
+		if !errors.As(*errPtr, &errBuild) {
+			return
+		}
+		var stepError build.StepError
+		if !errors.As(errBuild.err, &stepError) {
+			rerr := os.Remove(c.logFilename(c.failedCommandsFile, ""))
+			if rerr != nil {
+				clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
+			}
+			return
+		}
+		// store failed targets only when build steps failed.
+		// i.e., don't store with error like context canceled, etc.
+		clog.Infof(ctx, "record failed targets: %q", stepError.Target)
+		serr := saveTargets(failedTargetsFilename, targets, []string{stepError.Target})
+		if serr != nil {
+			clog.Warningf(ctx, "failed to save failed targets: %v", serr)
+			return
+		}
+	} else {
+		rerr := os.Remove(c.logFilename(c.failedCommandsFile, ""))
+		if rerr != nil {
+			clog.Warningf(ctx, "failed to remove failed command file: %v", rerr)
+		}
+	}
 }
 
 func (c *Command) setupHashFS(ctx context.Context, execRoot string, ds dataSource) (*hashfs.HashFS, error) {

@@ -22,6 +22,30 @@
       },
       "revId": "e60d35aae6f686f8f14e6107d3247079996e5f9d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "644086a6_6dbcd1c6",
+        "filename": "gong/gn/build/function_set_defaults.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-24T07:09:52Z",
+      "side": 1,
+      "message": "Yep, it\u0027s like this because it needs to implement https://source.chromium.org/chromium/build/+/main:gong/gn/resolve/functions.go;l\u003d30;drc\u003d45b5a006386972537480931a1662eee33c6b063e",
+      "parentUuid": "e49fa257_bb36f1c5",
+      "range": {
+        "startLine": 61,
+        "startChar": 133,
+        "endLine": 61,
+        "endChar": 147
+      },
+      "revId": "e60d35aae6f686f8f14e6107d3247079996e5f9d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

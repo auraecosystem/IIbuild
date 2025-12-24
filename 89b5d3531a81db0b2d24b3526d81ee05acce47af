@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ab6a6aaa_6a1f9773",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 60,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T02:03:09Z",
+      "side": 1,
+      "message": "It\u0027s not clear what should be added to Command struct.\n- `resultstoreUploader` is exceptionally added here. \n- Some other common options/info are also added here. e.g. started, authOpts\n\nShould it rely on using Command to propagate variables? or is better to pass them around?",
+      "range": {
+        "startLine": 60,
+        "startChar": 5,
+        "endLine": 60,
+        "endChar": 12
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "38be9325_2759f5e3",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 8
@@ -97,6 +120,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5d2e417b_7148fe40",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 338,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T02:03:09Z",
+      "side": 1,
+      "message": "In that case, I would probably put these logics in `setup()` rather than splitting two setup functions.",
+      "parentUuid": "caee52bd_8f750c7d",
+      "range": {
+        "startLine": 338,
+        "startChar": 18,
+        "endLine": 338,
+        "endChar": 31
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "828d29ca_f36692fd",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 8
@@ -132,6 +179,30 @@
       "side": 1,
       "message": "Following the old code suite here, traceExporter never was a part of the state.",
       "parentUuid": "828d29ca_f36692fd",
+      "range": {
+        "startLine": 437,
+        "startChar": 2,
+        "endLine": 437,
+        "endChar": 42
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "92c361e0_fca5c9bc",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 437,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T02:03:09Z",
+      "side": 1,
+      "message": "I would propose setting traceExporter to Command struct rather than propagating it via serviceDetails.",
+      "parentUuid": "5cd24957_da2ad1ac",
       "range": {
         "startLine": 437,
         "startChar": 2,

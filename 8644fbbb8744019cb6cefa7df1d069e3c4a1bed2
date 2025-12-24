@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fbbff279_ee23e10f",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 492,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T06:32:38Z",
+      "side": 1,
+      "message": "How about \"done\", \"close\" or \"closeHashFS\"?",
+      "range": {
+        "startLine": 492,
+        "startChar": 9,
+        "endLine": 492,
+        "endChar": 20
+      },
+      "revId": "8644fbbb8744019cb6cefa7df1d069e3c4a1bed2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "59271387_78732130",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 496,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T06:32:38Z",
+      "side": 1,
+      "message": "I wonder if there is any particular reason why the failedTargetsFile handling is located here.",
+      "range": {
+        "startLine": 496,
+        "startChar": 0,
+        "endLine": 496,
+        "endChar": 74
+      },
+      "revId": "8644fbbb8744019cb6cefa7df1d069e3c4a1bed2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef1be67f_32e53d03",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 497,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T06:32:38Z",
+      "side": 1,
+      "message": "Btw, can \"targets\" change after this?",
+      "range": {
+        "startLine": 497,
+        "startChar": 19,
+        "endLine": 497,
+        "endChar": 27
+      },
+      "revId": "8644fbbb8744019cb6cefa7df1d069e3c4a1bed2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

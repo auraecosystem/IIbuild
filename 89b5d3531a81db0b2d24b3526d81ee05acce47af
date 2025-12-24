@@ -211,6 +211,30 @@
       },
       "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "025f90aa_8380ccb7",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 437,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-24T02:04:06Z",
+      "side": 1,
+      "message": "\u003e I would propose setting traceExporter to Command struct rather than propagating it via serviceDetails.\n\nOops, forgot to discard this comment. Let\u0027s decide what variables we should set to Command first.",
+      "parentUuid": "92c361e0_fca5c9bc",
+      "range": {
+        "startLine": 437,
+        "startChar": 2,
+        "endLine": 437,
+        "endChar": 42
+      },
+      "revId": "89b5d3531a81db0b2d24b3526d81ee05acce47af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

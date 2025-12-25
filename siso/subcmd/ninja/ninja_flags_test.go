@@ -16,7 +16,7 @@ func TestParseFlagsFully(t *testing.T) {
 		name      string
 		args      []string
 		want      []string
-		wantDebug debugMode
+		wantDebug DebugMode
 	}{
 		{
 			name: "simple",
@@ -32,13 +32,13 @@ func TestParseFlagsFully(t *testing.T) {
 			name: "after-flag",
 			args: []string{"-C", "out/siso", "-project", "rbe-chrome-untrusted", "chrome", "-d", "explain"},
 			want: []string{"chrome"},
-			wantDebug: debugMode{
+			wantDebug: DebugMode{
 				Explain: true,
 			},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c := &Command{}
+			c := Command{}
 			flagSet := flag.NewFlagSet("ninja", flag.ContinueOnError)
 			c.SetFlags(flagSet)
 			err := flagSet.Parse(tc.args)
@@ -52,7 +52,7 @@ func TestParseFlagsFully(t *testing.T) {
 			if diff := cmp.Diff(tc.want, flagSet.Args()); diff != "" {
 				t.Errorf("args diff -want +got:\n%s", diff)
 			}
-			if diff := cmp.Diff(tc.wantDebug, c.debugMode); diff != "" {
+			if diff := cmp.Diff(tc.wantDebug, c.DebugMode); diff != "" {
 				t.Errorf("debugMode diff -want +got:\n%s", diff)
 			}
 		})

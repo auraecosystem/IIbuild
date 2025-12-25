@@ -11,8 +11,8 @@ import (
 	"testing"
 
 	"go.chromium.org/build/siso/build"
+	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
-	"go.chromium.org/build/siso/subcmd/ninja"
 )
 
 func TestBuild_NinjaLog(t *testing.T) {
@@ -25,7 +25,7 @@ func TestBuild_NinjaLog(t *testing.T) {
 			StateFile: ".siso_fs_state",
 		})
 		defer cleanup()
-		return ninja.RunNinja(ctx, graph, opt, []string{"all"}, false, false, false)
+		return ninjabuild.Run(ctx, graph, opt, []string{"all"}, false, false, false)
 	}
 
 	setupFiles(t, dir, t.Name(), nil)

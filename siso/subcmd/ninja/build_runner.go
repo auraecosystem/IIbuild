@@ -6,8 +6,11 @@ package ninja
 
 import (
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
+	"net"
+	"net/http"
 	"os"
 	"path/filepath"
 	"sort"
@@ -24,6 +27,14 @@ import (
 	"go.chromium.org/build/siso/ui"
 )
 
+type BuildError struct {
+	Err error
+}
+
+func (b BuildError) Error() string {
+	return b.Err.Error()
+}
+
 // checkBuildNinja quickly checks build.ninja is up-to-date by reading
 // toplevel build.ninja file (without reading all build graph in subninja)
 // and building build.ninja only.
@@ -31,7 +42,7 @@ import (
 // for build.ninja in main build.ninja file.
 // Even if this assumption failed e.g. soong doesn't have such build rule,
 // runNinja will rebuild manifest after reading all build.ninja files.
-func checkBuildNinja(ctx context.Context, filename string, buildPath *build.Path, config *buildconfig.Config, hashFS *hashfs.HashFS, localDepsLog *ninjautil.DepsLog, bopts build.Options) {
+func CheckBuildNinja(ctx context.Context, filename string, buildPath *build.Path, config *buildconfig.Config, hashFS *hashfs.HashFS, localDepsLog *ninjautil.DepsLog, bopts build.Options) {
 	started := time.Now()
 	defer func() {
 		ui.Default.PrintLines("")
@@ -348,11 +359,72 @@ func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, 
 	stats = b.Stats()
 	clog.Infof(ctx, "stats=%#v", stats)
 	if err != nil {
-		return stats, buildError{err: err}
+		return stats, BuildError{Err: err}
 	}
 	if bopts.REAPIClient == nil {
 		return stats, err
 	}
 	// TODO(b/266518906): wait for completion of uploading manifest
 	return stats, err
+}
+
+func newStatuszServer(ctx context.Context, b *build.Builder, dir string) error {
+	mux := http.NewServeMux()
+
+	mux.Handle("/api/active_steps", http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {
+		activeSteps := b.ActiveSteps()
+		buf, err := json.Marshal(activeSteps)
+		if err != nil {
+			http.Error(w, fmt.Sprintf("failed to json marshal: %v", err), http.StatusInternalServerError)
+			return
+		}
+		w.Header().Add("Context-Type", "text/json")
+		_, err = w.Write(buf)
+		if err != nil {
+			clog.Warningf(ctx, "failed to write response: %v", err)
+		}
+	}))
+	s := &http.Server{
+		Handler: mux,
+	}
+	lc := net.ListenConfig{}
+	listener, err := lc.Listen(ctx, "tcp", "localhost:0")
+	if err != nil {
+		clog.Warningf(ctx, "listener error: %v", err)
+		return err
+	}
+	defer func() {
+		err := listener.Close()
+		if err != nil {
+			clog.Warningf(ctx, "listener close error: %v", err)
+		}
+	}()
+
+	s.Addr = listener.Addr().String()
+	portFilename := filepath.Join(dir, ".siso_port")
+	clog.Infof(ctx, "%s=%s", portFilename, s.Addr)
+	err = os.WriteFile(portFilename, []byte(s.Addr), 0644)
+	if err != nil {
+		clog.Warningf(ctx, "failed to write %s: %v", portFilename, err)
+	}
+	defer func() {
+		err := os.Remove(portFilename)
+		if err != nil {
+			clog.Warningf(ctx, "failed to remove %s: %v", portFilename, err)
+		}
+	}()
+
+	go func() {
+		<-ctx.Done()
+		err := s.Close()
+		if err != nil {
+			clog.Warningf(ctx, "http close error: %v", err)
+		}
+	}()
+
+	err = s.Serve(listener)
+	if err != nil {
+		clog.Warningf(ctx, "http serve error: %v", err)
+	}
+	return nil
 }

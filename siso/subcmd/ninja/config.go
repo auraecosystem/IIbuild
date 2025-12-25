@@ -148,7 +148,7 @@ type NinjaFlags struct {
 
 	subtool    string
 	cleandead  bool
-	debugMode  debugMode
+	DebugMode  DebugMode
 	adjustWarn string
 }
 
@@ -260,7 +260,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 
 	flagSet.StringVar(&c.subtool, "t", "", "run a subtool (use '-t list' to list subtools)")
 	flagSet.BoolVar(&c.cleandead, "cleandead", false, "clean built files that are no longer produced by the manifest")
-	flagSet.Var(&c.debugMode, "d", "enable debugging (use '-d list' to list modes)")
+	flagSet.Var(&c.DebugMode, "d", "enable debugging (use '-d list' to list modes)")
 	flagSet.StringVar(&c.adjustWarn, "w", "", "adjust warnings. not supported b/288807840")
 }
 
@@ -385,7 +385,7 @@ func (c *Command) changeToWorkdir(ctx context.Context) (string, error) {
 // It checks for unsupported flags, sets defaults, and modifies flags
 // based on the values of others.
 func (c *Command) resolveFlags() error {
-	err := c.debugMode.check()
+	err := c.DebugMode.check()
 	if err != nil {
 		return flagError{err: err}
 	}
@@ -462,7 +462,7 @@ func initDepsLog(ctx context.Context, stateDir string, depsLogFile string) (*nin
 
 // initBuildOpts initializes the `build.Options` struct by collecting
 // various configuration settings and parameters.
-func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath *build.Path, config *buildconfig.Config, ds dataSource, hashFS *hashfs.HashFS, limits build.Limits, traceExporter *trace.Exporter, logWriters logWriters) build.Options {
+func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath *build.Path, config *buildconfig.Config, ds DataSource, hashFS *hashfs.HashFS, limits build.Limits, traceExporter *trace.Exporter, logWriters logWriters) build.Options {
 	if !filepath.IsAbs(c.traceJSON) {
 		c.traceJSON = filepath.Join(c.logDir, c.traceJSON)
 	}
@@ -479,7 +479,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 	}
 
 	cache, err := build.NewCache(ctx, build.CacheOptions{
-		Store:      ds.cache,
+		Store:      ds.Cache,
 		EnableRead: c.cacheEnableRead,
 	})
 	if err != nil {
@@ -493,7 +493,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		Metadata:              config.Metadata,
 		Path:                  buildPath,
 		HashFS:                hashFS,
-		REAPIClient:           ds.client,
+		REAPIClient:           ds.Client,
 		REExecEnable:          c.reExecEnable,
 		RECacheEnableRead:     c.reCacheEnableRead,
 		RECacheEnableWrite:    c.reCacheEnableWrite,
@@ -518,8 +518,8 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		DryRun:                c.dryRun,
 		StrictRemote:          c.strictRemote,
 		FailuresAllowed:       c.failuresAllowed,
-		KeepRSP:               c.debugMode.Keeprsp,
-		KeepDepfile:           c.debugMode.Keepdepfile,
+		KeepRSP:               c.DebugMode.Keeprsp,
+		KeepDepfile:           c.DebugMode.Keepdepfile,
 		Limits:                limits,
 		UploadBuildNinjaFiles: c.enableBuildNinjaFilesUpload,
 	}

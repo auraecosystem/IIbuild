@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3fb14aec_de070249",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:35:29Z",
+      "side": 1,
+      "message": "How about moving it to `build/data_source.go`? The struct doesn\u0027t look specific to ninja frontend.",
+      "parentUuid": "ce9f0cb6_1ab87d5b",
+      "revId": "89c1c55b4bfdf4bbd251a03cc765b4b853f96c51",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "12e7882d_59fbba9a",
         "filename": "siso/subcmd/ninja/datasource/data_source.go",
         "patchSetId": 2

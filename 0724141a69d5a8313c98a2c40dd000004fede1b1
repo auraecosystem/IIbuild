@@ -22,6 +22,30 @@
       },
       "revId": "0724141a69d5a8313c98a2c40dd000004fede1b1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "053d0151_ae5d0dcb",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 323,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T06:07:40Z",
+      "side": 0,
+      "message": "I agree, but that\u0027s test mutation already, which deserves its own CL.",
+      "parentUuid": "4d99b4d2_e226e756",
+      "range": {
+        "startLine": 323,
+        "startChar": 18,
+        "endLine": 323,
+        "endChar": 21
+      },
+      "revId": "0724141a69d5a8313c98a2c40dd000004fede1b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

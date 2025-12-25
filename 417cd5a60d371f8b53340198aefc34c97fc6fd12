@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "eb2c69ab_fc697be0",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 15
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T06:31:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bbc71b26_9bcb5354",
+      "range": {
+        "startLine": 7,
+        "startChar": 74,
+        "endLine": 7,
+        "endChar": 111
+      },
+      "revId": "417cd5a60d371f8b53340198aefc34c97fc6fd12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "03a208f4_2cd2dc96",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5c524e02_fb520d63",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 15
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T06:31:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "03a208f4_2cd2dc96",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 37
+      },
+      "revId": "417cd5a60d371f8b53340198aefc34c97fc6fd12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2c0a8ea0_f6474a1d",
@@ -60,6 +108,30 @@
       "writtenOn": "2025-12-25T06:30:15Z",
       "side": 1,
       "message": "Does the package name need to be e2etests?",
+      "range": {
+        "startLine": 5,
+        "startChar": 8,
+        "endLine": 5,
+        "endChar": 18
+      },
+      "revId": "417cd5a60d371f8b53340198aefc34c97fc6fd12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9480cd23_55bdd9e1",
+        "filename": "siso/subcmd/ninja/e2etests/cachewrite_test.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T06:31:59Z",
+      "side": 1,
+      "message": "Yeah let\u0027s do it.",
+      "parentUuid": "2c0a8ea0_f6474a1d",
       "range": {
         "startLine": 5,
         "startChar": 8,

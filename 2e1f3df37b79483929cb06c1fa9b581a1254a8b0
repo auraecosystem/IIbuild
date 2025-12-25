@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fdc17b20_825f541e",
+        "filename": "siso/subcmd/ninja/datasource/data_source.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:37:37Z",
+      "side": 1,
+      "message": "The reapi client initialization can be done in the subcmd/ninja, so that it can drop the dependency from \"credential\" and \"reopt\". Which do you think is better?",
+      "range": {
+        "startLine": 34,
+        "startChar": 0,
+        "endLine": 37,
+        "endChar": 53
+      },
+      "revId": "2e1f3df37b79483929cb06c1fa9b581a1254a8b0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4d99b4d2_e226e756",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 323,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T06:06:32Z",
+      "side": 0,
+      "message": "It seems `run()` is called only from e2e_offline_test.go, which looks simple true e2e test.  Does it make sense to call \"Execute()\" from e2e_offline_test.go, while keeping the internal run() as is?",
+      "range": {
+        "startLine": 323,
+        "startChar": 18,
+        "endLine": 323,
+        "endChar": 21
+      },
+      "revId": "0724141a69d5a8313c98a2c40dd000004fede1b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

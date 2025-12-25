@@ -161,10 +161,20 @@ func DataToBytes(ctx context.Context, d Data) ([]byte, error) {
 			return err
 		}
 		defer f.Close()
-		buf, err = io.ReadAll(f)
+		buf, err = readAll(f, d.Digest().SizeBytes)
 		return err
 	})
 	return buf, err
+}
+
+// readAll reads from r until EOF, pre-allocating the buffer based on size.
+func readAll(r io.Reader, size int64) ([]byte, error) {
+	if size < 0 {
+		size = 0
+	}
+	b := bytes.NewBuffer(make([]byte, 0, size))
+	_, err := b.ReadFrom(r)
+	return b.Bytes(), err
 }
 
 // FromProtoMessage creates Data from proto message.

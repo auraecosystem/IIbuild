@@ -16,6 +16,24 @@
       "message": "Reviewing all changes, it looks like only \"runNinja\" needs to be exposed for e2e testing. Then, LGTM to have a dedicated package for blackbox testing + easier file management purpose. Probably, the folder(package) needs to be called `e2etests` or something to be distinguished from unit tests.",
       "revId": "37540ad2e4915cb704c565c118695153ef97fbc6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "554e8f95_491f78b3",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 13
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T06:22:25Z",
+      "side": 1,
+      "message": "Renamed the folder and also dropped now redundant e2e part from tests names.",
+      "parentUuid": "65665ffc_e7ac8aaf",
+      "revId": "37540ad2e4915cb704c565c118695153ef97fbc6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

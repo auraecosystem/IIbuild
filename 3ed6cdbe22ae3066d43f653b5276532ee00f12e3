@@ -69,6 +69,30 @@
       },
       "revId": "3ed6cdbe22ae3066d43f653b5276532ee00f12e3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bf841854_28aeca16",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T05:16:29Z",
+      "side": 1,
+      "message": "Also the fact that e2e tests have to access internal states is already a code smell in itself, and either those functions were meant to be exported anyway, or e2e tests can be improved.",
+      "parentUuid": "7a588af8_fc70cd82",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 36
+      },
+      "revId": "3ed6cdbe22ae3066d43f653b5276532ee00f12e3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

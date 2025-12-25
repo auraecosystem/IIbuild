@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "71a8a73d_1bc33fef",
+        "filename": "siso/subcmd/ninja/build_runner.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T06:05:07Z",
+      "side": 1,
+      "message": "Would you mind if I addressed these 2 comments in consecutive CLs? Else I will be conflating too many jobs in one CL here.",
+      "parentUuid": "06350983_8fc0ce74",
+      "range": {
+        "startLine": 82,
+        "startChar": 119,
+        "endLine": 82,
+        "endChar": 131
+      },
+      "revId": "95187b3c852d5297500b5b45ebc270881c693291",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b4fa1a59_6f64df12",
         "filename": "siso/subcmd/ninja/build_runner.go",
         "patchSetId": 8

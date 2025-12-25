@@ -12,10 +12,10 @@ import (
 	"google.golang.org/grpc/status"
 
 	"go.chromium.org/build/siso/build"
+	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/reapitest"
-	"go.chromium.org/build/siso/subcmd/ninja"
 	"go.chromium.org/build/siso/subcmd/ninja/datasource"
 )
 
@@ -41,7 +41,7 @@ func TestBuild_RemoteWorkDir(t *testing.T) {
 		})
 		defer cleanup()
 		opt.REAPIClient = ds.Client
-		return ninja.RunNinja(ctx, graph, opt, nil, false, false, "")
+		return ninjabuild.RunNinja(ctx, graph, opt, nil, false, false, "")
 	}
 	setupFiles(t, dir, t.Name(), nil)
 	fakere := &reapitest.Fake{

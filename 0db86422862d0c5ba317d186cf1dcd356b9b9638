@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4e67ccbe_7ce1698c",
+        "filename": "siso/subcmd/ninja/build_runner.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T08:11:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ce180a3a_c288c9ef",
+      "range": {
+        "startLine": 70,
+        "startChar": 130,
+        "endLine": 70,
+        "endChar": 144
+      },
+      "revId": "0db86422862d0c5ba317d186cf1dcd356b9b9638",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8bbfed62_931d2d80",
@@ -37,6 +61,30 @@
       "writtenOn": "2025-12-25T07:56:07Z",
       "side": 1,
       "message": "Ah, did the order change?",
+      "range": {
+        "startLine": 73,
+        "startChar": 48,
+        "endLine": 73,
+        "endChar": 69
+      },
+      "revId": "0db86422862d0c5ba317d186cf1dcd356b9b9638",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c3e927ef_910f61c1",
+        "filename": "siso/subcmd/ninja/e2etests/cachewrite_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T08:11:21Z",
+      "side": 1,
+      "message": "Yes, to have var, var bool.",
+      "parentUuid": "8bbfed62_931d2d80",
       "range": {
         "startLine": 73,
         "startChar": 48,

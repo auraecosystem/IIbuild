@@ -14,6 +14,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/reapitest"
 	"go.chromium.org/build/siso/subcmd/ninja"
+	"go.chromium.org/build/siso/subcmd/ninja/datasource"
 )
 
 // This test simulates cache-write mode
@@ -34,7 +35,7 @@ func TestBuild_CacheWrite(t *testing.T) {
 	// Keep a global mock RE for the lifetime of the test
 	fakere := &reapitest.Fake{}
 
-	var ds ninja.DataSource
+	var ds datasource.DataSource
 	defer func() {
 		err := ds.Close(ctx)
 		if err != nil {

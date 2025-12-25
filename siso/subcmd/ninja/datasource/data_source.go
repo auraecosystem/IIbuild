@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package ninja
+package datasource
 
 import (
 	"bytes"
@@ -20,10 +20,10 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
-func initDataSource(ctx context.Context, credential cred.Cred, localCacheOpts localCacheOptions, reopt *reapi.Option) (DataSource, error) {
+func InitDataSource(ctx context.Context, credential cred.Cred, localCacheEnable bool, cacheDir string, reopt *reapi.Option) (DataSource, error) {
 	layeredCache := build.NewLayeredCache()
-	if localCacheOpts.localCacheEnable {
-		cache, err := build.NewLocalCache(localCacheOpts.cacheDir)
+	if localCacheEnable {
+		cache, err := build.NewLocalCache(cacheDir)
 		if err != nil {
 			clog.Warningf(ctx, "failed to create local cache - no local cache enabled: %v", err)
 		} else {

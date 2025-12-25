@@ -15,6 +15,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/reapitest"
 	"go.chromium.org/build/siso/subcmd/ninja"
+	"go.chromium.org/build/siso/subcmd/ninja/datasource"
 )
 
 func TestBuild_MultiOut(t *testing.T) {
@@ -49,7 +50,7 @@ func TestBuild_MultiOut_Remote(t *testing.T) {
 
 	runNinjaTest := func(t *testing.T, refake *reapitest.Fake) (build.Stats, error) {
 		t.Helper()
-		var ds ninja.DataSource
+		var ds datasource.DataSource
 		defer func() {
 			err := ds.Close(ctx)
 			if err != nil {

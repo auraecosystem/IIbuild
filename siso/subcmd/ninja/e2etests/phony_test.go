@@ -19,6 +19,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/reapitest"
 	"go.chromium.org/build/siso/subcmd/ninja"
+	"go.chromium.org/build/siso/subcmd/ninja/datasource"
 )
 
 func TestBuild_PhonyDir(t *testing.T) {
@@ -298,7 +299,7 @@ func TestBuild_PhonyReplace(t *testing.T) {
 
 	runNinjaTest := func(t *testing.T, refake *reapitest.Fake) (build.Stats, error) {
 		t.Helper()
-		var ds ninja.DataSource
+		var ds datasource.DataSource
 		defer func() {
 			err := ds.Close(ctx)
 			if err != nil {
@@ -381,7 +382,7 @@ func TestBuild_PhonyIndirectInputs(t *testing.T) {
 
 	runNinjaTest := func(t *testing.T, refake *reapitest.Fake) (build.Stats, error) {
 		t.Helper()
-		var ds ninja.DataSource
+		var ds datasource.DataSource
 		defer func() {
 			err := ds.Close(ctx)
 			if err != nil {

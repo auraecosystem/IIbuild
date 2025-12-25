@@ -18,13 +18,14 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/reapitest"
 	"go.chromium.org/build/siso/subcmd/ninja"
+	"go.chromium.org/build/siso/subcmd/ninja/datasource"
 )
 
 func TestBuild_Depfile_OutputLocalMinimum(t *testing.T) {
 	ctx := t.Context()
 	dir := tempDir(t)
 
-	runNinja := func(t *testing.T, ds ninja.DataSource) (build.Stats, error) {
+	runNinja := func(t *testing.T, ds datasource.DataSource) (build.Stats, error) {
 		t.Helper()
 		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{
 			StateFile:   ".siso_fs_state",
@@ -74,7 +75,7 @@ func TestBuild_Depfile_OutputLocalMinimum(t *testing.T) {
 			}, nil
 		},
 	}
-	var ds ninja.DataSource
+	var ds datasource.DataSource
 	defer func() {
 		err := ds.Close(ctx)
 		if err != nil {

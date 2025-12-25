@@ -34,6 +34,7 @@ import (
 	"go.chromium.org/build/siso/o11y/monitoring"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/signals"
+	"go.chromium.org/build/siso/subcmd/ninja/datasource"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
@@ -478,7 +479,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 	if !c.localCacheEnable {
 		c.cacheDir = ""
 	}
-	ds, err := initDataSource(ctx, credential, c.localCacheOptions, c.reopt)
+	ds, err := datasource.InitDataSource(ctx, credential, c.localCacheOptions.localCacheEnable, c.localCacheOptions.cacheDir, c.reopt)
 	if err != nil {
 		return stats, err
 	}
@@ -631,7 +632,7 @@ func (c *Command) failedTargetsFilePath() string {
 	return filepath.Join(c.stateDir, failedTargetsFile)
 }
 
-func (c *Command) setupHashFS(ctx context.Context, execRoot string, ds DataSource) (*hashfs.HashFS, func(*[]string, *error), error) {
+func (c *Command) setupHashFS(ctx context.Context, execRoot string, ds datasource.DataSource) (*hashfs.HashFS, func(*[]string, *error), error) {
 	c.fsopt.DataSource = ds
 	var err error
 	c.fsopt.OutputLocal, err = initOutputLocal(c.outputLocalStrategy)

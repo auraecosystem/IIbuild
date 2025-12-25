@@ -22,6 +22,30 @@
       },
       "revId": "3ed6cdbe22ae3066d43f653b5276532ee00f12e3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7a588af8_fc70cd82",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T05:15:06Z",
+      "side": 1,
+      "message": "The idea is to not pollute the folder with unrelated files, especially if we need to add more tests. With how go is designed, exposing types and functions is the only option, we can\u0027t have packages in different folders like in Java. I also don\u0027t see a big issue in exposing functions as the subcommand should be the last stop anyway. I wouldn\u0027t want us to feel limited by the amount of files in the folder, and I also don\u0027t want to have the file count to grow over 50 and having to manually search for files I need through the tests. I",
+      "parentUuid": "7b01fa5b_5678f25d",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 11,
+        "endChar": 36
+      },
+      "revId": "3ed6cdbe22ae3066d43f653b5276532ee00f12e3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -39,6 +39,30 @@
       },
       "revId": "976a6f3c10b4aed444b48b6d2ef7d0448cbb011e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6f1db04f_380c4821",
+        "filename": "siso/build/data_source.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T23:40:55Z",
+      "side": 1,
+      "message": "Done. Can you also check out https://chromium-review.googlesource.com/c/build/+/7320981/3 and https://chromium-review.googlesource.com/c/build/+/7317059/5?",
+      "parentUuid": "40cffc63_0180668e",
+      "range": {
+        "startLine": 22,
+        "startChar": 102,
+        "endLine": 22,
+        "endChar": 110
+      },
+      "revId": "976a6f3c10b4aed444b48b6d2ef7d0448cbb011e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

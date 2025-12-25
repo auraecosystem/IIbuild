@@ -19,6 +19,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/reapitest"
 	"go.chromium.org/build/siso/subcmd/ninja"
+	"go.chromium.org/build/siso/subcmd/ninja/datasource"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 )
@@ -73,7 +74,7 @@ func TestBuild_Deps_Incremental(t *testing.T) {
 
 	runNinjaTest := func(t *testing.T, fakere *reapitest.Fake) (build.Stats, error) {
 		t.Helper()
-		var ds ninja.DataSource
+		var ds datasource.DataSource
 		defer func() {
 			err := ds.Close(ctx)
 			if err != nil {

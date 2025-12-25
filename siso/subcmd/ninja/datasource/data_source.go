@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package ninja
+package datasource
 
 import (
 	"bytes"
@@ -20,10 +20,10 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
-func initDataSource(ctx context.Context, credential cred.Cred, localCacheOpts localCacheOptions, reopt *reapi.Option) (DataSource, error) {
+func New(ctx context.Context, credential cred.Cred, localCacheEnable bool, cacheDir string, reopt *reapi.Option) (DataSource, error) {
 	layeredCache := build.NewLayeredCache()
-	if localCacheOpts.localCacheEnable {
-		cache, err := build.NewLocalCache(localCacheOpts.cacheDir)
+	if localCacheEnable {
+		cache, err := build.NewLocalCache(cacheDir)
 		if err != nil {
 			clog.Warningf(ctx, "failed to create local cache - no local cache enabled: %v", err)
 		} else {
@@ -44,12 +44,13 @@ func initDataSource(ctx context.Context, credential cred.Cred, localCacheOpts lo
 	return ds, nil
 }
 
-// Exposed for e2e testing.
+// DataSource provides access to build data, potentially from a local cache or a remote reapi client.
 type DataSource struct {
 	Cache  cachestore.CacheStore
 	Client *reapi.Client
 }
 
+// Close closes the underlying reapi client, if it exists.
 func (ds DataSource) Close(ctx context.Context) error {
 	if ds.Client == nil {
 		return nil
@@ -57,10 +58,13 @@ func (ds DataSource) Close(ctx context.Context) error {
 	return ds.Client.Close()
 }
 
+// DigestData creates a new digest.Data from the given digest and filename,
+// using the DataSource to retrieve the actual data.
 func (ds DataSource) DigestData(ctx context.Context, d digest.Digest, fname string) digest.Data {
 	return digest.NewData(ds.Source(ctx, d, fname), d)
 }
 
+// Source returns a digest.Source for the given digest and filename.
 func (ds DataSource) Source(_ context.Context, d digest.Digest, fname string) digest.Source {
 	return source{
 		dataSource: ds,

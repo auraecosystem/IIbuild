@@ -22,6 +22,30 @@
       },
       "revId": "2e1f3df37b79483929cb06c1fa9b581a1254a8b0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b37ea998_145281aa",
+        "filename": "siso/subcmd/ninja/datasource/data_source.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T08:50:44Z",
+      "side": 1,
+      "message": "Oh yeah, for sure, let\u0027s do that.",
+      "parentUuid": "fdc17b20_825f541e",
+      "range": {
+        "startLine": 34,
+        "startChar": 0,
+        "endLine": 37,
+        "endChar": 53
+      },
+      "revId": "2e1f3df37b79483929cb06c1fa9b581a1254a8b0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

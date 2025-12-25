@@ -54,6 +54,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c1ee3a81_623ed317",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T08:50:44Z",
+      "side": 1,
+      "message": "Sure, did some renaming, we can\u0027t use `New` anymore.",
+      "parentUuid": "3fb14aec_de070249",
+      "revId": "89c1c55b4bfdf4bbd251a03cc765b4b853f96c51",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "12e7882d_59fbba9a",

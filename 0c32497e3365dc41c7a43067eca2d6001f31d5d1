@@ -131,6 +131,29 @@
       },
       "revId": "0c32497e3365dc41c7a43067eca2d6001f31d5d1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "72c3659c_82d9375e",
+        "filename": "siso/subcmd/ninja/e2etests/cachewrite_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:12:39Z",
+      "side": 1,
+      "message": "If this is located in a different package, the e2e tests are completely independent from \"subcmd\", which is nice I think.",
+      "range": {
+        "startLine": 17,
+        "startChar": 0,
+        "endLine": 17,
+        "endChar": 53
+      },
+      "revId": "0c32497e3365dc41c7a43067eca2d6001f31d5d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

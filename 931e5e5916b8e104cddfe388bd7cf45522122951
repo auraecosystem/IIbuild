@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0993bf33_2a4a66d3",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 312,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T04:20:44Z",
+      "side": 1,
+      "message": "working directory",
+      "range": {
+        "startLine": 312,
+        "startChar": 39,
+        "endLine": 312,
+        "endChar": 60
+      },
+      "revId": "931e5e5916b8e104cddfe388bd7cf45522122951",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "988bf5f5_ef91d7d4",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 315,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T04:20:44Z",
+      "side": 1,
+      "message": "Does `chdirToWorkdir()` or `changeToWorkdir()` make more sense here?",
+      "range": {
+        "startLine": 315,
+        "startChar": 18,
+        "endLine": 315,
+        "endChar": 36
+      },
+      "revId": "931e5e5916b8e104cddfe388bd7cf45522122951",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

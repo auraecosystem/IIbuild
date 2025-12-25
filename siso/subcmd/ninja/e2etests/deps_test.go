@@ -16,9 +16,9 @@ import (
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 
 	"go.chromium.org/build/siso/build"
+	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/reapitest"
-	"go.chromium.org/build/siso/subcmd/ninja"
 	"go.chromium.org/build/siso/subcmd/ninja/datasource"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
@@ -100,7 +100,7 @@ func TestBuild_Deps_Incremental(t *testing.T) {
 		opt.RECacheEnableRead = true
 		opt.REAPIClient = ds.Client
 		opt.OutputLocal = func(context.Context, string) bool { return true }
-		return ninja.RunNinja(ctx, graph, opt, nil, false, false, false)
+		return ninjabuild.RunNinja(ctx, graph, opt, nil, false, false, false)
 	}
 	setupFiles(t, dir, t.Name(), nil)
 
@@ -274,7 +274,7 @@ func TestBuild_Deps_Stale(t *testing.T) {
 			KeepTainted: true, // avoid recontime mtime of foo.o
 		})
 		defer cleanup()
-		return ninja.RunNinja(ctx, graph, opt, nil, false, false, false)
+		return ninjabuild.RunNinja(ctx, graph, opt, nil, false, false, false)
 	}
 	setupFiles(t, dir, t.Name(), nil)
 

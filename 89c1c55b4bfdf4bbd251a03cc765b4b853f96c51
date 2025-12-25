@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce9f0cb6_1ab87d5b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:22:12Z",
+      "side": 1,
+      "message": "Yeah, I\u0027m discussing with Gemini about if there is a better package where we should put this struct. e.g. bulid, build/datasource etc",
+      "parentUuid": "e989a81a_a5c715e1",
+      "revId": "89c1c55b4bfdf4bbd251a03cc765b4b853f96c51",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "12e7882d_59fbba9a",
@@ -60,6 +78,29 @@
         "startChar": 5,
         "endLine": 23,
         "endChar": 19
+      },
+      "revId": "89c1c55b4bfdf4bbd251a03cc765b4b853f96c51",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c5bf4a64_9548e2d7",
+        "filename": "siso/subcmd/ninja/datasource/data_source.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 47,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:22:12Z",
+      "side": 1,
+      "message": "This requires a proper document now. Also asking to Gemini.",
+      "range": {
+        "startLine": 47,
+        "startChar": 0,
+        "endLine": 47,
+        "endChar": 27
       },
       "revId": "89c1c55b4bfdf4bbd251a03cc765b4b853f96c51",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"

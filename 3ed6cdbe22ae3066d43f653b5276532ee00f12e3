@@ -48,6 +48,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c2c1111f_3238f89d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T05:23:51Z",
+      "side": 1,
+      "message": "I could call this folder e2e, drop e2e from file names, and unit tests will have the same package for example?",
+      "parentUuid": "f14057d3_74d0bb2b",
+      "range": {
+        "startLine": 7,
+        "startChar": 50,
+        "endLine": 7,
+        "endChar": 76
+      },
+      "revId": "3ed6cdbe22ae3066d43f653b5276532ee00f12e3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7b01fa5b_5678f25d",

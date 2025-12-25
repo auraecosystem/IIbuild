@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3ce342d9_030dd994",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T22:28:30Z",
+      "side": 1,
+      "message": "looks nice!",
+      "revId": "976a6f3c10b4aed444b48b6d2ef7d0448cbb011e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "40cffc63_0180668e",
+        "filename": "siso/build/data_source.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T22:28:30Z",
+      "side": 1,
+      "message": "\"reapiClient\" would be better.\n\"reclient\" indicates a different tool.",
+      "range": {
+        "startLine": 22,
+        "startChar": 102,
+        "endLine": 22,
+        "endChar": 110
+      },
+      "revId": "976a6f3c10b4aed444b48b6d2ef7d0448cbb011e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

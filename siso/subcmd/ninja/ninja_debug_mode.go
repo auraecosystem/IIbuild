@@ -14,7 +14,7 @@ import (
 )
 
 // ninja compatible debug mode.
-type debugMode struct {
+type DebugMode struct {
 	Stats       bool // print operation counts/timing info
 	Explain     bool // explain what caused a command to execute
 	Keepdepfile bool // don't delete depfiles after they're read by ninja
@@ -22,7 +22,7 @@ type debugMode struct {
 	List        bool // lists modes
 }
 
-func (m *debugMode) check() error {
+func (m *DebugMode) check() error {
 	if m.List {
 		return errors.New(`debugging modes
   stats        not implemented: print operation counts/timing info
@@ -38,7 +38,7 @@ multiple modes can be enabled via -d FOO -d BAR`)
 }
 
 // String returns mode flag value as comma separated values.
-func (m *debugMode) String() string {
+func (m *DebugMode) String() string {
 	var modes []string
 	if m.Stats {
 		modes = append(modes, "stats")
@@ -56,7 +56,7 @@ func (m *debugMode) String() string {
 }
 
 // Set sets flag value for each flag present.
-func (m *debugMode) Set(v string) error {
+func (m *DebugMode) Set(v string) error {
 	for s := range strings.SplitSeq(v, ",") {
 		switch s {
 		case "stats":

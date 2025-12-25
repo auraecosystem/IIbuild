@@ -85,7 +85,7 @@ func (*Command) Usage() string {
 func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) subcommands.ExitStatus {
 	c.Flags = flagSet
 	c.started = time.Now()
-	err := parseFlagsFully(flagSet)
+	err := ParseFlagsFully(flagSet)
 	if err != nil {
 		ui.Default.Errorf("%v\n", err)
 		return subcommands.ExitUsageError
@@ -120,7 +120,7 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 		defer frontend.Close()
 	}
 
-	stats, err := c.run(ctx)
+	stats, err := c.Run(ctx)
 	d := time.Since(c.started)
 	sps := float64(stats.Done-stats.Skipped) / d.Seconds()
 	dur := ui.FormatDuration(d)
@@ -213,7 +213,7 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 }
 
 // parse flags without stopping at non flags.
-func parseFlagsFully(flagSet *flag.FlagSet) error {
+func ParseFlagsFully(flagSet *flag.FlagSet) error {
 	var targets []string
 	for {
 		args := flagSet.Args()
@@ -320,7 +320,7 @@ func (c *Command) initCredentials(ctx context.Context) (cred.Cred, error) {
 	return credential, nil
 }
 
-func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
+func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 	// Cleanup functions to run after serial cleanups in parallel.
 	// This mostly exists for logger and metrics functions cleanup.
 	// Each of these functions take about 1 second on no-op builds to finish,
@@ -506,7 +506,7 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 	// and won't match with .siso_fs_state.
 	// in this case, don't shortcut noop build, but better to check
 	// build graph again.
-	if !c.clobber && c.fastNop && !c.dryRun && !c.debugMode.Explain && c.subtool != "cleandead" && !c.prepare && hashFSErr == nil && isClean && !lastFailed {
+	if !c.clobber && c.fastNop && !c.dryRun && !c.DebugMode.Explain && c.subtool != "cleandead" && !c.prepare && hashFSErr == nil && isClean && !lastFailed {
 		// TODO: better to check digest of .siso_fs_state?
 		return stats, errNothingToDo
 	}
@@ -580,9 +580,9 @@ func (c *Command) run(ctx context.Context) (stats build.Stats, err error) {
 		return stats, err
 	}
 
-	return runNinja(ctx, c.fname, graph, bopts, targets, runNinjaOpts{
-		cleandead:     c.cleandead,
-		subtool:       c.subtool,
+	return RunNinja(ctx, c.fname, graph, bopts, targets, RunNinjaOpts{
+		Cleandead:     c.cleandead,
+		Subtool:       c.subtool,
 		enableStatusz: true,
 	})
 }
@@ -634,7 +634,7 @@ func (c *Command) failedTargetsFilePath() string {
 	return filepath.Join(c.stateDir, failedTargetsFile)
 }
 
-func (c *Command) setupHashFS(ctx context.Context, execRoot string, ds dataSource) (*hashfs.HashFS, func(*[]string, *error), error) {
+func (c *Command) setupHashFS(ctx context.Context, execRoot string, ds DataSource) (*hashfs.HashFS, func(*[]string, *error), error) {
 	c.fsopt.DataSource = ds
 	var err error
 	c.fsopt.OutputLocal, err = initOutputLocal(c.outputLocalStrategy)
@@ -766,7 +766,7 @@ func checkTargets(ctx context.Context, lastTargetsFilename string, targets []str
 	return failed, true
 }
 
-func argsGN(args, key string) string {
+func ArgsGN(args, key string) string {
 	for line := range strings.SplitSeq(args, "\n") {
 		i := strings.Index(line, "#")
 		if i >= 0 {

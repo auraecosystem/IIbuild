@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "56a59bcb_e341b040",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 267,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T04:11:09Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7111452d_81bbe856",
+      "range": {
+        "startLine": 267,
+        "startChar": 3,
+        "endLine": 267,
+        "endChar": 12
+      },
+      "revId": "3956c7e309f18f4182f07300faa900e925e0f587",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a6c9a635_ae077e6e",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e9eaa77_b38d1e2d",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 312,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T04:11:09Z",
+      "side": 1,
+      "message": "How about this?",
+      "parentUuid": "a6c9a635_ae077e6e",
+      "range": {
+        "startLine": 311,
+        "startChar": 49,
+        "endLine": 312,
+        "endChar": 31
+      },
+      "revId": "3956c7e309f18f4182f07300faa900e925e0f587",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8f362659_f0f9a059",
@@ -60,6 +108,30 @@
       "writtenOn": "2025-12-25T03:58:14Z",
       "side": 1,
       "message": "Why is this plural, btw?",
+      "range": {
+        "startLine": 314,
+        "startChar": 29,
+        "endLine": 314,
+        "endChar": 30
+      },
+      "revId": "3956c7e309f18f4182f07300faa900e925e0f587",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "859f1a4a_0cb882d0",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 314,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-25T04:11:09Z",
+      "side": 1,
+      "message": "Ditto, but there are execRoot and c.dir set here.",
+      "parentUuid": "8f362659_f0f9a059",
       "range": {
         "startLine": 314,
         "startChar": 29,

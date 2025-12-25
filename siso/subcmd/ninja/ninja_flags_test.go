@@ -38,7 +38,7 @@ func TestParseFlagsFully(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			c := &Command{}
+			c := Command{}
 			flagSet := flag.NewFlagSet("ninja", flag.ContinueOnError)
 			c.SetFlags(flagSet)
 			err := flagSet.Parse(tc.args)

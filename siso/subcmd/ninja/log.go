@@ -102,7 +102,7 @@ func (c *Command) initLogWriters(ctx context.Context, buildPath *build.Path) (lo
 		return writers, nil, err
 	}
 	dones = append(dones, done)
-	if c.debugMode.Explain {
+	if c.DebugMode.Explain {
 		if writers.explainWriter == nil {
 			writers.explainWriter = newExplainWriter(os.Stderr, "")
 		} else {

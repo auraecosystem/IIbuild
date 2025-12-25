@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ce180a3a_c288c9ef",
+        "filename": "siso/subcmd/ninja/build_runner.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T07:54:53Z",
+      "side": 1,
+      "message": "This function needs if subtool is \"cleandead\" or not. So it can be given as a boolean flag like `isCleandeadSubtool`.",
+      "range": {
+        "startLine": 70,
+        "startChar": 130,
+        "endLine": 70,
+        "endChar": 144
+      },
+      "revId": "0db86422862d0c5ba317d186cf1dcd356b9b9638",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

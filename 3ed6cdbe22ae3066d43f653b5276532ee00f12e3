@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "13f025b3_3615c257",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T05:16:14Z",
+      "side": 1,
+      "message": "Is it a known best practice to have \"tests\" subfolder(package)?",
+      "range": {
+        "startLine": 7,
+        "startChar": 50,
+        "endLine": 7,
+        "endChar": 76
+      },
+      "revId": "3ed6cdbe22ae3066d43f653b5276532ee00f12e3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "7b01fa5b_5678f25d",
         "filename": "/COMMIT_MSG",
         "patchSetId": 6

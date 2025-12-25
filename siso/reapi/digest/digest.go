@@ -154,17 +154,21 @@ func (d Data) String() string {
 // DataToBytes returns byte values from a Data.
 // Note that it reads all content. It should not be used for large blob.
 func DataToBytes(ctx context.Context, d Data) ([]byte, error) {
-	var buf []byte
+	if d.Digest().SizeBytes < 0 {
+		return nil, nil
+	}
+	buf := bytes.NewBuffer(make([]byte, 0, d.Digest().SizeBytes))
 	err := retry.Do(ctx, func() error {
 		f, err := d.Open(ctx)
 		if err != nil {
 			return err
 		}
 		defer f.Close()
-		buf, err = io.ReadAll(f)
+		buf.Reset()
+		_, err = buf.ReadFrom(f)
 		return err
 	})
-	return buf, err
+	return buf.Bytes(), err
 }
 
 // FromProtoMessage creates Data from proto message.

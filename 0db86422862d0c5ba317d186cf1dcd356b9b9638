@@ -22,6 +22,29 @@
       },
       "revId": "0db86422862d0c5ba317d186cf1dcd356b9b9638",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8bbfed62_931d2d80",
+        "filename": "siso/subcmd/ninja/e2etests/cachewrite_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T07:56:07Z",
+      "side": 1,
+      "message": "Ah, did the order change?",
+      "range": {
+        "startLine": 73,
+        "startChar": 48,
+        "endLine": 73,
+        "endChar": 69
+      },
+      "revId": "0db86422862d0c5ba317d186cf1dcd356b9b9638",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

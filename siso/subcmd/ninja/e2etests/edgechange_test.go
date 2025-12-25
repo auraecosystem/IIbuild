@@ -26,7 +26,7 @@ func TestBuild_EdgeChange(t *testing.T) {
 			StateFile: ".siso_fs_state",
 		})
 		defer cleanup()
-		return ninja.RunNinja(ctx, graph, opt, []string{"out"}, ninja.RunNinjaOpts{})
+		return ninja.RunNinja(ctx, graph, opt, []string{"out"}, false, false, false)
 	}
 
 	setupFiles(t, dir, t.Name(), nil)

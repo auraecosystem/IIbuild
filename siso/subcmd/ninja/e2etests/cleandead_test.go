@@ -36,16 +36,13 @@ func TestBuild_Cleandead(t *testing.T) {
 		}
 	}
 
-	runNinjaTest := func(t *testing.T, subtool string) error {
+	runNinjaTest := func(t *testing.T, isCleandeadSubtool bool) error {
 		t.Helper()
 		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{
 			StateFile: ".siso_fs_state",
 		})
 		defer cleanup()
-		_, err := ninja.RunNinja(ctx, graph, opt, nil, ninja.RunNinjaOpts{
-			Cleandead: true,
-			Subtool:   subtool,
-		})
+		_, err := ninja.RunNinja(ctx, graph, opt, nil, true, false, isCleandeadSubtool)
 		return err
 	}
 
@@ -54,7 +51,7 @@ func TestBuild_Cleandead(t *testing.T) {
 	copy(t, "out/siso/build.ninja.0", "out/siso/build.ninja")
 
 	t.Logf("first build")
-	err := runNinjaTest(t, "")
+	err := runNinjaTest(t, false)
 	if err != nil {
 		t.Fatalf("ninja err: %v", err)
 	}
@@ -76,7 +73,7 @@ func TestBuild_Cleandead(t *testing.T) {
 	copy(t, "out/siso/build.ninja.1", "out/siso/build.ninja")
 
 	t.Logf("cleandead")
-	err = runNinjaTest(t, "cleandead")
+	err = runNinjaTest(t, true)
 	if err != nil {
 		t.Fatalf("cleandead err: %v", err)
 	}
@@ -111,16 +108,13 @@ func TestBuild_CleandeadPreserveNonOut(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	runNinjaTest := func(t *testing.T, subtool string) error {
+	runNinjaTest := func(t *testing.T, isCleandeadSubtool bool) error {
 		t.Helper()
 		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{
 			StateFile: ".siso_fs_state",
 		})
 		defer cleanup()
-		_, err := ninja.RunNinja(ctx, graph, opt, nil, ninja.RunNinjaOpts{
-			Cleandead: true,
-			Subtool:   subtool,
-		})
+		_, err := ninja.RunNinja(ctx, graph, opt, nil, true, false, isCleandeadSubtool)
 		return err
 	}
 
@@ -136,7 +130,7 @@ func TestBuild_CleandeadPreserveNonOut(t *testing.T) {
 	}
 
 	t.Logf("-- first build")
-	err = runNinjaTest(t, "")
+	err = runNinjaTest(t, false)
 	if err != nil {
 		t.Fatalf("ninja err: %v", err)
 	}
@@ -151,7 +145,7 @@ func TestBuild_CleandeadPreserveNonOut(t *testing.T) {
 	}
 
 	t.Logf("-- cleandead")
-	err = runNinjaTest(t, "cleandead")
+	err = runNinjaTest(t, true)
 	if err != nil {
 		t.Fatalf("cleandead err: %v", err)
 	}

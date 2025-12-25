@@ -24,19 +24,6 @@ import (
 	"go.chromium.org/build/siso/ui"
 )
 
-// Exposed for e2e testing. To be reevaluated.
-type RunNinjaOpts struct {
-	// whether to perform cleandead or not.
-	Cleandead bool
-
-	// subtool name.
-	// if "cleandead", it returns after cleandead performed.
-	Subtool string
-
-	// enable statusz (for `siso ps`)
-	enableStatusz bool
-}
-
 // checkBuildNinja quickly checks build.ninja is up-to-date by reading
 // toplevel build.ninja file (without reading all build graph in subninja)
 // and building build.ninja only.
@@ -80,7 +67,7 @@ func checkBuildNinja(ctx context.Context, filename string, buildPath *build.Path
 	}
 }
 
-func RunNinja(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, targets []string, nopts RunNinjaOpts) (build.Stats, error) {
+func RunNinja(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, targets []string, cleandead, enableStatusz, isCleandeadSubtool bool) (build.Stats, error) {
 	spin := ui.Default.NewSpinner()
 
 	builddir := graph.Binding("builddir")
@@ -103,7 +90,7 @@ func RunNinja(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options,
 
 	for {
 		clog.Infof(ctx, "build starts")
-		stats, err := doBuild(ctx, graph, bopts, nopts, targets...)
+		stats, err := doBuild(ctx, graph, bopts, cleandead, enableStatusz, isCleandeadSubtool, targets...)
 		if errors.Is(err, build.ErrManifestModified) {
 			if bopts.DryRun {
 				return stats, nil
@@ -215,7 +202,7 @@ func histogram(b [7]int) string {
 	return sb.String()
 }
 
-func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, nopts RunNinjaOpts, args ...string) (stats build.Stats, err error) {
+func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, cleandead, enableStatusz, isCleandeadSubtool bool, args ...string) (stats build.Stats, err error) {
 	err = rebuildManifest(ctx, graph, bopts)
 	if err != nil {
 		return stats, err
@@ -239,7 +226,7 @@ func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, 
 		}
 	}
 
-	if !bopts.DryRun && nopts.Cleandead {
+	if !bopts.DryRun && cleandead {
 		spin := ui.Default.NewSpinner()
 		spin.Start("cleaning deadfiles")
 		n, total, err := graph.CleanDead(ctx)
@@ -247,7 +234,7 @@ func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, 
 			spin.Stop(err)
 			return stats, err
 		}
-		if nopts.Subtool == "cleandead" {
+		if isCleandeadSubtool {
 			spin.Done("%d/%d generated files", n, total)
 			return stats, nil
 		}
@@ -260,7 +247,7 @@ func doBuild(ctx context.Context, graph *ninjabuild.Graph, bopts build.Options, 
 	}
 	hctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	if nopts.enableStatusz {
+	if enableStatusz {
 		go func() {
 			err := newStatuszServer(hctx, b, stateDir)
 			if err != nil {

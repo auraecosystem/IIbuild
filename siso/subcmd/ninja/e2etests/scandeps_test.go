@@ -16,6 +16,7 @@ import (
 	"go.chromium.org/build/siso/reapi/reapitest"
 	"go.chromium.org/build/siso/scandeps"
 	"go.chromium.org/build/siso/subcmd/ninja"
+	"go.chromium.org/build/siso/subcmd/ninja/datasource"
 )
 
 func TestBuild_ScanDeps_ClangCL_FI(t *testing.T) {
@@ -24,7 +25,7 @@ func TestBuild_ScanDeps_ClangCL_FI(t *testing.T) {
 
 	runNinjaTest := func(t *testing.T, fakere *reapitest.Fake) (build.Stats, error) {
 		t.Helper()
-		var ds ninja.DataSource
+		var ds datasource.DataSource
 		defer func() {
 			err := ds.Close(ctx)
 			if err != nil {
@@ -84,7 +85,7 @@ func TestBuild_ScanDeps_Timeout(t *testing.T) {
 
 	runNinjaTest := func(t *testing.T, fakere *reapitest.Fake) (build.Stats, error) {
 		t.Helper()
-		var ds ninja.DataSource
+		var ds datasource.DataSource
 		defer func() {
 			err := ds.Close(ctx)
 			if err != nil {

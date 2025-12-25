@@ -16,6 +16,52 @@
       "message": "@jwata@google.com for all the new exports I can drop in a commend that it was exposed for e2e tests so that we can review them later, how about?",
       "revId": "95187b3c852d5297500b5b45ebc270881c693291",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "06350983_8fc0ce74",
+        "filename": "siso/subcmd/ninja/build_runner.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T06:00:27Z",
+      "side": 1,
+      "message": "Can this option struct to be changed to flags? \n\ne.g.\n\n```\nfunc RunNinja(..., cleandead bool, isSubtoolCleandead bool, enableStatusz bool)\n```",
+      "range": {
+        "startLine": 82,
+        "startChar": 119,
+        "endLine": 82,
+        "endChar": 131
+      },
+      "revId": "95187b3c852d5297500b5b45ebc270881c693291",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b4fa1a59_6f64df12",
+        "filename": "siso/subcmd/ninja/build_runner.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T06:00:27Z",
+      "side": 1,
+      "message": "The `fname` argument is used only here. It can be renamed to `clog.Infof(ctx, \"build manifest was modified\")`.",
+      "range": {
+        "startLine": 110,
+        "startChar": 0,
+        "endLine": 110,
+        "endChar": 40
+      },
+      "revId": "95187b3c852d5297500b5b45ebc270881c693291",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

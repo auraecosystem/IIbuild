@@ -1,0 +1,136 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "74ba86d3_ec89fee7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:07:53Z",
+      "side": 1,
+      "message": "It looks good overall.",
+      "revId": "0c32497e3365dc41c7a43067eca2d6001f31d5d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4421213f_3b6fad91",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:07:53Z",
+      "side": 1,
+      "message": "Public struct needs a document.",
+      "range": {
+        "startLine": 29,
+        "startChar": 0,
+        "endLine": 29,
+        "endChar": 24
+      },
+      "revId": "0c32497e3365dc41c7a43067eca2d6001f31d5d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "92159772_32126467",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:07:53Z",
+      "side": 1,
+      "message": "Please update this.",
+      "range": {
+        "startLine": 43,
+        "startChar": 3,
+        "endLine": 43,
+        "endChar": 11
+      },
+      "revId": "0c32497e3365dc41c7a43067eca2d6001f31d5d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "92bbb47f_53a91310",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:07:53Z",
+      "side": 1,
+      "message": "How about calling it `CheckManifest()`?",
+      "range": {
+        "startLine": 44,
+        "startChar": 5,
+        "endLine": 44,
+        "endChar": 20
+      },
+      "revId": "0c32497e3365dc41c7a43067eca2d6001f31d5d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db9b6564_66879e8a",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:07:53Z",
+      "side": 1,
+      "message": "nit: Can this be just \"Run()\"? e.g. `ninjabuild.Run(ctx, graph, bopts, targets...)`",
+      "range": {
+        "startLine": 80,
+        "startChar": 5,
+        "endLine": 80,
+        "endChar": 13
+      },
+      "revId": "0c32497e3365dc41c7a43067eca2d6001f31d5d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a59c6e0e_7e4c456e",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2025-12-25T08:07:53Z",
+      "side": 1,
+      "message": "Public API needs a document.",
+      "range": {
+        "startLine": 80,
+        "startChar": 5,
+        "endLine": 80,
+        "endChar": 13
+      },
+      "revId": "0c32497e3365dc41c7a43067eca2d6001f31d5d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

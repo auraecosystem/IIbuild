@@ -40,7 +40,7 @@ func TestBuild_ObjcxxFrameworks(t *testing.T) {
 		})
 		defer cleanup()
 		opt.REAPIClient = ds.Client
-		return ninja.RunNinja(ctx, graph, opt, nil, ninja.RunNinjaOpts{})
+		return ninja.RunNinja(ctx, graph, opt, nil, false, false, "")
 	}
 
 	setupFiles(t, dir, t.Name(), nil)

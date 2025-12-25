@@ -25,7 +25,7 @@ func TestBuild_NinjaLog(t *testing.T) {
 			StateFile: ".siso_fs_state",
 		})
 		defer cleanup()
-		return ninja.RunNinja(ctx, graph, opt, []string{"all"}, ninja.RunNinjaOpts{})
+		return ninja.RunNinja(ctx, graph, opt, []string{"all"}, false, false, "")
 	}
 
 	setupFiles(t, dir, t.Name(), nil)

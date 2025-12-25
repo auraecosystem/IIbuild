@@ -352,7 +352,7 @@ func TestBuild_DepsMSVC_InstallerRC(t *testing.T) {
 		})
 		defer cleanup()
 		opt.DryRun = dryRun
-		return ninja.RunNinja(ctx, graph, opt, nil, ninja.RunNinjaOpts{})
+		return ninja.RunNinja(ctx, graph, opt, nil, false, false, "")
 	}
 
 	deps := func(t *testing.T, output string) []string {

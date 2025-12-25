@@ -581,11 +581,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 		return stats, err
 	}
 
-	return RunNinja(ctx, graph, bopts, targets, RunNinjaOpts{
-		Cleandead:     c.cleandead,
-		Subtool:       c.subtool,
-		enableStatusz: true,
-	})
+	return RunNinja(ctx, graph, bopts, targets, c.cleandead, true, c.subtool)
 }
 
 func (c *Command) saveFailedTargetsAndCommand(ctx context.Context, errPtr *error, targetsPtr *[]string) {

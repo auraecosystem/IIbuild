@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b912a89a_3014b318",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-26T05:01:18Z",
+      "side": 1,
+      "message": "Does this merge have to be done together with this CL? It makes the CL larger and difficult to understand as a result.\n\nI also disagree with the rationale for the merge. I don\u0027t see why http serving code should be placed with the rest of the build runner just because it\u0027s the only user\n\nWouldn\u0027t moving statusz.go into the ninjabuild package work equally as well, and reduce the size of build_ninja.go in this CL which is now very long?",
+      "range": {
+        "startLine": 7,
+        "startChar": 85,
+        "endLine": 7,
+        "endChar": 142
+      },
+      "revId": "17e864719eb0adaf621fe5c457a9ab936323d6b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

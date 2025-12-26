@@ -22,6 +22,29 @@
       },
       "revId": "17e864719eb0adaf621fe5c457a9ab936323d6b2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1e9443cb_c8ee339f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-26T05:03:19Z",
+      "side": 1,
+      "message": "Did you mean extract?",
+      "range": {
+        "startLine": 7,
+        "startChar": 6,
+        "endLine": 7,
+        "endChar": 15
+      },
+      "revId": "17e864719eb0adaf621fe5c457a9ab936323d6b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

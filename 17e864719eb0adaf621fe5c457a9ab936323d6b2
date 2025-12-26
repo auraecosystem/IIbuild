@@ -45,6 +45,54 @@
       },
       "revId": "17e864719eb0adaf621fe5c457a9ab936323d6b2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ead0b986_e4655f63",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-26T05:07:39Z",
+      "side": 1,
+      "message": "I don\u0027t have much against that. decoupled statusz out again and placed it in the same package. Changed desc.",
+      "parentUuid": "b912a89a_3014b318",
+      "range": {
+        "startLine": 7,
+        "startChar": 85,
+        "endLine": 7,
+        "endChar": 142
+      },
+      "revId": "17e864719eb0adaf621fe5c457a9ab936323d6b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d7ac3751_fea90a9e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2025-12-26T05:07:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1e9443cb_c8ee339f",
+      "range": {
+        "startLine": 7,
+        "startChar": 6,
+        "endLine": 7,
+        "endChar": 15
+      },
+      "revId": "17e864719eb0adaf621fe5c457a9ab936323d6b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

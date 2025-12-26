@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7ee12322_682d10de",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2025-12-26T04:54:22Z",
+      "side": 1,
+      "message": "nit: add reference to https://crrev.com/c/7326928 ?",
+      "revId": "b7fbb270f669bcc46ff08d4b4254fc40e1d6a5a9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -5,7 +5,6 @@
 package scandeps
 
 import (
-	"bytes"
 	"context"
 	"errors"
 	"io/fs"
@@ -18,6 +17,7 @@ import (
 
 	log "github.com/golang/glog"
 
+	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/runtimex"
@@ -55,9 +55,6 @@ type fsview struct {
 
 	// result
 	visited map[string]bool
-
-	// reuse allocations for pathJoin.
-	pathbuf bytes.Buffer
 }
 
 type searchPathType int
@@ -147,7 +144,10 @@ func (fv *fsview) get(ctx context.Context, dir, name string) (string, *scanResul
 			return "", nil, fs.ErrNotExist
 		}
 	}
-	incpath := fv.pathJoin(dir, name)
+	if dir == "." {
+		dir = ""
+	}
+	incpath := hashfs.MakeFullpath(dir, name)
 	if log.V(1) {
 		clog.Infof(ctx, "find path %s/%s -> %s", dir, name, incpath)
 	}
@@ -166,7 +166,6 @@ func (fv *fsview) get(ctx context.Context, dir, name string) (string, *scanResul
 			return "", nil, fs.ErrNotExist
 		}
 	}
-	incpath = fv.fs.pathIntern(incpath)
 	sr, err := fv.scanFile(ctx, incpath)
 	if log.V(1) {
 		clog.Infof(ctx, "scanFile %q %v: %v", incpath, sr, err)
@@ -384,22 +383,6 @@ func topElem(name string) string {
 		return name[:i]
 	}
 	return name
-}
-
-func (fv *fsview) pathJoin(dir, fname string) string {
-	fv.pathbuf.Reset()
-	if dir == "" || dir == "." {
-		return fname
-	}
-	if strings.HasPrefix(fname, ".") {
-		// e.g. "./foo.h", "../foo/bar.h"
-		return path.Join(dir, fname)
-	}
-	// no path.Clean
-	fv.pathbuf.WriteString(dir)
-	fv.pathbuf.WriteByte('/')
-	fv.pathbuf.WriteString(fname)
-	return fv.pathbuf.String()
 }
 
 // getHmap returns hmap excluding files that aren't under execRoot.

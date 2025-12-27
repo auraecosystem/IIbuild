@@ -50,8 +50,12 @@ func preprocCmd(ctx context.Context, b *Builder, step *Step) error {
 }
 
 func uniqueFiles(inputsList ...[]string) []string {
-	seen := make(map[string]bool)
-	var inputs []string
+	var n int
+	for _, ins := range inputsList {
+		n += len(ins)
+	}
+	seen := make(map[string]bool, n)
+	inputs := make([]string, 0, n)
 	for _, ins := range inputsList {
 		for _, in := range ins {
 			if in == "" {
@@ -64,9 +68,7 @@ func uniqueFiles(inputsList ...[]string) []string {
 			inputs = append(inputs, in)
 		}
 	}
-	r := make([]string, len(inputs))
-	copy(r, inputs)
-	return r
+	return inputs
 }
 
 func (b *Builder) expandInputs(ctx context.Context, inputs []string) []string {

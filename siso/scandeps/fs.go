@@ -127,7 +127,20 @@ func (fsys *filesystem) markDirExists(dname string) bool {
 }
 
 func (fsys *filesystem) ReadDir(ctx context.Context, execRoot, dname string) (*sync.Map, []string, error) {
-	fullpath := filepath.ToSlash(filepath.Join(execRoot, dname))
+	fullpath := hashfs.MakeFullpath(execRoot, dname)
+	if v, ok := fsys.dircache.Load(fullpath); ok {
+		dc := v.(*dircache)
+		select {
+		case <-ctx.Done():
+			return nil, nil, fmt.Errorf("readdirnames[wait]: %w", context.Cause(ctx))
+		case <-dc.ready:
+		}
+		if dc.err != nil {
+			return nil, dc.symlinkTargets, dc.err
+		}
+		return &dc.m, dc.symlinkTargets, nil
+	}
+
 	dv, loaded := fsys.dircache.LoadOrStore(fullpath, &dircache{
 		ready: make(chan struct{}),
 	})

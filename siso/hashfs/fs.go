@@ -335,18 +335,81 @@ func needPathClean(names ...string) bool {
 			continue
 		}
 		name = name[i:]
-		if strings.HasPrefix(name, "./") || strings.HasPrefix(name, "../") {
+		if name == "." || name == ".." || strings.HasPrefix(name, "./") || strings.HasPrefix(name, "../") {
 			return true
 		}
 	}
 	return false
 }
 
+type fullpathKey struct {
+	root, fname string
+}
+
+var fullpathCache [4096]struct {
+	mu sync.Mutex
+	m  map[fullpathKey]string
+}
+
+// djb2Hash implements the djb2 hash algorithm.
+// Reference: http://www.cse.yorku.ca/~oz/hash.html
+func djb2Hash(s string) uint64 {
+	var h uint64 = 5381
+	for i := 0; i < len(s); i++ {
+		h = ((h << 5) + h) + uint64(s[i])
+	}
+	return h
+}
+
+// MakeFullpath returns a full path from root and fname.
+func MakeFullpath(root, fname string) string {
+	return makeFullpath(root, fname)
+}
+
 func makeFullpath(root, fname string) string {
 	if filepath.IsAbs(fname) {
 		return filepath.ToSlash(fname)
 	}
-	return filepath.ToSlash(filepath.Join(root, fname))
+	if root == "" {
+		return filepath.ToSlash(fname)
+	}
+	if fname == "" {
+		return filepath.ToSlash(root)
+	}
+
+	idx := djb2Hash(fname) % uint64(len(fullpathCache))
+	shard := &fullpathCache[idx]
+
+	k := fullpathKey{root, fname}
+	shard.mu.Lock()
+	v, ok := shard.m[k]
+	shard.mu.Unlock()
+	if ok {
+		return v
+	}
+
+	var s string
+	if !needPathClean(root, fname) {
+		if strings.HasSuffix(root, "/") {
+			s = root + fname
+		} else {
+			s = root + "/" + fname
+		}
+	} else {
+		s = filepath.ToSlash(filepath.Join(root, fname))
+	}
+
+	shard.mu.Lock()
+	if shard.m == nil {
+		shard.m = make(map[fullpathKey]string)
+	}
+	if v, ok := shard.m[k]; ok {
+		s = v
+	} else {
+		shard.m[k] = s
+	}
+	shard.mu.Unlock()
+	return s
 }
 
 func (hfs *HashFS) dirLookup(ctx context.Context, root, fname string) (*entry, string, *directory, bool) {

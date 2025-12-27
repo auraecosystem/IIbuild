@@ -48,18 +48,19 @@ type dircache struct {
 
 // update updates filesystem modification by fi.
 func (fsys *filesystem) update(ctx context.Context, fi *hashfs.FileInfo) {
+	path := fi.Path()
 	if log.V(1) {
-		clog.Infof(ctx, "update %s dir:%t", fi.Path(), fi.IsDir())
+		clog.Infof(ctx, "update %s dir:%t", path, fi.IsDir())
 	}
 	var dname string
 	var base string
 	if !fi.IsDir() {
-		fname := filepath.ToSlash(fi.Path())
+		fname := filepath.ToSlash(path)
 		fsys.forgetFile(fname)
 		base = filepath.Base(fname)
 		dname = filepath.ToSlash(filepath.Dir(fname))
 	} else {
-		dname = filepath.ToSlash(fi.Path())
+		dname = filepath.ToSlash(path)
 	}
 	// fix dircache
 	for dname := dname; !strings.HasSuffix(dname, "/"); {

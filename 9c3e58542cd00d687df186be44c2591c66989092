@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cc9f3fea_d3a399c6",
+        "filename": "foo",
+        "patchSetId": 10
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2025-12-30T02:39:50Z",
+      "side": 1,
+      "message": "blah",
+      "revId": "9c3e58542cd00d687df186be44c2591c66989092",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

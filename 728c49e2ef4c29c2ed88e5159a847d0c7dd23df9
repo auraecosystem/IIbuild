@@ -22,6 +22,30 @@
       },
       "revId": "728c49e2ef4c29c2ed88e5159a847d0c7dd23df9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34cd93b6_e58c7daa",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 579,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-05T06:50:09Z",
+      "side": 1,
+      "message": "Then it might not get cleaned up, which is breaking the behavior. Maybe make loadLastFailedTargets unconditional first, and then merge it in?",
+      "parentUuid": "86f3e5d2_11d87adc",
+      "range": {
+        "startLine": 579,
+        "startChar": 0,
+        "endLine": 579,
+        "endChar": 43
+      },
+      "revId": "728c49e2ef4c29c2ed88e5159a847d0c7dd23df9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

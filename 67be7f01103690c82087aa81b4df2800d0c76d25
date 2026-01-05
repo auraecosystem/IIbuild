@@ -33,6 +33,24 @@
       "message": "IIUC, the newly added tests are only for L161-L170. Does it make sense to add tests for larger scope, such as `CheckManifest`, `doBuild`, `Run`. I\u0027m also wondering if the existing e2e tests already cover the cases.",
       "revId": "67be7f01103690c82087aa81b4df2800d0c76d25",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e5ec901f_085d1415",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-05T05:50:51Z",
+      "side": 1,
+      "message": "I will add the tests later! This is more of trying the waters sort of CL, create files, creating interfaces. As for the e2e, at least according to the coverage tool, there is 0 coverage of the build_ninja.go file. Not saying we should have 100%, but there should be at least something.",
+      "parentUuid": "81594191_21e71936",
+      "revId": "67be7f01103690c82087aa81b4df2800d0c76d25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -16,7 +16,7 @@ import (
 	"go.chromium.org/build/siso/o11y/trace"
 )
 
-func fastDepsCmd(ctx context.Context, b *Builder, step *Step) (*Step, bool) {
+func fastDepsCmd(ctx context.Context, b *BuilderImpl, step *Step) (*Step, bool) {
 	ctx, span := trace.NewSpan(ctx, "fast-deps")
 	defer span.Close(nil)
 	fastStep, err := depsFastStep(ctx, b, step)
@@ -29,7 +29,7 @@ func fastDepsCmd(ctx context.Context, b *Builder, step *Step) (*Step, bool) {
 	return fastStep, true
 }
 
-func preprocCmd(ctx context.Context, b *Builder, step *Step) error {
+func preprocCmd(ctx context.Context, b *BuilderImpl, step *Step) error {
 	step.setPhase(stepPreproc)
 	err := b.preprocSema.Do(ctx, step.weight, func(ctx context.Context) error {
 		ctx, span := trace.NewSpan(ctx, "preproc")
@@ -69,7 +69,7 @@ func uniqueFiles(inputsList ...[]string) []string {
 	return r
 }
 
-func (b *Builder) expandInputs(ctx context.Context, inputs []string) []string {
+func (b *BuilderImpl) expandInputs(ctx context.Context, inputs []string) []string {
 	m := b.graph.InputDeps(ctx)
 	v := make(map[string]bool)
 	for len(inputs) > 0 {

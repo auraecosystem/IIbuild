@@ -16,7 +16,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 )
 
-func NewStatuszServer(ctx context.Context, b *Builder, dir string) error {
+func NewStatuszServer(ctx context.Context, b *BuilderImpl, dir string) error {
 	mux := http.NewServeMux()
 
 	mux.Handle("/api/active_steps", http.HandlerFunc(func(w http.ResponseWriter, req *http.Request) {

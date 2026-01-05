@@ -19,7 +19,7 @@ import (
 	"go.chromium.org/build/siso/reapi/retry"
 )
 
-func (b *Builder) execRemote(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) execRemote(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "exec-remote")
 	defer span.Close(nil)
 	noFallback := !b.localFallbackEnabled()
@@ -101,7 +101,7 @@ func (b *Builder) execRemote(ctx context.Context, step *Step) error {
 	return b.outputs(ctx, step)
 }
 
-func (b *Builder) execRemoteCache(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) execRemoteCache(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "exec-remote-cache")
 	defer span.Close(nil)
 	err := b.cacheSema.Do(ctx, func(ctx context.Context) error {

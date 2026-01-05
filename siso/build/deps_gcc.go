@@ -31,7 +31,7 @@ type depsGCC struct {
 	treeInput func(context.Context, string) (merkletree.TreeEntry, error)
 }
 
-func (gcc depsGCC) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.Cmd) (*execute.Cmd, error) {
+func (gcc depsGCC) DepsFastCmd(ctx context.Context, b *BuilderImpl, cmd *execute.Cmd) (*execute.Cmd, error) {
 	newCmd := &execute.Cmd{}
 	*newCmd = *cmd
 	inputs, err := gcc.fixCmdInputs(ctx, b, newCmd)
@@ -45,7 +45,7 @@ func (gcc depsGCC) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.Cmd
 	return newCmd, nil
 }
 
-func (gcc depsGCC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.Cmd) ([]string, error) {
+func (gcc depsGCC) fixCmdInputs(ctx context.Context, b *BuilderImpl, cmd *execute.Cmd) ([]string, error) {
 	params, err := gccutil.ExtractScanDepsParams(ctx, cmd.Args, cmd.Env, b.hashFS.FileSystem(ctx, filepath.Join(cmd.ExecRoot, cmd.Dir)))
 	if err != nil {
 		return nil, err
@@ -117,7 +117,7 @@ func (depsGCC) fixForSplitDwarf(ctx context.Context, cmd *execute.Cmd) {
 	cmd.Outputs = uniqueFiles(cmd.Outputs, []string{dwo})
 }
 
-func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []string, err error) {
+func (depsGCC) DepsAfterRun(ctx context.Context, b *BuilderImpl, step *Step) (_ []string, err error) {
 	ctx, span := trace.NewSpan(ctx, "gcc-deps")
 	defer span.Close(nil)
 	if step.cmd.Deps != "gcc" {
@@ -159,7 +159,7 @@ func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []st
 	return deps, nil
 }
 
-func (gcc depsGCC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (gcc depsGCC) DepsCmd(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	depsIns, err := gcc.depsInputs(ctx, b, step)
 	if err != nil {
 		return nil, err
@@ -178,7 +178,7 @@ func (gcc depsGCC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]strin
 	return depsIns, err
 }
 
-func (gcc depsGCC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (gcc depsGCC) depsInputs(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	ins, err := gcc.scandeps(ctx, b, step)
 	if errors.Is(err, scandeps.ErrRequireClangScandeps) {
 		step.metrics.ClangScandeps = true
@@ -194,7 +194,7 @@ func (gcc depsGCC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]st
 	return ins, nil
 }
 
-func (depsGCC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (depsGCC) scandeps(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	var ins []string
 	err := b.scanDepsSema.Do(ctx, step.weight, func(ctx context.Context) error {
 		debug := step.def.Binding("debug") == "true"
@@ -345,7 +345,7 @@ func (depsGCC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string, 
 	return ins, nil
 }
 
-func (gcc depsGCC) scandepsByClang(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (gcc depsGCC) scandepsByClang(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	cwd := b.path.AbsFromWD(".")
 	err := b.prepareLocalInputs(ctx, step)
 	if err != nil {
@@ -380,7 +380,7 @@ func (gcc depsGCC) scandepsByClang(ctx context.Context, b *Builder, step *Step) 
 	return inputs, nil
 }
 
-func (depsGCC) expandSymlinkDirs(ctx context.Context, b *Builder, inpath string) []string {
+func (depsGCC) expandSymlinkDirs(ctx context.Context, b *BuilderImpl, inpath string) []string {
 	fsys := b.hashFS.FileSystem(ctx, b.path.ExecRoot)
 	return fsys.ExpandSymlinks(inpath)
 }

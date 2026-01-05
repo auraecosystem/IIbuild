@@ -28,15 +28,15 @@ import (
 
 type depsProcessor interface {
 	// create new cmd for fast deps run
-	DepsFastCmd(context.Context, *Builder, *execute.Cmd) (*execute.Cmd, error)
+	DepsFastCmd(context.Context, *BuilderImpl, *execute.Cmd) (*execute.Cmd, error)
 
 	// fix step.cmd and returns deps inputs.
 	// paths are execroot relative.
-	DepsCmd(context.Context, *Builder, *Step) ([]string, error)
+	DepsCmd(context.Context, *BuilderImpl, *Step) ([]string, error)
 
 	// collects deps after cmd run.
 	// paths are cwd relative.
-	DepsAfterRun(context.Context, *Builder, *Step) ([]string, error)
+	DepsAfterRun(context.Context, *BuilderImpl, *Step) ([]string, error)
 }
 
 var depsProcessors = map[string]depsProcessor{
@@ -45,7 +45,7 @@ var depsProcessors = map[string]depsProcessor{
 	"msvc":    depsMSVC{},
 }
 
-func depsFastStep(ctx context.Context, b *Builder, step *Step) (*Step, error) {
+func depsFastStep(ctx context.Context, b *BuilderImpl, step *Step) (*Step, error) {
 	if step.useReclient() {
 		return nil, fmt.Errorf("no fast-deps (use reclient)")
 	}
@@ -106,7 +106,7 @@ func depsFastStep(ctx context.Context, b *Builder, step *Step) (*Step, error) {
 
 // depsExpandInputs expands step.cmd.Inputs.
 // result will not contain labels nor non-existing files.
-func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
+func depsExpandInputs(ctx context.Context, b *BuilderImpl, step *Step) {
 	ctx, span := trace.NewSpan(ctx, "deps-expand-inputs")
 	defer span.Close(nil)
 
@@ -170,7 +170,7 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 
 // depsFixCmd checks the purity of the command by checking step inputs and deps.
 // It also updates the command inputs when fast deps is enabled.
-func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps []string) {
+func depsFixCmd(ctx context.Context, b *BuilderImpl, step *Step, deps []string) {
 	stepInputs := step.def.Inputs(ctx) // use ToolInputs?
 	deps = step.def.ExpandedCaseSensitives(ctx, deps)
 	inputs, err := fixInputsByDeps(ctx, b, stepInputs, deps)
@@ -191,7 +191,7 @@ func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps []string) {
 	step.cmd.Inputs = inputs
 }
 
-func depsCmd(ctx context.Context, b *Builder, step *Step) error {
+func depsCmd(ctx context.Context, b *BuilderImpl, step *Step) error {
 	started := time.Now()
 	defer func() {
 		step.metrics.DepsScanTime = IntervalMetric(time.Since(started))
@@ -226,7 +226,7 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 	return nil
 }
 
-func depsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func depsAfterRun(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	ds, found := depsProcessors[step.cmd.Deps]
 	if !found {
 		if log.V(1) {
@@ -248,7 +248,7 @@ func depsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error)
 	return deps, nil
 }
 
-func fixInputsByDeps(ctx context.Context, b *Builder, stepInputs, depsIns []string) ([]string, error) {
+func fixInputsByDeps(ctx context.Context, b *BuilderImpl, stepInputs, depsIns []string) ([]string, error) {
 	ctx, span := trace.NewSpan(ctx, "fix-inputs-by-deps")
 	defer span.Close(nil)
 	span.SetAttr("deps-inputs", len(depsIns))
@@ -276,7 +276,7 @@ func fixInputsByDeps(ctx context.Context, b *Builder, stepInputs, depsIns []stri
 	return inputs, nil
 }
 
-func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
+func checkDepfile(ctx context.Context, b *BuilderImpl, step *Step) error {
 	// need to write depfile on disk even if output_local_strategy skips downloading. b/355099718
 	err := b.hashFS.Flush(ctx, b.path.ExecRoot, []string{step.cmd.Depfile})
 	if err != nil {
@@ -294,7 +294,7 @@ func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
 	return nil
 }
 
-func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error {
+func checkDeps(ctx context.Context, b *BuilderImpl, step *Step, deps []string) error {
 	// TODO: implement check that deps output (target in depfile "<target>: <dependencyList>") matches build graph's output.
 
 	var checkInputs []string

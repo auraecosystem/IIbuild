@@ -35,7 +35,7 @@ func TestDescMSVCDepsAfterRun(t *testing.T) {
 		}
 	}
 
-	b := &Builder{
+	b := &BuilderImpl{
 		path:   NewPath(dir, "out/siso"),
 		hashFS: hfs,
 	}

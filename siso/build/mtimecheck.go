@@ -25,7 +25,7 @@ type targetState struct {
 }
 
 // needToRun checks whether step needs to run or not.
-func (b *Builder) needToRun(ctx context.Context, stepDef StepDef, stepManifest *stepManifest) bool {
+func (b *BuilderImpl) needToRun(ctx context.Context, stepDef StepDef, stepManifest *stepManifest) bool {
 	if stepDef.IsPhony() {
 		var dirtyErr error
 		_, mtime, err := inputMtime(ctx, b, stepDef)
@@ -51,7 +51,7 @@ func (b *Builder) needToRun(ctx context.Context, stepDef StepDef, stepManifest *
 
 // checkUpToDate returns true if outputs are already up-to-date and
 // no need to run command.
-func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManifest *stepManifest) bool {
+func (b *BuilderImpl) checkUpToDate(ctx context.Context, stepDef StepDef, stepManifest *stepManifest) bool {
 	ctx, span := trace.NewSpan(ctx, "mtime-check")
 	defer span.Close(nil)
 
@@ -166,7 +166,7 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 
 // outputMtime returns the oldest modified output, its timestamp and
 // command hash / edge hash that produced the outputs of the step.
-func outputMtime(ctx context.Context, b *Builder, outputs []string, restat bool) (string, time.Time, []byte, []byte) {
+func outputMtime(ctx context.Context, b *BuilderImpl, outputs []string, restat bool) (string, time.Time, []byte, []byte) {
 	var oerr error
 	var outmtime time.Time
 	var outcmdhash []byte
@@ -220,7 +220,7 @@ var errDirty = errors.New("dirty")
 
 // inputMtime returns the last modified input and its modified timestamp.
 // it will return errDirty if input file has been updated in the build session.
-func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.Time, error) {
+func inputMtime(ctx context.Context, b *BuilderImpl, stepDef StepDef) (string, time.Time, error) {
 	var inmtime time.Time
 	lastIn := ""
 	ins := stepDef.TriggerInputs(ctx)

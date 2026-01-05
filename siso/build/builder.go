@@ -151,8 +151,16 @@ type Options struct {
 	LastFailureTargets []string
 }
 
-// Builder is a builder.
-type Builder struct {
+type Builder interface {
+	Close() error
+	Stats() Stats
+	TraceStats() []*TraceStat
+	Build(ctx context.Context, name string, args ...string) (err error)
+	ActiveSteps() []ActiveStepInfo
+}
+
+// BuilderImpl is a builder.
+type BuilderImpl struct {
 	jobID string // correlated invocations id.
 	// build session id, tool invocation id.
 	id        string
@@ -256,7 +264,7 @@ type Builder struct {
 }
 
 // New creates new builder.
-func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error) {
+func New(ctx context.Context, graph Graph, opts Options) (_ *BuilderImpl, err error) {
 	logger := clog.FromContext(ctx)
 	if logger != nil {
 		logger.Formatter = logFormat
@@ -334,7 +342,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	if opts.Limits.FastLocal > 0 {
 		fastLocalSema = semaphore.New("fastlocal", opts.Limits.FastLocal)
 	}
-	b := &Builder{
+	b := &BuilderImpl{
 		jobID:     opts.JobID,
 		id:        opts.ID,
 		projectID: opts.ProjectID,
@@ -426,7 +434,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 }
 
 // Close cleans up the builder.
-func (b *Builder) Close() error {
+func (b *BuilderImpl) Close() error {
 	if b.reproxyExec == nil {
 		return nil
 	}
@@ -434,12 +442,12 @@ func (b *Builder) Close() error {
 }
 
 // Stats returns stats of the builder.
-func (b *Builder) Stats() Stats {
+func (b *BuilderImpl) Stats() Stats {
 	return b.stats.stats()
 }
 
 // TraceStats returns trace stats of the builder.
-func (b *Builder) TraceStats() []*TraceStat {
+func (b *BuilderImpl) TraceStats() []*TraceStat {
 	return b.traceStats.get()
 }
 
@@ -476,7 +484,7 @@ func (b numBytes) String() string {
 }
 
 // Build builds args with the name.
-func (b *Builder) Build(ctx context.Context, name string, args ...string) (err error) {
+func (b *BuilderImpl) Build(ctx context.Context, name string, args ...string) (err error) {
 	started := time.Now()
 	b.statusReporter.BuildStarted()
 	defer b.statusReporter.BuildFinished()
@@ -861,7 +869,7 @@ loop:
 	return err
 }
 
-func (b *Builder) uploadBuildNinja(ctx context.Context) {
+func (b *BuilderImpl) uploadBuildNinja(ctx context.Context) {
 	started := time.Now()
 	inputs := b.graph.Filenames()
 	inputs = append(inputs, "args.gn")
@@ -897,7 +905,7 @@ func (b *Builder) uploadBuildNinja(ctx context.Context) {
 	clog.Infof(ctx, "uploaded build files tree %s (%d entries) in %s", d, len(ents), time.Since(started))
 }
 
-func (b *Builder) recordMetrics(ctx context.Context, m StepMetric) {
+func (b *BuilderImpl) recordMetrics(ctx context.Context, m StepMetric) {
 	mb, err := json.Marshal(m)
 	if err != nil {
 		clog.Warningf(ctx, "metrics marshal err: %v", err)
@@ -906,7 +914,7 @@ func (b *Builder) recordMetrics(ctx context.Context, m StepMetric) {
 	fmt.Fprintf(b.metricsJSONWriter, "%s\n", mb)
 }
 
-func (b *Builder) recordCloudMonitoringActionMetrics(ctx context.Context, step *Step, actionErr error) {
+func (b *BuilderImpl) recordCloudMonitoringActionMetrics(ctx context.Context, step *Step, actionErr error) {
 	ar, cached := step.cmd.ActionResult()
 	var remoteAr *rpb.ActionResult
 	var remoteErr error
@@ -920,7 +928,7 @@ func (b *Builder) recordCloudMonitoringActionMetrics(ctx context.Context, step *
 		ctx, time.Duration(step.metrics.Duration), ar, remoteAr, actionErr, remoteErr, cached)
 }
 
-func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
+func (b *BuilderImpl) recordNinjaLogs(ctx context.Context, s *Step) {
 	// TODO: b/298594790 - Use the same mtime with hashFS.
 	start := time.Duration(s.metrics.ActionStartTime).Milliseconds()
 	end := time.Duration(s.metrics.ActionEndTime).Milliseconds()
@@ -1061,7 +1069,7 @@ func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 // - it is specified in local outputs of StepDef.
 // - it has an extension that requires scan deps of future steps.
 // - it is specified by OutptutLocalFunc.
-func (b *Builder) outputs(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) outputs(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "outputs")
 	defer span.Close(nil)
 
@@ -1159,41 +1167,41 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 }
 
 // progressStepCacheHit shows progress of the cache hit step.
-func (b *Builder) progressStepCacheHit(step *Step) {
+func (b *BuilderImpl) progressStepCacheHit(step *Step) {
 	b.progress.step(b, step, progressPrefixCacheHit+step.cmd.Desc)
 }
 
 // progressStepStarted shows progress of the started step.
-func (b *Builder) progressStepStarted(step *Step) {
+func (b *BuilderImpl) progressStepStarted(step *Step) {
 	step.setPhase(stepStart)
 	b.progress.step(b, step, progressPrefixStart+step.cmd.Desc)
 }
 
 // progressStepFinished shows progress of the finished step.
-func (b *Builder) progressStepFinished(step *Step) {
+func (b *BuilderImpl) progressStepFinished(step *Step) {
 	step.setPhase(stepDone)
 	b.progress.step(b, step, progressPrefixFinish+step.cmd.Desc)
 }
 
 // progressStepRetry shows progress of the retried step.
-func (b *Builder) progressStepRetry(step *Step) {
+func (b *BuilderImpl) progressStepRetry(step *Step) {
 	b.progress.step(b, step, progressPrefixRetry+step.cmd.Desc)
 }
 
 // progressStepFallback shows progress of the fallback step.
-func (b *Builder) progressStepFallback(step *Step) {
+func (b *BuilderImpl) progressStepFallback(step *Step) {
 	b.progress.step(b, step, progressPrefixFallback+step.cmd.Desc)
 }
 
 // progressStepCacheWrite shows progress of the cache-write step.
-func (b *Builder) progressStepCacheWrite(step *Step) {
+func (b *BuilderImpl) progressStepCacheWrite(step *Step) {
 	b.progress.step(b, step, progressPrefixCacheWrite+step.cmd.Desc)
 }
 
 var errNotRelocatable = errors.New("request is not relocatable")
 var errNotUnderExecRoot = errors.New("inputs are not under exec root")
 
-func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) updateDeps(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "update-deps")
 	defer span.Close(nil)
 	if len(step.cmd.Outputs) == 0 {
@@ -1229,17 +1237,17 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 	return nil
 }
 
-func (b *Builder) finalizeTrace(ctx context.Context, tc *trace.Context) {
+func (b *BuilderImpl) finalizeTrace(ctx context.Context, tc *trace.Context) {
 	b.traceEvents.Add(ctx, tc)
 	b.traceStats.update(tc)
 	b.traceExporter.Export(ctx, tc)
 	b.tracePprof.Add(ctx, tc)
 }
 
-func (b *Builder) ActiveSteps() []ActiveStepInfo {
+func (b *BuilderImpl) ActiveSteps() []ActiveStepInfo {
 	return b.progress.ActiveSteps()
 }
 
-func (b *Builder) localFallbackEnabled() bool {
+func (b *BuilderImpl) localFallbackEnabled() bool {
 	return !b.strictRemote && !experiments.Enabled("no-fallback", "") && !b.hashFS.OnCog()
 }

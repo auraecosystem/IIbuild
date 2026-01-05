@@ -18,7 +18,7 @@ func TestProgress_NotIsTerminal(t *testing.T) {
 	defer func() { ui.Default = currentUI }()
 	ui.Default = &ui.LogUI{}
 	var p progress
-	b := &Builder{
+	b := &BuilderImpl{
 		statusReporter: noopStatusReporter{},
 		plan:           &plan{},
 		stats:          &stats{},

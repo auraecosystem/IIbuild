@@ -41,7 +41,7 @@ func TestDepsExpandInputs(t *testing.T) {
 	setupFile("components/file1")
 	setupFile("components/file2")
 
-	b := &Builder{
+	b := &BuilderImpl{
 		hashFS: hfs,
 		path:   NewPath(dir, "out/siso"),
 	}

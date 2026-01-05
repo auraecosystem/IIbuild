@@ -34,6 +34,24 @@
       "parentUuid": "04d57d20_7cda1e9a",
       "revId": "bb427c6c0416f316a4459a51b15e6b6d21491f2b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3611be3a_3061cb8d",
+        "filename": "siso/build/ninjabuild/statusz.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-05T06:05:43Z",
+      "side": 1,
+      "message": "I see. Let\u0027s keep it for now as `EnableStatusz` option is a part of `RunNinjaOpts`.",
+      "parentUuid": "36a2c733_4ed75890",
+      "revId": "bb427c6c0416f316a4459a51b15e6b6d21491f2b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

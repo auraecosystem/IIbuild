@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ab2df9e0_37bc02bc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-05T06:24:12Z",
+      "side": 1,
+      "message": "@jwata@google.com rebase went wrong, reapproval please.",
+      "revId": "06d2465538070971a09f8b47beb446dd7abef46c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

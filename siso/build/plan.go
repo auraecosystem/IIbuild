@@ -88,6 +88,8 @@ type Graph interface {
 	// Binding returns top-level binding
 	Binding(name string) string
 
+	Filename() string
+
 	// Filenames returns filenames of build manifest (all files loaded by build.ninja).
 	Filenames() []string
 }

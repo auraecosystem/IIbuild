@@ -200,7 +200,7 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, cm
 	return res
 }
 
-func (b *Builder) logOutput(cmdOutput *cmdOutputLog, console bool) string {
+func (b *BuilderImpl) logOutput(cmdOutput *cmdOutputLog, console bool) string {
 	if cmdOutput == nil {
 		return ""
 	}

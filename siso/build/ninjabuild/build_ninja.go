@@ -142,7 +142,11 @@ func Run(ctx context.Context, graph *Graph, bopts build.Options, targets []strin
 	}
 }
 
-func rebuildManifest(ctx context.Context, graph *Graph, bopts build.Options) error {
+var newManifestBuilder = func(ctx context.Context, graph build.Graph, bopts build.Options) (build.Builder, error) {
+	return build.New(ctx, graph, bopts)
+}
+
+func rebuildManifest(ctx context.Context, graph build.Graph, bopts build.Options) error {
 	_, err := graph.Targets(ctx, graph.Filename())
 	if err != nil {
 		clog.Warningf(ctx, "don't rebuild manifest: no target for %s: %v", graph.Filename(), err)
@@ -153,7 +157,7 @@ func rebuildManifest(ctx context.Context, graph *Graph, bopts build.Options) err
 	mfbopts.Clobber = false
 	mfbopts.Prepare = false
 	mfbopts.RebuildManifest = graph.Filename()
-	mfb, err := build.New(ctx, graph, mfbopts)
+	mfb, err := newManifestBuilder(ctx, graph, mfbopts)
 	if err != nil {
 		return err
 	}

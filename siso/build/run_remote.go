@@ -33,7 +33,7 @@ var errRemoteExecDisabled = errors.New("remote exec disabled")
 //
 // - Before each remote exec, it checks remote cache before running.
 // - The fallbacks can be disabled via experiment flags.
-func (b *Builder) runRemote(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) runRemote(ctx context.Context, step *Step) error {
 	var fastStep *Step
 	var fastOK, fastChecked bool
 	preprocErr := errNeedPreproc
@@ -160,7 +160,7 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 	return err
 }
 
-func (b *Builder) tryFastStep(ctx context.Context, step, fastStep *Step, cacheCheck bool) error {
+func (b *BuilderImpl) tryFastStep(ctx context.Context, step, fastStep *Step, cacheCheck bool) error {
 	fctx, fastSpan := trace.NewSpan(ctx, "fast-deps-run")
 	err := b.runRemoteStep(fctx, fastStep, cacheCheck)
 	fastSpan.Close(nil)
@@ -189,7 +189,7 @@ func (b *Builder) tryFastStep(ctx context.Context, step, fastStep *Step, cacheCh
 	return errDepsLog
 }
 
-func (b *Builder) fastStepDone(ctx context.Context, step, fastStep *Step) error {
+func (b *BuilderImpl) fastStepDone(ctx context.Context, step, fastStep *Step) error {
 	step.metrics = fastStep.metrics
 	step.metrics.DepsLog = true
 	res := cmdOutput(ctx, cmdOutputResultSUCCESS, fastStep.cmd, step.def.Binding("command"), step.def.RuleName(), nil)
@@ -202,7 +202,7 @@ func (b *Builder) fastStepDone(ctx context.Context, step, fastStep *Step) error 
 	return nil
 }
 
-func (b *Builder) runRemoteStep(ctx context.Context, step *Step, cacheCheck bool) error {
+func (b *BuilderImpl) runRemoteStep(ctx context.Context, step *Step, cacheCheck bool) error {
 	if len(step.cmd.Platform) == 0 {
 		return fmt.Errorf("no remote available (missing platform property)")
 	}

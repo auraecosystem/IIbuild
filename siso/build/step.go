@@ -440,7 +440,7 @@ func (s *Step) useReclient() bool {
 	return s.def.Binding("use_remote_exec_wrapper") != "" || s.cmd.REProxyConfig != nil
 }
 
-func (s *Step) init(ctx context.Context, b *Builder, stepManifest *stepManifest) {
+func (s *Step) init(ctx context.Context, b *BuilderImpl, stepManifest *stepManifest) {
 	ctx, span := trace.NewSpan(ctx, "step-init")
 	defer span.Close(nil)
 	s.def.EnsureRule(ctx)
@@ -452,7 +452,7 @@ func (s *Step) init(ctx context.Context, b *Builder, stepManifest *stepManifest)
 	clog.Infof(ctx, "cmdhash:%s", base64.StdEncoding.EncodeToString(s.cmd.CmdHash))
 }
 
-func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *stepManifest) *execute.Cmd {
+func newCmd(ctx context.Context, b *BuilderImpl, stepDef StepDef, stepManifest *stepManifest) *execute.Cmd {
 	// add build.ninja as outputs of gn step.
 	// gn uses
 	//
@@ -619,7 +619,7 @@ type envfile struct {
 	envs []string
 }
 
-func (b *Builder) loadEnvfile(ctx context.Context, fname string) []string {
+func (b *BuilderImpl) loadEnvfile(ctx context.Context, fname string) []string {
 	env := &envfile{}
 	v, loaded := b.envFiles.LoadOrStore(fname, env)
 	if loaded {

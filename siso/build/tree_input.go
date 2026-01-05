@@ -58,7 +58,7 @@ func treeInputs(ctx context.Context, fn func(context.Context, string) (merkletre
 	return treeEntries
 }
 
-func (b *Builder) resolveSymlinkForInputDeps(ctx context.Context, dir, labelSuffix string, inputDeps map[string][]string) (string, []string, error) {
+func (b *BuilderImpl) resolveSymlinkForInputDeps(ctx context.Context, dir, labelSuffix string, inputDeps map[string][]string) (string, []string, error) {
 	fsys := b.hashFS.FileSystem(ctx, b.path.ExecRoot)
 	fi, err := fsys.Stat(dir)
 	if log.V(1) {
@@ -79,7 +79,7 @@ func (b *Builder) resolveSymlinkForInputDeps(ctx context.Context, dir, labelSuff
 	return "", nil, fmt.Errorf("not in input_deps %s", dir)
 }
 
-func (b *Builder) treeInput(ctx context.Context, dir, labelSuffix string, fixFn func(context.Context, []string) []string) (merkletree.TreeEntry, error) {
+func (b *BuilderImpl) treeInput(ctx context.Context, dir, labelSuffix string, fixFn func(context.Context, []string) []string) (merkletree.TreeEntry, error) {
 	if b.reapiclient == nil {
 		return merkletree.TreeEntry{}, errors.New("reapi is not configured")
 	}
@@ -117,7 +117,7 @@ type subtree struct {
 	err error
 }
 
-func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []string, fixFn func(context.Context, []string) []string) error {
+func (st *subtree) init(ctx context.Context, b *BuilderImpl, dir string, files []string, fixFn func(context.Context, []string) []string) error {
 	st.once.Do(func() {
 		files = b.expandInputs(ctx, files)
 		if fixFn != nil {

@@ -155,7 +155,7 @@ type StepMetric struct {
 	skip bool // whether the step was skipped during the build.
 }
 
-func (m *StepMetric) init(ctx context.Context, b *Builder, step *Step, stepStart time.Time, prevStepOut string) {
+func (m *StepMetric) init(ctx context.Context, b *BuilderImpl, step *Step, stepStart time.Time, prevStepOut string) {
 	m.StepID = step.def.String()
 	m.Rule = step.def.RuleName()
 	m.Action = step.def.ActionName()

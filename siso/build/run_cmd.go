@@ -9,19 +9,19 @@ import (
 	"time"
 )
 
-func (b *Builder) allowRemote(step *Step) bool {
+func (b *BuilderImpl) allowRemote(step *Step) bool {
 	// Criteria for remote executable:
 	// - Allow remote if available and command has platform property.
 	return (b.remoteExec != nil && len(step.cmd.Platform) > 0)
 }
 
-func (b *Builder) allowREProxy(step *Step) bool {
+func (b *BuilderImpl) allowREProxy(step *Step) bool {
 	// Criteria for REProxy:
 	// - Allow reproxy if available and command has reproxy config set.
 	return (b.reproxyExec.Enabled() && step.cmd.REProxyConfig != nil)
 }
 
-func (b *Builder) runStrategy(step *Step) func(context.Context, *Step) error {
+func (b *BuilderImpl) runStrategy(step *Step) func(context.Context, *Step) error {
 	// Check criteria for allowRemote and allowREProxy
 	// If the command doesn't meet either criteria, fallback to local.
 	// Any further validation should be done in the exec handler, not here.
@@ -35,14 +35,14 @@ func (b *Builder) runStrategy(step *Step) func(context.Context, *Step) error {
 	}
 }
 
-func (b *Builder) runReproxy(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) runReproxy(ctx context.Context, step *Step) error {
 	dedupInputs(ctx, step.cmd)
 	// TODO: b/297807325 - Siso relies on Reproxy's local fallback for
 	// monitoring at this moment. So, Siso shouldn't try local fallback.
 	return b.execReproxy(ctx, step)
 }
 
-func (b *Builder) runLocal(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) runLocal(ctx context.Context, step *Step) error {
 	// preproc performs scandeps to list up all inputs, so
 	// we can flush these inputs before local execution.
 	// but we already flushed generated *.h etc, no need to
@@ -52,7 +52,7 @@ func (b *Builder) runLocal(ctx context.Context, step *Step) error {
 	return b.execLocal(ctx, step)
 }
 
-func (b *Builder) actionStarted(step *Step) {
+func (b *BuilderImpl) actionStarted(step *Step) {
 	// actionStarted may be called when fallback/retry.
 	// Do not change ActionStartTime if it's already set.
 	if step.metrics.ActionStartTime == 0 {
@@ -61,7 +61,7 @@ func (b *Builder) actionStarted(step *Step) {
 	}
 }
 
-func (b *Builder) actionFinished(ctx context.Context, step *Step) {
+func (b *BuilderImpl) actionFinished(ctx context.Context, step *Step) {
 	if ctx.Err() != nil {
 		b.statusReporter.BuildActionCanceled(step)
 		return

@@ -23,7 +23,7 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
-func (b *Builder) execLocal(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) execLocal(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "exec-local")
 	defer span.Close(nil)
 	clog.Infof(ctx, "exec local %s", step.cmd.Desc)
@@ -143,7 +143,7 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) error {
 // Uploads and sets local execution result in RE if builder is trusted
 // Note: currently does not work with layered cache and blocks on digest calculation
 // Note: local step does not fail if cache-write fails but error and metrics are logged
-func (b *Builder) cacheWrite(ctx context.Context, step *Step) {
+func (b *BuilderImpl) cacheWrite(ctx context.Context, step *Step) {
 	// Cache write must be enabled and step must have pure inputs/outputs
 	if b.reapiclient == nil || !b.reCacheEnableWrite || !step.cmd.Pure {
 		return
@@ -245,7 +245,7 @@ func (b *Builder) cacheWrite(ctx context.Context, step *Step) {
 	}
 }
 
-func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) prepareLocalInputs(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "prepare-local-inputs")
 	defer span.Close(nil)
 	inputs := step.cmd.AllInputs()
@@ -280,7 +280,7 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 // checkLocalOutputs checks if all outputs are on local disk.
 // If not, it returns error.
 // It ignores missing outputs added by siso config.
-func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) checkLocalOutputs(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "capture-local-outputs")
 	defer span.Close(nil)
 	span.SetAttr("outputs", len(step.cmd.Outputs))
@@ -316,7 +316,7 @@ func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 	return nil
 }
 
-func (b *Builder) logLocalExec(ctx context.Context, step *Step, dur time.Duration) error {
+func (b *BuilderImpl) logLocalExec(ctx context.Context, step *Step, dur time.Duration) error {
 	command := step.def.Binding("command")
 	if len(command) > 256 {
 		command = command[:256] + " ..."

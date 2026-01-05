@@ -30,7 +30,7 @@ type depsMSVC struct {
 	treeInput func(context.Context, string) (merkletree.TreeEntry, error)
 }
 
-func (msvc depsMSVC) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.Cmd) (*execute.Cmd, error) {
+func (msvc depsMSVC) DepsFastCmd(ctx context.Context, b *BuilderImpl, cmd *execute.Cmd) (*execute.Cmd, error) {
 	newCmd := &execute.Cmd{}
 	*newCmd = *cmd
 	inputs, err := msvc.fixCmdInputs(ctx, b, newCmd)
@@ -43,7 +43,7 @@ func (msvc depsMSVC) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.C
 	return newCmd, nil
 }
 
-func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.Cmd) ([]string, error) {
+func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *BuilderImpl, cmd *execute.Cmd) ([]string, error) {
 	params, err := msvcutil.ExtractScanDepsParams(ctx, cmd.Args, cmd.Env, b.hashFS.FileSystem(ctx, filepath.Join(cmd.ExecRoot, cmd.Dir)))
 	if err != nil {
 		return nil, err
@@ -107,7 +107,7 @@ func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.
 	return inputs, nil
 }
 
-func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (depsMSVC) DepsAfterRun(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	ctx, span := trace.NewSpan(ctx, "deps-for-msvc")
 	defer span.Close(nil)
 	if step.cmd.Deps != "msvc" {
@@ -177,7 +177,7 @@ func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]str
 	return deps, nil
 }
 
-func (msvc depsMSVC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (msvc depsMSVC) DepsCmd(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	depsIns, err := msvc.depsInputs(ctx, b, step)
 	if err != nil {
 		return nil, err
@@ -195,7 +195,7 @@ func (msvc depsMSVC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]str
 	return depsIns, err
 }
 
-func (msvc depsMSVC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (msvc depsMSVC) depsInputs(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	ins, err := msvc.scandeps(ctx, b, step)
 	if errors.Is(err, scandeps.ErrRequireClangScandeps) {
 		step.metrics.ClangScandeps = true
@@ -211,7 +211,7 @@ func (msvc depsMSVC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]
 	return ins, nil
 }
 
-func (depsMSVC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (depsMSVC) scandeps(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	var ins []string
 	err := b.scanDepsSema.Do(ctx, step.weight, func(ctx context.Context) error {
 		// fastDeps + remote execution may have already run.
@@ -319,7 +319,7 @@ func fixCaseSensitiveIncludes(ctx context.Context, files []string) []string {
 	return slices.Clip(newFiles)
 }
 
-func expandCPPCaseSensitiveIncludes(ctx context.Context, b *Builder, files []string) []string {
+func expandCPPCaseSensitiveIncludes(ctx context.Context, b *BuilderImpl, files []string) []string {
 	clog.Infof(ctx, "expand cs %d", len(files))
 	seen := make(map[string]bool)
 	includeNames := make(map[string]bool)
@@ -397,7 +397,7 @@ func expandCPPCaseSensitiveIncludes(ctx context.Context, b *Builder, files []str
 	return files
 }
 
-func (depsMSVC) scandepsByClang(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (depsMSVC) scandepsByClang(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	cwd := b.path.AbsFromWD(".")
 	err := b.prepareLocalInputs(ctx, step)
 	if err != nil {

@@ -19,7 +19,7 @@ import (
 	"go.chromium.org/build/siso/o11y/trace"
 )
 
-func (b *Builder) setupRSP(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) setupRSP(ctx context.Context, step *Step) error {
 	rsp := step.cmd.RSPFile
 	if rsp == "" {
 		return nil
@@ -37,7 +37,7 @@ func (b *Builder) setupRSP(ctx context.Context, step *Step) error {
 	return nil
 }
 
-func (b *Builder) teardownRSP(ctx context.Context, step *Step) {
+func (b *BuilderImpl) teardownRSP(ctx context.Context, step *Step) {
 	if b.keepRSP {
 		return
 	}

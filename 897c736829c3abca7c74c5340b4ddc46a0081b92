@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "558ffbe3_145858ff",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 575,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-05T06:58:56Z",
+      "side": 1,
+      "message": "Hmm can\u0027t we just merge this thing in as well? Do we use lastFailedTargets anywhere else? We can simply not return anything at this point.",
+      "range": {
+        "startLine": 573,
+        "startChar": 1,
+        "endLine": 575,
+        "endChar": 116
+      },
+      "revId": "897c736829c3abca7c74c5340b4ddc46a0081b92",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

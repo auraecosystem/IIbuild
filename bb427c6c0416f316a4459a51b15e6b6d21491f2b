@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "04d57d20_7cda1e9a",
+        "filename": "siso/build/ninjabuild/statusz.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-05T05:50:34Z",
+      "side": 1,
+      "message": "This doesn\u0027t look specific to ninja. Does it make sense to move this to `build` package?",
+      "revId": "bb427c6c0416f316a4459a51b15e6b6d21491f2b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

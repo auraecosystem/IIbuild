@@ -48,7 +48,7 @@ func (e StepError) Unwrap() error {
 //   - run cmd
 //
 // can control the flows with the experiment ids, defined in experiments.go.
-func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
+func (b *BuilderImpl) runStep(ctx context.Context, step *Step) (err error) {
 	step.startTime = time.Now()
 	tc := trace.New(ctx, step.def.String())
 	ctx = trace.NewContext(ctx, tc)
@@ -62,7 +62,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 	logger.Formatter = logFormat
 	defer func(span *trace.Span) {
 		if r := recover(); r != nil {
-			panic(r) // re-throw panic, handled in *Builder.Build.
+			panic(r) // re-throw panic, handled in *BuilderImpl.Build.
 		}
 		if errors.Is(err, context.Canceled) {
 			span.Close(status.FromContextError(err).Proto())
@@ -223,7 +223,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 	return nil
 }
 
-func (b *Builder) prevStepOut(ctx context.Context, step *Step) string {
+func (b *BuilderImpl) prevStepOut(ctx context.Context, step *Step) string {
 	if step.prevStepOut == 0 {
 		return ""
 	}
@@ -248,7 +248,7 @@ func stepStartLog(ctx context.Context, logger *clog.Logger, step *Step, descript
 	logger.Log(logEntry)
 }
 
-func (b *Builder) stepSpanInit(ctx context.Context, span *trace.Span, step *Step, description, spanName, prevStepOut string) {
+func (b *BuilderImpl) stepSpanInit(ctx context.Context, span *trace.Span, step *Step, description, spanName, prevStepOut string) {
 	span.SetAttr("ready_time", time.Since(step.readyTime).Milliseconds())
 	span.SetAttr("prev", step.prevStepID)
 	span.SetAttr("prev_out", prevStepOut)
@@ -270,7 +270,7 @@ func (b *Builder) stepSpanInit(ctx context.Context, span *trace.Span, step *Step
 	span.SetAttr(logLabelKeyBacktraces, stepBacktraces(ctx, step))
 }
 
-func (b *Builder) handleStep(ctx context.Context, step *Step) (bool, error) {
+func (b *BuilderImpl) handleStep(ctx context.Context, step *Step) (bool, error) {
 	ctx, span := trace.NewSpan(ctx, "handle-step")
 	defer span.Close(nil)
 	started := time.Now()
@@ -288,7 +288,7 @@ func (b *Builder) handleStep(ctx context.Context, step *Step) (bool, error) {
 	return exited, nil
 }
 
-func (b *Builder) outputFailureSummary(ctx context.Context, step *Step, err error) {
+func (b *BuilderImpl) outputFailureSummary(ctx context.Context, step *Step, err error) {
 	if err == nil || b.failureSummaryWriter == nil || step.cmd == nil {
 		return
 	}
@@ -317,7 +317,7 @@ func (b *Builder) outputFailureSummary(ctx context.Context, step *Step, err erro
 	}
 }
 
-func (b *Builder) outputFailedCommands(ctx context.Context, step *Step, err error) {
+func (b *BuilderImpl) outputFailedCommands(ctx context.Context, step *Step, err error) {
 	if err == nil || b.failedCommandsWriter == nil || step.cmd == nil {
 		return
 	}

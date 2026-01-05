@@ -23,6 +23,10 @@ type fakeGraph struct {
 	inputDeps map[string][]string
 }
 
+func (g fakeGraph) Filename() string {
+	return ""
+}
+
 func (g fakeGraph) NumTargets() int { return len(g.inputDeps) }
 
 func (fakeGraph) Targets(ctx context.Context, args ...string) ([]Target, error) {
@@ -109,7 +113,7 @@ func TestDepsGCCFixCmdInputs_ios(t *testing.T) {
 	setupFile("build/mac_files/xcode_binaries/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX.sdk/somefile")
 	setupSymlink("build/mac_files/xcode_binaries/Contents/Developer/Platforms/MacOSX.platform/Developer/SDKs/MacOSX13.3.sdk", "MacOSX.sdk")
 
-	b := &Builder{
+	b := &BuilderImpl{
 
 		path:   NewPath(dir, "out/siso"),
 		hashFS: hashFS,
@@ -241,7 +245,7 @@ func TestDepsGCCFixCmdInputs_chromeos(t *testing.T) {
 	setupFile("build/cros_cache/chrome-sdk/tarballs/sysroot_chromeos-base_chromeos-chrome.tar.xz/chromiumos-image-archive-amd64-generic-public-R119-15633.0.0-sysroot_chromeos-base_chromeos-chrome.tar.xz/usr/include/stdio.h")
 	setupFile("third_party/libc++/src/include/stdout.h")
 
-	b := &Builder{
+	b := &BuilderImpl{
 		path:   NewPath(dir, "out_amd64-generic/Release"),
 		hashFS: hashFS,
 		graph: fakeGraph{

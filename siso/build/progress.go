@@ -57,7 +57,7 @@ func (as *activeSteps) Pop() any {
 	return s
 }
 
-func (p *progress) start(ctx context.Context, b *Builder) {
+func (p *progress) start(ctx context.Context, b *BuilderImpl) {
 	p.started = time.Now()
 	p.verbose = b.verbose
 	p.resultstoreUploader = b.resultstoreUploader
@@ -79,7 +79,7 @@ func (p *progress) finishConsoleCmd() {
 	p.consoleCmd = nil
 }
 
-func (p *progress) update(ctx context.Context, b *Builder) {
+func (p *progress) update(ctx context.Context, b *BuilderImpl) {
 	lastUpdate := time.Now()
 	lastStepUpdate := time.Now()
 	defer close(p.updateStopped)
@@ -178,7 +178,7 @@ const (
 	progressPrefixFallback   = "f "
 )
 
-func (p *progress) step(b *Builder, step *Step, s string) {
+func (p *progress) step(b *BuilderImpl, step *Step, s string) {
 	p.mu.Lock()
 	t := p.ts
 	if step != nil {

@@ -25,7 +25,7 @@ import (
 	"go.chromium.org/build/siso/reapi"
 )
 
-func (b *Builder) execReproxy(ctx context.Context, step *Step) error {
+func (b *BuilderImpl) execReproxy(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "exec-reproxy")
 	defer span.Close(nil)
 	clog.Infof(ctx, "exec reproxy %s", step.cmd.Desc)
@@ -137,7 +137,7 @@ func allowWriteOutputs(ctx context.Context, cmd *execute.Cmd) error {
 	return nil
 }
 
-func maybeDisableLocalFallback(ctx context.Context, b *Builder, step *Step) {
+func maybeDisableLocalFallback(ctx context.Context, b *BuilderImpl, step *Step) {
 	// Manually override remote_local_fallback to remote when falback is disabled.
 	// TODO: b/297807325 - Siso relies on Reclient metrics and monitoring at this moment.
 	// CompileErrorRatioAlert checks remote failure/local success case. So it

@@ -15,13 +15,13 @@ import (
 
 type depsDepfile struct{}
 
-func (depsDepfile) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.Cmd) (*execute.Cmd, error) {
+func (depsDepfile) DepsFastCmd(ctx context.Context, b *BuilderImpl, cmd *execute.Cmd) (*execute.Cmd, error) {
 	newCmd := &execute.Cmd{}
 	*newCmd = *cmd
 	return newCmd, nil
 }
 
-func (depsDepfile) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (depsDepfile) DepsAfterRun(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	_, err := b.hashFS.Stat(ctx, b.path.ExecRoot, step.cmd.Depfile)
 	if err != nil {
 		return nil, err
@@ -39,7 +39,7 @@ func (depsDepfile) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]
 	return depins, nil
 }
 
-func (depsDepfile) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (depsDepfile) DepsCmd(ctx context.Context, b *BuilderImpl, step *Step) ([]string, error) {
 	// depfile can use "remote" only for fastDeps case.
 	// Otherwise, should disable "remote"
 	clog.Infof(ctx, "deps= depfile=%s. no pure, no remote", step.cmd.Depfile)

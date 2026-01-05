@@ -25,12 +25,12 @@ import (
 )
 
 type fileTraceExecutor struct {
-	b               *Builder
+	b               *BuilderImpl
 	executor        execute.Executor
 	inputs, outputs []string
 }
 
-func newFileTraceExecutor(ctx context.Context, b *Builder, executor execute.Executor) (*fileTraceExecutor, error) {
+func newFileTraceExecutor(ctx context.Context, b *BuilderImpl, executor execute.Executor) (*fileTraceExecutor, error) {
 	if !straceutil.Available(ctx) {
 		return nil, errors.New("strace is not available")
 	}
@@ -211,7 +211,7 @@ allInputs:
 	return nil
 }
 
-func filesDiff(ctx context.Context, b *Builder, x, opts, y []string, ignorePattern string) (adds, dels, platforms, errs []string) {
+func filesDiff(ctx context.Context, b *BuilderImpl, x, opts, y []string, ignorePattern string) (adds, dels, platforms, errs []string) {
 	type state int
 	const (
 		stateRequired state = iota

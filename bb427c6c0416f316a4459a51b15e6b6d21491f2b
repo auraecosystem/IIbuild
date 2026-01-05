@@ -16,6 +16,24 @@
       "message": "This doesn\u0027t look specific to ninja. Does it make sense to move this to `build` package?",
       "revId": "bb427c6c0416f316a4459a51b15e6b6d21491f2b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "36a2c733_4ed75890",
+        "filename": "siso/build/ninjabuild/statusz.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-05T05:52:06Z",
+      "side": 1,
+      "message": "It\u0027s its only user, which was the argument point here.. I don\u0027t have much against it though, make it sort of a generic tool which just happens to have only 1 client. I will create a CL for that.",
+      "parentUuid": "04d57d20_7cda1e9a",
+      "revId": "bb427c6c0416f316a4459a51b15e6b6d21491f2b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

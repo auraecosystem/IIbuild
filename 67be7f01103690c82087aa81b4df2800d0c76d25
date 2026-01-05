@@ -69,6 +69,24 @@
       "parentUuid": "e5ec901f_085d1415",
       "revId": "67be7f01103690c82087aa81b4df2800d0c76d25",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "08e3fde4_8d169d95",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-05T09:36:56Z",
+      "side": 1,
+      "message": "My command goes like this: \n```\ngo test -coverprofile\u003d/Users/ovsienko/coverage.out ./... \u0026\u0026  go tool cover -html\u003d/Users/ovsienko/coverage.out -o /Users/ovsienko/coverage.html\n```",
+      "parentUuid": "d5a9a86d_5d3538a4",
+      "revId": "67be7f01103690c82087aa81b4df2800d0c76d25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

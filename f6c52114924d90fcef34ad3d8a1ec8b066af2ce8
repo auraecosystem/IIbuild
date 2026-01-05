@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e6afa678_0eb2d35d",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 286,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-05T03:51:41Z",
+      "side": 1,
+      "message": "Does it need to change the width and precision?",
+      "range": {
+        "startLine": 286,
+        "startChar": 39,
+        "endLine": 286,
+        "endChar": 44
+      },
+      "revId": "f6c52114924d90fcef34ad3d8a1ec8b066af2ce8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "86f3e5d2_11d87adc",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 579,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-05T06:45:19Z",
+      "side": 1,
+      "message": "Is it better to include this to loadLastFailedTargets()?",
+      "range": {
+        "startLine": 579,
+        "startChar": 0,
+        "endLine": 579,
+        "endChar": 43
+      },
+      "revId": "728c49e2ef4c29c2ed88e5159a847d0c7dd23df9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

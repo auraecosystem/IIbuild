@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "16198290_dfc0274f",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-05T04:25:48Z",
+      "side": 1,
+      "message": "This looks more like a generic interface of `build.Builder` itself. How about defining an interface in `build`?",
+      "range": {
+        "startLine": 145,
+        "startChar": 5,
+        "endLine": 145,
+        "endChar": 20
+      },
+      "revId": "661acc4a8423cb7882727b74b048099a0cc2efc1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2064373c_84b36a3c",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-05T04:25:48Z",
+      "side": 1,
+      "message": "Why not adding this to `build.Graph`?",
+      "range": {
+        "startLine": 152,
+        "startChar": 0,
+        "endLine": 152,
+        "endChar": 18
+      },
+      "revId": "661acc4a8423cb7882727b74b048099a0cc2efc1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "64bd8cf1_c0a76d3e",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-05T04:25:48Z",
+      "side": 1,
+      "message": "Doesn\u0027t `build.Graph` already has this intervace?",
+      "range": {
+        "startLine": 153,
+        "startChar": 0,
+        "endLine": 153,
+        "endChar": 72
+      },
+      "revId": "661acc4a8423cb7882727b74b048099a0cc2efc1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

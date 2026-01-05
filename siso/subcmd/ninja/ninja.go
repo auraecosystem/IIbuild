@@ -569,9 +569,8 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 
 	graph := ninjabuild.NewGraph(ctx, c.fname, nstate, config, buildPath, hashFS, stepConfig, localDepsLog)
 
-	var lastFailedTargets []string
 	if c.fastLastFailure && !c.clobber {
-		lastFailedTargets, _ = checkTargets(ctx, c.failedTargetsFilePath(), targets)
+		lastFailedTargets := c.loadLastFailedTargets(ctx, targets)
 		if len(lastFailedTargets) > 0 {
 			bopts.LastFailureTargets = lastFailedTargets
 			ui.Default.PrintLines(fmt.Sprintf(ui.SGR(ui.Yellow, "Prioritizing last failed targets: %s\n"), lastFailedTargets))
@@ -754,23 +753,25 @@ func saveTargets(targetsFile string, targets, failed []string) error {
 	return nil
 }
 
-func checkTargets(ctx context.Context, lastTargetsFilename string, targets []string) ([]string, bool) {
-	lastTargets, failed, err := loadTargets(lastTargetsFilename)
+// loadLastFailedTargets loads .siso_failed_targets and return the last failed targets
+// if the last targets matches with the current targets.
+func (c *Command) loadLastFailedTargets(ctx context.Context, targets []string) []string {
+	lastTargets, failedTargets, err := loadTargets(c.failedTargetsFilePath())
 	if err != nil {
 		clog.Warningf(ctx, "checkTargets: %v", err)
-		return nil, false
+		return nil
 	}
 	if len(targets) != len(lastTargets) {
-		return nil, false
+		return nil
 	}
 	sort.Strings(targets)
 	sort.Strings(lastTargets)
 	for i := range targets {
 		if targets[i] != lastTargets[i] {
-			return nil, false
+			return nil
 		}
 	}
-	return failed, true
+	return failedTargets
 }
 
 func argsGN(args, key string) string {

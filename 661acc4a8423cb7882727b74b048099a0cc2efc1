@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a6fd8633_f907d1ef",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-05T05:00:19Z",
+      "side": 1,
+      "message": "Oh nice idea, done.",
+      "parentUuid": "16198290_dfc0274f",
+      "range": {
+        "startLine": 145,
+        "startChar": 5,
+        "endLine": 145,
+        "endChar": 20
+      },
+      "revId": "661acc4a8423cb7882727b74b048099a0cc2efc1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2064373c_84b36a3c",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "968c807d_744d54b8",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-05T05:00:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2064373c_84b36a3c",
+      "range": {
+        "startLine": 152,
+        "startChar": 0,
+        "endLine": 152,
+        "endChar": 18
+      },
+      "revId": "661acc4a8423cb7882727b74b048099a0cc2efc1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "64bd8cf1_c0a76d3e",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-01-05T04:25:48Z",
       "side": 1,
       "message": "Doesn\u0027t `build.Graph` already has this intervace?",
+      "range": {
+        "startLine": 153,
+        "startChar": 0,
+        "endLine": 153,
+        "endChar": 72
+      },
+      "revId": "661acc4a8423cb7882727b74b048099a0cc2efc1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "312c8571_dcb64a10",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-05T05:00:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "64bd8cf1_c0a76d3e",
       "range": {
         "startLine": 153,
         "startChar": 0,

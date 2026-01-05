@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7cfaba36_a64aaec7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-05T05:00:55Z",
+      "side": 1,
+      "message": "Kudos to Intellij for this refactoring by the way, imagine doing this with vscode.",
+      "revId": "67be7f01103690c82087aa81b4df2800d0c76d25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

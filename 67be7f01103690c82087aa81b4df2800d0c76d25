@@ -16,6 +16,23 @@
       "message": "Kudos to Intellij for this refactoring by the way, imagine doing this with vscode.",
       "revId": "67be7f01103690c82087aa81b4df2800d0c76d25",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "81594191_21e71936",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 149,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-05T05:43:14Z",
+      "side": 1,
+      "message": "IIUC, the newly added tests are only for L161-L170. Does it make sense to add tests for larger scope, such as `CheckManifest`, `doBuild`, `Run`. I\u0027m also wondering if the existing e2e tests already cover the cases.",
+      "revId": "67be7f01103690c82087aa81b4df2800d0c76d25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

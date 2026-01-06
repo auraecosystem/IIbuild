@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b6b95cde_b1ff8f45",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-06T05:57:32Z",
+      "side": 1,
+      "message": "Let\u0027s have none actually here.",
+      "parentUuid": "314ff990_362218ca",
+      "range": {
+        "startLine": 66,
+        "startChar": 0,
+        "endLine": 68,
+        "endChar": 2
+      },
+      "revId": "5efd7bb3a3d082c5abb2e749ba49a01341e7ca8b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "51b75c43_829cc7fc",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-01-06T05:34:06Z",
       "side": 1,
       "message": "How about checking the presence of `SISO_COLLECTOR_ADDRESS` as the default value of enable_collector flag?",
+      "range": {
+        "startLine": 249,
+        "startChar": 1,
+        "endLine": 249,
+        "endChar": 57
+      },
+      "revId": "5efd7bb3a3d082c5abb2e749ba49a01341e7ca8b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f205e37_dd836cf4",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 249,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-06T05:57:32Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "51b75c43_829cc7fc",
       "range": {
         "startLine": 249,
         "startChar": 1,

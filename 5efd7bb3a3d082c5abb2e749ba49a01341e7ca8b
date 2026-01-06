@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "314ff990_362218ca",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-06T05:43:10Z",
+      "side": 1,
+      "message": "It\u0027s better to move the default to depot_tools/siso.py.",
+      "range": {
+        "startLine": 66,
+        "startChar": 0,
+        "endLine": 68,
+        "endChar": 2
+      },
+      "revId": "5efd7bb3a3d082c5abb2e749ba49a01341e7ca8b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "51b75c43_829cc7fc",
         "filename": "siso/subcmd/ninja/config.go",
         "patchSetId": 1

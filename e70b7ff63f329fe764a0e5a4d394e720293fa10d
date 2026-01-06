@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ba92e5c8_9e2cad5e",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 215,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-06T09:59:43Z",
+      "side": 1,
+      "message": "Could you unify common code block calling rebaseAllToExecRoot here?",
+      "range": {
+        "startLine": 195,
+        "startChar": 0,
+        "endLine": 215,
+        "endChar": 23
+      },
+      "revId": "e70b7ff63f329fe764a0e5a4d394e720293fa10d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

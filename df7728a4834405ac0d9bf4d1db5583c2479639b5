@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dc9e5279_86e227a2",
+        "filename": "gong/gn/build/function_set_default_toolchain.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-06T08:07:52Z",
+      "side": 1,
+      "message": "There was a recommendation that if you use pointer at one place -- use it everywhere.",
+      "range": {
+        "startLine": 18,
+        "startChar": 6,
+        "endLine": 18,
+        "endChar": 33
+      },
+      "revId": "df7728a4834405ac0d9bf4d1db5583c2479639b5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

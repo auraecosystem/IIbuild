@@ -14,19 +14,26 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"strings"
+	"time"
 
 	"github.com/google/subcommands"
 
+	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/buildconfig"
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/scandeps"
+	"go.chromium.org/build/siso/toolsupport/gccutil"
+	"go.chromium.org/build/siso/toolsupport/msvcutil"
+	"go.chromium.org/build/siso/toolsupport/shutil"
 )
 
 const usage = `run scandeps
 
  $ siso scandeps -C <dir> -req '<json scandeps request>'
+ $ siso scandeps -C <dir> <build target name>
 
 <json scandeps request> can be found in siso.INFO log
 for "scandeps failed Request". you can copy-and-paste
@@ -54,23 +61,49 @@ func (*Command) Usage() string {
 
 // Command implements scandeps subcommand.
 type Command struct {
-	dir       string
-	stateDir  string
-	reqString string
+	execRoot      string
+	buildDir      string
+	stateDir      string
+	reqJSONString string
+	targetName    string
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
-	flagSet.StringVar(&c.dir, "C", ".", "ninja running directory to find .siso_config and .siso_filegroup for input_deps in state dir")
+	flagSet.StringVar(&c.buildDir, "C", ".", "ninja running directory to find .siso_config and .siso_filegroup for input_deps in state dir")
 	flagSet.StringVar(&c.stateDir, "state_dir", ".", "state directory (relative to -C)")
-	flagSet.StringVar(&c.reqString, "req", "", "json format of scandeps request")
+	flagSet.StringVar(&c.reqJSONString, "req", "", "json format of scandeps request")
+}
+
+func (c *Command) absBuildDir() string {
+	if filepath.IsAbs(c.buildDir) {
+		return c.buildDir
+	}
+	return filepath.Join(c.execRoot, c.buildDir)
+}
+
+func (c *Command) absStateDir() string {
+	if filepath.IsAbs(c.stateDir) {
+		return c.stateDir
+	}
+	return filepath.Join(c.absBuildDir(), c.stateDir)
 }
 
 func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) subcommands.ExitStatus {
-	err := c.run(ctx)
+	var err error
+	c.execRoot, err = os.Getwd()
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
+		return subcommands.ExitFailure
+	}
+
+	if c.reqJSONString == "" && len(flagSet.Args()) > 0 {
+		c.targetName = flagSet.Args()[0]
+	}
+	err = c.run(ctx)
 	if err != nil {
 		switch {
 		case errors.Is(err, flag.ErrHelp):
-			fmt.Fprintf(os.Stderr, "%v\n%s\n", err, usage)
+			fmt.Fprintf(os.Stderr, "%v\n%s", err, usage)
 			return subcommands.ExitUsageError
 		default:
 			fmt.Fprintf(os.Stderr, "Error: %v\n", err)
@@ -81,25 +114,147 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 }
 
 func (c *Command) run(ctx context.Context) error {
-	if c.reqString == "" {
-		return fmt.Errorf("missing req: %w", flag.ErrHelp)
+	if c.reqJSONString != "" {
+		req := scandeps.Request{}
+		err := json.Unmarshal([]byte(c.reqJSONString), &req)
+		if err != nil {
+			return err
+		}
+		return c.scanWithRequest(ctx, req)
 	}
-	var req scandeps.Request
-	err := json.Unmarshal([]byte(c.reqString), &req)
+	if c.targetName != "" {
+		req, err := c.createRequestFromTarget(ctx)
+		if err != nil {
+			return err
+		}
+		return c.scanWithRequest(ctx, req)
+	}
+	return fmt.Errorf("missing req or target: %w", flag.ErrHelp)
+}
+
+func (c *Command) createRequestFromTarget(ctx context.Context) (scandeps.Request, error) {
+	buildNinjaPath := filepath.Join(c.absBuildDir(), "build.ninja")
+	relBuildDir, err := filepath.Rel(c.execRoot, c.absBuildDir())
+	if err != nil {
+		return scandeps.Request{}, fmt.Errorf("failed to get relative build dir: %w", err)
+	}
+	pathCtx := build.NewPath(c.execRoot, relBuildDir)
+
+	nstate, err := ninjabuild.Load(ctx, buildNinjaPath, pathCtx)
+	if err != nil {
+		return scandeps.Request{}, fmt.Errorf("failed to load %s: %w", buildNinjaPath, err)
+	}
+
+	node, ok := nstate.LookupNodeByPath(c.targetName)
+	if !ok {
+		return scandeps.Request{}, fmt.Errorf("target %q not found in %s", c.targetName, buildNinjaPath)
+	}
+	edge, ok := node.InEdge()
+	if !ok {
+		return scandeps.Request{}, fmt.Errorf("target %q is a source file or has no build edge", c.targetName)
+	}
+
+	cmdLineStr := edge.Binding("command")
+	if cmdLineStr == "" {
+		return scandeps.Request{}, fmt.Errorf("no command found for target %q", c.targetName)
+	}
+
+	cmdLine, err := shutil.Split(cmdLineStr)
+	if err != nil {
+		return scandeps.Request{}, fmt.Errorf("failed to split command line: %q: %w", cmdLineStr, err)
+	}
+
+	if len(cmdLine) == 0 {
+		return scandeps.Request{}, fmt.Errorf("empty command line for target %q", c.targetName)
+	}
+
+	compiler := filepath.Base(cmdLine[0])
+	fsys := os.DirFS(c.absBuildDir())
+
+	req := scandeps.Request{}
+	timeout := 2 * time.Minute
+	stepConfig, err := c.loadStepConfig()
+	if err != nil {
+		clog.Warningf(ctx, "failed to load step config: %v", err)
+	} else {
+		rule, ok := stepConfig.Lookup(ctx, pathCtx, edge)
+		if ok && rule.Timeout != "" {
+			d, err := time.ParseDuration(rule.Timeout)
+			if err == nil {
+				timeout = d
+			}
+		}
+	}
+
+	switch {
+	case strings.Contains(compiler, "clang-cl"):
+		p, err := msvcutil.ExtractScanDepsParams(ctx, cmdLine, nil, fsys)
+		if err != nil {
+			return scandeps.Request{}, fmt.Errorf("failed to extract msvc scandeps params for target %q: %w", c.targetName, err)
+		}
+		req.Sources = c.rebaseAllToExecRoot(p.Sources)
+		req.Includes = c.rebaseAllToExecRoot(p.Includes)
+		req.Dirs = c.rebaseAllToExecRoot(p.Dirs)
+		req.QuoteDirs = c.rebaseAllToExecRoot(p.QuoteDirs)
+		req.Frameworks = c.rebaseAllToExecRoot(p.Frameworks)
+		req.Sysroots = c.rebaseAllToExecRoot(p.Sysroots)
+		req.Defines = p.Defines
+		req.Timeout = timeout
+	case strings.Contains(compiler, "clang"), strings.Contains(compiler, "gcc"):
+		p, err := gccutil.ExtractScanDepsParams(ctx, cmdLine, nil, fsys)
+		if err != nil {
+			return scandeps.Request{}, fmt.Errorf("failed to extract gcc scandeps params for target %q: %w", c.targetName, err)
+		}
+		req.Sources = c.rebaseAllToExecRoot(p.Sources)
+		req.Includes = c.rebaseAllToExecRoot(p.Includes)
+		req.Dirs = c.rebaseAllToExecRoot(p.Dirs)
+		req.QuoteDirs = c.rebaseAllToExecRoot(p.QuoteDirs)
+		req.Frameworks = c.rebaseAllToExecRoot(p.Frameworks)
+		req.Sysroots = c.rebaseAllToExecRoot(p.Sysroots)
+		req.Defines = p.Defines
+		req.Timeout = timeout
+	default:
+		return scandeps.Request{}, fmt.Errorf("unsupported compiler %q for target %q", compiler, c.targetName)
+	}
+
+	return req, nil
+}
+
+func (c *Command) rebaseToExecRoot(pathFromBuildDir string) string {
+	if pathFromBuildDir == "" {
+		return ""
+	}
+	absolutePath := filepath.Join(c.absBuildDir(), pathFromBuildDir)
+	pathFromExecRoot, err := filepath.Rel(c.execRoot, absolutePath)
+	if err != nil {
+		return filepath.Clean(absolutePath)
+	}
+	return pathFromExecRoot
+}
+
+func (c *Command) rebaseAllToExecRoot(pathsFromBuildDir []string) []string {
+	if pathsFromBuildDir == nil {
+		return nil
+	}
+	pathsFromExecRoot := make([]string, len(pathsFromBuildDir))
+	for i, p := range pathsFromBuildDir {
+		pathsFromExecRoot[i] = c.rebaseToExecRoot(p)
+	}
+	return pathsFromExecRoot
+}
+
+func (c *Command) scanWithRequest(ctx context.Context, req scandeps.Request) error {
+	buf, err := json.MarshalIndent(req, "", "  ")
 	if err != nil {
 		return err
 	}
-	fmt.Printf("request=%#v\n", req)
-	inputDeps, err := loadInputDeps(filepath.Join(c.dir, c.stateDir))
+	fmt.Printf("request=%s\n", buf)
+	inputDeps, err := c.loadInputDeps()
 	if err != nil {
 		return err
 	}
 	clog.Infof(ctx, "input_deps=%q\n", inputDeps)
 
-	execRoot, err := os.Getwd()
-	if err != nil {
-		return err
-	}
 	hashFS, err := hashfs.New(ctx, hashfs.Option{})
 	if err != nil {
 		return err
@@ -107,7 +262,7 @@ func (c *Command) run(ctx context.Context) error {
 
 	s := scandeps.New(hashFS, inputDeps, nil)
 
-	result, err := s.Scan(ctx, execRoot, req)
+	result, err := s.Scan(ctx, c.execRoot, req)
 	if err != nil {
 		return err
 	}
@@ -117,27 +272,38 @@ func (c *Command) run(ctx context.Context) error {
 	return nil
 }
 
-func loadInputDeps(dir string) (map[string][]string, error) {
-	buf, err := os.ReadFile(filepath.Join(dir, ".siso_config"))
+func (c *Command) loadInputDeps() (map[string][]string, error) {
+	sc, err := c.loadStepConfig()
+	if err != nil {
+		return nil, err
+	}
+	return sc.InputDeps, nil
+}
+
+func (c *Command) loadStepConfig() (*ninjabuild.StepConfig, error) {
+	stateDir := c.absStateDir()
+	buf, err := os.ReadFile(filepath.Join(stateDir, ".siso_config"))
 	if err != nil {
 		return nil, err
 	}
 	var stepConfig ninjabuild.StepConfig
 	err = json.Unmarshal(buf, &stepConfig)
 	if err != nil {
-		return nil, fmt.Errorf("load %s/.siso_config: %w", dir, err)
+		return nil, fmt.Errorf("load %s/.siso_config: %w", stateDir, err)
 	}
-	inputDeps := stepConfig.InputDeps
+	if stepConfig.InputDeps == nil {
+		stepConfig.InputDeps = make(map[string][]string)
+	}
 
-	buf, err = os.ReadFile(filepath.Join(dir, ".siso_filegroups"))
+	buf, err = os.ReadFile(filepath.Join(stateDir, ".siso_filegroups"))
 	if err != nil {
-		return nil, err
+		return nil, fmt.Errorf("load %s/.filegroups: %w", stateDir, err)
 	}
 	var filegroups buildconfig.Filegroups
 	err = json.Unmarshal(buf, &filegroups)
 	if err != nil {
-		return nil, fmt.Errorf("load %s/.filegroups: %w", dir, err)
+		return nil, fmt.Errorf("load %s/.filegroups: %w", stateDir, err)
 	}
-	maps.Copy(inputDeps, filegroups.Filegroups)
-	return inputDeps, nil
+	maps.Copy(stepConfig.InputDeps, filegroups.Filegroups)
+	return &stepConfig, nil
 }

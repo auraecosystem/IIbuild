@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ea21db53_1e1287ad",
+        "filename": "siso/subcmd/version/version.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-06T04:55:59Z",
+      "side": 1,
+      "message": "How about \"disable getting information from CIPD and Git repo.\"?",
+      "range": {
+        "startLine": 59,
+        "startChar": 48,
+        "endLine": 59,
+        "endChar": 117
+      },
+      "revId": "9f6ad55411829562ec607ed406a82926898d9167",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

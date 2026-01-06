@@ -97,6 +97,9 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	if c.logDir == "" {
 		c.logDir = filepath.Dir(c.fname)
 	}
+	if c.collectorAddress == "" {
+		c.collectorAddress = "127.0.0.1:4317"
+	}
 	if c.quiet {
 		ui.Default = quietUI{}
 	} else if c.frontendFile != "" {

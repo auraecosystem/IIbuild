@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d78a7e3a_03560a8c",
+        "filename": "siso/build/deps_msvc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 237,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T14:26:33Z",
+      "side": 1,
+      "message": "It looks like gccutil.ScanDepsParams and msvcutil.ScanDepsParams have the same fields. Is there any package that the struct can be moved?\nI\u0027m asking because using gccutil.ScanDepsParams from deps_msvc.go feels a bit weird. \nIf there is no good option, please leave a TODO comment.",
+      "range": {
+        "startLine": 237,
+        "startChar": 61,
+        "endLine": 237,
+        "endChar": 83
+      },
+      "revId": "da0b13c8808d2f72ffaca1eda5ec4c6b64e2cc0a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d75a294d_9dfd1166",
+        "filename": "siso/build/scandeps.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T14:26:33Z",
+      "side": 1,
+      "message": "Hmm, this is a special code path for the following cases: \n\n1) a step with `use_system_input` siso rule config. \n\nhttps://chromium.googlesource.com/build/+/main/siso/docs/starlark_config.md#:~:text\u003ddir%20or%20not.-,use_system_input,-%3A%20ok%20to%20use\n\u003e use_system_input: ok to use input outside of exec root as it assumes those are platform container image.\n\nThis intentionally allows external inputs relying on the system files on the remote worker.\n\n2) CrOS compiles with dockerChrootPath option.\n\nSome CrOS compiles change exec root to \u0027/\u0027 to allow including the files outside the source tree. \nThis is a very special case. So, I wonder if this should be handled outside of this function. \n\nI will think about this some more to give a more concrete suggestion.",
+      "range": {
+        "startLine": 60,
+        "startChar": 0,
+        "endLine": 113,
+        "endChar": 2
+      },
+      "revId": "da0b13c8808d2f72ffaca1eda5ec4c6b64e2cc0a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

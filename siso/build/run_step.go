@@ -224,15 +224,19 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 }
 
 func (b *Builder) prevStepOut(ctx context.Context, step *Step) string {
-	if step.prevStepOut == 0 {
+	if len(step.prevStepOuts) == 0 {
 		return ""
 	}
-	s, err := b.graph.TargetPath(ctx, step.prevStepOut)
-	if err != nil {
-		clog.Warningf(ctx, "failed to get target path: %v", err)
-		return ""
+	var outs []string
+	for _, out := range step.prevStepOuts {
+		s, err := b.graph.TargetPath(ctx, out)
+		if err != nil {
+			clog.Warningf(ctx, "failed to get target path: %v", err)
+			continue
+		}
+		outs = append(outs, s)
 	}
-	return s
+	return strings.Join(outs, ",")
 }
 
 func stepStartLog(ctx context.Context, logger *clog.Logger, step *Step, description, spanName string) {
@@ -250,7 +254,7 @@ func stepStartLog(ctx context.Context, logger *clog.Logger, step *Step, descript
 
 func (b *Builder) stepSpanInit(ctx context.Context, span *trace.Span, step *Step, description, spanName, prevStepOut string) {
 	span.SetAttr("ready_time", time.Since(step.readyTime).Milliseconds())
-	span.SetAttr("prev", step.prevStepID)
+	span.SetAttr("prev", strings.Join(step.prevStepIDs, ","))
 	span.SetAttr("prev_out", prevStepOut)
 	span.SetAttr("queue_time", time.Since(step.queueTime).Milliseconds())
 	span.SetAttr("queue_size", step.queueSize)

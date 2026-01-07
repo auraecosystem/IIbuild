@@ -34,6 +34,24 @@
       "parentUuid": "279930ad_826bbfc6",
       "revId": "99453e4c981d0c26d2051f0438f1cbb34ee45efa",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f37d903_6cd28fb1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-07T13:08:59Z",
+      "side": 1,
+      "message": "If we don\u0027t log all the dependencies, we fall into thinking that the dependency graph cuts off at the convergence point. With this, we are unable to create the correct critical path of the build, and not just that, now it\u0027s also up to a chance which step was the last one.",
+      "parentUuid": "de68c1b0_cb821d2d",
+      "revId": "99453e4c981d0c26d2051f0438f1cbb34ee45efa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

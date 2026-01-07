@@ -1,0 +1,61 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0b8eb89b_3f771c34",
+        "filename": "gong/gn/build/fs/source_dir.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T06:48:32Z",
+      "side": 1,
+      "message": "Does it make sense to have another utility func that checks if the path is source absolute or system-absolute?",
+      "range": {
+        "startLine": 70,
+        "startChar": 4,
+        "endLine": 70,
+        "endChar": 63
+      },
+      "revId": "6d6a00d05d253c67d6665e37d47a25fad66f91fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7e7e15fb_171e35d2",
+        "filename": "gong/gn/build/fs/source_dir_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T06:48:32Z",
+      "side": 1,
+      "message": "Is there any error cases that you want to cover?",
+      "revId": "6d6a00d05d253c67d6665e37d47a25fad66f91fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f8578638_55a99770",
+        "filename": "gong/gn/build/fs/source_dir_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T06:48:32Z",
+      "side": 1,
+      "message": "Is there any error cases you want to cover?",
+      "revId": "6d6a00d05d253c67d6665e37d47a25fad66f91fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

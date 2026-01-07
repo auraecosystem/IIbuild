@@ -72,6 +72,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "533034d6_bb52bb32",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T06:12:45Z",
+      "side": 1,
+      "message": "Hmm, I feel like it needs to use the same logic with the actual scandeps, otherwise it may end up with different parameters in some situations.\n\ne.g.\nhttps://source.chromium.org/chromium/build/+/main:siso/build/deps_gcc.go;l\u003d204-308?q\u003dExtractScanDepsParams\u0026ss\u003dchromium%2Fbuild",
+      "range": {
+        "startLine": 195,
+        "startChar": 0,
+        "endLine": 202,
+        "endChar": 23
+      },
+      "revId": "e70b7ff63f329fe764a0e5a4d394e720293fa10d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ba92e5c8_9e2cad5e",
         "filename": "siso/subcmd/scandeps/scandeps.go",
         "patchSetId": 6

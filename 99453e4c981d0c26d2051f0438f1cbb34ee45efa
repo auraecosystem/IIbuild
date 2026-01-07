@@ -16,6 +16,24 @@
       "message": "I think it will increase the size of siso_metrics.json unnecessarily. I\u0027m also not sure why there can be multiple \"prevStepIDs\" since a step can be unblocked only by a step.\n\nCan you clarify your issue?",
       "revId": "99453e4c981d0c26d2051f0438f1cbb34ee45efa",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "de68c1b0_cb821d2d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-07T13:06:59Z",
+      "side": 1,
+      "message": "This is not how it works. It waits for multiple targets in s.nwaits in ReadyToRun function, and then logs only the last step. This leads to the whole misconception that the step waits only for 1 previous step - it\u0027s not. And that leads to an incorrect dependency graph.",
+      "parentUuid": "279930ad_826bbfc6",
+      "revId": "99453e4c981d0c26d2051f0438f1cbb34ee45efa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

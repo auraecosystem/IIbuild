@@ -143,6 +143,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "352f388b_cacac6a1",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-07T10:55:06Z",
+      "side": 1,
+      "message": "In preparation for this, I refactored the following CL to extract the logic:\nhttps://chromium-review.googlesource.com/c/build/+/7364634",
+      "parentUuid": "533034d6_bb52bb32",
+      "range": {
+        "startLine": 195,
+        "startChar": 0,
+        "endLine": 202,
+        "endChar": 23
+      },
+      "revId": "e70b7ff63f329fe764a0e5a4d394e720293fa10d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ba92e5c8_9e2cad5e",
         "filename": "siso/subcmd/scandeps/scandeps.go",
         "patchSetId": 6

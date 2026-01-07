@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"strconv"
+	"strings"
 	"time"
 
 	epb "go.chromium.org/build/siso/execute/proto"
@@ -50,8 +51,8 @@ type StepMetric struct {
 	// The ID and name of the first output of the previous step.
 	// The "previous" step is defined as the last step that updated
 	// the output that is used as part of this step's inputs.
-	PrevStepID  string `json:"prev,omitempty"`
-	PrevStepOut string `json:"prev_out,omitempty"`
+	PrevStepIDs  string `json:"prev,omitempty"`
+	PrevStepOuts string `json:"prev_out,omitempty"`
 
 	// Ready, Start and Duration are measured by Siso's scheduler,
 	// independently of the measurements provided by the execution
@@ -161,8 +162,8 @@ func (m *StepMetric) init(ctx context.Context, b *Builder, step *Step, stepStart
 	m.Action = step.def.ActionName()
 	m.Output = b.path.MaybeToWD(ctx, step.def.Outputs(ctx)[0])
 	m.GNTarget = step.def.Binding("gn_target")
-	m.PrevStepID = step.prevStepID
-	m.PrevStepOut = prevStepOut
+	m.PrevStepIDs = strings.Join(step.prevStepIDs, ",")
+	m.PrevStepOuts = prevStepOut
 	m.Ready = IntervalMetric(step.readyTime.Sub(b.start))
 	m.Start = IntervalMetric(stepStart.Sub(step.readyTime))
 }

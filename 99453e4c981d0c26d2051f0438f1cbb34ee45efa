@@ -52,6 +52,24 @@
       "parentUuid": "de68c1b0_cb821d2d",
       "revId": "99453e4c981d0c26d2051f0438f1cbb34ee45efa",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ed79a46e_4cac090d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T13:28:28Z",
+      "side": 1,
+      "message": "Hmm, I thought the algorithm assumes that complete dependencies aren\u0027t always available.\nSee also http://b/332448308#comment4. It\u0027s possible that the implementation is different from the design, though.",
+      "parentUuid": "5f37d903_6cd28fb1",
+      "revId": "99453e4c981d0c26d2051f0438f1cbb34ee45efa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

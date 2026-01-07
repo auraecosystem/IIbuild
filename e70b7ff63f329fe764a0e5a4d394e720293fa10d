@@ -1,6 +1,75 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c4bc05ee_f9a66c90",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T06:05:53Z",
+      "side": 1,
+      "message": "nit: it might be clearer to specify by `-t \u003ctarget name\u003e` or `-target \u003ctarget name\u003e`",
+      "range": {
+        "startLine": 100,
+        "startChar": 0,
+        "endLine": 100,
+        "endChar": 34
+      },
+      "revId": "e70b7ff63f329fe764a0e5a4d394e720293fa10d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eee41d89_7c472994",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T06:05:53Z",
+      "side": 1,
+      "message": "nit: the `c.scanWithRequest` part is common.\n\n```suggestion\n\tif c.reqJSONString !\u003d \"\" {\n\t\treq :\u003d scandeps.Request{}\n\t\terr :\u003d json.Unmarshal([]byte(c.reqJSONString), \u0026req)\n\t\tif err !\u003d nil {\n\t\t\treturn err\n\t\t}\n\t}\n\tif c.targetName !\u003d \"\" {\n\t\treq, err :\u003d c.createRequestFromTarget(ctx)\n\t\tif err !\u003d nil {\n\t\t\treturn err\n\t\t}\n\t}\n\treturn c.scanWithRequest(ctx, req)\n\n```",
+      "range": {
+        "startLine": 117,
+        "startChar": 0,
+        "endLine": 131,
+        "endChar": 2
+      },
+      "revId": "e70b7ff63f329fe764a0e5a4d394e720293fa10d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eea6423b_89bdbd74",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 189,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T06:05:53Z",
+      "side": 1,
+      "message": "In stead of switching based on the compiler string, you can rely on `edge.Binding(\"deps\")`.\n\n- if edge.Binding(\"deps\") \u003d\u003d \"gcc\" -\u003e gccutil\n- if edge.Binding(\"deps\") \u003d\u003d \"msvc\" -\u003e msvcutil",
+      "range": {
+        "startLine": 189,
+        "startChar": 0,
+        "endLine": 189,
+        "endChar": 9
+      },
+      "revId": "e70b7ff63f329fe764a0e5a4d394e720293fa10d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ba92e5c8_9e2cad5e",

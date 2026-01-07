@@ -653,7 +653,8 @@ func (s *WebuiServer) handleOutdirListSteps(w http.ResponseWriter, r *http.Reque
 		for critStepID != "" {
 			if step, ok := metrics.stepByStepID[critStepID]; ok {
 				filteredSteps = append(filteredSteps, step)
-				critStepID = step.PrevStepID
+				stepIDs := strings.Split(step.PrevStepIDs, ",")
+				critStepID = stepIDs[len(stepIDs)-1]
 			} else {
 				// TODO(b/349287453): add some sort of error to indicate prev step was not found
 				break

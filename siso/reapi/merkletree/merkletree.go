@@ -28,8 +28,9 @@ import (
 type MerkleTree struct {
 	// dirname to Directory.
 	// empty dirname is root.
-	m     map[string]*rpb.Directory
-	store *digest.Store
+	m       map[string]*rpb.Directory
+	store   *digest.Store
+	lastDir dirstate
 }
 
 // New creates new merkle tree with digest store.
@@ -118,8 +119,14 @@ func (m *MerkleTree) Set(entry Entry) error {
 		name: ".",
 		dir:  m.RootDirectory(),
 	}
-	var dirstack []dirstate
 	rest := fname
+	// Try to use the cached directory state if possible.
+	if m.lastDir.dir != nil && strings.HasPrefix(fname, m.lastDir.name+"/") && !strings.Contains(fname, "..") {
+		cur = m.lastDir
+		rest = fname[len(m.lastDir.name)+1:]
+	}
+
+	var dirstack []dirstate
 	for {
 		name, next, found := strings.Cut(rest, "/")
 		rest = next
@@ -143,12 +150,15 @@ func (m *MerkleTree) Set(entry Entry) error {
 						Name:   name,
 						Target: entry.Target,
 					})
+					// Symlinks are leaf nodes, so we update the cache to the parent directory.
+					m.lastDir = cur
 					return nil
 				}
 				_, err := m.setDir(cur, name)
 				if err != nil {
 					return err
 				}
+				m.lastDir = cur
 				return nil
 			}
 			if name == "." || name == ".." {
@@ -162,6 +172,7 @@ func (m *MerkleTree) Set(entry Entry) error {
 				Digest:       entry.Data.Digest().Proto(),
 				IsExecutable: entry.IsExecutable,
 			})
+			m.lastDir = cur
 			return nil
 		}
 
@@ -317,6 +328,9 @@ func (m *MerkleTree) setTree(cur dirstate, name string, d digest.Digest, store *
 
 // Build builds merkle tree and returns root's digest.
 func (m *MerkleTree) Build(ctx context.Context) (digest.Digest, error) {
+	// invalidate lastDir cache since we are resolving symlinks and might modify the tree structure
+	m.lastDir = dirstate{}
+
 	err := m.resolveSymlinkDir(ctx, m.RootDirectory(), "")
 	if err != nil {
 		return digest.Digest{}, err

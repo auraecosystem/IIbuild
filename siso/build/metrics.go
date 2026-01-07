@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"strconv"
+	"strings"
 	"time"
 
 	epb "go.chromium.org/build/siso/execute/proto"
@@ -161,7 +162,7 @@ func (m *StepMetric) init(ctx context.Context, b *Builder, step *Step, stepStart
 	m.Action = step.def.ActionName()
 	m.Output = b.path.MaybeToWD(ctx, step.def.Outputs(ctx)[0])
 	m.GNTarget = step.def.Binding("gn_target")
-	m.PrevStepID = step.prevStepID
+	m.PrevStepID = strings.Join(step.prevStepIDs, ",")
 	m.PrevStepOut = prevStepOut
 	m.Ready = IntervalMetric(step.readyTime.Sub(b.start))
 	m.Start = IntervalMetric(stepStart.Sub(step.readyTime))

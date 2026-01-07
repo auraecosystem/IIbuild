@@ -136,8 +136,8 @@ type Step struct {
 	cmd *execute.Cmd
 
 	readyTime     time.Time
-	prevStepID    string
-	prevStepOut   Target
+	prevStepIDs   []string
+	prevStepOuts  []Target
 	queueTime     time.Time
 	queueSize     int
 	queueDuration time.Duration
@@ -251,12 +251,14 @@ func (s *Step) NumWaits() int {
 func (s *Step) ReadyToRun(prev string, out Target) bool {
 	if out != 0 {
 		s.nwaits--
+		s.prevStepOuts = append(s.prevStepOuts, out)
+		if prev != "" {
+			s.prevStepIDs = append(s.prevStepIDs, prev)
+		}
 	}
 	ready := s.nwaits == 0
 	if ready {
 		s.readyTime = time.Now()
-		s.prevStepID = prev
-		s.prevStepOut = out
 	}
 	return ready
 }

@@ -88,6 +88,24 @@
       "parentUuid": "ed79a46e_4cac090d",
       "revId": "99453e4c981d0c26d2051f0438f1cbb34ee45efa",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "be883b4b_481066e2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-07T13:56:41Z",
+      "side": 1,
+      "message": "I guess providing a correct dependency graph requires more consideration. For example, depending on step A doesn\u0027t means it depends on all outputs of step A. The graph size would be much bigger than the current file size. \n\nWhen I read the design of the critical path analysis, I thought it doesn\u0027t need to provide any deps since it can fallback to the approximation that I mentioned in http://b/332448308#comment4. Do you think that kind of algorithm isn\u0027t implemented?",
+      "parentUuid": "eee95746_8e943f2d",
+      "revId": "99453e4c981d0c26d2051f0438f1cbb34ee45efa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

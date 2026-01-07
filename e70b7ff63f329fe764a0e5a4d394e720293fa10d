@@ -47,6 +47,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "48b1a086_e5fa7d65",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-07T08:18:25Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "eee41d89_7c472994",
+      "range": {
+        "startLine": 117,
+        "startChar": 0,
+        "endLine": 131,
+        "endChar": 2
+      },
+      "revId": "e70b7ff63f329fe764a0e5a4d394e720293fa10d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "eea6423b_89bdbd74",
@@ -60,6 +84,30 @@
       "writtenOn": "2026-01-07T06:05:53Z",
       "side": 1,
       "message": "In stead of switching based on the compiler string, you can rely on `edge.Binding(\"deps\")`.\n\n- if edge.Binding(\"deps\") \u003d\u003d \"gcc\" -\u003e gccutil\n- if edge.Binding(\"deps\") \u003d\u003d \"msvc\" -\u003e msvcutil",
+      "range": {
+        "startLine": 189,
+        "startChar": 0,
+        "endLine": 189,
+        "endChar": 9
+      },
+      "revId": "e70b7ff63f329fe764a0e5a4d394e720293fa10d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1ded3aa8_985c8a75",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 189,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-07T08:18:25Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "eea6423b_89bdbd74",
       "range": {
         "startLine": 189,
         "startChar": 0,

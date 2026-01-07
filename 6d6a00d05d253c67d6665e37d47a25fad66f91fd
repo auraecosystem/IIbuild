@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "072180de_9f269395",
+        "filename": "gong/gn/build/fs/source_dir.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-07T07:07:40Z",
+      "side": 1,
+      "message": "Yep, I want to follow up with a refactor here.",
+      "parentUuid": "0b8eb89b_3f771c34",
+      "range": {
+        "startLine": 70,
+        "startChar": 4,
+        "endLine": 70,
+        "endChar": 63
+      },
+      "revId": "6d6a00d05d253c67d6665e37d47a25fad66f91fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7e7e15fb_171e35d2",
@@ -41,6 +65,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "57da0c87_f5288e32",
+        "filename": "gong/gn/build/fs/source_dir_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-07T07:07:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7e7e15fb_171e35d2",
+      "revId": "6d6a00d05d253c67d6665e37d47a25fad66f91fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f8578638_55a99770",
@@ -54,6 +96,24 @@
       "writtenOn": "2026-01-07T06:48:32Z",
       "side": 1,
       "message": "Is there any error cases you want to cover?",
+      "revId": "6d6a00d05d253c67d6665e37d47a25fad66f91fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "12c0d576_8ad98833",
+        "filename": "gong/gn/build/fs/source_dir_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-07T07:07:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f8578638_55a99770",
       "revId": "6d6a00d05d253c67d6665e37d47a25fad66f91fd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

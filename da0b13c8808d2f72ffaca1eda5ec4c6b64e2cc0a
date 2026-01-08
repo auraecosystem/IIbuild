@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8dfd2b6c_1e2f4233",
+        "filename": "siso/build/deps_msvc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 237,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-08T06:27:22Z",
+      "side": 1,
+      "message": "Thank you for pointing that out.\nI\u0027ve included the changes to create the common package in this CL.",
+      "parentUuid": "d78a7e3a_03560a8c",
+      "range": {
+        "startLine": 237,
+        "startChar": 61,
+        "endLine": 237,
+        "endChar": 83
+      },
+      "revId": "da0b13c8808d2f72ffaca1eda5ec4c6b64e2cc0a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d75a294d_9dfd1166",

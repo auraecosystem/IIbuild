@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "04f10b2a_f22fe1fa",
+        "filename": "siso/build/deps_msvc.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 417,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-08T08:54:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "485e053a_265a0235",
+      "range": {
+        "startLine": 416,
+        "startChar": 0,
+        "endLine": 417,
+        "endChar": 22
+      },
+      "revId": "44b89a068b108e30a8d0b5d57ae78b877a71915f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2810d4b0_63740f1f",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-01-08T08:44:31Z",
       "side": 1,
       "message": "It is better to inline this if this is used only once?",
+      "range": {
+        "startLine": 420,
+        "startChar": 90,
+        "endLine": 420,
+        "endChar": 91
+      },
+      "revId": "44b89a068b108e30a8d0b5d57ae78b877a71915f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ab1715ca_189ca8bc",
+        "filename": "siso/build/deps_msvc.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 420,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-08T08:54:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2810d4b0_63740f1f",
       "range": {
         "startLine": 420,
         "startChar": 90,

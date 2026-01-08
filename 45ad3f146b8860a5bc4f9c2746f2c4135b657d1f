@@ -52,6 +52,24 @@
       "parentUuid": "94f8991c_93c52a1f",
       "revId": "45ad3f146b8860a5bc4f9c2746f2c4135b657d1f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f4695847_20d8c243",
+        "filename": "siso/subcmd/ninja/e2etests/missing_input_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-08T08:44:18Z",
+      "side": 1,
+      "message": "I think this is covered by e2e test, so duplicate unittest is not necessary.",
+      "parentUuid": "b7c48467_16c48140",
+      "revId": "45ad3f146b8860a5bc4f9c2746f2c4135b657d1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

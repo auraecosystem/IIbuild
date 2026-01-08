@@ -16,6 +16,29 @@
       "message": "ptal",
       "revId": "d484896b1579156b9dccd22049cfe333a805a5a8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7f522554_ce4503bf",
+        "filename": "siso/subcmd/ninja/last_failed_targets.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-08T06:19:19Z",
+      "side": 1,
+      "message": "wrong comment.",
+      "range": {
+        "startLine": 63,
+        "startChar": 0,
+        "endLine": 64,
+        "endChar": 32
+      },
+      "revId": "d484896b1579156b9dccd22049cfe333a805a5a8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

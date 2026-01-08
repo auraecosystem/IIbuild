@@ -106,6 +106,24 @@
       "parentUuid": "eee95746_8e943f2d",
       "revId": "99453e4c981d0c26d2051f0438f1cbb34ee45efa",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e5ceb8f_44c5e668",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-08T02:24:12Z",
+      "side": 1,
+      "message": "Ah I see what\u0027s the issue is. This is heuristic search for the CP IIUC. We don\u0027t do that, we do an actual calculations based on the longest path which is more precise. \n\nThe algo we have in Slipstream will find the longest path to the latest leaf of the tree. In our case however we have multiple leafs (not single Chrome) and the path to whatever ended up latest is predetermined already as it has only one parent. But as the tree is prone to \"break up\" as we can have \"rogue\" side dependencies that happened to finish last we lose the longest branch. The slipstread algorithm is aware of this and will handle it correctly IF we provide all the parents.\n\nAs for the size concerns, pre CL the file size for Chrome is 39MB, but after is 49MB. Non trivial growth, but we also have redundant logging: we don\u0027t need both out and out ID as they point to the same thing pretty much. So if the size is a concert, I propose we drop out part and leave only step IDs as outs can be inferred.",
+      "parentUuid": "be883b4b_481066e2",
+      "revId": "99453e4c981d0c26d2051f0438f1cbb34ee45efa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

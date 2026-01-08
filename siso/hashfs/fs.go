@@ -1031,7 +1031,9 @@ func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([
 		}
 		e, err := hfs.directory.store(ctx, fname, e)
 		if err != nil {
-			return nil, err
+			// store may fail for missing dir. b/468142748
+			clog.Warningf(ctx, "entry %s %v: %v", fname, e.err, err)
+			continue
 		}
 		ents = append(ents, e)
 		wg.Add(1)

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "915eb168_95ea5695",
+        "filename": "siso/build/deps_gcc.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 404,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-08T08:07:30Z",
+      "side": 1,
+      "message": "This is still request rather than result?",
+      "range": {
+        "startLine": 404,
+        "startChar": 27,
+        "endLine": 404,
+        "endChar": 33
+      },
+      "revId": "dc90036dc9dd2e6cf22ba3ee325aa3a51bf2d18d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

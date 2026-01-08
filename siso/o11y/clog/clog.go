@@ -494,11 +494,6 @@ func (l *Logger) glogEntry(e logging.Entry) {
 	}
 }
 
-// Log logs an entry for the context.
-func Log(ctx context.Context, e logging.Entry) {
-	FromContext(ctx).log(e)
-}
-
 // LogSync logs an entry synchronously for the context.
 func (l *Logger) LogSync(ctx context.Context, e logging.Entry) error {
 	if e.HTTPRequest != nil {
@@ -513,11 +508,6 @@ func (l *Logger) LogSync(ctx context.Context, e logging.Entry) error {
 		return nil
 	}
 	return l.logger.LogSync(ctx, e)
-}
-
-// LogSync logs an entry syncrhonously for the context.
-func LogSync(ctx context.Context, e logging.Entry) error {
-	return FromContext(ctx).LogSync(ctx, e)
 }
 
 // Info logs at info log level in the manner of fmt.Print.

@@ -67,14 +67,6 @@ func New(ctx context.Context, id string, args []string, dir string) *Strace {
 	}
 }
 
-// Close closes the strace cmd.
-func (s *Strace) Close(ctx context.Context) {
-	err := os.Remove(s.fname)
-	if err != nil {
-		clog.Warningf(ctx, "failed to remove %s: %v", s.fname, err)
-	}
-}
-
 // Args returns args to run under strace.
 func (s *Strace) Args(ctx context.Context) []string {
 	args := []string{

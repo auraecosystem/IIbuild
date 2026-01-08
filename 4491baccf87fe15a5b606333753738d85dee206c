@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f82e6ac7_9e30c37b",
+        "filename": "siso/toolsupport/straceutil/strace.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-08T08:22:31Z",
+      "side": 0,
+      "message": "@ukai@google.com Do we have to call this method? I wonder if it\u0027s accidentally unused.",
+      "range": {
+        "startLine": 71,
+        "startChar": 17,
+        "endLine": 71,
+        "endChar": 22
+      },
+      "revId": "4491baccf87fe15a5b606333753738d85dee206c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

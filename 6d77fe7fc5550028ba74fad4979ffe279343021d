@@ -16,6 +16,24 @@
       "message": "no test for `set_defaults` ?",
       "revId": "6d77fe7fc5550028ba74fad4979ffe279343021d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "89b09e6d_c3fd08a6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-08T09:00:54Z",
+      "side": 1,
+      "message": "Ah, drafting a followup CL for this.",
+      "parentUuid": "610fa0f5_2d7cf683",
+      "revId": "6d77fe7fc5550028ba74fad4979ffe279343021d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

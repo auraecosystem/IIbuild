@@ -35,6 +35,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "105da15a_98136cad",
+        "filename": "gong/gn/build/label.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-08T05:42:53Z",
+      "side": 1,
+      "message": "It\u0027s to ensure toolchain is only parsed once - if parsingToolchain is true because we\u0027re expecting to just parse a toolchain then we stop early here and can immediately return\n\nAdded comment and renamed per offline discussion",
+      "parentUuid": "967068e6_ed926f5d",
+      "revId": "b92188f260a3b31ff5f854b801ec9b447fc691c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9f7e767a_388af4d1",
@@ -52,6 +70,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d91f1d8a_2ff37516",
+        "filename": "gong/gn/build/label_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-08T05:42:53Z",
+      "side": 1,
+      "message": "Added a comment\n\nBrevity of function name preferred rather than repeat",
+      "parentUuid": "9f7e767a_388af4d1",
+      "revId": "b92188f260a3b31ff5f854b801ec9b447fc691c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c1145ca2_38ebc918",
@@ -65,6 +101,24 @@
       "writtenOn": "2026-01-08T05:14:52Z",
       "side": 1,
       "message": "We have several different error types defined and returned. Maybe checking them explictly might help us understand whether we checked all of them.",
+      "revId": "b92188f260a3b31ff5f854b801ec9b447fc691c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4c452dd9_01ac5d87",
+        "filename": "gong/gn/build/label_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-08T05:42:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c1145ca2_38ebc918",
       "revId": "b92188f260a3b31ff5f854b801ec9b447fc691c7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

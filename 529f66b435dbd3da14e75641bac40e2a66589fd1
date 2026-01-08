@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "09c3dfe7_7b21d314",
+        "filename": "siso/build/deps_msvc.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 221,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-08T12:38:24Z",
+      "side": 1,
+      "message": "As discussed offline, I think `msvcutil.ExtractScanDepsParams` also can be included in `createScandepsRequestMSVC`. The benefits are:\n- subcmd/scandeps can just call it get `scandeps.Request`.\n- ScanDepsParams don\u0027t need to be shared between gcc/msvc as it\u0027s just an internal parameters.\n\nAlso `createScandepsRequestMSVC` needs to be public to be called from subcmd/scandeps. Same for GCC one, too.",
+      "range": {
+        "startLine": 221,
+        "startChar": 17,
+        "endLine": 221,
+        "endChar": 47
+      },
+      "revId": "529f66b435dbd3da14e75641bac40e2a66589fd1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

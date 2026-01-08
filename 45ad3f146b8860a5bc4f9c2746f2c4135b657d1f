@@ -70,6 +70,24 @@
       "parentUuid": "b7c48467_16c48140",
       "revId": "45ad3f146b8860a5bc4f9c2746f2c4135b657d1f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b22b88b5_91affda5",
+        "filename": "siso/subcmd/ninja/e2etests/missing_input_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-08T08:55:44Z",
+      "side": 1,
+      "message": "I think unittest is still useful as failure in e2e test is more difficult to debug rather than unittest.\n\nIf your comment is valid, we can remove all unittests covered by e2e tests, but I think you don\u0027t accept such CLs.",
+      "parentUuid": "f4695847_20d8c243",
+      "revId": "45ad3f146b8860a5bc4f9c2746f2c4135b657d1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -18,6 +18,10 @@ type IntegerValue struct {
 	value  int64
 }
 
+func NewOriginlessIntegerValue(value int64) *IntegerValue {
+	return &IntegerValue{value: value}
+}
+
 func (v *IntegerValue) valueType() ValueType {
 	return ValueTypeInteger
 }

@@ -34,6 +34,24 @@
       "parentUuid": "6f40d1f7_4df72fb9",
       "revId": "45ad3f146b8860a5bc4f9c2746f2c4135b657d1f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b7c48467_16c48140",
+        "filename": "siso/subcmd/ninja/e2etests/missing_input_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-08T08:23:52Z",
+      "side": 1,
+      "message": "Test for Entries that returns err before this CL, but returns nil err with this CL.",
+      "parentUuid": "94f8991c_93c52a1f",
+      "revId": "45ad3f146b8860a5bc4f9c2746f2c4135b657d1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

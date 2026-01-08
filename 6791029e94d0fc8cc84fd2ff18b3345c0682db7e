@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "47540e23_042a0ea4",
+        "filename": "siso/build/deps_msvc.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 240,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-08T08:07:49Z",
+      "side": 1,
+      "message": "Considering that the extracted functions are called from subcmd/scandeps package, it\u0027s more convenient to have a higher level API.\n\ne.g.\n\n```\n# subcmd/scandeps/scandeps.go\nfunc createRequestFromTarget(...) {\n   ...\n   switch edge.Binding(\"deps\") {\n   case \"msvc\":\n     req, err :\u003d build.CreateScandepsRequestMSVC(...)\n     ...\n   case \"gcc\":\n     req, _, err :\u003d build.CreateScandepsRequestGCC(...)\n     ...\n}\n```\n\n```\nfunc CreateScandepsRequestMSVC(...) (scandeps.Request, error) {\n  params :\u003d msvcutil.ExtractScanDepsParams(...)\n  ...\n}\n\nfunc CreateScandepsRequestGCC(...) (req scandeps.Request, execRoot string, execRoot string, err error) {\n  params :\u003d gccutil.ExtractScanDepsParams(...)\n  ...\n}\n```\n\nWDYT?",
+      "range": {
+        "startLine": 221,
+        "startChar": 0,
+        "endLine": 240,
+        "endChar": 3
+      },
+      "revId": "6791029e94d0fc8cc84fd2ff18b3345c0682db7e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

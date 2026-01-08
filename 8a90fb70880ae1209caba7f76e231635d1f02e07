@@ -81,6 +81,30 @@
       },
       "revId": "8a90fb70880ae1209caba7f76e231635d1f02e07",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "576806c4_dbfedd50",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1034,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-08T07:58:47Z",
+      "side": 1,
+      "message": "Then better to fix err in store for negative cache?",
+      "parentUuid": "34103cdb_b29bfd0a",
+      "range": {
+        "startLine": 1034,
+        "startChar": 6,
+        "endLine": 1034,
+        "endChar": 36
+      },
+      "revId": "8a90fb70880ae1209caba7f76e231635d1f02e07",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

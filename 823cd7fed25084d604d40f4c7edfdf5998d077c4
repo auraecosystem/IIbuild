@@ -70,6 +70,30 @@
       },
       "revId": "823cd7fed25084d604d40f4c7edfdf5998d077c4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1523d9c3_83442b77",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 564,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-08T06:17:41Z",
+      "side": 1,
+      "message": "Extracted the file removal.",
+      "parentUuid": "fb24e8f5_a98f12bc",
+      "range": {
+        "startLine": 564,
+        "startChar": 31,
+        "endLine": 564,
+        "endChar": 65
+      },
+      "revId": "823cd7fed25084d604d40f4c7edfdf5998d077c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

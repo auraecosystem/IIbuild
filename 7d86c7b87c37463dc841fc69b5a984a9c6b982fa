@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1f4f3e3d_974890c3",
+        "filename": "siso/subcmd/version/version.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-08T13:45:58Z",
+      "side": 1,
+      "message": "This has to be changed to`!c.online` when switching the flag name.",
+      "range": {
+        "startLine": 93,
+        "startChar": 43,
+        "endLine": 93,
+        "endChar": 51
+      },
+      "revId": "7d86c7b87c37463dc841fc69b5a984a9c6b982fa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

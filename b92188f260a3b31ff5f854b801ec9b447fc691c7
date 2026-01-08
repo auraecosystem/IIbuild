@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9282dba5_8c40f3f4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-08T05:14:52Z",
+      "side": 1,
+      "message": "Hi Richard. I am not familiar with the code, but I wrote down some observations. I hope they are helpful.",
+      "revId": "b92188f260a3b31ff5f854b801ec9b447fc691c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "967068e6_ed926f5d",
+        "filename": "gong/gn/build/label.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-08T05:14:52Z",
+      "side": 1,
+      "message": "Do we need `parsingToolchain`? What are use cases for setting it to true/false? I am asking since we always return tc.",
+      "revId": "b92188f260a3b31ff5f854b801ec9b447fc691c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f7e767a_388af4d1",
+        "filename": "gong/gn/build/label_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-08T05:14:52Z",
+      "side": 1,
+      "message": "When I first read `mustDir` I wasn\u0027t sure what it would do. Maybe mustMakeDir would have helped me understand it more quickly.",
+      "revId": "b92188f260a3b31ff5f854b801ec9b447fc691c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c1145ca2_38ebc918",
+        "filename": "gong/gn/build/label_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-08T05:14:52Z",
+      "side": 1,
+      "message": "We have several different error types defined and returned. Maybe checking them explictly might help us understand whether we checked all of them.",
+      "revId": "b92188f260a3b31ff5f854b801ec9b447fc691c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

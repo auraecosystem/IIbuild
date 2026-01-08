@@ -88,6 +88,24 @@
       "parentUuid": "f4695847_20d8c243",
       "revId": "45ad3f146b8860a5bc4f9c2746f2c4135b657d1f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d1e9add8_ada6c75b",
+        "filename": "siso/subcmd/ninja/e2etests/missing_input_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-08T08:58:45Z",
+      "side": 1,
+      "message": "If the unittest does exactly the same test as e2e test, I\u0027m fine to remove such unittest to remove duplication.",
+      "parentUuid": "b22b88b5_91affda5",
+      "revId": "45ad3f146b8860a5bc4f9c2746f2c4135b657d1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

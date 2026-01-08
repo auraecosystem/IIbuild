@@ -124,6 +124,24 @@
       "parentUuid": "d1e9add8_ada6c75b",
       "revId": "45ad3f146b8860a5bc4f9c2746f2c4135b657d1f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8ff2e64d_db73aa8d",
+        "filename": "siso/subcmd/ninja/e2etests/missing_input_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-08T09:05:28Z",
+      "side": 1,
+      "message": "it depends?\nfewer unit test makes it easier to large refactoring.",
+      "parentUuid": "37cc4b92_384c3158",
+      "revId": "45ad3f146b8860a5bc4f9c2746f2c4135b657d1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "485e053a_265a0235",
+        "filename": "siso/build/deps_msvc.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 417,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-08T08:44:31Z",
+      "side": 1,
+      "message": "It is simpler to merge this conditional checks. Also fine to inline `hasExternals` as it is used only once.",
+      "range": {
+        "startLine": 416,
+        "startChar": 0,
+        "endLine": 417,
+        "endChar": 22
+      },
+      "revId": "44b89a068b108e30a8d0b5d57ae78b877a71915f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2810d4b0_63740f1f",
+        "filename": "siso/build/deps_msvc.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 420,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-08T08:44:31Z",
+      "side": 1,
+      "message": "It is better to inline this if this is used only once?",
+      "range": {
+        "startLine": 420,
+        "startChar": 90,
+        "endLine": 420,
+        "endChar": 91
+      },
+      "revId": "44b89a068b108e30a8d0b5d57ae78b877a71915f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

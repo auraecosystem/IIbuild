@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "90520bdf_eb89ff67",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 564,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-08T05:55:42Z",
+      "side": 1,
+      "message": "This actually changes the behavior. Maybe the os.Remove(c.failedTargetsFilePath()) can be moved out and deleted after this IF or something? targets were not loaded before when this conditions fail but now they are.\n\nSo, check for these 2, if success - call loadLastFailedTargets. And then call the os cleanup anyway.",
+      "range": {
+        "startLine": 564,
+        "startChar": 31,
+        "endLine": 564,
+        "endChar": 65
+      },
+      "revId": "823cd7fed25084d604d40f4c7edfdf5998d077c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

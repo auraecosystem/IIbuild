@@ -69,6 +69,30 @@
       },
       "revId": "da0b13c8808d2f72ffaca1eda5ec4c6b64e2cc0a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4b2cf006_c05ec31d",
+        "filename": "siso/build/scandeps.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-08T07:43:53Z",
+      "side": 1,
+      "message": "This issue was resolved by abandoning the common processing and extracting the msvc and gcc logic separately (verbally confirmed with Junji-san).",
+      "parentUuid": "d75a294d_9dfd1166",
+      "range": {
+        "startLine": 60,
+        "startChar": 0,
+        "endLine": 113,
+        "endChar": 2
+      },
+      "revId": "da0b13c8808d2f72ffaca1eda5ec4c6b64e2cc0a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

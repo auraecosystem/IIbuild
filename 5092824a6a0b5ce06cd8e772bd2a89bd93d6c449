@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f4424d4c_80a64580",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-08T02:53:36Z",
+      "side": 1,
+      "message": "please update docs/environment_variables.md",
+      "revId": "5092824a6a0b5ce06cd8e772bd2a89bd93d6c449",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

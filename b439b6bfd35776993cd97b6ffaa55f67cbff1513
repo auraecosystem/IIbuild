@@ -87,6 +87,30 @@
       },
       "revId": "b439b6bfd35776993cd97b6ffaa55f67cbff1513",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c190880d_089037c2",
+        "filename": "siso/README.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-09T09:21:53Z",
+      "side": 1,
+      "message": "Haha nice compromise, sure, replaced!",
+      "parentUuid": "09f667b9_7baa6ba2",
+      "range": {
+        "startLine": 17,
+        "startChar": 27,
+        "endLine": 17,
+        "endChar": 29
+      },
+      "revId": "b439b6bfd35776993cd97b6ffaa55f67cbff1513",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

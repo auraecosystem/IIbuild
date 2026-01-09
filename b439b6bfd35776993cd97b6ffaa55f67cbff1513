@@ -63,6 +63,30 @@
       },
       "revId": "b439b6bfd35776993cd97b6ffaa55f67cbff1513",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "09f667b9_7baa6ba2",
+        "filename": "siso/README.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-09T09:13:15Z",
+      "side": 1,
+      "message": "Oh no...\n\nI\u0027m going to regret continuing this thread possibly but how do you feel about `Siso is named after shiso, a commonly-used herb in Japan` then :D",
+      "parentUuid": "6554ea30_9d93a236",
+      "range": {
+        "startLine": 17,
+        "startChar": 27,
+        "endLine": 17,
+        "endChar": 29
+      },
+      "revId": "b439b6bfd35776993cd97b6ffaa55f67cbff1513",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f2b8954f_2ca96c63",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-09T04:21:05Z",
+      "side": 1,
+      "message": "Hi Fumitoshi, sorry for the many CLs at once, this is probably the most important one since it saves so much on allocation. Please have a look when you have time. Thank you.",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

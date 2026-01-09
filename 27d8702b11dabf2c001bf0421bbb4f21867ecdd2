@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b3c31327_ffab2495",
+        "filename": "gong/gn/build/function_action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-09T05:22:34Z",
+      "side": 1,
+      "message": "func (actionFunction)\n?",
+      "revId": "27d8702b11dabf2c001bf0421bbb4f21867ecdd2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7098b2b8_1a825967",
+        "filename": "gong/gn/build/functions.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-09T05:22:34Z",
+      "side": 1,
+      "message": "need to use pointer to empty struct?",
+      "revId": "27d8702b11dabf2c001bf0421bbb4f21867ecdd2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

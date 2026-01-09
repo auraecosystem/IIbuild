@@ -37,6 +37,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "81fb8fc4_9cd9b45b",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-09T04:47:12Z",
+      "side": 1,
+      "message": "Good catch, forgot to fix this 🔥",
+      "parentUuid": "509ff50f_9d4e2be2",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "a3b296da_b0f7b978",
         "filename": "siso/reapi/cas.go",
         "patchSetId": 5
@@ -48,6 +66,24 @@
       "writtenOn": "2026-01-09T04:38:18Z",
       "side": 1,
       "message": "need to change this comment?",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3ae2cfb9_4dcb758b",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 164,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-09T04:47:12Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "a3b296da_b0f7b978",
       "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -69,6 +105,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f08e4290_781d6453",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 507,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-09T04:47:12Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "32d82acb_4d16bd24",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "07b3cc4b_d8eb7717",
@@ -82,6 +136,24 @@
       "writtenOn": "2026-01-09T04:38:18Z",
       "side": 1,
       "message": "New Go code should consider using AddCleanup instead, which is much less error-prone than SetFinalizer ?\nhttps://pkg.go.dev/runtime#SetFinalizer\nhttps://pkg.go.dev/runtime#AddCleanup\n\nanyway, need this?\nwhen putting dec into pool, Reset(nil) is called, so it\u0027s fine just let memory release?",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0793c211_e0d5f40f",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 512,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-09T04:47:12Z",
+      "side": 1,
+      "message": "Nice! I haven\u0027t heard of AddCleanup. I\u0027ll look into it. Thanks to your question I re-checked the latest zstd library and the issue of leaking go routines when not calling Close on the decoder is gone. So I\u0027ll just remove this.",
+      "parentUuid": "07b3cc4b_d8eb7717",
       "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e33fd6dc_fc296930",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-09T09:18:03Z",
+      "side": 1,
+      "message": "How about adding `-insecure` mode to `siso collector`, too?\n\nhttps://source.chromium.org/chromium/build/+/main:siso/reapi/reapi.go;l\u003d125?q\u003df:siso%20insecure%20-file:%5Eout%20-file:%5Egen",
+      "range": {
+        "startLine": 55,
+        "startChar": 0,
+        "endLine": 56,
+        "endChar": 30
+      },
+      "revId": "d3ce237222366e989adf380c73a5e637ed9a2a43",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d60ebe9e_7c2d4ed8",
+        "filename": "siso/subcmd/collector/e2e/collector_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-09T09:18:03Z",
+      "side": 1,
+      "message": "Does it make sense to run `Execute` or extract the logic from it for e2e testing?\n\nhttps://source.chromium.org/chromium/build/+/main:siso/subcmd/collector/collector.go;l\u003d60?q\u003df:siso%2Fsubcmd%2Fcollector%2Fcollector.go%20-file:%5Eout%20-file:%5Egen",
+      "range": {
+        "startLine": 46,
+        "startChar": 0,
+        "endLine": 46,
+        "endChar": 85
+      },
+      "revId": "d3ce237222366e989adf380c73a5e637ed9a2a43",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

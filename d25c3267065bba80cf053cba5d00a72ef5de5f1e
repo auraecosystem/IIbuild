@@ -16,6 +16,74 @@
       "message": "Hi Fumitoshi, sorry for the many CLs at once, this is probably the most important one since it saves so much on allocation. Please have a look when you have time. Thank you.",
       "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "509ff50f_9d4e2be2",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-09T04:38:18Z",
+      "side": 1,
+      "message": "better to discard error decoder (i.e. dec.Close() and not put in pool), rather than reusing it?",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a3b296da_b0f7b978",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 164,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-09T04:38:18Z",
+      "side": 1,
+      "message": "need to change this comment?",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "32d82acb_4d16bd24",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 507,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-09T04:38:18Z",
+      "side": 1,
+      "message": "don\u0027t ignore error?",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "07b3cc4b_d8eb7717",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 512,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-09T04:38:18Z",
+      "side": 1,
+      "message": "New Go code should consider using AddCleanup instead, which is much less error-prone than SetFinalizer ?\nhttps://pkg.go.dev/runtime#SetFinalizer\nhttps://pkg.go.dev/runtime#AddCleanup\n\nanyway, need this?\nwhen putting dec into pool, Reset(nil) is called, so it\u0027s fine just let memory release?",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

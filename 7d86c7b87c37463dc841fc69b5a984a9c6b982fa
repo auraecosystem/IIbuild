@@ -22,6 +22,30 @@
       },
       "revId": "7d86c7b87c37463dc841fc69b5a984a9c6b982fa",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "03e3f813_bc39c3f0",
+        "filename": "siso/subcmd/version/version.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-09T02:14:16Z",
+      "side": 1,
+      "message": "Thanks, sending out https://chromium-review.googlesource.com/c/build/+/7411328",
+      "parentUuid": "1f4f3e3d_974890c3",
+      "range": {
+        "startLine": 93,
+        "startChar": 43,
+        "endLine": 93,
+        "endChar": 51
+      },
+      "revId": "7d86c7b87c37463dc841fc69b5a984a9c6b982fa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

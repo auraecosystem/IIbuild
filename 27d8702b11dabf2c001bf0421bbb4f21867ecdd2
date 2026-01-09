@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8ad0f491_f87e4938",
+        "filename": "gong/gn/build/function_action.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-09T05:23:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b3c31327_ffab2495",
+      "revId": "27d8702b11dabf2c001bf0421bbb4f21867ecdd2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7098b2b8_1a825967",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-01-09T05:22:34Z",
       "side": 1,
       "message": "need to use pointer to empty struct?",
+      "revId": "27d8702b11dabf2c001bf0421bbb4f21867ecdd2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "889b951b_db99c5e1",
+        "filename": "gong/gn/build/functions.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-09T05:23:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7098b2b8_1a825967",
       "revId": "27d8702b11dabf2c001bf0421bbb4f21867ecdd2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

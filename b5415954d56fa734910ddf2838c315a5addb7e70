@@ -16,6 +16,24 @@
       "message": "need to use pointer?\n\n(zero value is valid/meaningful for Label?)",
       "revId": "b5415954d56fa734910ddf2838c315a5addb7e70",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "14b86d97_ff56f913",
+        "filename": "gong/gn/build/loader.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-09T08:15:28Z",
+      "side": 1,
+      "message": "Ah, good catch - zero value is valid here",
+      "parentUuid": "35c69c58_1424fa5b",
+      "revId": "b5415954d56fa734910ddf2838c315a5addb7e70",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

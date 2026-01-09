@@ -93,6 +93,30 @@
       },
       "revId": "d3ce237222366e989adf380c73a5e637ed9a2a43",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b64beb14_b85f4b49",
+        "filename": "siso/subcmd/collector/e2e/collector_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-09T09:26:54Z",
+      "side": 1,
+      "message": "Not to mention we can also add env variable testing, which I\u0027ve let out from here.. Maybe I\u0027ll drop it as a follow up, the CL is big enough as is.",
+      "parentUuid": "649a67b6_eedd3dee",
+      "range": {
+        "startLine": 46,
+        "startChar": 0,
+        "endLine": 46,
+        "endChar": 85
+      },
+      "revId": "d3ce237222366e989adf380c73a5e637ed9a2a43",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

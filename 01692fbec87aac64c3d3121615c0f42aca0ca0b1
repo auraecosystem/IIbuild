@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "02b94a53_1c603ef8",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-09T04:10:05Z",
+      "side": 1,
+      "message": "nit: you can avoid this deep nesting with anonymous closure:\n\n```\nfunc() {\n  r, ok :\u003d stepConfig.Lookup(ctx, pathCtx, edge)\n  if !ok {\n    return\n  }\n}()\n```",
+      "range": {
+        "startLine": 177,
+        "startChar": 2,
+        "endLine": 186,
+        "endChar": 3
+      },
+      "revId": "01692fbec87aac64c3d3121615c0f42aca0ca0b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

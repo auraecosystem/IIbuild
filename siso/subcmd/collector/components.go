@@ -15,6 +15,7 @@ import (
 	"go.opentelemetry.io/collector/receiver"
 	otlpreceiver "go.opentelemetry.io/collector/receiver/otlpreceiver"
 	"go.opentelemetry.io/collector/service/telemetry/otelconftelemetry"
+	"google.golang.org/api/option"
 
 	"go.chromium.org/build/siso/auth/cred"
 )
@@ -78,8 +79,16 @@ type gceFactory struct {
 func (f gceFactory) CreateDefaultConfig() component.Config {
 	config := f.Factory.CreateDefaultConfig().(*googlecloudexporter.Config)
 	config.ProjectID = f.projectID
-	config.TraceConfig.ClientConfig.GetClientOptions = f.credential.ClientOptions
-	config.LogConfig.ClientConfig.GetClientOptions = f.credential.ClientOptions
-	config.MetricConfig.ClientConfig.GetClientOptions = f.credential.ClientOptions
+	config.TraceConfig.ClientConfig.GetClientOptions = f.clientOptions
+	config.LogConfig.ClientConfig.GetClientOptions = f.clientOptions
+	config.MetricConfig.ClientConfig.GetClientOptions = f.clientOptions
 	return config
+}
+
+func (f gceFactory) clientOptions() []option.ClientOption {
+	opts := f.credential.ClientOptions()
+	if f.credential.Type == "test" {
+		opts = append(opts, option.WithoutAuthentication())
+	}
+	return opts
 }

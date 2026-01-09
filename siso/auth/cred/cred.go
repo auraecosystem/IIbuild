@@ -52,6 +52,8 @@ func AuthOpts(credHelperPath string, args ...string) Options {
 	switch credHelperPath {
 	case "mTLS":
 		return Options{Type: "mTLS"}
+	case "test":
+		return Options{Type: "test"}
 	case "google-application-default":
 		return Options{
 			Type: "google-application-default",

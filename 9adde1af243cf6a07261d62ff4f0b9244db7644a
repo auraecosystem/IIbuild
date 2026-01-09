@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aaf8b746_6aa622b7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-09T06:06:31Z",
+      "side": 1,
+      "message": "This looks like a small unit test.\n\nI wonder if it\u0027s possible to run an e2e for the collector command to see if it starts a collector and check if the /health/{status, config} matches as expected, which covers many of the collector logics.",
+      "revId": "9adde1af243cf6a07261d62ff4f0b9244db7644a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

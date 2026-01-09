@@ -48,6 +48,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "91701bcd_ad2f33e2",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-09T09:33:12Z",
+      "side": 1,
+      "message": "Assuming yes, fixed.",
+      "parentUuid": "cc01fe35_376e4c21",
+      "range": {
+        "startLine": 55,
+        "startChar": 0,
+        "endLine": 56,
+        "endChar": 30
+      },
+      "revId": "d3ce237222366e989adf380c73a5e637ed9a2a43",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d60ebe9e_7c2d4ed8",

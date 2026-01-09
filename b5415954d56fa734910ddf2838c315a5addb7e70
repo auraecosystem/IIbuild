@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "35c69c58_1424fa5b",
+        "filename": "gong/gn/build/loader.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-09T07:03:11Z",
+      "side": 1,
+      "message": "need to use pointer?\n\n(zero value is valid/meaningful for Label?)",
+      "revId": "b5415954d56fa734910ddf2838c315a5addb7e70",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

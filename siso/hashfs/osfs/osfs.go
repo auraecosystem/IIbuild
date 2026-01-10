@@ -275,6 +275,16 @@ func (w *measuringWriter) bytesPerSec() float64 {
 	return float64(w.bytes) / w.dur.Seconds()
 }
 
+// buffer size for writing digest data.
+// 96KB to reduce IOPS for standard-pd.
+const bufsize = 96 * 1024
+
+var bufWriterPool = sync.Pool{
+	New: func() any {
+		return bufio.NewWriterSize(io.Discard, bufsize)
+	},
+}
+
 // WriteDigestData writes digest source into the named file.
 func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.Source, perm fs.FileMode, timeout time.Duration) error {
 	started := time.Now()
@@ -319,9 +329,12 @@ func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.So
 		// If it uses max IOPS, we can write at most 0.12*1024/1.5 =
 		// 81.3KB per IOPS.
 		// Use 96KB buffer to reduce IOPS.
-		// TODO: use sync.Pool?
-		const bufsize = 96 * 1024
-		bufw := bufio.NewWriterSize(&wr, bufsize)
+		bufw := bufWriterPool.Get().(*bufio.Writer)
+		bufw.Reset(&wr)
+		defer func() {
+			bufw.Reset(io.Discard)
+			bufWriterPool.Put(bufw)
+		}()
 		n, err = io.Copy(bufw, &rd)
 		if err != nil {
 			err = fmt.Errorf("failed to call io.Copy, read %d bytes in %s: %w", n, time.Since(started), err)

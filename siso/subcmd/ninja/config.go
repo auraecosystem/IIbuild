@@ -83,6 +83,7 @@ type NinjaFlags struct {
 	fastExit        bool
 
 	quiet           bool
+	quietHeartbeat  bool
 	verbose         bool
 	verboseFailures bool
 
@@ -183,6 +184,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.Var(batch, "batch", "batch mode. prefer thoughput over low latency for build failures. disable -fast_nop, -fast_local -fast_last_failure -fast_exit")
 
 	flagSet.BoolVar(&c.quiet, "quiet", false, "don't show progress status, just command output")
+	flagSet.BoolVar(&c.quietHeartbeat, "quiet_heartbeat", false, "same as quiet, but prints a heartbeat message every 30s")
 	flagSet.BoolVar(&c.verbose, "verbose", false, "show all command lines while building")
 	flagSet.BoolVar(&c.verbose, "v", false, "show all command lines while building (alias of --verbose)")
 	flagSet.BoolVar(&c.verboseFailures, "verbose_failures", true, "show failed command lines")

@@ -39,11 +39,14 @@ import (
 	"go.chromium.org/build/siso/ui"
 )
 
-const ninjaUsage = `build the requested targets as ninja.
+const (
+	ninjaUsage = `build the requested targets as ninja.
 
  $ siso ninja [-C <dir>] [options] [targets...]
 
 `
+	heartbeatPeriodSeconds = 30
+)
 
 // Cmd returns the Command for the `ninja` subcommand provided by this package.
 func Cmd(authOpts cred.Options, version string) *Command {
@@ -94,7 +97,24 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	if c.logDir == "" {
 		c.logDir = filepath.Dir(c.fname)
 	}
-	if c.quiet {
+	if c.quietHeartbeat {
+		// Run a goroutine that will print the heartbeat on stdout.
+		// Use a separate context that gets canceled upon function exit.
+		heartbeatContext, cancel := context.WithCancel(ctx)
+		defer cancel()
+		go func(ctx context.Context) {
+			for range time.Tick(heartbeatPeriodSeconds * time.Second) {
+				select {
+				case <-ctx.Done():
+					// The Execute function is done, so close this thread.
+					return
+				default:
+					fmt.Fprintf(os.Stdout, ".")
+				}
+			}
+		}(heartbeatContext)
+		ui.Default = quietUI{}
+	} else if c.quiet {
 		ui.Default = quietUI{}
 	} else if c.frontendFile != "" {
 		f := os.Stdout

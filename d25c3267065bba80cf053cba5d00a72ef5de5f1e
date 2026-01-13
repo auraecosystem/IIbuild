@@ -141,6 +141,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e0587075_c276b3a1",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 507,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-13T04:57:13Z",
+      "side": 1,
+      "message": "then, we can use log.Fatalf when error?\ngo/go-style/decisions#dont-panic",
+      "parentUuid": "ce9d9d96_b8de3d9a",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "07b3cc4b_d8eb7717",

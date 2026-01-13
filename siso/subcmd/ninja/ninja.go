@@ -96,6 +96,9 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	}
 	if c.quiet {
 		ui.Default = quietUI{}
+		spin := ui.Default.NewSpinner()
+		spin.Start("Running in quiet mode.")
+		defer spin.Stop(nil)
 	} else if c.frontendFile != "" {
 		f := os.Stdout
 		if c.frontendFile != "-" {

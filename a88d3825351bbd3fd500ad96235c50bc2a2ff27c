@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db5ddc0c_978b47df",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 2527,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-13T05:18:39Z",
+      "side": 0,
+      "message": "set err in entry\nand return nil, \"\", false after d.m.LoadOrStore if err !\u003d nil (or errors.Is(err, fs.ErrNotExist)) ?",
+      "revId": "a88d3825351bbd3fd500ad96235c50bc2a2ff27c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

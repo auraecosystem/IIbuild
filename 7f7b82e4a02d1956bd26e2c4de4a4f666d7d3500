@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7580b6d_456832c0",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-13T05:24:22Z",
+      "side": 1,
+      "message": "buildDir might be better name than pathCtx? Varible with ctx suffix sounds like context.Context in Go.",
+      "range": {
+        "startLine": 145,
+        "startChar": 1,
+        "endLine": 145,
+        "endChar": 8
+      },
+      "revId": "7f7b82e4a02d1956bd26e2c4de4a4f666d7d3500",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f60f835f_29a71e8b",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-13T05:24:22Z",
+      "side": 1,
+      "message": "I think it is fine to use case sensitive comparison here for simplicity.",
+      "range": {
+        "startLine": 152,
+        "startChar": 13,
+        "endLine": 152,
+        "endChar": 22
+      },
+      "revId": "7f7b82e4a02d1956bd26e2c4de4a4f666d7d3500",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "88fe822b_ab3b9be2",
+        "filename": "siso/subcmd/scandeps/scandeps.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 156,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-13T07:15:46Z",
+      "side": 1,
+      "message": "Ah, `ExtractScanDepsParams` needs to be called for supporting the command line input.\nMy comment https://chromium-review.googlesource.com/c/build/+/7364634/comment/09c3dfe7_7b21d314/ wasn\u0027t a good idea, then!",
+      "range": {
+        "startLine": 156,
+        "startChar": 0,
+        "endLine": 156,
+        "endChar": 74
+      },
+      "revId": "7dd888b311ac7bfa25b48840f9e910c8d7d1c49c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

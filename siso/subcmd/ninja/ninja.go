@@ -39,11 +39,14 @@ import (
 	"go.chromium.org/build/siso/ui"
 )
 
-const ninjaUsage = `build the requested targets as ninja.
+const (
+	ninjaUsage = `build the requested targets as ninja.
 
  $ siso ninja [-C <dir>] [options] [targets...]
 
 `
+	heartbeatPeriodSeconds = 30
+)
 
 // Cmd returns the Command for the `ninja` subcommand provided by this package.
 func Cmd(authOpts cred.Options, version string) *Command {
@@ -96,6 +99,9 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	}
 	if c.quiet {
 		ui.Default = quietUI{}
+		spin := ui.Default.NewSpinner()
+		spin.Start("Running in quiet mode.")
+		defer spin.Stop(nil)
 	} else if c.frontendFile != "" {
 		f := os.Stdout
 		if c.frontendFile != "-" {

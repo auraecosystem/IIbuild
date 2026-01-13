@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "15237291_7d31bf25",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1128941
+      },
+      "writtenOn": "2026-01-13T18:50:37Z",
+      "side": 1,
+      "message": "I wonder if it would make sense to implement this as a \"spinner\" like in the terminal UI:\nhttps://source.chromium.org/chromium/build/+/main:siso/ui/termui.go;drc\u003d1ca39f38b757d116d5093fb91d77eefbfe86e444;l\u003d17\n\nHere is where the quiet UI spinner is currently made a no-op:\nhttps://source.chromium.org/chromium/build/+/main:siso/subcmd/ninja/quiet.go;drc\u003d95ae5a67fc15ff8050792cd94c5b604fc8338fd0;l\u003d44\n\nI\u0027m also not sure we need a flag to turn on the heartbeat. Maybe we can always have it on when `--quiet` is set?",
+      "revId": "866c877f9f93d2de522e82a2af30dcf373fd990b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

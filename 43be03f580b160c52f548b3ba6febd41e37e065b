@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "22dce687_99a3867d",
+        "filename": "siso/subcmd/collector/e2e/collector_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-13T13:02:24Z",
+      "side": 1,
+      "message": "That\u0027s a bug, fixed.",
+      "parentUuid": "74a64185_d043d0a3",
+      "range": {
+        "startLine": 84,
+        "startChar": 0,
+        "endLine": 86,
+        "endChar": 50
+      },
+      "revId": "43be03f580b160c52f548b3ba6febd41e37e065b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7799d7bb_d2468aa6",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-01-13T08:08:58Z",
       "side": 1,
       "message": "Why don\u0027t you generate the expected response dynamically?",
+      "range": {
+        "startLine": 186,
+        "startChar": 0,
+        "endLine": 206,
+        "endChar": 0
+      },
+      "revId": "43be03f580b160c52f548b3ba6febd41e37e065b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7edd038c_217da4da",
+        "filename": "siso/subcmd/collector/e2e/collector_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 206,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-13T13:02:24Z",
+      "side": 1,
+      "message": "Instead of hardcoding it I am mostly (except for the timestamps and tcp/socket which I check myself) compare it to the golden file. IMO it\u0027s more error proof as we have the whole expected file.",
+      "parentUuid": "7799d7bb_d2468aa6",
       "range": {
         "startLine": 186,
         "startChar": 0,

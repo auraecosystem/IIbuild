@@ -14,6 +14,7 @@ import (
 	"maps"
 	"os"
 	"path/filepath"
+	"strings"
 	"time"
 
 	"github.com/google/subcommands"
@@ -33,6 +34,7 @@ const usage = `run scandeps
 
  $ siso scandeps -C <dir> -req '<json scandeps request>'
  $ siso scandeps -C <dir> -target <build target name>
+ $ siso scandeps -C <dir> -- <command line>
 
 <json scandeps request> can be found in siso.INFO log
 for "scandeps failed Request". you can copy-and-paste
@@ -65,6 +67,7 @@ type Command struct {
 	stateDir      string
 	reqJSONString string
 	targetName    string
+	cmdline       []string
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
@@ -95,6 +98,7 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 		fmt.Fprintf(os.Stderr, "Error: %v\n", err)
 		return subcommands.ExitFailure
 	}
+	c.cmdline = flagSet.Args()
 
 	err = c.run(ctx)
 	if err != nil {
@@ -127,7 +131,43 @@ func (c *Command) createRequest(ctx context.Context) (scandeps.Request, error) {
 	if c.targetName != "" {
 		return c.createRequestFromTarget(ctx)
 	}
-	return scandeps.Request{}, fmt.Errorf("missing req or target: %w", flag.ErrHelp)
+	if len(c.cmdline) > 0 {
+		return c.createRequestFromCmdLine(ctx)
+	}
+	return scandeps.Request{}, fmt.Errorf("missing req, target or command line: %w", flag.ErrHelp)
+}
+
+func (c *Command) createRequestFromCmdLine(ctx context.Context) (scandeps.Request, error) {
+	relBuildDir, err := filepath.Rel(c.execRoot, c.absBuildDir())
+	if err != nil {
+		return scandeps.Request{}, fmt.Errorf("failed to get relative build dir: %w", err)
+	}
+	pathCtx := build.NewPath(c.execRoot, relBuildDir)
+
+	fsys := os.DirFS(c.absBuildDir())
+	// Heuristic to detect MSVC vs GCC
+	isMSVC := false
+	if len(c.cmdline) > 0 {
+		base := filepath.Base(c.cmdline[0])
+		if strings.EqualFold(base, "cl.exe") || strings.EqualFold(base, "clang-cl.exe") || base == "cl" || base == "clang-cl" {
+			isMSVC = true
+		}
+	}
+	if isMSVC {
+		params, err := msvcutil.ExtractScanDepsParams(ctx, c.cmdline, nil, fsys)
+		if err != nil {
+			return scandeps.Request{}, fmt.Errorf("failed to extract msvc scandeps params for cmdline %q: %w", c.cmdline, err)
+		}
+		req, err := build.CreateScanDepsRequestMSVC(ctx, pathCtx, params, nil, false, 2*time.Minute)
+		return req, err
+	}
+
+	params, err := gccutil.ExtractScanDepsParams(ctx, c.cmdline, nil, fsys)
+	if err != nil {
+		return scandeps.Request{}, fmt.Errorf("failed to extract gcc scandeps params for cmdline %q: %w", c.cmdline, err)
+	}
+	req, _, err := build.CreateScanDepsRequestGCC(ctx, pathCtx, params, nil, false, 2*time.Minute)
+	return req, err
 }
 
 func (c *Command) createRequestFromTarget(ctx context.Context) (scandeps.Request, error) {

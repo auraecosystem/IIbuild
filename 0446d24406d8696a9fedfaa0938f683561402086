@@ -34,6 +34,24 @@
       "parentUuid": "25331103_bb647fcc",
       "revId": "0446d24406d8696a9fedfaa0938f683561402086",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3362e2e0_72d3057b",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 1055,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T06:32:44Z",
+      "side": 1,
+      "message": "vs prior commit\n\nFile: siso\nType: inuse_space\nTime: 2026-01-07 16:43:20 JST\nEntering interactive mode (type \"help\" for commands, \"o\" for options)\n(pprof) top\nShowing nodes accounting for -80.62MB, 2.49% of 3236.88MB total\nDropped 301 nodes (cum \u003c\u003d 16.18MB)\nShowing top 10 nodes out of 354\n      flat  flat%   sum%        cum   cum%\n  -36.02MB  1.11%  1.11%   -36.02MB  1.11%  go.chromium.org/build/siso/toolsupport/ninjautil.(*fileParser).readFile\n  -21.57MB  0.67%  1.78%   -21.57MB  0.67%  google.golang.org/grpc/mem.(*sizedBufferPool).Get\n  -12.69MB  0.39%  2.17%   -17.78MB  0.55%  go.chromium.org/build/siso/build.scheduleTarget\n   11.88MB  0.37%  1.80%    13.19MB  0.41%  go.chromium.org/build/siso/toolsupport/ninjautil.(*DepsLog).Record\n  -10.72MB  0.33%  2.14%   -10.72MB  0.33%  go.chromium.org/build/siso/toolsupport/ninjautil.(*slab[go.shape.*uint8]).slice\n  -10.50MB  0.32%  2.46%   -10.50MB  0.32%  strings.(*Builder).grow\n   -8.73MB  0.27%  2.73%    -8.73MB  0.27%  google.golang.org/protobuf/internal/impl.consumeBytesNoZero\n   -8.10MB  0.25%  2.98%    -8.10MB  0.25%  github.com/klauspost/compress/zstd.(*history).ensureBlock\n    8.02MB  0.25%  2.73%    12.03MB  0.37%  go.chromium.org/build/siso/build/ninjabuild.(*StepDef).ExpandedInputs\n    7.80MB  0.24%  2.49%     7.80MB  0.24%  go.chromium.org/build/siso/toolsupport/ninjautil.(*ManifestParser).Load\n(pprof) alloc_space\n(pprof) top\nShowing nodes accounting for -2.58GB, 1.47% of 175.18GB total\nDropped 1026 nodes (cum \u003c\u003d 0.88GB)\nShowing top 10 nodes out of 243\n      flat  flat%   sum%        cum   cum%\n   -3.55GB  2.03%  2.03%    -3.55GB  2.03%  go.chromium.org/build/siso/build.dedupInputs\n    0.81GB  0.46%  1.57%     0.81GB  0.46%  github.com/klauspost/compress/zstd.(*history).ensureBlock (inline)\n    0.15GB 0.087%  1.48%     0.15GB 0.087%  google.golang.org/protobuf/internal/impl.consumeBytesNoZero\n   -0.15GB 0.085%  1.56%    -0.15GB 0.085%  strings.(*Builder).grow",
+      "parentUuid": "27352ae0_2145c646",
+      "revId": "0446d24406d8696a9fedfaa0938f683561402086",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

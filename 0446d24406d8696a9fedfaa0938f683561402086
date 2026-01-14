@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "25331103_bb647fcc",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 1055,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T06:26:06Z",
+      "side": 1,
+      "message": "it keeps large backing array even if it shrinks input slice?\nnot sure it\u0027s better or not..",
+      "revId": "0446d24406d8696a9fedfaa0938f683561402086",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

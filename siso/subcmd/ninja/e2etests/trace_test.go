@@ -25,6 +25,7 @@ import (
 )
 
 func TestBuild_Trace_remote(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -46,7 +47,7 @@ func TestBuild_Trace_remote(t *testing.T) {
 		})
 		defer cleanup()
 		opt.REAPIClient = ds.Client
-		opt.TraceJSON = "siso_trace.json"
+		opt.TraceJSON = filepath.Join(dir, "out/siso/siso_trace.json")
 		return ninjabuild.Run(ctx, graph, opt, nil, ninjabuild.RunNinjaOpts{})
 	}
 
@@ -186,6 +187,7 @@ func TestBuild_Trace_remote(t *testing.T) {
 }
 
 func TestBuild_Trace_reproxy(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -199,7 +201,7 @@ func TestBuild_Trace_reproxy(t *testing.T) {
 		})
 		defer cleanup()
 		opt.ReproxyAddr = s.Addr()
-		opt.TraceJSON = "siso_trace.json"
+		opt.TraceJSON = filepath.Join(dir, "out/siso/siso_trace.json")
 		return ninjabuild.Run(ctx, graph, opt, nil, ninjabuild.RunNinjaOpts{})
 	}
 

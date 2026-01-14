@@ -15,6 +15,7 @@ import (
 )
 
 func TestBuild_Validations(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -104,6 +105,7 @@ func TestBuild_Validations(t *testing.T) {
 }
 
 func TestBuild_ValidationsDependsOnOutput(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -193,6 +195,7 @@ func TestBuild_ValidationsDependsOnOutput(t *testing.T) {
 }
 
 func TestBuild_ValidationsNested(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

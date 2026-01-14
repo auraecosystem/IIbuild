@@ -16,6 +16,7 @@ import (
 )
 
 func TestBuild_Cleandead(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -103,6 +104,7 @@ func TestBuild_Cleandead(t *testing.T) {
 }
 
 func TestBuild_CleandeadPreserveNonOut(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 	sdkDir := filepath.Join(tempDir(t), "sdk")

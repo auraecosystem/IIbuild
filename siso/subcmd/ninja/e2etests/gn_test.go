@@ -19,6 +19,7 @@ import (
 
 // Test rebuild build.ninja (gn gen) behavior.
 func TestBuild_GNGen(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

@@ -137,6 +137,9 @@ func NewStepConfig(ctx context.Context, config *buildconfig.Config, p *build.Pat
 // updateFilegroups updates filegroups in *StepConfig and stores it in .siso_filegroups.
 func updateFilegroups(ctx context.Context, config *buildconfig.Config, buildPath *build.Path, hashFS *hashfs.HashFS, fname string, sc *StepConfig) error {
 	var fnameTime, fgTime time.Time
+	if !filepath.IsAbs(fname) {
+		fname = filepath.Join(buildPath.ExecRoot, buildPath.Dir, fname)
+	}
 	fi, err := os.Stat(fname)
 	if err != nil {
 		return err

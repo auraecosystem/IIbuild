@@ -25,6 +25,7 @@ func TestBuild_MacOSXSDK(t *testing.T) {
 		t.Skip("skip: no symlink support on windows")
 		return
 	}
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

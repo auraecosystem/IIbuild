@@ -19,6 +19,7 @@ import (
 )
 
 func TestBuild_ScanDeps_ClangCL_FI(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

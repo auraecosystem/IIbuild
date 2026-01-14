@@ -18,6 +18,7 @@ import (
 )
 
 func TestBuild_Hmap(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

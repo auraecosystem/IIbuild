@@ -23,6 +23,7 @@ import (
 )
 
 func TestBuild_Copy(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 
 	runNinjaTest := func(t *testing.T, dir string, outputLocal hashfs.OutputLocalFunc) (build.Stats, error) {
@@ -96,6 +97,7 @@ func TestBuild_Copy(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
 			dir := tempDir(t)
 			setupFiles(t, dir, tname, nil)
 			stats, err := runNinjaTest(t, dir, tc.outputLocal)
@@ -177,6 +179,7 @@ func TestBuild_Copy(t *testing.T) {
 }
 
 func TestBuild_CopyLocalOut(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 
 	runNinjaTest := func(t *testing.T, dir string) error {
@@ -250,6 +253,7 @@ func TestBuild_CopyLocalOut(t *testing.T) {
 }
 
 func TestBuild_CopyBundleDataRemovedFile(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 
 	runNinjaTest := func(t *testing.T, dir string) (build.Stats, error) {

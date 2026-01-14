@@ -13,6 +13,7 @@ import (
 )
 
 func TestBuild_PhonyOutput(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -46,6 +47,7 @@ func TestBuild_PhonyOutput(t *testing.T) {
 }
 
 func TestBuild_PhonyOutputDepError(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -67,6 +69,7 @@ func TestBuild_PhonyOutputDepError(t *testing.T) {
 }
 
 func TestBuild_PhonyOutputOrderOnly(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

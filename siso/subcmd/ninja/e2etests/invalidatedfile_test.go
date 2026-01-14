@@ -20,6 +20,7 @@ import (
 )
 
 func TestBuild_InvalidatedFile(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

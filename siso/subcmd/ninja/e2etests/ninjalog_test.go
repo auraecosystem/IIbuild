@@ -16,6 +16,7 @@ import (
 )
 
 func TestBuild_NinjaLog(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

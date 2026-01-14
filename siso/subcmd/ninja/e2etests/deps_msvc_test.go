@@ -25,6 +25,7 @@ import (
 )
 
 func TestBuild_DepsMSVC(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -110,6 +111,7 @@ func TestBuild_DepsMSVC(t *testing.T) {
 }
 
 func TestBuild_DepsMSVC_Reproxy(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 	func() {
@@ -342,6 +344,7 @@ func TestBuild_DepsMSVC_fastlocal(t *testing.T) {
 
 // regression test for b/322270122
 func TestBuild_DepsMSVC_InstallerRC(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

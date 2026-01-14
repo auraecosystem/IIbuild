@@ -19,6 +19,7 @@ import (
 )
 
 func TestBuild_OutputDir(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

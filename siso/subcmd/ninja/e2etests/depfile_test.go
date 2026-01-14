@@ -21,6 +21,7 @@ import (
 )
 
 func TestBuild_Depfile_OutputLocalMinimum(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -112,6 +113,7 @@ func TestBuild_Depfile_OutputLocalMinimum(t *testing.T) {
 }
 
 func TestBuild_Depfile_AsOutput(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

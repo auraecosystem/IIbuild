@@ -167,26 +167,15 @@ func setupBuild(ctx context.Context, t *testing.T, dir string, fsopt hashfs.Opti
 	if err != nil {
 		t.Fatal(err)
 	}
-	wd, err := os.Getwd()
-	if err != nil {
-		t.Fatal(err)
-	}
-	cleanups = append(cleanups, func() {
-		err := os.Chdir(wd)
-		if err != nil {
-			t.Fatal(err)
-		}
-	})
 	err = os.MkdirAll(filepath.Join(dir, "out/siso"), 0755)
-	if err != nil {
-		t.Fatal(err)
-	}
-	err = os.Chdir(filepath.Join(dir, "out/siso"))
 	if err != nil {
 		t.Fatal(err)
 	}
 	var hashfsSetStateLog syncBuffer
 	fsopt.SetStateLogger = &hashfsSetStateLog
+	if fsopt.StateFile != "" && !filepath.IsAbs(fsopt.StateFile) {
+		fsopt.StateFile = filepath.Join(dir, "out/siso", fsopt.StateFile)
+	}
 	hashFS, err := hashfs.New(ctx, fsopt)
 	if err != nil {
 		t.Fatal(err)
@@ -208,7 +197,7 @@ func setupBuild(ctx context.Context, t *testing.T, dir string, fsopt hashfs.Opti
 		t.Fatal(err)
 	}
 	path := build.NewPath(dir, "out/siso")
-	depsLog, err := ninjautil.NewDepsLog(ctx, ".siso_deps")
+	depsLog, err := ninjautil.NewDepsLog(ctx, filepath.Join(dir, "out/siso/.siso_deps"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -218,7 +207,7 @@ func setupBuild(ctx context.Context, t *testing.T, dir string, fsopt hashfs.Opti
 			t.Fatal(err)
 		}
 	})
-	stepConfig, err := ninjabuild.NewStepConfig(ctx, config, path, hashFS, "build.ninja", ".")
+	stepConfig, err := ninjabuild.NewStepConfig(ctx, config, path, hashFS, filepath.Join(dir, "out/siso/build.ninja"), filepath.Join(dir, "out/siso"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -226,10 +215,11 @@ func setupBuild(ctx context.Context, t *testing.T, dir string, fsopt hashfs.Opti
 	if err != nil {
 		t.Fatal(err)
 	}
+	nstate.AddBinding("builddir", filepath.Join(dir, "out/siso"))
 
 	graph := ninjabuild.NewGraph(ctx, "build.ninja", nstate, config, path, hashFS, stepConfig, depsLog)
 
-	cachestore, err := build.NewLocalCache(".siso_cache")
+	cachestore, err := build.NewLocalCache(filepath.Join(dir, "out/siso/.siso_cache"))
 	if err != nil {
 		t.Logf("no local cache enabled: %v", err)
 	}
@@ -264,21 +254,7 @@ func setupBuild(ctx context.Context, t *testing.T, dir string, fsopt hashfs.Opti
 func openDepsLog(ctx context.Context, t *testing.T, dir string) (*ninjautil.DepsLog, func()) {
 	t.Helper()
 	var cleanups []func()
-	wd, err := os.Getwd()
-	if err != nil {
-		t.Fatal(err)
-	}
-	cleanups = append(cleanups, func() {
-		err := os.Chdir(wd)
-		if err != nil {
-			t.Fatal(err)
-		}
-	})
-	err = os.Chdir(filepath.Join(dir, "out/siso"))
-	if err != nil {
-		t.Fatal(err)
-	}
-	depsLog, err := ninjautil.NewDepsLog(ctx, ".siso_deps")
+	depsLog, err := ninjautil.NewDepsLog(ctx, filepath.Join(dir, "out/siso/.siso_deps"))
 	if err != nil {
 		t.Fatal(err)
 	}

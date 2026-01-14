@@ -18,6 +18,7 @@ import (
 )
 
 func TestBuild_MultiOut(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -44,6 +45,7 @@ func TestBuild_MultiOut(t *testing.T) {
 
 // Test step that outputs multiple targets correctly generates the outputs.
 func TestBuild_MultiOut_Remote(t *testing.T) {
+	t.Parallel()
 	ctx := t.Context()
 	dir := tempDir(t)
 

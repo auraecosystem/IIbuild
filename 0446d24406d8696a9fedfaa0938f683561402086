@@ -178,6 +178,24 @@
       "parentUuid": "f7d6a299_572dc671",
       "revId": "0446d24406d8696a9fedfaa0938f683561402086",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e15456b8_cc7f91f5",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 1055,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T09:30:00Z",
+      "side": 1,
+      "message": "Hmm.. I added a check if len before equals len after and added counters.\n`dedup: count:0 no-change:54134`\nIt was always the same length.",
+      "parentUuid": "68476eee_7581f3e0",
+      "revId": "0446d24406d8696a9fedfaa0938f683561402086",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

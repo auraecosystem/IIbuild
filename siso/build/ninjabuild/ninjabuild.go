@@ -8,6 +8,7 @@ package ninjabuild
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"fmt"
 	"maps"
 	"os"
@@ -137,6 +138,9 @@ func NewStepConfig(ctx context.Context, config *buildconfig.Config, p *build.Pat
 // updateFilegroups updates filegroups in *StepConfig and stores it in .siso_filegroups.
 func updateFilegroups(ctx context.Context, config *buildconfig.Config, buildPath *build.Path, hashFS *hashfs.HashFS, fname string, sc *StepConfig) error {
 	var fnameTime, fgTime time.Time
+	if !filepath.IsAbs(fname) {
+		fname = filepath.Join(buildPath.ExecRoot, buildPath.Dir, fname)
+	}
 	fi, err := os.Stat(fname)
 	if err != nil {
 		return err
@@ -190,6 +194,17 @@ func Load(ctx context.Context, fname string, buildPath *build.Path) (*ninjautil.
 	state.AddBinding("exec_root", buildPath.ExecRoot)
 	state.AddBinding("working_directory", buildPath.Dir)
 	p := ninjautil.NewManifestParser(state)
+
+	// In production, siso changes directory to the build directory, so build.ninja
+	// exists in the current directory. We prefer not setting wd on the parser
+	// so that filenames in the state remain relative, which is required for
+	// build.ninja upload.
+	// In tests, we might not be in the build directory, so we fall back to
+	// setting wd if build.ninja is not found in the current directory.
+	if _, err := os.Stat(fname); errors.Is(err, os.ErrNotExist) {
+		p.SetWd(filepath.Join(buildPath.ExecRoot, buildPath.Dir))
+	}
+
 	err := p.Load(ctx, fname)
 	if err != nil {
 		return nil, fmt.Errorf("failed to load %s: %w", fname, err)

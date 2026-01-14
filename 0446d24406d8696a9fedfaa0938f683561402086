@@ -70,6 +70,24 @@
       "parentUuid": "3362e2e0_72d3057b",
       "revId": "0446d24406d8696a9fedfaa0938f683561402086",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "93b4706d_7228e5c3",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 1055,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T06:44:09Z",
+      "side": 1,
+      "message": "Slightly 😄\nHm.. let me try with slices.Clip to see its effects.",
+      "parentUuid": "290f279f_2e806d45",
+      "revId": "0446d24406d8696a9fedfaa0938f683561402086",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

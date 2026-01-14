@@ -46,6 +46,30 @@
       },
       "revId": "5a2c6d0d07f024d1974f42281b2c4b232fc74504",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c71b8a11_8c6101fa",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 615,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-14T04:10:59Z",
+      "side": 1,
+      "message": "made https://crrev.com/c/7462037",
+      "parentUuid": "5716b77e_901e84b5",
+      "range": {
+        "startLine": 615,
+        "startChar": 32,
+        "endLine": 615,
+        "endChar": 42
+      },
+      "revId": "5a2c6d0d07f024d1974f42281b2c4b232fc74504",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "9763fb8e_43cd1081",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1128941
+      },
+      "writtenOn": "2026-01-14T15:58:37Z",
+      "side": 1,
+      "message": "It can be turned off with `tools.shell.inactivityTimeout` but this applies to all commands and it seems better to indicate to gemini that the command is still active in case it actually gets stuck.",
+      "parentUuid": "bab660c2_b7c4c902",
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "9cfc16b8_b33946d4",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 6
@@ -54,6 +72,24 @@
       "writtenOn": "2026-01-14T04:23:07Z",
       "side": 1,
       "message": "const heartbeatPeriod \u003d 30 * time.Second\n\nor make it configurable via flag.Duration?",
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4cb9db64_20b770db",
+        "filename": "siso/subcmd/ninja/quiet.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1128941
+      },
+      "writtenOn": "2026-01-14T15:58:37Z",
+      "side": 1,
+      "message": "I suggested removing the heartbeat flag earlier but if we have a flag then I think we should have just one flag (e.g. `heartbeat_period`) that disables the heartbeat if it\u0027s set to 0.",
+      "parentUuid": "98298782_aeb7d60c",
       "revId": "779d045a5560df246662079c654ee50dd24f1695",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

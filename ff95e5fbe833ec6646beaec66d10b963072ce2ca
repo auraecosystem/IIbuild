@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "045382a4_b0fc5e46",
+        "filename": "siso/build/preproc.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T06:27:38Z",
+      "side": 1,
+      "message": "it keeps overallocated backing array?\nnot sure it\u0027s better or not...",
+      "revId": "ff95e5fbe833ec6646beaec66d10b963072ce2ca",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

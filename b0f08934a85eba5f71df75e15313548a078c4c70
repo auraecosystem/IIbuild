@@ -140,6 +140,24 @@
       "parentUuid": "52661fd1_225a39a5",
       "revId": "b0f08934a85eba5f71df75e15313548a078c4c70",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1cc13dd4_a7b80fd8",
+        "filename": "siso/reapi/merkletree/merkletree.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T06:20:49Z",
+      "side": 1,
+      "message": "I think we can delete both m.lastDir\u003dcur after this line if we add it here as you propose. I was worrying about the error returned from setDir but it seems like that would not influence the logic.",
+      "parentUuid": "b1098e97_92762469",
+      "revId": "b0f08934a85eba5f71df75e15313548a078c4c70",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

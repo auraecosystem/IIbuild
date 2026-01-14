@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4bb0b5b_294ca9b8",
+        "filename": "siso/reapi/merkletree/merkletree.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T04:36:03Z",
+      "side": 1,
+      "message": "use strings.CutPrefix?",
+      "revId": "b0f08934a85eba5f71df75e15313548a078c4c70",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f7921e0f_4984befb",
+        "filename": "siso/reapi/merkletree/merkletree.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T04:36:03Z",
+      "side": 1,
+      "message": "better to preserve lastDir if condition is not met?",
+      "revId": "b0f08934a85eba5f71df75e15313548a078c4c70",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52661fd1_225a39a5",
+        "filename": "siso/reapi/merkletree/merkletree.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T04:36:03Z",
+      "side": 1,
+      "message": "m.lastDir \u003d cur\n?",
+      "revId": "b0f08934a85eba5f71df75e15313548a078c4c70",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

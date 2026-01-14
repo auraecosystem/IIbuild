@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1141b7c9_e19f19d4",
+        "filename": "siso/reapi/merkletree/merkletree.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-14T02:11:06Z",
+      "side": 1,
+      "message": "Can you leave a comment explaining why `lastDir` is useful for the memory allocation, so that it will be easier for us to revisit this optimization later? \n\nIs it assumed that Set() is called sequentially for entries in the same directory?",
+      "range": {
+        "startLine": 33,
+        "startChar": 0,
+        "endLine": 33,
+        "endChar": 17
+      },
+      "revId": "6a80c0a3f876190df473243ab049784473329512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

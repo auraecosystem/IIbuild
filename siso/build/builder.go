@@ -865,6 +865,7 @@ func (b *Builder) uploadBuildNinja(ctx context.Context) {
 	started := time.Now()
 	inputs := b.graph.Filenames()
 	inputs = append(inputs, "args.gn")
+	clog.Infof(ctx, "build ninja inputs %q", inputs)
 	ents, err := b.hashFS.Entries(ctx, filepath.Join(b.path.ExecRoot, b.path.Dir), inputs)
 	if err != nil {
 		clog.Warningf(ctx, "failed to get build files entries: %v", err)

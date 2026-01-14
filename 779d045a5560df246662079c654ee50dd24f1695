@@ -59,6 +59,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "90fe44bf_4c4a663e",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1559627
+      },
+      "writtenOn": "2026-01-14T20:15:13Z",
+      "side": 1,
+      "message": "The spinner isn\u0027t really printing anything since it is supposed to be quiet mode. Changed this to empty string to be more reflective.",
+      "parentUuid": "9cfc16b8_b33946d4",
+      "range": {
+        "startLine": 100,
+        "startChar": 0,
+        "endLine": 100,
+        "endChar": 38
+      },
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "98298782_aeb7d60c",
@@ -94,6 +118,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2dc2e4be_edfa6b4a",
+        "filename": "siso/subcmd/ninja/quiet.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1559627
+      },
+      "writtenOn": "2026-01-14T20:15:13Z",
+      "side": 1,
+      "message": "Done. Updated it so that `--quiet` + `--heartbeat_period_seconds\u003d\u003c\u003e` will print heartbeat.",
+      "parentUuid": "4cb9db64_20b770db",
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1cd1345f_b3d8f610",
@@ -107,6 +149,24 @@
       "writtenOn": "2026-01-14T04:23:07Z",
       "side": 1,
       "message": "```\nticker :\u003d time.Tick(heatbeatPeriod)\nfor {\n   select {\n   case \u003c-ctx.Done():\n      return\n   case \u003c-ticker:\n      fmt.Fprintf(os.Stdout, \".\")\n   }\n}\n```\n?",
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "695f4572_bb84db48",
+        "filename": "siso/subcmd/ninja/quiet.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1559627
+      },
+      "writtenOn": "2026-01-14T20:15:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1cd1345f_b3d8f610",
       "revId": "779d045a5560df246662079c654ee50dd24f1695",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef4facfb_22aa9426",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 618,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T06:23:04Z",
+      "side": 1,
+      "message": "it would not be function about digest,\nso better to copy implementation here\nor use `buf :\u003d make([]byte, e.size); _, err :\u003d io.ReadFull(rd, buf);` or so?",
+      "revId": "576e2f57597bf9d66c323e74c55c39b3065e6d22",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

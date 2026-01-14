@@ -16,6 +16,24 @@
       "message": "```\nzstdDecoderPool :\u003d \u0026sync.Pool{\n  New: func() any { .. },\n}\n```\n?",
       "revId": "c11b26b940b41339fcc9780508e543bf4b10a218",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "152b3bb4_720c18a0",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 503,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T05:37:26Z",
+      "side": 1,
+      "message": "I am using zstdDecoderPool inside the pooled decoder on line 512 to put the decoder back during Close(). What do you think, is there a better way?",
+      "parentUuid": "27b172f2_9ab3f4e0",
+      "revId": "c11b26b940b41339fcc9780508e543bf4b10a218",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

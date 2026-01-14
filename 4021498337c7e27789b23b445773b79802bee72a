@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3c66bae7_55cca78b",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 498,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-14T03:25:07Z",
+      "side": 1,
+      "message": "Can we make it static? I see like 3 more parameters we can send over to achieve this.",
+      "range": {
+        "startLine": 498,
+        "startChar": 5,
+        "endLine": 498,
+        "endChar": 18
+      },
+      "revId": "4021498337c7e27789b23b445773b79802bee72a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6f194eef_adc1b07e",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 557,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-14T03:25:07Z",
+      "side": 1,
+      "message": "This part is quite confusing.",
+      "range": {
+        "startLine": 557,
+        "startChar": 3,
+        "endLine": 557,
+        "endChar": 64
+      },
+      "revId": "4021498337c7e27789b23b445773b79802bee72a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

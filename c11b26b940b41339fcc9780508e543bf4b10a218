@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "27b172f2_9ab3f4e0",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 503,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T04:08:43Z",
+      "side": 1,
+      "message": "```\nzstdDecoderPool :\u003d \u0026sync.Pool{\n  New: func() any { .. },\n}\n```\n?",
+      "revId": "c11b26b940b41339fcc9780508e543bf4b10a218",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

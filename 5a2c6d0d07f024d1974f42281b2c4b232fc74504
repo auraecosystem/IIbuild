@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7f82278_55eed941",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 615,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-01-14T03:32:39Z",
+      "side": 1,
+      "message": "@jwata@google.com should this be `c.stateDir` ?",
+      "range": {
+        "startLine": 615,
+        "startChar": 32,
+        "endLine": 615,
+        "endChar": 42
+      },
+      "revId": "5a2c6d0d07f024d1974f42281b2c4b232fc74504",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

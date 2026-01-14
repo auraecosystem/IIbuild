@@ -73,6 +73,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c9656cbf_ea366452",
+        "filename": "siso/reapi/merkletree/merkletree.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T05:52:45Z",
+      "side": 1,
+      "message": "I\u0027m wondering no need to rest m.lastDir for else case here.",
+      "parentUuid": "0a99b693_88b33dae",
+      "revId": "b0f08934a85eba5f71df75e15313548a078c4c70",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "52661fd1_225a39a5",
         "filename": "siso/reapi/merkletree/merkletree.go",
         "patchSetId": 5

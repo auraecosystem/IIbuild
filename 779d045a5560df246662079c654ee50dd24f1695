@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "bab660c2_b7c4c902",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T04:23:07Z",
+      "side": 1,
+      "message": "can\u0027t control this by prompt or config?\ne.g. \nhttps://docs.coderabbit.ai/cli/gemini-integration",
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "9cfc16b8_b33946d4",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 6
@@ -20,6 +37,40 @@
         "endLine": 100,
         "endChar": 38
       },
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "98298782_aeb7d60c",
+        "filename": "siso/subcmd/ninja/quiet.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T04:23:07Z",
+      "side": 1,
+      "message": "const heartbeatPeriod \u003d 30 * time.Second\n\nor make it configurable via flag.Duration?",
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1cd1345f_b3d8f610",
+        "filename": "siso/subcmd/ninja/quiet.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-14T04:23:07Z",
+      "side": 1,
+      "message": "```\nticker :\u003d time.Tick(heatbeatPeriod)\nfor {\n   select {\n   case \u003c-ctx.Done():\n      return\n   case \u003c-ticker:\n      fmt.Fprintf(os.Stdout, \".\")\n   }\n}\n```\n?",
       "revId": "779d045a5560df246662079c654ee50dd24f1695",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

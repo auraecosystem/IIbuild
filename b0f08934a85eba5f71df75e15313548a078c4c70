@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "1d9cd3cb_9f2d0f8b",
+        "filename": "siso/reapi/merkletree/merkletree.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T05:49:13Z",
+      "side": 1,
+      "message": "Great idea!",
+      "parentUuid": "f4bb0b5b_294ca9b8",
+      "revId": "b0f08934a85eba5f71df75e15313548a078c4c70",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f7921e0f_4984befb",
         "filename": "siso/reapi/merkletree/merkletree.go",
         "patchSetId": 5
@@ -37,6 +55,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0a99b693_88b33dae",
+        "filename": "siso/reapi/merkletree/merkletree.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T05:49:13Z",
+      "side": 1,
+      "message": "Can you elaborate? Do you mean to keep more than the last directory as a cache so we have higher hit rate in case the access pattern is not sequential?",
+      "parentUuid": "f7921e0f_4984befb",
+      "revId": "b0f08934a85eba5f71df75e15313548a078c4c70",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "52661fd1_225a39a5",
         "filename": "siso/reapi/merkletree/merkletree.go",
         "patchSetId": 5
@@ -48,6 +84,24 @@
       "writtenOn": "2026-01-14T04:36:03Z",
       "side": 1,
       "message": "m.lastDir \u003d cur\n?",
+      "revId": "b0f08934a85eba5f71df75e15313548a078c4c70",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b1098e97_92762469",
+        "filename": "siso/reapi/merkletree/merkletree.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T05:49:13Z",
+      "side": 1,
+      "message": "I need to ponder this more. This is exactly why I wanted you to review this 😊",
+      "parentUuid": "52661fd1_225a39a5",
       "revId": "b0f08934a85eba5f71df75e15313548a078c4c70",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

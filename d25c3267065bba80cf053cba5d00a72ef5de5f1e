@@ -53,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a07495db_d95f4793",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T01:32:57Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "81fb8fc4_9cd9b45b",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a3b296da_b0f7b978",
@@ -208,6 +226,24 @@
       "side": 1,
       "message": "Nice! I haven\u0027t heard of AddCleanup. I\u0027ll look into it. Thanks to your question I re-checked the latest zstd library and the issue of leaking go routines when not calling Close on the decoder is gone. So I\u0027ll just remove this.",
       "parentUuid": "07b3cc4b_d8eb7717",
+      "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f9690dfe_64abc1fc",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 512,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T01:32:57Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0793c211_e0d5f40f",
       "revId": "d25c3267065bba80cf053cba5d00a72ef5de5f1e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

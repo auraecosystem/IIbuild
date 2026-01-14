@@ -16,6 +16,24 @@
       "message": "it would not be function about digest,\nso better to copy implementation here\nor use `buf :\u003d make([]byte, e.size); _, err :\u003d io.ReadFull(rd, buf);` or so?",
       "revId": "576e2f57597bf9d66c323e74c55c39b3065e6d22",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "beb25a1f_e5aec9ed",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 618,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T06:25:35Z",
+      "side": 1,
+      "message": "I agree. I didn\u0027t like having it in the digest package. For now I will duplicate the code/inline it since it\u0027s simpler. Maybe if we have more similar calling places that I haven\u0027t found we could have a io/ package in siso?",
+      "parentUuid": "ef4facfb_22aa9426",
+      "revId": "576e2f57597bf9d66c323e74c55c39b3065e6d22",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

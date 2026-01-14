@@ -16,6 +16,24 @@
       "message": "it keeps large backing array even if it shrinks input slice?\nnot sure it\u0027s better or not..",
       "revId": "0446d24406d8696a9fedfaa0938f683561402086",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "27352ae0_2145c646",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 1055,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-14T06:28:24Z",
+      "side": 1,
+      "message": "I had that worry but looking at the profile results this was a win. (Profiled 3 times CPU+Memory). What about https://pkg.go.dev/slices#Clip?",
+      "parentUuid": "25331103_bb647fcc",
+      "revId": "0446d24406d8696a9fedfaa0938f683561402086",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

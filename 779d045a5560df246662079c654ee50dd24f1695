@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9cfc16b8_b33946d4",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-14T00:27:38Z",
+      "side": 1,
+      "message": "This start message doesn\u0027t seem printed on my machine. Is it an issue on my side?",
+      "range": {
+        "startLine": 100,
+        "startChar": 0,
+        "endLine": 100,
+        "endChar": 38
+      },
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "34be8caa_e0524a54",
+        "filename": "siso/subcmd/ninja/quiet.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-14T00:27:38Z",
+      "side": 1,
+      "message": "(Btw, this will end up with printing a lot of dots. It may make sense to have a dedicated --gemini flag or something that is optimized for gemini usage.)",
+      "range": {
+        "startLine": 65,
+        "startChar": 0,
+        "endLine": 65,
+        "endChar": 31
+      },
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -127,7 +127,7 @@ func (fsys *filesystem) markDirExists(dname string) bool {
 }
 
 func (fsys *filesystem) ReadDir(ctx context.Context, execRoot, dname string) (*sync.Map, []string, error) {
-	fullpath := filepath.ToSlash(filepath.Join(execRoot, dname))
+	fullpath := hashfs.MakeFullpath(execRoot, dname)
 	if v, ok := fsys.dircache.Load(fullpath); ok {
 		dc := v.(*dircache)
 		select {

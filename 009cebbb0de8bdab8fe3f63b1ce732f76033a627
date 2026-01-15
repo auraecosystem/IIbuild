@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3efc4324_ca19aeac",
+        "filename": "siso/reapi/digest/digest.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-15T05:21:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a8f5f633_f36757a7",
+      "revId": "009cebbb0de8bdab8fe3f63b1ce732f76033a627",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3ed0d10e_583568b8",
         "filename": "siso/reapi/digest/digest.go",
         "patchSetId": 11
@@ -49,6 +67,24 @@
       "side": 1,
       "message": "👍",
       "parentUuid": "3ed0d10e_583568b8",
+      "revId": "009cebbb0de8bdab8fe3f63b1ce732f76033a627",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b69402ea_ef74ea40",
+        "filename": "siso/reapi/digest/digest.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-15T05:21:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7baec3da_c9ea8deb",
       "revId": "009cebbb0de8bdab8fe3f63b1ce732f76033a627",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d8181590_73fd1349",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 14
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-15T10:51:37Z",
+      "side": 1,
+      "message": "I made the same change, but I\u0027m abandoning mine so please continue working.\nhttps://chromium-review.googlesource.com/c/build/+/7481990",
+      "revId": "d2be6a9655379fed721addce00524254fd348c39",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

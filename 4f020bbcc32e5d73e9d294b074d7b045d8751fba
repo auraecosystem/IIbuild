@@ -16,6 +16,24 @@
       "message": "hmm, perf regression?\nhttps://ci.chromium.org/ui/p/chrome/builders/try/linux-chrome-rel-cog-cache-warmer/58813/overview",
       "revId": "4f020bbcc32e5d73e9d294b074d7b045d8751fba",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "10801564_a5bbd6ee",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T07:48:36Z",
+      "side": 1,
+      "message": "next build is not so slow.\nhttps://ci.chromium.org/ui/p/chrome/builders/try/linux-chrome-rel-cog-cache-warmer/58814/overview\nhmm..",
+      "parentUuid": "66b145b1_8e2eb4cd",
+      "revId": "4f020bbcc32e5d73e9d294b074d7b045d8751fba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

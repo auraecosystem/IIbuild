@@ -37,6 +37,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "fe3ea765_c2842112",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 1128941
+      },
+      "writtenOn": "2026-01-15T02:57:15Z",
+      "side": 1,
+      "message": "\" when --quiet is set and this value is nonzero.\"",
+      "range": {
+        "startLine": 188,
+        "startChar": 129,
+        "endLine": 188,
+        "endChar": 130
+      },
+      "revId": "cefa39d036b0a5d6c339bb0d731f4ba1a582ee08",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e5f00399_6071facf",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 7

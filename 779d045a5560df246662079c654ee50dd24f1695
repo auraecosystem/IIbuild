@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "9446ab41_d49bfe4a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1128941
+      },
+      "writtenOn": "2026-01-15T02:57:15Z",
+      "side": 1,
+      "message": "That setting can\u0027t be changed dynamically through the prompt since it\u0027s not a parameter to the function to run shell commands. It also can\u0027t be configured on a per-command basis.\n\nThe heartbeat is infrequent so it shouldn\u0027t consume too many tokens.\n\nIf the API changes we can consider removing the heartbeat code.",
+      "parentUuid": "ba016786_d03a4679",
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "9cfc16b8_b33946d4",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 6

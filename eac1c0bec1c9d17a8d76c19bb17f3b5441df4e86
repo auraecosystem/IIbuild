@@ -20,6 +20,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "019a80dd_a47d78c4",
+        "filename": "siso/scandeps/fsview.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 348,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-15T07:11:52Z",
+      "side": 1,
+      "message": "Use slices.Clone for this?\nhttps://pkg.go.dev/slices#Clone",
+      "range": {
+        "startLine": 348,
+        "startChar": 10,
+        "endLine": 348,
+        "endChar": 42
+      },
+      "revId": "eac1c0bec1c9d17a8d76c19bb17f3b5441df4e86",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "08473113_a0bb19f3",
         "filename": "siso/scandeps/fsview.go",
         "patchSetId": 2

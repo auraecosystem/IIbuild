@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "188450ae_5e3f9f41",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 498,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-15T07:25:41Z",
+      "side": 1,
+      "message": "Hmm, that would look less clear which parameters are important. Let me keep this stateful for now.",
+      "parentUuid": "3c66bae7_55cca78b",
+      "range": {
+        "startLine": 498,
+        "startChar": 5,
+        "endLine": 498,
+        "endChar": 18
+      },
+      "revId": "4021498337c7e27789b23b445773b79802bee72a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6f194eef_adc1b07e",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-01-14T03:25:07Z",
       "side": 1,
       "message": "This part is quite confusing.",
+      "range": {
+        "startLine": 557,
+        "startChar": 3,
+        "endLine": 557,
+        "endChar": 64
+      },
+      "revId": "4021498337c7e27789b23b445773b79802bee72a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad73a628_2571b68a",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 557,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-15T07:25:41Z",
+      "side": 1,
+      "message": "Yeah, it is. But it comes from the original code.",
+      "parentUuid": "6f194eef_adc1b07e",
       "range": {
         "startLine": 557,
         "startChar": 3,

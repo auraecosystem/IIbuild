@@ -41,6 +41,48 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0f608054_8b5823bd",
+        "filename": "siso/scandeps/fsview.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 348,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-15T07:24:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "019a80dd_a47d78c4",
+      "range": {
+        "startLine": 348,
+        "startChar": 10,
+        "endLine": 348,
+        "endChar": 42
+      },
+      "revId": "eac1c0bec1c9d17a8d76c19bb17f3b5441df4e86",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "afecb106_41b275ab",
+        "filename": "siso/scandeps/fsview.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 348,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-15T07:24:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3a04c392_7a6ea752",
+      "revId": "eac1c0bec1c9d17a8d76c19bb17f3b5441df4e86",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "08473113_a0bb19f3",
@@ -54,6 +96,24 @@
       "writtenOn": "2026-01-15T07:11:20Z",
       "side": 1,
       "message": "stack \u003d append(stack, fv.inputDeps[v]...)\n?",
+      "revId": "eac1c0bec1c9d17a8d76c19bb17f3b5441df4e86",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b0893988_d527ba93",
+        "filename": "siso/scandeps/fsview.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 358,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-15T07:24:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "08473113_a0bb19f3",
       "revId": "eac1c0bec1c9d17a8d76c19bb17f3b5441df4e86",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

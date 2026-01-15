@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "72ffa481_64fa87e3",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T01:41:32Z",
+      "side": 1,
+      "message": "I understand it is needed to make tests in parallel, but\nI\u0027m not sure it\u0027s good as it makes slightly different condition between tests and real use case (i.e. test uses absolute path but real uses relative path in various code path)....",
+      "revId": "9d7fe8ea9268e74e27f1c87c1d770b75155c3a71",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

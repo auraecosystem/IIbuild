@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"compress/flate"
 	"context"
 	"errors"
@@ -711,6 +712,17 @@ func readAll(ctx context.Context, data digest.Data) ([]byte, error) {
 			return err
 		}
 		defer r.Close()
+		size := data.Digest().SizeBytes
+		if size > 0 {
+			var b bytes.Buffer
+			b.Grow(int(size))
+			_, err := b.ReadFrom(r)
+			if err != nil {
+				return err
+			}
+			buf = b.Bytes()
+			return nil
+		}
 		buf, err = io.ReadAll(r)
 		return err
 	})

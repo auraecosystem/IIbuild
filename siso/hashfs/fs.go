@@ -615,7 +615,15 @@ func (hfs *HashFS) ReadFile(ctx context.Context, root, fname string) ([]byte, er
 		return nil, fmt.Errorf("readfile %s: %w", fname, err)
 	}
 	defer rd.Close()
-	buf, err := io.ReadAll(rd)
+	var buf []byte
+	if e.size > 0 {
+		var b bytes.Buffer
+		b.Grow(int(e.size))
+		_, err = b.ReadFrom(rd)
+		buf = b.Bytes()
+	} else {
+		buf, err = io.ReadAll(rd)
+	}
 	if log.V(1) {
 		clog.Infof(ctx, "readfile(disk) %s: %v", fname, err)
 	}

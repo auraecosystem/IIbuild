@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3a04c392_7a6ea752",
+        "filename": "siso/scandeps/fsview.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 348,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T07:11:20Z",
+      "side": 1,
+      "message": "stack :\u003d slices.Clone(visits)\n?",
+      "revId": "eac1c0bec1c9d17a8d76c19bb17f3b5441df4e86",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "08473113_a0bb19f3",
+        "filename": "siso/scandeps/fsview.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 358,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T07:11:20Z",
+      "side": 1,
+      "message": "stack \u003d append(stack, fv.inputDeps[v]...)\n?",
+      "revId": "eac1c0bec1c9d17a8d76c19bb17f3b5441df4e86",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

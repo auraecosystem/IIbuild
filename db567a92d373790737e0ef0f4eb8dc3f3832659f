@@ -16,6 +16,24 @@
       "message": "\u003c\u003d 0 \n?",
       "revId": "db567a92d373790737e0ef0f4eb8dc3f3832659f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4bb66cc2_e82d373a",
+        "filename": "siso/reapi/digest/digest.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-15T05:24:44Z",
+      "side": 1,
+      "message": "Oops! Fixed.",
+      "parentUuid": "de3d8bbe_730dce22",
+      "revId": "db567a92d373790737e0ef0f4eb8dc3f3832659f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

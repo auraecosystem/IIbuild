@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a8f5f633_f36757a7",
+        "filename": "siso/reapi/digest/digest.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T05:00:59Z",
+      "side": 1,
+      "message": "```\nif d.Digest().SizeBytes \u003c\u003d 0 {\n   return nil, nil\n}\n```\n?",
+      "revId": "009cebbb0de8bdab8fe3f63b1ce732f76033a627",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3ed0d10e_583568b8",
+        "filename": "siso/reapi/digest/digest.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T05:00:59Z",
+      "side": 1,
+      "message": "if size checked above, it\u0027s unnecessary,\nso maybe ok to inline this in DataToBytes ?",
+      "revId": "009cebbb0de8bdab8fe3f63b1ce732f76033a627",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

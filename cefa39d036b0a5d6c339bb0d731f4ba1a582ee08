@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "498e350e_7f240451",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T01:11:53Z",
+      "side": 1,
+      "message": "use time.Duration and drop seconds.\n\nheartbeatPeriod time.Duration",
+      "revId": "cefa39d036b0a5d6c339bb0d731f4ba1a582ee08",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bc9d8334_02885be0",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T01:11:53Z",
+      "side": 1,
+      "message": "flagSet.DurationVar(\u0026c.heartbeatPeriod, \"heartbeat_period\", 0, \"..",
+      "revId": "cefa39d036b0a5d6c339bb0d731f4ba1a582ee08",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e5f00399_6071facf",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 99,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T01:11:53Z",
+      "side": 1,
+      "message": "heatbeatPeriod: c.heatbeatPeriod,",
+      "revId": "cefa39d036b0a5d6c339bb0d731f4ba1a582ee08",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

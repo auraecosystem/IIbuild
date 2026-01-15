@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ba016786_d03a4679",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T01:11:53Z",
+      "side": 1,
+      "message": "can\u0027t we prompt that for specific task\u0027s case?\n\nwon\u0027t heartbeat \".\" be consumed as token and affect AI\u0027s input?",
+      "parentUuid": "9763fb8e_43cd1081",
+      "revId": "779d045a5560df246662079c654ee50dd24f1695",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "9cfc16b8_b33946d4",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 6

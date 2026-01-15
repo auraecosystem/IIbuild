@@ -41,6 +41,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "67a3e55c_5241842f",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 623,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-15T10:29:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3da045b5_5f79d173",
+      "range": {
+        "startLine": 620,
+        "startChar": 0,
+        "endLine": 623,
+        "endChar": 17
+      },
+      "revId": "7c4c43c9ab2e7e2484a48011f4107ba99e36fa96",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "50f5a198_c03c604a",
@@ -58,6 +82,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "50b5b8dd_71bc95b5",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 715,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-15T10:29:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "50f5a198_c03c604a",
+      "revId": "7c4c43c9ab2e7e2484a48011f4107ba99e36fa96",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bb31e51e_d07716ba",
@@ -71,6 +113,24 @@
       "writtenOn": "2026-01-15T08:10:57Z",
       "side": 1,
       "message": "Preallocate buf and use https://pkg.go.dev/io#ReadFull?",
+      "revId": "7c4c43c9ab2e7e2484a48011f4107ba99e36fa96",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "38afa513_8aeffacf",
+        "filename": "siso/reapi/digest/digest.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 164,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-15T10:29:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bb31e51e_d07716ba",
       "revId": "7c4c43c9ab2e7e2484a48011f4107ba99e36fa96",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

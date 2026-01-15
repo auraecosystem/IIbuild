@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "675f6956_5a49cd26",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1559627
+      },
+      "writtenOn": "2026-01-15T21:35:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "498e350e_7f240451",
+      "revId": "cefa39d036b0a5d6c339bb0d731f4ba1a582ee08",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bc9d8334_02885be0",
@@ -58,6 +76,48 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "164e1fb0_03b2e061",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 1559627
+      },
+      "writtenOn": "2026-01-15T21:35:45Z",
+      "side": 1,
+      "message": "Neat. Never knew this was an option. Thanks much!!!",
+      "parentUuid": "bc9d8334_02885be0",
+      "revId": "cefa39d036b0a5d6c339bb0d731f4ba1a582ee08",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b86f8ab6_dab8b708",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 1559627
+      },
+      "writtenOn": "2026-01-15T21:35:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fe3ea765_c2842112",
+      "range": {
+        "startLine": 188,
+        "startChar": 129,
+        "endLine": 188,
+        "endChar": 130
+      },
+      "revId": "cefa39d036b0a5d6c339bb0d731f4ba1a582ee08",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e5f00399_6071facf",
@@ -71,6 +131,24 @@
       "writtenOn": "2026-01-15T01:11:53Z",
       "side": 1,
       "message": "heatbeatPeriod: c.heatbeatPeriod,",
+      "revId": "cefa39d036b0a5d6c339bb0d731f4ba1a582ee08",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7532cfbb_d580e3b0",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 99,
+      "author": {
+        "id": 1559627
+      },
+      "writtenOn": "2026-01-15T21:35:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e5f00399_6071facf",
       "revId": "cefa39d036b0a5d6c339bb0d731f4ba1a582ee08",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -16,6 +16,24 @@
       "message": "Why is time.Now() not used here?",
       "revId": "223efa6702dee1077f93e142b7269978c4c9f9d1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "803eaea4_14dcd418",
+        "filename": "siso/subcmd/ninja/e2etests/invalidatedfile_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-01-15T05:06:18Z",
+      "side": 1,
+      "message": "Using time.Now() works, but I think there are pros and cons, I think using a faked time makes the intention clearer that the test doesn\u0027t really the \"now\" time, it just needs a time that is later than the file\u0027s modification time.\n\nWhich do you prefer?",
+      "parentUuid": "84bef901_1d1c3fa5",
+      "revId": "223efa6702dee1077f93e142b7269978c4c9f9d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

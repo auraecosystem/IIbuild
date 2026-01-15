@@ -22,6 +22,30 @@
       },
       "revId": "1c78807f443e5c9f848f6246ce3a39f59ce90a1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7129f9be_32991d42",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-15T02:16:32Z",
+      "side": 1,
+      "message": "I was considering this but we don\u0027t handle the error anywhere. There isn\u0027t anything to handle other than not returning it to the pool I think. Also the error can only happen if someone called .Close on the decoder which we don\u0027t do. We could add a debug log just in case to catch if someone calls Close in the future.",
+      "parentUuid": "792dca66_393bfd68",
+      "range": {
+        "startLine": 160,
+        "startChar": 9,
+        "endLine": 160,
+        "endChar": 12
+      },
+      "revId": "1c78807f443e5c9f848f6246ce3a39f59ce90a1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d046bd6b_5219ab1d",
+        "filename": "siso/scandeps/fs.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-15T05:06:36Z",
+      "side": 1,
+      "message": "rather than 2 atomic operations,\nbetter to keep next *dircache in fsys, and replace it with new one when it successfully stored?",
+      "revId": "c8fcf49e4ff69f09c14ea7002b185cf852270cbb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

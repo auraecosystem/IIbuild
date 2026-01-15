@@ -711,6 +711,15 @@ func readAll(ctx context.Context, data digest.Data) ([]byte, error) {
 			return err
 		}
 		defer r.Close()
+		size := data.Digest().SizeBytes
+		if size > 0 {
+			buf = make([]byte, size)
+			_, err := io.ReadFull(r, buf)
+			if err != nil {
+				return err
+			}
+			return nil
+		}
 		buf, err = io.ReadAll(r)
 		return err
 	})

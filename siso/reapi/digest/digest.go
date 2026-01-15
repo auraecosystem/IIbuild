@@ -161,6 +161,15 @@ func DataToBytes(ctx context.Context, d Data) ([]byte, error) {
 			return err
 		}
 		defer f.Close()
+		size := d.digest.SizeBytes
+		if size > 0 {
+			buf = make([]byte, size)
+			_, err := io.ReadFull(f, buf)
+			if err != nil {
+				return err
+			}
+			return nil
+		}
 		buf, err = io.ReadAll(f)
 		return err
 	})

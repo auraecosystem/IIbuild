@@ -81,6 +81,24 @@
       "parentUuid": "ca5b182c_33564284",
       "revId": "2dd12c84a381eae41a24e5ba5574d1ddbbd22e02",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "154cf15e_26a6a1a9",
+        "filename": "siso/scandeps/fsview.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 349,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-15T06:16:43Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "58b81359_94ba1e54",
+      "revId": "2dd12c84a381eae41a24e5ba5574d1ddbbd22e02",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

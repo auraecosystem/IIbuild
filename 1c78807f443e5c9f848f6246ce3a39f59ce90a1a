@@ -46,6 +46,30 @@
       },
       "revId": "1c78807f443e5c9f848f6246ce3a39f59ce90a1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3de95c94_e8fb733a",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-15T02:32:49Z",
+      "side": 1,
+      "message": "Close is called in\nhttps://source.chromium.org/chromium/build/+/main:siso/reapi/cas.go;l\u003d239;drc\u003d1c78807f443e5c9f848f6246ce3a39f59ce90a1a\nhttps://source.chromium.org/chromium/build/+/main:siso/reapi/cache.go;l\u003d102;drc\u003d7082ec79b43521c5bcf1a61e540264e0b8193914\n?\n\nAlso I think it is better to decide in caller whether we don\u0027t handle error or not instead of inside of Close?\nAlso better to call Close if you don\u0027t put back this to pool?",
+      "parentUuid": "7129f9be_32991d42",
+      "range": {
+        "startLine": 160,
+        "startChar": 9,
+        "endLine": 160,
+        "endChar": 12
+      },
+      "revId": "1c78807f443e5c9f848f6246ce3a39f59ce90a1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

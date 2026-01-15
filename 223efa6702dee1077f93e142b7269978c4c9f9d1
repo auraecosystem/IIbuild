@@ -52,6 +52,24 @@
       "parentUuid": "803eaea4_14dcd418",
       "revId": "223efa6702dee1077f93e142b7269978c4c9f9d1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a08a10a_e6f0bfda",
+        "filename": "siso/subcmd/ninja/e2etests/invalidatedfile_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-01-15T05:22:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bf2db5c1_949a3ef4",
+      "revId": "223efa6702dee1077f93e142b7269978c4c9f9d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

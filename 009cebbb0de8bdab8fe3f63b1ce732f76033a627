@@ -33,6 +33,24 @@
       "message": "if size checked above, it\u0027s unnecessary,\nso maybe ok to inline this in DataToBytes ?",
       "revId": "009cebbb0de8bdab8fe3f63b1ce732f76033a627",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7baec3da_c9ea8deb",
+        "filename": "siso/reapi/digest/digest.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-15T05:02:26Z",
+      "side": 1,
+      "message": "👍",
+      "parentUuid": "3ed0d10e_583568b8",
+      "revId": "009cebbb0de8bdab8fe3f63b1ce732f76033a627",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

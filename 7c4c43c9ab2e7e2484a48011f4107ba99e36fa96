@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "38616aa2_5632464d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-15T10:52:09Z",
+      "side": 1,
+      "message": "I made the same change, but I\u0027m abandoning mine so please continue working.",
+      "parentUuid": "f4ba5e14_0b2ba40c",
+      "revId": "7c4c43c9ab2e7e2484a48011f4107ba99e36fa96",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3da045b5_5f79d173",

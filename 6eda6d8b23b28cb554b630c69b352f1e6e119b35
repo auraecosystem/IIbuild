@@ -34,6 +34,24 @@
       "parentUuid": "db8216fc_407eb545",
       "revId": "6eda6d8b23b28cb554b630c69b352f1e6e119b35",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f2f72303_804b11ff",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-01-15T06:35:47Z",
+      "side": 1,
+      "message": "It won\u0027t let me upload the other CLs yet because this CL isn\u0027t submitted, but it as simple as writing `include build:/BUILD_OWNERS` in an owners file.\n\nDocumentation: https://gerrit.googlesource.com/plugins/find-owners/+/master/src/main/resources/Documentation/syntax.md#:~:text\u003dAn%20OWNERS%20file%20can%20include%20another%20file%20with%20the%20include%20filePath%20or%20include%20project%3AfilePath%20line.%20When%20the%20project%3A%20is%20not%20specified%2C%20the%20OWNERS%20file%27s%20project%20is%20used.%20The%20included%20file%20is%20given%20with%20the%20filePath.",
+      "parentUuid": "02a98224_53c53c9e",
+      "revId": "6eda6d8b23b28cb554b630c69b352f1e6e119b35",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -16,6 +16,24 @@
       "message": "need to use constant port?\n\ncan\u0027t find unused port dynamically?",
       "revId": "3fbe54c1feca572eaaee96d317652cc2fca26d26",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ee1708fb_a0aaa086",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-15T02:17:54Z",
+      "side": 1,
+      "message": "Well not impossible but it will be quite annoying to do on Windows as we have to use netstat and text parsing, which is a bit of an overkill for what we are trying to achieve here.",
+      "parentUuid": "8bd450b9_9c70210c",
+      "revId": "3fbe54c1feca572eaaee96d317652cc2fca26d26",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

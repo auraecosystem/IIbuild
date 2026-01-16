@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "22ab3a11_508a91d2",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 334,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-16T05:12:14Z",
+      "side": 1,
+      "message": "Does this still keep most CPU busy as intended in this test?",
+      "range": {
+        "startLine": 334,
+        "startChar": 4,
+        "endLine": 334,
+        "endChar": 19
+      },
+      "revId": "7067d10d3572c3946dfbb01ad3e4bc010138b5ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

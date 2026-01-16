@@ -52,6 +52,24 @@
       "parentUuid": "6ac93a90_aed348f8",
       "revId": "84c7579665ed1abb438c6df3a93ce2530a5b881a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d3ec21f7_e7ac5d68",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 512,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-16T06:36:29Z",
+      "side": 1,
+      "message": "we don\u0027t use concurrent streaming, so just fine with WithDecoderConcurrency(1) ?",
+      "parentUuid": "c5de45e4_4c13b900",
+      "revId": "84c7579665ed1abb438c6df3a93ce2530a5b881a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

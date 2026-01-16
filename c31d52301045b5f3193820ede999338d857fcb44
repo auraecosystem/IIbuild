@@ -52,6 +52,24 @@
       "parentUuid": "ec3861b0_f0356a66",
       "revId": "c31d52301045b5f3193820ede999338d857fcb44",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f9d9688_4a2a77e0",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-16T06:12:16Z",
+      "side": 1,
+      "message": "Decoder is not removable because pooledDecoder also has Close function which is this function. So if we remove Decoder, that causes infinite recurision here.",
+      "parentUuid": "a1ec4c95_e5667d4b",
+      "revId": "c31d52301045b5f3193820ede999338d857fcb44",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ],
   "submitRequirementResults": [

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "53cca150_ebadde42",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1058,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-16T09:52:06Z",
+      "side": 0,
+      "message": "Hmm, I think this is intentional to release unused capacity in slice. Can we rather add such comment here?",
+      "range": {
+        "startLine": 1058,
+        "startChar": 2,
+        "endLine": 1058,
+        "endChar": 35
+      },
+      "revId": "b2b2d64083486f773fa81ff7b32e34cf3ab39d6f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

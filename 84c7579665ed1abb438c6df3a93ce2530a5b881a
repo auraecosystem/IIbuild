@@ -88,6 +88,24 @@
       "parentUuid": "c5de45e4_4c13b900",
       "revId": "84c7579665ed1abb438c6df3a93ce2530a5b881a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6615d36c_1de4c1a4",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 512,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-16T07:41:31Z",
+      "side": 1,
+      "message": "I found this \"No goroutines created, unless streaming, and auto-closed at error/EOF.\" so I am assuming now no more dangling go routines. So I think we can revert this to default. In general I would prefer if siso would manage concurrency but this library in particular seems to benefit a lot from internal concurrency.",
+      "parentUuid": "b3a14d4d_fc0046a6",
+      "revId": "84c7579665ed1abb438c6df3a93ce2530a5b881a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

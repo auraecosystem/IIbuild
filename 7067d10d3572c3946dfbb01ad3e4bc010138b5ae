@@ -90,6 +90,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "46864af5_955ea285",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 333,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-01-16T06:16:11Z",
+      "side": 1,
+      "message": "And I also tried to reproduce the issue by comparing keeping and removing this count.Load for loop, without it, the test fails ~3/100 times, with it, the test fails ~10/100 times, so it\u0027s still helpful to keep it to increase the likelyhood of triggering the race condition.",
+      "parentUuid": "9b6a49fc_eaa3d578",
+      "revId": "7067d10d3572c3946dfbb01ad3e4bc010138b5ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "22ab3a11_508a91d2",

@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "6e5b16ad_6e111446",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 333,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-01-16T06:08:56Z",
+      "side": 1,
+      "message": "I tried to reproduce the issue in https://crrev.com/c/4560535, so the conclusion is that, the test doesn\u0027t deterministically reproduce it, but it still catches the issue when running 100 times, and the symptoms shows up as being flaky.\n\nI think this is expected as like the strategy to saturating the cpu to trigger racing is a best effort at the fundamental level, and in order to catch the issue deterministically, we need to design a different test.\n\nI can look into that separately, but this CL itself should still be valid as it makes the test runnable under the -race flag and still able to catch a previously known issue like https://crrev.com/c/4560535 by running multiple times.",
+      "parentUuid": "66b3d062_fa44dd78",
+      "revId": "7067d10d3572c3946dfbb01ad3e4bc010138b5ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "22ab3a11_508a91d2",
         "filename": "siso/hashfs/fs_test.go",
         "patchSetId": 1

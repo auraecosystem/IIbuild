@@ -1037,8 +1037,7 @@ func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 	// need to dedup input with different case in intermediate dir on win and mac?
 	caseInsensitive := cmd.Platform["OSFamily"] == "Windows"
 	m := make(map[string]string, len(cmd.Inputs))
-	lenBefore := len(cmd.Inputs)
-	inputs := cmd.Inputs[:0]
+	j := 0
 	for _, input := range cmd.Inputs {
 		key := input
 		if caseInsensitive {
@@ -1051,14 +1050,10 @@ func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 			continue
 		}
 		m[key] = input
-		inputs = append(inputs, input)
+		cmd.Inputs[j] = input
+		j++
 	}
-	lenAfter := len(inputs)
-	if lenBefore != lenAfter {
-		cmd.Inputs = slices.Clone(inputs)
-	} else {
-		cmd.Inputs = inputs
-	}
+	cmd.Inputs = cmd.Inputs[:j]
 }
 
 // outputs processes step's outputs.

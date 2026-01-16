@@ -34,6 +34,24 @@
       "parentUuid": "69b4f95d_c81b894d",
       "revId": "84c7579665ed1abb438c6df3a93ce2530a5b881a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c5de45e4_4c13b900",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 512,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-16T06:30:26Z",
+      "side": 1,
+      "message": "Is it problematic to keep running such go routines when we reset decoder?",
+      "parentUuid": "6ac93a90_aed348f8",
+      "revId": "84c7579665ed1abb438c6df3a93ce2530a5b881a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

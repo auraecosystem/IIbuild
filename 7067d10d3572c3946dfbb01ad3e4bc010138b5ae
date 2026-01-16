@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "66b3d062_fa44dd78",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 333,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-01-16T05:46:45Z",
+      "side": 1,
+      "message": "I understand the concern about maintaining high congestion. However, I think there is a critical distinction here between \"keeping the CPU busy\" and \"starving the scheduler.\"\n\nGosched keeps CPUs busy, runtime.Gosched() does not sleep or idle the CPU, it simply yields the current processor and puts the goroutine back at the end of the global run queue, so if there is no other work, this goroutine runs again immediately, which ensures we still keep the CPUs 100% saturated, creating the desired congestion/noise.\n\nAdditionally, I think creating CPU noise is a valid strategy, but it is effectively a \"best effort\" heuristic to increase the likelihood of a context switch happening at a bad time. There is no guarantee that busy CPUs will trigger the race even if it\u0027s kept busy.",
+      "parentUuid": "3b41123e_dec9885d",
+      "revId": "7067d10d3572c3946dfbb01ad3e4bc010138b5ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "22ab3a11_508a91d2",
         "filename": "siso/hashfs/fs_test.go",
         "patchSetId": 1
@@ -49,6 +67,30 @@
       "writtenOn": "2026-01-16T05:12:14Z",
       "side": 1,
       "message": "Does this still keep most CPU busy as intended in this test?",
+      "range": {
+        "startLine": 334,
+        "startChar": 4,
+        "endLine": 334,
+        "endChar": 19
+      },
+      "revId": "7067d10d3572c3946dfbb01ad3e4bc010138b5ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fa03d31b_4bdaaa8a",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 334,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-01-16T05:46:45Z",
+      "side": 1,
+      "message": "Please see reply to the other comment.",
+      "parentUuid": "22ab3a11_508a91d2",
       "range": {
         "startLine": 334,
         "startChar": 4,

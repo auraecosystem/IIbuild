@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "69b4f95d_c81b894d",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 512,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-16T05:51:41Z",
+      "side": 1,
+      "message": "I think it would spawn goroutines when concurrency is not 1,\nand left goroutine running without close when it puts into pool?",
+      "revId": "84c7579665ed1abb438c6df3a93ce2530a5b881a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

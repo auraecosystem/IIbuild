@@ -70,6 +70,24 @@
       "parentUuid": "c5de45e4_4c13b900",
       "revId": "84c7579665ed1abb438c6df3a93ce2530a5b881a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b3a14d4d_fc0046a6",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 512,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-16T06:36:51Z",
+      "side": 1,
+      "message": "If original issue was that if the pool shrinks then those go routines keep a reference to the decoder and hence prevent cleanup. Give me a little bit more. I\u0027ll check the library repository again in a bit.",
+      "parentUuid": "c5de45e4_4c13b900",
+      "revId": "84c7579665ed1abb438c6df3a93ce2530a5b881a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

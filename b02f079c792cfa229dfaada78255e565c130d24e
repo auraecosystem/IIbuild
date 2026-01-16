@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "910b3c5d_7821df96",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 13
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-16T03:17:28Z",
+      "side": 1,
+      "message": "Good catch! After refactoring nothing was left of this function. Fixed.",
+      "parentUuid": "5090c55b_7ea5ff69",
+      "range": {
+        "startLine": 9,
+        "startChar": 12,
+        "endLine": 9,
+        "endChar": 26
+      },
+      "revId": "b02f079c792cfa229dfaada78255e565c130d24e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d04ebb79_8c23c533",
@@ -37,6 +61,24 @@
       "writtenOn": "2026-01-15T08:16:28Z",
       "side": 1,
       "message": "Why not use io.ReadFull with preallocated slice?",
+      "revId": "b02f079c792cfa229dfaada78255e565c130d24e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "34a5c7fa_a7769bbd",
+        "filename": "siso/reapi/digest/digest.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-16T03:17:28Z",
+      "side": 1,
+      "message": "Good idea! That\u0027s better.",
+      "parentUuid": "d04ebb79_8c23c533",
       "revId": "b02f079c792cfa229dfaada78255e565c130d24e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

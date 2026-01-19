@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2cd66d54_5ffbf9f9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-19T09:18:09Z",
+      "side": 1,
+      "message": "ah, don\u0027t land until b/476821630 resolved.",
+      "revId": "0a53ee0f1fde740a5c3a16d76e15fd0f39247fb8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

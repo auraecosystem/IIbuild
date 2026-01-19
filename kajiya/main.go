@@ -23,7 +23,6 @@ import (
 	"strings"
 	"syscall"
 
-	"github.com/google/uuid"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/reflection"
@@ -87,10 +86,6 @@ func run() int {
 		slog.Error("invalid sandbox strategy", "name", *sandboxStrategy)
 		flag.Usage()
 	}
-
-	// Enable the internal randomness pool for UUID generation, which can improve
-	// performance when generating many UUIDs.
-	uuid.EnableRandPool()
 
 	// Reset the umask to a known value, so we know which permissions newly
 	// created files and directories will have.

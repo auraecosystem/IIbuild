@@ -140,11 +140,7 @@ func (s *Service) execute(request *repb.ExecuteRequest, _ *repb.RequestMetadata,
 	}
 
 	// Generate a unique identifier for this operation.
-	opName, err := uuid.NewV7()
-	if err != nil {
-		return err
-	}
-
+	opName := uuidgen.NewV7()
 	actionDigest, err := digest.NewFromProto(request.ActionDigest)
 	if err != nil {
 		return status.Error(codes.InvalidArgument, err.Error())

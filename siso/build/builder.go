@@ -1035,30 +1035,39 @@ func isCanceled(ctx context.Context, err error) bool {
 // TODO(b/275452106): support Mac worker
 func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 	// need to dedup input with different case in intermediate dir on win and mac?
-	caseInsensitive := cmd.Platform["OSFamily"] == "Windows"
-	m := make(map[string]string, len(cmd.Inputs))
-	lenBefore := len(cmd.Inputs)
-	inputs := cmd.Inputs[:0]
-	for _, input := range cmd.Inputs {
-		key := input
-		if caseInsensitive {
-			key = strings.ToLower(input)
-		}
-		if s, found := m[key]; found {
+	if cmd.Platform["OSFamily"] == "Windows" {
+		dedupInputsCaseInsensitive(ctx, cmd)
+		return
+	}
+	dedupInputsCaseSensitive(ctx, cmd)
+}
+
+func dedupInputsCaseInsensitive(ctx context.Context, cmd *execute.Cmd) {
+	slices.SortFunc(cmd.Inputs, func(a, b string) int {
+		return strings.Compare(strings.ToLower(a), strings.ToLower(b))
+	})
+	cmd.Inputs = slices.CompactFunc(cmd.Inputs, func(a, b string) bool {
+		if strings.EqualFold(a, b) {
 			if log.V(1) {
-				clog.Infof(ctx, "dedup input %s (%s)", input, s)
+				clog.Infof(ctx, "dedup input %s (%s)", b, a)
 			}
-			continue
+			return true
 		}
-		m[key] = input
-		inputs = append(inputs, input)
-	}
-	lenAfter := len(inputs)
-	if lenBefore != lenAfter {
-		cmd.Inputs = slices.Clone(inputs)
-	} else {
-		cmd.Inputs = inputs
-	}
+		return false
+	})
+}
+
+func dedupInputsCaseSensitive(ctx context.Context, cmd *execute.Cmd) {
+	slices.Sort(cmd.Inputs)
+	cmd.Inputs = slices.CompactFunc(cmd.Inputs, func(a, b string) bool {
+		if a == b {
+			if log.V(1) {
+				clog.Infof(ctx, "dedup input %s (%s)", b, a)
+			}
+			return true
+		}
+		return false
+	})
 }
 
 // outputs processes step's outputs.

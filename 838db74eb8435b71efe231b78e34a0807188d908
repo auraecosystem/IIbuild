@@ -20,6 +20,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3957941b_eefe1777",
+        "filename": "siso/subcmd/sandbox/sandbox.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-20T08:25:22Z",
+      "side": 1,
+      "message": "Can\u0027t this just be like this?\n\n```\nif c.cleanup {\n  defer jail.Close()\n}\n```",
+      "range": {
+        "startLine": 90,
+        "startChar": 0,
+        "endLine": 93,
+        "endChar": 19
+      },
+      "revId": "838db74eb8435b71efe231b78e34a0807188d908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4286ff00_6dc7367f",
         "filename": "siso/toolsupport/nsjailutil/nsjail.go",
         "patchSetId": 3

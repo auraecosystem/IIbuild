@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ff3a5443_e2937623",
+        "filename": "kajiya/main.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T02:22:09Z",
+      "side": 1,
+      "message": "ok to proceed?\nno need to return 2 from here?",
+      "revId": "25186dae3581fc04f871e32e2afe2054c4b175da",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "11014378_dc1e847b",
+        "filename": "kajiya/main.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T02:22:09Z",
+      "side": 1,
+      "message": "ok to proceed?\nno need to return 2 from here?",
+      "revId": "25186dae3581fc04f871e32e2afe2054c4b175da",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

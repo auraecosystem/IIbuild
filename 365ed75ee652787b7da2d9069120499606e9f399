@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "05de0af6_18e3a0c1",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T01:44:03Z",
+      "side": 1,
+      "message": "better to annotate it\u0027s error in action digest?",
+      "revId": "365ed75ee652787b7da2d9069120499606e9f399",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "93c5d825_857ff84d",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 182,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T01:44:03Z",
+      "side": 1,
+      "message": "might be better to have a func to send stage (L182-L188, and L199-L205)?",
+      "revId": "365ed75ee652787b7da2d9069120499606e9f399",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

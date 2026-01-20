@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3be35418_94a1a955",
+        "filename": "siso/subcmd/sandbox/sandbox.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T08:43:58Z",
+      "side": 1,
+      "message": "no nsjail would fail?",
+      "parentUuid": "6680011e_65b7a7df",
+      "revId": "838db74eb8435b71efe231b78e34a0807188d908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3957941b_eefe1777",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-01-20T08:25:22Z",
       "side": 1,
       "message": "Can\u0027t this just be like this?\n\n```\nif c.cleanup {\n  defer jail.Close()\n}\n```",
+      "range": {
+        "startLine": 90,
+        "startChar": 0,
+        "endLine": 93,
+        "endChar": 19
+      },
+      "revId": "838db74eb8435b71efe231b78e34a0807188d908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5fc50da3_8345581b",
+        "filename": "siso/subcmd/sandbox/sandbox.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T08:43:58Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3957941b_eefe1777",
       "range": {
         "startLine": 90,
         "startChar": 0,
@@ -64,6 +106,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad811a5a_7a6d2db4",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T08:43:58Z",
+      "side": 1,
+      "message": "no such struct in Android\u0027s NsJail configuration.\nsee http://ag/36083741",
+      "parentUuid": "4286ff00_6dc7367f",
+      "range": {
+        "startLine": 31,
+        "startChar": 0,
+        "endLine": 32,
+        "endChar": 21
+      },
+      "revId": "838db74eb8435b71efe231b78e34a0807188d908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0693abea_6a4a8346",
@@ -87,6 +153,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "52cde78d_ef9826ac",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T08:43:58Z",
+      "side": 1,
+      "message": "yeah, comment in http://ag/36083741 says so?",
+      "parentUuid": "0693abea_6a4a8346",
+      "range": {
+        "startLine": 88,
+        "startChar": 6,
+        "endLine": 88,
+        "endChar": 20
+      },
+      "revId": "838db74eb8435b71efe231b78e34a0807188d908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ce337dce_f1fd3ad9",
@@ -100,6 +190,30 @@
       "writtenOn": "2026-01-20T08:15:53Z",
       "side": 1,
       "message": "Can you add instructions on how to update the proto definitions like https://pkg.go.dev/go.chromium.org/goma/server/proto/nsjail?",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 52
+      },
+      "revId": "838db74eb8435b71efe231b78e34a0807188d908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "83f47a83_3750594c",
+        "filename": "siso/toolsupport/nsjailutil/proto/doc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T08:43:58Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ce337dce_f1fd3ad9",
       "range": {
         "startLine": 5,
         "startChar": 0,

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "403985f4_2183a10b",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "05de0af6_18e3a0c1",
+      "revId": "365ed75ee652787b7da2d9069120499606e9f399",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "93c5d825_857ff84d",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-01-20T01:44:03Z",
       "side": 1,
       "message": "might be better to have a func to send stage (L182-L188, and L199-L205)?",
+      "revId": "365ed75ee652787b7da2d9069120499606e9f399",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "04b09b63_db2042c3",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 182,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Mhm, there\u0027s currently some code in `executionComplete` that modifies the returned operation before sending it to the client. I would need to move that logic into the function as well without making it all too complex.\n\nI will try to find a good way to refactor this in a follow-up.",
+      "parentUuid": "93c5d825_857ff84d",
       "revId": "365ed75ee652787b7da2d9069120499606e9f399",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

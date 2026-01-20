@@ -16,6 +16,24 @@
       "message": "I was thinking it would be nice if flag parsing/validation could be separated from initialization.",
       "revId": "6118c5470f4ba20a887abc287cad14b370b38db3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1927d395_90d50cb3",
+        "filename": "kajiya/main.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Yeah, that\u0027s a good idea. I\u0027ll send a follow-up for that, thanks!",
+      "parentUuid": "31e53f8b_9df668c8",
+      "revId": "6118c5470f4ba20a887abc287cad14b370b38db3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

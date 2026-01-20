@@ -17,7 +17,6 @@ import (
 	"time"
 
 	log "github.com/golang/glog"
-	"github.com/kelindar/bitmap"
 
 	"go.chromium.org/build/siso/o11y/clog"
 )
@@ -47,7 +46,7 @@ type scanner struct {
 
 	// name -> dirIndex -> visited
 	// Uses uint32 for dirIndex.
-	included map[string]*bitmap.Bitmap
+	included map[string][]uint32
 
 	// macro name -> value -> used?
 	macroUsed map[string]map[string]bool
@@ -89,6 +88,49 @@ func (s *scanner) stats() string {
 		s.slowest, s.slowestDur)
 }
 
+func (s *scanner) reset(fsys *filesystem, execRoot string, inputDeps map[string][]string, precomputedTrees []string) {
+	s.pt.Reset()
+	s.fsview.reset(fsys, execRoot, inputDeps, precomputedTrees)
+	s.dirstack = s.dirstack[:0]
+	s.maxDirstack = 0
+	s.inputs = s.inputs[:0]
+	clear(s.macros)
+	clear(s.included)
+	clear(s.macroUsed)
+	clear(s.macroInclude)
+	clear(s.macroDirs)
+	clear(s.nameDirs)
+	clear(s.hmaps)
+	s.ds = s.ds[:0]
+	s.names = s.names[:0]
+	s.nextInputsCount = 0
+	s.findCount = 0
+	s.findDurs = [6]int{}
+	s.slowest = ""
+	s.slowestDur = 0
+}
+
+var scannerPool = sync.Pool{
+	New: func() any {
+		return &scanner{
+			pt: NewPathTable(),
+			fsview: &fsview{
+				visited: make(map[string]bool),
+				dirs:    make(map[string]bool),
+				files:   make(map[string]*scanResult),
+				topEnts: make(map[string]*sync.Map),
+			},
+			macros:       make(map[string][]string),
+			included:     make(map[string][]uint32),
+			macroUsed:    make(map[string]map[string]bool),
+			macroInclude: make(map[string]bool),
+			macroDirs:    make(map[string][]string),
+			nameDirs:     make(map[string]int),
+			hmaps:        make(map[string][]string),
+		}
+	},
+}
+
 // scanResult contains includes, defines directives required for scandeps
 // for an include file.
 type scanResult struct {
@@ -107,30 +149,16 @@ type scanResult struct {
 }
 
 func (fsys *filesystem) scanner(ctx context.Context, execRoot string, inputDeps map[string][]string, precomputedTrees []string) *scanner {
-	s := &scanner{
-		pt: NewPathTable(),
-		fsview: &fsview{
-			fs:               fsys,
-			execRoot:         execRoot,
-			inputDeps:        inputDeps,
-			precomputedTrees: precomputedTrees,
-			visited:          make(map[string]bool),
-			dirs:             make(map[string]bool),
-			files:            make(map[string]*scanResult),
-			topEnts:          make(map[string]*sync.Map),
-		},
-		macros:       make(map[string][]string),
-		included:     make(map[string]*bitmap.Bitmap),
-		macroUsed:    make(map[string]map[string]bool),
-		macroInclude: make(map[string]bool),
-		macroDirs:    make(map[string][]string),
-		nameDirs:     make(map[string]int),
-		hmaps:        make(map[string][]string),
-	}
+	s := scannerPool.Get().(*scanner)
+	s.reset(fsys, execRoot, inputDeps, precomputedTrees)
 	for _, dir := range precomputedTrees {
 		s.fsview.addDir(ctx, dir, noSearchPath)
 	}
 	return s
+}
+
+func (s *scanner) Close() {
+	scannerPool.Put(s)
 }
 
 func (s *scanner) pushInputs(ins ...string) {
@@ -295,7 +323,9 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 	name = name[1 : len(name)-1]
 	included, ok := s.included[name]
 	if !ok {
-		included = &bitmap.Bitmap{}
+		// Pre-allocate a small slice to avoid frequent reallocations for small sets.
+		// Most includes are found within a few directory checks.
+		included = make([]uint32, 0, 8)
 		s.included[name] = included
 	}
 	if filepath.IsAbs(name) {
@@ -339,10 +369,14 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 		s.ds = ds
 		for i, dir := range ds {
 			dirIndex := s.pt.Index(dir)
-			if included.Contains(dirIndex) {
+			// Check if dirIndex is in included (sorted slice)
+			if n, found := slices.BinarySearch(included, dirIndex); found {
 				continue
+			} else {
+				// Insert dirIndex to keep it sorted
+				included = slices.Insert(included, n, dirIndex)
+				s.included[name] = included
 			}
-			included.Set(dirIndex)
 			if log.V(1) {
 				clog.Infof(ctx, "find check %s/%s", dir, name)
 			}
@@ -386,10 +420,14 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 			}
 			for _, dir := range s.fsview.frameworkPaths {
 				dirIndex := s.pt.Index(dir)
-				if included.Contains(dirIndex) {
+				// Check if dirIndex is in included (sorted slice)
+				if n, found := slices.BinarySearch(included, dirIndex); found {
 					continue
+				} else {
+					// Insert dirIndex to keep it sorted
+					included = slices.Insert(included, n, dirIndex)
+					s.included[name] = included
 				}
-				included.Set(dirIndex)
 				if log.V(1) {
 					clog.Infof(ctx, "find check %s/%s", dir, fwname)
 				}
@@ -438,7 +476,9 @@ func (s *scanner) macroCheck(ctx context.Context, dirIndex uint32, name, incpath
 				s.macroDirs[name] = append(s.macroDirs[name], dir)
 			}
 			s.macroInclude[incpath] = true
-			s.included[name].Remove(dirIndex)
+			if n, found := slices.BinarySearch(s.included[name], dirIndex); found {
+				s.included[name] = slices.Delete(s.included[name], n, n+1)
+			}
 			return
 		}
 	}

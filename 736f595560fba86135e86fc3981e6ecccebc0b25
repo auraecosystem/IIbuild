@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2396d13d_3d63cff5",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "69bc420f_6cda08c0",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "af20b663_0a231b55",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-01-20T04:44:17Z",
       "side": 1,
       "message": "doc comment on exported API",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "40575f92_08be8d9d",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "af20b663_0a231b55",
       "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "be841fa4_92d87253",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Yes, because otherwise we can\u0027t pass the mutex to the child log handlers when we create them in `WithAttrs` and `WithGroup`. The child handlers need to use the same mutex instead of their own independent one, because otherwise writes to the terminal would no longer be serialized across threads and could overwrite each other.\n\nThis pattern is taken from the slog example in the golang/example repository here: \"We can now appreciate why h.mu is a pointer to a sync.Mutex. Both WithGroup and WithAttrs copy the handler. Both copies point to the same mutex. If the copy and the original used different mutexes and were used concurrently, then their output could be interleaved, or some output could be lost.\" (https://github.com/golang/example/blob/master/slog-handler-guide/README.md#getting-the-mutex-right)",
+      "parentUuid": "c559adc5_def3c30d",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "64bb1f07_3f0cbeb5",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-01-20T04:44:17Z",
       "side": 1,
       "message": "doc comment on exported API",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0bdeca91_d1d4ce2b",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "64bb1f07_3f0cbeb5",
       "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -86,6 +158,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce67e9ff_8a20eae4",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5e43f411_b6f3eaf2",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "de1c351c_0b5007eb",
@@ -99,6 +189,24 @@
       "writtenOn": "2026-01-20T04:44:17Z",
       "side": 1,
       "message": "doc comment on exported API",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6351916e_aaa32061",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "de1c351c_0b5007eb",
       "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -122,6 +230,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5d01f1c8_ea2e195b",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "I can do some profiling and compare it with a variant that first writes the message to a byte buffer and then to the writer. If it\u0027s OK, I\u0027d like to do that in a follow-up.",
+      "parentUuid": "88ba6c21_47c24142",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3877ade0_e8f00956",
         "filename": "kajiya/log/pretty_handler.go",
         "patchSetId": 4
@@ -133,6 +259,24 @@
       "writtenOn": "2026-01-20T04:44:17Z",
       "side": 1,
       "message": "doc comment on exported API",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6cefd4ab_d2345ce1",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3877ade0_e8f00956",
       "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -154,6 +298,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6ba6cdf8_71d1ebf9",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d44d87ac_73634dfb",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "69a7d79a_2ff1a6d9",
@@ -167,6 +329,24 @@
       "writtenOn": "2026-01-20T04:44:17Z",
       "side": 1,
       "message": "\u003d slices.Concat(newH.preformattedAttrs, []byte(sb.String()))\n?",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f69f12e_d1e55952",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 138,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Ah, yeah, that\u0027s much nicer :) Thanks.",
+      "parentUuid": "69a7d79a_2ff1a6d9",
       "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -188,6 +368,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c0dc252a_a041bc0f",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ae22621b_df6a78b2",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "149a863c_95c37e80",
@@ -201,6 +399,24 @@
       "writtenOn": "2026-01-20T04:44:17Z",
       "side": 1,
       "message": "```\nnewH :\u003d \u0026PretryPrinter{\n  opts: h.opts,\n  w: h.opts,\n  ..\n  groupPrefix: h.groupPrefix + \".\" + name,\n  ..\n}\n```\n\n?",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f5e77138_e5b3bd28",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 146,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done. Also added a comment explaining why the groupPrefix needs to end with a trailing dot.",
+      "parentUuid": "149a863c_95c37e80",
       "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

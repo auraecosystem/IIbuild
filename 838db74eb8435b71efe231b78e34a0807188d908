@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4286ff00_6dc7367f",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-20T08:15:53Z",
+      "side": 1,
+      "message": "Is this struct aligned with some configs like Android\u0027s NsJail configuration? If so, please provide a reference to it.",
+      "range": {
+        "startLine": 31,
+        "startChar": 0,
+        "endLine": 32,
+        "endChar": 21
+      },
+      "revId": "838db74eb8435b71efe231b78e34a0807188d908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ce337dce_f1fd3ad9",
+        "filename": "siso/toolsupport/nsjailutil/proto/doc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-20T08:15:53Z",
+      "side": 1,
+      "message": "Can you add instructions on how to update the proto definitions like https://pkg.go.dev/go.chromium.org/goma/server/proto/nsjail?",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 52
+      },
+      "revId": "838db74eb8435b71efe231b78e34a0807188d908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

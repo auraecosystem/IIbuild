@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "13db6468_72d0bcca",
+        "filename": "kajiya/blobstore/local.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:59:50Z",
+      "side": 1,
+      "message": "MiB ?",
+      "revId": "e7bfa469000344100927cdea23e51fea8d14b0fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "99acd438_ee5b8838",
+        "filename": "kajiya/blobstore/local.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:59:50Z",
+      "side": 1,
+      "message": "MiB ?",
+      "revId": "e7bfa469000344100927cdea23e51fea8d14b0fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f844c0fe_6b709397",
+        "filename": "kajiya/blobstore/local.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:59:50Z",
+      "side": 1,
+      "message": "better to take context.Context from caller rather than context.Background() ?",
+      "revId": "e7bfa469000344100927cdea23e51fea8d14b0fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

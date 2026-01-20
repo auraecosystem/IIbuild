@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b8c310f9_00679892",
+        "filename": "kajiya/digest/digest.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1824eff7_8defede6",
+      "revId": "ada83de615efafe4f2b8f99959ec58561f53203c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7fcd50b3_9a633343",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-01-20T01:39:37Z",
       "side": 1,
       "message": "think of subtest name more like identifier.\ngo/go-style/decisions#subtest-names\n\nmaybe, no need to run as subtest?",
+      "revId": "ada83de615efafe4f2b8f99959ec58561f53203c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4e29190d_d1596c6e",
+        "filename": "kajiya/digest/digest_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Ah, yeah, subtests are probably overkill here - I simplified it :)",
+      "parentUuid": "7fcd50b3_9a633343",
       "revId": "ada83de615efafe4f2b8f99959ec58561f53203c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -16,6 +16,24 @@
       "message": "ah, better to use runtime.GOMAXPROCS(0), rather than runtime.NumCPU() ?",
       "revId": "ee18902f7eb45a980519616500a491690ff7605c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cd1bb797_6e77b8d8",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-20T08:28:28Z",
+      "side": 1,
+      "message": "Mhm, I think since Go 1.25 it\u0027s better to use `GOMAXPROCS(0)` for this, because this value now automatically gets set to the number of available CPUs correctly when running inside a container, while `runtime.NumCPU` will give a too high number resulting in overloading the machine. I found a good explanation here: https://go.dev/blog/container-aware-gomaxprocs and in the original proposal go.dev/issue/73193.",
+      "parentUuid": "0211ef2f_70f8b320",
+      "revId": "ee18902f7eb45a980519616500a491690ff7605c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

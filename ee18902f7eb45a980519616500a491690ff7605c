@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0211ef2f_70f8b320",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T01:47:23Z",
+      "side": 1,
+      "message": "ah, better to use runtime.GOMAXPROCS(0), rather than runtime.NumCPU() ?",
+      "revId": "ee18902f7eb45a980519616500a491690ff7605c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

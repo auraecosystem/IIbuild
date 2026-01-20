@@ -1,0 +1,208 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "69bc420f_6cda08c0",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "package comment?",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af20b663_0a231b55",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c559adc5_def3c30d",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "need to use pointer to mutex?",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "64bb1f07_3f0cbeb5",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e43f411_b6f3eaf2",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de1c351c_0b5007eb",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "88ba6c21_47c24142",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "might be better to construct log line in buffer and write it once\n(so smaller mutex area?)",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3877ade0_e8f00956",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d44d87ac_73634dfb",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "```\nnewH :\u003d \u0026PretryHandler{\n  opts: h.opts,\n  w:    h.opts,\n  ..\n}\n```\n?",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "69a7d79a_2ff1a6d9",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 138,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "\u003d slices.Concat(newH.preformattedAttrs, []byte(sb.String()))\n?",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae22621b_df6a78b2",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "149a863c_95c37e80",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 146,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T04:44:17Z",
+      "side": 1,
+      "message": "```\nnewH :\u003d \u0026PretryPrinter{\n  opts: h.opts,\n  w: h.opts,\n  ..\n  groupPrefix: h.groupPrefix + \".\" + name,\n  ..\n}\n```\n\n?",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

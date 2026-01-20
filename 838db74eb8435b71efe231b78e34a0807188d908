@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "6680011e_65b7a7df",
+        "filename": "siso/subcmd/sandbox/sandbox.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-20T08:21:59Z",
+      "side": 1,
+      "message": "Is better to check if it\u0027s Linux and return an error if not?",
+      "revId": "838db74eb8435b71efe231b78e34a0807188d908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4286ff00_6dc7367f",
         "filename": "siso/toolsupport/nsjailutil/nsjail.go",
         "patchSetId": 3
@@ -19,6 +36,29 @@
         "startChar": 0,
         "endLine": 32,
         "endChar": 21
+      },
+      "revId": "838db74eb8435b71efe231b78e34a0807188d908",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0693abea_6a4a8346",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-20T08:21:59Z",
+      "side": 1,
+      "message": "Is it allowed to have absolute paths?",
+      "range": {
+        "startLine": 88,
+        "startChar": 6,
+        "endLine": 88,
+        "endChar": 20
       },
       "revId": "838db74eb8435b71efe231b78e34a0807188d908",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"

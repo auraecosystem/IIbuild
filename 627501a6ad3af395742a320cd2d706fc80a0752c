@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ddbc9fe_3f2f323c",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 147,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-20T08:44:58Z",
+      "side": 1,
+      "message": "```\nstatus.Errorf(codes.InvalidArgument, \"invalid action digest: %v\", err)\n```\n?",
+      "revId": "627501a6ad3af395742a320cd2d706fc80a0752c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cd0ad041_c2120a5c",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-20T11:34:26Z",
+      "side": 1,
+      "message": "It\u0027s better to have a more explicit name. e.g. ExePath, ExecPath, JailBinPath etc",
+      "range": {
+        "startLine": 34,
+        "startChar": 1,
+        "endLine": 34,
+        "endChar": 5
+      },
+      "revId": "43a38f1e8449110cb0bd371d1eddd3ccb7a12da4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6a849653_c9e2e33c",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-20T11:34:26Z",
+      "side": 1,
+      "message": "Is `WorkDir` a better name?",
+      "range": {
+        "startLine": 43,
+        "startChar": 1,
+        "endLine": 43,
+        "endChar": 4
+      },
+      "revId": "43a38f1e8449110cb0bd371d1eddd3ccb7a12da4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bca48786_4ecc94cb",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-20T11:34:26Z",
+      "side": 1,
+      "message": "or absolute path?",
+      "range": {
+        "startLine": 48,
+        "startChar": 0,
+        "endLine": 48,
+        "endChar": 38
+      },
+      "revId": "43a38f1e8449110cb0bd371d1eddd3ccb7a12da4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

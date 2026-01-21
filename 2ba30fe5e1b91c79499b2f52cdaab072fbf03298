@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ee62acd7_51d8fa22",
+        "filename": "siso/build/preproc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T23:59:16Z",
+      "side": 1,
+      "message": "yeah.\nit\u0027s much better to have regression test.\nwe might not need to preserve order here, if we modify other parts.",
+      "parentUuid": "ffebdd92_7cd68f9b",
+      "range": {
+        "startLine": 54,
+        "startChar": 0,
+        "endLine": 54,
+        "endChar": 20
+      },
+      "revId": "2ba30fe5e1b91c79499b2f52cdaab072fbf03298",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "83590ede_b274098a",
         "filename": "siso/build/preproc.go",
         "patchSetId": 3
@@ -37,6 +61,30 @@
       "writtenOn": "2026-01-21T11:07:30Z",
       "side": 1,
       "message": "Why is this copy necessary, btw?",
+      "range": {
+        "startLine": 67,
+        "startChar": 0,
+        "endLine": 68,
+        "endChar": 16
+      },
+      "revId": "2ba30fe5e1b91c79499b2f52cdaab072fbf03298",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5005fa04_da854c79",
+        "filename": "siso/build/preproc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T23:59:16Z",
+      "side": 1,
+      "message": "to release unused space allocated by append.\ncap(inputs) may be much higher than len(inputs).",
+      "parentUuid": "83590ede_b274098a",
       "range": {
         "startLine": 67,
         "startChar": 0,

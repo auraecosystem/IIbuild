@@ -16,6 +16,24 @@
       "message": "mu: h.mu,\n?\n\nor make printAttr as free func that returns string/or []byte, so no need to create tempH here just for printAttr?",
       "revId": "6d395592f976062d75f187540c0ac81e1276031b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f5635197_99829745",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Ah, good idea, I changed printAttr to return a string.",
+      "parentUuid": "b6e8be34_c2b1f5d0",
+      "revId": "6d395592f976062d75f187540c0ac81e1276031b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

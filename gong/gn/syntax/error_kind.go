@@ -6,6 +6,8 @@ package syntax
 
 // ErrKind is an enum, with each entry corresponding to a category of errors.
 // We use strings rather than ints to make test results more readable.
+//
+// Deprecated: Implement ui.PresentableError instead.
 type ErrKind string
 
 const (

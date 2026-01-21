@@ -98,8 +98,8 @@ type fakeInputSource struct {
 	contents    string
 }
 
-func (m fakeInputSource) DisplayName() string          { return m.displayName }
-func (m fakeInputSource) Contents() []byte             { return []byte(m.contents) }
+func (m fakeInputSource) DisplayName() string                 { return m.displayName }
+func (m fakeInputSource) Contents() []byte                    { return []byte(m.contents) }
 func (m fakeInputSource) Equal(other InputSource) bool { return false }
 
 // MakeToken returns a token for testing purposes.
@@ -141,6 +141,8 @@ func (t Token) Value() string {
 }
 
 // MakeError makes an error from this token and message.
+//
+// Deprecated: Implement ui.PresentableError instead.
 func (t Token) MakeError(kind ErrKind, message string) error {
 	return Error{
 		location: t.location,
@@ -151,6 +153,8 @@ func (t Token) MakeError(kind ErrKind, message string) error {
 }
 
 // MakeErrorWithHelp makes an error from this token and message and help.
+//
+// Deprecated: Implement ui.PresentableError instead.
 func (t Token) MakeErrorWithHelp(kind ErrKind, message, helpText string) error {
 	return Error{
 		location: t.location,

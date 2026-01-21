@@ -7,6 +7,7 @@ import (
 	"strconv"
 	"strings"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/syntax"
 )
 
@@ -23,11 +24,11 @@ func isHex(c byte) bool {
 func appendHexByte(token syntax.Token, input string, i int, output *strings.Builder) (int, error) {
 	// "$0" is already known to exist.
 	if i+4 > len(input) || input[i+1] != 'x' || !isHex(input[i+2]) || !isHex(input[i+3]) {
-		return 0, token.MakeError(syntax.ErrInvalidToken, "Invalid hex character. Hex values must look like 0xFF.")
+		return 0, token.MakeError(errs.ErrInvalidToken, "Invalid hex character. Hex values must look like 0xFF.")
 	}
 	val, err := strconv.ParseUint(input[i+2:i+4], 16, 8)
 	if err != nil {
-		return 0, token.MakeError(syntax.ErrInvalidToken, "Could not convert hex value.")
+		return 0, token.MakeError(errs.ErrInvalidToken, "Could not convert hex value.")
 	}
 	output.WriteByte(byte(val))
 	return i + 3, nil
@@ -35,16 +36,16 @@ func appendHexByte(token syntax.Token, input string, i int, output *strings.Buil
 
 func expandStringLiteral(token syntax.Token) (Value, error) {
 	if token.TokenType() != syntax.TokenString {
-		return nil, token.MakeError(syntax.ErrInvalidOperation, "This is not a string")
+		return nil, token.MakeError(errs.ErrInvalidOperation, "This is not a string")
 	}
 
 	// The parser should have kept the surrounding quotes.
 	str := token.Value()
 	if len(str) < 2 {
-		return nil, token.MakeErrorWithHelp(syntax.ErrInvalidAST, "Invalid AST", "Found a LiteralNode with an unquoted string")
+		return nil, token.MakeErrorWithHelp(errs.ErrInvalidAST, "Invalid AST", "Found a LiteralNode with an unquoted string")
 	}
 	if str[0] != '"' || str[len(str)-1] != '"' {
-		return nil, token.MakeErrorWithHelp(syntax.ErrInvalidAST, "Invalid AST", "Found an incorrectly-quoted LiteralNode")
+		return nil, token.MakeErrorWithHelp(errs.ErrInvalidAST, "Invalid AST", "Found an incorrectly-quoted LiteralNode")
 	}
 
 	// Because the token includes the surrounding quotes, strip those off.
@@ -69,7 +70,7 @@ func expandStringLiteral(token syntax.Token) (Value, error) {
 		case '$':
 			i++
 			if i == finalSize {
-				return nil, token.MakeErrorWithHelp(syntax.ErrInvalidAST, "$ at end of string.", "I was expecting an identifier, 0xFF, or {...} after the $.")
+				return nil, token.MakeErrorWithHelp(errs.ErrInvalidAST, "$ at end of string.", "I was expecting an identifier, 0xFF, or {...} after the $.")
 			}
 			if rawInput[i] == '0' {
 				var err error
@@ -79,7 +80,7 @@ func expandStringLiteral(token syntax.Token) (Value, error) {
 				}
 			} else {
 				// TODO(b/388723392): Implement interpolation.
-				return nil, token.MakeError(syntax.ErrNotImplemented, "$identifier interpolation not implemented")
+				return nil, token.MakeError(errs.ErrNotImplemented, "$identifier interpolation not implemented")
 			}
 		default:
 			output.WriteByte(rawInput[i])

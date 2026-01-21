@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"strconv"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
+	"go.chromium.org/build/gong/gn/source"
 	"go.chromium.org/build/gong/gn/syntax"
 )
 
@@ -59,10 +61,10 @@ func makeIncompatibleTypeError(opNode *parse.BinaryOpNode, left, right Value) er
 
 Hint: If you're attempting to add or remove a single item from a list, use "foo + [ bar ]".`
 	}
-	return syntax.MakeErrorAt(
-		opNode.LocationRange().Begin(),
-		[]syntax.LocationRange{opNode.LocationRange()},
-		syntax.ErrTypeMismatch,
+	return errs.MakeErrorAt(
+		opNode.LocationRange().Begin,
+		[]source.LocationRange{opNode.LocationRange()},
+		errs.ErrTypeMismatch,
 		"Incompatible types for binary operator.",
 		msg)
 }
@@ -82,10 +84,10 @@ func executeOpSide(opNode *parse.BinaryOpNode, side side, scope *Scope) (Value, 
 		return nil, err
 	}
 	if value == nil || value.valueType() == ValueTypeNone {
-		return nil, syntax.MakeErrorAt(
-			opNode.LocationRange().Begin(),
-			[]syntax.LocationRange{opNode.LocationRange(), node.LocationRange()},
-			syntax.ErrTypeMismatch,
+		return nil, errs.MakeErrorAt(
+			opNode.LocationRange().Begin,
+			[]source.LocationRange{opNode.LocationRange(), node.LocationRange()},
+			errs.ErrTypeMismatch,
 			"Operator requires a value.",
 			fmt.Sprintf("This thing on the %s does not evaluate to a value.", side))
 	}
@@ -99,7 +101,7 @@ func executeOr(opNode *parse.BinaryOpNode, scope *Scope) (Value, error) {
 	}
 	leftBool, err := AsValue[*BooleanValue](leftValue)
 	if err != nil {
-		return nil, parse.MakeErrFromNode(opNode, syntax.ErrTypeMismatch,
+		return nil, parse.MakeErrFromNode(opNode, errs.ErrTypeMismatch,
 			"Left side of || operator is not a boolean.",
 			fmt.Sprintf("Type is %q instead.", leftValue.valueType()))
 	}
@@ -113,7 +115,7 @@ func executeOr(opNode *parse.BinaryOpNode, scope *Scope) (Value, error) {
 	}
 	rightBool, err := AsValue[*BooleanValue](rightValue)
 	if err != nil {
-		return nil, parse.MakeErrFromNode(opNode, syntax.ErrTypeMismatch,
+		return nil, parse.MakeErrFromNode(opNode, errs.ErrTypeMismatch,
 			"Right side of || operator is not a boolean.",
 			fmt.Sprintf("Type is %q instead.", rightValue.valueType()))
 	}
@@ -127,7 +129,7 @@ func executeAnd(opNode *parse.BinaryOpNode, scope *Scope) (Value, error) {
 	}
 	leftBool, err := AsValue[*BooleanValue](leftValue)
 	if err != nil {
-		return nil, parse.MakeErrFromNode(opNode, syntax.ErrTypeMismatch,
+		return nil, parse.MakeErrFromNode(opNode, errs.ErrTypeMismatch,
 			"Left side of && operator is not a boolean.",
 			fmt.Sprintf("Type is %q instead.", leftValue.valueType()))
 	}
@@ -141,7 +143,7 @@ func executeAnd(opNode *parse.BinaryOpNode, scope *Scope) (Value, error) {
 	}
 	rightBool, err := AsValue[*BooleanValue](rightValue)
 	if err != nil {
-		return nil, parse.MakeErrFromNode(opNode, syntax.ErrTypeMismatch,
+		return nil, parse.MakeErrFromNode(opNode, errs.ErrTypeMismatch,
 			"Right side of && operator is not a boolean.",
 			fmt.Sprintf("Type is %q instead.", rightValue.valueType()))
 	}
@@ -202,7 +204,7 @@ func executePlusEquals(opNode *parse.BinaryOpNode, scope *Scope) error {
 			return nil
 		}
 		// This matches C++ GN's separate error message for list += invalid.
-		return opNode.Op.MakeErrorWithHelp(syntax.ErrTypeMismatch,
+		return opNode.Op.MakeErrorWithHelp(errs.ErrTypeMismatch,
 			"Incompatible types to add.",
 			`To append a single item to a list do "foo += [ bar ]".`)
 	}
@@ -231,7 +233,7 @@ func prepareAssignOp(opNode *parse.BinaryOpNode, scope *Scope) (lvalue valueDest
 			// TODO(b/388723392): GN makes an error "Suspicious in-place modification" with a detailed
 			// help message if the value is found in a parent scope.
 			// But we don't support import() yet, so there's no point in doing this currently.
-			return nil, nil, left.Base.MakeError(syntax.ErrUndefinedIdentifier, "Undefined identifier.")
+			return nil, nil, left.Base.MakeError(errs.ErrUndefinedIdentifier, "Undefined identifier.")
 		}
 		if left.Subscript != nil {
 			// List access `a[b] = c`, where base = `a`.
@@ -268,12 +270,12 @@ func prepareAssignOp(opNode *parse.BinaryOpNode, scope *Scope) (lvalue valueDest
 			// Finally we have concrete scope `a` and identifier `b`.
 			lvalue = scopeValue.scope.access(left.Member.Value)
 		} else {
-			return nil, nil, parse.MakeErrFromNode(opNode, syntax.ErrInvalidAST,
+			return nil, nil, parse.MakeErrFromNode(opNode, errs.ErrInvalidAST,
 				"Invalid AST", "Got an AccessorNode without a member or subscript.")
 		}
 
 	default:
-		return nil, nil, parse.MakeErrFromNode(opNode, syntax.ErrTypeMismatch,
+		return nil, nil, parse.MakeErrFromNode(opNode, errs.ErrTypeMismatch,
 			"Invalid AST", "Got a BinaryOpNode for assign operation where lvalue was not an ident, scope, list.")
 	}
 	// Then prepare rvalue.
@@ -362,8 +364,8 @@ func executeBinaryOperator(opNode *parse.BinaryOpNode, scope *Scope) (Value, err
 		if isClobber {
 			// TODO: to match GN precisely, need to also add a sub-error with hint about how to fix
 			// e.g. if you really wanted to do this then you must run `foo = []` first.
-			return nil, syntax.MakeErrorAt(opNode.LocationRange().Begin(), nil,
-				syntax.ErrInvalidOperation,
+			return nil, errs.MakeErrorAt(opNode.LocationRange().Begin, nil,
+				errs.ErrInvalidOperation,
 				fmt.Sprintf("Replacing nonempty %s.", oldValue.valueType().String()),
 				fmt.Sprintf("This overwrites a previously-defined nonempty %s.", oldValue.valueType().String()))
 		}
@@ -374,7 +376,7 @@ func executeBinaryOperator(opNode *parse.BinaryOpNode, scope *Scope) (Value, err
 		return nil, executePlusEquals(opNode, scope)
 
 	case syntax.TokenMinusEquals:
-		return nil, parse.MakeErrFromNode(opNode, syntax.ErrNotImplemented,
+		return nil, parse.MakeErrFromNode(opNode, errs.ErrNotImplemented,
 			"Not implemented", "-= isn't implemented yet.")
 
 	// ||, &&.
@@ -397,7 +399,7 @@ func executeBinaryOperator(opNode *parse.BinaryOpNode, scope *Scope) (Value, err
 	switch opNode.Op.TokenType() {
 	// +, -.
 	case syntax.TokenMinus:
-		return nil, parse.MakeErrFromNode(opNode, syntax.ErrNotImplemented,
+		return nil, parse.MakeErrFromNode(opNode, errs.ErrNotImplemented,
 			"Not implemented", "- isn't implemented yet.")
 	case syntax.TokenPlus:
 		return executePlus(opNode, leftValue, rightValue, true)
@@ -416,14 +418,14 @@ func executeBinaryOperator(opNode *parse.BinaryOpNode, scope *Scope) (Value, err
 		lv, ok1 := leftValue.(*IntegerValue)
 		rv, ok2 := rightValue.(*IntegerValue)
 		if !ok1 || !ok2 {
-			return nil, syntax.MakeErrorAt(
-				opNode.LocationRange().Begin(),
-				[]syntax.LocationRange{
+			return nil, errs.MakeErrorAt(
+				opNode.LocationRange().Begin,
+				[]source.LocationRange{
 					opNode.LocationRange(),
 					leftValue.OriginNode().LocationRange(),
 					rightValue.OriginNode().LocationRange(),
 				},
-				syntax.ErrTypeMismatch,
+				errs.ErrTypeMismatch,
 				"Comparison requires two integers.",
 				"This operator can only compare two integers.")
 		}
@@ -441,6 +443,6 @@ func executeBinaryOperator(opNode *parse.BinaryOpNode, scope *Scope) (Value, err
 		}
 	}
 
-	return nil, parse.MakeErrFromNode(opNode, syntax.ErrInvalidAST,
+	return nil, parse.MakeErrFromNode(opNode, errs.ErrInvalidAST,
 		"Invalid AST", fmt.Sprintf("Unrecognized binary operation %q", opNode.Op.Value()))
 }

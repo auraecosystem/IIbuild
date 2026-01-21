@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/syntax"
 )
 
@@ -16,7 +17,7 @@ func TestExpandStringLiteral(t *testing.T) {
 		name        string
 		token       syntax.Token
 		want        Value
-		wantErrKind syntax.ErrKind
+		wantErrKind errs.ErrKind
 	}{
 		{
 			name:  "simple",
@@ -46,22 +47,22 @@ func TestExpandStringLiteral(t *testing.T) {
 		{
 			name:        "not_a_string_token",
 			token:       syntax.MakeToken(syntax.TokenInteger, `123`),
-			wantErrKind: syntax.ErrInvalidOperation,
+			wantErrKind: errs.ErrInvalidOperation,
 		},
 		{
 			name:        "invalid_short_string",
 			token:       syntax.MakeToken(syntax.TokenString, `"`),
-			wantErrKind: syntax.ErrInvalidAST,
+			wantErrKind: errs.ErrInvalidAST,
 		},
 		{
 			name:        "invalid_wrong_quote",
 			token:       syntax.MakeToken(syntax.TokenString, `'foo'`),
-			wantErrKind: syntax.ErrInvalidAST,
+			wantErrKind: errs.ErrInvalidAST,
 		},
 		{
 			name:        "trailing_dollar",
 			token:       syntax.MakeToken(syntax.TokenString, `"foo$"`),
-			wantErrKind: syntax.ErrInvalidAST,
+			wantErrKind: errs.ErrInvalidAST,
 		},
 		{
 			name:  "hex_literal",
@@ -81,37 +82,37 @@ func TestExpandStringLiteral(t *testing.T) {
 		{
 			name:        "hex_truncated_0",
 			token:       syntax.MakeToken(syntax.TokenString, `"$0"`),
-			wantErrKind: syntax.ErrInvalidToken,
+			wantErrKind: errs.ErrInvalidToken,
 		},
 		{
 			name:        "hex_truncated_0x",
 			token:       syntax.MakeToken(syntax.TokenString, `"$0x"`),
-			wantErrKind: syntax.ErrInvalidToken,
+			wantErrKind: errs.ErrInvalidToken,
 		},
 		{
 			name:        "hex_truncated_0x0",
 			token:       syntax.MakeToken(syntax.TokenString, `"$0x0"`),
-			wantErrKind: syntax.ErrInvalidToken,
+			wantErrKind: errs.ErrInvalidToken,
 		},
 		{
 			name:        "hex_bad_char_0a",
 			token:       syntax.MakeToken(syntax.TokenString, `"$0a"`),
-			wantErrKind: syntax.ErrInvalidToken,
+			wantErrKind: errs.ErrInvalidToken,
 		},
 		{
 			name:        "hex_bad_char_0x1z",
 			token:       syntax.MakeToken(syntax.TokenString, `"$0x1z"`),
-			wantErrKind: syntax.ErrInvalidToken,
+			wantErrKind: errs.ErrInvalidToken,
 		},
 		{
 			name:        "hex_bad_char_0xz1",
 			token:       syntax.MakeToken(syntax.TokenString, `"$0xz1"`),
-			wantErrKind: syntax.ErrInvalidToken,
+			wantErrKind: errs.ErrInvalidToken,
 		},
 		{
 			name:        "unimplemented_identifier",
 			token:       syntax.MakeToken(syntax.TokenString, `"$foo"`),
-			wantErrKind: syntax.ErrNotImplemented,
+			wantErrKind: errs.ErrNotImplemented,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -124,7 +125,7 @@ func TestExpandStringLiteral(t *testing.T) {
 			}
 
 			if gotErr {
-				if match, gotErrKind := syntax.AsErrKind(err, tc.wantErrKind); match == nil {
+				if match, gotErrKind := errs.AsErrKind(err, tc.wantErrKind); match == nil {
 					t.Fatalf("expandStringLiteral(%v): got err=%v (kind %s), wantErrKind=%s", tc.token, err, gotErrKind, tc.wantErrKind)
 				}
 				return

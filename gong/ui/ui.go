@@ -9,16 +9,16 @@ import (
 	"errors"
 	"strings"
 
-	"go.chromium.org/build/gong/gn/syntax"
+	"go.chromium.org/build/gong/gn/errs"
 )
 
 // FormatError formats provided GN syntax error for printing.
 // TODO: implement SGR colors.
-func FormatError(err syntax.Error) string {
+func FormatError(err errs.Error) string {
 	return formatError(err, false)
 }
 
-func formatError(err syntax.Error, isSubErr bool) string {
+func formatError(err errs.Error, isSubErr bool) string {
 	var sb strings.Builder
 
 	if !isSubErr {
@@ -45,10 +45,11 @@ func formatError(err syntax.Error, isSubErr bool) string {
 	}
 
 	// Sub errors.
+	// TODO: use errors.AsType once go1.26 releases?
 	for _, subErr := range err.Unwrap() {
-		var syntaxErr syntax.Error
-		if errors.As(subErr, &syntaxErr) {
-			sb.WriteString(formatError(syntaxErr, true))
+		var gnErr errs.Error
+		if errors.As(subErr, &gnErr) {
+			sb.WriteString(formatError(gnErr, true))
 		} else {
 			sb.WriteString("caused by " + subErr.Error() + "\n")
 		}

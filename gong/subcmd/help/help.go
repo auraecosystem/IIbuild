@@ -18,7 +18,7 @@ import (
 
 	"go.chromium.org/build/gong/gn/build/analysis"
 	"go.chromium.org/build/gong/gn/build/environment"
-	"go.chromium.org/build/gong/gn/syntax"
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/ui"
 )
 
@@ -84,10 +84,8 @@ func (h *Command) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcom
 
 		// Otherwise, print an error.
 		// To match C++ GN, construct a GN-style error and then print it.
-		err := syntax.MakeErrorAt(syntax.Location{}, []syntax.LocationRange{},
-			syntax.ErrUnknown,
-			fmt.Sprintf("No help on %q.", what), "")
-		var gnErr syntax.Error
+		err := errs.MakeError(errs.ErrUnknown, fmt.Sprintf("No help on %q.", what), "")
+		var gnErr errs.Error
 		if errors.As(err, &gnErr) {
 			fmt.Fprint(os.Stdout, ui.FormatError(gnErr))
 		} else {

@@ -17,8 +17,10 @@ import (
 	"go.chromium.org/build/gong/gn/build/analysis"
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/fs"
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
+	"go.chromium.org/build/gong/gn/source"
 	"go.chromium.org/build/gong/gn/syntax"
 )
 
@@ -289,7 +291,8 @@ func (s *Setup) fillOtherConfig() error {
 		}
 		extension := stringValue.String()
 		if strings.ContainsRune(extension, filepath.Separator) {
-			return environment.BuildError(
+			return errs.MakeError(
+				errs.ErrInvalidOperation,
 				"Invalid build_file_extension",
 				fmt.Sprintf("Build file extension '%s' cannot contain a path separator", extension))
 		}
@@ -319,7 +322,8 @@ func (s *Setup) fillOtherConfig() error {
 	// Build config file.
 	buildConfigValue := s.dotfileScope.Value("buildconfig", true)
 	if buildConfigValue == nil {
-		return environment.BuildError(
+		return errs.MakeError(
+			errs.ErrInvalidOperation,
 			"No build config file.",
 			fmt.Sprintf(`Your .gn file ("%s") didn't specify a "buildconfig" value.`, s.dotfileName))
 	}
@@ -355,7 +359,7 @@ func (s *Setup) fillOtherConfig() error {
 
 // Run runs the load, returning nil on success. On failure, returns the error.
 func (s *Setup) Run() error {
-	err := s.loader.Load(s.rootBuildFile, syntax.LocationRange{}, environment.Label{})
+	err := s.loader.Load(s.rootBuildFile, source.LocationRange{}, environment.Label{})
 	if err != nil {
 		return err
 	}

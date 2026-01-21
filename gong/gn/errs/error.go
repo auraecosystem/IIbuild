@@ -2,26 +2,33 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package syntax
+// Package errs implements common error reporting functionality.
+package errs
 
 import (
 	"errors"
 	"fmt"
+
+	"go.chromium.org/build/gong/gn/source"
 )
 
-// Error represents a syntax error.
+// Error represents a GN error.
 type Error struct {
-	location  Location
-	ranges    []LocationRange
+	location  source.Location
+	ranges    []source.LocationRange
 	message   string
 	helpText  string
 	subErrors []error
 	kind      ErrKind
 }
 
-// MakeErrorAt makes an error at the provided location and ranges.
-// TODO(b/388723392): just make the struct fields exported?
-func MakeErrorAt(location Location, ranges []LocationRange, kind ErrKind, message, helpText string) error {
+// MakeErrorAt makes an error at the provided source location and ranges.
+//
+// Do not use Go-style lowercase messages and help text.
+// Instead use proper capitalization and punctuation as these messages will be shown to the user.
+//
+// The returned Go error will be formatted to Go error conventions if consumed externally.
+func MakeErrorAt(location source.Location, ranges []source.LocationRange, kind ErrKind, message, helpText string) error {
 	return Error{
 		location: location,
 		ranges:   ranges,
@@ -31,9 +38,21 @@ func MakeErrorAt(location Location, ranges []LocationRange, kind ErrKind, messag
 	}
 }
 
-// Error returns formatted message for this error.
+// MakeError makes an error without a source location.
+func MakeError(kind ErrKind, message, helpText string) error {
+	return Error{
+		message:  message,
+		helpText: helpText,
+		kind:     kind,
+	}
+}
+
+// Error returns a Go-style error message for this error.
 func (e Error) Error() string {
-	return fmt.Sprintf("syntax error at %s: %q", e.location.Describe(true), e.message)
+	if e.location.File == nil {
+		return fmt.Sprintf("gn error: %q", e.message)
+	}
+	return fmt.Sprintf("gn error at %s: %q", e.location.Describe(true), e.message)
 }
 
 // Unwrap returns wrapped errors.
@@ -42,12 +61,12 @@ func (e Error) Unwrap() []error {
 }
 
 // Location returns location this error occurred.
-func (e Error) Location() Location {
+func (e Error) Location() source.Location {
 	return e.location
 }
 
 // Ranges returns location ranges this error occurred.
-func (e Error) Ranges() []LocationRange {
+func (e Error) Ranges() []source.LocationRange {
 	return e.ranges
 }
 

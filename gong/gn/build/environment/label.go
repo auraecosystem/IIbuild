@@ -8,8 +8,8 @@ import (
 	"strings"
 
 	"go.chromium.org/build/gong/gn/build/fs"
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/resolve"
-	"go.chromium.org/build/gong/gn/syntax"
 )
 
 // Label represents the name of a target or some other named thing in
@@ -27,11 +27,11 @@ type Label struct {
 func ResolveLabel(currentDir fs.SourceDir, currentToolchain Label, input resolve.Value) (Label, error) {
 	stringValue, ok := input.(*resolve.StringValue)
 	if !ok {
-		return Label{}, resolve.MakeErrFromValue(input, syntax.ErrTypeMismatch, "Dependency is not a string.", "")
+		return Label{}, resolve.MakeErrFromValue(input, errs.ErrTypeMismatch, "Dependency is not a string.", "")
 	}
 	str := stringValue.RawGNString()
 	if str == "" {
-		return Label{}, resolve.MakeErrFromValue(input, syntax.ErrInvalidFormat, "Dependency string is empty.", "")
+		return Label{}, resolve.MakeErrFromValue(input, errs.ErrInvalidFormat, "Dependency string is empty.", "")
 	}
 
 	loc, labelName, inputToolchain, err := splitLabelComponents(str, input, false)
@@ -39,10 +39,10 @@ func ResolveLabel(currentDir fs.SourceDir, currentToolchain Label, input resolve
 		return Label{}, err
 	}
 	if loc == "" {
-		return Label{}, resolve.MakeErrFromValue(input, syntax.ErrNotImplemented, "Implicit target location not yet supported.", "")
+		return Label{}, resolve.MakeErrFromValue(input, errs.ErrNotImplemented, "Implicit target location not yet supported.", "")
 	}
 	if labelName == "" {
-		return Label{}, resolve.MakeErrFromValue(input, syntax.ErrNotImplemented, "Implicit target name not yet supported.", "")
+		return Label{}, resolve.MakeErrFromValue(input, errs.ErrNotImplemented, "Implicit target name not yet supported.", "")
 	}
 
 	// For now, naively derive the label directory from the location.
@@ -62,7 +62,7 @@ func ResolveLabel(currentDir fs.SourceDir, currentToolchain Label, input resolve
 			return Label{}, err
 		}
 		if toolchainName == "" {
-			return Label{}, resolve.MakeErrFromValue(input, syntax.ErrNotImplemented, "Implicit toolchain name not yet supported.", "")
+			return Label{}, resolve.MakeErrFromValue(input, errs.ErrNotImplemented, "Implicit toolchain name not yet supported.", "")
 		}
 		// For now, naively derive the toolchain directory from the location.
 		// This means implicit toolchain location isn't supported.
@@ -125,13 +125,13 @@ func splitLabelComponents(str string, origin resolve.Value, isToolchain bool) (l
 		// The toolchain was pulled out with the trailing ')' still attached.
 		// Remove it now, and ensure we aren't parsing a nested toolchain.
 		if isToolchain {
-			return "", "", "", resolve.MakeErrFromValue(origin, syntax.ErrInvalidFormat,
+			return "", "", "", resolve.MakeErrFromValue(origin, errs.ErrInvalidFormat,
 				"Toolchain has a toolchain.",
 				`Your toolchain definition (inside the parens) seems to itself have a
 toolchain. Don't do this.`)
 		}
 		if tc[len(tc)-1] != ')' {
-			return "", "", "", resolve.MakeErrFromValue(origin, syntax.ErrInvalidFormat,
+			return "", "", "", resolve.MakeErrFromValue(origin, errs.ErrInvalidFormat,
 				"Bad toolchain name.",
 				`Toolchain name must end in a ")" at the end of the label.`)
 		}
@@ -144,7 +144,7 @@ toolchain. Don't do this.`)
 	//   Path with implicit name: "/foo"     -> /foo:foo
 	if loc == "" && name == "" {
 		// Can't use both implicit filename and name (":").
-		return "", "", "", resolve.MakeErrFromValue(origin, syntax.ErrInvalidFormat,
+		return "", "", "", resolve.MakeErrFromValue(origin, errs.ErrInvalidFormat,
 			"This doesn't specify a dependency.", "")
 	}
 

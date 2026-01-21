@@ -8,8 +8,8 @@ import (
 	"errors"
 	"fmt"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
-	"go.chromium.org/build/gong/gn/syntax"
 )
 
 // FunctionInfo represents common metadata for a function.
@@ -41,7 +41,7 @@ type SimpleFunctionInfo interface {
 // and standardize the error message if this isn't the case.
 func EnsureSingleStringArg(function *parse.FunctionCallNode, args []Value) (*StringValue, error) {
 	if len(args) != 1 {
-		return nil, function.Function.MakeErrorWithHelp(syntax.ErrArgumentCount,
+		return nil, function.Function.MakeErrorWithHelp(errs.ErrArgumentCount,
 			"Incorrect arguments.",
 			"This function requires a single string argument.")
 	}
@@ -64,27 +64,27 @@ func (AssertFunction) Help() string {
 func (AssertFunction) IsTarget() bool { return false }
 func (AssertFunction) Run(scope *Scope, call *parse.FunctionCallNode, args []Value) (Value, error) {
 	if len(args) < 1 || len(args) > 2 {
-		return nil, call.Function.MakeErrorWithHelp(syntax.ErrArgumentCount,
+		return nil, call.Function.MakeErrorWithHelp(errs.ErrArgumentCount,
 			"Wrong number of arguments for assert.",
 			"assert() takes one or two arguments, were you expecting something else?")
 	}
 
 	assertValue, err := AsValue[*BooleanValue](args[0])
 	if err != nil {
-		return nil, call.Function.MakeError(syntax.ErrTypeMismatch, "Assertion value not a bool.")
+		return nil, call.Function.MakeError(errs.ErrTypeMismatch, "Assertion value not a bool.")
 	}
 	assertMessage := ""
 	if len(args) == 2 {
 		assertMessageValue, err := AsValue[*StringValue](args[1])
 		if err != nil {
-			return nil, call.Function.MakeError(syntax.ErrTypeMismatch, "Assertion message is not a string.")
+			return nil, call.Function.MakeError(errs.ErrTypeMismatch, "Assertion message is not a string.")
 		}
 		assertMessage = assertMessageValue.value
 	}
 
 	if !assertValue.value {
 		// TODO: use args[0].origin to add extra hint "this is where it was set"
-		return nil, call.Function.MakeErrorWithHelp(syntax.ErrInvalidOperation,
+		return nil, call.Function.MakeErrorWithHelp(errs.ErrInvalidOperation,
 			"Assertion failed.",
 			assertMessage)
 	}
@@ -121,42 +121,42 @@ Examples
 func (assertFailureFunction) IsTarget() bool { return false }
 func (assertFailureFunction) Run(scope *Scope, call *parse.FunctionCallNode, args []Value, block *parse.BlockNode) (Value, error) {
 	if len(args) < 1 || len(args) > 2 {
-		return nil, call.Function.MakeErrorWithHelp(syntax.ErrArgumentCount,
+		return nil, call.Function.MakeErrorWithHelp(errs.ErrArgumentCount,
 			"Wrong number of arguments for assert_failure.",
 			fmt.Sprintf("assert_failure() takes one or two arguments, but %d were given.", len(args)))
 	}
 
 	_, err := ExecuteNode(block, scope)
-	var gnErr syntax.Error
+	var gnErr errs.Error
 	if errors.As(err, &gnErr) {
 		assertMessageValue, err := AsValue[*StringValue](args[0])
 		if err != nil {
-			return nil, MakeErrFromValue(args[0], syntax.ErrTypeMismatch, "Assertion message is not a string.", "")
+			return nil, MakeErrFromValue(args[0], errs.ErrTypeMismatch, "Assertion message is not a string.", "")
 		}
 		assertMessage := assertMessageValue.value
 		if gnErr.Message() != assertMessage {
-			return nil, parse.MakeErrFromNode(block, syntax.ErrInvalidOperation,
+			return nil, parse.MakeErrFromNode(block, errs.ErrInvalidOperation,
 				fmt.Sprintf("Wanted %q, got %q", assertMessage, gnErr.Message()), "")
 		}
 
 		if len(args) == 2 {
 			helpMessageValue, err := AsValue[*StringValue](args[1])
 			if err != nil {
-				return nil, MakeErrFromValue(args[1], syntax.ErrTypeMismatch, "Help message is not a string.", "")
+				return nil, MakeErrFromValue(args[1], errs.ErrTypeMismatch, "Help message is not a string.", "")
 			}
 			helpMessage := helpMessageValue.value
 			if gnErr.HelpText() != helpMessage {
-				return nil, parse.MakeErrFromNode(block, syntax.ErrInvalidOperation,
+				return nil, parse.MakeErrFromNode(block, errs.ErrInvalidOperation,
 					fmt.Sprintf("Wanted %q, got %q", helpMessage, gnErr.HelpText()), "")
 			}
 		}
 		return nil, nil
 	}
 	if err != nil {
-		return nil, parse.MakeErrFromNode(block, syntax.ErrInvalidOperation,
+		return nil, parse.MakeErrFromNode(block, errs.ErrInvalidOperation,
 			"Internal error.", "Non-GN error encountered during execution of this block.")
 	}
-	return nil, call.Function.MakeError(syntax.ErrInvalidOperation, "Block did not fail.")
+	return nil, call.Function.MakeError(errs.ErrInvalidOperation, "Block did not fail.")
 }
 
 // mockFunction is a mock implementation of FunctionInfo for testing.
@@ -169,11 +169,11 @@ func (mockFunction) Help() string      { return "A mock function for testing tha
 func (mockFunction) IsTarget() bool    { return false }
 func (f *mockFunction) Run(scope *Scope, call *parse.FunctionCallNode, args []Value) (Value, error) {
 	if len(args) != 1 {
-		return nil, call.Function.MakeError(syntax.ErrArgumentCount, "Expected 1 argument")
+		return nil, call.Function.MakeError(errs.ErrArgumentCount, "Expected 1 argument")
 	}
 	intVal, ok := args[0].(*IntegerValue)
 	if !ok {
-		return nil, MakeErrFromValue(args[0], syntax.ErrTypeMismatch, "Expected an integer", "Please provide an integer argument")
+		return nil, MakeErrFromValue(args[0], errs.ErrTypeMismatch, "Expected an integer", "Please provide an integer argument")
 	}
 	return &IntegerValue{value: intVal.value + 42, origin: call}, nil
 }

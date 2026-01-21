@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/syntax"
 )
@@ -19,7 +20,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 		name        string
 		node        *parse.BinaryOpNode
 		want        Value
-		wantErrKind syntax.ErrKind
+		wantErrKind errs.ErrKind
 	}{
 		{
 			name: "integers_equal",
@@ -29,7 +30,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")},
 			},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "integers_not_equal",
@@ -39,7 +40,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "2")},
 			},
 			want:        &BooleanValue{value: false},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "integers_not_equal_operator",
@@ -49,7 +50,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "2")},
 			},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "integers_greater_than",
@@ -59,7 +60,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")},
 			},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "integers_greater_than_or_equal",
@@ -69,7 +70,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "2")},
 			},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "integers_less_than",
@@ -79,7 +80,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "2")},
 			},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "integers_less_than_or_equal",
@@ -89,7 +90,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "2")},
 			},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "type_mismatch_comparison",
@@ -98,7 +99,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Left:  &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")},
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenString, `"2"`)},
 			},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 		{
 			name: "integers_addition",
@@ -108,7 +109,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "2")},
 			},
 			want:        &IntegerValue{value: 3},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "or_true_true",
@@ -118,7 +119,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenTrue, "true")},
 			},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "or_true_false",
@@ -128,7 +129,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenFalse, "false")},
 			},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "or_false_true",
@@ -138,7 +139,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenTrue, "true")},
 			},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "or_false_false",
@@ -148,7 +149,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenFalse, "false")},
 			},
 			want:        &BooleanValue{value: false},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "or_short_circuit",
@@ -163,7 +164,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				},
 			},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "or_type_mismatch_left",
@@ -172,7 +173,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Left:  &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")},
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenTrue, "true")},
 			},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 		{
 			name: "or_type_mismatch_right",
@@ -181,12 +182,12 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 				Left:  &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenFalse, "false")},
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")},
 			},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := executeBinaryOperator(tc.node, &Scope{values: map[string]record{}})
-			wantErr := tc.wantErrKind != syntax.ErrNone
+			wantErr := tc.wantErrKind != errs.ErrNone
 			gotErr := err != nil
 
 			if gotErr != wantErr {
@@ -194,7 +195,7 @@ func TestBinaryOps_NoSideEffects(t *testing.T) {
 			}
 
 			if gotErr {
-				if match, gotErrKind := syntax.AsErrKind(err, tc.wantErrKind); match == nil {
+				if match, gotErrKind := errs.AsErrKind(err, tc.wantErrKind); match == nil {
 					t.Fatalf("executeBinaryOperator(%T, _): got err=%v (kind %s), wantErrKind=%s", tc.node, err, gotErrKind, tc.wantErrKind)
 				}
 				return
@@ -214,7 +215,7 @@ func TestBinaryOps_Assignment(t *testing.T) {
 		node        *parse.BinaryOpNode
 		ident       string
 		want        Value
-		wantErrKind syntax.ErrKind
+		wantErrKind errs.ErrKind
 	}{
 		{
 			name:  "assign_integer",
@@ -226,7 +227,7 @@ func TestBinaryOps_Assignment(t *testing.T) {
 			},
 			ident:       "a",
 			want:        &IntegerValue{value: 123},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:  "assign_string",
@@ -238,7 +239,7 @@ func TestBinaryOps_Assignment(t *testing.T) {
 			},
 			ident:       "a",
 			want:        &StringValue{value: "b"},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:  "assign_list",
@@ -250,7 +251,7 @@ func TestBinaryOps_Assignment(t *testing.T) {
 			},
 			ident:       "a",
 			want:        &ListValue{list: []Value{&IntegerValue{value: 1}}},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "assign_list_clobber",
@@ -262,7 +263,7 @@ func TestBinaryOps_Assignment(t *testing.T) {
 				Left:  &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "a")},
 				Right: &parse.ListNode{Contents: []parse.Node{&parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")}}},
 			},
-			wantErrKind: syntax.ErrInvalidOperation,
+			wantErrKind: errs.ErrInvalidOperation,
 		},
 		{
 			name: "assign_accessor",
@@ -279,12 +280,12 @@ func TestBinaryOps_Assignment(t *testing.T) {
 			},
 			ident:       "a.b",
 			want:        &IntegerValue{value: 123},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := executeBinaryOperator(tc.node, tc.scope)
-			wantErr := tc.wantErrKind != syntax.ErrNone
+			wantErr := tc.wantErrKind != errs.ErrNone
 			gotErr := err != nil
 
 			if gotErr != wantErr {
@@ -292,7 +293,7 @@ func TestBinaryOps_Assignment(t *testing.T) {
 			}
 
 			if gotErr {
-				if match, gotErrKind := syntax.AsErrKind(err, tc.wantErrKind); match == nil {
+				if match, gotErrKind := errs.AsErrKind(err, tc.wantErrKind); match == nil {
 					t.Fatalf("executeBinaryOperator(%T, _): got err=%v (kind %s), wantErrKind=%s", tc.node, err, gotErrKind, tc.wantErrKind)
 				}
 				return
@@ -317,7 +318,7 @@ func TestBinaryOps_PlusEquals(t *testing.T) {
 		scope       *Scope
 		node        *parse.BinaryOpNode
 		want        Value
-		wantErrKind syntax.ErrKind
+		wantErrKind errs.ErrKind
 	}{
 		{
 			name: "int_plus_equals",
@@ -330,7 +331,7 @@ func TestBinaryOps_PlusEquals(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "2")},
 			},
 			want:        &IntegerValue{value: 3},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "string_plus_equals",
@@ -343,7 +344,7 @@ func TestBinaryOps_PlusEquals(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenString, `"bar"`)},
 			},
 			want:        &StringValue{value: "foobar"},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "string_plus_equals_int",
@@ -356,7 +357,7 @@ func TestBinaryOps_PlusEquals(t *testing.T) {
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")},
 			},
 			want:        &StringValue{value: "foo1"},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "list_plus_equals",
@@ -369,7 +370,7 @@ func TestBinaryOps_PlusEquals(t *testing.T) {
 				Right: &parse.ListNode{Contents: []parse.Node{&parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "2")}}},
 			},
 			want:        &ListValue{list: []Value{&IntegerValue{value: 1}, &IntegerValue{value: 2}}},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "list_plus_equals_num_fail",
@@ -381,7 +382,7 @@ func TestBinaryOps_PlusEquals(t *testing.T) {
 				Left:  &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "dest")},
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")},
 			},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 		{
 			name:  "undefined_variable",
@@ -391,19 +392,19 @@ func TestBinaryOps_PlusEquals(t *testing.T) {
 				Left:  &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "dest")},
 				Right: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")},
 			},
-			wantErrKind: syntax.ErrUndefinedIdentifier,
+			wantErrKind: errs.ErrUndefinedIdentifier,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := executeBinaryOperator(tc.node, tc.scope)
 
 			gotErr := err != nil
-			wantErr := tc.wantErrKind != syntax.ErrNone
+			wantErr := tc.wantErrKind != errs.ErrNone
 			if gotErr != wantErr {
 				t.Fatalf("executeBinaryOperator error mismatch: got %v, want kind %v", err, tc.wantErrKind)
 			}
 			if gotErr {
-				if match, _ := syntax.AsErrKind(err, tc.wantErrKind); match == nil {
+				if match, _ := errs.AsErrKind(err, tc.wantErrKind); match == nil {
 					t.Errorf("error kind mismatch: got %v, want %v", err, tc.wantErrKind)
 				}
 				return

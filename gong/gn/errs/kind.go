@@ -2,12 +2,20 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package syntax
+package errs
 
-// ErrKind is an enum, with each entry corresponding to a category of errors.
-// We use strings rather than ints to make test results more readable.
+// ErrKind represents an error category.
+//
+// C++ GN doesn't have this concept, but we introduce it to:
+//  1. Make unit tests less brittle by testing for error category instead of just failure,
+//  2. Without needing to match the exact error message returned.
+//
+// TODO: drop the Err prefix. this is just an incremental state after migrating
+// errors into their own package, in order to reduce diffs.
 type ErrKind string
 
+// TODO: drop the Err prefix. this is just an incremental state after migrating
+// errors into their own package, in order to reduce diffs.
 const (
 	// Never set this. This is returned by e.Kind() on nil.
 	ErrNone ErrKind = "nil"

@@ -20,6 +20,24 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "e782fa72_35aeef62",
+        "filename": "persist/doc.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-01-21T01:22:58Z",
+      "side": 1,
+      "message": "Looks like I got mixed up between rust and go.",
+      "parentUuid": "a21b37dd_5b9bb864",
+      "revId": "3d224cb96a45e57cd3730ab39d7c51f3154bc449",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "3fa5c61a_7f242da0",
         "filename": "persist/doc.go",
         "patchSetId": 7

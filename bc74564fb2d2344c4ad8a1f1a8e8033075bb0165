@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f037fc01_16bac6b4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-21T02:59:01Z",
+      "side": 1,
+      "message": "Interesting. Why do you think is iterator useful for the solibs handling particularly?",
+      "revId": "bc74564fb2d2344c4ad8a1f1a8e8033075bb0165",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

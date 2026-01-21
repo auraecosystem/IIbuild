@@ -8,6 +8,7 @@ import (
 	"testing"
 
 	"go.chromium.org/build/gong/gn/build/environment"
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
 	"go.chromium.org/build/gong/gn/syntax"
@@ -19,7 +20,7 @@ func TestRebasePathFunction(t *testing.T) {
 		name        string
 		args        []resolve.Value
 		want        string
-		wantErrKind syntax.ErrKind
+		wantErrKind errs.Kind
 	}{
 		{
 			name: "source-absolute paths",
@@ -60,17 +61,17 @@ func TestRebasePathFunction(t *testing.T) {
 		{
 			name:        "too few args",
 			args:        []resolve.Value{},
-			wantErrKind: syntax.ErrArgumentCount,
+			wantErrKind: errs.ErrArgumentCount,
 		},
 		{
 			name:        "too many args",
 			args:        []resolve.Value{&resolve.StringValue{}, &resolve.StringValue{}, &resolve.StringValue{}, &resolve.StringValue{}},
-			wantErrKind: syntax.ErrArgumentCount,
+			wantErrKind: errs.ErrArgumentCount,
 		},
 		{
 			name:        "invalid input type",
 			args:        []resolve.Value{&resolve.IntegerValue{}},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 		{
 			name: "invalid new_base type",
@@ -78,12 +79,12 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//foo"),
 				&resolve.IntegerValue{},
 			},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 		{
 			name:        "list input not implemented",
 			args:        []resolve.Value{&resolve.ListValue{}},
-			wantErrKind: syntax.ErrNotImplemented,
+			wantErrKind: errs.ErrNotImplemented,
 		},
 		{
 			name: "relative input",
@@ -101,7 +102,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//foo/bar.txt"),
 				resolve.NewOriginlessStringValue(""),
 			},
-			wantErrKind: syntax.ErrNotImplemented,
+			wantErrKind: errs.ErrNotImplemented,
 		},
 		{
 			name: "relative new_base",
@@ -130,7 +131,7 @@ func TestRebasePathFunction(t *testing.T) {
 			}
 
 			if gotErr {
-				if match, gotErrKind := syntax.AsErrKind(err, tc.wantErrKind); match == nil {
+				if match, gotErrKind := errs.AsErrKind(err, tc.wantErrKind); match == nil {
 					t.Fatalf("Run(...) got err=%v (kind %s), wantErrKind=%s", err, gotErrKind, tc.wantErrKind)
 				}
 				return

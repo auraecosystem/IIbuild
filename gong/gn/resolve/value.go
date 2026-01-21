@@ -10,8 +10,9 @@ import (
 
 	"go.starlark.net/starlark"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
-	"go.chromium.org/build/gong/gn/syntax"
+	"go.chromium.org/build/gong/gn/source"
 )
 
 type ValueType int
@@ -120,13 +121,13 @@ func GNLiteralRvalue(v Value) string {
 }
 
 // MakeErrFromValue makes an error at the provided value.
-func MakeErrFromValue(value Value, kind syntax.ErrKind, message, helpText string) error {
+func MakeErrFromValue(value Value, kind errs.Kind, message, helpText string) error {
 	if value.OriginNode() == nil {
-		return syntax.MakeErrorAt(syntax.Location{}, []syntax.LocationRange{}, kind, message, helpText)
+		return errs.MakeErrorAtRanges(source.Location{}, []source.LocationRange{}, kind, message, helpText)
 	}
-	return syntax.MakeErrorAt(
-		value.OriginNode().LocationRange().Begin(),
-		[]syntax.LocationRange{value.OriginNode().LocationRange()},
+	return errs.MakeErrorAtRanges(
+		value.OriginNode().LocationRange().Begin,
+		[]source.LocationRange{value.OriginNode().LocationRange()},
 		kind,
 		message,
 		helpText)
@@ -140,7 +141,7 @@ func AsValue[T Value](v Value) (T, error) {
 		return t, nil
 	}
 	return t, parse.MakeErrFromNode(v.OriginNode(),
-		syntax.ErrTypeMismatch,
+		errs.ErrTypeMismatch,
 		fmt.Sprintf("This is not a %s. Instead I see a %s = true",
 			v.String(),
 			v.valueType().String()), "")

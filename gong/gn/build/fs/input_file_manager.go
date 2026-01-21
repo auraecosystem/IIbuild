@@ -8,7 +8,9 @@ import (
 	"fmt"
 	"sync"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
+	"go.chromium.org/build/gong/gn/source"
 	"go.chromium.org/build/gong/gn/syntax"
 )
 
@@ -62,7 +64,7 @@ type inputFileData struct {
 }
 
 // LoadFile loads and parses the given file, returning the root block corresponding to the parsed result.
-func (m *InputFileManager) LoadFile(origin syntax.LocationRange, inputFileResolver InputFileResolver, fileName SourceFile) (parse.Node, error) {
+func (m *InputFileManager) LoadFile(origin source.LocationRange, inputFileResolver InputFileResolver, fileName SourceFile) (parse.Node, error) {
 	var data *inputFileData
 	v, _ := m.inputFiles.LoadOrStore(fileName, &inputFileData{
 		file: InputFile{
@@ -88,15 +90,15 @@ func (m *InputFileManager) LoadFile(origin syntax.LocationRange, inputFileResolv
 }
 
 // doLoadFile performs the actual load.
-func doLoadFile(origin syntax.LocationRange, inputFileResolver InputFileResolver, name SourceFile, file *InputFile) (parse.Node, []syntax.Token, error) {
+func doLoadFile(origin source.LocationRange, inputFileResolver InputFileResolver, name SourceFile, file *InputFile) (parse.Node, []syntax.Token, error) {
 	// Read.
 	primaryPath := inputFileResolver.FullPath(name)
 	if err := file.load(primaryPath); err != nil {
 		if inputFileResolver.HasSecondarySourcePath() {
 			secondaryPath := inputFileResolver.FullPathSecondary(name)
 			if err = file.load(secondaryPath); err != nil {
-				return nil, nil, syntax.MakeErrorAt(origin.Begin(), []syntax.LocationRange{origin},
-					syntax.ErrFileLoadFail,
+				return nil, nil, errs.MakeErrorAtRanges(origin.Begin, []source.LocationRange{origin},
+					errs.ErrFileLoadFail,
 					"Can't load input file.",
 					// NOTE: Yes, the quoting behavior is inconsistent between this
 					// error message below, this is intentional to be consistent
@@ -106,8 +108,8 @@ func doLoadFile(origin syntax.LocationRange, inputFileResolver InputFileResolver
 						primaryPath, secondaryPath))
 			}
 		} else {
-			return nil, nil, syntax.MakeErrorAt(origin.Begin(), []syntax.LocationRange{origin},
-				syntax.ErrFileLoadFail, fmt.Sprintf("Unable to load %q.", primaryPath), "")
+			return nil, nil, errs.MakeErrorAtRanges(origin.Begin, []source.LocationRange{origin},
+				errs.ErrFileLoadFail, fmt.Sprintf("Unable to load %q.", primaryPath), "")
 		}
 	}
 

@@ -10,8 +10,8 @@ import (
 	"github.com/google/go-cmp/cmp"
 
 	"go.chromium.org/build/gong/gn/build/fs"
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/resolve"
-	"go.chromium.org/build/gong/gn/syntax"
 )
 
 // Helper to create a fs.SourceDir from a string we know should be valid, so fail the test if it fails.
@@ -38,7 +38,7 @@ func TestResolveLabel(t *testing.T) {
 		wd          string
 		toolchain   Label
 		want        Label
-		wantErrKind syntax.ErrKind
+		wantErrKind errs.Kind
 	}{
 		{
 			name:      "absolute",
@@ -56,14 +56,14 @@ func TestResolveLabel(t *testing.T) {
 			name:        "implicit target name not yet supported",
 			input:       "//foo/bar",
 			wd:          "//chrome/browser/",
-			wantErrKind: syntax.ErrNotImplemented,
+			wantErrKind: errs.ErrNotImplemented,
 		},
 		{
 			name:        "implicit target dir not yet supported",
 			input:       ":baz",
 			wd:          "//chrome/browser/",
 			toolchain:   Label{Dir: mustDir(t, "//t/"), name: "d"},
-			wantErrKind: syntax.ErrNotImplemented,
+			wantErrKind: errs.ErrNotImplemented,
 		},
 		{
 			name:      "explicit toolchain",
@@ -82,14 +82,14 @@ func TestResolveLabel(t *testing.T) {
 			input:       "//foo:bar(//t:two",
 			wd:          "//chrome/browser/",
 			toolchain:   Label{Dir: mustDir(t, "//t/"), name: "d"},
-			wantErrKind: syntax.ErrInvalidFormat,
+			wantErrKind: errs.ErrInvalidFormat,
 		},
 		{
 			name:        "toolchain in toolchain",
 			input:       "//foo:bar(//t:two(//t2:t2))",
 			wd:          "//chrome/browser/",
 			toolchain:   Label{Dir: mustDir(t, "//t/"), name: "d"},
-			wantErrKind: syntax.ErrInvalidFormat,
+			wantErrKind: errs.ErrInvalidFormat,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -102,7 +102,7 @@ func TestResolveLabel(t *testing.T) {
 			}
 
 			if gotErr {
-				if match, gotErrKind := syntax.AsErrKind(err, tc.wantErrKind); match == nil {
+				if match, gotErrKind := errs.AsErrKind(err, tc.wantErrKind); match == nil {
 					t.Fatalf("ResolveLabel(%q) got err=%v (kind %s), wantErrKind=%s", tc.input, err, gotErrKind, tc.wantErrKind)
 				}
 				return

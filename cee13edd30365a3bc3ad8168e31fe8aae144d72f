@@ -1,0 +1,242 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d4fb26fb_972b38e0",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 392,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "it doesn\u0027t compare with committed size?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "98fea7a2_b1ddc92b",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c8d62973_d86310ed",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fa9330c6_b5c3bf47",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7c26387d_e155f8d8",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 75,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a820678e_d14398ab",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "607f9734_12299942",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f49dd7bb_6ef69f8a",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bdbe4900_cc49a5a1",
+        "filename": "kajiya/digest/filewriter_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "is it safe to call Size/Digest before Close?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6b9b52a2_fc610896",
+        "filename": "kajiya/zstdstream/decoder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "need this?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "74d6b594_32ba4819",
+        "filename": "kajiya/zstdstream/decoder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f0c7d0e5_8e029815",
+        "filename": "kajiya/zstdstream/decoder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4ce3b1c0_ea65b5fd",
+        "filename": "kajiya/zstdstream/encoder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "need this?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "649283ac_874fb4a5",
+        "filename": "kajiya/zstdstream/encoder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T03:29:43Z",
+      "side": 1,
+      "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

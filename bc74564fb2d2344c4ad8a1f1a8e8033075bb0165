@@ -16,6 +16,24 @@
       "message": "Interesting. Why do you think is iterator useful for the solibs handling particularly?",
       "revId": "bc74564fb2d2344c4ad8a1f1a8e8033075bb0165",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b27b061_32540154",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-21T03:23:06Z",
+      "side": 1,
+      "message": "Using iterator doesn\u0027t allocate memory for solibs slice in edgeSolibs.",
+      "parentUuid": "f037fc01_16bac6b4",
+      "revId": "bc74564fb2d2344c4ad8a1f1a8e8033075bb0165",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

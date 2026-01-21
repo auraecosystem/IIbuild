@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ffd33990_bf2659b8",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 260,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T05:27:43Z",
+      "side": 1,
+      "message": "no need to close dataReader?",
+      "revId": "2e33abec273517ad826b743659c5c5b30feb957c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a4661f05_ce16a407",
+        "filename": "kajiya/zstdstream/decoder.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-21T05:27:43Z",
+      "side": 1,
+      "message": "who closes dst?\n\nif this writer doesn\u0027t close dst, need to take io.Closer interface?",
+      "revId": "2e33abec273517ad826b743659c5c5b30feb957c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -24,7 +24,7 @@ type progress struct {
 	started    time.Time
 	verbose    bool
 	numLocal   atomic.Int32
-	mu         sync.Mutex
+	mu         sync.RWMutex
 	ts         time.Time
 	consoleCmd *execute.Cmd
 
@@ -94,8 +94,9 @@ func (p *progress) update(ctx context.Context, b *Builder) {
 			return
 		case <-ticker.C:
 			p.count.Add(1)
-			p.mu.Lock()
 			var si *stepInfo
+
+			p.mu.Lock()
 			for len(p.actives) > 0 {
 				s := p.actives[0]
 				if s.step.Done() {
@@ -106,6 +107,9 @@ func (p *progress) update(ctx context.Context, b *Builder) {
 				si = s
 				break
 			}
+			p.mu.Unlock()
+
+			p.mu.RLock()
 			if len(p.actives) > 0 {
 				d := time.Since(lastUpdate)
 				wd := d / time.Duration(len(p.actives))
@@ -115,7 +119,8 @@ func (p *progress) update(ctx context.Context, b *Builder) {
 				}
 			}
 			consoleOut := p.consoleCmd != nil && p.consoleCmd.ConsoleOut != nil && p.consoleCmd.ConsoleOut.Load()
-			p.mu.Unlock()
+			p.mu.RUnlock()
+
 			if !ui.IsTerminal() || b.verbose || consoleOut {
 				continue
 			}
@@ -150,9 +155,9 @@ func (p *progress) stop() {
 }
 
 func (p *progress) report(format string, args ...any) {
-	p.mu.Lock()
+	p.mu.RLock()
 	t := p.ts
-	p.mu.Unlock()
+	p.mu.RUnlock()
 	var msg string
 	if p.resultstoreUploader != nil {
 		msg = fmt.Sprintf(format, args...)
@@ -180,17 +185,19 @@ const (
 )
 
 func (p *progress) step(b *Builder, step *Step, s string) {
-	p.mu.Lock()
+	p.mu.RLock()
 	t := p.ts
-	if step != nil {
-		if strings.HasPrefix(s, progressPrefixStart) {
-			heap.Push(&p.actives, &stepInfo{
-				step: step,
-				desc: step.cmd.Desc,
-			})
-		}
+	p.mu.RUnlock()
+
+	if step != nil && strings.HasPrefix(s, progressPrefixStart) {
+		p.mu.Lock()
+		heap.Push(&p.actives, &stepInfo{
+			step: step,
+			desc: step.cmd.Desc,
+		})
+		p.mu.Unlock()
 	}
-	p.mu.Unlock()
+
 	dur := ui.FormatDuration(time.Since(b.start))
 	stat := b.stats.stats()
 	if step != nil && p.resultstoreUploader != nil {

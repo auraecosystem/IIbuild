@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "aeab9bec_f2a9423b",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 260,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T07:19:32Z",
+      "side": 1,
+      "message": "Ah, true, otherwise `encoder.ReadFrom` might block on writing to the `pipeWriter` end indefinitely, I guess...\n\nI\u0027ve added it a Close function and call it now. When `Read` returns, we call `Close` on the compressing reader, which will close the read end of the pipe, which will cause the write end to return ErrClosedPipe in case it\u0027s currently blocked on a write.",
+      "parentUuid": "ffd33990_bf2659b8",
+      "revId": "2e33abec273517ad826b743659c5c5b30feb957c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a4661f05_ce16a407",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-01-21T05:27:43Z",
       "side": 1,
       "message": "who closes dst?\n\nif this writer doesn\u0027t close dst, need to take io.Closer interface?",
+      "revId": "2e33abec273517ad826b743659c5c5b30feb957c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "27b57163_cbf045be",
+        "filename": "kajiya/zstdstream/decoder.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T07:19:32Z",
+      "side": 1,
+      "message": "Ah, I see, sorry for the confusion. In the beginning I thought it would be good if the DecompressingWriter would close the wrapped stream in its own Close function. But then I decided against it after checking how wrappers of streams in the standard library work, for example compress/gzip\u0027s Writer says: \"Close closes the Writer by flushing any unwritten data to the underlying io.Writer and writing the GZIP footer. **It does not close the underlying io.Writer.**\"\n\nI forgot to switch from io.WriteCloser to just io.Writer here then.\n\nSo, in the current implementation, the caller that creates the DecompressingWriter is responsible for closing the underlying io.WriteCloser after closing the DecompressingWriter. Closing the DecompressingWriter does not cause it to close its underlying writer, too.\n\nExample:\n\n```go\n// Decompress a zstd file using DecompressingWriter.\ncompressedFile, err :\u003d os.Open(\"test.zstd\")\nif err !\u003d nil {\n\treturn err\n}\ndefer compressedFile.Close()\n\ndecompressedFile, err :\u003d os.Create(\"test\")\nif err !\u003d nil {\n\treturn err\n}\ndefer decompressedFile.Close()\n\ndecompressor, err :\u003d zstdstream.NewDecompressingWriter(decompressedFile)\nif err !\u003d nil {\n\treturn err\n}\n\n_, err \u003d io.Copy(decompressor, compressedFile)\nif err !\u003d nil {\n\treturn err\n}\ndecompressor.Close()\n// decompressedFile gets closed via defer\n// compressedFile gets closed via defer\n```\n\n\u003e if this writer doesn\u0027t close dst, need to take io.Closer interface?\n\nYou\u0027re right, we only need an io.Writer, not an io.WriteCloser here. I\u0027ve fixed it. Thanks!",
+      "parentUuid": "a4661f05_ce16a407",
       "revId": "2e33abec273517ad826b743659c5c5b30feb957c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

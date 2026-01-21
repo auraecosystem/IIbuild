@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a21b37dd_5b9bb864",
+        "filename": "persist/doc.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 3,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-21T01:10:00Z",
+      "side": 1,
+      "message": "nit: Why does the docstring have three slashes instead of two?",
+      "revId": "3d224cb96a45e57cd3730ab39d7c51f3154bc449",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3fa5c61a_7f242da0",
+        "filename": "persist/doc.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-21T01:10:00Z",
+      "side": 1,
+      "message": "(Thank you for writing it up. Checking the doc.)",
+      "range": {
+        "startLine": 8,
+        "startChar": 16,
+        "endLine": 8,
+        "endChar": 35
+      },
+      "revId": "3d224cb96a45e57cd3730ab39d7c51f3154bc449",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

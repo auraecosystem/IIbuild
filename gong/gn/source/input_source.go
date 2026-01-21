@@ -2,7 +2,8 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package syntax
+// Package source provides types for representing GN input sources.
+package source
 
 // InputSource abstracts input sources, which may be a file, or other virtual
 // source like a string.

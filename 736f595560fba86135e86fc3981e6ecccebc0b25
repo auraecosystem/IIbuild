@@ -246,6 +246,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b25b42eb_d2af0c88",
+        "filename": "kajiya/log/pretty_handler.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 83,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:11:37Z",
+      "side": 1,
+      "message": "(Resolving, will follow up in a new CL.)",
+      "parentUuid": "5d01f1c8_ea2e195b",
+      "revId": "736f595560fba86135e86fc3981e6ecccebc0b25",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3877ade0_e8f00956",

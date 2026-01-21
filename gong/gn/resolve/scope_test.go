@@ -9,6 +9,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/syntax"
 )
@@ -31,7 +32,7 @@ func TestScope_NonRecursiveMergeTo(t *testing.T) {
 		dest          *Scope
 		options       ScopeMergeOptions
 		wantDestValue Value
-		wantErrKind   syntax.ErrKind
+		wantErrKind   errs.ErrKind
 	}{
 		{
 			name:   "Detect value collision",
@@ -44,7 +45,7 @@ func TestScope_NonRecursiveMergeTo(t *testing.T) {
 			options: ScopeMergeOptions{
 				SourceNode: sourceNode,
 			},
-			wantErrKind: syntax.ErrInvalidOperation,
+			wantErrKind: errs.ErrInvalidOperation,
 		},
 		{
 			name:   "Clobber colliding values",
@@ -58,7 +59,7 @@ func TestScope_NonRecursiveMergeTo(t *testing.T) {
 				DestinationClobber: true,
 			},
 			wantDestValue: &StringValue{value: "hello"},
-			wantErrKind:   syntax.ErrNone,
+			wantErrKind:   errs.ErrNone,
 		},
 		{
 			name:   "No error on same value",
@@ -70,7 +71,7 @@ func TestScope_NonRecursiveMergeTo(t *testing.T) {
 			},
 			options:       ScopeMergeOptions{},
 			wantDestValue: &StringValue{value: "hello"},
-			wantErrKind:   syntax.ErrNone,
+			wantErrKind:   errs.ErrNone,
 		},
 		{
 			name:   "No error on empty source",
@@ -81,13 +82,13 @@ func TestScope_NonRecursiveMergeTo(t *testing.T) {
 				},
 			},
 			options:     ScopeMergeOptions{},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			err := tc.source.NonRecursiveMergeTo(tc.dest, tc.options)
 
-			wantErr := tc.wantErrKind != syntax.ErrNone
+			wantErr := tc.wantErrKind != errs.ErrNone
 			gotErr := err != nil
 
 			if gotErr != wantErr {
@@ -95,7 +96,7 @@ func TestScope_NonRecursiveMergeTo(t *testing.T) {
 			}
 
 			if gotErr {
-				if match, gotErrKind := syntax.AsErrKind(err, tc.wantErrKind); match == nil {
+				if match, gotErrKind := errs.AsErrKind(err, tc.wantErrKind); match == nil {
 					t.Fatalf("NonRecursiveMergeTo() error = %v (kind %s), wantErrKind %s", err, gotErrKind, tc.wantErrKind)
 				}
 			} else if tc.wantDestValue != nil {

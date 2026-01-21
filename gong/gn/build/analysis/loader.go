@@ -10,8 +10,9 @@ import (
 
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/fs"
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/resolve"
-	"go.chromium.org/build/gong/gn/syntax"
+	"go.chromium.org/build/gong/gn/source"
 )
 
 // Loader manages execution of the different build files. It receives
@@ -76,7 +77,7 @@ func (l *Loader) BuildFileForLabel(label environment.Label) (fs.SourceFile, erro
 
 // Load schedules a file load, noting down where the load came from.
 // If intoToolchain is the zero value, the default toolchain will be used.
-func (l *Loader) Load(file fs.SourceFile, origin syntax.LocationRange, intoToolchain environment.Label) error {
+func (l *Loader) Load(file fs.SourceFile, origin source.LocationRange, intoToolchain environment.Label) error {
 	loadID := loadID{
 		file:      file,
 		toolchain: intoToolchain,
@@ -129,7 +130,7 @@ func (l *Loader) loadBuildConfig(settings *Settings) error {
 	}
 
 	// TODO: run the load asynchronously in the background.
-	root, err := l.inputFileManager.LoadFile(syntax.LocationRange{}, l.buildSettings, l.buildSettings.BuildConfigFile)
+	root, err := l.inputFileManager.LoadFile(source.LocationRange{}, l.buildSettings, l.buildSettings.BuildConfigFile)
 	if err != nil {
 		return fmt.Errorf("failed to load buildconfig: %w", err)
 	}
@@ -166,7 +167,8 @@ func (l *Loader) loadBuildConfig(settings *Settings) error {
 
 	// The default toolchain must have been set in the default build config file.
 	if baseContext.defaultToolchainReceiver != nil && l.defaultToolchain == (environment.Label{}) {
-		return environment.BuildError(
+		return errs.MakeError(
+			errs.ErrInvalidOperation,
 			"The default build config file did not call set_default_toolchain()",
 			`If you don't call this, I can't figure out what toolchain to use
 for all of this code.`)

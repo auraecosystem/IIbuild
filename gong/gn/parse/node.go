@@ -4,22 +4,26 @@
 
 package parse
 
-import "go.chromium.org/build/gong/gn/syntax"
+import (
+	"go.chromium.org/build/gong/gn/errs"
+	"go.chromium.org/build/gong/gn/source"
+	"go.chromium.org/build/gong/gn/syntax"
+)
 
 // Node is a node in the AST.
 type Node interface {
 	// LocationRange is the file range this node represents.
-	LocationRange() syntax.LocationRange
+	LocationRange() source.LocationRange
 	// Dump returns a JSON-serializable representation of this node.
 	Dump() NodeDump
 }
 
 // MakeErrFromNode makes an error at the provided parse node.
-func MakeErrFromNode(node Node, kind syntax.ErrKind, message, helpText string) error {
+func MakeErrFromNode(node Node, kind errs.ErrKind, message, helpText string) error {
 	if node == nil {
-		return syntax.MakeErrorAt(syntax.Location{}, nil, kind, message, helpText)
+		return errs.MakeErrorAt(source.Location{}, nil, kind, message, helpText)
 	}
-	return syntax.MakeErrorAt(node.LocationRange().Begin(), []syntax.LocationRange{node.LocationRange()}, kind, message, helpText)
+	return errs.MakeErrorAt(node.LocationRange().Begin, []source.LocationRange{node.LocationRange()}, kind, message, helpText)
 }
 
 // AccessorNode represents accessing an array or scope element.
@@ -30,7 +34,7 @@ type AccessorNode struct {
 }
 
 // LocationRange returns the location range for this node.
-func (n *AccessorNode) LocationRange() syntax.LocationRange {
+func (n *AccessorNode) LocationRange() source.LocationRange {
 	if n.Subscript != nil {
 		return n.Base.Range().Union(n.Subscript.LocationRange())
 	} else if n.Member != nil {
@@ -69,9 +73,9 @@ func (n *BlockNode) appendStatement(s Node) {
 }
 
 // LocationRange returns the location range for this node.
-func (n *BlockNode) LocationRange() syntax.LocationRange {
+func (n *BlockNode) LocationRange() source.LocationRange {
 	if n.BeginToken.TokenType() == syntax.TokenInvalid {
-		return syntax.LocationRange{}
+		return source.LocationRange{}
 	}
 	return n.BeginToken.Range().Union(n.End.Value.Range())
 }
@@ -88,7 +92,7 @@ type ConditionNode struct {
 	IfFalse Node
 }
 
-func (n *ConditionNode) LocationRange() syntax.LocationRange {
+func (n *ConditionNode) LocationRange() source.LocationRange {
 	if n.IfFalse != nil {
 		return n.IfToken.Range().Union(n.IfFalse.LocationRange())
 	}
@@ -103,9 +107,9 @@ type FunctionCallNode struct {
 }
 
 // LocationRange returns the location range for this node.
-func (n *FunctionCallNode) LocationRange() syntax.LocationRange {
+func (n *FunctionCallNode) LocationRange() source.LocationRange {
 	if n.Function.TokenType() == syntax.TokenInvalid {
-		return syntax.LocationRange{}
+		return source.LocationRange{}
 	}
 	if n.Block != nil {
 		return n.Function.Range().Union(n.Block.LocationRange())
@@ -122,7 +126,7 @@ type IdentifierNode struct {
 }
 
 // LocationRange returns the location range for this node.
-func (n *IdentifierNode) LocationRange() syntax.LocationRange {
+func (n *IdentifierNode) LocationRange() source.LocationRange {
 	return n.Value.Range()
 }
 
@@ -134,7 +138,7 @@ type ListNode struct {
 }
 
 // LocationRange returns the location range for this node.
-func (n *ListNode) LocationRange() syntax.LocationRange {
+func (n *ListNode) LocationRange() source.LocationRange {
 	return n.BeginToken.Range().Union(n.End.Value.Range())
 }
 
@@ -149,7 +153,7 @@ type LiteralNode struct {
 }
 
 // LocationRange returns the location range for this node.
-func (n *LiteralNode) LocationRange() syntax.LocationRange {
+func (n *LiteralNode) LocationRange() source.LocationRange {
 	return n.Token.Range()
 }
 
@@ -162,7 +166,7 @@ type UnaryOpNode struct {
 }
 
 // LocationRange returns the location range for this node.
-func (n *UnaryOpNode) LocationRange() syntax.LocationRange {
+func (n *UnaryOpNode) LocationRange() source.LocationRange {
 	return n.Op.Range().Union(n.Operand.LocationRange())
 }
 
@@ -172,7 +176,7 @@ type BinaryOpNode struct {
 	Right Node
 }
 
-func (n *BinaryOpNode) LocationRange() syntax.LocationRange {
+func (n *BinaryOpNode) LocationRange() source.LocationRange {
 	return n.Left.LocationRange().Union(n.Right.LocationRange())
 }
 
@@ -186,7 +190,7 @@ type BlockCommentNode struct {
 }
 
 // LocationRange returns the location range for this node.
-func (n *BlockCommentNode) LocationRange() syntax.LocationRange {
+func (n *BlockCommentNode) LocationRange() source.LocationRange {
 	return n.Comment.Range()
 }
 

@@ -4,6 +4,11 @@
 
 package syntax
 
+import (
+	"go.chromium.org/build/gong/gn/errs"
+	"go.chromium.org/build/gong/gn/source"
+)
+
 // whitespaceTransform is option for tokenization whitespace handling.
 type whitespaceTransform int
 
@@ -20,7 +25,7 @@ const (
 
 type tokenizer struct {
 	tokens              []Token
-	inputSource         InputSource
+	inputSource         source.InputSource
 	input               []byte
 	whitespaceTransform whitespaceTransform
 	cur                 int // Byte offset into input buffer.
@@ -29,12 +34,12 @@ type tokenizer struct {
 }
 
 // Tokenize reads an input source and returns a list of tokens.
-func Tokenize(inputSource InputSource) ([]Token, error) {
+func Tokenize(inputSource source.InputSource) ([]Token, error) {
 	return TokenizeWithTransform(inputSource, whitespaceTransformMaintainOriginalInput)
 }
 
 // TokenizeWithTransform reads an input source with provided whitespace transformation option and returns a list of tokens.
-func TokenizeWithTransform(inputSource InputSource, whitespaceTransform whitespaceTransform) ([]Token, error) {
+func TokenizeWithTransform(inputSource source.InputSource, whitespaceTransform whitespaceTransform) ([]Token, error) {
 	tokenizer := tokenizer{
 		inputSource:         inputSource,
 		input:               inputSource.Contents(),
@@ -90,8 +95,8 @@ func (s *tokenizer) run() ([]Token, error) {
 					// However if it's a standalone comment, that continues a comment on
 					// a previous line, then it should also be a continued suffix comment.
 					s.tokens[len(s.tokens)-1].tokenType == TokenSuffixComment &&
-					s.tokens[len(s.tokens)-1].location.lineNumber+1 == location.lineNumber &&
-					s.tokens[len(s.tokens)-1].location.columnNumber == location.columnNumber) {
+					s.tokens[len(s.tokens)-1].location.LineNumber+1 == location.LineNumber &&
+					s.tokens[len(s.tokens)-1].location.ColumnNumber == location.ColumnNumber) {
 				tokenType = TokenSuffixComment
 			} else {
 				tokenType = TokenLineComment
@@ -265,7 +270,7 @@ func (s *tokenizer) advanceToNextToken() {
 	}
 }
 
-func (s *tokenizer) advanceToEndOfToken(location Location, tokenType TokenType) error {
+func (s *tokenizer) advanceToEndOfToken(location source.Location, tokenType TokenType) error {
 	switch tokenType {
 	case TokenInteger:
 		s.advance()
@@ -277,17 +282,16 @@ func (s *tokenizer) advanceToEndOfToken(location Location, tokenType TokenType) 
 			// or operator.
 			c := s.curChar()
 			if !s.isCurrentWhitespace() && !couldBeOperator(c) && !isScoperChar(c) && c != ',' {
-				return Error{
-					location: s.getCurrentLocation(),
-					ranges: []LocationRange{
+				return errs.MakeErrorAt(
+					location,
+					[]source.LocationRange{
 						{
-							begin: location,
-							end:   s.getCurrentLocation(),
+							Begin: location,
+							End:   s.getCurrentLocation(),
 						},
 					},
-					message: "This is not a valid number.",
-					kind:    ErrNotNumeric,
-				}
+					errs.ErrNotNumeric,
+					"This is not a valid number.", "")
 			}
 		}
 
@@ -296,34 +300,32 @@ func (s *tokenizer) advanceToEndOfToken(location Location, tokenType TokenType) 
 		s.advance() // Advance past initial "
 		for {
 			if s.atEnd() {
-				return Error{
-					location: location,
-					ranges: []LocationRange{
+				return errs.MakeErrorAt(
+					location,
+					[]source.LocationRange{
 						{
-							begin: location,
-							end:   s.getCurrentLocation(),
+							Begin: location,
+							End:   s.getCurrentLocation(),
 						},
 					},
-					message:  "Unterminated string literal.",
-					helpText: "Don't leave me hanging like this!",
-					kind:     ErrUnterminatedString,
-				}
+					errs.ErrUnterminatedString,
+					"Unterminated string literal.",
+					"Don't leave me hanging like this!")
 			}
 			if s.isCurrentStringTerminator(initial) {
 				s.advance() // Skip past last "
 				break
 			} else if s.isCurrentNewline() {
-				return Error{
-					location: location,
-					ranges: []LocationRange{
+				return errs.MakeErrorAt(
+					location,
+					[]source.LocationRange{
 						{
-							begin: location,
-							end:   s.getCurrentLocation(),
+							Begin: location,
+							End:   s.getCurrentLocation(),
 						},
 					},
-					message: "Newline in string constant.",
-					kind:    ErrNewlineInStringConstant,
-				}
+					errs.ErrNewlineInStringConstant,
+					"Newline in string constant.", "")
 			}
 			s.advance()
 		}
@@ -358,12 +360,11 @@ func (s *tokenizer) advanceToEndOfToken(location Location, tokenType TokenType) 
 	case TokenInvalid:
 		fallthrough
 	default:
-		return Error{
-			location: location,
-			message:  "Everything is all messed up",
-			helpText: "Please insert system disk in drive A: and press any key.",
-			kind:     ErrUnknown,
-		}
+		return errs.MakeErrorAt(
+			location, []source.LocationRange{},
+			errs.ErrUnknown,
+			"Everything is all messed up",
+			"Please insert system disk in drive A: and press any key.")
 	}
 	return nil
 }
@@ -425,15 +426,15 @@ func (s *tokenizer) advance() {
 	s.cur++
 }
 
-func (s *tokenizer) getCurrentLocation() Location {
-	return Location{
-		s.inputSource,
-		s.lineNumber,
-		s.columnNumber,
+func (s *tokenizer) getCurrentLocation() source.Location {
+	return source.Location{
+		File:         s.inputSource,
+		LineNumber:   s.lineNumber,
+		ColumnNumber: s.columnNumber,
 	}
 }
 
-func (s *tokenizer) getErrorForInvalidToken(location Location) error {
+func (s *tokenizer) getErrorForInvalidToken(location source.Location) error {
 	help := "I have no idea what this is."
 	switch s.curChar() {
 	case ';':
@@ -450,12 +451,10 @@ func (s *tokenizer) getErrorForInvalidToken(location Location) error {
 			help = "Comments should start with # instead"
 		}
 	}
-	return Error{
-		location: location,
-		message:  "Invalid token.",
-		helpText: help,
-		kind:     ErrInvalidToken,
-	}
+	return errs.MakeErrorAt(
+		location, []source.LocationRange{},
+		errs.ErrInvalidToken,
+		"Invalid token.", help)
 }
 
 func (s *tokenizer) done() bool {

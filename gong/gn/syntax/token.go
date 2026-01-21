@@ -5,6 +5,11 @@
 // Package syntax implements GN syntax tokenizer and parser.
 package syntax
 
+import (
+	"go.chromium.org/build/gong/gn/errs"
+	"go.chromium.org/build/gong/gn/source"
+)
+
 type TokenType int
 
 const (
@@ -90,7 +95,7 @@ type Token struct {
 	// TODO: consider just {file, start_offset, end_offset}
 	// (and compute line/col when needed) to reduce memory usage?
 	value    string
-	location Location
+	location source.Location
 }
 
 type fakeInputSource struct {
@@ -98,9 +103,9 @@ type fakeInputSource struct {
 	contents    string
 }
 
-func (m fakeInputSource) DisplayName() string          { return m.displayName }
-func (m fakeInputSource) Contents() []byte             { return []byte(m.contents) }
-func (m fakeInputSource) Equal(other InputSource) bool { return false }
+func (m fakeInputSource) DisplayName() string                 { return m.displayName }
+func (m fakeInputSource) Contents() []byte                    { return []byte(m.contents) }
+func (m fakeInputSource) Equal(other source.InputSource) bool { return false }
 
 // MakeToken returns a token for testing purposes.
 // TODO: this should not be necessary for testing if it's possible to serialize an AST.
@@ -108,8 +113,8 @@ func MakeToken(tokenType TokenType, value string) Token {
 	return Token{
 		tokenType: tokenType,
 		value:     value,
-		location: Location{
-			file: fakeInputSource{
+		location: source.Location{
+			File: fakeInputSource{
 				displayName: "<input>",
 			},
 		},
@@ -117,13 +122,13 @@ func MakeToken(tokenType TokenType, value string) Token {
 }
 
 // Range returns location range for this token.
-func (t Token) Range() LocationRange {
-	return LocationRange{
-		begin: t.location,
-		end: Location{
-			file:         t.location.file,
-			lineNumber:   t.location.lineNumber,
-			columnNumber: t.location.columnNumber + len(t.value),
+func (t Token) Range() source.LocationRange {
+	return source.LocationRange{
+		Begin: t.location,
+		End: source.Location{
+			File:         t.location.File,
+			LineNumber:   t.location.LineNumber,
+			ColumnNumber: t.location.ColumnNumber + len(t.value),
 		},
 	}
 }
@@ -141,22 +146,11 @@ func (t Token) Value() string {
 }
 
 // MakeError makes an error from this token and message.
-func (t Token) MakeError(kind ErrKind, message string) error {
-	return Error{
-		location: t.location,
-		ranges:   []LocationRange{t.Range()},
-		message:  message,
-		kind:     kind,
-	}
+func (t Token) MakeError(kind errs.Kind, message string) error {
+	return errs.MakeErrorAt(t.location, []source.LocationRange{t.Range()}, kind, message, "")
 }
 
 // MakeErrorWithHelp makes an error from this token and message and help.
-func (t Token) MakeErrorWithHelp(kind ErrKind, message, helpText string) error {
-	return Error{
-		location: t.location,
-		ranges:   []LocationRange{t.Range()},
-		message:  message,
-		helpText: helpText,
-		kind:     kind,
-	}
+func (t Token) MakeErrorWithHelp(kind errs.Kind, message, helpText string) error {
+	return errs.MakeErrorAt(t.location, []source.LocationRange{t.Range()}, kind, message, helpText)
 }

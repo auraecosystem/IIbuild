@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"os"
 
-	"go.chromium.org/build/gong/gn/syntax"
+	"go.chromium.org/build/gong/gn/source"
 )
 
 // InputFile represents a lazy-loadable file.
@@ -62,7 +62,7 @@ func (f InputFile) Contents() []byte {
 }
 
 // Equal returns whether the input source is equivalent to the other.
-func (f InputFile) Equal(other syntax.InputSource) bool {
+func (f InputFile) Equal(other source.InputSource) bool {
 	if inputFile, ok := other.(*InputFile); ok {
 		return f.name.value == inputFile.name.value
 	}

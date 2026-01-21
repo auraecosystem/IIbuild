@@ -11,7 +11,9 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
+	"go.chromium.org/build/gong/gn/source"
 	"go.chromium.org/build/gong/gn/syntax"
 )
 
@@ -21,7 +23,7 @@ func TestExecuteNode(t *testing.T) {
 		scope       *Scope
 		node        parse.Node
 		want        Value
-		wantErrKind syntax.ErrKind
+		wantErrKind errs.Kind
 	}{
 		{
 			name: "access_undefined_base",
@@ -34,7 +36,7 @@ func TestExecuteNode(t *testing.T) {
 				Base:   syntax.MakeToken(syntax.TokenIdentifier, "a"),
 				Member: &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "b")},
 			},
-			wantErrKind: syntax.ErrMemberNotFound,
+			wantErrKind: errs.ErrMemberNotFound,
 		},
 		{
 			name: "access_undefined_member",
@@ -54,7 +56,7 @@ func TestExecuteNode(t *testing.T) {
 				Base:   syntax.MakeToken(syntax.TokenIdentifier, "a"),
 				Member: &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "b")},
 			},
-			wantErrKind: syntax.ErrMemberNotFound,
+			wantErrKind: errs.ErrMemberNotFound,
 		},
 		{
 			name: "access_scope_member",
@@ -77,7 +79,7 @@ func TestExecuteNode(t *testing.T) {
 				Member: &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "b")},
 			},
 			want:        &IntegerValue{value: 42},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "access_list_by_subscript",
@@ -97,7 +99,7 @@ func TestExecuteNode(t *testing.T) {
 				Subscript: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "0")},
 			},
 			want:        &IntegerValue{value: 42},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "access_list_by_subscript_negative_index",
@@ -118,7 +120,7 @@ func TestExecuteNode(t *testing.T) {
 					Token: syntax.MakeToken(syntax.TokenInteger, "-1"),
 				},
 			},
-			wantErrKind: syntax.ErrSubscriptOutOfRange,
+			wantErrKind: errs.ErrSubscriptOutOfRange,
 		},
 		{
 			name: "access_list_by_subscript_out_of_bounds",
@@ -137,7 +139,7 @@ func TestExecuteNode(t *testing.T) {
 				Base:      syntax.MakeToken(syntax.TokenIdentifier, "a"),
 				Subscript: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")},
 			},
-			wantErrKind: syntax.ErrSubscriptOutOfRange,
+			wantErrKind: errs.ErrSubscriptOutOfRange,
 		},
 		{
 			name: "access_list_by_subscript_empty_list",
@@ -154,7 +156,7 @@ func TestExecuteNode(t *testing.T) {
 				Base:      syntax.MakeToken(syntax.TokenIdentifier, "a"),
 				Subscript: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "0")},
 			},
-			wantErrKind: syntax.ErrSubscriptOutOfRange,
+			wantErrKind: errs.ErrSubscriptOutOfRange,
 		},
 		{
 			name: "access_list_by_subscript_non_integer",
@@ -173,7 +175,7 @@ func TestExecuteNode(t *testing.T) {
 				Base:      syntax.MakeToken(syntax.TokenIdentifier, "a"),
 				Subscript: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenString, `"0"`)},
 			},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 		{
 			name: "access_scope_by_subscript",
@@ -195,7 +197,7 @@ func TestExecuteNode(t *testing.T) {
 				Subscript: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenString, `"b"`)},
 			},
 			want:        &IntegerValue{value: 42},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "access_scope_by_subscript_undefined_member",
@@ -216,7 +218,7 @@ func TestExecuteNode(t *testing.T) {
 				Base:      syntax.MakeToken(syntax.TokenIdentifier, "a"),
 				Subscript: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenString, `"c"`)},
 			},
-			wantErrKind: syntax.ErrMemberNotFound,
+			wantErrKind: errs.ErrMemberNotFound,
 		},
 		{
 			name: "access_scope_by_subscript_non_string",
@@ -237,7 +239,7 @@ func TestExecuteNode(t *testing.T) {
 				Base:      syntax.MakeToken(syntax.TokenIdentifier, "a"),
 				Subscript: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "0")},
 			},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 		{
 			name: "access_by_subscript_invalid_base",
@@ -252,7 +254,7 @@ func TestExecuteNode(t *testing.T) {
 				Base:      syntax.MakeToken(syntax.TokenIdentifier, "a"),
 				Subscript: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "0")},
 			},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 		{
 			name:  "function_call_success",
@@ -266,7 +268,7 @@ func TestExecuteNode(t *testing.T) {
 				},
 			},
 			want:        &IntegerValue{value: 52},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:  "function_call_undefined",
@@ -277,7 +279,7 @@ func TestExecuteNode(t *testing.T) {
 					Contents: []parse.Node{},
 				},
 			},
-			wantErrKind: syntax.ErrUnknown,
+			wantErrKind: errs.ErrUnknown,
 		},
 		{
 			name: "function_call_fails_if_args_cannot_evaluate",
@@ -298,7 +300,7 @@ func TestExecuteNode(t *testing.T) {
 				},
 			},
 			// Error should reflect what was encountered evaluating the args.
-			wantErrKind: syntax.ErrMemberNotFound,
+			wantErrKind: errs.ErrMemberNotFound,
 		},
 		{
 			name: "access_by_subscript_undefined_base",
@@ -310,85 +312,85 @@ func TestExecuteNode(t *testing.T) {
 				Base:      syntax.MakeToken(syntax.TokenIdentifier, "a"),
 				Subscript: &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "0")},
 			},
-			wantErrKind: syntax.ErrUndefinedIdentifier,
+			wantErrKind: errs.ErrUndefinedIdentifier,
 		},
 		{
 			name:        "blockcomment_nothing",
 			node:        &parse.BlockCommentNode{},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:        "literal_true",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenTrue, "true")},
 			scope:       &Scope{},
 			want:        &BooleanValue{value: true},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:        "literal_false",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenFalse, "false")},
 			scope:       &Scope{},
 			want:        &BooleanValue{value: false},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:        "literal_integer",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "123")},
 			scope:       &Scope{},
 			want:        &IntegerValue{value: 123},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:        "literal_integer_negative",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "-1")},
 			scope:       &Scope{},
 			want:        &IntegerValue{value: -1},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:        "literal_integer_negative_zero",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "-0")},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrUnknown,
+			wantErrKind: errs.ErrUnknown,
 		},
 		{
 			name:        "literal_integer_leading_zeroes",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "01")},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrUnknown,
+			wantErrKind: errs.ErrUnknown,
 		},
 		{
 			name:        "literal_integer_negative_leading_zeroes",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "-01")},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrUnknown,
+			wantErrKind: errs.ErrUnknown,
 		},
 		{
 			name:        "literal_integer_invalid",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "123123612836217863781263781263786128371278637821678362817")},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrUnknown,
+			wantErrKind: errs.ErrUnknown,
 		},
 		{
 			name:        "literal_string",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenString, `"hello"`)},
 			scope:       &Scope{},
 			want:        &StringValue{value: "hello"},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:        "literal_string_empty",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenString, `""`)},
 			scope:       &Scope{},
 			want:        &StringValue{value: ""},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:        "literal_unhandled_token",
 			node:        &parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenPlus, "+")},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrUnknown,
+			wantErrKind: errs.ErrUnknown,
 		},
 		{
 			// TODO(b/388723392): this is just a smoke test right now because
@@ -406,7 +408,7 @@ func TestExecuteNode(t *testing.T) {
 				},
 			},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			// TODO(b/388723392): this is just a smoke test right now because
@@ -424,7 +426,7 @@ func TestExecuteNode(t *testing.T) {
 				},
 			},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			// TODO(b/388723392): this is just a smoke test right now because
@@ -439,7 +441,7 @@ func TestExecuteNode(t *testing.T) {
 				},
 			},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			// TODO(b/388723392): this is just a smoke test right now because
@@ -454,7 +456,7 @@ func TestExecuteNode(t *testing.T) {
 				},
 			},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name: "condition_non_boolean",
@@ -467,7 +469,7 @@ func TestExecuteNode(t *testing.T) {
 				},
 			},
 			scope:       &Scope{},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 		{
 			name:  "list_empty",
@@ -476,7 +478,7 @@ func TestExecuteNode(t *testing.T) {
 				Contents: []parse.Node{},
 			},
 			want:        &ListValue{list: []Value{}},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:  "list_simple",
@@ -495,7 +497,7 @@ func TestExecuteNode(t *testing.T) {
 					&StringValue{value: "a"},
 				},
 			},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:  "list_with_comment",
@@ -513,7 +515,7 @@ func TestExecuteNode(t *testing.T) {
 					&BooleanValue{value: true},
 				},
 			},
-			wantErrKind: syntax.ErrNone,
+			wantErrKind: errs.ErrNone,
 		},
 		{
 			name:  "list_non_value",
@@ -532,12 +534,12 @@ func TestExecuteNode(t *testing.T) {
 					},
 				},
 			},
-			wantErrKind: syntax.ErrTypeMismatch,
+			wantErrKind: errs.ErrTypeMismatch,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got, err := ExecuteNode(tc.node, tc.scope)
-			wantErr := tc.wantErrKind != syntax.ErrNone
+			wantErr := tc.wantErrKind != errs.ErrNone
 			gotErr := err != nil
 
 			if gotErr != wantErr {
@@ -546,7 +548,7 @@ func TestExecuteNode(t *testing.T) {
 
 			// If error is expected, then check kind matches.
 			if gotErr {
-				if match, gotErrKind := syntax.AsErrKind(err, tc.wantErrKind); match == nil {
+				if match, gotErrKind := errs.AsErrKind(err, tc.wantErrKind); match == nil {
 					t.Fatalf("ExecuteNode(%T, %T): got err=%v (kind %s), wantErrKind=%s", tc.node, tc.scope, err, gotErrKind, tc.wantErrKind)
 				}
 				return
@@ -567,7 +569,7 @@ type mockInput struct {
 
 func (m mockInput) DisplayName() string { return m.displayName }
 func (m mockInput) Contents() []byte    { return []byte(m.contents) }
-func (m mockInput) Equal(other syntax.InputSource) bool {
+func (m mockInput) Equal(other source.InputSource) bool {
 	return bytes.Equal(m.Contents(), other.Contents())
 }
 

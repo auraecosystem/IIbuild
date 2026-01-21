@@ -10,6 +10,7 @@ import (
 	"maps"
 	"slices"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/syntax"
 )
@@ -119,7 +120,7 @@ func (a scopeAccess) ensureValue() error {
 	if a.scope.Value(a.name.Value(), false) != nil {
 		return nil
 	}
-	return a.name.MakeError(syntax.ErrUndefinedIdentifier, "Undefined identifier.")
+	return a.name.MakeError(errs.ErrUndefinedIdentifier, "Undefined identifier.")
 }
 
 // assign performs the action of mutating a scope's value.
@@ -299,9 +300,9 @@ func (s *Scope) CheckForUnusedVars() error {
 			binary, ok := record.value.OriginNode().(*parse.BinaryOpNode)
 			if ok && binary.Op.TokenType() == syntax.TokenEqual {
 				// Make a nicer error message for normal var sets.
-				return syntax.MakeErrorAt(binary.Left.LocationRange().Begin(), nil, syntax.ErrUselessAssignment, "Assignment had no effect.", help)
+				return errs.MakeErrorAt(binary.Left.LocationRange().Begin, nil, errs.ErrUselessAssignment, "Assignment had no effect.", help)
 			}
-			return parse.MakeErrFromNode(record.value.OriginNode(), syntax.ErrUselessAssignment, "Assignment had no effect.", help)
+			return parse.MakeErrFromNode(record.value.OriginNode(), errs.ErrUselessAssignment, "Assignment had no effect.", help)
 		}
 	}
 	return nil
@@ -354,7 +355,7 @@ func (s *Scope) NonRecursiveMergeTo(dest *Scope, options ScopeMergeOptions) erro
 			if existingValue != nil && !newValue.Equal(existingValue) {
 				// Value present in both the source and the dest.
 				// TODO: add extra help text that points to what's being clobbered.
-				return parse.MakeErrFromNode(options.SourceNode, syntax.ErrInvalidOperation,
+				return parse.MakeErrFromNode(options.SourceNode, errs.ErrInvalidOperation,
 					"Value collision.",
 					fmt.Sprintf("This %s contains %q", options.SourceFriendlyName, currentName))
 			}

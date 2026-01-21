@@ -9,9 +9,9 @@ import (
 
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/fs"
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
-	"go.chromium.org/build/gong/gn/syntax"
 )
 
 type setDefaultToolchainFunction struct {
@@ -67,7 +67,7 @@ func (setDefaultToolchainFunction) Run(scope *resolve.Scope, call *parse.Functio
 
 	if !ctx.isProcessingBuildConfig() {
 		return nil, call.Function.MakeErrorWithHelp(
-			syntax.ErrInvalidOperation,
+			errs.ErrInvalidOperation,
 			"Must be called from build config.",
 			"set_default_toolchain can only be called from the build configuration file.",
 		)

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4eb362c1_8a42f220",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 392,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "I updated the comment.",
+      "parentUuid": "d4fb26fb_972b38e0",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "98fea7a2_b1ddc92b",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-01-21T03:29:43Z",
       "side": 1,
       "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f9fb7a6a_b88144e7",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "98fea7a2_b1ddc92b",
       "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ff770b22_3a79f4c4",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c8d62973_d86310ed",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fa9330c6_b5c3bf47",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-01-21T03:29:43Z",
       "side": 1,
       "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "147605f9_c3c3902f",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fa9330c6_b5c3bf47",
       "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -86,6 +158,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f1408771_b50e8549",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 75,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7c26387d_e155f8d8",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a820678e_d14398ab",
@@ -99,6 +189,24 @@
       "writtenOn": "2026-01-21T03:29:43Z",
       "side": 1,
       "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cb9c6ccb_faf4d65f",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a820678e_d14398ab",
       "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -120,6 +228,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "70f52bdf_b144bba1",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "607f9734_12299942",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f49dd7bb_6ef69f8a",
@@ -133,6 +259,24 @@
       "writtenOn": "2026-01-21T03:29:43Z",
       "side": 1,
       "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "837c0a51_2ba59022",
+        "filename": "kajiya/digest/filewriter.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f49dd7bb_6ef69f8a",
       "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -154,6 +298,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "58a1242e_f513dcb5",
+        "filename": "kajiya/digest/filewriter_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Yes, because Size(), Hash(), Digest() get updated on every Write() and then only return the precomputed value. I\u0027ve updated the docstrings of the functions to reflect this.",
+      "parentUuid": "bdbe4900_cc49a5a1",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6b9b52a2_fc610896",
@@ -167,6 +329,24 @@
       "writtenOn": "2026-01-21T03:29:43Z",
       "side": 1,
       "message": "need this?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6075a65e_0e1f2584",
+        "filename": "kajiya/zstdstream/decoder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6b9b52a2_fc610896",
       "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -188,6 +368,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a0adaa14_a2ab2446",
+        "filename": "kajiya/zstdstream/decoder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "74d6b594_32ba4819",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f0c7d0e5_8e029815",
@@ -201,6 +399,24 @@
       "writtenOn": "2026-01-21T03:29:43Z",
       "side": 1,
       "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f75347b_6404bf49",
+        "filename": "kajiya/zstdstream/decoder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f0c7d0e5_8e029815",
       "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -222,6 +438,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "07108910_6f71f72f",
+        "filename": "kajiya/zstdstream/encoder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4ce3b1c0_ea65b5fd",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "649283ac_874fb4a5",
@@ -235,6 +469,24 @@
       "writtenOn": "2026-01-21T03:29:43Z",
       "side": 1,
       "message": "doc comment on exported API?",
+      "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2ae0e60f_098e88a2",
+        "filename": "kajiya/zstdstream/encoder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-21T05:07:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "649283ac_874fb4a5",
       "revId": "cee13edd30365a3bc3ad8168e31fe8aae144d72f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

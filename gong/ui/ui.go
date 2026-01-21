@@ -6,19 +6,16 @@
 package ui
 
 import (
-	"errors"
 	"strings"
-
-	"go.chromium.org/build/gong/gn/syntax"
 )
 
-// FormatError formats provided GN syntax error for printing.
+// FormatError formats provided error for printing as GN-style error.
 // TODO: implement SGR colors.
-func FormatError(err syntax.Error) string {
+func FormatError(err error) string {
 	return formatError(err, false)
 }
 
-func formatError(err syntax.Error, isSubErr bool) string {
+func formatError(err error, isSubErr bool) string {
 	var sb strings.Builder
 
 	if !isSubErr {
@@ -26,31 +23,39 @@ func formatError(err syntax.Error, isSubErr bool) string {
 	}
 
 	// File name and location.
-	locStr := err.Location().Describe(true)
-	if locStr != "" {
-		if isSubErr {
-			sb.WriteString("See ")
-		} else {
-			sb.WriteString("at ")
+	if err, ok := err.(PresentableSourceError); ok {
+		locStr := err.Location().Describe(true)
+		if locStr != "" {
+			if isSubErr {
+				sb.WriteString("See ")
+			} else {
+				sb.WriteString("at ")
+			}
+			sb.WriteString(": " + locStr)
 		}
-		sb.WriteString(": " + locStr)
 	}
-	sb.WriteString(err.Message() + "\n")
 
-	// TODO: print snippet of file.
+	// Error message.
+	if err, ok := err.(PresentableError); ok {
+		sb.WriteString(err.Message() + "\n")
 
-	// Optional help text.
-	if err.HelpText() != "" {
-		sb.WriteString(err.HelpText() + "\n")
+		// TODO: print snippet of file.
+
+		// Optional help text.
+		if err.HelpText() != "" {
+			sb.WriteString(err.HelpText() + "\n")
+		}
+	} else {
+		sb.WriteString(err.Error() + "\n")
 	}
 
 	// Sub errors.
-	for _, subErr := range err.Unwrap() {
-		var syntaxErr syntax.Error
-		if errors.As(subErr, &syntaxErr) {
-			sb.WriteString(formatError(syntaxErr, true))
-		} else {
-			sb.WriteString("caused by " + subErr.Error() + "\n")
+	switch err := err.(type) {
+	case interface{ Unwrap() error }:
+		sb.WriteString(formatError(err.Unwrap(), true))
+	case interface{ Unwrap() []error }:
+		for _, subErr := range err.Unwrap() {
+			sb.WriteString(formatError(subErr, true))
 		}
 	}
 

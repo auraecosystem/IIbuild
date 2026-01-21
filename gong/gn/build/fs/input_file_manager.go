@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"sync"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/syntax"
 )
@@ -95,8 +96,8 @@ func doLoadFile(origin syntax.LocationRange, inputFileResolver InputFileResolver
 		if inputFileResolver.HasSecondarySourcePath() {
 			secondaryPath := inputFileResolver.FullPathSecondary(name)
 			if err = file.load(secondaryPath); err != nil {
-				return nil, nil, syntax.MakeErrorAt(origin.Begin(), []syntax.LocationRange{origin},
-					syntax.ErrFileLoadFail,
+				return nil, nil, errs.MakeErrorAt(origin.Begin, []syntax.LocationRange{origin},
+					errs.ErrFileLoadFail,
 					"Can't load input file.",
 					// NOTE: Yes, the quoting behavior is inconsistent between this
 					// error message below, this is intentional to be consistent
@@ -106,8 +107,8 @@ func doLoadFile(origin syntax.LocationRange, inputFileResolver InputFileResolver
 						primaryPath, secondaryPath))
 			}
 		} else {
-			return nil, nil, syntax.MakeErrorAt(origin.Begin(), []syntax.LocationRange{origin},
-				syntax.ErrFileLoadFail, fmt.Sprintf("Unable to load %q.", primaryPath), "")
+			return nil, nil, errs.MakeErrorAt(origin.Begin, []syntax.LocationRange{origin},
+				errs.ErrFileLoadFail, fmt.Sprintf("Unable to load %q.", primaryPath), "")
 		}
 	}
 

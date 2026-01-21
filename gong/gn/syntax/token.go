@@ -98,8 +98,8 @@ type fakeInputSource struct {
 	contents    string
 }
 
-func (m fakeInputSource) DisplayName() string          { return m.displayName }
-func (m fakeInputSource) Contents() []byte             { return []byte(m.contents) }
+func (m fakeInputSource) DisplayName() string                 { return m.displayName }
+func (m fakeInputSource) Contents() []byte                    { return []byte(m.contents) }
 func (m fakeInputSource) Equal(other InputSource) bool { return false }
 
 // MakeToken returns a token for testing purposes.
@@ -109,7 +109,7 @@ func MakeToken(tokenType TokenType, value string) Token {
 		tokenType: tokenType,
 		value:     value,
 		location: Location{
-			file: fakeInputSource{
+			File: fakeInputSource{
 				displayName: "<input>",
 			},
 		},
@@ -119,11 +119,11 @@ func MakeToken(tokenType TokenType, value string) Token {
 // Range returns location range for this token.
 func (t Token) Range() LocationRange {
 	return LocationRange{
-		begin: t.location,
-		end: Location{
-			file:         t.location.file,
-			lineNumber:   t.location.lineNumber,
-			columnNumber: t.location.columnNumber + len(t.value),
+		Begin: t.location,
+		End: Location{
+			File:         t.location.File,
+			LineNumber:   t.location.LineNumber,
+			ColumnNumber: t.location.ColumnNumber + len(t.value),
 		},
 	}
 }
@@ -138,25 +138,4 @@ func (t Token) Value() string {
 	// TODO: consider just {file, start_offset, end_offset}
 	// (and compute line/col when needed) so this is lazy calculated?
 	return t.value
-}
-
-// MakeError makes an error from this token and message.
-func (t Token) MakeError(kind ErrKind, message string) error {
-	return Error{
-		location: t.location,
-		ranges:   []LocationRange{t.Range()},
-		message:  message,
-		kind:     kind,
-	}
-}
-
-// MakeErrorWithHelp makes an error from this token and message and help.
-func (t Token) MakeErrorWithHelp(kind ErrKind, message, helpText string) error {
-	return Error{
-		location: t.location,
-		ranges:   []LocationRange{t.Range()},
-		message:  message,
-		helpText: helpText,
-		kind:     kind,
-	}
 }

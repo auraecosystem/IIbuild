@@ -8,17 +8,15 @@ package ui
 import (
 	"errors"
 	"strings"
-
-	"go.chromium.org/build/gong/gn/syntax"
 )
 
 // FormatError formats provided GN syntax error for printing.
 // TODO: implement SGR colors.
-func FormatError(err syntax.Error) string {
+func FormatError(err PresentableError) string {
 	return formatError(err, false)
 }
 
-func formatError(err syntax.Error, isSubErr bool) string {
+func formatError(err PresentableError, isSubErr bool) string {
 	var sb strings.Builder
 
 	if !isSubErr {
@@ -26,14 +24,16 @@ func formatError(err syntax.Error, isSubErr bool) string {
 	}
 
 	// File name and location.
-	locStr := err.Location().Describe(true)
-	if locStr != "" {
-		if isSubErr {
-			sb.WriteString("See ")
-		} else {
-			sb.WriteString("at ")
+	if err, ok := err.(PresentableSourceError); ok {
+		locStr := err.Location().Describe(true)
+		if locStr != "" {
+			if isSubErr {
+				sb.WriteString("See ")
+			} else {
+				sb.WriteString("at ")
+			}
+			sb.WriteString(": " + locStr)
 		}
-		sb.WriteString(": " + locStr)
 	}
 	sb.WriteString(err.Message() + "\n")
 
@@ -45,12 +45,21 @@ func formatError(err syntax.Error, isSubErr bool) string {
 	}
 
 	// Sub errors.
-	for _, subErr := range err.Unwrap() {
-		var syntaxErr syntax.Error
-		if errors.As(subErr, &syntaxErr) {
-			sb.WriteString(formatError(syntaxErr, true))
+	presentSubErr := func(err error) {
+		// TODO: use errors.AsType once go1.26 releases?
+		var gnErr PresentableError
+		if errors.As(err, &gnErr) {
+			sb.WriteString(formatError(gnErr, true))
 		} else {
-			sb.WriteString("caused by " + subErr.Error() + "\n")
+			sb.WriteString("caused by " + err.Error() + "\n")
+		}
+	}
+	switch err := err.(type) {
+	case interface{ Unwrap() error }:
+		presentSubErr(err.Unwrap())
+	case interface{ Unwrap() []error }:
+		for _, subErr := range err.Unwrap() {
+			presentSubErr(subErr)
 		}
 	}
 

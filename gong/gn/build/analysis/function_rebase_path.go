@@ -12,9 +12,9 @@ import (
 
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/fs"
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
-	"go.chromium.org/build/gong/gn/syntax"
 )
 
 type rebasePathFunction struct {
@@ -119,7 +119,7 @@ Example
 
 func (f *rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value) (resolve.Value, error) {
 	if len(args) < 1 || len(args) > 3 {
-		return nil, call.Function.MakeError(syntax.ErrArgumentCount, "Wrong # of arguments for rebase_path.")
+		return nil, call.Function.MakeError(errs.ErrArgumentCount, "Wrong # of arguments for rebase_path.")
 	}
 
 	// TODO: need Scope to know current path i.e. what BUILD.gn we are reading.
@@ -128,7 +128,7 @@ func (f *rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallN
 
 	switch v := args[0].(type) {
 	case *resolve.ListValue:
-		return nil, call.Function.MakeError(syntax.ErrNotImplemented,
+		return nil, call.Function.MakeError(errs.ErrNotImplemented,
 			"List input in rebase_path is not implemented yet.")
 
 	case *resolve.StringValue:
@@ -161,7 +161,7 @@ func (f *rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallN
 			newBase = val.RawGNString()
 		}
 		if newBase == "" {
-			return nil, call.Function.MakeError(syntax.ErrNotImplemented,
+			return nil, call.Function.MakeError(errs.ErrNotImplemented,
 				"Empty new_base in rebase_path is not implemented yet.")
 		}
 
@@ -181,7 +181,7 @@ func (f *rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallN
 		return resolve.NewOriginlessStringValue(rebased), nil
 
 	default:
-		return nil, call.Function.MakeError(syntax.ErrTypeMismatch,
+		return nil, call.Function.MakeError(errs.ErrTypeMismatch,
 			"rebase_path requires a list or a string.")
 	}
 }

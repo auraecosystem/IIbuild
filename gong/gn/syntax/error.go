@@ -5,104 +5,58 @@
 package syntax
 
 import (
-	"errors"
 	"fmt"
 )
 
-// Error represents a syntax error.
-type Error struct {
-	location  Location
-	ranges    []LocationRange
-	message   string
-	helpText  string
-	subErrors []error
-	kind      ErrKind
+// IllegalStateError is returned when the tokenizer is in an illegal state.
+type IllegalStateError struct {
+	err
 }
 
-// MakeErrorAt makes an error at the provided location and ranges.
-// TODO(b/388723392): just make the struct fields exported?
-func MakeErrorAt(location Location, ranges []LocationRange, kind ErrKind, message, helpText string) error {
-	return Error{
-		location: location,
-		ranges:   ranges,
-		message:  message,
-		helpText: helpText,
-		kind:     kind,
+// InvalidTokenError is returned when the tokenizer encounters an invalid token.
+type InvalidTokenError struct {
+	err
+}
+
+// NewlineInStringConstant is returned when a newline is encountered in a string constant.
+type NewlineInStringConstant struct {
+	err
+}
+
+// NonNumericError is returned when a non-numeric value is encountered where a numeric value is expected.
+type NonNumericError struct {
+	err
+}
+
+// UnterminatedStringError is returned when a string constant is not terminated.
+type UnterminatedStringError struct {
+	err
+}
+
+// err is a base struct for syntax errors.
+type err struct {
+	start    Location
+	end      Location
+	message  string
+	helpText string
+}
+
+// Error implements error, in case this error is printed outside of the ui context.
+func (e err) Error() string { return fmt.Sprintf("syntax error: %s", e.message) }
+
+// Message implements PresentableError.
+func (e err) Message() string { return e.message }
+
+// HelpText implements PresentableError.
+func (e err) HelpText() string { return e.helpText }
+
+// Location implements PresentableSourceError.
+func (e err) Location() Location { return e.start }
+
+// Ranges implements PresentableSourceError.
+func (e err) Ranges() []LocationRange {
+	if e.end == (Location{}) {
+		return []LocationRange{}
 	}
-}
-
-// Error returns formatted message for this error.
-func (e Error) Error() string {
-	return fmt.Sprintf("syntax error at %s: %q", e.location.Describe(true), e.message)
-}
-
-// Unwrap returns wrapped errors.
-func (e Error) Unwrap() []error {
-	return e.subErrors
-}
-
-// Location returns location this error occurred.
-func (e Error) Location() Location {
-	return e.location
-}
-
-// Ranges returns location ranges this error occurred.
-func (e Error) Ranges() []LocationRange {
-	return e.ranges
-}
-
-// Message returns message for this error.
-func (e Error) Message() string {
-	return e.message
-}
-
-// HelpText returns help text for this error, if available.
-func (e Error) HelpText() string {
-	return e.helpText
-}
-
-// Kind returns error kind for this error
-func (e Error) Kind() ErrKind {
-	return e.kind
-}
-
-// GetErrKind returns the kind of error err corresponds to.
-func GetErrKind(err error) ErrKind {
-	if err != nil {
-		var syntaxErr Error
-		if errors.As(err, &syntaxErr) {
-			return syntaxErr.kind
-		}
-		return ErrNotSyntaxError
-	} else {
-		return ErrNone
-	}
-}
-
-// IsErrKind returns whether the err matches error kind.
-// If err is not a syntax.Error, returns false.
-// Do not use for testing - prefer ExpectErrKind.
-func IsErrKind(err error, kind ErrKind) bool {
-	if err == nil {
-		return false
-	}
-	var syntaxErr Error
-	if errors.As(err, &syntaxErr) {
-		return syntaxErr.kind == kind
-	}
-	return false
-}
-
-// AsErrKind returns the error if it matches the error kind.
-// If it doesn't match, returns nil and the actual error kind.
-func AsErrKind(err error, kind ErrKind) (*Error, ErrKind) {
-	var syntaxErr Error
-	if errors.As(err, &syntaxErr) {
-		if syntaxErr.kind == kind {
-			return &syntaxErr, syntaxErr.kind
-		} else {
-			return nil, syntaxErr.kind
-		}
-	}
-	return nil, GetErrKind(err)
+	return []LocationRange{{Begin: e.start, End: e.end}}
 }

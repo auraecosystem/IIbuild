@@ -4,7 +4,10 @@
 
 package parse
 
-import "go.chromium.org/build/gong/gn/syntax"
+import (
+	"go.chromium.org/build/gong/gn/errs"
+	"go.chromium.org/build/gong/gn/syntax"
+)
 
 // Node is a node in the AST.
 type Node interface {
@@ -15,11 +18,11 @@ type Node interface {
 }
 
 // MakeErrFromNode makes an error at the provided parse node.
-func MakeErrFromNode(node Node, kind syntax.ErrKind, message, helpText string) error {
+func MakeErrFromNode(node Node, kind errs.ErrKind, message, helpText string) error {
 	if node == nil {
-		return syntax.MakeErrorAt(syntax.Location{}, nil, kind, message, helpText)
+		return errs.MakeErrorAt(syntax.Location{}, nil, kind, message, helpText)
 	}
-	return syntax.MakeErrorAt(node.LocationRange().Begin(), []syntax.LocationRange{node.LocationRange()}, kind, message, helpText)
+	return errs.MakeErrorAt(node.LocationRange().Begin, []syntax.LocationRange{node.LocationRange()}, kind, message, helpText)
 }
 
 // AccessorNode represents accessing an array or scope element.

@@ -12,6 +12,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 
+	"go.chromium.org/build/gong/gn/errs"
 	"go.chromium.org/build/gong/gn/syntax"
 )
 
@@ -492,14 +493,14 @@ else {
 
 			_, err = Parse(tokens)
 
-			wantErrKind := syntax.ErrUnknown
-			se, gotErrKind := syntax.AsErrKind(err, wantErrKind)
+			wantErrKind := errs.ErrUnknown
+			se, gotErrKind := errs.AsErrKind(err, wantErrKind)
 			if se == nil {
 				t.Errorf("Parse(_) = %v (%v), want %v", err, gotErrKind, wantErrKind)
 			} else {
-				if se.Location().LineNumber() != tc.line || se.Location().ColumnNumber() != tc.column {
-					t.Errorf("syntax.Error at line = %d, column = %d; want line = %d, column = %d",
-						se.Location().LineNumber(), se.Location().ColumnNumber(),
+				if se.Location().LineNumber != tc.line || se.Location().ColumnNumber != tc.column {
+					t.Errorf("errs.Error at line = %d, column = %d; want line = %d, column = %d",
+						se.Location().LineNumber, se.Location().ColumnNumber,
 						tc.line, tc.column)
 				}
 			}

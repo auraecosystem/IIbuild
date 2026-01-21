@@ -10,69 +10,56 @@ import (
 
 // Location represents a place in a source file. Used for error reporting.
 type Location struct {
-	file         InputSource
-	lineNumber   int // 0 when unset. 1-based.
-	columnNumber int // 0 when unset. 1-based.
+	File         InputSource
+	LineNumber   int // 0 when unset. 1-based.
+	ColumnNumber int // 0 when unset. 1-based.
 }
 
 func (l Location) min(other Location) Location {
-	if l.file != other.file {
+	if l.File != other.File {
 		return Location{}
 	}
-	if l.lineNumber < other.lineNumber || (l.lineNumber == other.lineNumber && l.columnNumber < other.columnNumber) {
+	if l.LineNumber < other.LineNumber || (l.LineNumber == other.LineNumber && l.ColumnNumber < other.ColumnNumber) {
 		return l
 	}
 	return other
 }
 
 func (l Location) max(other Location) Location {
-	if l.file != other.file {
+	if l.File != other.File {
 		return Location{}
 	}
-	if l.lineNumber > other.lineNumber || (l.lineNumber == other.lineNumber && l.columnNumber > other.columnNumber) {
+	if l.LineNumber > other.LineNumber || (l.LineNumber == other.LineNumber && l.ColumnNumber > other.ColumnNumber) {
 		return l
 	}
 	return other
 }
 
-// LineNumber returns the line number of the location.
-func (l Location) LineNumber() int {
-	return l.lineNumber
-}
-
-// ColumnNumber returns the column number of the location.
-func (l Location) ColumnNumber() int {
-	return l.columnNumber
-}
-
 // Describe returns a string representation of the location.
 func (l Location) Describe(includeColumnNumber bool) string {
-	if l.file == nil {
+	if l.File == nil {
 		return ""
 	}
 	if !includeColumnNumber {
-		return fmt.Sprintf("%s:%d", l.file.DisplayName(), l.lineNumber)
+		return fmt.Sprintf("%s:%d", l.File.DisplayName(), l.LineNumber)
 	}
-	return fmt.Sprintf("%s:%d:%d", l.file.DisplayName(), l.lineNumber, l.columnNumber)
+	return fmt.Sprintf("%s:%d:%d", l.File.DisplayName(), l.LineNumber, l.ColumnNumber)
 }
 
 // LocationRange represents a range in a source file. Used for error reporting.
-// The end is exclusive i.e. [begin, end)
+// The end is exclusive i.e. [Begin, End)
 type LocationRange struct {
-	begin Location
-	end   Location
+	// Begin returns the beginning of this location range.
+	Begin Location
+	// End returns the end of this location range.
+	End Location
 }
 
 // Union returns a location range combined with the current location range.
 // Returns blank if the files are not the same.
 func (l LocationRange) Union(other LocationRange) LocationRange {
-	if l.begin.file != nil && other.begin.file != nil && !l.begin.file.Equal(other.begin.file) {
+	if l.Begin.File != nil && other.Begin.File != nil && !l.Begin.File.Equal(other.Begin.File) {
 		return LocationRange{}
 	}
-	return LocationRange{l.begin.min(other.begin), l.end.max(other.end)}
-}
-
-// Begin returns the beginning of this location range.
-func (l LocationRange) Begin() Location {
-	return l.begin
+	return LocationRange{l.Begin.min(other.Begin), l.End.max(other.End)}
 }

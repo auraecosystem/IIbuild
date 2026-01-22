@@ -74,6 +74,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d39b7830_ebd2124a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-22T05:24:03Z",
+      "side": 1,
+      "message": "lex/parse would depend on syntax, so just use syntax error?\n\ninvalid operation may not syntax error, so define own error?",
+      "parentUuid": "a7c7dae9_73b58230",
+      "revId": "f3fc00c83ba52a6bb5b1bbb0ec01c683d59d57e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c2bf443e_990acdfb",
         "filename": "gong/gn/errs/kind.go",
         "patchSetId": 7

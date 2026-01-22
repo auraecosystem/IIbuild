@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "97f704ea_177745d7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-22T05:20:17Z",
+      "side": 1,
+      "message": "why other error needs to use the same error type?",
+      "parentUuid": "fae2a43b_52e5ad65",
+      "revId": "f3fc00c83ba52a6bb5b1bbb0ec01c683d59d57e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c2bf443e_990acdfb",
         "filename": "gong/gn/errs/kind.go",
         "patchSetId": 7

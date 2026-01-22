@@ -437,7 +437,7 @@ func (s *StepDef) TriggerInputs(ctx context.Context) []string {
 }
 
 // DepInputs returns inputs stored in depfile / depslog.
-func (s *StepDef) DepInputs(ctx context.Context) (func(yield func(string) bool), error) {
+func (s *StepDef) DepInputs(ctx context.Context) (iter.Seq[string], error) {
 	ctx, span := trace.NewSpan(ctx, "stepdef-dep-inputs")
 	defer span.Close(nil)
 	if s.deps == nil && s.deperr == nil {

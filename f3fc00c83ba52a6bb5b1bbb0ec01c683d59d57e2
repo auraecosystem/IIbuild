@@ -92,6 +92,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "aa838893_918cf2f7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-22T05:39:36Z",
+      "side": 1,
+      "message": "location/ranges shared with both types?\n\ngong/ui/ui.go relies on this to present to CLI?\n\nthen, what about\n\ngong/gn/error.go\n\n```\npackage gn\n\n// Error represents a standard GN error that can be\npresented to the user.\ntype Error interface {\n  error\n  // Location returns exact location where the error originated if available.\n  Location() syntax.Location\n  // Ranges returns ranges where the error originated if available.\n  Ranges() [] syntax.LocationRange\n  // Message returns a user-facing description of the error.\n  Message() string\n  // HelpText returns detailed user-facing help text for the error if available.\n  HelpText() string\n  // SubErrors returns suberrors that caused this error if available.\n  SubErrors() Error\n}\n\n// \u003d\u003d\u003d STANDARD ERROR TYPES \u003d\u003d\u003d\n\n// ArgumentCountError can be returned by functions that received a wrong number of arguments.\ntype ArgumentCountError struct {\n  ...\n}\nfunc (e ArgumentCountError) Location() { ... }\n\n// TypeError is returned when an invalid type was received.\ntype TypeError struct {\n  ...\n}\nfunc (e TypeError) Location() { ... }\n```\n\ngong/gn/syntax/error.go\n\n```\npackage syntax\n\n// SyntaxError represents a syntax error.\ntype SyntaxError struct {\n  ...\n}\nfunc (e SyntaxError) Location() { ... }\n```\n\ngong/gn/ui/ui.go\n\n```\npackage ui\n\nfunc formatError(err gn.Error, isSubErr bool) string { ... }\n```",
+      "parentUuid": "d39b7830_ebd2124a",
+      "revId": "f3fc00c83ba52a6bb5b1bbb0ec01c683d59d57e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c2bf443e_990acdfb",
         "filename": "gong/gn/errs/kind.go",
         "patchSetId": 7

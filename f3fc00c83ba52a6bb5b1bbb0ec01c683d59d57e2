@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "fae2a43b_52e5ad65",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-22T05:19:31Z",
+      "side": 1,
+      "message": "`syntax.Error` only used for \"scanner or parser error\" according to doc?\n\nWhereas here is used by lex/parse AND language consumer i.e. `build`\n\nThen, WDYT moving error.go to gong/gn/errors.go, so `gn.Error` type instead?",
+      "parentUuid": "3cb6a193_c09a95e3",
+      "revId": "f3fc00c83ba52a6bb5b1bbb0ec01c683d59d57e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c2bf443e_990acdfb",
         "filename": "gong/gn/errs/kind.go",
         "patchSetId": 7

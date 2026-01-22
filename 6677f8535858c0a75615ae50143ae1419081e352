@@ -22,6 +22,30 @@
       },
       "revId": "6677f8535858c0a75615ae50143ae1419081e352",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "92d90d53_94307bfa",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-22T05:54:22Z",
+      "side": 1,
+      "message": "The reason I adopted both changes in this CL is that using slice alone reduced inuse_space but increased alloc_space. To compensate for this shortcoming, I adopted sync.Pool.\n\nHowever, it is also true that the effects of each need to be observed, so I will separate CLs.",
+      "parentUuid": "94bc2d8c_50381277",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 0
+      },
+      "revId": "6677f8535858c0a75615ae50143ae1419081e352",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

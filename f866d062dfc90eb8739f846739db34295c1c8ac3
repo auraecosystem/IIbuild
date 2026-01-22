@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0bae270a_b3c6980c",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-22T01:30:47Z",
+      "side": 1,
+      "message": "status.Errorf and no need fmt.Sprintf ?\nhttps://pkg.go.dev/google.golang.org/grpc/status#Errorf",
+      "revId": "f866d062dfc90eb8739f846739db34295c1c8ac3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

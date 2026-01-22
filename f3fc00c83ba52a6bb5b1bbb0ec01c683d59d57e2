@@ -128,6 +128,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ccaf2de3_ccbc20ab",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-22T05:50:52Z",
+      "side": 1,
+      "message": "ah, good point\n\nit\u0027s a UI concern\n\nthen,\n\n```\npackage ui\n\ntype PresentableError interface {\n  error\n  // Location returns exact location where the error originated if available.\n  Location() syntax.Location\n  // Ranges returns ranges where the error originated if available.\n  Ranges() [] syntax.LocationRange\n  // Message returns a user-facing description of the error.\n  Message() string\n  // HelpText returns detailed user-facing help text for the error if available.\n  HelpText() string\n  // SubErrors returns suberrors that caused this error if available.\n  SubErrors() Error\n}\n\nfunc formatError(err PresentableError, isSubErr bool) string { ... }\n```\n\nor similar naming\n\n?",
+      "parentUuid": "947387fa_acdd15d6",
+      "revId": "f3fc00c83ba52a6bb5b1bbb0ec01c683d59d57e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c2bf443e_990acdfb",
         "filename": "gong/gn/errs/kind.go",
         "patchSetId": 7

@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a7c7dae9_73b58230",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-22T05:22:59Z",
+      "side": 1,
+      "message": "lex/parse and language user (`build`) all want to refer file location and/or ranges?\n\nlex/parse wants to refer to invalid token/AST\n\nlanguage user wants to refer to invalid operation (bad function call, invalid args) etc",
+      "parentUuid": "97f704ea_177745d7",
+      "revId": "f3fc00c83ba52a6bb5b1bbb0ec01c683d59d57e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c2bf443e_990acdfb",
         "filename": "gong/gn/errs/kind.go",
         "patchSetId": 7

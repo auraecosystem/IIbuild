@@ -46,6 +46,30 @@
       },
       "revId": "6677f8535858c0a75615ae50143ae1419081e352",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4a453b21_32cc60f7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-01-22T07:39:38Z",
+      "side": 1,
+      "message": "I tested four ways: using bitmap or slice, and whether to use sync.Pool, but I found that using sync.Pool and leaving it as bitmap gave better results, so for now I\u0027ve decided to include only sync.Pool in this CL.",
+      "parentUuid": "92d90d53_94307bfa",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 0
+      },
+      "revId": "6677f8535858c0a75615ae50143ae1419081e352",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

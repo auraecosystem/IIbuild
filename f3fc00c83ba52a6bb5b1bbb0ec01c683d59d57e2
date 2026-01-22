@@ -110,6 +110,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "947387fa_acdd15d6",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-22T05:45:34Z",
+      "side": 1,
+      "message": "no need to define gn.Error interface?\n\nui may define interface and type assertion if needed?",
+      "parentUuid": "aa838893_918cf2f7",
+      "revId": "f3fc00c83ba52a6bb5b1bbb0ec01c683d59d57e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c2bf443e_990acdfb",
         "filename": "gong/gn/errs/kind.go",
         "patchSetId": 7

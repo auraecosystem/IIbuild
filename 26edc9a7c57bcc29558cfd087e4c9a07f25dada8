@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "867c1b13_4a5fb43e",
+        "filename": "gong/subcmd/help/help.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 84,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-23T04:31:12Z",
+      "side": 1,
+      "message": "need to use ui.FormatError here?",
+      "revId": "26edc9a7c57bcc29558cfd087e4c9a07f25dada8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

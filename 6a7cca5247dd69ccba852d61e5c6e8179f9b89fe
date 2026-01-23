@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ea6b8cc0_e23705b9",
+        "filename": "gong/ui/ui.go",
+        "patchSetId": 17
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-23T04:58:13Z",
+      "side": 1,
+      "message": "what would be printed if err itself is not PresentableError ?",
+      "revId": "6a7cca5247dd69ccba852d61e5c6e8179f9b89fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

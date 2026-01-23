@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "589d6a34_3c681811",
+        "filename": "gong/gn/build/analysis/item.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-23T07:08:52Z",
+      "side": 1,
+      "message": "`Config`, `Pool`, `Target`, and `Toolchain` all have `label` and `definedFrom` fields and corresponding `Label()` and `DefinedFrom()` methods to implement the `Item` interface.\n\nDoes it make sense to define a struct that provides these fields and methods, and then embed it in the other structs?\n\nFor example:\n```go\n// item contains the common fields for all Items and implements the Item interface.\ntype item struct {\n\tlabel       environment.Label\n\tdefinedFrom parse.Node\n}\n\nfunc (i item) Label() environment.Label {\n\treturn i.label\n}\n\nfunc (i item) DefinedFrom() parse.Node {\n\treturn i.definedFrom\n}\n```\n\nThen `Config` would become:\n```go\ntype Config struct {\n\titem\n\t// Config-specific fields go here.\n}\n```\nAnd similarly for `Pool`, `Target`, and `Toolchain`.",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 0
+      },
+      "revId": "80766457e63190dd4c9585e7b5569d161b3fa103",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

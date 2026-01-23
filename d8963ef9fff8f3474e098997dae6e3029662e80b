@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "742d6da2_a7e9c8eb",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 234,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-23T02:43:49Z",
+      "side": 1,
+      "message": "Oh, didn\u0027t realize this is a named return value. Can we stop relying on the return values? You can declare a build error explicitly like `bErr` and use it in the defer for monitoring.ExportBuildMetrics.",
+      "range": {
+        "startLine": 234,
+        "startChar": 63,
+        "endLine": 234,
+        "endChar": 72
+      },
+      "revId": "d8963ef9fff8f3474e098997dae6e3029662e80b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

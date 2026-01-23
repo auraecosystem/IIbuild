@@ -16,6 +16,24 @@
       "message": "what would be printed if err itself is not PresentableError ?",
       "revId": "6a7cca5247dd69ccba852d61e5c6e8179f9b89fe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f398b2e_c33fb0ac",
+        "filename": "gong/ui/ui.go",
+        "patchSetId": 17
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-23T05:04:55Z",
+      "side": 1,
+      "message": "```\nERROR native go error\n```",
+      "parentUuid": "ea6b8cc0_e23705b9",
+      "revId": "6a7cca5247dd69ccba852d61e5c6e8179f9b89fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cb322d41_bf4624ab",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-23T08:57:23Z",
+      "side": 1,
+      "message": "@ukai@google.com I\u0027m highly investied into having this CL merged into the next release as it resolves blocked metrics. However it also does other things that as proven before we don\u0027t entirely understand. So if you are uncomfortable about this CL, I can make smaller closure reference fix from before, and leave this refactoring for later.",
+      "revId": "cbd98ce25da0eeae999a2e113e3135c50e3186a1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

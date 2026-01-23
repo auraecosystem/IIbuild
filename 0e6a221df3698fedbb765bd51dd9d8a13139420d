@@ -46,6 +46,30 @@
       },
       "revId": "0e6a221df3698fedbb765bd51dd9d8a13139420d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "745405e1_d34d2c93",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 502,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-23T03:40:43Z",
+      "side": 1,
+      "message": "Actually bErr might break some things as we have some functions that take err pointer, so we drop the last change.",
+      "parentUuid": "4e118b04_ff67e143",
+      "range": {
+        "startLine": 502,
+        "startChar": 8,
+        "endLine": 502,
+        "endChar": 11
+      },
+      "revId": "0e6a221df3698fedbb765bd51dd9d8a13139420d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

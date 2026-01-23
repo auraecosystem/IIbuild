@@ -57,10 +57,11 @@ func TestBuild_offline(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			stats, err := runNinjaTest.Run(ctx)
-			if err != nil {
-				t.Errorf("ninja run failed: %v", err)
+			exitStatus := runNinjaTest.Run(ctx)
+			if exitStatus != 0 {
+				t.Errorf("ninja run failed: %v", exitStatus)
 			}
+			stats := runNinjaTest.Stats
 			if stats.Done != stats.Total {
 				t.Errorf("ninja stats.Done=%d; want=%d", stats.Done, stats.Total)
 			}

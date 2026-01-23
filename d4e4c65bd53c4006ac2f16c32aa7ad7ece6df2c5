@@ -34,6 +34,24 @@
       "parentUuid": "efe0f714_34ce572f",
       "revId": "d4e4c65bd53c4006ac2f16c32aa7ad7ece6df2c5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a77f942f_aa110053",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 490,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-23T04:07:42Z",
+      "side": 1,
+      "message": "Even better! How about this? We will have to abandon reporting into cloud logging though as it\u0027s already dead.",
+      "parentUuid": "efe0f714_34ce572f",
+      "revId": "d4e4c65bd53c4006ac2f16c32aa7ad7ece6df2c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

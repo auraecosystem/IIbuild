@@ -81,6 +81,30 @@
       },
       "revId": "4fd90546018bd2aff99b2a1b04358bc250a1d218",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ab81992d_1d7cab4b",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 250,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-23T04:23:59Z",
+      "side": 0,
+      "message": "Note that bot builds still get benefit from this optimization since they aren\u0027t using collector.",
+      "parentUuid": "ffee6df4_191329b2",
+      "range": {
+        "startLine": 239,
+        "startChar": 0,
+        "endLine": 250,
+        "endChar": 4
+      },
+      "revId": "4fd90546018bd2aff99b2a1b04358bc250a1d218",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

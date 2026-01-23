@@ -22,6 +22,30 @@
       },
       "revId": "80766457e63190dd4c9585e7b5569d161b3fa103",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f24feb3_c35d99fd",
+        "filename": "gong/gn/build/analysis/item.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-23T07:21:31Z",
+      "side": 1,
+      "message": "Ah, that saves a lot of repetition. That\u0027s a good idea, done.\n\nI used `itemInfo` instead though, e.g. feels strange to write\n\n```\n\t\t\tpool: Pool{\n\t\t\t\titem: item{\n\t\t\t\t\tlabel: environment.Label{\n\t\t\t\t\t\tDir:  mustDir(t, \"//foo/bar/\"),\n\t\t\t\t\t\tName: \"baz\",\n\t\t\t\t\t},\n\t\t\t\t},\n\t\t\t\tdepth: 2,\n\t\t\t},\n```",
+      "parentUuid": "589d6a34_3c681811",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 0
+      },
+      "revId": "80766457e63190dd4c9585e7b5569d161b3fa103",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

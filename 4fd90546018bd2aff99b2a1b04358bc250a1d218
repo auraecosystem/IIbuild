@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f1131f3c_8230019c",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 332,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-23T03:52:57Z",
+      "side": 0,
+      "message": "ah, this err is err at L321, not returning err.",
+      "revId": "4fd90546018bd2aff99b2a1b04358bc250a1d218",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

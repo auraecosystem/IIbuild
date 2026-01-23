@@ -46,6 +46,30 @@
       },
       "revId": "4fd90546018bd2aff99b2a1b04358bc250a1d218",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "09d9e943_64b75806",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-23T02:01:29Z",
+      "side": 1,
+      "message": "Oh, good to know. Thanks! \nYeah, it makes sense to not fallback for that case, too.",
+      "parentUuid": "9b11e02b_47f0158b",
+      "range": {
+        "startLine": 115,
+        "startChar": 9,
+        "endLine": 115,
+        "endChar": 27
+      },
+      "revId": "4fd90546018bd2aff99b2a1b04358bc250a1d218",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

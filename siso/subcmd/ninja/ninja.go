@@ -318,7 +318,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 		if c.metricsProject != "" {
 			metricsProject = c.metricsProject
 		}
-		e, err := c.initCloudMonitoring(ctx, credential, metricsProject, projectID, metricsLabels)
+		e, retErr := c.initCloudMonitoring(ctx, credential, metricsProject, projectID, metricsLabels)
 		if err != nil {
 			return stats, err
 		}
@@ -329,7 +329,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 			if stats.CacheHit+stats.Remote > 0 {
 				cacheHitRatio = float64(stats.CacheHit) / float64(stats.CacheHit+stats.Remote)
 			}
-			isErr := err != nil && !errors.Is(err, errNothingToDo)
+			isErr := err != nil && !errors.Is(retErr, errNothingToDo)
 			monitoring.ExportBuildMetrics(ctx, time.Since(c.started), cacheHitRatio, isErr)
 		}()
 		pCleanups = append(pCleanups, func() {

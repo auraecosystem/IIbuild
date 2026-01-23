@@ -22,6 +22,30 @@
       },
       "revId": "3641618624cfa23658cf5c1937caaa377f79c463",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b2056efd_a1e16777",
+        "filename": "siso/scandeps/hmap.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-23T07:00:23Z",
+      "side": 0,
+      "message": "Yeah, me too, but the tool will override this eventually if not by me but by someone else, so we could as well oblige here.",
+      "parentUuid": "b717eb14_dfcaa3ea",
+      "range": {
+        "startLine": 91,
+        "startChar": 0,
+        "endLine": 91,
+        "endChar": 27
+      },
+      "revId": "3641618624cfa23658cf5c1937caaa377f79c463",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

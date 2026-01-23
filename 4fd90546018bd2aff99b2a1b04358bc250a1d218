@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cc93b2a0_323e4e0b",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-23T01:50:40Z",
+      "side": 1,
+      "message": "Just curious: in which situation does Siso get this code?",
+      "range": {
+        "startLine": 115,
+        "startChar": 9,
+        "endLine": 115,
+        "endChar": 27
+      },
+      "revId": "4fd90546018bd2aff99b2a1b04358bc250a1d218",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

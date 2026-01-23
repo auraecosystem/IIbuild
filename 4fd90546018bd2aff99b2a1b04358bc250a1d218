@@ -57,6 +57,30 @@
       },
       "revId": "4fd90546018bd2aff99b2a1b04358bc250a1d218",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffee6df4_191329b2",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 250,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-23T04:20:26Z",
+      "side": 0,
+      "message": "Well Run runs before postRun, so we will effectively shut down metric exporter before the export. So we either move the shutdown call for logging to postRun as well, or just shut it down normally. As we have enabled Collector, I think this code as outlived its purpose, the gains of parallel shutdown for Collector are nil.",
+      "parentUuid": "d8d13b77_adef1562",
+      "range": {
+        "startLine": 239,
+        "startChar": 0,
+        "endLine": 250,
+        "endChar": 4
+      },
+      "revId": "4fd90546018bd2aff99b2a1b04358bc250a1d218",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "004f22c8_91843206",
+        "filename": "gong/gn/resolve/string_utils.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-23T02:06:09Z",
+      "side": 1,
+      "message": "still need to use errkind here?",
+      "revId": "3dc3c78e75168b91c771f4800de4b1316383a30e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5027503a_d285cc96",
+        "filename": "gong/subcmd/help/help.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-23T02:06:09Z",
+      "side": 1,
+      "message": "avoid shadow error interface?",
+      "revId": "3dc3c78e75168b91c771f4800de4b1316383a30e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ca993a55_08e708d9",
+        "filename": "gong/ui/errors.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-23T02:06:09Z",
+      "side": 1,
+      "message": "need to embed error interface?",
+      "revId": "3dc3c78e75168b91c771f4800de4b1316383a30e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "27b98f89_580f868e",
+        "filename": "gong/ui/ui.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-23T02:06:09Z",
+      "side": 1,
+      "message": "FormatError and formatError takes error, and check PresentableError at the beginning?",
+      "revId": "3dc3c78e75168b91c771f4800de4b1316383a30e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

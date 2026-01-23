@@ -22,6 +22,30 @@
       },
       "revId": "0e6a221df3698fedbb765bd51dd9d8a13139420d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4e118b04_ff67e143",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 502,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-23T03:21:44Z",
+      "side": 1,
+      "message": "We actually carry around stats variable for not a lot of reason either. I have removed deferring from the function - the code is a bit more wet, but IMO way more readable. WDYT?",
+      "parentUuid": "786bc60b_b2ad2311",
+      "range": {
+        "startLine": 502,
+        "startChar": 8,
+        "endLine": 502,
+        "endChar": 11
+      },
+      "revId": "0e6a221df3698fedbb765bd51dd9d8a13139420d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

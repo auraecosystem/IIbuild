@@ -34,6 +34,24 @@
       "parentUuid": "77c88328_db219758",
       "revId": "5b2d07ff5173b48641be888b03e12583cc868985",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bd771e6f_91effc03",
+        "filename": "gong/ui/errors.go",
+        "patchSetId": 18
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-23T05:21:02Z",
+      "side": 1,
+      "message": "resolve",
+      "parentUuid": "a6f0572d_106e7339",
+      "revId": "5b2d07ff5173b48641be888b03e12583cc868985",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

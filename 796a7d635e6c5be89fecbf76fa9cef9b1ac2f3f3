@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "03e0e036_eacb5490",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 476,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-23T04:18:27Z",
+      "side": 1,
+      "message": "is it expected to finish soon?\nif it may take time, show spinner?",
+      "revId": "796a7d635e6c5be89fecbf76fa9cef9b1ac2f3f3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

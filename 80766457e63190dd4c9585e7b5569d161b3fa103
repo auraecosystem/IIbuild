@@ -46,6 +46,30 @@
       },
       "revId": "80766457e63190dd4c9585e7b5569d161b3fa103",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d3d439d7_53fdae9c",
+        "filename": "gong/gn/build/analysis/item.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-23T07:40:10Z",
+      "side": 1,
+      "message": "Ah, I see. It sounds like they need New functions to make it nicer. No need to be done in this CL, though.",
+      "parentUuid": "2f24feb3_c35d99fd",
+      "range": {
+        "startLine": 16,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 0
+      },
+      "revId": "80766457e63190dd4c9585e7b5569d161b3fa103",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

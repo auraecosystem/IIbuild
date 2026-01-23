@@ -16,6 +16,24 @@
       "message": "need to use ui.FormatError here?",
       "revId": "26edc9a7c57bcc29558cfd087e4c9a07f25dada8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a8d3962d_eb2f93fd",
+        "filename": "gong/subcmd/help/help.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 84,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-23T04:32:27Z",
+      "side": 1,
+      "message": "Yes, want to print using same style as other GN errors https://source.chromium.org/gn/gn/+/main:src/gn/command_help.cc;l\u003d364;drc\u003daff489a42ae494b0ebcdd06867ad88c17d9a0629",
+      "parentUuid": "867c1b13_4a5fb43e",
+      "revId": "26edc9a7c57bcc29558cfd087e4c9a07f25dada8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

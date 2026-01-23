@@ -66,6 +66,7 @@ type Command struct {
 
 	sisoInfoLog string // abs or relative to logDir
 	startDir    string
+	Stats       build.Stats
 }
 
 func (*Command) Name() string {
@@ -123,8 +124,12 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 		defer frontend.Close()
 	}
 
-	stats, err := c.Run(ctx)
-	return c.postRun(stats, err)
+	ctx, cancel := context.WithCancelCause(ctx)
+	defer signals.HandleInterrupt(ctx, func() {
+		cancel(errInterrupted{})
+	})()
+
+	return c.Run(ctx)
 }
 
 // parse flags without stopping at non flags.
@@ -231,13 +236,21 @@ func (c *Command) initCredentials(ctx context.Context) (cred.Cred, error) {
 }
 
 // Exposed for e2e testing. To be reevaluated.
-func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
+func (c *Command) Run(ctx context.Context) subcommands.ExitStatus {
+	var err error
+	defer c.postRun(&ctx, &err)
+	execRoot, doneLock, resetCrashOutput, err := c.setup(ctx)
+	if err != nil {
+		ui.Default.Errorf("%v\n", err)
+		return subcommands.ExitFailure
+	}
+	defer doneLock()
+	defer resetCrashOutput()
 	// Cleanup functions to run after serial cleanups in parallel.
 	// This mostly exists for logger and metrics functions cleanup.
 	// Each of these functions take about 1 second on no-op builds to finish,
 	// so to speed things up these 2 cleanups run in parallel, reducing 1 second or above from the build times.
 	var pCleanups []func()
-
 	defer func() {
 		var wg sync.WaitGroup
 		spin := ui.Default.NewSpinner()
@@ -249,18 +262,6 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 		spin.Stop(nil)
 	}()
 
-	ctx, cancel := context.WithCancelCause(ctx)
-	defer signals.HandleInterrupt(ctx, func() {
-		cancel(errInterrupted{})
-	})()
-
-	execRoot, doneLock, resetCrashOutput, err := c.setup(ctx)
-	if err != nil {
-		return stats, err
-	}
-	defer doneLock()
-	defer resetCrashOutput()
-
 	buildPath := build.NewPath(execRoot, c.dir)
 
 	limits := c.computeLimits(ctx)
@@ -268,7 +269,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 
 	credential, err := c.initCredentials(ctx)
 	if err != nil {
-		return stats, err
+		return subcommands.ExitFailure
 	}
 	if c.enableCloudLogging {
 		spin := ui.Default.NewSpinner()
@@ -320,18 +321,8 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 		}
 		e, err := c.initCloudMonitoring(ctx, credential, metricsProject, projectID, metricsLabels)
 		if err != nil {
-			return stats, err
+			return subcommands.ExitFailure
 		}
-		// Export all the metrics before shutting down as we still need the cloud logger to be present.
-		defer func() {
-			// Report build metrics.
-			var cacheHitRatio float64
-			if stats.CacheHit+stats.Remote > 0 {
-				cacheHitRatio = float64(stats.CacheHit) / float64(stats.CacheHit+stats.Remote)
-			}
-			isErr := err != nil && !errors.Is(err, errNothingToDo)
-			monitoring.ExportBuildMetrics(ctx, time.Since(c.started), cacheHitRatio, isErr)
-		}()
 		pCleanups = append(pCleanups, func() {
 			// Cloud logger is getting shut down in parallel, report locally.
 			otel.SetErrorHandler(otel.ErrorHandlerFunc(func(err error) {
@@ -361,7 +352,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 	targets := c.Flags.Args()
 	config, err := c.initConfig(ctx, execRoot, targets)
 	if err != nil {
-		return stats, err
+		return subcommands.ExitFailure
 	}
 
 	var eg errgroup.Group
@@ -379,10 +370,12 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 		ui.Default.Infof(fmt.Sprintf("use %s\n", c.reopt))
 	} else {
 		if c.strictRemote {
-			return stats, flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --strict_remote: %w", err)}
+			err = flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --strict_remote: %w", err)}
+			return subcommands.ExitFailure
 		}
 		if c.remoteJobs > 0 && c.reproxyAddr == "" {
-			return stats, flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --remote_jobs=%d: %w", c.remoteJobs, err)}
+			err = flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --remote_jobs=%d: %w", c.remoteJobs, err)}
+			return subcommands.ExitFailure
 		}
 	}
 	if !c.localCacheEnable {
@@ -393,7 +386,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 	if err == nil {
 		reapiClient, err = reapi.New(ctx, credential, *c.reopt)
 		if err != nil {
-			return stats, err
+			return subcommands.ExitFailure
 		}
 	}
 	ds := build.NewDataSource(ctx, credential, c.localCacheEnable, c.cacheDir, reapiClient)
@@ -405,7 +398,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 	}()
 	hashFS, closeHashFS, err := c.setupHashFS(ctx, execRoot, ds)
 	if err != nil {
-		return stats, err
+		return subcommands.ExitFailure
 	}
 	defer c.saveFailedTargetsAndCommand(ctx, &err, &targets)
 	defer closeHashFS(&targets, &err)
@@ -423,20 +416,21 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 	// build graph again.
 	if !c.clobber && c.fastNop && !c.dryRun && !c.debugMode.Explain && c.subtool != "cleandead" && !c.prepare && hashFSErr == nil && isClean && !lastFailed {
 		// TODO: better to check digest of .siso_fs_state?
-		return stats, errNothingToDo
+		err = errNothingToDo
+		return subcommands.ExitFailure
 	}
 
 	if c.enableResultstore {
 		cleanup, err := c.setupResultStore(ctx, projectID, execRoot, properties, credential, hashFS, &err)
 		if err != nil {
-			return stats, err
+			return subcommands.ExitFailure
 		}
 		defer cleanup()
 	}
 
 	logWriters, done, err := c.initLogWriters(ctx, buildPath)
 	if err != nil {
-		return stats, err
+		return subcommands.ExitFailure
 	}
 	defer done(&err)
 	bopts := c.initBuildOpts(ctx, projectID, buildPath, config, ds, hashFS, limits, traceExporter, logWriters)
@@ -464,14 +458,14 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 	stepConfig, err := ninjabuild.NewStepConfig(ctx, config, buildPath, hashFS, c.fname, c.stateDir)
 	if err != nil {
 		spin.Stop(err)
-		return stats, err
+		return subcommands.ExitFailure
 	}
 	spin.Stop(nil)
 	spin.Start(fmt.Sprintf("load %s", c.fname))
 	nstate, err := ninjabuild.Load(ctx, c.fname, buildPath)
 	if err != nil {
 		spin.Stop(errors.New(""))
-		return stats, err
+		return subcommands.ExitFailure
 	}
 	spin.Stop(nil)
 
@@ -489,37 +483,45 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 
 	err = c.writeSisoMetadata(metricsLabels, targets)
 	if err != nil {
-		return stats, err
+		return subcommands.ExitFailure
 	}
 
-	return ninjabuild.Run(ctx, graph, bopts, targets, ninjabuild.RunNinjaOpts{
+	c.Stats, err = ninjabuild.Run(ctx, graph, bopts, targets, ninjabuild.RunNinjaOpts{
 		Cleandead:     c.cleandead,
 		Subtool:       c.subtool,
 		EnableStatusz: true,
 	})
+	return subcommands.ExitSuccess
 }
 
 // postRun prints build result messages and returns exit status based on the build stats and the error from Run().
-func (c *Command) postRun(stats build.Stats, runErr error) subcommands.ExitStatus {
+func (c *Command) postRun(ctxPtr *context.Context, runErrPtr *error) {
 	d := time.Since(c.started)
-	sps := float64(stats.Done-stats.Skipped) / d.Seconds()
+	sps := float64(c.Stats.Done-c.Stats.Skipped) / d.Seconds()
 	dur := ui.FormatDuration(d)
-	if runErr != nil {
+	if c.enableCloudMonitoring && c.reproxyAddr == "" {
+		var cacheHitRatio float64
+		if c.Stats.CacheHit+c.Stats.Remote > 0 {
+			cacheHitRatio = float64(c.Stats.CacheHit) / float64(c.Stats.CacheHit+c.Stats.Remote)
+		}
+		isErr := *runErrPtr != nil && !errors.Is(*runErrPtr, errNothingToDo)
+		monitoring.ExportBuildMetrics(*ctxPtr, time.Since(c.started), cacheHitRatio, isErr)
+	}
+	if *runErrPtr != nil {
 		var errFlag flagError
 		var errBuild ninjabuild.BuildError
 		switch {
-		case errors.Is(runErr, errNothingToDo):
+		case errors.Is(*runErrPtr, errNothingToDo):
 			msgPrefix := "Everything is up-to-date"
 			if ui.IsTerminal() {
 				msgPrefix = ui.SGR(ui.Green, msgPrefix)
 			}
 			ui.Default.Warningf("%s Nothing to do.\n", msgPrefix)
-			return subcommands.ExitSuccess
 
-		case errors.As(runErr, &errFlag):
-			ui.Default.Errorf("%v\n", runErr)
+		case errors.As(*runErrPtr, &errFlag):
+			ui.Default.Errorf("%v\n", *runErrPtr)
 
-		case errors.As(runErr, &errBuild):
+		case errors.As(*runErrPtr, &errBuild):
 			var errTarget build.TargetError
 			if errors.As(errBuild.Err, &errTarget) {
 				msgPrefix := "Schedule Failure"
@@ -537,7 +539,6 @@ func (c *Command) postRun(stats build.Stats, runErr error) subcommands.ExitStatu
 					fmt.Fprintln(&sb, " ?")
 					ui.Default.Warningf("%s\n", sb.String())
 				}
-				return subcommands.ExitFailure
 			}
 			var errMissingSource build.MissingSourceError
 			if errors.As(errBuild.Err, &errMissingSource) {
@@ -547,14 +548,13 @@ func (c *Command) postRun(stats build.Stats, runErr error) subcommands.ExitStatu
 					msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
 				}
 				ui.Default.Errorf("\n%6s %s: %v\n", dur, msgPrefix, errMissingSource)
-				return subcommands.ExitFailure
 			}
 			msgPrefix := "Build Failure"
 			if ui.IsTerminal() {
 				dur = ui.SGR(ui.Bold, dur)
 				msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
 			}
-			ui.Default.Errorf("\n%6s %s: %d done, %d failed, %d remaining - %.02f/s\n %v\n", dur, msgPrefix, stats.Done-stats.Skipped, stats.Fail, stats.Total-stats.Done, sps, errBuild.Err)
+			ui.Default.Errorf("\n%6s %s: %d done, %d failed, %d remaining - %.02f/s\n %v\n", dur, msgPrefix, c.Stats.Done-c.Stats.Skipped, c.Stats.Fail, c.Stats.Total-c.Stats.Done, sps, errBuild.Err)
 			suggest := fmt.Sprintf("see %s for full command line and output", c.logFilename(c.outputLogFile, c.startDir))
 			if c.sisoInfoLog != "" {
 				suggest += fmt.Sprintf("\n or %s", c.logFilename(c.sisoInfoLog, c.startDir))
@@ -575,22 +575,19 @@ func (c *Command) postRun(stats build.Stats, runErr error) subcommands.ExitStatu
 			if ui.IsTerminal() {
 				msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
 			}
-			if status.Code(runErr) == codes.Unavailable {
-				ui.Default.Errorf("\n%6s %s: could not connect to backend. If you want to build offline, pass `-o` or `--offline`\n %v\n", ui.FormatDuration(time.Since(c.started)), msgPrefix, runErr)
+			if status.Code(*runErrPtr) == codes.Unavailable {
+				ui.Default.Errorf("\n%6s %s: could not connect to backend. If you want to build offline, pass `-o` or `--offline`\n %v\n", ui.FormatDuration(time.Since(c.started)), msgPrefix, *runErrPtr)
 			} else {
-				ui.Default.Errorf("\n%6s %s: %v\n", ui.FormatDuration(time.Since(c.started)), msgPrefix, runErr)
+				ui.Default.Errorf("\n%6s %s: %v\n", ui.FormatDuration(time.Since(c.started)), msgPrefix, *runErrPtr)
 			}
 		}
-		return subcommands.ExitFailure
 	}
 	msgPrefix := "Build Succeeded"
 	if ui.IsTerminal() {
 		dur = ui.SGR(ui.Bold, dur)
 		msgPrefix = ui.SGR(ui.Green, msgPrefix)
 	}
-	ui.Default.Warningf("%6s %s: %d steps - %.02f/s\n", dur, msgPrefix, stats.Done-stats.Skipped, sps)
-	return subcommands.ExitSuccess
-
+	ui.Default.Warningf("%6s %s: %d steps - %.02f/s\n", dur, msgPrefix, c.Stats.Done-c.Stats.Skipped, sps)
 }
 
 func (c *Command) saveFailedTargetsAndCommand(ctx context.Context, errPtr *error, targetsPtr *[]string) {

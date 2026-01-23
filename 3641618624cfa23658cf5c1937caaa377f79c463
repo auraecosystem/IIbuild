@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b717eb14_dfcaa3ea",
+        "filename": "siso/scandeps/hmap.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-23T06:58:28Z",
+      "side": 0,
+      "message": "nit: I slightly prefer this version, though as it uses only for the before part. But, it should be almost same internally as Cut() also calls IndexByte() in the end.\nhttps://cs.opensource.google/go/go/+/refs/tags/go1.25.6:src/bytes/bytes.go;l\u003d1318",
+      "range": {
+        "startLine": 91,
+        "startChar": 0,
+        "endLine": 91,
+        "endChar": 27
+      },
+      "revId": "3641618624cfa23658cf5c1937caaa377f79c463",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

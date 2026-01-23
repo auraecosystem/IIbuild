@@ -231,7 +231,10 @@ func (c *Command) initCredentials(ctx context.Context) (cred.Cred, error) {
 }
 
 // Exposed for e2e testing. To be reevaluated.
-func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
+func (c *Command) Run(ctx context.Context) (build.Stats, error) {
+	var stats build.Stats
+	var err error
+
 	// Cleanup functions to run after serial cleanups in parallel.
 	// This mostly exists for logger and metrics functions cleanup.
 	// Each of these functions take about 1 second on no-op builds to finish,
@@ -318,8 +321,9 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 		if c.metricsProject != "" {
 			metricsProject = c.metricsProject
 		}
-		e, err := c.initCloudMonitoring(ctx, credential, metricsProject, projectID, metricsLabels)
-		if err != nil {
+		e, mErr := c.initCloudMonitoring(ctx, credential, metricsProject, projectID, metricsLabels)
+		if mErr != nil {
+			err = mErr
 			return stats, err
 		}
 		// Export all the metrics before shutting down as we still need the cloud logger to be present.
@@ -375,14 +379,16 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 		return nil
 	})
 
-	if err := c.reopt.CheckValid(); err == nil {
+	if cErr := c.reopt.CheckValid(); cErr == nil {
 		ui.Default.Infof(fmt.Sprintf("use %s\n", c.reopt))
 	} else {
 		if c.strictRemote {
-			return stats, flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --strict_remote: %w", err)}
+			err = flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --strict_remote: %w", cErr)}
+			return stats, err
 		}
 		if c.remoteJobs > 0 && c.reproxyAddr == "" {
-			return stats, flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --remote_jobs=%d: %w", c.remoteJobs, err)}
+			err = flagError{err: fmt.Errorf("no reapi specified, but remote is requested as --remote_jobs=%d: %w", c.remoteJobs, cErr)}
+			return stats, err
 		}
 	}
 	if !c.localCacheEnable {
@@ -427,7 +433,8 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 	}
 
 	if c.enableResultstore {
-		cleanup, err := c.setupResultStore(ctx, projectID, execRoot, properties, credential, hashFS, &err)
+		var cleanup func()
+		cleanup, err = c.setupResultStore(ctx, projectID, execRoot, properties, credential, hashFS, &err)
 		if err != nil {
 			return stats, err
 		}
@@ -492,11 +499,12 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 		return stats, err
 	}
 
-	return ninjabuild.Run(ctx, graph, bopts, targets, ninjabuild.RunNinjaOpts{
+	stats, err = ninjabuild.Run(ctx, graph, bopts, targets, ninjabuild.RunNinjaOpts{
 		Cleandead:     c.cleandead,
 		Subtool:       c.subtool,
 		EnableStatusz: true,
 	})
+	return stats, err
 }
 
 // postRun prints build result messages and returns exit status based on the build stats and the error from Run().

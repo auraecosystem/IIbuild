@@ -16,6 +16,24 @@
       "message": "need to use different from Error() ?",
       "revId": "5b2d07ff5173b48641be888b03e12583cc868985",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a6f0572d_106e7339",
+        "filename": "gong/ui/errors.go",
+        "patchSetId": 18
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-23T05:12:07Z",
+      "side": 1,
+      "message": "GN error message is user-facing, doesn\u0027t follow Go conventions?\n\ne.g. \"This is not a valid number.\"\n\nbut for `Error()` is wrong? hence prefix with `syntax error: ` etc",
+      "parentUuid": "77c88328_db219758",
+      "revId": "5b2d07ff5173b48641be888b03e12583cc868985",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

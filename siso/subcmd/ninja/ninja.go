@@ -318,9 +318,9 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, err error) {
 		if c.metricsProject != "" {
 			metricsProject = c.metricsProject
 		}
-		e, err := c.initCloudMonitoring(ctx, credential, metricsProject, projectID, metricsLabels)
-		if err != nil {
-			return stats, err
+		e, retErr := c.initCloudMonitoring(ctx, credential, metricsProject, projectID, metricsLabels)
+		if retErr != nil {
+			return stats, retErr
 		}
 		// Export all the metrics before shutting down as we still need the cloud logger to be present.
 		defer func() {

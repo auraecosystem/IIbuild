@@ -16,6 +16,24 @@
       "message": "is it expected to finish soon?\nif it may take time, show spinner?",
       "revId": "796a7d635e6c5be89fecbf76fa9cef9b1ac2f3f3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "12268947_327ab7ba",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 476,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-23T04:21:42Z",
+      "side": 1,
+      "message": "With Collector enabled it\u0027s momentary, and as we expect everyone to use it in then end, I think there is no big need anymore for this.",
+      "parentUuid": "03e0e036_eacb5490",
+      "revId": "796a7d635e6c5be89fecbf76fa9cef9b1ac2f3f3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

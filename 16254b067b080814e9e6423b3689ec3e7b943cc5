@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "17c354c7_692a8544",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 238,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-23T06:34:52Z",
+      "side": 0,
+      "message": "Can you also keep this comment on `var pCleanups []func()`?",
+      "range": {
+        "startLine": 235,
+        "startChar": 0,
+        "endLine": 238,
+        "endChar": 108
+      },
+      "revId": "16254b067b080814e9e6423b3689ec3e7b943cc5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9ec3d488_6c7a51b4",
+        "filename": "gong/gn/resolve/string_utils.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-23T03:00:13Z",
+      "side": 1,
+      "message": "Yes, main priority for this CL is deprecate usage in `syntax` first\n\nerrkind and `token.MakeError` are marked as deprecated, with proper IDE support will display as ~~token.MakeError~~ to discourage usage",
+      "parentUuid": "004f22c8_91843206",
+      "revId": "3dc3c78e75168b91c771f4800de4b1316383a30e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5027503a_d285cc96",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-01-23T02:06:09Z",
       "side": 1,
       "message": "avoid shadow error interface?",
+      "revId": "3dc3c78e75168b91c771f4800de4b1316383a30e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1731d173_7efd2048",
+        "filename": "gong/subcmd/help/help.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-23T03:00:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5027503a_d285cc96",
       "revId": "3dc3c78e75168b91c771f4800de4b1316383a30e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9fa2e318_d88a9262",
+        "filename": "gong/ui/errors.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-23T03:00:13Z",
+      "side": 1,
+      "message": "PTAL replacement `Error() string` godoc?",
+      "parentUuid": "ca993a55_08e708d9",
+      "revId": "3dc3c78e75168b91c771f4800de4b1316383a30e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "27b98f89_580f868e",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-01-23T02:06:09Z",
       "side": 1,
       "message": "FormatError and formatError takes error, and check PresentableError at the beginning?",
+      "revId": "3dc3c78e75168b91c771f4800de4b1316383a30e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f7e9eeba_a81f86c1",
+        "filename": "gong/ui/ui.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-23T03:00:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "27b98f89_580f868e",
       "revId": "3dc3c78e75168b91c771f4800de4b1316383a30e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

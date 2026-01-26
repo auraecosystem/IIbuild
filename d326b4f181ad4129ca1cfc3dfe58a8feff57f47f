@@ -16,6 +16,24 @@
       "message": "err is passed to this inline func?",
       "revId": "d326b4f181ad4129ca1cfc3dfe58a8feff57f47f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "55609b9d_63bec373",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 30
+      },
+      "lineNbr": 338,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-26T07:52:49Z",
+      "side": 1,
+      "message": "Long day",
+      "parentUuid": "e7563c2f_ecdf8187",
+      "revId": "d326b4f181ad4129ca1cfc3dfe58a8feff57f47f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

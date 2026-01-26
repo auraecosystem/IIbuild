@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cf7b03bd_dbdc5d20",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-26T09:15:25Z",
+      "side": 1,
+      "message": "Hmm, it\u0027s already confusing. But, this CL makes it better? So, lgtm.",
+      "revId": "c38edde5e26132cae73eed5e779ca9e31b0aa202",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

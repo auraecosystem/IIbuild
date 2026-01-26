@@ -34,6 +34,24 @@
       "parentUuid": "07ce22ec_4f36d8ed",
       "revId": "95209510483e4b7f29ce7b473fbc510d5a26204a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "05ccc56c_30faa556",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 494,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-26T04:54:25Z",
+      "side": 1,
+      "message": "We can also do deferred postRun, however that will require keeping a close eye on 2 pointers now, which might lead to more errors.",
+      "parentUuid": "34a228ff_dd8c2138",
+      "revId": "95209510483e4b7f29ce7b473fbc510d5a26204a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

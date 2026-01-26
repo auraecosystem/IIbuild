@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e35cc068_26d2da49",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 29
+      },
+      "lineNbr": 321,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-26T07:45:21Z",
+      "side": 1,
+      "message": "ah, it is ok to use err here.\n\nand make output parameter of Run to retErr, which is not shadowed by any code, and can refer actual returning error value in defer.",
+      "revId": "f43f9694257ce42dc1381eaf0298549e379cdf1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0de000b6_f12dc687",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 29
+      },
+      "lineNbr": 332,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-26T07:45:21Z",
+      "side": 1,
+      "message": "use retErr to check actual returning error from Run, not local variable err.",
+      "revId": "f43f9694257ce42dc1381eaf0298549e379cdf1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

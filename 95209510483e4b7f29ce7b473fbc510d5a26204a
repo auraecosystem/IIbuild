@@ -16,6 +16,24 @@
       "message": "need to take stats? (we can use c.Stats?)\n\nor\n```\nfunc (c *Command) Run(ctx context.Context) subcommands.ExitStatus {\n  // c.setup\n  stats, err :\u003d c.run(ctx, execRoot)\n  return c.postRun(ctx, stats, err)\n}\n\nfunc (C *Command) run(ctx context.Context, execRoot string) (build.Stats, error) {\n  var pCleanups []func()\n   \n   ..\n   return ninjabuild.Run(..)\n}\n```\nso no need to have c.Stats ?",
       "revId": "95209510483e4b7f29ce7b473fbc510d5a26204a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "34a228ff_dd8c2138",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 494,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-26T04:53:33Z",
+      "side": 1,
+      "message": "I liked second approach at fisrt but things start breaking with it. So I\u0027ve used c.Stats instead. WDYT?",
+      "parentUuid": "07ce22ec_4f36d8ed",
+      "revId": "95209510483e4b7f29ce7b473fbc510d5a26204a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

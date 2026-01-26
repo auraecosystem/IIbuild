@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "1b82e764_64b0f312",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 29
+      },
+      "lineNbr": 321,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-26T07:47:23Z",
+      "side": 1,
+      "message": "or finalErr as https://g3doc.corp.google.com/company/teams/go-community/gotip/episodes/121.md?cl\u003dhead ?",
+      "parentUuid": "e35cc068_26d2da49",
+      "revId": "f43f9694257ce42dc1381eaf0298549e379cdf1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0de000b6_f12dc687",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 29

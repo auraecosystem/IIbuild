@@ -16,6 +16,24 @@
       "message": "If this is trying to fix defer uses wrong err, better to introduce other out parameters like\n\n```\nfunc (c *Command) Run(ctx context.Context) (stats build.Stats, retErr error) {\n ...\n \n defer func() {\n     ..\n     isErr :\u003d retErr !\u003d nil \u0026\u0026 !errors.Is(retErr, errNothingToDo)\n     ..\n }()\n```\n\n?",
       "revId": "288c2bb0d97e334ca8038ae858587da0fdc954f6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3036fcf9_beda2306",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 26
+      },
+      "lineNbr": 326,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-26T07:38:25Z",
+      "side": 0,
+      "message": "Yeah, let\u0027s do just that, this CL got too big. I will fix only what I personally need and leave the rest alone.",
+      "parentUuid": "21490701_52a4006a",
+      "revId": "288c2bb0d97e334ca8038ae858587da0fdc954f6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

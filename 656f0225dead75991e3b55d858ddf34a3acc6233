@@ -22,6 +22,30 @@
       },
       "revId": "656f0225dead75991e3b55d858ddf34a3acc6233",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7acce36_1ae7f83c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-26T07:35:04Z",
+      "side": 1,
+      "message": "yeah, nice to have regression test",
+      "parentUuid": "00a9f8fe_12c6eb6b",
+      "range": {
+        "startLine": 14,
+        "startChar": 0,
+        "endLine": 14,
+        "endChar": 58
+      },
+      "revId": "656f0225dead75991e3b55d858ddf34a3acc6233",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ac801442_c409fb23",
+        "filename": "siso/subcmd/fscmd/diff.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-26T08:22:43Z",
+      "side": 1,
+      "message": "nit: Does \"ninjaDir\" make more sense? Here and other places.",
+      "range": {
+        "startLine": 43,
+        "startChar": 1,
+        "endLine": 43,
+        "endChar": 4
+      },
+      "revId": "ea0ce9c1727a2ee86ea50967518829cca38a7933",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6263c91d_6b9b072b",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 342,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-26T08:22:43Z",
+      "side": 1,
+      "message": "Just curious, is this change necessary?",
+      "range": {
+        "startLine": 342,
+        "startChar": 8,
+        "endLine": 342,
+        "endChar": 21
+      },
+      "revId": "ea0ce9c1727a2ee86ea50967518829cca38a7933",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -69,6 +69,24 @@
       "message": "use retErr to check actual returning error from Run, not local variable err.",
       "revId": "f43f9694257ce42dc1381eaf0298549e379cdf1f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c7156ca2_0bf65971",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 29
+      },
+      "lineNbr": 332,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-26T07:51:32Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0de000b6_f12dc687",
+      "revId": "f43f9694257ce42dc1381eaf0298549e379cdf1f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

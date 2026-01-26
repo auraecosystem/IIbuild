@@ -272,7 +272,8 @@ func fixInputsByDeps(ctx context.Context, b *Builder, stepInputs, depsIns []stri
 			inputs = append(inputs, b.path.Intern(filepath.Join(filepath.Dir(ent.Name), ent.Target)))
 		}
 	}
-	inputs = uniqueFiles(inputs)
+	// TODO(b/477751081): Use uniqueFiles if this is not reason of broken deps log.
+	inputs = uniqueFilesStable(inputs)
 	return inputs, nil
 }
 

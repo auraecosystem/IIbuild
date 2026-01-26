@@ -8,6 +8,7 @@ import (
 	"context"
 	"encoding/base64"
 	"encoding/json"
+	"os"
 	"strconv"
 	"time"
 
@@ -198,4 +199,27 @@ func (m *StepMetric) done(ctx context.Context, step *Step, buildStart time.Time)
 			m.Stime = IntervalMetric(time.Duration(ru.Stime.Seconds)*time.Second + time.Duration(ru.Stime.Nanos)*time.Nanosecond)
 		}
 	}
+}
+
+// LoadDurationsFromGraph loads step durations from the graph file.
+func LoadDurationsFromGraph(ctx context.Context, fname string) (map[string]time.Duration, error) {
+	f, err := os.Open(fname)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+
+	var sg SerializableGraph
+	decoder := json.NewDecoder(f)
+	if err := decoder.Decode(&sg); err != nil {
+		return nil, err
+	}
+
+	durations := make(map[string]time.Duration)
+	for id, node := range sg.Nodes {
+		if node.Duration > 0 {
+			durations[id] = time.Duration(node.Duration) * time.Microsecond
+		}
+	}
+	return durations, nil
 }

@@ -234,6 +234,7 @@ type schedulerOption struct {
 	Prepare      bool
 	EnableTrace  bool
 	KnownWeights map[Target]int
+	DumpGraph    string
 }
 
 // scheduler creates a plan.

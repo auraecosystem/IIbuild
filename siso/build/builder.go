@@ -102,6 +102,7 @@ type Options struct {
 	MetricsJSONWriter    io.Writer
 	TraceJSON            string
 	Pprof                string
+	DumpGraph            string
 	TraceExporter        *trace.Exporter
 	PprofUploader        *sisopprof.Uploader
 	ResultstoreUploader  *resultstore.Uploader
@@ -149,6 +150,9 @@ type Options struct {
 
 	// LastFailureTargets is a list of targets that failed in the previous build.
 	LastFailureTargets []string
+
+	// KnownDurations is a map of target outputs to their execution duration from previous builds.
+	KnownDurations map[string]time.Duration
 }
 
 // Builder is a builder.
@@ -253,6 +257,10 @@ type Builder struct {
 	rebuildManifest string
 
 	lastFailureTargets map[string]struct{}
+
+	knownDurations map[string]time.Duration
+
+	dumpGraph string
 }
 
 // New creates new builder.
@@ -391,8 +399,10 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		keepRSP:               opts.KeepRSP,
 		keepDepfile:           opts.KeepDepfile,
 		rebuildManifest:       opts.RebuildManifest,
+		dumpGraph:             opts.DumpGraph,
 		UploadBuildNinjaFiles: opts.UploadBuildNinjaFiles,
 		lastFailureTargets:    make(map[string]struct{}),
+		knownDurations:        opts.KnownDurations,
 	}
 	for _, t := range opts.LastFailureTargets {
 		b.lastFailureTargets[t] = struct{}{}
@@ -525,12 +535,54 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 			knownTargetWeights[t] = math.MaxInt
 		}
 	}
+	if len(b.knownDurations) > 0 {
+		var filenames []string
+		var originalFilenames []string
+		// Heuristic to handle graph.json from different output directories (e.g. out/Default vs out/benchmark).
+		// dumpGraph produces exec-root relative paths (e.g. "out/Default/foo").
+		// Targets() expects paths relative to the current working directory (e.g. "foo").
+		currentPrefix := b.path.Dir + string(os.PathSeparator)
+		for fname := range b.knownDurations {
+			originalFilenames = append(originalFilenames, fname)
+			var effectiveName string
+			parts := strings.SplitN(fname, string(os.PathSeparator), 3)
+			if len(parts) >= 3 && parts[0] == "out" {
+				effectiveName = parts[2]
+			} else if strings.HasPrefix(fname, currentPrefix) {
+				effectiveName = strings.TrimPrefix(fname, currentPrefix)
+			} else {
+				effectiveName = fname
+			}
+			filenames = append(filenames, effectiveName)
+		}
+
+		targets, err := b.graph.Targets(ctx, filenames...)
+		if err != nil {
+			clog.Warningf(ctx, "failed to get targets for known durations: %v", err)
+		}
+		cnt := 0
+		for i, t := range targets {
+			if t == 0 {
+				continue
+			}
+			dur := b.knownDurations[originalFilenames[i]]
+			weight := int(dur.Microseconds())
+			if weight < 1 {
+				weight = 1
+			}
+			knownTargetWeights[t] = weight
+			cnt++
+		}
+		clog.Infof(ctx, "loaded %d known weights from graph", cnt)
+		fmt.Fprintf(os.Stderr, "DEBUG: loaded %d known weights from graph\n", cnt)
+	}
 	schedOpts := schedulerOption{
 		NumTargets:   b.graph.NumTargets(),
 		Path:         b.path,
 		HashFS:       b.hashFS,
 		Prepare:      b.prepare,
 		KnownWeights: knownTargetWeights,
+		DumpGraph:    b.dumpGraph,
 	}
 	sched := newScheduler(ctx, schedOpts)
 	err = schedule(ctx, sched, b.graph, args...)
@@ -833,6 +885,14 @@ loop:
 	metrics.Duration = IntervalMetric(time.Since(b.start))
 	metrics.Err = err != nil
 	b.recordMetrics(ctx, metrics)
+
+	if b.dumpGraph != "" {
+		err := b.dumpGraphToJSON(ctx, b.dumpGraph)
+		if err != nil {
+			clog.Warningf(ctx, "failed to dump graph: %v", err)
+		}
+	}
+
 	clog.Infof(ctx, "%s finished: %v", name, err)
 	if b.rebuildManifest == "" && !b.fastExit && b.failureSummaryWriter != nil {
 		// fastExit should not trigger this check at the end of build.
@@ -1242,4 +1302,80 @@ func (b *Builder) ActiveSteps() []ActiveStepInfo {
 
 func (b *Builder) localFallbackEnabled() bool {
 	return !b.strictRemote && !experiments.Enabled("no-fallback", "") && !b.hashFS.OnCog()
+}
+
+// SerializableGraph is a struct for dumping the build graph to JSON.
+type SerializableGraph struct {
+	Nodes map[string]*SerializableNode `json:"nodes"`
+}
+
+// SerializableNode is a struct for a single node in the serializable build graph.
+type SerializableNode struct {
+	ID                 string   `json:"id"`
+	Outputs            []string `json:"outputs"`
+	Inputs             []string `json:"inputs"`
+	OrderOnly          []string `json:"order_only"`
+	Weight             int      `json:"weight"`
+	CriticalPathWeight int      `json:"critical_path_weight"`
+	Duration           int64    `json:"duration_micro"`
+	IsLocal            bool     `json:"is_local"`
+}
+
+func (b *Builder) dumpGraphToJSON(ctx context.Context, fname string) error {
+	sg := &SerializableGraph{
+		Nodes: make(map[string]*SerializableNode),
+	}
+
+	for i, t := range b.plan.targets {
+		if t.step == nil || t.edge == nil {
+			continue
+		}
+		nodeID, err := b.graph.TargetPath(ctx, Target(i))
+		if err != nil {
+			clog.Warningf(ctx, "failed to get target path for %d: %v", i, err)
+			continue
+		}
+
+		node := &SerializableNode{
+			ID:                 nodeID,
+			Weight:             t.weight,
+			CriticalPathWeight: t.criticalPathWeight,
+			Duration:           time.Duration(t.step.metrics.ExecTime).Microseconds(),
+			IsLocal:            t.step.metrics.IsLocal,
+		}
+
+		for _, out := range t.edge.Outputs {
+			path, err := b.graph.TargetPath(ctx, out)
+			if err != nil {
+				path = fmt.Sprintf("invalid-target-%d", out)
+			}
+			node.Outputs = append(node.Outputs, path)
+		}
+		for _, in := range t.edge.Inputs {
+			path, err := b.graph.TargetPath(ctx, in)
+			if err != nil {
+				path = fmt.Sprintf("invalid-target-%d", in)
+			}
+			node.Inputs = append(node.Inputs, path)
+		}
+		for _, oo := range t.edge.OrderOnly {
+			path, err := b.graph.TargetPath(ctx, oo)
+			if err != nil {
+				path = fmt.Sprintf("invalid-target-%d", oo)
+			}
+			node.OrderOnly = append(node.OrderOnly, path)
+		}
+
+		sg.Nodes[nodeID] = node
+	}
+
+	f, err := os.Create(fname)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	encoder := json.NewEncoder(f)
+	encoder.SetIndent("", "  ")
+	return encoder.Encode(sg)
 }

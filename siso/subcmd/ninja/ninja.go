@@ -171,6 +171,8 @@ type Command struct {
 	metricsJSON        string
 	traceJSON          string
 	buildPprof         string
+	dumpGraph          string
+	loadGraphTimings   string
 	// uploadBuildPprof bool
 
 	fsopt              *hashfs.Option
@@ -1291,6 +1293,8 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.metricsJSON, "metrics_json", "siso_metrics.json", "metrics JSON filename (relative to -log_dir)")
 	flagSet.StringVar(&c.traceJSON, "trace_json", "siso_trace.json", "trace JSON filename (relative to -log_dir)")
 	flagSet.StringVar(&c.buildPprof, "build_pprof", "siso_build.pprof", "build pprof filename (relative to -log_dir)")
+	flagSet.StringVar(&c.dumpGraph, "dump_graph", "", "dump build graph JSON filename (relative to -log_dir)")
+	flagSet.StringVar(&c.loadGraphTimings, "load_graph_timings", "", "load build graph timings from JSON file (relative to -log_dir)")
 
 	c.fsopt = new(hashfs.Option)
 	c.fsopt.StateFile = ".siso_fs_state"
@@ -1693,6 +1697,12 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 	if !filepath.IsAbs(c.buildPprof) {
 		c.buildPprof = filepath.Join(c.logDir, c.buildPprof)
 	}
+	if c.dumpGraph != "" && !filepath.IsAbs(c.dumpGraph) {
+		c.dumpGraph = filepath.Join(c.logDir, c.dumpGraph)
+	}
+	if c.loadGraphTimings != "" && !filepath.IsAbs(c.loadGraphTimings) {
+		c.loadGraphTimings = filepath.Join(c.logDir, c.loadGraphTimings)
+	}
 
 	var actionSaltBytes []byte
 	if c.actionSalt != "" {
@@ -1700,6 +1710,17 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 	}
 	if c.traceJSON != "" {
 		rotateFiles(ctx, c.traceJSON)
+	}
+
+	var knownDurations map[string]time.Duration
+	if c.loadGraphTimings != "" {
+		var err error
+		knownDurations, err = build.LoadDurationsFromGraph(ctx, c.loadGraphTimings)
+		if err != nil {
+			clog.Warningf(ctx, "failed to load graph timings from %s: %v", c.loadGraphTimings, err)
+		} else {
+			clog.Infof(ctx, "loaded %d timings from %s", len(knownDurations), c.loadGraphTimings)
+		}
 	}
 
 	cache, err := build.NewCache(ctx, build.CacheOptions{
@@ -1734,6 +1755,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		TraceExporter:         traceExporter,
 		TraceJSON:             c.traceJSON,
 		Pprof:                 c.buildPprof,
+		DumpGraph:             c.dumpGraph,
 		ResultstoreUploader:   c.resultstoreUploader,
 		Clobber:               c.clobber,
 		FastExit:              c.fastExit,
@@ -1747,6 +1769,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		KeepDepfile:           c.debugMode.Keepdepfile,
 		Limits:                limits,
 		UploadBuildNinjaFiles: c.enableBuildNinjaFilesUpload,
+		KnownDurations:        knownDurations,
 	}
 	return bopts, func(err *error) {
 		for i := len(dones) - 1; i >= 0; i-- {

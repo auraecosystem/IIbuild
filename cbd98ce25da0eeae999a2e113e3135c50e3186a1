@@ -87,6 +87,30 @@
       },
       "revId": "cbd98ce25da0eeae999a2e113e3135c50e3186a1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c60dd89d_7e062206",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 259,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-26T03:33:17Z",
+      "side": 1,
+      "message": "I guess we can call postRun from Run and fix all the issues at once. That kind of backtracks on the previous refactoring CLs but at least we won\u0027t be introducing global variables.",
+      "parentUuid": "dd3b0873_c66c1ab1",
+      "range": {
+        "startLine": 248,
+        "startChar": 0,
+        "endLine": 259,
+        "endChar": 0
+      },
+      "revId": "cbd98ce25da0eeae999a2e113e3135c50e3186a1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

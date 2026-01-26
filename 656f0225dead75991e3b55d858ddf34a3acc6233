@@ -46,6 +46,30 @@
       },
       "revId": "656f0225dead75991e3b55d858ddf34a3acc6233",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "073f7bd4_8f25dcb6",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-01-26T08:10:07Z",
+      "side": 1,
+      "message": "I found a way to reproduce error in http://b/477751081#comment6, will investigate that more.",
+      "parentUuid": "c7acce36_1ae7f83c",
+      "range": {
+        "startLine": 14,
+        "startChar": 0,
+        "endLine": 14,
+        "endChar": 58
+      },
+      "revId": "656f0225dead75991e3b55d858ddf34a3acc6233",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

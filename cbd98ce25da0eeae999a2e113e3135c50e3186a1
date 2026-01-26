@@ -63,6 +63,30 @@
       },
       "revId": "cbd98ce25da0eeae999a2e113e3135c50e3186a1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dd3b0873_c66c1ab1",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 259,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-26T03:14:19Z",
+      "side": 1,
+      "message": "@ukai@google.com that has cascaded into exposing Setup as e2e test now needs it. WDYT about this change?",
+      "parentUuid": "2a64fc7a_bdecbfde",
+      "range": {
+        "startLine": 248,
+        "startChar": 0,
+        "endLine": 259,
+        "endChar": 0
+      },
+      "revId": "cbd98ce25da0eeae999a2e113e3135c50e3186a1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

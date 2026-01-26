@@ -10,7 +10,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
-func TestUniqueFiles(t *testing.T) {
+func TestUniqueFilesStable(t *testing.T) {
 	testCases := []struct {
 		name  string
 		input [][]string
@@ -67,10 +67,10 @@ func TestUniqueFiles(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			// TODO(b/477751081): The order of results is important for deps-log correctness.
 			// Investigate why changing the order breaks the deps log and fix it.
-			// After that, uniqueFiles can be optimized for memory usage.
-			got := uniqueFiles(tc.input...)
+			// After that, uniqueFilesStable can be optimized for memory usage.
+			got := uniqueFilesStable(tc.input...)
 			if diff := cmp.Diff(tc.want, got); diff != "" {
-				t.Errorf("uniqueFiles() returned diff (-want +got):\n%s", diff)
+				t.Errorf("uniqueFilesStable() returned diff (-want +got):\n%s", diff)
 			}
 		})
 	}

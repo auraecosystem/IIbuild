@@ -49,7 +49,8 @@ func preprocCmd(ctx context.Context, b *Builder, step *Step) error {
 	return nil
 }
 
-func uniqueFiles(inputsList ...[]string) []string {
+// This uses more memory than uniqueFiles, so use this only for the place order is matter.
+func uniqueFilesStable(inputsList ...[]string) []string {
 	seen := make(map[string]bool)
 	var inputs []string
 	for _, ins := range inputsList {
@@ -67,6 +68,23 @@ func uniqueFiles(inputsList ...[]string) []string {
 	r := make([]string, len(inputs))
 	copy(r, inputs)
 	return r
+}
+
+func uniqueFiles(inputsList ...[]string) []string {
+	seen := make(map[string]struct{})
+	for _, ins := range inputsList {
+		for _, in := range ins {
+			if in == "" {
+				continue
+			}
+			seen[in] = struct{}{}
+		}
+	}
+	inputs := make([]string, 0, len(seen))
+	for in := range seen {
+		inputs = append(inputs, in)
+	}
+	return inputs
 }
 
 func (b *Builder) expandInputs(ctx context.Context, inputs []string) []string {

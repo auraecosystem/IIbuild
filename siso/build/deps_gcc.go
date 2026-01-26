@@ -115,7 +115,9 @@ func (depsGCC) fixForSplitDwarf(ctx context.Context, cmd *execute.Cmd) {
 		}
 	}
 	clog.Infof(ctx, "add %s", dwo)
-	cmd.Outputs = uniqueFiles(cmd.Outputs, []string{dwo})
+
+	// Order of Outputs is important for correct deps log (ref: http://b/477751081).
+	cmd.Outputs = uniqueFilesStable(cmd.Outputs, []string{dwo})
 }
 
 func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []string, err error) {

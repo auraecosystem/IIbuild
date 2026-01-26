@@ -16,6 +16,29 @@
       "message": "@ukai@google.com I\u0027m highly investied into having this CL merged into the next release as it resolves blocked metrics. However it also does other things that as proven before we don\u0027t entirely understand. So if you are uncomfortable about this CL, I can make smaller closure reference fix from before, and leave this refactoring for later.",
       "revId": "cbd98ce25da0eeae999a2e113e3135c50e3186a1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4c59cdc1_10f875ee",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 259,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-26T02:54:30Z",
+      "side": 1,
+      "message": "move this before Run,\nand defer pCleanups after that and before Run (so it can run spinner, capture crash etc?)",
+      "range": {
+        "startLine": 248,
+        "startChar": 0,
+        "endLine": 259,
+        "endChar": 0
+      },
+      "revId": "cbd98ce25da0eeae999a2e113e3135c50e3186a1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

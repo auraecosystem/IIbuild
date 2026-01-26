@@ -22,6 +22,30 @@
       },
       "revId": "5f6d45a76994cdbc9fa0cee43fd5cec0a90bdd0b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e10cfa69_509fb041",
+        "filename": "siso/subcmd/sandbox/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-26T07:24:03Z",
+      "side": 1,
+      "message": "https://chromium-review.googlesource.com/c/build/+/7509859 ?",
+      "parentUuid": "0e82d6c9_c0d249f2",
+      "range": {
+        "startLine": 87,
+        "startChar": 0,
+        "endLine": 111,
+        "endChar": 2
+      },
+      "revId": "5f6d45a76994cdbc9fa0cee43fd5cec0a90bdd0b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

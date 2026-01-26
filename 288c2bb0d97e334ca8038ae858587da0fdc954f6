@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "21490701_52a4006a",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 26
+      },
+      "lineNbr": 326,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-26T07:32:00Z",
+      "side": 0,
+      "message": "If this is trying to fix defer uses wrong err, better to introduce other out parameters like\n\n```\nfunc (c *Command) Run(ctx context.Context) (stats build.Stats, retErr error) {\n ...\n \n defer func() {\n     ..\n     isErr :\u003d retErr !\u003d nil \u0026\u0026 !errors.Is(retErr, errNothingToDo)\n     ..\n }()\n```\n\n?",
+      "revId": "288c2bb0d97e334ca8038ae858587da0fdc954f6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

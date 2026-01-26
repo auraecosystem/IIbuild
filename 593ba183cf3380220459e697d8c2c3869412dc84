@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7494f3b1_7ee2e73a",
+        "filename": "siso/build/ninjabuild/dir.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-26T08:12:53Z",
+      "side": 1,
+      "message": "It\u0027s better to mention the side effect by Chdir. Here is a suggestion from Gemini.\n\n```suggestion\n// InitDir prepares the environment for a build by resolving the execution root.\n//\n// It resolves the current working directory (evaluating symlinks), changes\n// the process\u0027s working directory to f.Dir, and searches upward for f.ConfigRepoDir.\n//\n// Returns:\n// - startDir: The absolute, symlink-free original directory.\n// - execRoot: The absolute path to the project root.\n// - relDir: The relative path from execRoot to the new working directory.\nfunc InitDir(ctx context.Context, f DirFlag) (startDir, execRoot, relDir string, err error) {\n```",
+      "range": {
+        "startLine": 29,
+        "startChar": 0,
+        "endLine": 35,
+        "endChar": 42
+      },
+      "revId": "593ba183cf3380220459e697d8c2c3869412dc84",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

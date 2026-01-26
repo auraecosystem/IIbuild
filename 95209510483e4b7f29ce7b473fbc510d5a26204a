@@ -52,6 +52,24 @@
       "parentUuid": "34a228ff_dd8c2138",
       "revId": "95209510483e4b7f29ce7b473fbc510d5a26204a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "26aad9f2_6bc392a9",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 494,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-26T05:15:51Z",
+      "side": 1,
+      "message": "Well maybe it\u0027s nicer than I expected it to be.. You be the judge, uploaded version with deferred postRun. @ukai@google.com",
+      "parentUuid": "05ccc56c_30faa556",
+      "revId": "95209510483e4b7f29ce7b473fbc510d5a26204a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

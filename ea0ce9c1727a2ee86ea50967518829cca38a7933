@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0619274d_1bb91270",
+        "filename": "siso/subcmd/fscmd/diff.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-27T02:10:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ac801442_c409fb23",
+      "range": {
+        "startLine": 43,
+        "startChar": 1,
+        "endLine": 43,
+        "endChar": 4
+      },
+      "revId": "ea0ce9c1727a2ee86ea50967518829cca38a7933",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6263c91d_6b9b072b",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-01-26T08:22:43Z",
       "side": 1,
       "message": "Just curious, is this change necessary?",
+      "range": {
+        "startLine": 342,
+        "startChar": 8,
+        "endLine": 342,
+        "endChar": 21
+      },
+      "revId": "ea0ce9c1727a2ee86ea50967518829cca38a7933",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad7baeee_f8913157",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 342,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-27T02:10:51Z",
+      "side": 1,
+      "message": "It changed c.dir, but better to pass back dir along with execRoot,\nrather than modifying c.ninjaDir.Dir ?",
+      "parentUuid": "6263c91d_6b9b072b",
       "range": {
         "startLine": 342,
         "startChar": 8,

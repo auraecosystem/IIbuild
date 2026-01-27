@@ -93,6 +93,30 @@
       },
       "revId": "c23da0a2205362ee68f4aa0506ff6d3dbbefb3b8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "460637ff_45da6735",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 148,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-27T07:22:37Z",
+      "side": 1,
+      "message": "Ah, OK! I always forget in which cases it\u0027s OK to use nil and in which cases it\u0027s not 😅",
+      "parentUuid": "96d0549e_7780e038",
+      "range": {
+        "startLine": 148,
+        "startChar": 0,
+        "endLine": 148,
+        "endChar": 0
+      },
+      "revId": "c23da0a2205362ee68f4aa0506ff6d3dbbefb3b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

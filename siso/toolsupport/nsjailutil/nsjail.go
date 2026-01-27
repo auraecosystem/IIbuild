@@ -176,15 +176,13 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 		}
 		switch {
 		case fi.Mode()&fs.ModeType == fs.ModeSymlink:
-			target, err := fs.ReadLink(fsys, input)
-			if err != nil {
-				return nil, err
-			}
+			// bind mount symlink as is, not is_symlink=true.
+			// target path should be listed in inputs too.
 			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-				Src:       proto.String(target),
-				Dst:       proto.String(inputPath),
-				IsSymlink: proto.Bool(true),
-				IsDir:     proto.Bool(false),
+				Src:    proto.String(inputPath),
+				Dst:    proto.String(inputPath),
+				IsBind: proto.Bool(true),
+				IsDir:  proto.Bool(false),
 			})
 		case fi.Mode().IsRegular():
 			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{

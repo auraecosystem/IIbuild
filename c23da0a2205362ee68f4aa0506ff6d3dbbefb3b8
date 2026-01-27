@@ -136,6 +136,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1a481225_0164662b",
+        "filename": "siso/build/file_access_trace.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-27T07:29:53Z",
+      "side": 1,
+      "message": "prepare *bytes.Buffer in cmd, so newCmd shares bytes.Buffer via pointer.\notherwise, newCmd creates own *bytes.Buffer, so cmd can\u0027t see newCmd\u0027s process output.",
+      "parentUuid": "5ba0b3b4_ef26a9bd",
+      "revId": "c23da0a2205362ee68f4aa0506ff6d3dbbefb3b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "89eeb294_a89510b4",
@@ -149,6 +167,24 @@
       "writtenOn": "2026-01-27T07:27:45Z",
       "side": 1,
       "message": "Why do we call this here?",
+      "revId": "c23da0a2205362ee68f4aa0506ff6d3dbbefb3b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "50d85abf_76ea27c0",
+        "filename": "siso/build/nsjail.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 84,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-27T07:29:53Z",
+      "side": 1,
+      "message": "ditto",
+      "parentUuid": "89eeb294_a89510b4",
       "revId": "c23da0a2205362ee68f4aa0506ff6d3dbbefb3b8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -15,8 +15,17 @@ func FunctionMap(buildSettings *environment.BuildSettings) map[string]resolve.Fu
 	return map[string]resolve.FunctionInfo{
 		"action":                actionFunction{},
 		"assert":                resolve.AssertFunction{},
+		"copy":                  copyFunction{},
+		"executable":            executableFunction{},
+		"group":                 groupFunction{},
 		"rebase_path":           &rebasePathFunction{buildSettings: buildSettings},
 		"set_defaults":          &setDefaultsFunction{},
 		"set_default_toolchain": setDefaultToolchainFunction{},
+		"shared_library":        sharedLibraryFunction{},
+		"rust_library":          rustLibraryFunction{},
+		"source_set":            sourceSetFunction{},
+		"static_library":        staticLibraryFunction{},
+		// "tool":                  toolFunction{},
+		// "toolchain":             toolchainFunction{},
 	}
 }

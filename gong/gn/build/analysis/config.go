@@ -14,3 +14,11 @@ package analysis
 type Config struct {
 	itemInfo //nolint:unused
 }
+
+func (Config) overwritableWith(item Item) bool {
+	switch item.(type) {
+	case *Config:
+		return true
+	}
+	return false
+}

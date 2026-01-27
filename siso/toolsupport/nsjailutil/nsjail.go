@@ -102,7 +102,7 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 	jail.config.KeepEnv = proto.Bool(true)
 
 	if req.PublicDirs == nil {
-		req.PublicDirs = []string{"/bin", "/lib", "/lib64", "/usr"}
+		req.PublicDirs = []string{"/bin", "/lib", "/lib64", "/usr", "/dev"}
 	}
 	for _, dir := range req.PublicDirs {
 		jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
@@ -112,6 +112,7 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 			IsDir:  proto.Bool(true),
 		})
 	}
+	jail.config.MountProc = proto.Bool(true)
 	// Add a temp directory. Using a directory in the working directory
 	// instead of a tmpfs mount so that we don't have to worry about how
 	// big of a tmpfs to make.
@@ -176,15 +177,13 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 		}
 		switch {
 		case fi.Mode()&fs.ModeType == fs.ModeSymlink:
-			target, err := fs.ReadLink(fsys, input)
-			if err != nil {
-				return nil, err
-			}
+			// bind mount symlink as is, not is_symlink=true.
+			// target path should be listed in inputs too.
 			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-				Src:       proto.String(target),
-				Dst:       proto.String(inputPath),
-				IsSymlink: proto.Bool(true),
-				IsDir:     proto.Bool(false),
+				Src:    proto.String(inputPath),
+				Dst:    proto.String(inputPath),
+				IsBind: proto.Bool(true),
+				IsDir:  proto.Bool(false),
 			})
 		case fi.Mode().IsRegular():
 			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{

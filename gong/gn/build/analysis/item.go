@@ -11,6 +11,8 @@ import (
 
 // An Item is a named node in the GN dependency graph.
 type Item interface {
+	// itemType returns the type of the item.
+	itemType() itemType
 	// Label returns the label of the item.
 	Label() environment.Label
 	// DefinedFrom returns the node that defined the item.

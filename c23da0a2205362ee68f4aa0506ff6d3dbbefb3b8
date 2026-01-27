@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1b69f957_3177539f",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-27T07:02:39Z",
+      "side": 1,
+      "message": "s/najail/nsjail/ :)",
+      "range": {
+        "startLine": 53,
+        "startChar": 24,
+        "endLine": 53,
+        "endChar": 30
+      },
+      "revId": "c23da0a2205362ee68f4aa0506ff6d3dbbefb3b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "757e52a9_a42f00cd",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 148,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-01-27T07:02:39Z",
+      "side": 1,
+      "message": "I used the AI Review Agent and it found this potential nil reference. I thought about whether the finding is correct and it seems that it can actually happen - wdyt?\n\nConsider this flow:\n- step.def.Binding(\"sandbox\") returns \"nsjail\".\n- selectSandbox correctly identifies sandbox as \"nsjail\".\n- step.def.Sandbox() is called to get sandboxOption, but it returns nil because s.rule.Impure is true.\n- newNSJailExecutor is called with sandboxConfig \u003d nil.\n- newNSJailExecutor panics on sandboxConfig[\"nsjail_path\"].\n\n```go\nfunc selectSandbox(ctx context.Context, step *Step) (string, map[string]string) {\n\tsandboxConfig :\u003d step.def.Sandbox()\n\tif sandboxConfig !\u003d nil {\n\t\tif backend, ok :\u003d sandboxConfig[\"backend\"]; ok {\n\t\t\treturn backend, sandboxConfig\n\t\t}\n\t}\n\n\t// Fallback to file-access-trace if no explicit sandbox was configured or if it was disabled.\n\tenableTrace :\u003d experiments.Enabled(\"file-access-trace\", \"enable file access-trace\")\n\tif enableTrace {\n\t\t// Note: StepDef.Sandbox() already handles impure/console for nsjail.\n\t\t// For file-access-trace, we re-check `impure` binding explicitly as per original logic.\n\t\timpure :\u003d step.def.Binding(\"impure\") \u003d\u003d \"true\"\n\t\tif impure {\n\t\t\tclog.Warningf(ctx, \"disable file-access-trace by impure\")\n\t\t\treturn \"\", nil\n\t\t}\n\t\treturn \"file-access-trace\", nil\n\t}\n\n\tif log.V(1) {\n\t\tclog.Warningf(ctx, \"unable to use file-access-trace\")\n\t}\n\treturn \"\", nil\n}\n```\n\nThis revised logic ensures that `newNSJailExecutor` will only be called with a non-nil `sandboxConfig` when an nsjail backend is explicitly intended and not disabled by `StepDef.Sandbox()` conditions.",
+      "range": {
+        "startLine": 148,
+        "startChar": 0,
+        "endLine": 148,
+        "endChar": 0
+      },
+      "revId": "c23da0a2205362ee68f4aa0506ff6d3dbbefb3b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

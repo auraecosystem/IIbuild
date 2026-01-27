@@ -14,3 +14,5 @@ package analysis
 type Config struct {
 	itemInfo //nolint:unused
 }
+
+func (Config) itemType() itemType { return itemTypeConfig }

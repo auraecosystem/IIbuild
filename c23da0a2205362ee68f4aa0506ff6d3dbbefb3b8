@@ -119,6 +119,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad9865d2_9e93b0fc",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 148,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-27T08:07:35Z",
+      "side": 1,
+      "message": "PTAL. drop Binding(\"sandbox\"), and check sandbox[\"backend\"] here.",
+      "parentUuid": "460637ff_45da6735",
+      "range": {
+        "startLine": 148,
+        "startChar": 0,
+        "endLine": 148,
+        "endChar": 0
+      },
+      "revId": "c23da0a2205362ee68f4aa0506ff6d3dbbefb3b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5ba0b3b4_ef26a9bd",

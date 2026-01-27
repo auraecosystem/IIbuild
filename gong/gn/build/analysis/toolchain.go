@@ -30,3 +30,5 @@ type Toolchain struct {
 	// refer to scopeContext for how this is determined.
 	settings *Settings
 }
+
+func (Toolchain) itemType() itemType { return itemTypeToolchain }

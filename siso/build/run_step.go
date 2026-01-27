@@ -205,7 +205,6 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 			Cause:  err,
 		}
 	}
-
 	res := cmdOutput(ctx, cmdOutputResultSUCCESS, step.cmd, step.def.Binding("command"), step.def.RuleName(), nil)
 	if res != nil {
 		step.cmd.SetOutputResult(b.logOutput(res, step.cmd.Console))

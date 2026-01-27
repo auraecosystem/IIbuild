@@ -46,6 +46,30 @@
       },
       "revId": "5f6d45a76994cdbc9fa0cee43fd5cec0a90bdd0b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9f2c5e3_b3fc69ed",
+        "filename": "siso/subcmd/sandbox/sandbox.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-27T02:57:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e10cfa69_509fb041",
+      "range": {
+        "startLine": 87,
+        "startChar": 0,
+        "endLine": 111,
+        "endChar": 2
+      },
+      "revId": "5f6d45a76994cdbc9fa0cee43fd5cec0a90bdd0b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

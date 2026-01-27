@@ -20,6 +20,8 @@ type Pool struct {
 	depth int64
 }
 
+func (Pool) itemType() itemType { return itemTypePool }
+
 // NinjaName returns the pool name in generated ninja files.
 func (p Pool) NinjaName(includeToolchain bool) (string, error) {
 	var sb strings.Builder

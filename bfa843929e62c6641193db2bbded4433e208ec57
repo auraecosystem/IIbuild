@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9ddab222_1c1d871d",
+        "filename": "gong/gn/resolve/string_utils.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-28T07:53:56Z",
+      "side": 1,
+      "message": "reverting this change as it breaks tests that would require more change to rewrite compared to migrating in a separate CL",
+      "range": {
+        "startLine": 89,
+        "startChar": 16,
+        "endLine": 89,
+        "endChar": 102
+      },
+      "revId": "bfa843929e62c6641193db2bbded4433e208ec57",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

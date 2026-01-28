@@ -104,6 +104,87 @@ func (AssertError) Message() string { return "Assertion failed." }
 // HelpText returns the assertion details as the help text for the assert failure, if provided.
 func (e AssertError) HelpText() string { return e.Details }
 
+// TypeError is returned when an operation could not be performed due to a type mismatch.
+//
+// Examples include:
+//
+//   - Argument type to a function not matching the expected type
+//   - Operand type not matching expected type for an operator
+type TypeError struct {
+	// Value is the value that caused the error.
+	Value Value
+	// Msg is the user-facing error message.
+	Msg string
+	// Help is the help text for the error.
+	Help string
+	// locationOverride is for internal use, allowing override of the location of a type error
+	// when it would be more useful to depict the error at a different location.
+	//
+	// We don't expose this for use outside of this package, because it is only useful for
+	// implementing operators, which consumers of this package should not need to do.
+	//
+	// For example,
+	//
+	//	invalid = true + [1, 2, 3]
+	//
+	// is a type error, but it would make more sense for the error in the UI to point at the
+	// operator instead of either the LHS or RHS.
+	locationOverride syntax.Location
+	// rangesOverride is for internal use, allowing override of the ranges of a type error
+	// when it would be more useful to depict the error at a different range.
+	//
+	// We don't expose this for use outside of this package, because it is only useful for
+	// implementing operators, which consumers of this package should not need to do.
+	//
+	// For example,
+	//
+	//	xcode_version_int = 2600
+	//	invalid = true || xcode_version_int
+	//
+	// is a type error, but it would make more sense for the UI to depict the range of the
+	// error as:
+	//
+	//	invalid = true || xcode_version_int
+	//	               ^~~~~~~~~~~~~~~~~~~~
+	//
+	// instead of:
+	//
+	//	invalid = true || xcode_version_int
+	//	                  ^~~~~~~~~~~~~~~~~
+	rangesOverride []syntax.LocationRange
+}
+
+// Error implements PresentableError.
+func (e TypeError) Error() string { return fmt.Sprintf("type error: %s", e.Msg) }
+
+// Message implements PresentableError.
+func (e TypeError) Message() string { return e.Msg }
+
+// HelpText implements PresentableError.
+func (e TypeError) HelpText() string { return e.Help }
+
+// Location implements PresentableSourceError.
+func (e TypeError) Location() syntax.Location {
+	if e.locationOverride != (syntax.Location{}) {
+		return e.locationOverride
+	}
+	if e.Value == nil {
+		return syntax.Location{}
+	}
+	return e.Value.OriginNode().LocationRange().Begin()
+}
+
+// Ranges implements PresentableSourceError.
+func (e TypeError) Ranges() []syntax.LocationRange {
+	if e.rangesOverride != nil {
+		return e.rangesOverride
+	}
+	if e.Value == nil {
+		return nil
+	}
+	return []syntax.LocationRange{e.Value.OriginNode().LocationRange()}
+}
+
 // OriginFunction is an embeddable struct for errors to provide location data for a function call.
 type OriginFunction struct {
 	Call *parse.FunctionCallNode

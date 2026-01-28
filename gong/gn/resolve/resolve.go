@@ -94,7 +94,7 @@ func ExecuteNode(n parse.Node, s *Scope) (Value, error) {
 		switch f := info.(type) {
 		case BlockFunctionInfo:
 			if n.Block == nil {
-				return nil, n.Function.MakeErrorWithHelp(syntax.ErrArgumentCount,
+				return nil, n.Function.MakeErrorWithHelp(syntax.ErrInvalidOperation,
 					"This function call requires a block.",
 					`The block's "{" must be on the same line as the function call's ")".`)
 			}

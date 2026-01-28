@@ -26,10 +26,7 @@ const (
 )
 
 type FileID struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
 	ModTime       int64                  `protobuf:"varint,1,opt,name=mod_time,json=modTime,proto3" json:"mod_time,omitempty"` // unix nano sec.
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FileID) Reset() {
@@ -70,11 +67,8 @@ func (x *FileID) GetModTime() int64 {
 }
 
 type Digest struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
 	Hash          string                 `protobuf:"bytes,1,opt,name=hash,proto3" json:"hash,omitempty"`
 	SizeBytes     int64                  `protobuf:"varint,2,opt,name=size_bytes,json=sizeBytes,proto3" json:"size_bytes,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Digest) Reset() {
@@ -122,7 +116,6 @@ func (x *Digest) GetSizeBytes() int64 {
 }
 
 type Entry struct {
-	state        protoimpl.MessageState `protogen:"open.v1"`
 	Id           *FileID                `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
 	Name         string                 `protobuf:"bytes,2,opt,name=name,proto3" json:"name,omitempty"`
 	Digest       *Digest                `protobuf:"bytes,3,opt,name=digest,proto3" json:"digest,omitempty"`
@@ -135,8 +128,6 @@ type Entry struct {
 	Action        *Digest `protobuf:"bytes,7,opt,name=action,proto3" json:"action,omitempty"`
 	UpdatedTime   int64   `protobuf:"varint,8,opt,name=updated_time,json=updatedTime,proto3" json:"updated_time,omitempty"` // unix nano sec.
 	Local         bool    `protobuf:"varint,10,opt,name=local,proto3" json:"local,omitempty"`                               // local generated. not in RBE-CAS.
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
 }
 
 func (x *Entry) Reset() {
@@ -240,10 +231,7 @@ func (x *Entry) GetLocal() bool {
 }
 
 type BuildTargets struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
 	Targets       []string               `protobuf:"bytes,1,rep,name=targets,proto3" json:"targets,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
 }
 
 func (x *BuildTargets) Reset() {
@@ -284,7 +272,6 @@ func (x *BuildTargets) GetTargets() []string {
 }
 
 type State struct {
-	state   protoimpl.MessageState `protogen:"open.v1"`
 	Entries []*Entry               `protobuf:"bytes,1,rep,name=entries,proto3" json:"entries,omitempty"`
 	// last checked token for fsmonitor (e.g. watchman)
 	LastChecked string `protobuf:"bytes,2,opt,name=last_checked,json=lastChecked,proto3" json:"last_checked,omitempty"`
@@ -298,8 +285,6 @@ type State struct {
 	MissingOutputs []string `protobuf:"bytes,4,rep,name=missing_outputs,json=missingOutputs,proto3" json:"missing_outputs,omitempty"`
 	// files that are used as inputs, but digest is still unknown.
 	MissingDigests []string `protobuf:"bytes,5,rep,name=missing_digests,json=missingDigests,proto3" json:"missing_digests,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
 }
 
 func (x *State) Reset() {

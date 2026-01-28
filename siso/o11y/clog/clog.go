@@ -38,8 +38,8 @@ import (
 
 // SwitchableGRPCLogger is a grpclog.LoggerV2 that can be updated with a new logger.
 type SwitchableGRPCLogger struct {
-	mu     sync.Mutex
 	logger grpclog.LoggerV2
+	mu     sync.Mutex
 }
 
 // NewSwitchableGRPCLogger creates a new SwitchableGRPCLogger.

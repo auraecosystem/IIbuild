@@ -1,0 +1,9 @@
+struct Header {
+    headerVersion int32
+    structVersion int32
+}
+
+struct Offset {
+    // Offsets in flatbuffers are always 32 bit
+    value uint32
+}

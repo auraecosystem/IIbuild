@@ -16,3 +16,5 @@
 .expect_tests_coverage*
 .vscode
 .idea
+
+/logs/

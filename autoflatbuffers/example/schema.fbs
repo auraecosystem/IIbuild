@@ -1,0 +1,7 @@
+// Example Schema
+
+table SimpleTable {
+  value:int32;
+}
+
+root_type SimpleTable;

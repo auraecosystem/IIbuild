@@ -28,8 +28,8 @@ import (
 	log "github.com/golang/glog"
 	"github.com/klauspost/compress/zstd"
 	"golang.org/x/sync/errgroup"
-	"google.golang.org/protobuf/proto"
 
+	"go.chromium.org/build/persist"
 	"go.chromium.org/build/siso/hashfs/osfs"
 	pb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/o11y/clog"
@@ -107,102 +107,10 @@ func isZstd(b []byte) bool {
 	return bytes.HasPrefix(b, []byte{0x28, 0xb5, 0x2f, 0xfd})
 }
 
-func loadFile(ctx context.Context, opts Option) ([]byte, error) {
-	f, err := os.Open(opts.StateFile)
-	if err != nil {
-		return nil, err
-	}
-	defer func() {
-		if err := f.Close(); err != nil {
-			clog.Warningf(ctx, "Failed to close %s: %v", opts.StateFile, err)
-		}
-	}()
-
-	fi, err := f.Stat()
-	if err != nil {
-		return nil, err
-	}
-
-	// The first 4 bytes of the file are enough to determine the compression format.
-	magicBytes := make([]byte, 4)
-	if _, err := io.ReadFull(f, magicBytes); err != nil {
-		return nil, err
-	}
-	if _, err := f.Seek(0, io.SeekStart); err != nil {
-		return nil, err
-	}
-
-	var r io.ReadCloser
-	if isZstd(magicBytes) {
-		clog.Infof(ctx, "fs_state is zstd compressed")
-		var zd *zstd.Decoder
-		zd, err = zstd.NewReader(f)
-		if err != nil {
-			return nil, err
-		}
-		r = zd.IOReadCloser()
-	} else if isGzip(magicBytes) {
-		clog.Infof(ctx, "fs_state is gzip compressed")
-		if opts.GzipUsesBgzf {
-			r, err = bgzf.NewReader(f, 0)
-			if err == nil {
-				clog.Infof(ctx, "using bgzf for faster gzip decompression")
-			} else if errors.Is(err, bgzf.ErrNoBlockSize) {
-				// bgzf refuses to decompress regular gzip files, so we need to
-				// check for this case and retry with a regular gzip reader.
-				clog.Infof(ctx, "not bgzf, retrying as regular gzip")
-				if _, err := f.Seek(0, io.SeekStart); err != nil {
-					return nil, err
-				}
-				r, err = gzip.NewReader(f)
-			}
-		} else {
-			r, err = gzip.NewReader(f)
-		}
-		if err != nil {
-			return nil, err
-		}
-	} else {
-		return nil, errors.New("unknown compression format, neither gzip nor zstd?")
-	}
-
-	// Unfortunately, neither zstd nor gzip are able to provide the uncompressed size
-	// of the data. However, it's a safe assumption that the uncompressed size is at
-	// least as large as the compressed size (and even if not we're only wasting a
-	// few bytes of memory).
-	b := bytes.NewBuffer(make([]byte, 0, fi.Size()))
-
-	if _, err = io.Copy(b, r); err != nil {
-		_ = r.Close()
-		return nil, err
-	}
-
-	if err = r.Close(); err != nil {
-		return nil, err
-	}
-
-	return b.Bytes(), nil
-}
-
 // Load loads a HashFS's state.
 func Load(ctx context.Context, opts Option) (*pb.State, error) {
-	start := time.Now()
-	b, err := loadFile(ctx, opts)
-	if err != nil {
-		return nil, err
-	}
-	durUncompress := time.Since(start)
-
-	start = time.Now()
-	state := &pb.State{}
-	err = proto.Unmarshal(b, state)
-	if err != nil {
-		return nil, err
-	}
-	durUnmarshal := time.Since(start)
-	clog.Infof(ctx, "Load fs state from %s: read/uncompress %s + unmarshal %s = total %s", opts.StateFile, durUncompress, durUnmarshal, durUncompress+durUnmarshal)
-
-	return state, nil
+	_, state, err := persist.ReadStruct[pb.State](opts.StateFile)
+	return state, err
 }
 
 type entryStateType int
@@ -863,47 +771,13 @@ func saveFile(ctx context.Context, data []byte, opts Option) (retErr error) {
 
 // Save persists state in fname.
 func Save(ctx context.Context, state *pb.State, opts Option) error {
-	defer func() {
-		r := recover()
-		if r == nil {
-			return
-		}
-		// state is broken?? panic in proto.Marshal b/323265794
-		// use glog, not cloud logging
-		// because siso terminates before cloud logging entries
-		// are uploaded.
-		log.Errorf("state: %d entries", len(state.Entries))
-		for i, ent := range state.Entries {
-			err := func(ent *pb.Entry) (err error) {
-				defer func() {
-					r := recover()
-					if r != nil {
-						err = fmt.Errorf("panic in marshal: %v", r)
-					}
-				}()
-				_, err = proto.Marshal(ent)
-				return err
-			}(ent)
-			log.Errorf("entries[%d] = %v: %v", i, ent, err)
-		}
-		log.Flush()
-		panic(r)
-	}()
 	start := time.Now()
-	b, err := proto.Marshal(state)
+	err := persist.PersistFullCopy(opts.StateFile, state)
 	if err != nil {
 		return err
 	}
 	durMarshal := time.Since(start)
-
-	start = time.Now()
-	err = saveFile(ctx, b, opts)
-	if err != nil {
-		return err
-	}
-	durSave := time.Since(start)
-
-	clog.Infof(ctx, "Save fs state to %s: marshal %s + compress/save %s = total %s", opts.StateFile, durMarshal, durSave, durMarshal+durSave)
+	clog.Infof(ctx, "Save fs state to %s: marshal %s", opts.StateFile, durMarshal)
 
 	// Journal data are already included in state.
 	// Remove journal file as it is not needed to reconcile in next build.

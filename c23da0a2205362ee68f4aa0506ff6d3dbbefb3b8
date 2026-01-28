@@ -178,6 +178,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f5080b3_cac9d46c",
+        "filename": "siso/build/file_access_trace.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-28T00:36:45Z",
+      "side": 1,
+      "message": "Makes sense. Maybe we could have cmd.Copy() which does this internally.",
+      "parentUuid": "1a481225_0164662b",
+      "revId": "c23da0a2205362ee68f4aa0506ff6d3dbbefb3b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "89eeb294_a89510b4",

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae1c1116_86f5388a",
+        "filename": "gong/gn/parse/errors.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-28T05:34:30Z",
+      "side": 1,
+      "message": "return nil\n?",
+      "revId": "2aa78ee6a0cc400ae1adc1f138489e7e5666550b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

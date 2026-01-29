@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ee0b58c3_14c8d08c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-29T03:49:26Z",
+      "side": 1,
+      "message": "What is used for the ui package?\n\nI don\u0027t think it\u0027s good idea to have it as separate module.\nFeel like it\u0027s better to have copy?",
+      "revId": "621e4bc18f720e54271f17c0b948956ad503cbee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3820b977_0062994e",

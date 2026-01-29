@@ -34,6 +34,24 @@
       "parentUuid": "d4e9ca4b_dc7a335d",
       "revId": "b601295f31a9174a2a099d4db31fc00f451ddb7a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e03188bc_caa21aa6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-01-29T21:27:58Z",
+      "side": 1,
+      "message": "Yeah, that is how conductor works.\n\nFWIW, I think that even if that wasn\u0027t how conductor works, this change (though maybe not the follow-up) is a good idea.\n\nAll these .md files give instructions to AIs on how best to interact with this repo. I have configured these instructions once, and everyone on the team using conductor benefits.\n\nFor example, I\u0027ve customized workflow.md to tell it how to work on this repo, so this way no-one else has to.",
+      "parentUuid": "87f87244_ead61031",
+      "revId": "b601295f31a9174a2a099d4db31fc00f451ddb7a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

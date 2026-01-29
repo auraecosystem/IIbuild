@@ -16,6 +16,52 @@
       "message": "This isn\u0027t finished yet, but the general plan is to create a daemonization library to allow us to cache without having to read and write the cache to disk.\n\nI intend to use it for both siso and gong",
       "revId": "08b61d0f608960fe689f87eefb80f52368d2930d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "429a6db1_252f0a00",
+        "filename": "conductor/tracks/daemonize_siso_20260129/plan.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-29T12:27:35Z",
+      "side": 1,
+      "message": "This requires a high-level design discussion especially to see if the overall architecture and communication protocols make sense. It can prevent spending too much time on implementing the client/server communication in a wrong direction and redo-ing the work when we find a design issue.",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 42
+      },
+      "revId": "08b61d0f608960fe689f87eefb80f52368d2930d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a8b41d91_dfdf0e5b",
+        "filename": "conductor/tracks/daemonize_siso_20260129/plan.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-29T12:27:35Z",
+      "side": 1,
+      "message": "Do you have a concrete idea about how these messages look like and how the client/server interacts? It would be helpful if you dump your idea on a doc.",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 8,
+        "endChar": 35
+      },
+      "revId": "08b61d0f608960fe689f87eefb80f52368d2930d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

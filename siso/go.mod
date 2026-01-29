@@ -30,6 +30,7 @@ require (
 	github.com/open-telemetry/opentelemetry-collector-contrib/extension/healthcheckv2extension v0.139.0
 	github.com/pkg/xattr v0.4.12
 	go.chromium.org/build/kajiya v0.0.0-20260127054810-c85897394b1a
+	go.chromium.org/build/utils/filelock v0.0.0-00010101000000-000000000000
 	go.opentelemetry.io/collector/component v1.46.0
 	go.opentelemetry.io/collector/config/configoptional v1.46.0
 	go.opentelemetry.io/collector/confmap v1.46.0
@@ -221,3 +222,5 @@ tool (
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
+
+replace go.chromium.org/build/utils/filelock => ../utils/filelock

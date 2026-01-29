@@ -4,7 +4,7 @@
 
 //go:build unix
 
-package ninja
+package filelock
 
 import (
 	"context"
@@ -16,34 +16,34 @@ import (
 	"golang.org/x/sys/unix"
 )
 
-type lockFile struct {
+type LockFile struct {
 	f *os.File
 }
 
-func newLockFile(ctx context.Context, fname string) (*lockFile, error) {
+func NewLockFile(ctx context.Context, fname string) (*LockFile, error) {
 	f, err := os.OpenFile(fname, os.O_RDWR|os.O_CREATE, 0644)
 	if err != nil {
 		return nil, err
 	}
-	return &lockFile{f: f}, nil
+	return &LockFile{f: f}, nil
 }
 
-func (l *lockFile) Close() error {
+func (l *LockFile) Close() error {
 	return l.f.Close()
 }
 
-func (l *lockFile) Lock() error {
+func (l *LockFile) Lock() error {
 	err := unix.Flock(int(l.f.Fd()), unix.LOCK_EX|unix.LOCK_NB)
 	if err != nil {
 		if errors.Is(err, unix.EWOULDBLOCK) {
 			_, _ = l.f.Seek(0, io.SeekStart)
 			buf, bufErr := io.ReadAll(l.f)
-			return &errAlreadyLocked{
-				err:     err,
-				bufErr:  bufErr,
-				fname:   l.f.Name(),
-				pidfile: "",
-				owner:   string(buf),
+			return &ErrAlreadyLocked{
+				Err:     err,
+				BufErr:  bufErr,
+				Fname:   l.f.Name(),
+				Pidfile: "",
+				Owner:   string(buf),
 			}
 		}
 		return err
@@ -58,6 +58,6 @@ func (l *lockFile) Lock() error {
 	return nil
 }
 
-func (l *lockFile) Unlock() error {
+func (l *LockFile) Unlock() error {
 	return unix.Flock(int(l.f.Fd()), unix.LOCK_UN)
 }

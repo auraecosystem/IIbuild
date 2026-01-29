@@ -4,7 +4,7 @@
 
 //go:build windows
 
-package ninja
+package filelock
 
 import (
 	"context"
@@ -16,24 +16,24 @@ import (
 	"golang.org/x/sys/windows"
 )
 
-type lockFile struct {
+type LockFile struct {
 	f       *os.File
 	pidfile string
 }
 
-func newLockFile(ctx context.Context, fname string) (*lockFile, error) {
+func NewLockFile(ctx context.Context, fname string) (*LockFile, error) {
 	f, err := os.OpenFile(fname, os.O_RDWR|os.O_CREATE, 0644)
 	if err != nil {
 		return nil, err
 	}
-	return &lockFile{f: f, pidfile: fname + ".pid"}, nil
+	return &LockFile{f: f, pidfile: fname + ".pid"}, nil
 }
 
-func (l *lockFile) Close() error {
+func (l *LockFile) Close() error {
 	return l.f.Close()
 }
 
-func (l *lockFile) Lock() error {
+func (l *LockFile) Lock() error {
 	const reserved = 0
 	const lowByteRange = math.MaxUint32
 	const highByteRange = math.MaxUint32
@@ -49,12 +49,12 @@ func (l *lockFile) Lock() error {
 			if bufErr != nil {
 				err = bufErr
 			}
-			return &errAlreadyLocked{
-				err:     err,
-				bufErr:  bufErr,
-				fname:   l.f.Name(),
-				pidfile: l.pidfile,
-				owner:   string(buf),
+			return &ErrAlreadyLocked{
+				Err:     err,
+				BufErr:  bufErr,
+				Fname:   l.f.Name(),
+				Pidfile: l.pidfile,
+				Owner:   string(buf),
 			}
 		}
 		return err
@@ -62,7 +62,7 @@ func (l *lockFile) Lock() error {
 	return os.WriteFile(l.pidfile, []byte(fmt.Sprintf("pid=%d", os.Getpid())), 0644)
 }
 
-func (l *lockFile) Unlock() error {
+func (l *LockFile) Unlock() error {
 	const reserved = 0
 	const lowByteRange = math.MaxUint32
 	const highByteRange = math.MaxUint32

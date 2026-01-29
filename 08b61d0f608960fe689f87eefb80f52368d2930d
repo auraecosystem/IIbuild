@@ -62,6 +62,30 @@
       },
       "revId": "08b61d0f608960fe689f87eefb80f52368d2930d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ee416576_21a8e6fb",
+        "filename": "conductor/tracks/daemonize_siso_20260129/plan.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-01-29T22:50:53Z",
+      "side": 1,
+      "message": "They interact using the golang-ipc library, which uses unix sockets (linux) / named pipes (windows).\n\nThe messages will just be json, since performance is a non-issue (there is an extremely low amount of IPC involved, since it\u0027s just a few messages to set up the process).",
+      "parentUuid": "a8b41d91_dfdf0e5b",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 8,
+        "endChar": 35
+      },
+      "revId": "08b61d0f608960fe689f87eefb80f52368d2930d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

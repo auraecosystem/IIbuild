@@ -32,6 +32,7 @@ import (
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 	"go.chromium.org/build/siso/toolsupport/watchmanutil"
 	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/filelock"
 )
 
 // batchFlag implements flag.Value and flag.BoolFlag for the -batch flag.
@@ -571,7 +572,7 @@ func initLock(ctx context.Context, dryRun bool, stateDir string) (func(), error)
 		return func() {}, nil
 	}
 	lockFilename := filepath.Join(stateDir, ".siso_lock")
-	lock, err := newLockFile(ctx, lockFilename)
+	lock, err := filelock.NewLockFile(ctx, lockFilename)
 	switch {
 	case errors.Is(err, errors.ErrUnsupported):
 		clog.Warningf(ctx, "lockfile is not supported")
@@ -583,13 +584,13 @@ func initLock(ctx context.Context, dryRun bool, stateDir string) (func(), error)
 		spin := ui.Default.NewSpinner()
 		for {
 			err = lock.Lock()
-			alreadyLocked := &errAlreadyLocked{}
+			alreadyLocked := &filelock.ErrAlreadyLocked{}
 			if errors.As(err, &alreadyLocked) {
-				if owner != alreadyLocked.owner {
+				if owner != alreadyLocked.Owner {
 					if owner != "" {
 						spin.Done("lock holder %s completed", owner)
 					}
-					owner = alreadyLocked.owner
+					owner = alreadyLocked.Owner
 					spin.Start("waiting for lock holder %s..", owner)
 				}
 				select {

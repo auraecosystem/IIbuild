@@ -70,6 +70,24 @@
       "parentUuid": "f5bc2fc9_60217554",
       "revId": "621e4bc18f720e54271f17c0b948956ad503cbee",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12981a80_3e0d5f2d",
+        "filename": "siso/go.mod",
+        "patchSetId": 1
+      },
+      "lineNbr": 226,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-29T03:45:47Z",
+      "side": 1,
+      "message": "Ahh I see what you mean! Your code will already behave this way, not to worry, the replace will send it over to the source code, I\u0027ve already tried submitting something this way (we\u0027ve decided to go without it in the end). So it should already be ok, the go.work is for vscode mostly, not for go.",
+      "parentUuid": "0ed84b6f_624e4b3d",
+      "revId": "621e4bc18f720e54271f17c0b948956ad503cbee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

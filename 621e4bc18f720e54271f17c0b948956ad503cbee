@@ -34,6 +34,24 @@
       "parentUuid": "3820b977_0062994e",
       "revId": "621e4bc18f720e54271f17c0b948956ad503cbee",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f5bc2fc9_60217554",
+        "filename": "siso/go.mod",
+        "patchSetId": 1
+      },
+      "lineNbr": 226,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-29T03:37:40Z",
+      "side": 1,
+      "message": "Said file is already in gitignore so you can create it no problem, just don\u0027t commit it.",
+      "parentUuid": "f3981f12_10d664ae",
+      "revId": "621e4bc18f720e54271f17c0b948956ad503cbee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

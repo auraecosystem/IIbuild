@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ce0d6f7f_82faea67",
+        "filename": "gong/gn/build/analysis/errors.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-29T08:15:27Z",
+      "side": 1,
+      "message": "missing package comment?",
+      "revId": "eab4772b9e3ffff502cd8ac9aff62102c73b838b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "519545d7_51f2aa87",
+        "filename": "gong/gn/build/analysis/function_rebase_path_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-29T08:15:27Z",
+      "side": 1,
+      "message": "if tc.wantErr !\u003d nil {\n?",
+      "revId": "eab4772b9e3ffff502cd8ac9aff62102c73b838b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -39,7 +39,7 @@ import (
 	"go.chromium.org/build/siso/subcmd/scandeps"
 	"go.chromium.org/build/siso/subcmd/version"
 	"go.chromium.org/build/siso/subcmd/webui"
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 
 	_ "net/http/pprof" // import to let pprof register its HTTP handlers
 )

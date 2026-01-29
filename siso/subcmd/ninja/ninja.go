@@ -36,7 +36,7 @@ import (
 	"go.chromium.org/build/siso/toolsupport/cogutil"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 	"go.chromium.org/build/siso/toolsupport/soongutil"
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 const ninjaUsage = `build the requested targets as ninja.

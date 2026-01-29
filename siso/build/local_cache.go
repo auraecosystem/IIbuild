@@ -26,7 +26,7 @@ import (
 	"go.chromium.org/build/siso/o11y/iometrics"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi/digest"
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 // LocalCache implements CacheStore interface with local files.

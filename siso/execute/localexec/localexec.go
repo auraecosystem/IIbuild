@@ -27,7 +27,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/sync/semaphore"
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 // TODO(b/270886586): Compare local execution with/without local execution server.

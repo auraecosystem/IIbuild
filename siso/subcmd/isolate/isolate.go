@@ -34,7 +34,7 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 	"go.chromium.org/build/siso/signals"
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 const usage = `isolate uploads and computes tree digest for each targets.

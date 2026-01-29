@@ -10,7 +10,7 @@ import (
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/subcmd/ninja"
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 func TestBuild_offline(t *testing.T) {

@@ -10,7 +10,7 @@ import (
 	"time"
 
 	"go.chromium.org/build/siso/execute"
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 func TestProgress_NotIsTerminal(t *testing.T) {

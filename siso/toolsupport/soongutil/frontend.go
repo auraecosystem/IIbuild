@@ -18,7 +18,7 @@ import (
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/o11y/clog"
 	pb "go.chromium.org/build/siso/toolsupport/soongutil/proto"
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 // Frontend implements build.StatusReporter and ui.UI and

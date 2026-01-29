@@ -11,7 +11,7 @@ import (
 	"time"
 
 	"go.chromium.org/build/siso/build"
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 // quietUI implements ui.UI and build.StatusReporter,

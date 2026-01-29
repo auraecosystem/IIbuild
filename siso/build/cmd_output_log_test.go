@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"go.chromium.org/build/siso/execute"
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 func TestCmdOutput(t *testing.T) {

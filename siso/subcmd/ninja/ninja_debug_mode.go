@@ -10,7 +10,7 @@ import (
 	"io"
 	"strings"
 
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 // ninja compatible debug mode.

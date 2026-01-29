@@ -15,7 +15,7 @@ import (
 	"syscall"
 	"time"
 
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 // DefaultCredentialHelper returns default credential helper's path.

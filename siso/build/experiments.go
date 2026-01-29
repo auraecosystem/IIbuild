@@ -13,7 +13,7 @@ import (
 
 	log "github.com/golang/glog"
 
-	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/utils/ui"
 )
 
 // experiment id -> hint for the experiment (to check more details).

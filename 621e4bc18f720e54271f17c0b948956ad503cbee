@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3820b977_0062994e",
+        "filename": "siso/go.mod",
+        "patchSetId": 1
+      },
+      "lineNbr": 226,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-01-29T03:31:17Z",
+      "side": 1,
+      "message": "I\u0027d ideally like this to work the same way as rust workspaces, where you, by design, deppend on things in your local workspace. I\u0027m not sure of the right way to do that in go? From what I\u0027ve been reading, go.work seems to support this use case, but is temporary?",
+      "revId": "621e4bc18f720e54271f17c0b948956ad503cbee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

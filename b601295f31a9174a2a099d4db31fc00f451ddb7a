@@ -16,6 +16,24 @@
       "message": "I\u0027m not a fan of adding heaps of *.md files (and apparently even more so in the follow-up CL, as part of some workflow engine state tracking?) to our Git repository and polluting the version history with them.\n\nIs that really necessary and how Gemini Conductor works?",
       "revId": "b601295f31a9174a2a099d4db31fc00f451ddb7a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "87f87244_ead61031",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-29T12:18:42Z",
+      "side": 1,
+      "message": "+1\nCan\u0027t this be pushed to your private user git repo?",
+      "parentUuid": "d4e9ca4b_dc7a335d",
+      "revId": "b601295f31a9174a2a099d4db31fc00f451ddb7a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

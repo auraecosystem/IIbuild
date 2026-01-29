@@ -34,6 +34,24 @@
       "parentUuid": "7273f8bc_cf2eb5d2",
       "revId": "54f1038538ee103ac5cc6ab98af6cc0a60ed5f61",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f71df90c_c7bb1902",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-29T05:11:37Z",
+      "side": 1,
+      "message": "If we see some difference that makes difficult to dedup, it might not be the same need, so might not be good to dedup.\nOtherwise, dedup should be easy.",
+      "parentUuid": "3db5517e_7242d69f",
+      "revId": "54f1038538ee103ac5cc6ab98af6cc0a60ed5f61",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

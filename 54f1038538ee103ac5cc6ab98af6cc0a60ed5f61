@@ -52,6 +52,24 @@
       "parentUuid": "3db5517e_7242d69f",
       "revId": "54f1038538ee103ac5cc6ab98af6cc0a60ed5f61",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "866af2b3_eaf538e9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-01-29T05:17:48Z",
+      "side": 1,
+      "message": "I agree that dedup should be relatively easy, but what I\u0027m asking is what benefit we get out of duplicating the code in the first place. Duplicating is explicitly harder than doing this, given that I\u0027ve already put in the work to do this, so there needs to be a justification for why we do that additional work.",
+      "parentUuid": "f71df90c_c7bb1902",
+      "revId": "54f1038538ee103ac5cc6ab98af6cc0a60ed5f61",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

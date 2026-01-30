@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "81528177_5c996b03",
+        "filename": "siso/build/nsjail.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-30T01:43:33Z",
+      "side": 1,
+      "message": "Maybe `failed to run nsjail\n```suggestion\n\t\treturn fmt.Errorf(\"failed to run nsjail in %s: %w\", jail.Dir(), err)\n```\n\nor \n```suggestion\n\t\treturn fmt.Errorf(\"failed to run nsjail with root %s: %w\", jail.Dir(), err)\n```\n\nbut not so important.",
+      "revId": "1595d6682e92e69858c887589f24f5a17e55f943",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

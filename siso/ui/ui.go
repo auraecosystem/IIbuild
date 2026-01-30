@@ -69,11 +69,15 @@ func isSmartTerminal(term string) bool {
 }
 
 func init() {
-	if isSmartTerminal(os.Getenv("TERM")) && term.IsTerminal(int(os.Stdout.Fd())) {
-		termUI := &TermUI{
+	SetTermUi(isSmartTerminal(os.Getenv("TERM")) && term.IsTerminal(int(os.Stdout.Fd())))
+}
+
+func SetTermUi(termUI bool) {
+	if termUI {
+		t := &TermUI{
 			noColor: os.Getenv("NO_COLOR") != "",
 		}
-		Default = termUI
+		Default = t
 	} else {
 		Default = &LogUI{}
 	}

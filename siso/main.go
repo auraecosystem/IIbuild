@@ -55,6 +55,11 @@ var (
 	traceFile     string
 )
 
+var (
+	printVersion bool
+	credHelper string
+)
+
 const versionID = "v1.4.29"
 const versionStr = "siso " + versionID
 
@@ -64,6 +69,39 @@ func main() {
 }
 
 func sisoMain() int {
+	// These functions are only allowed to be called once, so we can't put them
+	// in sisoMain, which is called once per request to the daemon.
+	flag.StringVar(&pprofAddr, "pprof_addr", "", `listen address for "go tool pprof". e.g. "localhost:6060"`)
+	flag.StringVar(&cpuprofile, "cpuprofile", "", "write cpu profile to this file")
+	flag.StringVar(&memprofile, "memprofile", "", "write memory profile to this file")
+	flag.StringVar(&mutexprofile, "mutexprofile", "", "write mutex profile to this file")
+	flag.StringVar(&blockprofile, "blockprofile", "", "write block profile to this file")
+	flag.IntVar(&blockprofRate, "blockprof_rate", 0, "block profile rate")
+	flag.IntVar(&mutexprofFrac, "mutexprof_frac", 0, "mutex profile fraction")
+	flag.StringVar(&traceFile, "trace", "", `go trace output for "go tool trace"`)
+	flag.BoolVar(&printVersion, "version", false, "print version")
+	flag.StringVar(&credHelper, "credential_helper", credHelper, `path to a credential helper.
+    see https://github.com/EngFlow/credential-helper-spec/blob/main/spec.md
+    "luci-auth" uses luci-auth.
+    "gcloud" uses gcloud.
+    "google-application-default" or "" uses Google Application Default Credentials.
+    "mTLS" disables per RPC credentials.
+    environment variable SISO_CREDENTIAL_HELPER sets default value.`)
+
+	// Initialize the UI and ensure we restore the state of the terminal upon exit.
+	ui.Init()
+	defer ui.Restore()
+
+	// Wraps sisoMain() because os.Exit() doesn't wait defers.
+	if os.Getenv("DAEMONIZE") != "" {
+		if err := runDaemonServer(runSiso); err != nil {
+			log.Fatal(err)
+		}
+	}
+	return runSiso()
+}
+
+func runSiso() int {
 	flag.CommandLine.Usage = func() {
 		w := flag.CommandLine.Output()
 		fmt.Fprint(w, `
@@ -91,29 +129,10 @@ Use "siso flags" to display all flags.
 `)
 	}
 
-	flag.StringVar(&pprofAddr, "pprof_addr", "", `listen address for "go tool pprof". e.g. "localhost:6060"`)
-	flag.StringVar(&cpuprofile, "cpuprofile", "", "write cpu profile to this file")
-	flag.StringVar(&memprofile, "memprofile", "", "write memory profile to this file")
-	flag.StringVar(&mutexprofile, "mutexprofile", "", "write mutex profile to this file")
-	flag.StringVar(&blockprofile, "blockprofile", "", "write block profile to this file")
-	flag.IntVar(&blockprofRate, "blockprof_rate", 0, "block profile rate")
-	flag.IntVar(&mutexprofFrac, "mutexprof_frac", 0, "mutex profile fraction")
-	flag.StringVar(&traceFile, "trace", "", `go trace output for "go tool trace"`)
-
-	credHelper := cred.DefaultCredentialHelper()
+	credHelper = cred.DefaultCredentialHelper()
 	if h, ok := os.LookupEnv("SISO_CREDENTIAL_HELPER"); ok {
 		credHelper = h
 	}
-	flag.StringVar(&credHelper, "credential_helper", credHelper, `path to a credential helper.
-    see https://github.com/EngFlow/credential-helper-spec/blob/main/spec.md
-    "luci-auth" uses luci-auth.
-    "gcloud" uses gcloud.
-    "google-application-default" or "" uses Google Application Default Credentials.
-    "mTLS" disables per RPC credentials.
-    environment variable SISO_CREDENTIAL_HELPER sets default value.`)
-
-	var printVersion bool
-	flag.BoolVar(&printVersion, "version", false, "print version")
 	flag.Parse()
 
 	ctx := context.Background()
@@ -240,10 +259,6 @@ Use "siso flags" to display all flags.
 		}
 		defer trace.Stop()
 	}
-
-	// Initialize the UI and ensure we restore the state of the terminal upon exit.
-	ui.Init()
-	defer ui.Restore()
 
 	authOpts := cred.AuthOpts(credHelper)
 	subcommands.Register(ninja.Cmd(authOpts, versionID), "")

@@ -16,6 +16,24 @@
       "message": "Is this extra separator important?",
       "revId": "145f5e3ed1351a4da0289d56f2ce76c4eeb5c49b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "25c6a0ea_acd5a6ec",
+        "filename": "siso/build/step_manifest.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-01-30T03:47:38Z",
+      "side": 1,
+      "message": "yeah, to distinguish its in outputs or in extra",
+      "parentUuid": "186a758b_7ae36f7f",
+      "revId": "145f5e3ed1351a4da0289d56f2ce76c4eeb5c49b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

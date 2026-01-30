@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c12339fe_2f70006f",
+        "filename": "gong/gn/build/analysis/loader.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-30T03:02:03Z",
+      "side": 1,
+      "message": "This behavior would better be tested imo, do we have any existing tests to check for this?",
+      "range": {
+        "startLine": 181,
+        "startChar": 2,
+        "endLine": 183,
+        "endChar": 43
+      },
+      "revId": "79e68822f1a1091109889b02163352f556e2272d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

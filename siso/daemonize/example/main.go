@@ -84,7 +84,7 @@ func (h *SimpleHandler) Main(ctx context.Context, r *Request) error {
 		log.Println("Sleep complete")
 	}
 	if r.Error != "" {
-		return fmt.Errorf(r.Error)
+		return fmt.Errorf("%s", r.Error)
 	}
 	if r.Crash {
 		panic("Received request to crash server")

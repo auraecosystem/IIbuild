@@ -10,6 +10,7 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	stdlog "log"
 	"os"
 	"path/filepath"
 	"strings"
@@ -34,6 +35,7 @@ import (
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
+	"go.chromium.org/build/siso/daemonize"
 	"go.chromium.org/build/siso/toolsupport/soongutil"
 	"go.chromium.org/build/siso/ui"
 )
@@ -43,6 +45,31 @@ const ninjaUsage = `build the requested targets as ninja.
  $ siso ninja [-C <dir>] [options] [targets...]
 
 `
+
+var hashFS *hashfs.HashFS
+var closeHashFS func([]string, error)
+
+type Request struct {
+	UseTermUI bool
+}
+
+
+
+func runDaemonClient(socketPath string) {
+	// If we're already running in thte server we don't need to daemonize
+	if os.Getenv("DAEMONIZE") != "" {
+		return
+	}
+	client, err := daemonize.NewClient(socketPath, &Request{UseTermUI: ui.IsTerminal()}, func(msg string) {
+		stdlog.Println(msg)
+	})
+	if err != nil {
+		log.Errorf("Unable to connect to server")
+		// TODO: remove this line so we just fallback to non-daemon mode?
+		os.Exit(1)
+	}
+	os.Exit(client.Run())
+}
 
 // Cmd returns the Command for the `ninja` subcommand provided by this package.
 func Cmd(authOpts cred.Options, version string) *Command {
@@ -80,6 +107,9 @@ func (*Command) Usage() string {
 }
 
 func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) subcommands.ExitStatus {
+	// Ideally we would run the client before now, but this is the first point
+	// at which we know the path to the socket file.
+	runDaemonClient(filepath.Join(c.NinjaFlags.ninjaDir.Dir, "siso.server.sock"))
 	c.Flags = flagSet
 	c.started = time.Now()
 	err := parseFlagsFully(flagSet)
@@ -427,12 +457,16 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 			clog.Errorf(ctx, "close datasource: %v", err)
 		}
 	}()
-	hashFS, closeHashFS, err := c.setupHashFS(ctx, buildPath, ds)
-	if err != nil {
-		return stats, err
+	if hashFS == nil {
+		hashFS, closeHashFS, err = c.setupHashFS(ctx, buildPath, ds)
+		if err != nil {
+			return stats, err
+		}
+		defer func() { c.saveFailedTargetsAndCommand(ctx, finalErr, targets) }()
+		defer func() { closeHashFS(targets, finalErr) }()
+	} else {
+		println("USING CACHED HASHFS")
 	}
-	defer func() { c.saveFailedTargetsAndCommand(ctx, finalErr, targets) }()
-	defer func() { closeHashFS(targets, finalErr) }()
 	hashFSErr := hashFS.LoadErr()
 	if hashFSErr != nil {
 		ui.Default.Errorf("%s", ui.SGR(ui.BackgroundRed, fmt.Sprintf("unable to do incremental build as fs state is corrupted: %v\n", hashFSErr)))

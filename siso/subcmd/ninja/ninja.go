@@ -80,6 +80,28 @@ func (*Command) Usage() string {
 	return ninjaUsage
 }
 
+type Handler struct {
+	ctx context.Context
+	cancel func()
+}
+
+func (h *Handler) Run(data []byte) subcommands.ExitStatus {
+	command := json.Decode[Command](data)
+	nestedCtx, cancel = ctx.WithCancel(h.ctx)
+	c.cancel = cancel
+	return c.ExecuteInner(nestedCtx)
+}
+
+func (h *Handler) HandleSigterm() {
+	// If the client gets a sigterm, we should assume it was intended for us
+	syscall.Kill(os.Getpid(), syscall.SIGTERM)
+}
+
+func (h *Handler) HandleKeyboardInterrupt() {
+	// The client received a keyboard interrupt. Cancel the current context but don't actually kill the server.
+	c.cancel()
+}
+
 func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) subcommands.ExitStatus {
 	c.Flags = flagSet
 	c.started = time.Now()
@@ -94,6 +116,16 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	if c.logDir == "" {
 		c.logDir = filepath.Dir(c.fname)
 	}
+
+	// Daemonize only returns if there was an error initializing.
+	// Otherwise it just calls os.Exit(Handler.Run()).
+	err := daemonize.Run(filepath.Join(c.stateDir, ".siso_socket"), &Handler{ctx: ctx})
+	if err != nil {
+		log.Fatal(err)
+	}
+}
+
+func (c *Command) ExecuteInner(ctx context.Context) subcommands.ExitStatus {
 	if c.quiet {
 		ui.Default = quietUI{
 			heartbeatPeriod: c.heartbeatPeriod,

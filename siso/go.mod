@@ -140,6 +140,7 @@ require (
 	github.com/tklauser/go-sysconf v0.3.15 // indirect
 	github.com/tklauser/numcpus v0.10.0 // indirect
 	github.com/yusufpapurcu/wmi v1.2.4 // indirect
+	go.chromium.org/build/daemonize v0.0.0-00010101000000-000000000000 // indirect
 	go.opentelemetry.io/auto/sdk v1.2.1 // indirect
 	go.opentelemetry.io/collector v0.140.0 // indirect
 	go.opentelemetry.io/collector/client v1.46.0 // indirect
@@ -224,3 +225,5 @@ tool (
 )
 
 replace go.chromium.org/build/utils/filelock => ../utils/filelock
+
+replace go.chromium.org/build/daemonize => ../daemonize

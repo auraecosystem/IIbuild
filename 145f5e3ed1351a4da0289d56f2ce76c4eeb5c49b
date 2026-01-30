@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "186a758b_7ae36f7f",
+        "filename": "siso/build/step_manifest.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-01-30T03:18:16Z",
+      "side": 1,
+      "message": "Is this extra separator important?",
+      "revId": "145f5e3ed1351a4da0289d56f2ce76c4eeb5c49b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

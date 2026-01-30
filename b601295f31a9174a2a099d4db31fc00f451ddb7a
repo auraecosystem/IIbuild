@@ -52,6 +52,24 @@
       "parentUuid": "87f87244_ead61031",
       "revId": "b601295f31a9174a2a099d4db31fc00f451ddb7a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "78414252_6babc6d4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-30T00:52:19Z",
+      "side": 1,
+      "message": "@rysk@google.com is also working on something similar to this. So, please chim in if you have comments.\nIn my understanding, his approach is to create a workspace for multi repos. e.g. \"build\" repo and \"chromium/src\" repo, which may make more sense as we interact with many repos.",
+      "parentUuid": "e03188bc_caa21aa6",
+      "revId": "b601295f31a9174a2a099d4db31fc00f451ddb7a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

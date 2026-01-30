@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2002fc49_297ff78d",
+        "filename": "gong/gn/build/analysis/errors.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-30T01:56:45Z",
+      "side": 1,
+      "message": "Ah, sorry I missed this\n\nI have a followup https://crrev.com/c/7532737 where I added this comment",
+      "parentUuid": "ce0d6f7f_82faea67",
+      "revId": "eab4772b9e3ffff502cd8ac9aff62102c73b838b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "519545d7_51f2aa87",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-01-29T08:15:27Z",
       "side": 1,
       "message": "if tc.wantErr !\u003d nil {\n?",
+      "revId": "eab4772b9e3ffff502cd8ac9aff62102c73b838b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c00c7eb9_132ab21a",
+        "filename": "gong/gn/build/analysis/function_rebase_path_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-30T01:56:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "519545d7_51f2aa87",
       "revId": "eab4772b9e3ffff502cd8ac9aff62102c73b838b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

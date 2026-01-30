@@ -7,7 +7,6 @@
 package filelock
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"io"
@@ -20,7 +19,7 @@ type LockFile struct {
 	f *os.File
 }
 
-func NewLockFile(ctx context.Context, fname string) (*LockFile, error) {
+func NewLockFile(fname string) (*LockFile, error) {
 	f, err := os.OpenFile(fname, os.O_RDWR|os.O_CREATE, 0644)
 	if err != nil {
 		return nil, err

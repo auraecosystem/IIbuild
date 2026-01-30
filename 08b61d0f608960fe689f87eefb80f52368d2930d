@@ -86,6 +86,30 @@
       },
       "revId": "08b61d0f608960fe689f87eefb80f52368d2930d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f2bb805_74d844cc",
+        "filename": "conductor/tracks/daemonize_siso_20260129/plan.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-01-30T00:43:01Z",
+      "side": 1,
+      "message": "I\u0027m rather concerned about the content of messages, rather than how to do the IPC.",
+      "parentUuid": "ee416576_21a8e6fb",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 8,
+        "endChar": 35
+      },
+      "revId": "08b61d0f608960fe689f87eefb80f52368d2930d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

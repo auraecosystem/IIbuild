@@ -22,6 +22,30 @@
       },
       "revId": "79e68822f1a1091109889b02163352f556e2272d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7f1d5a4b_173419e2",
+        "filename": "gong/gn/build/analysis/loader.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-01-30T03:07:20Z",
+      "side": 1,
+      "message": "Admittedly this isn\u0027t the best argument but it\u0027s following what GN does https://source.chromium.org/gn/gn/+/main:src/gn/loader.cc;l\u003d376-390;drc\u003d8bd36a27c0764c869d40ac4102a24720b781b389\n\nIf this logic is broken, the rest of the GN build isn\u0027t going to work as expected with the most basic of a repo because you\u0027ll attempt to reference the default toolchain and you end up not finding anything because the toolchain isn\u0027t there.\n\nDo you feel strongly about needing unit tests here? I feel like integration tests will be more useful as the builder gets implemented",
+      "parentUuid": "c12339fe_2f70006f",
+      "range": {
+        "startLine": 181,
+        "startChar": 2,
+        "endLine": 183,
+        "endChar": 43
+      },
+      "revId": "79e68822f1a1091109889b02163352f556e2272d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

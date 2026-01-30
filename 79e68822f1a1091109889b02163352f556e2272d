@@ -46,6 +46,30 @@
       },
       "revId": "79e68822f1a1091109889b02163352f556e2272d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4f524ec7_bd39d882",
+        "filename": "gong/gn/build/analysis/loader.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-01-30T03:08:07Z",
+      "side": 1,
+      "message": "If we have to create one from scratch at this point then sure, let\u0027s go with IT.",
+      "parentUuid": "7f1d5a4b_173419e2",
+      "range": {
+        "startLine": 181,
+        "startChar": 2,
+        "endLine": 183,
+        "endChar": 43
+      },
+      "revId": "79e68822f1a1091109889b02163352f556e2272d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

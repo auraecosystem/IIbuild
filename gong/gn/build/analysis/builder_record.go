@@ -11,17 +11,14 @@ import "go.chromium.org/build/gong/gn/parse"
 // item depends on, both resolved ones, and unresolved ones.
 //
 // If a target depends on another one that hasn't been defined yet, we'll make
-// a placeholder builderRecord with no item, and try to load the buildfile
-// associated with the new item. The item will get filled in when we encounter
-// the declaration for the item (or when we're done and realize there are
-// undefined items).
+// a placeholder builderRecord with the zero value for the item.
+// The type of the zero value item can be used once the item's definition is
+// seen to check whether the expected type matches.
+//
+// The item will get filled in when we encounter the declaration for the item
+// (or when we're done and realize there are undefined items).
 type builderRecord struct {
 	item Item
-	// This record might be created before we receive the item definition (e.g. because another
-	// item declared a dependency on this item), so we need to track the expected item type.
-	// Afterwards when we see the concrete item, or note another dependency, we can verify that
-	// the expected item type still matches.
-	expectedType itemType
 	// The node that referenced this item.
 	referencedFrom parse.Node
 	// Whether this item has been resolved.
@@ -35,34 +32,13 @@ type builderRecord struct {
 	unresolvedDeps int
 }
 
-type itemType int
-
-const (
-	itemTypeTarget itemType = iota
-	itemTypeConfig
-	itemTypeToolchain
-	itemTypePool
-)
-
-// String returns a user-ready name for the given type. e.g. "target".
-func (t itemType) String() string {
-	switch t {
-	case itemTypeTarget:
-		return "target"
-	case itemTypeConfig:
-		return "config"
-	case itemTypeToolchain:
-		return "toolchain"
-	case itemTypePool:
-		return "pool"
-	default:
-		return "unknown"
-	}
-}
-
-func newBuilderRecord(expectedType itemType, referencedFrom parse.Node) *builderRecord {
+// newBuilderRecord creates a new builder record.
+//
+// The item can be the zero value for a concrete item, see the [builderRecord] docs
+// for how this is used.
+func newBuilderRecord(item Item, referencedFrom parse.Node) *builderRecord {
 	return &builderRecord{
-		expectedType:   expectedType,
+		item:           item,
 		referencedFrom: referencedFrom,
 		resolved:       false,
 		dependencies:   make(map[*builderRecord]struct{}),

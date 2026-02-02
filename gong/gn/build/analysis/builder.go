@@ -40,7 +40,7 @@ func MakeBuilder(loader *Loader) Builder {
 // The item starts in an unresolved state.
 // Not yet implemented: The builder will try to move the item into a resolved state if possible.
 func (b *Builder) RecordDefinedItem(item Item) error {
-	record, err := b.getOrCreateRecord(item.Label(), item.DefinedFrom(), item.itemType())
+	record, err := b.getOrCreateRecord(item.Label(), item.DefinedFrom(), item)
 	if err != nil {
 		return err
 	}
@@ -52,8 +52,6 @@ func (b *Builder) RecordDefinedItem(item Item) error {
 			duplicateItem:  item,
 		}
 	}
-
-	record.item = item
 
 	// Do target-specific dependency setup.
 	switch i := item.(type) {
@@ -79,7 +77,7 @@ func (b *Builder) RecordDefinedItem(item Item) error {
 
 func (b *Builder) targetDefined(target *Target, record *builderRecord) error {
 	for _, dep := range target.privateDeps {
-		dep, err := b.getOrCreateRecord(dep.Label, dep.Origin, itemTypeTarget)
+		dep, err := b.getOrCreateRecord(dep.Label, dep.Origin, &Target{})
 		if err != nil {
 			return err
 		}
@@ -94,19 +92,19 @@ func (b *Builder) targetDefined(target *Target, record *builderRecord) error {
 //
 // If any of the conditions fail, the return value will be nil and the error
 // will be set. requestFrom is used as the source of the error.
-func (b *Builder) getOrCreateRecord(label environment.Label, requestFrom parse.Node, itemType itemType) (*builderRecord, error) {
+func (b *Builder) getOrCreateRecord(label environment.Label, requestFrom parse.Node, itemOrPlaceholder Item) (*builderRecord, error) {
 	if record, ok := b.records[label]; ok {
 		// Check types, if the record was not just created.
-		if record.expectedType != itemType {
+		if !record.item.overwritableWith(itemOrPlaceholder) {
 			return nil, ItemTypeMismatchError{
-				OriginNode:    parse.OriginNode{Node: requestFrom},
-				label:         label,
-				encounteredAs: itemType,
-				firstSeenAs:   record.expectedType,
+				OriginNode:  parse.OriginNode{Node: requestFrom},
+				label:       label,
+				encountered: itemOrPlaceholder,
+				firstSeen:   record.item,
 			}
 		}
 		return record, nil
 	}
-	b.records[label] = newBuilderRecord(itemType, requestFrom)
+	b.records[label] = newBuilderRecord(itemOrPlaceholder, requestFrom)
 	return b.records[label], nil
 }

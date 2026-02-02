@@ -31,4 +31,10 @@ type Toolchain struct {
 	settings *Settings
 }
 
-func (Toolchain) itemType() itemType { return itemTypeToolchain }
+func (Toolchain) overwritableWith(item Item) bool {
+	switch item.(type) {
+	case *Toolchain:
+		return true
+	}
+	return false
+}

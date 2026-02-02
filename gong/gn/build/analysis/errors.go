@@ -121,15 +121,15 @@ func (e ItemRedefinedError) Unwrap() error {
 // vice-versa.
 type ItemTypeMismatchError struct {
 	parse.OriginNode
-	label         environment.Label
-	encounteredAs itemType
-	firstSeenAs   itemType
+	label       environment.Label
+	encountered Item
+	firstSeen   Item
 }
 
 // Error returns the error string.
 func (e ItemTypeMismatchError) Error() string {
-	return fmt.Sprintf("tried to reference item as a %s, but was previously seen as a %s",
-		e.encounteredAs, e.firstSeenAs)
+	return fmt.Sprintf("tried to reference item as a %T, but was previously seen as a %T",
+		e.encountered, e.firstSeen)
 }
 
 // Message returns the user-facing error message.
@@ -143,6 +143,20 @@ func (e ItemTypeMismatchError) HelpText() string {
 The most common cause is that the label of a config was put
 in the deps section of a target (or vice-versa).`,
 		e.label.UserVisibleString(true),
-		e.encounteredAs.String(),
-		e.firstSeenAs.String())
+		itemTypeName(e.encountered),
+		itemTypeName(e.firstSeen))
+}
+
+func itemTypeName(item Item) string {
+	switch item.(type) {
+	case *Target:
+		return "target"
+	case *Config:
+		return "config"
+	case *Toolchain:
+		return "toolchain"
+	case *Pool:
+		return "pool"
+	}
+	return "unknown"
 }

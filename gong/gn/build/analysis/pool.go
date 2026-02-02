@@ -20,7 +20,13 @@ type Pool struct {
 	depth int64
 }
 
-func (Pool) itemType() itemType { return itemTypePool }
+func (Pool) overwritableWith(item Item) bool {
+	switch item.(type) {
+	case *Pool:
+		return true
+	}
+	return false
+}
 
 // NinjaName returns the pool name in generated ninja files.
 func (p Pool) NinjaName(includeToolchain bool) (string, error) {

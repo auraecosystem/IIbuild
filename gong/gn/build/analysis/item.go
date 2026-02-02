@@ -11,8 +11,11 @@ import (
 
 // An Item is a named node in the GN dependency graph.
 type Item interface {
-	// itemType returns the type of the item.
-	itemType() itemType
+	// overwritableWith checks whether the other item has the same type.
+	// Only checks pointer types.
+	overwritableWith(Item) bool
+	// empty returns whether this is an item with no data apart from the type.
+	empty() bool
 	// Label returns the label of the item.
 	Label() environment.Label
 	// DefinedFrom returns the node that defined the item.

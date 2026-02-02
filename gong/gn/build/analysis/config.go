@@ -15,4 +15,10 @@ type Config struct {
 	itemInfo //nolint:unused
 }
 
-func (Config) itemType() itemType { return itemTypeConfig }
+func (Config) overwritableWith(item Item) bool {
+	switch item.(type) {
+	case *Config:
+		return true
+	}
+	return false
+}

@@ -28,7 +28,13 @@ type Target struct {
 	outputs []fs.OutputFile
 }
 
-func (Target) itemType() itemType { return itemTypeTarget }
+func (Target) overwritableWith(item Item) bool {
+	switch item.(type) {
+	case *Target:
+		return true
+	}
+	return false
+}
 
 // LabelTargetPair represents a label, and a pointer to its target if that
 // dependency has been resolved.

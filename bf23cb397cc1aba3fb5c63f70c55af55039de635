@@ -16,6 +16,24 @@
       "message": "does it happen?\n\nIt should call flush only once by checking e.lready",
       "revId": "bf23cb397cc1aba3fb5c63f70c55af55039de635",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "25a352b6_9d2eb02e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-02T01:19:55Z",
+      "side": 1,
+      "message": "I think e.lready protects a single entry, but races happen between different entries targeting the same file.\n\nSince hasfs keys entries are per action digest, different build steps (or retries) create distinct entry objects. While the build system prevents main output collisions, auxiliary outputs (like crash reports) aren\u0027t unique-enforced, allowing multiple steps to produce the same file. Because they are separate entries, they might flush concurrently",
+      "parentUuid": "1eac191a_78fea04d",
+      "revId": "bf23cb397cc1aba3fb5c63f70c55af55039de635",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

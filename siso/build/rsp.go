@@ -30,6 +30,10 @@ func (b *Builder) setupRSP(ctx context.Context, step *Step) error {
 	if log.V(1) {
 		clog.Infof(ctx, "create rsp %q=%q", rsp, content)
 	}
+	// remove before write to make sure write content to the disk
+	// to avoid chtimes error with "no such file or directory"
+	// when rsp was removed by some other action. b/479933778
+	_ = b.hashFS.Remove(ctx, step.cmd.ExecRoot, rsp)
 	err := b.hashFS.WriteFile(ctx, step.cmd.ExecRoot, rsp, content, false, time.Now(), nil, nil)
 	if err != nil {
 		return fmt.Errorf("failed to create rsp %s: %w", rsp, err)

@@ -88,6 +88,24 @@
       "parentUuid": "ccb7d5da_dc385926",
       "revId": "bf23cb397cc1aba3fb5c63f70c55af55039de635",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e7d3f138_69a8294a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-02T04:08:53Z",
+      "side": 1,
+      "message": "we can do that, but I\u0027m not sure if it provides additional benefit though, it\u0027s essentially \"first win\" v.s. \"last win\", the end result is essentially the same that only one content is written out, the \"last win\" might be more beneficial in the case of retries, for example, if the first attempt got stuck and result in an incomplete file, we might want the 2nd try to override the file. WDYT?",
+      "parentUuid": "1bf77a13_e418334e",
+      "revId": "bf23cb397cc1aba3fb5c63f70c55af55039de635",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

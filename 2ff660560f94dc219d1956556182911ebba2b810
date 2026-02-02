@@ -54,6 +54,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "dcc23e5f_71569b7d",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-02T07:25:07Z",
+      "side": 1,
+      "message": "Tracking expected type of item before seeing item allows throwing error here if this buildfile is loaded before `//baz/BUILD.gn`.\n\n```\nstatic_library(\"foo\") {\n  deps \u003d [ \"//baz:qux\" ]\n)\n\nexecutable(\"bar\") {\n  configs \u003d [ \"//baz:qux\" ]\n}\n```\n\nIt doesn\u0027t matter what type `//baz:qux` actually is since the expected type is known.",
+      "parentUuid": "018f024a_32eb0052",
+      "revId": "2ff660560f94dc219d1956556182911ebba2b810",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ae81375d_116f151e",

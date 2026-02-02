@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"math/rand"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -2073,7 +2074,8 @@ func (e *entry) flush(ctx context.Context, fname string, osfs *osfs.OSFS, timeou
 			// e.src may be the same as fname, but
 			// we may need to remove fname for some reason
 			// (hardlink etc).
-			tmpname := filepath.Join(filepath.Dir(fname), "."+filepath.Base(fname)+".tmp")
+			// Use random suffix to avoid collision with other concurrent flush.
+			tmpname := filepath.ToSlash(filepath.Join(filepath.Dir(fname), fmt.Sprintf(".%s.%d.tmp", filepath.Base(fname), rand.Int63())))
 			ctx, cancel := digest.ContextWithTimeout(ctx, e.d)
 			defer cancel()
 			err := retry.Do(ctx, func() error {

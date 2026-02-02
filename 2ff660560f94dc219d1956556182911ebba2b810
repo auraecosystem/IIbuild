@@ -1,0 +1,106 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e2c34b55_0f7f7388",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-02T06:45:35Z",
+      "side": 1,
+      "message": "need this type?\n\n(when using `item.(type)` below)",
+      "revId": "2ff660560f94dc219d1956556182911ebba2b810",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae81375d_116f151e",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-02T06:45:35Z",
+      "side": 1,
+      "message": "does it check item is defined.\nor define the item in the builder?\n\nwhat \"defined from the Loader\" mean? it seems it doesn\u0027t use b.loader?",
+      "revId": "2ff660560f94dc219d1956556182911ebba2b810",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e6f4c3a2_8f2a6681",
+        "filename": "gong/gn/build/analysis/loader.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-02T06:45:35Z",
+      "side": 1,
+      "message": "doc comment on exported API?\n\nerror value usually has Err prefix?",
+      "revId": "2ff660560f94dc219d1956556182911ebba2b810",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "81940b3d_e8866b8e",
+        "filename": "gong/gn/build/analysis/loader.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-02T06:45:35Z",
+      "side": 1,
+      "message": "var items []Item\n?",
+      "revId": "2ff660560f94dc219d1956556182911ebba2b810",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3addf3fd_d091efeb",
+        "filename": "gong/gn/build/analysis/target.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-02T06:45:35Z",
+      "side": 1,
+      "message": "still need this?",
+      "revId": "2ff660560f94dc219d1956556182911ebba2b810",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4a637aa8_2e240bc7",
+        "filename": "gong/gn/build/analysis/target_functions.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-02T06:45:35Z",
+      "side": 1,
+      "message": "error strings should not be capitalized?",
+      "revId": "2ff660560f94dc219d1956556182911ebba2b810",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

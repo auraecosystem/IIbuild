@@ -34,6 +34,24 @@
       "parentUuid": "1eac191a_78fea04d",
       "revId": "bf23cb397cc1aba3fb5c63f70c55af55039de635",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e27d0dfb_a4dfa586",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-02T02:00:26Z",
+      "side": 1,
+      "message": "hmm, that sounds problematic race for the same file and mitigating like this would not be good idea...\n\nhow often that collision happens?",
+      "parentUuid": "25a352b6_9d2eb02e",
+      "revId": "bf23cb397cc1aba3fb5c63f70c55af55039de635",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

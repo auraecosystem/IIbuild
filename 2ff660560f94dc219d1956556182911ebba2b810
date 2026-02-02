@@ -72,6 +72,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6476321f_0d67ec34",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-02T07:28:06Z",
+      "side": 1,
+      "message": "Or do you mean prefer use zero value?",
+      "parentUuid": "dcc23e5f_71569b7d",
+      "revId": "2ff660560f94dc219d1956556182911ebba2b810",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ae81375d_116f151e",

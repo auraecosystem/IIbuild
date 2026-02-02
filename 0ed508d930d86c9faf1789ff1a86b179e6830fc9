@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b911b980_c8aef6e9",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-02T08:29:29Z",
+      "side": 1,
+      "message": "need check type here?\nwill check it in L58? (item vs record.item, so no need overritableWith, or have Overrite method in Item ?)",
+      "revId": "0ed508d930d86c9faf1789ff1a86b179e6830fc9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -162,6 +162,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "681b7556_06fb65a1",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-02T08:07:25Z",
+      "side": 1,
+      "message": "record.item is always non-nil as it is set in b.getOrCreteRecord in RecordDefinedItem?\nbetter to check redifnition in b.getOrCreateRecord or so?",
+      "parentUuid": "a3876d17_dc30db9a",
+      "revId": "2ff660560f94dc219d1956556182911ebba2b810",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ae81375d_116f151e",

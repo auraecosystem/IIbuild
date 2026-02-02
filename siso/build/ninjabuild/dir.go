@@ -20,10 +20,25 @@ type DirFlag struct {
 	ConfigRepoDir string
 }
 
+func defaultConfigRepoDir() string {
+	_, err := os.Stat("build/soong/siso_config")
+	if err == nil {
+		// android build has build/soong/siso_config
+		// and prepares siso config in $OUT_DIR/siso_config.
+		outDir := "out"
+		if s := os.Getenv("OUT_DIR"); s != "" {
+			outDir = s
+		}
+		return filepath.Join(outDir, "siso_config")
+	}
+	// default is "build/config/siso.
+	return "build/config/siso"
+}
+
 // RegisterFlags registers dir flags in fs.
 func (f *DirFlag) RegisterFlags(fs *flag.FlagSet) {
 	fs.StringVar(&f.Dir, "C", ".", "ninja running directory (chdir before run)")
-	fs.StringVar(&f.ConfigRepoDir, "config_repo_dir", "build/config/siso", "config repo directory (relative to exec root)")
+	fs.StringVar(&f.ConfigRepoDir, "config_repo_dir", defaultConfigRepoDir(), "config repo directory (relative to exec root)")
 }
 
 // InitDir prepares the environment for a build by resolving the exec root.

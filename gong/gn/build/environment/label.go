@@ -8,6 +8,7 @@ import (
 	"strings"
 
 	"go.chromium.org/build/gong/gn/build/fs"
+	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
 )
 
@@ -19,6 +20,18 @@ type Label struct {
 	Name          string
 	ToolchainDir  fs.SourceDir
 	ToolchainName string
+}
+
+// LabelWithOrigin is a convenience wrapper for passing a label with
+// the buildfile origin.
+type LabelWithOrigin struct {
+	Label  Label
+	Origin parse.Node
+}
+
+// Equal returns if the two labels are equal.
+func (l Label) Equal(other Label) bool {
+	return l.Dir == other.Dir && l.Name == other.Name && l.ToolchainDir == other.ToolchainDir && l.ToolchainName == other.ToolchainName
 }
 
 // ResolveLabel computes a string from a build file that may be relative to the

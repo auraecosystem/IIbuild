@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1eac191a_78fea04d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-02T01:03:28Z",
+      "side": 1,
+      "message": "does it happen?\n\nIt should call flush only once by checking e.lready",
+      "revId": "bf23cb397cc1aba3fb5c63f70c55af55039de635",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

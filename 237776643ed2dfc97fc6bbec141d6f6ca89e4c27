@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "11c92ae5_dd2381f9",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-02T00:45:00Z",
+      "side": 1,
+      "message": "nit: it\u0027s a little bit confusing that there are embeded \\n within the printlines function, maybe split the string into 2 lines?",
+      "range": {
+        "startLine": 223,
+        "startChar": 15,
+        "endLine": 223,
+        "endChar": 25
+      },
+      "revId": "237776643ed2dfc97fc6bbec141d6f6ca89e4c27",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "71d9505a_5aefce28",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 229,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-02T00:45:00Z",
+      "side": 1,
+      "message": "Should this be within the if condition? Otherwise, this log seems unnecessary and might be potentially causing confusion.",
+      "range": {
+        "startLine": 227,
+        "startChar": 0,
+        "endLine": 229,
+        "endChar": 23
+      },
+      "revId": "237776643ed2dfc97fc6bbec141d6f6ca89e4c27",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

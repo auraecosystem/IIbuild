@@ -24,3 +24,10 @@ type InputSource interface {
 	// If this is not practical, false should be returned.
 	Equal(other InputSource) bool
 }
+
+func cmpInputSource(a, b InputSource) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return a.Equal(b)
+}

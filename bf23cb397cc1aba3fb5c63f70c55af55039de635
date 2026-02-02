@@ -52,6 +52,24 @@
       "parentUuid": "25a352b6_9d2eb02e",
       "revId": "bf23cb397cc1aba3fb5c63f70c55af55039de635",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ccb7d5da_dc385926",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-02T02:38:02Z",
+      "side": 1,
+      "message": "I think it happens rarely, but it is technically a legitimate case now with the introduction allowing pulling auxiliary side output like the crash reports, I understand it\u0027s not ideal since it allows a \"last writer wins\" race on the final file content, but I think it might be acceptable for auxiliary outputs since these are typically *non-critical* debug artifacts (e.g. crash dumps), having at least one is usually good enough. WDYT?",
+      "parentUuid": "e27d0dfb_a4dfa586",
+      "revId": "bf23cb397cc1aba3fb5c63f70c55af55039de635",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "16dfcd1a_a0a6b98b",
+        "filename": "gong/gn/syntax/location.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T08:45:17Z",
+      "side": 1,
+      "message": "do we use nil for file?",
+      "revId": "ab273e9a838e2e5d8cefe7565342eae9dff9af9c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

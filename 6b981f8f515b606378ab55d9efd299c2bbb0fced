@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f8c8654_ab266401",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 271,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-03T07:50:26Z",
+      "side": 1,
+      "message": "There seem more steps the daemon can skip in Run() function. e.g. starting up cloud logging/monitoring, credential initialization, ninjabuild.CheckManifest(), ninjabuild.NewGraph() etc\nFor POC, it would be interesting to try how much it can skip, so that we will be able to know a potential benefit.\n\nAlso, it will be valuable to have a list of things that we need to consider if we want to use it in production, so that we can know the tradeoffs or the cost of implementation.\n\nThis way, we can discuss if the idea is worth pursuing further.",
+      "range": {
+        "startLine": 271,
+        "startChar": 18,
+        "endLine": 271,
+        "endChar": 21
+      },
+      "revId": "6b981f8f515b606378ab55d9efd299c2bbb0fced",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

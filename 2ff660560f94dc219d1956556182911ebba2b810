@@ -338,6 +338,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c39def5b_7b8304c6",
+        "filename": "gong/gn/build/analysis/target.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-03T04:36:04Z",
+      "side": 1,
+      "message": "Ah, still needed as toolchain settings not referenced yet",
+      "parentUuid": "8826d198_24f0d689",
+      "revId": "2ff660560f94dc219d1956556182911ebba2b810",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4a637aa8_2e240bc7",

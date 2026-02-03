@@ -52,6 +52,24 @@
       "parentUuid": "86957f67_214dd682",
       "revId": "0ed508d930d86c9faf1789ff1a86b179e6830fc9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f9979fdd_f5194118",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-03T02:27:13Z",
+      "side": 1,
+      "message": "Done\n\n`compatibleWith` better name for type check?",
+      "parentUuid": "6dea3493_f9b21fba",
+      "revId": "0ed508d930d86c9faf1789ff1a86b179e6830fc9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

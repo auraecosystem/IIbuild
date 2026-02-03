@@ -16,6 +16,24 @@
       "message": "do we use nil for file?",
       "revId": "ab273e9a838e2e5d8cefe7565342eae9dff9af9c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0d40331f_91b249a5",
+        "filename": "gong/gn/syntax/location.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-03T08:47:13Z",
+      "side": 1,
+      "message": "Ah, no. Unnecessary check",
+      "parentUuid": "16dfcd1a_a0a6b98b",
+      "revId": "ab273e9a838e2e5d8cefe7565342eae9dff9af9c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

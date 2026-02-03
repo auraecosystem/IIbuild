@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "60ab8f25_6cf0c750",
+        "filename": "siso/build/ninjabuild/dir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-03T01:01:15Z",
+      "side": 1,
+      "message": "nit: would it be worth to extract this to a function, something like AndroidOutDir so that it\u0027s more self-explanatory and can be used both here and in report.go?",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 31,
+        "endChar": 3
+      },
+      "revId": "5f018034c7a20ab98bdaa617d9170f1613be089f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

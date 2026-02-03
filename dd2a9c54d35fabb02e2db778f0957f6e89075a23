@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "71e7d19d_6d58ccae",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T04:00:07Z",
+      "side": 1,
+      "message": "what case it hits this?",
+      "revId": "dd2a9c54d35fabb02e2db778f0957f6e89075a23",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

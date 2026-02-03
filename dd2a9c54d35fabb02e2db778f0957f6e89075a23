@@ -16,6 +16,24 @@
       "message": "what case it hits this?",
       "revId": "dd2a9c54d35fabb02e2db778f0957f6e89075a23",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bbdf3cb4_b3622dd0",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-03T04:27:18Z",
+      "side": 1,
+      "message": "First parse //BUILD.gn\n\n```\nstatic_library(\"foo\") {\n  deps \u003d [ \"//bar:baz\" ]\n)\n```\n\nThen parse //bar/BUILD.gn\n\n```\nconfig(\"baz\") {\n  ...\n}\n```\n\nSo, when reading `config` then L49 should fail because //bar:baz record exists, but was created with placeholder `\u0026Target{}` not `\u0026Config{}`.",
+      "parentUuid": "71e7d19d_6d58ccae",
+      "revId": "dd2a9c54d35fabb02e2db778f0957f6e89075a23",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

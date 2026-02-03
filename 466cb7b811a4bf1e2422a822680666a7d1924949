@@ -22,6 +22,30 @@
       },
       "revId": "466cb7b811a4bf1e2422a822680666a7d1924949",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1410f001_cf33b661",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T00:39:53Z",
+      "side": 1,
+      "message": "it would be better, but would not be fixed soon?\nhow about adding siso experiments to unblock siso by default rollout?",
+      "parentUuid": "9f453936_5d51a365",
+      "range": {
+        "startLine": 9,
+        "startChar": 18,
+        "endLine": 9,
+        "endChar": 61
+      },
+      "revId": "466cb7b811a4bf1e2422a822680666a7d1924949",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

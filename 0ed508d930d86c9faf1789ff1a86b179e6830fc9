@@ -34,6 +34,24 @@
       "parentUuid": "b911b980_c8aef6e9",
       "revId": "0ed508d930d86c9faf1789ff1a86b179e6830fc9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6dea3493_f9b21fba",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T01:02:56Z",
+      "side": 1,
+      "message": "then, this check could be in L87?\n\nbtw, do we need to have this func to share between RecordDefinedItem and targetDefined?",
+      "parentUuid": "86957f67_214dd682",
+      "revId": "0ed508d930d86c9faf1789ff1a86b179e6830fc9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c4197826_8d61d100",
+        "filename": "gong/gn/build/environment/label.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-03T06:54:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a44f7fff_90b39dad",
+      "revId": "252b87d02f9e139877b781e95f07442ea9362f97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f089529b_5f77c17f",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-03T06:52:16Z",
       "side": 1,
       "message": "Node is interface.\nIs it safe to compare with \u003d\u003d ?",
+      "revId": "252b87d02f9e139877b781e95f07442ea9362f97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4d047904_27fc51d2",
+        "filename": "gong/gn/build/environment/label.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-03T06:54:22Z",
+      "side": 1,
+      "message": "Ah, better to compare range directly",
+      "parentUuid": "f089529b_5f77c17f",
       "revId": "252b87d02f9e139877b781e95f07442ea9362f97",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

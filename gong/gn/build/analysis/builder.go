@@ -84,26 +84,23 @@ func (b *Builder) RecordDefinedItem(item Item) ([]environment.LabelWithOrigin, e
 	// Do target-specific dependency setup.
 	switch i := item.(type) {
 	case *Target:
-		fmt.Fprintf(os.Stderr, "got target %q but placeholder! need to parse this target's configs, non-private deps etc.\n",
-			record.item.Label().UserVisibleString(false))
 		return b.targetDefined(i, record)
 	case *Config:
-		fmt.Fprintf(os.Stderr, "got config %q but will do nothing yet! need to parse this config's deps.\n",
-			record.item.Label().UserVisibleString(false))
+		return nil, NotImplementedError{
+			what: fmt.Sprintf("builder can't handle configs yet. got: %q",
+				record.item.Label().UserVisibleString(false)),
+		}
 	case *Toolchain:
-		fmt.Fprintf(os.Stderr, "got toolchain %q but will do nothing yet! need to parse this toolchain's deps and tool() defs.\n",
-			record.item.Label().UserVisibleString(false))
+		return nil, NotImplementedError{
+			what: fmt.Sprintf("builder can't handle toolchain defs yet. got: %q",
+				record.item.Label().UserVisibleString(false)),
+		}
 	}
-
-	// TODO: return to caller the dependencies that need to be load
-	// before this item will be resolved.
-
-	return nil, nil
+	return nil, fmt.Errorf("don't know how to handle this item yet...")
 }
 
 func (b *Builder) targetDefined(target *Target, record *builderRecord) ([]environment.LabelWithOrigin, error) {
 	var unresolvedDeps []environment.LabelWithOrigin
-
 	// Find all variables in this target that references labels.
 	for _, varName := range slices.Sorted(maps.Keys(target.schema.vars)) {
 		varType := target.schema.vars[varName]
@@ -150,8 +147,35 @@ func (b *Builder) targetDefined(target *Target, record *builderRecord) ([]enviro
 			record.addDep(depRecord)
 		}
 	}
-
+	if len(unresolvedDeps) == 0 {
+		return nil, b.resolveTarget(target, record)
+	}
 	return unresolvedDeps, nil
+}
+
+func (b *Builder) resolveTarget(target *Target, record *builderRecord) error {
+	if target.schema.resolver == nil {
+		fmt.Fprintf(os.Stderr, "ignoring target %v for now since no resolver...\n", target.label.UserVisibleString(false))
+		return nil
+	}
+	outFile, err := target.schema.resolver(target, b)
+	if err != nil {
+		return err
+	}
+	target.resolution.output = outFile
+	record.state = itemStateResolved
+
+	// Recursively update everybody waiting on this item to be resolved.
+	for dependent := range record.dependents {
+		dependent.unresolvedDeps--
+		if dependent.unresolvedDeps > 0 {
+			continue
+		}
+		if err := b.resolveTarget(dependent.item.(*Target), dependent); err != nil {
+			return err
+		}
+	}
+	return nil
 }
 
 // recordFor returns the record associated with the given label. Checks

@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a44f7fff_90b39dad",
+        "filename": "gong/gn/build/environment/label.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T06:52:16Z",
+      "side": 1,
+      "message": "if it compares all fields with \u003d\u003d, just fine with `l \u003d\u003d other` ?",
+      "revId": "252b87d02f9e139877b781e95f07442ea9362f97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f089529b_5f77c17f",
+        "filename": "gong/gn/build/environment/label.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T06:52:16Z",
+      "side": 1,
+      "message": "Node is interface.\nIs it safe to compare with \u003d\u003d ?",
+      "revId": "252b87d02f9e139877b781e95f07442ea9362f97",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

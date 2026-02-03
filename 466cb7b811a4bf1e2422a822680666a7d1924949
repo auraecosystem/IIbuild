@@ -46,6 +46,30 @@
       },
       "revId": "466cb7b811a4bf1e2422a822680666a7d1924949",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e0711e3a_1c1be4a5",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-03T00:56:54Z",
+      "side": 1,
+      "message": "Hmm, I see. The rspfile isn\u0027t really a real output. So, it shouldn\u0027t be so problematic.",
+      "parentUuid": "1410f001_cf33b661",
+      "range": {
+        "startLine": 9,
+        "startChar": 18,
+        "endLine": 9,
+        "endChar": 61
+      },
+      "revId": "466cb7b811a4bf1e2422a822680666a7d1924949",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

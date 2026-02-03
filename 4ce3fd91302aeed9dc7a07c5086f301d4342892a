@@ -1,0 +1,140 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3201f39f_03af8367",
+        "filename": "siso/build/cmd_output_log.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 202,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T07:36:28Z",
+      "side": 1,
+      "message": "```\nvar buf bytes.Buffer\nif !bytes.HasSuffix(res.stdout, []byte(\"\\n\")) {\n   buf.WriteByte(\u0027\\n\u0027)\n}\nfor _, log :\u003d rante cmd.AuxiliaryOutputLogs {\n   buf.WriteString(log + \"\\n\")\n}\nres.stdout \u003d append(res.stdout, sb.Bytes())\n```\n?",
+      "revId": "4ce3fd91302aeed9dc7a07c5086f301d4342892a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c0c8f0ff_ac080fdd",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T07:36:28Z",
+      "side": 1,
+      "message": "better to keep name -\u003e digest in Cmd\nand let generate log message in cmd_output_log ?",
+      "revId": "4ce3fd91302aeed9dc7a07c5086f301d4342892a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38353dd2_f32769be",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 770,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T07:36:28Z",
+      "side": 1,
+      "message": "need to set aux outputs in request?",
+      "revId": "4ce3fd91302aeed9dc7a07c5086f301d4342892a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa0869ee_b93c4517",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 826,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T07:36:28Z",
+      "side": 1,
+      "message": "unnecessary `c.Dir !\u003d \"\"` ?\n\nbtw, caller passes exec-root relative path to this func, not cwd relative path, so no need to filepath.Join?",
+      "revId": "4ce3fd91302aeed9dc7a07c5086f301d4342892a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c8fb2350_784f60ff",
+        "filename": "siso/execute/cmd_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 180,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T07:36:28Z",
+      "side": 1,
+      "message": "no need to use digest for Tree message?\nhttps://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/remote_execution.proto#L1372",
+      "revId": "4ce3fd91302aeed9dc7a07c5086f301d4342892a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5fc6c2f1_80e8a5b0",
+        "filename": "siso/execute/cmd_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 224,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T07:36:28Z",
+      "side": 1,
+      "message": "no need to use pointer to empty struct\nand no receiver name is needed if it is not used\n\nfunc (mockDataSource)",
+      "revId": "4ce3fd91302aeed9dc7a07c5086f301d4342892a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7a0f0d00_f4239112",
+        "filename": "siso/execute/cmd_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 228,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T07:36:28Z",
+      "side": 1,
+      "message": "func (mockDataSource)",
+      "revId": "4ce3fd91302aeed9dc7a07c5086f301d4342892a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e92ee634_a24bdc27",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-03T07:36:28Z",
+      "side": 1,
+      "message": "auxiliary outputs would be used only for failed action?",
+      "revId": "4ce3fd91302aeed9dc7a07c5086f301d4342892a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

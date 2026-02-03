@@ -178,7 +178,7 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, cm
 		_, stdout = msvcutil.ParseShowIncludes(stdout)
 		_, stderr = msvcutil.ParseShowIncludes(stderr)
 	}
-	if err == nil && len(stdout) == 0 && len(stderr) == 0 {
+	if err == nil && len(stdout) == 0 && len(stderr) == 0 && len(cmd.AuxiliaryOutputLogs) == 0 {
 		return nil
 	}
 	res := &cmdOutputLog{
@@ -190,12 +190,27 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, cm
 		stdout:   stdout,
 		stderr:   stderr,
 	}
+	var output string
 	if len(cmd.Outputs) > 0 {
-		output := cmd.Outputs[0]
-		if after, ok := strings.CutPrefix(output, cmd.Dir+"/"); ok {
-			output = "./" + after
+		output = cmd.Outputs[0]
+	}
+	if after, ok := strings.CutPrefix(output, cmd.Dir+"/"); ok {
+		output = "./" + after
+	}
+	res.output = output
+	if len(cmd.AuxiliaryOutputLogs) > 0 {
+		var sb strings.Builder
+		if len(res.stdout) > 0 {
+			sb.Write(res.stdout)
+			if res.stdout[len(res.stdout)-1] != '\n' {
+				sb.WriteString("\n")
+			}
 		}
-		res.output = output
+		for _, log := range cmd.AuxiliaryOutputLogs {
+			sb.WriteString(log)
+			sb.WriteString("\n")
+		}
+		res.stdout = []byte(sb.String())
 	}
 	return res
 }

@@ -7,7 +7,6 @@ package ninja
 
 import (
 	"context"
-	"encoding/json"
 	"errors"
 	"flag"
 	"fmt"
@@ -16,7 +15,6 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 
 	log "github.com/golang/glog"
@@ -26,7 +24,6 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
-	"go.chromium.org/build/daemonize"
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/ninjabuild"
@@ -38,6 +35,7 @@ import (
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
+	"go.chromium.org/build/daemonize"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 	"go.chromium.org/build/siso/toolsupport/soongutil"
 	"go.chromium.org/build/siso/ui"
@@ -48,6 +46,25 @@ const ninjaUsage = `build the requested targets as ninja.
  $ siso ninja [-C <dir>] [options] [targets...]
 
 `
+
+var hashFS *hashfs.HashFS
+var closeHashFS func([]string, error)
+
+func runDaemonClient(socketPath string) {
+	// If we're already running in thte server we don't need to daemonize
+	if os.Getenv("DAEMONIZE") != "" {
+		return
+	}
+	client, err := daemonize.NewClient(socketPath, struct{}{}, func(msg string) {
+		stdlog.Println(msg)
+	})
+	if err != nil {
+		log.Errorf("Unable to connect to server")
+		// TODO: remove this line so we just fallback to non-daemon mode?
+		os.Exit(1)
+	}
+	os.Exit(client.Run())
+}
 
 // Cmd returns the Command for the `ninja` subcommand provided by this package.
 func Cmd(authOpts cred.Options, version string) *Command {
@@ -84,47 +101,8 @@ func (*Command) Usage() string {
 	return ninjaUsage
 }
 
-type Handler struct {
-	authOpts cred.Options
-}
-
-func (h *Handler) Run(ctx context.Context, data []byte) int {
-	var r Request
-	err := json.Unmarshal(data, &r)
-	// This isn't json-serializable.
-	r.Command.AuthOpts = h.authOpts
-	if err != nil {
-		log.Fatalf("Unable to decode request: %v", err)
-	}
-	return int(r.Command.ExecuteInner(ctx, r.Targets))
-}
-
-func (h *Handler) OnIdle(log *stdlog.Logger) {
-	// TODO: We could make optimizations such as not writing hashfs after every request, instead only writing it on shutdown
-}
-
-func (h *Handler) OnClientInterrupted(cancel context.CancelFunc, logger *stdlog.Logger) {
-	logger.Printf("Client was control-C'd; cancelling client's request")
-	cancel()
-}
-
-func (h *Handler) OnClientDisconnected(cancel context.CancelFunc, logger *stdlog.Logger) {
-	println("Client disconnected; cancelling client's request")
-	cancel()
-}
-
-func (h *Handler) OnClientTerminated(logger *stdlog.Logger) {
-	println("Client was SIGTERM'd; Assuming they really wanted to SIGTERM siso")
-	syscall.Kill(os.Getpid(), syscall.SIGTERM)
-}
-
-func debugCmd(c *Command) {
-	println(fmt.Sprintf("Command: %+v\n", c))
-	println(fmt.Sprintf("AuthOpts: %+v\n", c.AuthOpts))
-	println(fmt.Sprintf("Fsopt: %+v\n", c.Fsopt))
-}
-
 func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) subcommands.ExitStatus {
+	runDaemonClient(filepath.Join(c.NinjaFlags.ninjaDir.Dir, "siso.server.sock"))
 	c.Flags = flagSet
 	c.started = time.Now()
 	err := parseFlagsFully(flagSet)
@@ -132,47 +110,6 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 		ui.Default.Errorf("%v\n", err)
 		return subcommands.ExitUsageError
 	}
-
-	sockDir := c.StateDir
-	if sockDir == "" {
-		sockDir = c.NinjaDir.Dir
-	}
-	if sockDir == "" {
-		sockDir = "."
-	}
-	sockFile := filepath.Join(sockDir, "siso_server.sock")
-
-	println("Client:")
-	debugCmd(c)
-
-	// Daemonize only returns if there was an error initializing.
-	// Otherwise it just calls os.Exit(Handler.Run()).
-	err = daemonize.NewDaemon(
-		ctx,
-		sockFile,
-		&Handler{authOpts: c.AuthOpts},
-		Request{
-			Command: c,
-			Targets: c.Flags.Args(),
-		},
-		func(msg string) {
-			// TODO: implement spinner.Update(fmt, args...)
-			stdlog.Println(msg)
-		},
-		func() { println("Connected to siso server") },
-		time.Hour)
-	if err != nil {
-		ui.Default.Errorf("Failed to connect to siso server: %v\n", err)
-		return 1
-	}
-	return 0
-}
-
-func (c *Command) ExecuteInner(ctx context.Context, targets []string) subcommands.ExitStatus {
-	println(fmt.Sprintf("Executing process of siso is %d\n", os.Getpid()))
-	println("Server:")
-	debugCmd(c)
-
 	if c.stateDir == "" {
 		c.stateDir = filepath.Dir(c.fname)
 	}
@@ -189,7 +126,7 @@ func (c *Command) ExecuteInner(ctx context.Context, targets []string) subcommand
 	} else if c.frontendFile != "" {
 		f := os.Stdout
 		if c.frontendFile != "-" {
-			f, err := os.OpenFile(c.frontendFile, os.O_WRONLY|os.O_APPEND, 0644)
+			f, err = os.OpenFile(c.frontendFile, os.O_WRONLY|os.O_APPEND, 0644)
 			if err != nil {
 				ui.Default.Errorf("failed to open frontend file: %v\n", err)
 				return subcommands.ExitFailure
@@ -486,12 +423,16 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 			clog.Errorf(ctx, "close datasource: %v", err)
 		}
 	}()
-	hashFS, closeHashFS, err := c.setupHashFS(ctx, buildPath, ds)
-	if err != nil {
-		return stats, err
+	if hashFS == nil {
+		hashFS, closeHashFS, err = c.setupHashFS(ctx, buildPath, ds)
+		if err != nil {
+			return stats, err
+		}
+		defer func() { c.saveFailedTargetsAndCommand(ctx, finalErr, targets) }()
+		defer func() { closeHashFS(targets, finalErr) }()
+	} else {
+		println("USING CACHED HASHFS")
 	}
-	defer func() { c.saveFailedTargetsAndCommand(ctx, finalErr, targets) }()
-	defer func() { closeHashFS(targets, finalErr) }()
 	hashFSErr := hashFS.LoadErr()
 	if hashFSErr != nil {
 		ui.Default.Errorf(ui.SGR(ui.BackgroundRed, fmt.Sprintf("unable to do incremental build as fs state is corrupted: %v\n", hashFSErr)))

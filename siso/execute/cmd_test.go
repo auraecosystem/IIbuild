@@ -5,10 +5,15 @@
 package execute
 
 import (
+	"context"
 	"testing"
+	"time"
 
+	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"github.com/google/go-cmp/cmp"
+	"github.com/google/go-cmp/cmp/cmpopts"
 
+	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -144,3 +149,95 @@ func cmpDigestData(a, b digest.Data) bool {
 	}
 	return a.Digest() == b.Digest()
 }
+
+func TestEntriesFromResult_Auxiliary(t *testing.T) {
+	ctx := t.Context()
+	now := time.Now()
+
+	d1 := digest.Digest{Hash: "hash1", SizeBytes: 1}
+	d2 := digest.Digest{Hash: "hash2", SizeBytes: 2}
+	tree := &rpb.Tree{
+		Root: &rpb.Directory{
+			Files: []*rpb.FileNode{
+				{
+					Name:   "file",
+					Digest: d1.Proto(),
+				},
+			},
+		},
+	}
+	treeData, err := digest.FromProtoMessage(tree)
+	if err != nil {
+		t.Fatal(err)
+	}
+	d3 := treeData.Digest()
+
+	cmd := &Cmd{
+		Dir: "out/Default",
+		Outputs: []string{
+			"out/Default/main.o",
+		},
+		AuxiliaryLogOutputFiles: []string{
+			"out/Default/aux.d",
+		},
+		AuxiliaryLogOutputDirs: []string{
+			"out/Default/aux_dir",
+		},
+		outfiles: map[string]bool{
+			"out/Default/main.o": true,
+		},
+		actionResult: &rpb.ActionResult{
+			OutputFiles: []*rpb.OutputFile{
+				{Path: "main.o", Digest: d1.Proto()},
+				{Path: "aux.d", Digest: d2.Proto()},
+			},
+			OutputDirectories: []*rpb.OutputDirectory{
+				{Path: "aux_dir", TreeDigest: d3.Proto()},
+			},
+		},
+	}
+
+	ds := mockDataSource{}
+	entries, additionalEntries := cmd.entriesFromResult(ctx, ds, now)
+
+	// Verify main outputs (entries)
+	wantEntries := []hashfs.UpdateEntry{
+		{
+			Name: "out/Default/main.o",
+			Entry: &merkletree.Entry{
+				Name: "out/Default/main.o",
+				Data: digest.NewData(ds.Source(ctx, d1, "out/Default/main.o"), d1),
+			},
+			UpdatedTime: now,
+			ModTime:     now,
+			IsChanged:   true,
+			Mode:        0644,
+		},
+	}
+	if diff := cmp.Diff(wantEntries, entries, cmpopts.IgnoreUnexported(hashfs.UpdateEntry{}, merkletree.Entry{}, digest.Data{}), cmpopts.IgnoreFields(hashfs.UpdateEntry{}, "Action")); diff != "" {
+		t.Errorf("entries mismatch (-want +got):\n%s", diff)
+	}
+
+	// Verify additional outputs
+	wantAdditionalNames := []string{
+		"out/Default/aux.d",
+		"out/Default/aux_dir",
+	}
+
+	var gotAdditionalNames []string
+	for _, ent := range additionalEntries {
+		gotAdditionalNames = append(gotAdditionalNames, ent.Name)
+	}
+
+	if diff := cmp.Diff(wantAdditionalNames, gotAdditionalNames); diff != "" {
+		t.Errorf("additionalEntries names mismatch (-want +got):\n%s", diff)
+	}
+}
+
+type mockDataSource struct{}
+
+func (mockDataSource) Source(ctx context.Context, d digest.Digest, name string) digest.Source {
+	return nil
+}
+
+func (mockDataSource) Close(ctx context.Context) error { return nil }

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ccf026d1_e841d1fe",
+        "filename": "siso/build/cmd_output_log.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-04T04:38:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fac480b7_9d822f07",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "106a4f87_ee7ca014",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-04T02:26:06Z",
       "side": 1,
       "message": "better to be in doc comment on the method?",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "104731ee_bac6fe12",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 825,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-04T04:38:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "106a4f87_ee7ca014",
       "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5a6b539_29514a5d",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 943,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-04T04:38:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "41bb3d70_9fcb95ae",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5e27cdd6_2864cda2",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-02-04T02:26:06Z",
       "side": 1,
       "message": "need to take hashfs.DataSource?",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bc34f865_f368862c",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 956,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-04T04:38:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5e27cdd6_2864cda2",
       "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -86,6 +158,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b072c77_a2ec6408",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-04T04:38:11Z",
+      "side": 1,
+      "message": "This part of code is to flatten the directories and add them to the files and symlinks list, and we\u0027ll skip auxiliary dirs because there is no value in doing that, we\u0027ll just print the digest of dir and users or scripts can fetch the while dir as a whole, this is not applicable to files or symlinks. I\u0027ve added a comment below.",
+      "parentUuid": "390a92cc_75fa2b05",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "79ee102d_ebe95f1c",
@@ -99,6 +189,24 @@
       "writtenOn": "2026-02-04T02:26:06Z",
       "side": 1,
       "message": "this check in RecordAuxiliaryOutputDigests?",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e2450534_5e5d5a0a",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-04T04:38:11Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "79ee102d_ebe95f1c",
       "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

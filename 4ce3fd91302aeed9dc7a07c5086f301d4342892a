@@ -124,6 +124,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "23760a0c_75e15774",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 770,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-04T04:38:11Z",
+      "side": 1,
+      "message": "oops, forgot to add that change to this CL, actually, after thinking more about it, my originally implementation was to make AllOutputs include both regular outputs and auxiliary outputs, and I implemented it that way because we were trying to flush the auxiliary outputs to disk, but now that we don\u0027t do that anymore, these auxiliary outputs are technically not part of the command output anymore, so I\u0027ve changed the implementation to keep AllOutputs the same, and handle auxiliary outputs here, let me know if you have any other suggestions on this.",
+      "parentUuid": "583503d4_caf9207f",
+      "revId": "4ce3fd91302aeed9dc7a07c5086f301d4342892a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "aa0869ee_b93c4517",

@@ -108,6 +108,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "583503d4_caf9207f",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 770,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T02:26:06Z",
+      "side": 1,
+      "message": "we still need to distinguish file and directory in v2.0?",
+      "parentUuid": "42c1f4cd_8745fcce",
+      "revId": "4ce3fd91302aeed9dc7a07c5086f301d4342892a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "aa0869ee_b93c4517",
         "filename": "siso/execute/cmd.go",
         "patchSetId": 6

@@ -1,0 +1,106 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fac480b7_9d822f07",
+        "filename": "siso/build/cmd_output_log.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T02:26:06Z",
+      "side": 1,
+      "message": "ah, instead of adding this to stdout here,\nadd new field in cmdOutputLog, and format it in Msg() and String() method?",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "106a4f87_ee7ca014",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 825,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T02:26:06Z",
+      "side": 1,
+      "message": "better to be in doc comment on the method?",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "41bb3d70_9fcb95ae",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 943,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T02:26:06Z",
+      "side": 1,
+      "message": "prefer less indent?",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e27cdd6_2864cda2",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 956,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T02:26:06Z",
+      "side": 1,
+      "message": "need to take hashfs.DataSource?",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "390a92cc_75fa2b05",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T02:26:06Z",
+      "side": 1,
+      "message": "no need to check auxiliary files in files and symlinks?",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "79ee102d_ebe95f1c",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T02:26:06Z",
+      "side": 1,
+      "message": "this check in RecordAuxiliaryOutputDigests?",
+      "revId": "ecfdbc3a64418a205e63fa0ab837e895c0e76207",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

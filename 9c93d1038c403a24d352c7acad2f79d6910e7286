@@ -1,0 +1,106 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "77055fdd_8efeba28",
+        "filename": "siso/build/cmd_output_log.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T06:13:32Z",
+      "side": 1,
+      "message": "some separator to express as auxiliary outputs?\nmaybe better to be after stderr?",
+      "revId": "9c93d1038c403a24d352c7acad2f79d6910e7286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1277b752_b4401066",
+        "filename": "siso/build/cmd_output_log.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 123,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T06:13:32Z",
+      "side": 1,
+      "message": "some separator to express as auxiliary outputs?\nmaybe better to be after stderr?",
+      "revId": "9c93d1038c403a24d352c7acad2f79d6910e7286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "910f3f4d_55e83f1a",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 294,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T06:13:32Z",
+      "side": 1,
+      "message": "when no depfile, it cause unnecessary alloc and copy?",
+      "revId": "9c93d1038c403a24d352c7acad2f79d6910e7286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "756d09dc_5c0edf06",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 737,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T06:13:32Z",
+      "side": 1,
+      "message": "```\nfunc(res []string, paths ...string) []string {\n```\n\nso\n```\noutFiles \u003d process(outFiles, c.AllOutputs()...)\n````\nlike append?",
+      "revId": "9c93d1038c403a24d352c7acad2f79d6910e7286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7735a62c_62bebeef",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 979,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T06:13:32Z",
+      "side": 1,
+      "message": "are auxiliary outputs stored in hashfs?\nIt is used for remote exec, so better to get it from *pb.ActionResult ?\n\noutput dir can be handled like this?",
+      "revId": "9c93d1038c403a24d352c7acad2f79d6910e7286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "29ed7f7d_2438212c",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 219,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-04T06:13:32Z",
+      "side": 1,
+      "message": "better to capture auxiliary outputs from result before flattening output directories above?",
+      "revId": "9c93d1038c403a24d352c7acad2f79d6910e7286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

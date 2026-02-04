@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d39dcf9a_8b63b171",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-04T06:03:53Z",
+      "side": 1,
+      "message": "Ah, changed to use `slices.Sorted(maps.Keys(`",
+      "parentUuid": "60a2b402_af25de46",
+      "revId": "fdc7a6bf4a8a024d4cf3737c016e352bb69538ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7c18b8e4_4fc59e36",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad651d37_e267d37f",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-04T06:03:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7c18b8e4_4fc59e36",
+      "revId": "fdc7a6bf4a8a024d4cf3737c016e352bb69538ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5472cb86_c8bcbc17",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-02-04T05:57:32Z",
       "side": 1,
       "message": "why it needs to use pointer receiver for this method?\n\nprefer to make the methods for a type either all pointer methods or all value methods.",
+      "revId": "fdc7a6bf4a8a024d4cf3737c016e352bb69538ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "79332bcc_41dd5d71",
+        "filename": "gong/gn/build/analysis/target_functions.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-04T06:03:53Z",
+      "side": 1,
+      "message": "Target sets pointer to schema on L154",
+      "parentUuid": "5472cb86_c8bcbc17",
       "revId": "fdc7a6bf4a8a024d4cf3737c016e352bb69538ae",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

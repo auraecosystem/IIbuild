@@ -5,7 +5,6 @@
 package resolve
 
 import (
-	"bytes"
 	"errors"
 	"os"
 	"testing"
@@ -14,6 +13,7 @@ import (
 
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/syntax"
+	"go.chromium.org/build/gong/gn/syntaxtesting"
 )
 
 func TestExecuteNode(t *testing.T) {
@@ -542,17 +542,6 @@ func TestExecuteNode(t *testing.T) {
 	}
 }
 
-type mockInput struct {
-	displayName string
-	contents    string
-}
-
-func (m mockInput) DisplayName() string { return m.displayName }
-func (m mockInput) Contents() []byte    { return []byte(m.contents) }
-func (m mockInput) Equal(other syntax.InputSource) bool {
-	return bytes.Equal(m.Contents(), other.Contents())
-}
-
 func TestExecFile(t *testing.T) {
 	for _, file := range []string{
 		"testdata/bool.gni",
@@ -567,10 +556,7 @@ func TestExecFile(t *testing.T) {
 		if err != nil {
 			t.Fatalf("failed to read %q: %v", file, err)
 		}
-		tokens, err := syntax.Tokenize(mockInput{
-			displayName: file,
-			contents:    string(content),
-		})
+		tokens, err := syntaxtesting.TokenizeString(string(content))
 		if err != nil {
 			t.Fatalf("failed to tokenize %q: %v", file, err)
 		}

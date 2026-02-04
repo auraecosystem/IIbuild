@@ -5,8 +5,10 @@
 package build
 
 import (
+	"bytes"
 	"context"
 	"fmt"
+	"sort"
 	"strings"
 
 	"go.chromium.org/build/siso/execute"
@@ -178,7 +180,7 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, cm
 		_, stdout = msvcutil.ParseShowIncludes(stdout)
 		_, stderr = msvcutil.ParseShowIncludes(stderr)
 	}
-	if err == nil && len(stdout) == 0 && len(stderr) == 0 {
+	if err == nil && len(stdout) == 0 && len(stderr) == 0 && len(cmd.AuxiliaryOutputDigests) == 0 {
 		return nil
 	}
 	res := &cmdOutputLog{
@@ -190,12 +192,28 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, cm
 		stdout:   stdout,
 		stderr:   stderr,
 	}
+	var output string
 	if len(cmd.Outputs) > 0 {
-		output := cmd.Outputs[0]
-		if after, ok := strings.CutPrefix(output, cmd.Dir+"/"); ok {
-			output = "./" + after
+		output = cmd.Outputs[0]
+	}
+	if after, ok := strings.CutPrefix(output, cmd.Dir+"/"); ok {
+		output = "./" + after
+	}
+	res.output = output
+	if len(cmd.AuxiliaryOutputDigests) > 0 {
+		var buf bytes.Buffer
+		if len(res.stdout) > 0 && !bytes.HasSuffix(res.stdout, []byte("\n")) {
+			buf.WriteByte('\n')
 		}
-		res.output = output
+		var names []string
+		for name := range cmd.AuxiliaryOutputDigests {
+			names = append(names, name)
+		}
+		sort.Strings(names)
+		for _, name := range names {
+			fmt.Fprintf(&buf, "%s=%s\n", name, cmd.AuxiliaryOutputDigests[name])
+		}
+		res.stdout = append(res.stdout, buf.Bytes()...)
 	}
 	return res
 }

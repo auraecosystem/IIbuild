@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"path/filepath"
 	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
@@ -175,6 +176,11 @@ func (re *RemoteExec) processResult(ctx context.Context, cmd *execute.Cmd, resul
 	symlinks := result.GetOutputSymlinks()
 	var dirs []*rpb.OutputDirectory
 	for _, d := range result.GetOutputDirectories() {
+		dname := filepath.ToSlash(filepath.Join(cmd.Dir, d.GetPath()))
+		if cmd.IsAuxiliary(dname) {
+			dirs = append(dirs, d)
+			continue
+		}
 		ds := digest.NewStore()
 		outdir, derr := re.client.FetchTree(ctx, d.GetPath(), digest.FromProto(d.GetTreeDigest()), ds)
 		if derr != nil {
@@ -206,11 +212,15 @@ func (re *RemoteExec) processResult(ctx context.Context, cmd *execute.Cmd, resul
 			err = stderrErr
 		}
 	}
+	cmdErr := resultErr(result)
+	// Record auxiliary outputs logs (e.g. crash reports) for debugging.
+	if len(cmd.AuxiliaryLogOutputFiles) > 0 || len(cmd.AuxiliaryLogOutputDirs) > 0 {
+		cmd.RecordAuxiliaryOutputDigests(ctx, cmd.HashFS.DataSource(), now)
+	}
+
 	if err != nil {
-		// Even when err was not nil, the outputs/stdout/stderr were populated to ActionResult for investigation.
 		return err
 	}
-	cmdErr := resultErr(result)
 	if cmdErr != nil {
 		return cmdErr
 	}

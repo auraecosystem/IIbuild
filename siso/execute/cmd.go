@@ -148,6 +148,17 @@ type Cmd struct {
 	// Depfile specifies a filename for dep info, relative to ExecRoot.
 	Depfile string
 
+	// AuxiliaryOutputDigests holds digests of auxiliary outputs.
+	AuxiliaryOutputDigests map[string]digest.Digest
+
+	// AuxiliaryLogOutputFiles are output files that siso explicitly logs digest of
+	// but doesn't download to disk or record in hashfs time.
+	AuxiliaryLogOutputFiles []string
+
+	// AuxiliaryLogOutputDirs are output directories that siso explicitly logs digest of
+	// but doesn't download to disk or record in hashfs time.
+	AuxiliaryLogOutputDirs []string
+
 	// If Restat is true,
 	// output files may be used only for inputs. i.e.
 	// output files would not be produced if they would be the same
@@ -280,12 +291,13 @@ func (c *Cmd) AllInputs() []string {
 
 // AllOutputs returns all outputs of the cmd.
 func (c *Cmd) AllOutputs() []string {
-	if c.Depfile == "" {
-		return c.Outputs
+	outputs := make([]string, 0, len(c.Outputs)+1+len(c.AuxiliaryLogOutputFiles)+len(c.AuxiliaryLogOutputDirs))
+	outputs = append(outputs, c.Outputs...)
+	if c.Depfile != "" {
+		outputs = append(outputs, c.Depfile)
 	}
-	outputs := make([]string, len(c.Outputs)+1)
-	copy(outputs, c.Outputs)
-	outputs[len(outputs)-1] = c.Depfile
+	outputs = append(outputs, c.AuxiliaryLogOutputFiles...)
+	outputs = append(outputs, c.AuxiliaryLogOutputDirs...)
 	return outputs
 }
 
@@ -808,6 +820,19 @@ func (c *Cmd) RemoteFallbackResult() (*rpb.ActionResult, error) {
 	return c.remoteFallbackResult, c.remoteFallbackError
 }
 
+// IsAuxiliary checks if the name is an auxiliary output.
+func (c *Cmd) IsAuxiliary(name string) bool {
+	// name is exec-root relative path.
+	// AuxiliaryLogOutputFiles/Dirs are also exec-root relative paths.
+	if slices.Contains(c.AuxiliaryLogOutputFiles, name) {
+		return true
+	}
+	if slices.Contains(c.AuxiliaryLogOutputDirs, name) {
+		return true
+	}
+	return false
+}
+
 // entriesFromResult returns output file entries and additional entries for the cmd and result.
 // output file entries will be recorded with cmdhash.
 // additional output file entries will be recorded without cmdhash.
@@ -849,7 +874,7 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 		}
 		fname := filepath.ToSlash(filepath.Join(c.Dir, s.Path))
 		mode := fs.FileMode(0644) | fs.ModeSymlink
-		entries = append(entries, hashfs.UpdateEntry{
+		ent := hashfs.UpdateEntry{
 			Name: fname,
 			Entry: &merkletree.Entry{
 				Name:   fname,
@@ -857,20 +882,28 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			},
 			Mode:        mode,
 			ModTime:     updatedTime,
-			CmdHash:     c.CmdHash,
 			Action:      c.actionDigest,
 			UpdatedTime: updatedTime,
 			IsChanged:   true,
-		})
+		}
+		if !c.outfiles[fname] {
+			// don't set cmdhash
+			additionalEntries = append(additionalEntries, ent)
+			continue
+		}
+		ent.CmdHash = c.CmdHash
+		entries = append(entries, ent)
 	}
 	for _, d := range c.actionResult.GetOutputDirectories() {
 		// It just needs to add the directories here because it assumes that they have already been expanded by ninja State.
 		dname := filepath.ToSlash(filepath.Join(c.Dir, d.Path))
 		mode := fs.FileMode(0755) | fs.ModeDir
-		entries = append(entries, hashfs.UpdateEntry{
+		treeDigest := digest.FromProto(d.GetTreeDigest())
+		ent := hashfs.UpdateEntry{
 			Name: dname,
 			Entry: &merkletree.Entry{
 				Name: dname,
+				Data: digest.NewData(nil, treeDigest),
 			},
 			Mode:        mode,
 			ModTime:     updatedTime,
@@ -878,7 +911,13 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			Action:      c.actionDigest,
 			UpdatedTime: updatedTime,
 			IsChanged:   true,
-		})
+		}
+		if !c.outfiles[dname] {
+			// don't set cmdhash
+			additionalEntries = append(additionalEntries, ent)
+			continue
+		}
+		entries = append(entries, ent)
 	}
 	return entries, additionalEntries
 }
@@ -901,15 +940,40 @@ func (c *Cmd) RecordOutputs(ctx context.Context, ds hashfs.DataSource, now time.
 	if err != nil {
 		return fmt.Errorf("failed to update hashfs from remote: %w", err)
 	}
-	if len(additionalEntries) == 0 {
-		return nil
+	if len(additionalEntries) > 0 {
+		// additional entries (e.g. auxiliary outputs) are not recorded with cmdhash.
+		additionalEntries = c.computeOutputEntries(additionalEntries, now, nil)
+		err = c.HashFS.Update(ctx, c.ExecRoot, additionalEntries)
+		if err != nil {
+			return fmt.Errorf("failed to update hashfs from remote (additional inputs): %w", err)
+		}
 	}
-	additionalEntries = c.computeOutputEntries(additionalEntries, now, nil)
-	err = c.HashFS.Update(ctx, c.ExecRoot, additionalEntries)
-	if err != nil {
-		return fmt.Errorf("failed to update hashfs from remote[additional]: %w", err)
-	}
+
 	return nil
+}
+
+// RecordAuxiliaryOutputDigests computes and records auxiliary logs.
+func (c *Cmd) RecordAuxiliaryOutputDigests(ctx context.Context, ds hashfs.DataSource, now time.Time) {
+	if c.AuxiliaryOutputDigests == nil {
+		c.AuxiliaryOutputDigests = make(map[string]digest.Digest)
+	}
+	// helper to get digest
+	getDigest := func(fnames []string) {
+		if len(fnames) == 0 {
+			return
+		}
+		ents, err := c.HashFS.Entries(ctx, c.ExecRoot, fnames)
+		if err != nil {
+			clog.Warningf(ctx, "failed to get entries for auxiliary outputs %q: %v", fnames, err)
+			return
+		}
+		for _, ent := range ents {
+			c.AuxiliaryOutputDigests[ent.Name] = ent.Data.Digest()
+		}
+	}
+
+	getDigest(c.AuxiliaryLogOutputFiles)
+	getDigest(c.AuxiliaryLogOutputDirs)
 }
 
 func retrieveLocalOutputEntries(ctx context.Context, hfs *hashfs.HashFS, root string, inputs []string) []hashfs.UpdateEntry {

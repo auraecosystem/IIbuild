@@ -16,6 +16,24 @@
       "message": "l.file.Equal(other.file) \u0026\u0026\n?",
       "revId": "7e5f960f1ffd6c0329edc6dd7e6e64ef5a076b6a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ceae8f6d_ca0cfd4c",
+        "filename": "gong/gn/syntax/location.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-04T02:02:18Z",
+      "side": 1,
+      "message": "Oops, thanks for catching that.",
+      "parentUuid": "473bfe7b_953474f0",
+      "revId": "7e5f960f1ffd6c0329edc6dd7e6e64ef5a076b6a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,4 @@
+rule cxx
+  command = clang++ -c $in -o $out
+
+build out.o: cxx in.cc

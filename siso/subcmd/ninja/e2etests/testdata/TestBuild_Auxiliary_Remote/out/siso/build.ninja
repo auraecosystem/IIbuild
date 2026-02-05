@@ -1,0 +1,9 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+rule cxx
+  command = cp $in $out && touch aux.out && mkdir -p aux_dir
+
+build out.o: cxx ../../in.cc
+build all: phony out.o

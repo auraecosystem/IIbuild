@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d853ebc7_03fa0c44",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 191,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-02-05T06:44:38Z",
+      "side": 1,
+      "message": "Add explanation for the case when this is nil?",
+      "range": {
+        "startLine": 191,
+        "startChar": 4,
+        "endLine": 191,
+        "endChar": 19
+      },
+      "revId": "e6177f8cb9c01f3ced217252b1a64f592f98e73e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c8c5eae9_ef30a3a1",
+        "filename": "siso/docs/starlark_config.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 224,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-02-05T06:44:38Z",
+      "side": 1,
+      "message": "Do we have the case where we don\u0027t need input_root_absolute_path but also we cannot canonicalize dir?",
+      "revId": "e6177f8cb9c01f3ced217252b1a64f592f98e73e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

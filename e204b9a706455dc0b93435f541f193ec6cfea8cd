@@ -1,0 +1,208 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "54e888ab_0695be53",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "we expect caller does this with ctx.fs.canonpath",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5a6b43c2_adcacdc4",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 176,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "we expect caller does this with ctx.fs.canonpath",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc9d0eac_1330e6c0",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 84,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "auxTreeBytes, err :\u003d\n?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "173b4126_baf24151",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "if gotErr :\u003d err !\u003d nil; gotErr !\u003d tc.wantErr {\n?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3b239a87_f13b8635",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "maybe just fine to compare auxiliary_outputs section once without parsing?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f179a516_723a8f5e",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "(name, wantDigest string)\n\nbtw, looks like assert?\ngo/go-style/decisions#assert",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "53a8eb6f_aa913dc2",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "if gotDigest :\u003d logs[name]; gotDigest !\u003d wantDigest {\n\nwould be fine?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1027ca8b_fb8ef2fa",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "looks like assert?\ngo/go-style/decisions#assert",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b07bc2ab_9be98324",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "check len(logs) \u003d\u003d 2 ?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6f49905d_3db1114a",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "out/siso/aux_missing.out\n?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af9a47fc_133e841d",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "out/siso/aux_missing_dir/\n?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c67d62e1_8c83b3e3",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-05T05:44:41Z",
+      "side": 1,
+      "message": "check \"out.o\", \"out/siso/out.o\" ?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

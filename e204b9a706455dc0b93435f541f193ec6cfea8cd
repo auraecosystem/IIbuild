@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1e1f11ef_3a4837ce",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "54e888ab_0695be53",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5a6b43c2_adcacdc4",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-05T05:44:41Z",
       "side": 1,
       "message": "we expect caller does this with ctx.fs.canonpath",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "30e75f60_a5e0d79b",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 176,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5a6b43c2_adcacdc4",
       "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d5fc310e_dc425254",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 84,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fc9d0eac_1330e6c0",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "173b4126_baf24151",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-02-05T05:44:41Z",
       "side": 1,
       "message": "if gotErr :\u003d err !\u003d nil; gotErr !\u003d tc.wantErr {\n?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b438225a_62999d05",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "Nice! didn\u0027t know can do this in Go, thanks for sharing!",
+      "parentUuid": "173b4126_baf24151",
       "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -86,6 +158,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6aeae15e_3ff37899",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3b239a87_f13b8635",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f179a516_723a8f5e",
@@ -99,6 +189,24 @@
       "writtenOn": "2026-02-05T05:44:41Z",
       "side": 1,
       "message": "(name, wantDigest string)\n\nbtw, looks like assert?\ngo/go-style/decisions#assert",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b8acefbd_51d0b47d",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "ack. not applicable anymore, changed to compare the whole section.",
+      "parentUuid": "f179a516_723a8f5e",
       "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -120,6 +228,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "dd7d5e59_6773c56b",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "Not applicable anymore, changed to compare string directly without parsing.",
+      "parentUuid": "53a8eb6f_aa913dc2",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1027ca8b_fb8ef2fa",
@@ -133,6 +259,24 @@
       "writtenOn": "2026-02-05T05:44:41Z",
       "side": 1,
       "message": "looks like assert?\ngo/go-style/decisions#assert",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "671e7e97_029143d9",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "ack. not applicable anymore, changed to compare the whole section.",
+      "parentUuid": "1027ca8b_fb8ef2fa",
       "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -154,6 +298,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d7e88e0b_d0190ae8",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "removed parsing and compare section directly.",
+      "parentUuid": "b07bc2ab_9be98324",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6f49905d_3db1114a",
@@ -167,6 +329,24 @@
       "writtenOn": "2026-02-05T05:44:41Z",
       "side": 1,
       "message": "out/siso/aux_missing.out\n?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d622967b_8b7917a7",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "I was trying to make the test closer to the clang crash report case as they write things to out/ instead of out/siso, but it doesn\u0027t make too big of a difference, changed everything to out/siso",
+      "parentUuid": "6f49905d_3db1114a",
       "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -201,6 +381,42 @@
       "writtenOn": "2026-02-05T05:44:41Z",
       "side": 1,
       "message": "check \"out.o\", \"out/siso/out.o\" ?",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8f98bdaf_7bb65812",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "removed parsing and compare section directly.",
+      "parentUuid": "c67d62e1_8c83b3e3",
+      "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aab23bdd_0a73d86c",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T07:01:14Z",
+      "side": 1,
+      "message": "removed parsing and compare section directly.",
+      "parentUuid": "af9a47fc_133e841d",
       "revId": "e204b9a706455dc0b93435f541f193ec6cfea8cd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -153,10 +153,12 @@ type Cmd struct {
 
 	// AuxiliaryLogOutputFiles are output files that siso explicitly logs digest of
 	// but doesn't download to disk or record in hashfs time.
+	// They are relative to ExecRoot.
 	AuxiliaryLogOutputFiles []string
 
 	// AuxiliaryLogOutputDirs are output directories that siso explicitly logs digest of
 	// but doesn't download to disk or record in hashfs time.
+	// They are relative to ExecRoot.
 	AuxiliaryLogOutputDirs []string
 
 	// If Restat is true,
@@ -976,13 +978,13 @@ func (c *Cmd) RecordAuxiliaryOutputDigests(ctx context.Context, result *rpb.Acti
 	for _, file := range result.OutputFiles {
 		fname := filepath.ToSlash(filepath.Join(c.Dir, file.Path))
 		if c.IsAuxiliary(fname) {
-			c.AuxiliaryOutputDigests[fname] = digest.FromProto(file.Digest)
+			c.AuxiliaryOutputDigests[file.Path] = digest.FromProto(file.Digest)
 		}
 	}
 	for _, dir := range result.OutputDirectories {
 		dname := filepath.ToSlash(filepath.Join(c.Dir, dir.Path))
 		if c.IsAuxiliary(dname) {
-			c.AuxiliaryOutputDigests[dname+"/"] = digest.FromProto(dir.TreeDigest)
+			c.AuxiliaryOutputDigests[dir.Path+"/"] = digest.FromProto(dir.TreeDigest)
 		}
 	}
 }

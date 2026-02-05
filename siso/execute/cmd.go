@@ -153,10 +153,12 @@ type Cmd struct {
 
 	// AuxiliaryLogOutputFiles are output files that siso explicitly logs digest of
 	// but doesn't download to disk or record in hashfs time.
+	// They are relative to ExecRoot.
 	AuxiliaryLogOutputFiles []string
 
 	// AuxiliaryLogOutputDirs are output directories that siso explicitly logs digest of
 	// but doesn't download to disk or record in hashfs time.
+	// They are relative to ExecRoot.
 	AuxiliaryLogOutputDirs []string
 
 	// If Restat is true,

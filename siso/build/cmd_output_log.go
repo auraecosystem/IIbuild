@@ -112,21 +112,20 @@ func (c *cmdOutputLog) Msg(width int, console, verboseFailure bool) string {
 		return ""
 	}
 	var sb strings.Builder
-	cmdStdoutStderr := func() {
-		if console {
+	appendOutputs := func() {
+		if !console {
 			// for console action, stdout/stderr already printed out.
-			return
-		}
-		if len(c.stdout) > 0 {
-			fmt.Fprintf(&sb, "stdout:\n%s", string(c.stdout))
-			if c.stdout[len(c.stdout)-1] != '\n' {
-				fmt.Fprintf(&sb, "\n")
+			if len(c.stdout) > 0 {
+				fmt.Fprintf(&sb, "stdout:\n%s", string(c.stdout))
+				if c.stdout[len(c.stdout)-1] != '\n' {
+					fmt.Fprintf(&sb, "\n")
+				}
 			}
-		}
-		if len(c.stderr) > 0 {
-			fmt.Fprintf(&sb, "stderr:\n%s", string(c.stderr))
-			if c.stderr[len(c.stderr)-1] != '\n' {
-				fmt.Fprintf(&sb, "\n")
+			if len(c.stderr) > 0 {
+				fmt.Fprintf(&sb, "stderr:\n%s", string(c.stderr))
+				if c.stderr[len(c.stderr)-1] != '\n' {
+					fmt.Fprintf(&sb, "\n")
+				}
 			}
 		}
 		if len(c.auxiliaryOutputs) > 0 {
@@ -138,8 +137,8 @@ func (c *cmdOutputLog) Msg(width int, console, verboseFailure bool) string {
 	}
 
 	if c.result == cmdOutputResultSUCCESS {
-		// just print stdout/stderr for success result
-		cmdStdoutStderr()
+		// just print stdout/stderr/auxiliary output digests for success result
+		appendOutputs()
 		return sb.String()
 	}
 
@@ -174,7 +173,7 @@ func (c *cmdOutputLog) Msg(width int, console, verboseFailure bool) string {
 	if c.sisoRule != "" {
 		fmt.Fprintf(&sb, "siso_rule: %s\n", c.sisoRule)
 	}
-	cmdStdoutStderr()
+	appendOutputs()
 	return sb.String()
 }
 

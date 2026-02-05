@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d69d15ea_b40f7ed3",
+        "filename": "siso/subcmd/fetch/fetch.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 191,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-05T04:59:33Z",
+      "side": 1,
+      "message": "Do we have an existing test file for the fetch commands?",
+      "range": {
+        "startLine": 191,
+        "startChar": 1,
+        "endLine": 191,
+        "endChar": 5
+      },
+      "revId": "5f8a2685e5154dcd150bba76a365e9d55c1bd87e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

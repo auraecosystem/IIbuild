@@ -70,11 +70,12 @@ type Option struct {
 
 	FSMonitor FSMonitor
 
-	DataSource  DataSource
-	OutputLocal OutputLocalFunc
-	Ignore      IgnoreFunc
-	CogFS       *cogutil.Client
-	ArtFS       *artfsutil.Client
+	DataSource      DataSource
+	OutputLocal     OutputLocalFunc
+	OutputLocalLazy bool
+	Ignore          IgnoreFunc
+	CogFS           *cogutil.Client
+	ArtFS           *artfsutil.Client
 
 	SetStateLogger io.Writer // capture SetState log for test
 }
@@ -279,13 +280,16 @@ type initialEntryStates struct {
 	keepTainted bool
 
 	// counters
-	neq         atomic.Int64
-	nnew        atomic.Int64
-	nnotexist   atomic.Int64
-	nfail       atomic.Int64
-	ninvalidate atomic.Int64
+	neq           atomic.Int64
+	nnew          atomic.Int64
+	nnotexist     atomic.Int64
+	nfail         atomic.Int64
+	ninvalidate   atomic.Int64
+	nlazydownload atomic.Int64
 
 	dirty atomic.Bool
+
+	outputLocalLazy bool
 }
 
 // prepare prepares alloc/missingDigests/missingOutputs from state.
@@ -403,6 +407,12 @@ func (ies *initialEntryStates) initNotExist(ctx context.Context, es *entryState)
 	}
 	// recorded as output file, but missing on disk.
 	if es.ent.Local || ies.outputLocal(ctx, es.ent.Name) {
+		if ies.outputLocalLazy && !es.ent.Local {
+			ies.nlazydownload.Add(1)
+			ies.initStateEntry(ctx, es, time.Time{})
+			clog.Infof(ctx, "lazy download output-needed file: %q", es.ent.Name)
+			return
+		}
 		// command output file that is needed on the disk doesn't exist on the disk.
 		// need to forget to trigger steps for the output. b/298523549
 		es.e.err = fs.ErrNotExist
@@ -696,12 +706,13 @@ func (ies *initialEntryStates) triggerDigestCalculation(ctx context.Context, hfs
 
 // info returns info of the entryStates initialization.
 func (ies *initialEntryStates) info() string {
-	return fmt.Sprintf("eq:%d new:%d not-exist:%d fail:%d invalidate:%d missingOutputs:%d missingDigests:%d",
+	return fmt.Sprintf("eq:%d new:%d not-exist:%d fail:%d invalidate:%d lazy:%d missingOutputs:%d missingDigests:%d",
 		ies.neq.Load(),
 		ies.nnew.Load(),
 		ies.nnotexist.Load(),
 		ies.nfail.Load(),
 		ies.ninvalidate.Load(),
+		ies.nlazydownload.Load(),
 		len(ies.missingOutputs),
 		len(ies.missingDigests))
 }
@@ -739,14 +750,15 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 			fsm = f
 		}
 	}
-	initial := new(initialEntryStates)
-	initial.fsm = fsm
-	initial.ignore = hfs.opt.Ignore
-	initial.outputLocal = hfs.opt.OutputLocal
-	initial.dataSource = hfs.opt.DataSource
-	initial.osfs = hfs.OS
-	initial.keepTainted = hfs.opt.KeepTainted
-
+	initial := &initialEntryStates{
+		fsm:             fsm,
+		outputLocal:     hfs.opt.OutputLocal,
+		outputLocalLazy: hfs.opt.OutputLocalLazy,
+		dataSource:      hfs.opt.DataSource,
+		ignore:          hfs.opt.Ignore,
+		osfs:            hfs.OS,
+		keepTainted:     hfs.opt.KeepTainted,
+	}
 	initial.prepare(ctx, state)
 
 	var err error

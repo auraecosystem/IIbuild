@@ -105,6 +105,9 @@ type HashFS struct {
 	// records missing outputs to make hashfs non-clean when missing
 	// outputs exists, so trigger rebuilds b/374179435
 	missingOutputs sync.Map
+
+	// lazyGroup waits for background download.
+	lazyGroup errgroup.Group
 }
 
 // New creates a HashFS.
@@ -118,6 +121,7 @@ func New(ctx context.Context, opt Option) (*HashFS, error) {
 	if opt.DataSource == nil {
 		opt.DataSource = noDataSource{}
 	}
+	opt.OutputLocalLazy = opt.OutputLocalLazy && opt.OutputLocal != nil
 	fsys := &HashFS{
 		opt:       opt,
 		directory: &directory{isRoot: true},
@@ -268,7 +272,7 @@ func (hfs *HashFS) Close(ctx context.Context) error {
 		return err
 	}
 	clog.Infof(ctx, "Saved fs state in %s", hfs.opt.StateFile)
-	return nil
+	return hfs.lazyGroup.Wait()
 }
 
 // IsClean returns whether hashfs is clean for buildTargets (i.e. sync with local disk).
@@ -2733,4 +2737,48 @@ func waitUntilModTime(ctx context.Context, fullname string, mtime time.Time) err
 		}
 	}
 	return fmt.Errorf("future mtime on %s: mtime=%s now=%s %s", fullname, mtime, started, now)
+}
+
+// BackgroundDownload downloads entries in background.
+func (hfs *HashFS) BackgroundDownload(ctx context.Context, root string, filenames []string) {
+	if len(filenames) == 0 {
+		return
+	}
+	ctx, span := trace.NewSpan(ctx, "background-download")
+	// span.Close() should be called when all downloads are done?
+	// but since we return immediately, we can't easily close it at the end of all.
+	// We might want to just close it here as "scheduled".
+	defer span.Close(nil)
+	clog.Infof(ctx, "background download %d entries", len(filenames))
+	for _, fname := range filenames {
+		hfs.lazyGroup.Go(func() error {
+			fi, err := hfs.Stat(ctx, root, fname)
+			if err != nil {
+				// failed to find entry?
+				clog.Warningf(ctx, "failed to find entry for background download %s: %v", fname, err)
+				return err
+			}
+			e := fi.e
+			err = ForgetMissingsSemaphore.Do(ctx, func(ctx context.Context) error {
+				src := e.src
+				if src == nil {
+					return nil
+				}
+				buf, err := digest.DataToBytes(ctx, digest.NewData(src, e.d))
+				if err != nil {
+					return err
+				}
+				// TODO: check if it is still needed?
+				// e.src might be changed if it is updated by other steps??
+				// but e is *entry in state (not yet attached to directory), so it is safe?
+				// and it is only used for initial state loading.
+				return hfs.OS.WriteFile(ctx, fname, buf, e.mode)
+			})
+			if err != nil {
+				clog.Warningf(ctx, "failed to background download %s: %v", fname, err)
+			}
+			return err
+		})
+	}
+	clog.Infof(ctx, "background download scheduled")
 }

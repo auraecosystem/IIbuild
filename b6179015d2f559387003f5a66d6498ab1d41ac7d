@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f0021929_8f09d5dd",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 162,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-06T05:22:38Z",
+      "side": 1,
+      "message": "I\u0027d like to avoid passing *Target to the resolver in a followup so that is only allowed to read info from the target, not write directly",
+      "parentUuid": "8d9a5757_1bb66836",
+      "range": {
+        "startLine": 162,
+        "startChar": 0,
+        "endLine": 162,
+        "endChar": 35
+      },
+      "revId": "b6179015d2f559387003f5a66d6498ab1d41ac7d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ae3d46be_1e133c73",
@@ -41,6 +65,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "40e8d107_52fd87f2",
+        "filename": "gong/gn/build/analysis/target.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 148,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-06T05:22:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ae3d46be_1e133c73",
+      "revId": "b6179015d2f559387003f5a66d6498ab1d41ac7d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9e5f0c5d_4cd1da00",
@@ -54,6 +96,24 @@
       "writtenOn": "2026-02-06T04:59:43Z",
       "side": 1,
       "message": "no need to use some gong error type?",
+      "revId": "b6179015d2f559387003f5a66d6498ab1d41ac7d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "affbc1e7_583aa474",
+        "filename": "gong/gn/build/analysis/target_functions.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-06T05:22:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9e5f0c5d_4cd1da00",
       "revId": "b6179015d2f559387003f5a66d6498ab1d41ac7d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -460,6 +460,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		ReproxyAddr:           c.reproxyAddr,
 		ActionSalt:            actionSaltBytes,
 		OutputLocal:           build.OutputLocalFunc(c.fsopt.OutputLocal),
+		OutputLocalLazy:       c.fsopt.OutputLocalLazy,
 		Cache:                 cache,
 		FailureSummaryWriter:  logWriters.failureSummaryWriter,
 		FailedCommandsWriter:  logWriters.failedCommandsWriter,
@@ -497,10 +498,11 @@ func defaultCacheDir() string {
 // initOutputLocal returns a function that determines whether a given file
 // should be outputted locally based on the chosen strategy. This is used to
 // control which files are downloaded from the remote cache.
-func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) bool, error) {
+// It also returns whether to use lazy download.
+func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) bool, bool, error) {
 	switch outputLocalStrategy {
 	case "full":
-		return func(context.Context, string) bool { return true }, nil
+		return func(context.Context, string) bool { return true }, false, nil
 	case "greedy":
 		return func(ctx context.Context, fname string) bool {
 			// Note: d. wil be downloaded to get deps anyway,
@@ -510,7 +512,7 @@ func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) 
 				return false
 			}
 			return true
-		}, nil
+		}, false, nil
 	case "minimum":
 		return func(ctx context.Context, fname string) bool {
 			// force to output local for inputs
@@ -522,9 +524,11 @@ func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) 
 				return true
 			}
 			return false
-		}, nil
+		}, false, nil
+	case "lazy":
+		return func(context.Context, string) bool { return true }, true, nil
 	default:
-		return nil, fmt.Errorf("unknown output local strategy: %q. should be full/greedy/minimum", outputLocalStrategy)
+		return nil, false, fmt.Errorf("unknown output local strategy: %q. should be full/greedy/minimum/lazy", outputLocalStrategy)
 	}
 }
 

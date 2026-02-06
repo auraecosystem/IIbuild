@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d17855b_ff4c1768",
+        "filename": "siso/build/cmd_output_log.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-06T04:11:23Z",
+      "side": 1,
+      "message": "why cmdAuxiliary handles c.stderr?",
+      "revId": "e43282439f767703ddc37e4aa456ecd6bd242bca",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

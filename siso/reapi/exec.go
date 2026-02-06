@@ -40,6 +40,9 @@ func (c *Client) ExecuteAndWait(ctx context.Context, req *rpb.ExecuteRequest, op
 			Priority: int32(c.opt.ExecutionPriority),
 		}
 	}
+	var lastStage rpb.ExecutionStage_Value
+	waitStart := time.Now()
+	var waitDuration time.Duration
 
 	var opName string
 	var waitReq *rpb.WaitExecutionRequest
@@ -94,7 +97,21 @@ retryLoop:
 					if err != nil {
 						clog.Warningf(ctx, "failed to unmarshal metadata: %v", err)
 					} else {
-						clog.Infof(ctx, "operation stage: %v %s", metadata.GetStage(), ongoingDetails(metadata.GetPartialExecutionMetadata()))
+						stage := metadata.GetStage()
+						clog.Infof(ctx, "operation stage: %v -> %v %s", lastStage, stage, ongoingDetails(metadata.GetPartialExecutionMetadata()))
+						switch stage {
+						case rpb.ExecutionStage_QUEUED:
+							// https://github.com/bazelbuild/remote-apis/blob/v2.3.0/build/bazel/remote/execution/v2/remote_execution.proto#L1383
+							// an operation MAY transition from the EXECUTING stage back to QUEUED in case the hardware on which the operation executes fails.
+							if lastStage == rpb.ExecutionStage_EXECUTING {
+								waitStart = time.Now()
+							}
+						case rpb.ExecutionStage_EXECUTING:
+							if lastStage != rpb.ExecutionStage_EXECUTING {
+								waitDuration += time.Since(waitStart)
+							}
+						}
+						lastStage = stage
 						if log.V(1) {
 							clog.Infof(ctx, "operation metadata: %v", metadata)
 						}
@@ -178,6 +195,14 @@ retryLoop:
 			// on RBE worker.
 			err = fmt.Errorf("%w: %w", ErrBadPlatformContainerImage, err)
 		}
+	}
+	if status.Code(err) == codes.DeadlineExceeded || errors.Is(err, context.DeadlineExceeded) {
+		switch lastStage {
+		case rpb.ExecutionStage_EXECUTING, rpb.ExecutionStage_COMPLETED:
+		default:
+			waitDuration += time.Since(waitStart)
+		}
+		err = fmt.Errorf("stage=%v (wait=%s): %w", lastStage, waitDuration, err)
 	}
 	return opName, resp, err
 }

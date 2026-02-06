@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fd25369c_7240442b",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 167,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-06T04:36:43Z",
+      "side": 1,
+      "message": "Have you considered making `resolver` a method on `Target` itself? The call site here would then look like `target.resolve(b)`.",
+      "range": {
+        "startLine": 163,
+        "startChar": 0,
+        "endLine": 167,
+        "endChar": 35
+      },
+      "revId": "7cf352aa9185435b32735b1aab93bcaf35d2e235",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "88d0a0bf_235582ff",
+        "filename": "gong/gn/build/analysis/target_functions.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-06T04:36:43Z",
+      "side": 1,
+      "message": "It looks GN handles more extensions as headers.  e.g. .hh, .inc etc\nhttps://source.chromium.org/gn/gn/+/main:src/gn/source_file.cc?q\u003dSourceFile::SOURCE_H\u0026ss\u003dgn%2Fgn\n\nThere are test cases, too.\nhttps://source.chromium.org/gn/gn/+/main:src/gn/source_file_unittest.cc;l\u003d33-39?q\u003dSourceFile::SOURCE_H\u0026ss\u003dgn%2Fgn\n\nDoes it make sense to have a similar helper function to identify the source type?",
+      "range": {
+        "startLine": 77,
+        "startChar": 4,
+        "endLine": 77,
+        "endChar": 39
+      },
+      "revId": "7cf352aa9185435b32735b1aab93bcaf35d2e235",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

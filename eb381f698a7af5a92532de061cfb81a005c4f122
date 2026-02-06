@@ -229,6 +229,30 @@
       },
       "revId": "eb381f698a7af5a92532de061cfb81a005c4f122",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f20dbf46_aeb3fa0d",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-06T04:47:52Z",
+      "side": 1,
+      "message": "Why does it need to reset the waitStart? Is it to calculate only wait duration excluding the execution phase when the transition back happens?\n\nI\u0027m not sure how often it\u0027s expected to happen.\nBut, I wonder Siso should just keep `waitStart` as is and always calculate `waitDuration \u003d time.Since(waitStart)` when transitioning to EXECUTING stage.",
+      "parentUuid": "3651ff94_4efd9708",
+      "range": {
+        "startLine": 102,
+        "startChar": 0,
+        "endLine": 106,
+        "endChar": 8
+      },
+      "revId": "eb381f698a7af5a92532de061cfb81a005c4f122",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

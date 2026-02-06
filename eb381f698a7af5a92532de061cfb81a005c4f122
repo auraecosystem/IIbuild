@@ -253,6 +253,30 @@
       },
       "revId": "eb381f698a7af5a92532de061cfb81a005c4f122",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b215eb6a_35f5be26",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-06T04:50:13Z",
+      "side": 1,
+      "message": "because it started waiting in queue again?\n\n```\n|--- QUEUED-- EXEUCTING -- QUEUED -- EXECUTING -- COMPLETED\n\u003c---wait-----\u003e             \u003c--wait--\u003e\n```",
+      "parentUuid": "f20dbf46_aeb3fa0d",
+      "range": {
+        "startLine": 102,
+        "startChar": 0,
+        "endLine": 106,
+        "endChar": 8
+      },
+      "revId": "eb381f698a7af5a92532de061cfb81a005c4f122",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

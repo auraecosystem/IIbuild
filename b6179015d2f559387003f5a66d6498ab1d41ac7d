@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8d9a5757_1bb66836",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 162,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-06T05:08:46Z",
+      "side": 1,
+      "message": "nit: Does it make sense to set the outFile in `target.resolve()`?",
+      "range": {
+        "startLine": 162,
+        "startChar": 0,
+        "endLine": 162,
+        "endChar": 35
+      },
+      "revId": "b6179015d2f559387003f5a66d6498ab1d41ac7d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ae3d46be_1e133c73",
         "filename": "gong/gn/build/analysis/target.go",
         "patchSetId": 7

@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae3d46be_1e133c73",
+        "filename": "gong/gn/build/analysis/target.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 148,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-06T04:59:43Z",
+      "side": 1,
+      "message": "better to report what is not a target?\n\nno need to use some gong\u0027s error type?",
+      "revId": "b6179015d2f559387003f5a66d6498ab1d41ac7d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9e5f0c5d_4cd1da00",
+        "filename": "gong/gn/build/analysis/target_functions.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-06T04:59:43Z",
+      "side": 1,
+      "message": "no need to use some gong error type?",
+      "revId": "b6179015d2f559387003f5a66d6498ab1d41ac7d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

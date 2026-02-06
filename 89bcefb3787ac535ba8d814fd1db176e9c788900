@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b31fab2_4b68fc12",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-06T05:02:25Z",
+      "side": 1,
+      "message": "(On-blocking the submission, since we are probably discussing about an niche edge case.)",
+      "revId": "89bcefb3787ac535ba8d814fd1db176e9c788900",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

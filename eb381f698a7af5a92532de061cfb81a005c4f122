@@ -301,6 +301,30 @@
       },
       "revId": "eb381f698a7af5a92532de061cfb81a005c4f122",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ef23fb85_b35c4624",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-06T05:02:25Z",
+      "side": 1,
+      "message": "\u003e because it started waiting in queue again?\n\nYeah, I understand why you calculate it in this way. But, I wonder if it just confuses people because you need to understand this transition back may happen and the code also excludes the \"previous\" execution stage(s). If it\u0027s just for an error message purpose, we could say something like \"pre-execution stage\"?\n\nWhen a timeout happens, the queue time isn\u0027t only interesting information. \nProbably, we want to know:\n1) (current) execution stage duration\n2) pre-execution stage duration: queue stage(s) + previous executing stage(s)\n\nYou could break down 2) to 2.1) total queue time, 2.2) total previous executing time. But, I guess it\u0027s too much.",
+      "parentUuid": "9be6f30b_17cf362c",
+      "range": {
+        "startLine": 102,
+        "startChar": 0,
+        "endLine": 106,
+        "endChar": 8
+      },
+      "revId": "eb381f698a7af5a92532de061cfb81a005c4f122",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

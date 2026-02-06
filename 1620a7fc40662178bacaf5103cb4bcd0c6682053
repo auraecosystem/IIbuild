@@ -22,6 +22,30 @@
       },
       "revId": "1620a7fc40662178bacaf5103cb4bcd0c6682053",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "df778dcf_acb92d41",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-06T03:07:26Z",
+      "side": 1,
+      "message": "I think no need to check the last stage is queued.\ne.g. We\u0027ll count as queue duration when it get EXECUTING in the first metadata.",
+      "parentUuid": "720efdf5_172e3753",
+      "range": {
+        "startLine": 110,
+        "startChar": 7,
+        "endLine": 110,
+        "endChar": 46
+      },
+      "revId": "1620a7fc40662178bacaf5103cb4bcd0c6682053",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

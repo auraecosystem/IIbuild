@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "27d5b6c3_b0fc3b44",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-06T02:50:46Z",
+      "side": 1,
+      "message": "at this point, execution is not started, so consider it is queue (not strictly in RBE queue, but more like waiting time before starting execution on RBE worker)",
+      "parentUuid": "46880d18_2d20edd3",
+      "range": {
+        "startLine": 44,
+        "startChar": 0,
+        "endLine": 44,
+        "endChar": 25
+      },
+      "revId": "eb381f698a7af5a92532de061cfb81a005c4f122",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "9f838b22_46564471",
         "filename": "siso/reapi/exec.go",
         "patchSetId": 1
@@ -54,6 +78,30 @@
       "writtenOn": "2026-02-06T02:46:56Z",
       "side": 1,
       "message": "What does this mean? The last stage was executing. But the current stage is back to queued for some reason?",
+      "range": {
+        "startLine": 102,
+        "startChar": 0,
+        "endLine": 106,
+        "endChar": 8
+      },
+      "revId": "eb381f698a7af5a92532de061cfb81a005c4f122",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62c34baf_7eeb18d9",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-06T02:50:46Z",
+      "side": 1,
+      "message": "yeah.\n\nhttps://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/remote_execution.proto#L1635\n\n\u003e For example, an operation MAY transition from the EXECUTING stage back to QUEUED in case the hardware on which the operation executes fails.",
+      "parentUuid": "9f838b22_46564471",
       "range": {
         "startLine": 102,
         "startChar": 0,

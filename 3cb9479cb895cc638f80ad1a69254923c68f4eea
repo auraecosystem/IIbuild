@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "051de44d_12249a65",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 321,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-06T04:10:37Z",
+      "side": 1,
+      "message": "for _, name :\u003d range slices.Sorted(maps.Keys(step.cmd.AuxiliaryOutputDigests)) {\n\n?\nhttps://pkg.go.dev/iter#hdr-Standard_Library_Usage",
+      "revId": "3cb9479cb895cc638f80ad1a69254923c68f4eea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

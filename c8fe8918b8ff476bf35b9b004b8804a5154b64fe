@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "829b007d_eea2bf7b",
+        "filename": "siso/build/buildconfig/star_cmd_actions.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-06T02:53:50Z",
+      "side": 1,
+      "message": "That\u0027s a great question, just tested it out, it will prevent the outputs from being recorded by hashfs because we have these lines in processing results:\n\n\t\tif c.IsAuxiliary(fname) {\n\t\t\tcontinue\n\t\t}\n\t\t\nChanged them to:\n\n\t\tif c.IsAuxiliary(fname) \u0026\u0026 !c.outfiles[fname] {\n\t\t\tcontinue\n\t\t}\n\nThat should make sure we prioritize real outputs over auxiliary outputs.",
+      "parentUuid": "2f84d1c4_e989b3e2",
+      "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f298bb39_ab0ea498",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-05T08:03:47Z",
       "side": 1,
       "message": "FromBytes(\"out.o\", outContent)\n?",
+      "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0456a3cf_5ac3a543",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-06T02:53:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f298bb39_ab0ea498",
       "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1c27d13e_30efea4b",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-06T02:53:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5641412e_ed8882f7",
+      "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1db19aad_868ace05",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-02-05T08:03:47Z",
       "side": 1,
       "message": "FromBytes(\"aux-dir/file\", auxDirFileContent)\n?",
+      "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "382f6359_be7fe499",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-06T02:53:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1db19aad_868ace05",
       "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -86,6 +158,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "253b01fd_2796de63",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-06T02:53:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a9c30602_e82b8302",
+      "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cd9bc036_367d2e9e",
@@ -99,6 +189,24 @@
       "writtenOn": "2026-02-05T08:03:47Z",
       "side": 1,
       "message": "use raw string ltieral?\n\n```\nfmt.Sprintf(`auxiliary outputs:\nout/siso/aux.out\u003d%s\nout/siso/aux_dir/\u003d%s\n`, auxDigest.Digest(), auxTreeDigest.Digest())\n```\n\n?",
+      "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c4ceb263_6b27be22",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 138,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-06T02:53:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cd9bc036_367d2e9e",
       "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -120,6 +228,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b52619d1_102abf14",
+        "filename": "siso/subcmd/ninja/e2etests/testdata/TestBuild_Auxiliary_Remote/build/config/siso/main.star",
+        "patchSetId": 7
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-06T02:53:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e52b4d29_46c4b804",
+      "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "13743654_59fd4ce7",
@@ -133,6 +259,24 @@
       "writtenOn": "2026-02-05T08:03:47Z",
       "side": 1,
       "message": "ctx.fs.canonpath(\"./aux_dir\")\nctx.fs.canonpath(\"./aux_missing_dir\")\n\n?",
+      "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fadb346d_a8425e99",
+        "filename": "siso/subcmd/ninja/e2etests/testdata/TestBuild_Auxiliary_Remote/build/config/siso/main.star",
+        "patchSetId": 7
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-06T02:53:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "13743654_59fd4ce7",
       "revId": "c8fe8918b8ff476bf35b9b004b8804a5154b64fe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

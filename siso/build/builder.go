@@ -109,6 +109,9 @@ type Options struct {
 	// Clobber forces to rebuild ignoring existing generated files.
 	Clobber bool
 
+	// OutputLocalLazy enables lazy output local strategy.
+	OutputLocalLazy bool
+
 	// don't check slow termination.
 	FastExit bool
 
@@ -209,7 +212,8 @@ type Builder struct {
 
 	actionSalt []byte
 
-	outputLocal OutputLocalFunc
+	outputLocal     OutputLocalFunc
+	OutputLocalLazy bool // <--- Added this field
 
 	cacheSema *semaphore.Semaphore
 	cache     *Cache
@@ -365,6 +369,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		reapiclient:        opts.REAPIClient,
 
 		outputLocal:           opts.OutputLocal,
+		OutputLocalLazy:       opts.OutputLocalLazy,
 		cacheSema:             semaphore.New("cache", opts.Limits.Cache),
 		cache:                 opts.Cache,
 		failureSummaryWriter:  opts.FailureSummaryWriter,
@@ -1097,6 +1102,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		seen[o] = true
 	}
 
+	var lazyOutputs []string
 	clog.Infof(ctx, "outputs %d->%d", len(outputs), len(localOutputs))
 	defOutputs := step.def.Outputs(ctx)
 	// need to check against step.cmd.Outputs, not step.def.Outputs, since
@@ -1112,8 +1118,13 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			fullOut = filepath.Join(step.cmd.ExecRoot, out)
 		}
 		if b.outputLocal != nil && b.outputLocal(ctx, out) {
-			localOutputs = append(localOutputs, out)
-			local = true
+			if b.OutputLocalLazy {
+				lazyOutputs = append(lazyOutputs, out)
+				local = true
+			} else {
+				localOutputs = append(localOutputs, out)
+				local = true
+			}
 		} else {
 			// check if it already exists on local.
 			// if so, better to flush to the disk
@@ -1159,6 +1170,9 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		if err != nil {
 			return fmt.Errorf("failed to flush outputs to local: %w", err)
 		}
+	}
+	if len(lazyOutputs) > 0 {
+		b.hashFS.BackgroundDownload(ctx, step.cmd.ExecRoot, lazyOutputs)
 	}
 	return nil
 }

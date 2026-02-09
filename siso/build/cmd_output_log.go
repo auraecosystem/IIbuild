@@ -12,6 +12,7 @@ import (
 	"strings"
 
 	"go.chromium.org/build/siso/execute"
+	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/toolsupport/msvcutil"
 	"go.chromium.org/build/siso/ui"
 )
@@ -218,10 +219,22 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, cm
 	res.output = output
 	if len(cmd.AuxiliaryOutputDigests) > 0 {
 		for _, name := range slices.Sorted(maps.Keys(cmd.AuxiliaryOutputDigests)) {
-			res.auxiliaryOutputs = append(res.auxiliaryOutputs, fmt.Sprintf("%s=%s", name, cmd.AuxiliaryOutputDigests[name]))
+			digest := cmd.AuxiliaryOutputDigests[name]
+			msg := formatAuxiliaryOutput(name, digest)
+			res.auxiliaryOutputs = append(res.auxiliaryOutputs, msg)
 		}
 	}
 	return res
+}
+
+func formatAuxiliaryOutput(name string, d digest.Digest) string {
+	var cmdArgs []string
+	cmdArgs = append(cmdArgs, "siso", "fetch")
+	if strings.HasSuffix(name, "/") {
+		cmdArgs = append(cmdArgs, "-type=tree-extract")
+	}
+	cmdArgs = append(cmdArgs, d.String(), name)
+	return fmt.Sprintf("%s\t%s\t%s", name, d, strings.Join(cmdArgs, " "))
 }
 
 func (b *Builder) logOutput(cmdOutput *cmdOutputLog, console bool) string {

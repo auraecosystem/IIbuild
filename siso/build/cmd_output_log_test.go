@@ -119,7 +119,7 @@ build step: cxx "./foo.o"
 siso_rule: clang/cxx
 ../../third_party/llvm-build/Release+Asserts/bin/clang++ -c ../../base/base.cc
 auxiliary outputs:
-foo.d=e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0
+foo.d	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0	siso fetch e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0 foo.d
 `,
 		},
 	} {

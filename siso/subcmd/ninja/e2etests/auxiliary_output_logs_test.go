@@ -128,9 +128,9 @@ func TestBuild_Auxiliary_Remote(t *testing.T) {
 			}
 
 			wantAux := fmt.Sprintf(`auxiliary outputs:
-out/siso/aux.out=%s
-out/siso/aux_dir/=%s
-`, auxDigest.Digest(), auxTreeDigest.Digest())
+out/siso/aux.out	%s	siso fetch %s out/siso/aux.out
+out/siso/aux_dir/	%s	siso fetch -type=tree-extract %s out/siso/aux_dir/
+`, auxDigest.Digest(), auxDigest.Digest(), auxTreeDigest.Digest(), auxTreeDigest.Digest())
 			if !strings.Contains(outputLog.String(), wantAux) {
 				t.Errorf("output log missing expected auxiliary outputs:\n%s\n\ngot:\n%s", wantAux, outputLog.String())
 			}

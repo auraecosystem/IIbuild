@@ -315,7 +315,8 @@ func (b *Builder) outputFailureSummary(ctx context.Context, step *Step, err erro
 	if len(step.cmd.AuxiliaryOutputDigests) > 0 {
 		fmt.Fprintf(&buf, "auxiliary outputs:\n")
 		for _, name := range slices.Sorted(maps.Keys(step.cmd.AuxiliaryOutputDigests)) {
-			fmt.Fprintf(&buf, "%s=%s\n", name, step.cmd.AuxiliaryOutputDigests[name])
+			digest := step.cmd.AuxiliaryOutputDigests[name]
+			fmt.Fprintf(&buf, "%s\n", formatAuxiliaryOutput(name, digest))
 		}
 	}
 	fmt.Fprintf(&buf, "%v\n", err)

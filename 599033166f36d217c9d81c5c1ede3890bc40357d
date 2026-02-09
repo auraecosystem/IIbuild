@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0a2700c0_c12e4898",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-09T05:38:12Z",
+      "side": 1,
+      "message": "If this deadline exceeded error happens before any metadata was received, then this could be nil, do we need to check that?",
+      "range": {
+        "startLine": 97,
+        "startChar": 19,
+        "endLine": 97,
+        "endChar": 37
+      },
+      "revId": "599033166f36d217c9d81c5c1ede3890bc40357d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fdb308f5_b9c2cee5",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 190,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-09T05:38:12Z",
+      "side": 1,
+      "message": "could metadata here be nil?",
+      "range": {
+        "startLine": 190,
+        "startChar": 50,
+        "endLine": 190,
+        "endChar": 58
+      },
+      "revId": "599033166f36d217c9d81c5c1ede3890bc40357d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

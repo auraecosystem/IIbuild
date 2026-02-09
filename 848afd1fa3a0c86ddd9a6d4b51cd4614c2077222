@@ -33,6 +33,24 @@
       "message": "need this?\n\nor no need to use this for Prioritized too?",
       "revId": "848afd1fa3a0c86ddd9a6d4b51cd4614c2077222",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a3a1d861_8ac38d35",
+        "filename": "siso/sync/semaphore/semaphore.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-02-09T07:43:22Z",
+      "side": 1,
+      "message": "Ouch. I accidentally reverted some code. Will fix.",
+      "parentUuid": "39077671_0a46d9cc",
+      "revId": "848afd1fa3a0c86ddd9a6d4b51cd4614c2077222",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

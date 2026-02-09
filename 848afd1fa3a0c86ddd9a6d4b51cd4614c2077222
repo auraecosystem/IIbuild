@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "10159cbd_a6a09a0e",
+        "filename": "siso/sync/semaphore/priority_semaphore.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-09T07:41:51Z",
+      "side": 1,
+      "message": "don\u0027t use exported name for local variable",
+      "revId": "848afd1fa3a0c86ddd9a6d4b51cd4614c2077222",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "39077671_0a46d9cc",
+        "filename": "siso/sync/semaphore/semaphore.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-09T07:41:51Z",
+      "side": 1,
+      "message": "need this?\n\nor no need to use this for Prioritized too?",
+      "revId": "848afd1fa3a0c86ddd9a6d4b51cd4614c2077222",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

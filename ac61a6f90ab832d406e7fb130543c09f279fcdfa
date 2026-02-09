@@ -16,6 +16,24 @@
       "message": "\"\\$foo\" \u003d\u003d \"$0x24foo\" ?",
       "revId": "ac61a6f90ab832d406e7fb130543c09f279fcdfa",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "244fb44e_25f41221",
+        "filename": "gong/gn/resolve/testdata/string.gni",
+        "patchSetId": 3
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-09T08:52:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "396d5ca3_a21415e1",
+      "revId": "ac61a6f90ab832d406e7fb130543c09f279fcdfa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

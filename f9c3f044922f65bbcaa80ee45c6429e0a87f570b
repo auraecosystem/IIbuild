@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dbb9121b_f8e309ea",
+        "filename": "siso/sync/semaphore/semaphore.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-10T01:57:05Z",
+      "side": 1,
+      "message": "better to leave comment why it does this?",
+      "revId": "f9c3f044922f65bbcaa80ee45c6429e0a87f570b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

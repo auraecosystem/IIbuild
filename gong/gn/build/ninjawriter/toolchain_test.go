@@ -10,13 +10,13 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
-	"go.chromium.org/build/gong/gn/build/analysis"
 	"go.chromium.org/build/gong/gn/build/environment"
+	"go.chromium.org/build/gong/gn/build/graph"
 )
 
 func TestWriteToolchain(t *testing.T) {
-	tc := analysis.NewToolchain(environment.Label{Name: "gcc"}, nil)
-	tc.Tools = map[string]*analysis.Tool{
+	tc := graph.NewToolchain(environment.Label{Name: "gcc"})
+	tc.Tools = map[string]*graph.Tool{
 		"cc": {
 			Name: "cc",
 			// Simple string for now until pattern substitution implemented.

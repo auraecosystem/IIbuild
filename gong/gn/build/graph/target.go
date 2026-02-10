@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package analysis
+package graph
 
 import (
 	"fmt"
@@ -17,13 +17,13 @@ import (
 //
 // Using their [Schema], targets are moved into a resolved state by the [Builder].
 type Target struct {
-	itemInfo
+	ItemInfo
 	Schema     *Schema
-	values     map[string]processedValue
+	Values     map[string]ProcessedValue
 	Resolution Resolution
 }
 
-func (Target) compatibleWith(item Item) bool {
+func (Target) CompatibleWith(item Item) bool {
 	switch item.(type) {
 	case *Target:
 		return true
@@ -33,13 +33,9 @@ func (Target) compatibleWith(item Item) bool {
 
 // ResolverContext provides context to a [ResolverFn], allowing only indirect access to underlying target data.
 type ResolverContext struct {
-	// DeclareTool declares a tool call.
-	DeclareTool func(tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error)
-	// StringFor returns the string for the variable, if it accepts strings.
-	StringFor func(varName string) (string, error)
-	// SourceFilesFor returns an iterator over source files for the variable, if it accepts file lists.
-	SourceFilesFor func(varName string) iter.Seq2[fs.SourceFile, error]
-	// ResolvedTargetsFor returns an iterator over resolutions for the variable, if it accepts target lists.
+	DeclareTool        func(tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error)
+	StringFor          func(varName string) (string, error)
+	SourceFilesFor     func(varName string) iter.Seq2[fs.SourceFile, error]
 	ResolvedTargetsFor func(varName string) iter.Seq2[Resolution, error]
 }
 
@@ -63,25 +59,25 @@ type RunToolAction struct {
 	Output fs.SourceFile
 }
 
-func (t *Target) stringFor(varName string) (string, error) {
-	v, ok := t.values[varName]
+func (t *Target) StringFor(varName string) (string, error) {
+	v, ok := t.Values[varName]
 	if !ok {
 		return "", fmt.Errorf("%s not declared", varName)
 	}
-	sv, err := processedValueAs[stringValue](v)
+	sv, err := ProcessedValueAs[StringValue](v)
 	if err != nil {
 		return "", err
 	}
 	return sv.str, nil
 }
 
-func (t *Target) sourceFilesFor(varName string) iter.Seq2[fs.SourceFile, error] {
+func (t *Target) SourceFilesFor(varName string) iter.Seq2[fs.SourceFile, error] {
 	return func(yield func(fs.SourceFile, error) bool) {
-		v, ok := t.values[varName]
+		v, ok := t.Values[varName]
 		if !ok {
 			return
 		}
-		lv, err := processedValueAs[fileListValue](v)
+		lv, err := ProcessedValueAs[FileListValue](v)
 		if err != nil {
 			yield(fs.SourceFile{}, err)
 			return
@@ -94,19 +90,19 @@ func (t *Target) sourceFilesFor(varName string) iter.Seq2[fs.SourceFile, error] 
 	}
 }
 
-func (t *Target) labelsFor(varName string) ([]environment.LabelWithOrigin, error) {
-	v, ok := t.values[varName]
+func (t *Target) LabelsFor(varName string) ([]environment.LabelWithOrigin, error) {
+	v, ok := t.Values[varName]
 	if !ok {
 		return nil, nil
 	}
-	llv, err := processedValueAs[labelListValue](v)
+	llv, err := ProcessedValueAs[LabelListValue](v)
 	if err != nil {
 		return nil, err
 	}
-	return llv.list, nil
+	return llv.List, nil
 }
 
-func (t *Target) declareTool(outDir fs.SourceDir, tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
+func (t *Target) DeclareTool(outDir fs.SourceDir, tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
 	outFile, err := outDir.ResolveRelativeFile(outputName)
 	if err != nil {
 		return fs.SourceFile{}, err

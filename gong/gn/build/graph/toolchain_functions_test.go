@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package analysis
+package graph
 
 import (
 	"errors"
@@ -11,11 +11,31 @@ import (
 	"github.com/google/go-cmp/cmp"
 	"github.com/google/go-cmp/cmp/cmpopts"
 
-	"go.chromium.org/build/gong/gn/build/environment"
+	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
 	"go.chromium.org/build/gong/gn/syntax"
 )
+
+type toolchainRunner struct {
+	dir    fs.SourceDir
+	result *Toolchain
+}
+
+func (toolchainRunner) IsTarget() bool    { return true }
+func (toolchainRunner) HelpShort() string { return "" }
+func (toolchainRunner) Help() string      { return "" }
+func (f *toolchainRunner) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) {
+	nameValue, err := resolve.AsValue[*resolve.StringValue](args[0])
+	if err != nil {
+		return nil, err
+	}
+	f.result, err = GenerateToolchain(f.dir, scope, call, nameValue, block)
+	if err != nil {
+		return nil, err
+	}
+	return nil, nil
+}
 
 func execToolchain(t *testing.T, input string) (*Toolchain, error) {
 	t.Helper()
@@ -32,26 +52,14 @@ func execToolchain(t *testing.T, input string) (*Toolchain, error) {
 		t.Fatalf("failed to parse: %v", err)
 	}
 
-	var capturedToolchain *Toolchain
-	scope := resolve.NewScope(
-		&scopeContext{
-			settings:  NewSettings(&environment.BuildSettings{}),
-			sourceDir: mustDir(t, "//"),
-			itemCollector: func(i Item) {
-				if tc, ok := i.(*Toolchain); ok {
-					capturedToolchain = tc
-				}
-			},
-		},
-		nil,
-		map[string]resolve.FunctionInfo{
-			"toolchain": &toolchainFunction{},
-			"tool":      &toolFunction{},
-		},
-	)
+	runner := &toolchainRunner{dir: mustDir(t, "//")}
+	scope := resolve.NewScope(nil, nil, map[string]resolve.FunctionInfo{
+		"toolchain": runner,
+		"tool":      ToolFunction{},
+	})
 
 	_, err = resolve.ExecuteNode(root, scope)
-	return capturedToolchain, err
+	return runner.result, err
 }
 
 func TestToolchain_Run_Valid(t *testing.T) {
@@ -80,11 +88,11 @@ toolchain("gcc") {
 	if tc == nil {
 		t.Fatal("execToolchain()=nil, _; want non-nil")
 	}
-	if tc.label.Name != "gcc" {
-		t.Errorf("tc.label.Name = %q, want gcc", tc.label.Name)
+	if tc.Label().Name != "gcc" {
+		t.Errorf("tc.label.Name = %q, want gcc", tc.Label().Name)
 	}
 	if diff := cmp.Diff(wantTools, tc.Tools, cmp.AllowUnexported(Tool{}), cmpopts.IgnoreFields(Tool{}, "definedFrom")); diff != "" {
-		t.Errorf("tc.tools; diff (-want +got):\n%s", diff)
+		t.Errorf("tc.Tools; diff (-want +got):\n%s", diff)
 	}
 }
 
@@ -136,7 +144,7 @@ toolchain("gcc") {
 		t.Fatal("execToolchain()=nil, _; want non-nil")
 	}
 	if diff := cmp.Diff(wantTools, tc.Tools, cmp.AllowUnexported(Tool{}), cmpopts.IgnoreFields(Tool{}, "definedFrom")); diff != "" {
-		t.Errorf("tc.tools; diff (-want +got):\n%s", diff)
+		t.Errorf("tc.Tools; diff (-want +got):\n%s", diff)
 	}
 }
 

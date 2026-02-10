@@ -2,10 +2,11 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package analysis
+package graph
 
 import (
 	"fmt"
+	"os"
 	"path/filepath"
 
 	"go.chromium.org/build/gong/gn/build/environment"
@@ -27,7 +28,7 @@ type Schema struct {
 	Name     string
 	Summary  string
 	Vars     map[string]varType // TODO: Implement concept of required?
-	Resolver resolverFn
+	Resolver ResolverFn
 }
 
 // TODO: add helper functions re file extensions like below
@@ -38,11 +39,11 @@ var (
 		Summary: "Declare a target that runs a script a single time.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"script":  fileType,
-			"sources": fileListType,
-			"outputs": fileListType,
-			"args":    stringListType,
-			"depfile": stringType,
+			"script":  FileType,
+			"sources": FileListType,
+			"outputs": FileListType,
+			"args":    StringListType,
+			"depfile": StringType,
 		},
 	}
 	ExecutableSchema = Schema{
@@ -50,24 +51,24 @@ var (
 		Summary: "Declare an executable target.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"sources": fileListType,
-			"deps":    targetLabelListType,
-			"configs": configLabelListType,
-			"outputs": fileListType,
+			"sources": FileListType,
+			"deps":    TargetLabelListType,
+			"configs": ConfigLabelListType,
+			"outputs": FileListType,
 		},
-		Resolver: func(ctx resolverContext) (fs.SourceFile, error) {
-			name, err := ctx.stringFor("name")
+		Resolver: func(ctx ResolverContext) (fs.SourceFile, error) {
+			name, err := ctx.StringFor("name")
 			if err != nil {
 				return fs.SourceFile{}, err
 			}
 			var linkInputs []fs.SourceFile
-			for source := range ctx.sourceFilesFor("sources") {
+			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
 				sourceBase := filepath.Base(sourceName)
 				if filepath.Ext(sourceBase) == ".h" {
 					continue
 				}
-				objFile, err := ctx.declareTool(
+				objFile, err := ctx.DeclareTool(
 					"cxx",
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", name, sourceBase),
@@ -77,7 +78,7 @@ var (
 				}
 				linkInputs = append(linkInputs, objFile)
 			}
-			for dep, err := range ctx.resolvedTargetsFor("deps") {
+			for dep, err := range ctx.ResolvedTargetsFor("deps") {
 				if err != nil {
 					return fs.SourceFile{}, err
 				}
@@ -91,7 +92,7 @@ var (
 					}
 				}
 			}
-			return ctx.declareTool(
+			return ctx.DeclareTool(
 				"link",
 				linkInputs,
 				name,
@@ -103,25 +104,25 @@ var (
 		Summary: "Declare a shared library target.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"sources": fileListType,
-			"deps":    targetLabelListType,
-			"configs": configLabelListType,
-			"defines": stringListType,
+			"sources": FileListType,
+			"deps":    TargetLabelListType,
+			"configs": ConfigLabelListType,
+			"defines": StringListType,
 		},
-		Resolver: func(ctx resolverContext) (fs.SourceFile, error) {
-			name, err := ctx.stringFor("name")
+		Resolver: func(ctx ResolverContext) (fs.SourceFile, error) {
+			name, err := ctx.StringFor("name")
 			if err != nil {
 				return fs.SourceFile{}, err
 			}
 			var linkInputs []fs.SourceFile
 			outPrefix := fmt.Sprintf("lib%s", name)
-			for source := range ctx.sourceFilesFor("sources") {
+			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
 				sourceBase := filepath.Base(sourceName)
 				if filepath.Ext(sourceBase) == ".h" {
 					continue
 				}
-				objFile, err := ctx.declareTool(
+				objFile, err := ctx.DeclareTool(
 					"cxx",
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
@@ -131,7 +132,7 @@ var (
 				}
 				linkInputs = append(linkInputs, objFile)
 			}
-			return ctx.declareTool(
+			return ctx.DeclareTool(
 				"alink",
 				linkInputs,
 				fmt.Sprintf("%s.a", outPrefix),
@@ -143,8 +144,8 @@ var (
 		Summary: "Declare a source set target.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"sources": fileListType,
-			"deps":    targetLabelListType,
+			"sources": FileListType,
+			"deps":    TargetLabelListType,
 		},
 	}
 	StaticLibrarySchema = Schema{
@@ -152,25 +153,25 @@ var (
 		Summary: "Declare a shared library target.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"sources": fileListType,
-			"deps":    targetLabelListType,
-			"configs": configLabelListType,
-			"defines": stringListType,
+			"sources": FileListType,
+			"deps":    TargetLabelListType,
+			"configs": ConfigLabelListType,
+			"defines": StringListType,
 		},
-		Resolver: func(ctx resolverContext) (fs.SourceFile, error) {
-			name, err := ctx.stringFor("name")
+		Resolver: func(ctx ResolverContext) (fs.SourceFile, error) {
+			name, err := ctx.StringFor("name")
 			if err != nil {
 				return fs.SourceFile{}, err
 			}
 			var linkInputs []fs.SourceFile
 			outPrefix := fmt.Sprintf("lib%s", name)
-			for source := range ctx.sourceFilesFor("sources") {
+			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
 				sourceBase := filepath.Base(sourceName)
 				if filepath.Ext(sourceBase) == ".h" {
 					continue
 				}
-				objFile, err := ctx.declareTool(
+				objFile, err := ctx.DeclareTool(
 					"cxx",
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
@@ -180,7 +181,7 @@ var (
 				}
 				linkInputs = append(linkInputs, objFile)
 			}
-			return ctx.declareTool(
+			return ctx.DeclareTool(
 				"solink",
 				linkInputs,
 				fmt.Sprintf("%s.so", outPrefix),
@@ -192,63 +193,41 @@ var (
 		Summary: "Declare a target that copies files.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"sources": fileListType,
-			"outputs": fileListType,
+			"sources": FileListType,
+			"outputs": FileListType,
 		},
 	}
 )
 
-func (Schema) IsTarget() bool       { return true }
-func (s *Schema) HelpShort() string { return fmt.Sprintf("%s: %s", s.Name, s.Summary) }
-func (s *Schema) Help() string      { return s.HelpShort() } // TODO: support full description
-func (s *Schema) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) {
-	ctx, err := contextFromScope(scope)
-	if err != nil {
-		return nil, err
-	}
-
-	if ctx.isProcessingBuildConfig() {
-		return nil, ItemInBuildConfigError{OriginFunction: resolve.OriginFunction{Call: call}}
-	}
-
+// Generate creates a target from this schema.
+func (s *Schema) Generate(dir fs.SourceDir, scope *resolve.Scope, toolchain environment.Label, call *parse.FunctionCallNode, nameValue *resolve.StringValue, block *parse.BlockNode) (*Target, error) {
 	if block == nil {
 		return nil, fmt.Errorf("target definition missing block?")
 	}
 
-	blockScope := scope.NewNestedScope()
-
-	// Set target_name.
-	if len(args) == 0 {
-		return nil, resolve.ArgumentCountError{
-			OriginFunction: resolve.OriginFunction{Call: call},
-			Msg:            "Target name is missing.",
-		}
-	}
-	nameValue, err := resolve.AsValue[*resolve.StringValue](args[0])
-	if err != nil {
-		return nil, err
-	}
-	name := nameValue.RawGNString()
-
+	blockScope := scope.NewNestedScopeWithContext(scope.ExecContext())
 	if _, err := resolve.ExecuteNode(block, blockScope); err != nil {
 		return nil, err
 	}
 
+	fmt.Fprintf(os.Stderr, "dir = %v\n", dir.Path())
+
+	name := nameValue.RawGNString()
 	label := environment.Label{
-		Dir:  ctx.sourceDir,
-		Name: name,
-		// TODO: Toolchain
+		Dir:           dir,
+		Name:          name,
+		ToolchainDir:  toolchain.Dir,
+		ToolchainName: toolchain.Name,
 	}
 
 	target := &Target{
-		itemInfo: itemInfo{
+		ItemInfo: ItemInfo{
 			label:       label,
 			definedFrom: call,
 		},
-		schema:   s,
-		settings: ctx.settings,
-		values: map[string]processedValue{
-			"name": stringValue{
+		Schema: s,
+		Values: map[string]ProcessedValue{
+			"name": StringValue{
 				origin: nameValue,
 				str:    name,
 			},
@@ -265,9 +244,12 @@ func (s *Schema) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []
 		if err != nil {
 			return nil, err
 		}
-		target.values[acceptedVar] = processedValue
+		target.Values[acceptedVar] = processedValue
 	}
 
-	ctx.itemCollector(target)
-	return nil, blockScope.CheckForUnusedVars()
+	err := blockScope.CheckForUnusedVars()
+	if err != nil {
+		return nil, err
+	}
+	return target, nil
 }

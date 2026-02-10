@@ -11,6 +11,15 @@ import (
 	"go.chromium.org/build/gong/gn/syntax"
 )
 
+func mustDir(t *testing.T, path string) fs.SourceDir {
+	t.Helper()
+	d, err := fs.MakeSourceDir(path)
+	if err != nil {
+		t.Fatalf("failed to make source dir %q: %v", path, err)
+	}
+	return d
+}
+
 func mustFile(t *testing.T, s string) fs.SourceFile {
 	t.Helper()
 	f, err := fs.MakeSourceFile(s)
@@ -68,9 +77,14 @@ shared_library("bar") {}`),
 		}
 	}
 
-	appRec, ok := builder.records[environment.Label{Dir: mustDir(t, "//"), Name: "app"}]
+	appRec, ok := builder.records[environment.Label{
+		Dir:           mustDir(t, "//"),
+		Name:          "app",
+		ToolchainDir:  mustDir(t, "//"),
+		ToolchainName: "tc",
+	}]
 	if !ok {
-		t.Fatal("builder missing record //:app")
+		t.Fatal("builder missing record //:app(//:tc)")
 	}
 	// TODO: 3 means //lib:foo, //lib:bar, //:tc but wrong?
 	// but //:tc is default toolchain, should mark as resolved immediately.

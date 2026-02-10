@@ -175,16 +175,10 @@ func NewScope(c ExecContext, programmaticProvider ProgrammaticProvider, function
 }
 
 // NewNestedScope creates a dependent scope whose parent is this scope.
-func (s *Scope) NewNestedScope() *Scope {
-	if s.execContext == nil {
-		return &Scope{
-			parent: s,
-			values: make(map[string]record),
-		}
-	}
+func (s *Scope) NewNestedScope(execContext ExecContext) *Scope {
 	return &Scope{
 		parent:      s,
-		execContext: s.execContext.NestedContext(),
+		execContext: execContext,
 		values:      make(map[string]record),
 	}
 }

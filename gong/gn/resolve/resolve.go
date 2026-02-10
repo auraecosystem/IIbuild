@@ -39,7 +39,7 @@ func ExecuteNode(n parse.Node, s *Scope) (Value, error) {
 		execScope := s
 		if n.ResultMode == parse.ReturnsScope {
 			// Create a nested scope to save the values for returning.
-			execScope = s.NewNestedScope()
+			execScope = s.NewNestedScope(s.execContext.NestedContext())
 		}
 
 		var err error
@@ -119,7 +119,7 @@ statement or a target declaration.`,
 			}
 			return f.Run(s, n, args.list)
 		}
-		return nil, fmt.Errorf("don't know how to execute this function yet")
+		return nil, fmt.Errorf("don't know how to execute %T function yet", info)
 
 	case *parse.IdentifierNode:
 		value := s.Value(n.Value.Value(), true)

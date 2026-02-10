@@ -2,10 +2,9 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package analysis
+package graph
 
 import (
-	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/parse"
 )
 
@@ -18,7 +17,7 @@ import (
 // that toolchain's object so that we can be sure we loaded the toolchain
 // before generating the build for that target.
 type Toolchain struct {
-	itemInfo
+	ItemInfo
 	// The Settings of an Item is always the context in which the Item was
 	// defined. For a toolchain this is confusing because this is NOT the
 	// settings object that applies to the things in the toolchain.
@@ -31,23 +30,12 @@ type Toolchain struct {
 	//
 	// We also track the set of build files that may affect this target, please
 	// refer to scopeContext for how this is determined.
-	settings *Settings
+	// settings *Settings
 	// Tools defined in this toolchain.
 	Tools map[string]*Tool
 }
 
-// NewToolchain creates a new toolchain() item struct.
-func NewToolchain(label environment.Label, settings *Settings) *Toolchain {
-	return &Toolchain{
-		itemInfo: itemInfo{
-			label: label,
-		},
-		settings: settings,
-		Tools:    make(map[string]*Tool),
-	}
-}
-
-func (Toolchain) compatibleWith(item Item) bool {
+func (Toolchain) CompatibleWith(item Item) bool {
 	switch item.(type) {
 	case *Toolchain:
 		return true

@@ -30,9 +30,10 @@ import (
 const usage = `fetch contents from CAS.
 Print contents to stdout, or extract in <dir> for -type dir-extract.
 
- $ siso fetch -project <project> -reapi_instnace <instnace> \
+ $ siso fetch [-project <project>] -reapi_instnace <instnace> \
           [-type <type>] \
           <digest> [<dir>]
+   (-project is optional if -reapi_instance is fully qualified (starts with projects/))
 
  $ siso fetch [-type <type>] \
   bytesteam://<endpoint>/projects/<project>/instances/<instance>/blobs/<digest>
@@ -78,7 +79,7 @@ type Command struct {
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
-	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
+	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT. inferred from -reapi_instance if it starts with projects/")
 	c.reopt = new(reapi.Option)
 	c.reopt.RegisterFlags(flagSet, reapi.Envs("REAPI"))
 	flagSet.StringVar(&c.dataType, "type", "raw", `data type. "raw", "command", "action", "dir", "tree", "dir-extract", "tree-extract"`)

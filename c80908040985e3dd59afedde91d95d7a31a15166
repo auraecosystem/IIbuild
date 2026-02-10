@@ -70,6 +70,24 @@
       "parentUuid": "f1fc9770_9253e672",
       "revId": "c80908040985e3dd59afedde91d95d7a31a15166",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aa88bc7d_121dcfb6",
+        "filename": "siso/sync/semaphore/semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-02-10T01:55:25Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0c1b8800_d89d32c7",
+      "revId": "c80908040985e3dd59afedde91d95d7a31a15166",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

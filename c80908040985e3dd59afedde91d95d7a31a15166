@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4c81f896_e8426be7",
+        "filename": "siso/sync/semaphore/semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-10T01:35:12Z",
+      "side": 1,
+      "message": "can we use tid\u003d0 ?",
+      "revId": "c80908040985e3dd59afedde91d95d7a31a15166",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package analysis
+package graph
 
 // Config is an item in the GN dependency graph that represents a named config.
 //
@@ -12,10 +12,10 @@ package analysis
 // means we can avoid doing a recursive config walk for every target to compute
 // flags.
 type Config struct {
-	itemInfo
+	ItemInfo
 }
 
-func (Config) compatibleWith(item Item) bool {
+func (Config) CompatibleWith(item Item) bool {
 	switch item.(type) {
 	case *Config:
 		return true

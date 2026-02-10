@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package analysis
+package graph
 
 import (
 	"fmt"
@@ -15,68 +15,68 @@ import (
 // VarType is the type of a target's variable, prior to processing.
 type VarType uint8
 
-const ( //                           Internal [processedValue] type
-	StringType          VarType = iota // [stringValue]
-	StringListType                     // [stringListValue]
-	TargetLabelListType                // [labelListValue]
-	ConfigLabelListType                // [labelListValue]
-	FileType                           // [fileValue]
-	FileListType                       // [fileListValue]
+const ( //                           Internal [ProcessedValue] type
+	StringType          VarType = iota // [StringValue]
+	StringListType                     // [StringListValue]
+	TargetLabelListType                // [LabelListValue]
+	ConfigLabelListType                // [LabelListValue]
+	FileType                           // [FileValue]
+	FileListType                       // [FileListValue]
 )
 
-// A processedValue represents a target's variable, after we've converted values such as labels
+// A ProcessedValue represents a target's variable, after we've converted values such as labels
 // into concrete underlying types.
-type processedValue interface {
+type ProcessedValue interface {
 	// value returns the origin AST value.
 	value() resolve.Value
 }
 
-type stringValue struct {
+type StringValue struct {
 	origin *resolve.StringValue
 	str    string
 }
 
-func (f stringValue) value() resolve.Value {
+func (f StringValue) value() resolve.Value {
 	return f.origin
 }
 
-type stringListValue struct {
+type StringListValue struct {
 	origin *resolve.ListValue
 	list   []string
 }
 
-func (f stringListValue) value() resolve.Value {
+func (f StringListValue) value() resolve.Value {
 	return f.origin
 }
 
-type labelListValue struct {
-	origin *resolve.ListValue
-	list   []environment.LabelWithOrigin
+type LabelListValue struct {
+	Origin *resolve.ListValue
+	List   []environment.LabelWithOrigin
 }
 
-func (f labelListValue) value() resolve.Value {
-	return f.origin
+func (f LabelListValue) value() resolve.Value {
+	return f.Origin
 }
 
-type fileValue struct {
+type FileValue struct {
 	origin *resolve.StringValue
 	file   fs.SourceFile
 }
 
-func (f fileValue) value() resolve.Value {
+func (f FileValue) value() resolve.Value {
 	return f.origin
 }
 
-type fileListValue struct {
+type FileListValue struct {
 	origin *resolve.ListValue
 	list   []fs.SourceFile
 }
 
-func (f fileListValue) value() resolve.Value {
+func (f FileListValue) value() resolve.Value {
 	return f.origin
 }
 
-func processedValueAs[T processedValue](v processedValue) (T, error) {
+func ProcessedValueAs[T ProcessedValue](v ProcessedValue) (T, error) {
 	t, ok := v.(T)
 	if ok {
 		return t, nil
@@ -89,14 +89,14 @@ func processedValueAs[T processedValue](v processedValue) (T, error) {
 }
 
 // processValue takes a raw buildfile declaration and processes it into the internal representation.
-func (t *Target) processValue(value resolve.Value, expectedType VarType) (processedValue, error) {
+func (t *Target) processValue(value resolve.Value, expectedType VarType) (ProcessedValue, error) {
 	switch expectedType {
 	case StringType:
 		sv, err := resolve.AsValue[*resolve.StringValue](value)
 		if err != nil {
 			return nil, err
 		}
-		return stringValue{
+		return StringValue{
 			origin: sv,
 			str:    sv.RawGNString(),
 		}, nil
@@ -109,7 +109,7 @@ func (t *Target) processValue(value resolve.Value, expectedType VarType) (proces
 		if err != nil {
 			return nil, err
 		}
-		return fileValue{
+		return FileValue{
 			origin: sv,
 			file:   sourceFile,
 		}, nil
@@ -126,7 +126,7 @@ func (t *Target) processValue(value resolve.Value, expectedType VarType) (proces
 			}
 			list = append(list, sv.RawGNString())
 		}
-		return stringListValue{
+		return StringListValue{
 			origin: lv,
 			list:   list,
 		}, nil
@@ -148,13 +148,13 @@ func (t *Target) processValue(value resolve.Value, expectedType VarType) (proces
 			}
 			list = append(list, sourceFile)
 		}
-		return fileListValue{
+		return FileListValue{
 			origin: lv,
 			list:   list,
 		}, nil
 	case TargetLabelListType,
 		ConfigLabelListType:
-		// Both label list types collapse into [labelListValue], since [Builder] will check deps for validity.
+		// Both label list types collapse into [LabelListValue], since [Builder] will check deps for validity.
 		lv, err := resolve.AsValue[*resolve.ListValue](value)
 		if err != nil {
 			return nil, err
@@ -165,7 +165,7 @@ func (t *Target) processValue(value resolve.Value, expectedType VarType) (proces
 			if err != nil {
 				return nil, err
 			}
-			resolvedLabel, err := environment.ResolveLabel(t.label.Dir, t.label.ToolchainLabel(), sv)
+			resolvedLabel, err := environment.ResolveLabel(t.label.Dir, environment.Label{}, sv)
 			if err != nil {
 				return nil, err
 			}
@@ -174,9 +174,9 @@ func (t *Target) processValue(value resolve.Value, expectedType VarType) (proces
 				Origin: sv.OriginNode(),
 			})
 		}
-		return labelListValue{
-			origin: lv,
-			list:   list,
+		return LabelListValue{
+			Origin: lv,
+			List:   list,
 		}, nil
 	}
 	return nil, environment.IllegalStateError{

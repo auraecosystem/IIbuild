@@ -16,6 +16,24 @@
       "message": "I think this is full qualified instance name (e.g. projects/rbe-chrome-untrusted/instances/default_instance, by UpdateProjectID), so we don\u0027t need to pass project for `siso fetch`?",
       "revId": "719ef94a09c60856a33ae7fe686649dffccc5eb5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6070b097_c7b48483",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 592,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-10T07:35:10Z",
+      "side": 1,
+      "message": "didn\u0027t know about that, thanks for pointing it out!",
+      "parentUuid": "7fabd11b_d253e237",
+      "revId": "719ef94a09c60856a33ae7fe686649dffccc5eb5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

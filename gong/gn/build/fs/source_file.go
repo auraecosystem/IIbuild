@@ -22,7 +22,7 @@ type SourceFile struct {
 // Always begins in a slash.
 func MakeSourceFile(value string) (SourceFile, error) {
 	if !strings.HasPrefix(value, "/") {
-		return SourceFile{}, fmt.Errorf("should start with slash")
+		return SourceFile{}, fmt.Errorf("should start with slash: %v", value)
 	}
 	if endsWithSlash(value) {
 		return SourceFile{}, fmt.Errorf("should not end with slash")

@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d09c207a_359fc700",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-10T02:05:30Z",
+      "side": 1,
+      "message": "Thanks for the suggestions! Those sound like much better long-term UX improvements.\n\nHowever, enabling the CAS Viewer requires significant infrastructure changes (LUCI realms/permissions) as noted in b/274057174 and cannot be used immediately. As for the download/re-upload approach, I believe investing in the CAS Viewer integration would be a cleaner and more maintainable solution than building custom upload logic.\n\nGiven that siso fetch works reliably today and unblocks the immediate debugging needs for the Lexan team, I\u0027d like to move forward with this command-line approach for now. I can revisit these improvements later and think more comprehensively about a broader solution, especially if additional use cases arise beyond Lexan.\n\nWDYT?",
+      "parentUuid": "7b93000a_2ce03b53",
+      "revId": "9ec9bf9654ec4889c1784131c3aeaa2c8ddb50f9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c65c9527_2481373a",
         "filename": "siso/build/cmd_output_log.go",
         "patchSetId": 2
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-09T07:30:54Z",
       "side": 1,
       "message": "need to have `--reapi_instance` (and other reapi options) ?",
+      "revId": "9ec9bf9654ec4889c1784131c3aeaa2c8ddb50f9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cc458758_aabe4eae",
+        "filename": "siso/build/cmd_output_log.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 232,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-10T02:05:30Z",
+      "side": 1,
+      "message": "Good point, I was thinking the user can add those flags themselves since it should be clear which one to use, but it\u0027s better to make this fully self-contained.",
+      "parentUuid": "c65c9527_2481373a",
       "revId": "9ec9bf9654ec4889c1784131c3aeaa2c8ddb50f9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

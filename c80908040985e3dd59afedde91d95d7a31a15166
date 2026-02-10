@@ -16,6 +16,24 @@
       "message": "can we use tid\u003d0 ?",
       "revId": "c80908040985e3dd59afedde91d95d7a31a15166",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4be8c2ed_550e7433",
+        "filename": "siso/sync/semaphore/semaphore.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-02-10T01:41:29Z",
+      "side": 1,
+      "message": "Good catch! I just tried it and the event on tid 0 shows but it\u0027s on tid 1 row.",
+      "parentUuid": "4c81f896_e8426be7",
+      "revId": "c80908040985e3dd59afedde91d95d7a31a15166",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

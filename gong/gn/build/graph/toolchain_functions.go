@@ -2,83 +2,68 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package analysis
+package graph
 
 import (
 	"go.chromium.org/build/gong/gn/build/environment"
+	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
 )
 
-type toolchainFunction struct{}
+type toolchainExecContext struct {
+	baseContext resolve.ExecContext
+	toolchain   *Toolchain
+}
 
-func (toolchainFunction) HelpShort() string { return "toolchain: Defines a toolchain." }
-func (toolchainFunction) Help() string      { return "" }
-func (toolchainFunction) IsTarget() bool    { return false }
+func (t toolchainExecContext) BaseConfig() *resolve.Scope {
+	return t.baseContext.BaseConfig()
+}
+func (t toolchainExecContext) NestedContext() resolve.ExecContext {
+	return toolchainExecContext{
+		baseContext: t,
+		toolchain:   t.toolchain,
+	}
+}
 
-func (toolchainFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) {
-	ctx, err := contextFromScope(scope)
-	if err != nil {
-		return nil, err
-	}
-	if ctx.isProcessingBuildConfig() {
-		return nil, ItemInBuildConfigError{OriginFunction: resolve.OriginFunction{Call: call}}
-	}
-
-	if len(args) != 1 {
-		return nil, resolve.ArgumentCountError{
-			OriginFunction: resolve.OriginFunction{Call: call},
-			Msg:            "Incorrect arguments.",
-			Help:           "This function requires a single string argument.",
-		}
-	}
-	nameValue, err := resolve.AsValue[*resolve.StringValue](args[0])
-	if err != nil {
-		return nil, err
-	}
+func GenerateToolchain(dir fs.SourceDir, scope *resolve.Scope, call *parse.FunctionCallNode, nameValue *resolve.StringValue, block *parse.BlockNode) (*Toolchain, error) {
 	name := nameValue.RawGNString()
-
-	label := environment.Label{Dir: ctx.sourceDir, Name: name}
+	label := environment.Label{Dir: dir, Name: name}
 
 	// Create the new toolchain object
 	// TODO: buildDependencyFiles needs to be collected from the scope.
-	toolchain := NewToolchain(label, ctx.settings)
+	toolchain := NewToolchain(label)
 	toolchain.definedFrom = call
 
-	// Scope for executing the toolchain's block
-	blockScope := scope.NewNestedScope()
-	blockScope.ExecContext().(*scopeContext).toolCollector = func(t *Tool) {
-		toolchain.tools[t.name] = t
-	}
-
+	// Scope for executing the toolchain's block.
+	blockScope := scope.NewNestedScope(toolchainExecContext{
+		baseContext: scope.ExecContext(),
+		toolchain:   toolchain,
+	})
 	if _, err := resolve.ExecuteNode(block, blockScope); err != nil {
 		return nil, err
 	}
 
-	ctx.itemCollector(toolchain)
-	return nil, blockScope.CheckForUnusedVars()
-}
-
-type toolFunction struct{}
-
-func (toolFunction) HelpShort() string { return "tool: Specify arguments to a toolchain tool." }
-func (toolFunction) Help() string      { return "" }
-func (toolFunction) IsTarget() bool    { return false }
-
-func (toolFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) {
-	ctx, err := contextFromScope(scope)
+	err := blockScope.CheckForUnusedVars()
 	if err != nil {
 		return nil, err
 	}
-	if ctx.isProcessingBuildConfig() {
-		return nil, ItemInBuildConfigError{OriginFunction: resolve.OriginFunction{Call: call}}
-	}
+	return toolchain, nil
+}
 
+type ToolFunction struct{}
+
+func (ToolFunction) HelpShort() string { return "tool: Specify arguments to a toolchain tool." }
+func (ToolFunction) Help() string      { return "" }
+func (ToolFunction) IsTarget() bool    { return false }
+
+func (ToolFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) {
 	// Find the toolchain definition we're executing inside of.
-	collector := scope.ExecContext().(*scopeContext).toolCollector
-	if collector == nil {
+	toolchainContext, ok := scope.ExecContext().(toolchainExecContext)
+	if !ok {
 		return nil, ToolOutsideToolchain{}
 	}
+	toolchain := toolchainContext.toolchain
 
 	if len(args) != 1 {
 		return nil, resolve.ArgumentCountError{
@@ -93,7 +78,7 @@ func (toolFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args
 	}
 	name := nameValue.RawGNString()
 
-	blockScope := scope.NewNestedScope()
+	blockScope := scope.NewNestedScope(scope.ExecContext().NestedContext())
 	if _, err := resolve.ExecuteNode(block, blockScope); err != nil {
 		return nil, err
 	}
@@ -162,6 +147,6 @@ func (toolFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args
 	blockScope.Value("output_prefix", true)
 	blockScope.Value("rspfile_content", true)
 
-	ctx.toolCollector(tool)
+	toolchain.tools[name] = tool
 	return nil, blockScope.CheckForUnusedVars()
 }

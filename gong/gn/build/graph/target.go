@@ -1,0 +1,127 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package graph
+
+import (
+	"fmt"
+	"iter"
+
+	"go.chromium.org/build/gong/gn/build/environment"
+	"go.chromium.org/build/gong/gn/build/fs"
+	"go.chromium.org/build/gong/gn/parse"
+)
+
+// Target is an item in the GN dependency graph that represents a build target.
+//
+// Using their [Schema], targets are moved into a resolved state by the [Builder].
+type Target struct {
+	ItemInfo
+	Schema     *Schema
+	Values     map[string]ProcessedValue
+	Resolution Resolution
+}
+
+func (Target) CompatibleWith(item Item) bool {
+	switch item.(type) {
+	case *Target:
+		return true
+	}
+	return false
+}
+
+// ResolverContext provides context to a [ResolverFn], allowing only indirect access to underlying target data.
+type ResolverContext struct {
+	DeclareTool        func(tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error)
+	StringFor          func(varName string) (string, error)
+	SourceFilesFor     func(varName string) iter.Seq2[fs.SourceFile, error]
+	ResolvedTargetsFor func(varName string) iter.Seq2[Resolution, error]
+}
+
+// A ResolverFn tries to resolve a target.
+// It returns an error instead if processing fails.
+type ResolverFn = func(ResolverContext) (fs.SourceFile, error)
+
+// A Resolution of a target records the actions that a target performs, and any metadata that
+// may be relevant to targets waiting for this target to be resolved.
+//
+// For now, the only metadata supported is a [fs.SourceFile] so deps can use it as input.
+type Resolution struct {
+	actions []runToolAction
+	Output  fs.SourceFile
+}
+
+type runToolAction struct {
+	tool   string
+	inputs []fs.SourceFile
+	output fs.SourceFile
+}
+
+func (t *Target) StringFor(varName string) (string, error) {
+	v, ok := t.Values[varName]
+	if !ok {
+		return "", fmt.Errorf("%s not declared", varName)
+	}
+	sv, err := ProcessedValueAs[StringValue](v)
+	if err != nil {
+		return "", err
+	}
+	return sv.str, nil
+}
+
+func (t *Target) SourceFilesFor(varName string) iter.Seq2[fs.SourceFile, error] {
+	return func(yield func(fs.SourceFile, error) bool) {
+		v, ok := t.Values[varName]
+		if !ok {
+			return
+		}
+		lv, err := ProcessedValueAs[FileListValue](v)
+		if err != nil {
+			yield(fs.SourceFile{}, err)
+			return
+		}
+		for _, sourceFile := range lv.list {
+			if !yield(sourceFile, nil) {
+				return
+			}
+		}
+	}
+}
+
+func (t *Target) LabelsFor(varName string) ([]environment.LabelWithOrigin, error) {
+	v, ok := t.Values[varName]
+	if !ok {
+		return nil, nil
+	}
+	llv, err := ProcessedValueAs[LabelListValue](v)
+	if err != nil {
+		return nil, err
+	}
+	return llv.List, nil
+}
+
+func (t *Target) DeclareTool(outDir fs.SourceDir, tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
+	outFile, err := outDir.ResolveRelativeFile(outputName)
+	if err != nil {
+		return fs.SourceFile{}, err
+	}
+	t.Resolution.actions = append(t.Resolution.actions, runToolAction{
+		tool:   tool,
+		inputs: inputs,
+		output: outFile,
+	})
+	return outFile, nil
+}
+
+// LabelTargetPair represents a label, and a pointer to its target if that
+// dependency has been resolved.
+type LabelTargetPair struct {
+	// Label is the label of the dependency.
+	Label environment.Label
+	// Origin is the parse node where this dependency was defined.
+	Origin parse.Node
+	// Target is the resolved target. This may be nil if the target has not
+	// been resolved yet.
+	Target *Target
+}

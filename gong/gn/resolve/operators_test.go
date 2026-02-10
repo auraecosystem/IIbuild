@@ -403,7 +403,7 @@ func TestBinaryOps_PlusEquals(t *testing.T) {
 		parent := &Scope{values: map[string]record{
 			"a": {value: parentValue},
 		}}
-		scope := parent.NewNestedScope()
+		scope := parent.NewNestedScope(nil)
 
 		_, err := executeBinaryOperator(&parse.BinaryOpNode{
 			Op:    syntax.MakeToken(syntax.TokenPlusEquals, "+="),

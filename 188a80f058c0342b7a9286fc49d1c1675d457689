@@ -16,6 +16,24 @@
       "message": "might be better to export literalInputSource in gn/resolve, rather than having mock in test of several packages?",
       "revId": "188a80f058c0342b7a9286fc49d1c1675d457689",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9f5fada7_a1370e66",
+        "filename": "gong/gn/build/analysis/toolchain_functions_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-10T08:41:37Z",
+      "side": 1,
+      "message": "Ah, I\u0027ll try this in a followup",
+      "parentUuid": "967d167c_247a4ea3",
+      "revId": "188a80f058c0342b7a9286fc49d1c1675d457689",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -6,6 +6,7 @@ package analysis
 
 import (
 	"go.chromium.org/build/gong/gn/build/environment"
+	"go.chromium.org/build/gong/gn/build/graph"
 	"go.chromium.org/build/gong/gn/resolve"
 )
 
@@ -13,16 +14,16 @@ import (
 // It requires the top-level BuildSettings object.
 func FunctionMap(buildSettings *environment.BuildSettings) map[string]resolve.FunctionInfo {
 	return map[string]resolve.FunctionInfo{
-		"action":                &actionSchema,
+		"action":                targetFunction{schema: &graph.ActionSchema},
 		"assert":                resolve.AssertFunction{},
-		"copy":                  &copySchema,
-		"executable":            &executableSchema,
+		"copy":                  targetFunction{schema: &graph.CopySchema},
+		"executable":            targetFunction{schema: &graph.ExecutableSchema},
 		"rebase_path":           &rebasePathFunction{buildSettings: buildSettings},
 		"set_defaults":          &setDefaultsFunction{},
 		"set_default_toolchain": setDefaultToolchainFunction{},
-		"shared_library":        &sharedLibrarySchema,
-		"static_library":        &staticLibrarySchema,
+		"shared_library":        targetFunction{schema: &graph.SharedLibrarySchema},
+		"static_library":        targetFunction{schema: &graph.StaticLibrarySchema},
 		"toolchain":             toolchainFunction{},
-		"tool":                  toolFunction{},
+		"tool":                  graph.ToolFunction{},
 	}
 }

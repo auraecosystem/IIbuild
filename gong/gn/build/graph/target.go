@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package analysis
+package graph
 
 import (
 	"fmt"
@@ -17,14 +17,13 @@ import (
 //
 // Using their [Schema], targets are moved into a resolved state by the [Builder].
 type Target struct {
-	itemInfo
-	settings   *Settings
-	schema     *Schema
-	values     map[string]processedValue
+	ItemInfo
+	Schema     *Schema
+	Values     map[string]ProcessedValue
 	Resolution Resolution
 }
 
-func (Target) compatibleWith(item Item) bool {
+func (Target) CompatibleWith(item Item) bool {
 	switch item.(type) {
 	case *Target:
 		return true
@@ -32,17 +31,17 @@ func (Target) compatibleWith(item Item) bool {
 	return false
 }
 
-// resolverContext provides context to a [resolverFn], allowing only indirect access to underlying target data.
-type resolverContext struct {
-	declareTool        func(tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error)
-	stringFor          func(varName string) (string, error)
-	sourceFilesFor     func(varName string) iter.Seq2[fs.SourceFile, error]
-	resolvedTargetsFor func(varName string) iter.Seq2[Resolution, error]
+// ResolverContext provides context to a [ResolverFn], allowing only indirect access to underlying target data.
+type ResolverContext struct {
+	DeclareTool        func(tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error)
+	StringFor          func(varName string) (string, error)
+	SourceFilesFor     func(varName string) iter.Seq2[fs.SourceFile, error]
+	ResolvedTargetsFor func(varName string) iter.Seq2[Resolution, error]
 }
 
-// A resolverFn tries to resolve a target.
+// A ResolverFn tries to resolve a target.
 // It returns an error instead if processing fails.
-type resolverFn = func(resolverContext) (fs.SourceFile, error)
+type ResolverFn = func(ResolverContext) (fs.SourceFile, error)
 
 // A Resolution of a target records the actions that a target performs, and any metadata that
 // may be relevant to targets waiting for this target to be resolved.
@@ -60,25 +59,25 @@ type RunToolAction struct {
 	Output fs.SourceFile
 }
 
-func (t *Target) stringFor(varName string) (string, error) {
-	v, ok := t.values[varName]
+func (t *Target) StringFor(varName string) (string, error) {
+	v, ok := t.Values[varName]
 	if !ok {
 		return "", fmt.Errorf("%s not declared", varName)
 	}
-	sv, err := processedValueAs[stringValue](v)
+	sv, err := ProcessedValueAs[StringValue](v)
 	if err != nil {
 		return "", err
 	}
 	return sv.str, nil
 }
 
-func (t *Target) sourceFilesFor(varName string) iter.Seq2[fs.SourceFile, error] {
+func (t *Target) SourceFilesFor(varName string) iter.Seq2[fs.SourceFile, error] {
 	return func(yield func(fs.SourceFile, error) bool) {
-		v, ok := t.values[varName]
+		v, ok := t.Values[varName]
 		if !ok {
 			return
 		}
-		lv, err := processedValueAs[fileListValue](v)
+		lv, err := ProcessedValueAs[FileListValue](v)
 		if err != nil {
 			yield(fs.SourceFile{}, err)
 			return
@@ -91,23 +90,19 @@ func (t *Target) sourceFilesFor(varName string) iter.Seq2[fs.SourceFile, error] 
 	}
 }
 
-func (t *Target) labelsFor(varName string) ([]environment.LabelWithOrigin, error) {
-	v, ok := t.values[varName]
+func (t *Target) LabelsFor(varName string) ([]environment.LabelWithOrigin, error) {
+	v, ok := t.Values[varName]
 	if !ok {
 		return nil, nil
 	}
-	llv, err := processedValueAs[labelListValue](v)
+	llv, err := ProcessedValueAs[LabelListValue](v)
 	if err != nil {
 		return nil, err
 	}
-	return llv.list, nil
+	return llv.List, nil
 }
 
-func (t *Target) declareTool(tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
-	outDir, err := t.buildDirAsSourceDir()
-	if err != nil {
-		return fs.SourceFile{}, err
-	}
+func (t *Target) DeclareTool(outDir fs.SourceDir, tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
 	outFile, err := outDir.ResolveRelativeFile(outputName)
 	if err != nil {
 		return fs.SourceFile{}, err
@@ -118,15 +113,6 @@ func (t *Target) declareTool(tool string, inputs []fs.SourceFile, outputName str
 		Output: outFile,
 	})
 	return outFile, nil
-}
-
-// buildDirAsSourceDir returns the output or generated file directory corresponding to the given
-// target.
-//
-// TODO: This is a placeholder implementation that always assumes obj/.
-// To be correct, we need to also support absolute paths, support gen/, support phony/, etc.
-func (t *Target) buildDirAsSourceDir() (fs.SourceDir, error) {
-	return t.settings.buildSettings.BuildDir.ResolveRelativeDir("obj/" + t.label.Dir.Path())
 }
 
 // LabelTargetPair represents a label, and a pointer to its target if that

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b08d245d_112bb413",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-02-11T23:59:17Z",
+      "side": 1,
+      "message": "@ukai@google.com will it change how depot_tools needs to call it in any way? If not then no objections from me.",
+      "revId": "3d623fa3fb95c1968d179c91dcc13a410a374292",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

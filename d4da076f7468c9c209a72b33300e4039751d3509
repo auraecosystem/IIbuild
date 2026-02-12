@@ -16,6 +16,24 @@
       "message": "It is not good to blindly use %w ...\nhttps://go.dev/blog/go1.13-errors#whether-to-wrap\n\u003e When adding additional context to an error, either with fmt.Errorf or by implementing a custom type, you need to decide whether the new error should wrap the original. There is no single answer to this question; it depends on the context in which the new error is created. Wrap an error to expose it to callers. Do not wrap an error when doing so would expose implementation details.",
       "revId": "d4da076f7468c9c209a72b33300e4039751d3509",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "edd19889_3d841cce",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1351748
+      },
+      "writtenOn": "2026-02-12T01:19:41Z",
+      "side": 1,
+      "message": "Do you want me to roll it back?",
+      "parentUuid": "d8f32aeb_9f1c209b",
+      "revId": "d4da076f7468c9c209a72b33300e4039751d3509",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

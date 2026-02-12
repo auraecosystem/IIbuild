@@ -33,6 +33,24 @@
       "message": "does it print `-project testproject` ?\nwhy does this test pass?",
       "revId": "d907d59888f4b2edcad34145963e4b955b7364ee",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6d11cf54_5adcc46a",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T06:24:14Z",
+      "side": 1,
+      "message": "My bad, the test should fail, I had the test pass but messed up while rebasing and uploading, now uploaded the fix.",
+      "parentUuid": "e46a1bf0_e01a2fdd",
+      "revId": "d907d59888f4b2edcad34145963e4b955b7364ee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

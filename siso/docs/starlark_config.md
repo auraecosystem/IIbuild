@@ -206,6 +206,8 @@ to register handlers and step configs.
                * `outputs`: additional outputs. note: ignored in `cleandead`.
                * `platform`: additional platform properties
                * `platform_ref`: overrides reference to platform properties
+           * `auxiliary_log_output_files`: additional output files, that siso explicitly logs digest of. it downloads the file to verify the digest, but won't keep on the disk.
+           * `auxiliary_log_output_dirs`: additional output dirs, that siso explicitly logs digest of. it downloads files in the dir to verify the digest, but won't keep on the disk.
           * `restat`: true if step cmd reads output file and not write it
             (when no update needed), and considers output is clean if
              mtime is not changed (same as ninja's restat).

@@ -16,6 +16,24 @@
       "message": "not only fetch?\n\nalso `auth_check`, `fs flush`, `ninja`, `proxy` ?",
       "revId": "9d04307b87f2107f6a4397820b8366f308976fef",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "59c694a5_4561fa42",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T05:36:58Z",
+      "side": 1,
+      "message": "Done, I didn\u0027t add this msg to some of those commands because their original usage msg didn\u0027t mention these flags, now I\u0027ve added these flags explicitly for clarify, for example auth-check\u0027s usage has changed from:\n\n Prints current auth status\n\nto\n\n Prints current auth status.\n\n $ siso auth-check [-project \u003cproject\u003e] [-reapi_instance \u003cinstance\u003e]\n\n   -project defaults to $SISO_PROJECT.\n   -reapi_instance defaults to $SISO_REAPI_INSTANCE.\n   (-project is optional if -reapi_instance is fully qualified (starts with projects/))",
+      "parentUuid": "6c73a3dd_74347fef",
+      "revId": "9d04307b87f2107f6a4397820b8366f308976fef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

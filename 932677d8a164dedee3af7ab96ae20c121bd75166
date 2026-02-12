@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f050db45_3d2d1b0f",
+        "filename": "siso/execute/exit_code_unix.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T05:29:07Z",
+      "side": 1,
+      "message": "Maybe add a leading space to make it easier to read?\n\nexit\u003d139 # signal:SIGKILL\n\nv.s.\n\nexit\u003d139# signal:SIGKILL",
+      "range": {
+        "startLine": 18,
+        "startChar": 21,
+        "endLine": 18,
+        "endChar": 32
+      },
+      "revId": "932677d8a164dedee3af7ab96ae20c121bd75166",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de4bd07a_ff131843",
+        "filename": "siso/execute/exit_code_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T05:29:07Z",
+      "side": 1,
+      "message": "this seems like a magic number, can you add a comment to explain why it\u0027s 16?",
+      "range": {
+        "startLine": 16,
+        "startChar": 24,
+        "endLine": 16,
+        "endChar": 26
+      },
+      "revId": "932677d8a164dedee3af7ab96ae20c121bd75166",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -16,6 +16,23 @@
       "message": "Friendly ping :)",
       "revId": "d907d59888f4b2edcad34145963e4b955b7364ee",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e46a1bf0_e01a2fdd",
+        "filename": "siso/subcmd/ninja/e2etests/auxiliary_output_logs_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-12T05:53:32Z",
+      "side": 1,
+      "message": "does it print `-project testproject` ?\nwhy does this test pass?",
+      "revId": "d907d59888f4b2edcad34145963e4b955b7364ee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

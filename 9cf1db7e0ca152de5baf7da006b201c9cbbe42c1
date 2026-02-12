@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1092a329_ba6f92a2",
+        "filename": "siso/subcmd/auth/auth_check.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T06:16:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "17b4eb4e_63755fed",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9959b41d_71761f67",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-12T05:44:32Z",
       "side": 1,
       "message": "unnecessary?\nexplained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e9d15126_78d8614e",
+        "filename": "siso/subcmd/fetch/fetch.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T06:16:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9959b41d_71761f67",
       "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "af80614c_d80a0e03",
+        "filename": "siso/subcmd/fetch/fetch.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T06:16:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "36b1d060_bcae0dda",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4a45751b_46cdd7c9",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-02-12T05:44:32Z",
       "side": 1,
       "message": "unnecessary? explained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "159b00cc_2ae49931",
+        "filename": "siso/subcmd/fscmd/flush.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T06:16:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4a45751b_46cdd7c9",
       "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -86,6 +158,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6582733f_4ee5a227",
+        "filename": "siso/subcmd/isolate/isolate.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T06:16:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1a1ff0b3_824c381c",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e5c6f777_e2396a15",
@@ -99,6 +189,24 @@
       "writtenOn": "2026-02-12T05:44:32Z",
       "side": 1,
       "message": "unnecessary? explained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "14c2d07a_c258d103",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T06:16:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e5c6f777_e2396a15",
       "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -120,6 +228,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7ce0eea1_4c05dbfa",
+        "filename": "siso/subcmd/proxy/proxy.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T06:16:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8762782e_8f947ad7",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "78c43ace_2423ff18",
@@ -133,6 +259,24 @@
       "writtenOn": "2026-02-12T05:44:32Z",
       "side": 1,
       "message": "unnecessary? explained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5888f5e8_3a7fb806",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T06:16:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "78c43ace_2423ff18",
       "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

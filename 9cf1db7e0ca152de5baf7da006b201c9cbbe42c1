@@ -1,0 +1,140 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "17b4eb4e_63755fed",
+        "filename": "siso/subcmd/auth/auth_check.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-12T05:44:32Z",
+      "side": 1,
+      "message": "unnecessary these flag explanation?\nexplained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9959b41d_71761f67",
+        "filename": "siso/subcmd/fetch/fetch.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-12T05:44:32Z",
+      "side": 1,
+      "message": "unnecessary?\nexplained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "36b1d060_bcae0dda",
+        "filename": "siso/subcmd/fetch/fetch.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-12T05:44:32Z",
+      "side": 1,
+      "message": "might be better to move this to help message of flag \"type\" ?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4a45751b_46cdd7c9",
+        "filename": "siso/subcmd/fscmd/flush.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-12T05:44:32Z",
+      "side": 1,
+      "message": "unnecessary? explained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1a1ff0b3_824c381c",
+        "filename": "siso/subcmd/isolate/isolate.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-12T05:44:32Z",
+      "side": 1,
+      "message": "unnecessary? explained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e5c6f777_e2396a15",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-12T05:44:32Z",
+      "side": 1,
+      "message": "unnecessary? explained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8762782e_8f947ad7",
+        "filename": "siso/subcmd/proxy/proxy.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-12T05:44:32Z",
+      "side": 1,
+      "message": "unnecessary? explained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "78c43ace_2423ff18",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-12T05:44:32Z",
+      "side": 1,
+      "message": "unnecessary? explained in flag help message?",
+      "revId": "9cf1db7e0ca152de5baf7da006b201c9cbbe42c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

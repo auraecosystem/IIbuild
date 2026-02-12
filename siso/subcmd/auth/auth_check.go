@@ -33,6 +33,9 @@ func (*CheckCommand) Synopsis() string {
 
 func (*CheckCommand) Usage() string {
 	return `Prints current auth status.
+
+ $ siso auth-check [-project <project>] [-reapi_instance <instance>]
+   (-project is optional if -reapi_instance is fully qualified (starts with projects/))
 `
 }
 

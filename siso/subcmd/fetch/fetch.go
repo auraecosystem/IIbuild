@@ -30,9 +30,13 @@ import (
 const usage = `fetch contents from CAS.
 Print contents to stdout, or extract in <dir> for -type dir-extract.
 
- $ siso fetch -project <project> -reapi_instnace <instnace> \
+ $ siso fetch [-project <project>] [-reapi_instance <instance>] \
           [-type <type>] \
           <digest> [<dir>]
+
+   -project defaults to $SISO_PROJECT.
+   -reapi_instance defaults to $SISO_REAPI_INSTANCE.
+   (-project is optional if -reapi_instance is fully qualified (starts with projects/))
 
  $ siso fetch [-type <type>] \
   bytesteam://<endpoint>/projects/<project>/instances/<instance>/blobs/<digest>

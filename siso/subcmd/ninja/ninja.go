@@ -43,6 +43,11 @@ const ninjaUsage = `build the requested targets as ninja.
 
  $ siso ninja [-C <dir>] [options] [targets...]
 
+   -project defaults to $SISO_PROJECT.
+   -reapi_instance defaults to $SISO_REAPI_INSTANCE.
+   (-project is optional if -reapi_instance is fully qualified (starts with projects/))
+
+
 `
 
 // Cmd returns the Command for the `ninja` subcommand provided by this package.

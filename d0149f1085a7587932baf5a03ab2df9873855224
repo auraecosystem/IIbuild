@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ec313921_a07cc30c",
+        "filename": "siso/subcmd/auth/auth_check.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-12T06:24:06Z",
+      "side": 1,
+      "message": "need this in every subcommand help?",
+      "revId": "d0149f1085a7587932baf5a03ab2df9873855224",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

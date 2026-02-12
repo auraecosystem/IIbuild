@@ -42,7 +42,6 @@ import (
 const ninjaUsage = `build the requested targets as ninja.
 
  $ siso ninja [-C <dir>] [options] [targets...]
-
 `
 
 // Cmd returns the Command for the `ninja` subcommand provided by this package.

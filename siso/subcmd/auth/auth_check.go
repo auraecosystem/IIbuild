@@ -33,7 +33,9 @@ func (*CheckCommand) Synopsis() string {
 
 func (*CheckCommand) Usage() string {
 	return `Prints current auth status.
-`
+ 
+  $ siso auth-check [-project <project>] [-reapi_instance <instance>]
+ `
 }
 
 // CheckCommand implements auth-check subcommands.

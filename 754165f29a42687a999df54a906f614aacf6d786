@@ -16,6 +16,24 @@
       "message": "if fully qualified (starts with projects/), project id would be inferred from instance name\n(and if not fully qualified, -project\u0027s value would be used to construct fully qualified instance name, i.e. projects/\u003cprojectid\u003e/instances/\u003cinstance_name\u003e)\n?\n\ne.g. `-project projectA --reapi_instance projects/projectB/instances/default_instance`\n\nis valid. in this case, reapi uses \"projects/projectB/instances/default_instance\" for RE API instance name, and other cloud service (e.g. logging etc) will use projectA for google cloud project.",
       "revId": "754165f29a42687a999df54a906f614aacf6d786",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ceaba62c_87dbe791",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T07:30:10Z",
+      "side": 1,
+      "message": "Thanks for sharing! I actually wasn\u0027t aware of all these details, updated the msg accordingly.",
+      "parentUuid": "5d5153d0_50b322df",
+      "revId": "754165f29a42687a999df54a906f614aacf6d786",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -16,6 +16,24 @@
       "message": "need this in every subcommand help?",
       "revId": "d0149f1085a7587932baf5a03ab2df9873855224",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4cff5120_dc95e5b8",
+        "filename": "siso/subcmd/auth/auth_check.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-02-12T06:37:55Z",
+      "side": 1,
+      "message": "That\u0027s a great question! I modified the flag help message in reapi.go and removed the duplicates instead, hopefully that\u0027s cleaner.",
+      "parentUuid": "ec313921_a07cc30c",
+      "revId": "d0149f1085a7587932baf5a03ab2df9873855224",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -21,8 +21,12 @@ import (
 
 const usage = `proxy RE API service.
 
- $ siso proxy -reapi_address <addr> -reapi_instance <instance> \
+ $ siso proxy [-project <project>] [-reapi_address <addr>] [-reapi_instance <instance>] \
     -addr unix:///<path>
+
+   -project defaults to $SISO_PROJECT.
+   -reapi_instance defaults to $SISO_REAPI_INSTANCE.
+   (-project is optional if -reapi_instance is fully qualified (starts with projects/))
 
  $ siso ninja -reapi_address unix:///<path> --reapi_insecure=true ...
 `

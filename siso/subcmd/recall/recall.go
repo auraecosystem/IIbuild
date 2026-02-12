@@ -42,8 +42,12 @@ const usage = `recall action by digest, or remote exec call to run.
 
 To recall action identified by <digest> in <dir>.
 
- $ siso recall -project <project> -reapi_instance <instance> \
+ $ siso recall [-project <project>] [-reapi_instance <instance>] \
 	    <dir> <digest>
+
+   -project defaults to $SISO_PROJECT.
+   -reapi_instance defaults to $SISO_REAPI_INSTANCE.
+   (-project is optional if -reapi_instance is fully qualified (starts with projects/))
 
 In <dir>, you'll get "action.txt", "command.txt" and "root/".
 
@@ -54,11 +58,11 @@ You can omit <dir> if it is current directory ".".
 
  - To issue remote exec call to run the command.
 
- $ siso recall -project <project> -reapi_instance <instance> <dir>
+ $ siso recall [-project <project>] [-reapi_instance <instance>] <dir>
 
  - To re-run the command on a remote worker without fetching cache.
 
- $ siso recall -project <project> -reapi_instance <instance> -re_cache_enable_read=false <dir>
+ $ siso recall [-project <project>] [-reapi_instance <instance>] -re_cache_enable_read=false <dir>
 
  - To use local docker to run the command.
 

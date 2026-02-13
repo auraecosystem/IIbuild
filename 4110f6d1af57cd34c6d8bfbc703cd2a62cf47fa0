@@ -70,6 +70,30 @@
       },
       "revId": "4110f6d1af57cd34c6d8bfbc703cd2a62cf47fa0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d51150cf_61ca5658",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-13T01:25:45Z",
+      "side": 1,
+      "message": "https://g-issues.chromium.org/issues/483651795#comment4",
+      "parentUuid": "7f7bdf7c_081827a9",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 51
+      },
+      "revId": "4110f6d1af57cd34c6d8bfbc703cd2a62cf47fa0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

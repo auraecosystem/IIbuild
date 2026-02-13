@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e6f4ff5a_91ca16a4",
+        "filename": "gong/gn/build/analysis/builder_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-13T07:52:31Z",
+      "side": 1,
+      "message": "can\u0027t use https://pkg.go.dev/testing/fstest ?",
+      "revId": "c9d9f947d875407afcb3eec7fda042315d913161",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1cd42f4f_4d02925f",
+        "filename": "gong/gn/build/analysis/builder_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-13T07:52:31Z",
+      "side": 1,
+      "message": "don\u0027t ignore error?",
+      "revId": "c9d9f947d875407afcb3eec7fda042315d913161",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

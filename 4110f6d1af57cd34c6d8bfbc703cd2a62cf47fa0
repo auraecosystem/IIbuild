@@ -94,6 +94,30 @@
       },
       "revId": "4110f6d1af57cd34c6d8bfbc703cd2a62cf47fa0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0967c16a_76f8a39c",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-13T02:15:51Z",
+      "side": 1,
+      "message": "https://g-issues.chromium.org/issues/483651795#comment4\n\n\u003e We provided additional details about action failures there to help users debug their builds (e.g., linking to the action details page in our UI).\n\nThis sounds like EngFlow puts a different information to the response message.",
+      "parentUuid": "d51150cf_61ca5658",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 51
+      },
+      "revId": "4110f6d1af57cd34c6d8bfbc703cd2a62cf47fa0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

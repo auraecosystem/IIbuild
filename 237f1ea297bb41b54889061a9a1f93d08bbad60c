@@ -33,6 +33,24 @@
       "message": "no need to check it by\nctx, ok :\u003d scope.ExecContext().(toolExecContext)\n?",
       "revId": "237f1ea297bb41b54889061a9a1f93d08bbad60c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "377b96b0_3cb4cb1f",
+        "filename": "gong/gn/build/analysis/toolchain_functions.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-13T04:45:16Z",
+      "side": 1,
+      "message": "caught",
+      "parentUuid": "b48fc3dd_384b2b2c",
+      "revId": "237f1ea297bb41b54889061a9a1f93d08bbad60c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

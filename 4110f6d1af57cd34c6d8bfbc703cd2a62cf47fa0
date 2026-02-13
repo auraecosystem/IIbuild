@@ -46,6 +46,30 @@
       },
       "revId": "4110f6d1af57cd34c6d8bfbc703cd2a62cf47fa0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7f7bdf7c_081827a9",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-13T01:24:21Z",
+      "side": 1,
+      "message": "I also don\u0027t know. It depends on the server implementation?\n\nhttps://github.com/bazelbuild/remote-apis/blob/9e084d0e43e717128ee72b5be584a7ba33e8006b/build/bazel/remote/execution/v2/remote_execution.proto#L1628C1-L1629C1\n\u003e   // Freeform informational message with details on the execution of the action\n\u003e   // that may be displayed to the user upon failure or when requested explicitly.\n\u003e   string message \u003d 5;\n\nThey might typically have the same message. But, is there any case where only the response message is set?",
+      "parentUuid": "2b8bb83a_6323949a",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 51
+      },
+      "revId": "4110f6d1af57cd34c6d8bfbc703cd2a62cf47fa0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

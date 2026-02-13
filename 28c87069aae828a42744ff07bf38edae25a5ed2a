@@ -16,6 +16,24 @@
       "message": "action may have multiple outputs?",
       "revId": "28c87069aae828a42744ff07bf38edae25a5ed2a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7b8b4702_98c6dee4",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-13T05:36:39Z",
+      "side": 1,
+      "message": "Yeah, Resolution and RunToolAction only support single output right now. Need to change this later.",
+      "parentUuid": "b29a8d85_4966e392",
+      "revId": "28c87069aae828a42744ff07bf38edae25a5ed2a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

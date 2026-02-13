@@ -16,6 +16,24 @@
       "message": "need CustomNames are equal?",
       "revId": "7e7af458651e272aba6622dd083e25f436600884",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7d6d2b6e_36821fba",
+        "filename": "gong/gn/syntax/input_source.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-13T06:59:45Z",
+      "side": 1,
+      "message": "Ah probably YAGNI for now",
+      "parentUuid": "6e1ebdfc_fcea9f71",
+      "revId": "7e7af458651e272aba6622dd083e25f436600884",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

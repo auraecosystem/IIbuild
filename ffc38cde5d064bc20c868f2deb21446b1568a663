@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "abfa49a2_d9380ced",
+        "filename": "gong/gn/build/analysis/builder_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-13T08:47:35Z",
+      "side": 1,
+      "message": "```\n\"bulid/BUILDCONFIG.gn\": {\n   Date: []byte(`..\n   `),\n},\n```\n?",
+      "revId": "ffc38cde5d064bc20c868f2deb21446b1568a663",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34232664_4784f493",
+        "filename": "gong/gn/build/fs/input_file.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-13T08:47:35Z",
+      "side": 1,
+      "message": "do we need to support access on different drive?",
+      "revId": "ffc38cde5d064bc20c868f2deb21446b1568a663",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

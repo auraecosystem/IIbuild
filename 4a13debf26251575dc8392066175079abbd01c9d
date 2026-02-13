@@ -70,6 +70,24 @@
       "parentUuid": "197f08df_5707c677",
       "revId": "4a13debf26251575dc8392066175079abbd01c9d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4f086d66_65bbc4c4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-02-13T04:48:19Z",
+      "side": 1,
+      "message": "Oh I get what you mean now. I was confused for a bit, at first I thought I was using the wrong semaphore or the semaphore would cover more actions. Thanks for clarifying.",
+      "parentUuid": "a5271211_18691cc6",
+      "revId": "4a13debf26251575dc8392066175079abbd01c9d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

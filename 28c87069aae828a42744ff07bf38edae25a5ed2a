@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b29a8d85_4966e392",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-13T05:32:57Z",
+      "side": 1,
+      "message": "action may have multiple outputs?",
+      "revId": "28c87069aae828a42744ff07bf38edae25a5ed2a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

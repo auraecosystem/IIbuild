@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d8ce2588_9bf42e98",
+        "filename": "gong/gn/build/analysis/builder_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-13T09:26:34Z",
+      "side": 1,
+      "message": "Could do this partially, but trailing\n\n```\n   `),\n```\n\nwon\u0027t work if using tabs since illegal in GN\n\n(Not ideal to use spaces to indent since needs to line up with indent on `Data: []byte(` line)",
+      "parentUuid": "abfa49a2_d9380ced",
+      "revId": "ffc38cde5d064bc20c868f2deb21446b1568a663",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "34232664_4784f493",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-13T08:47:35Z",
       "side": 1,
       "message": "do we need to support access on different drive?",
+      "revId": "ffc38cde5d064bc20c868f2deb21446b1568a663",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4c7231f7_518bf438",
+        "filename": "gong/gn/build/fs/input_file.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-13T09:26:34Z",
+      "side": 1,
+      "message": "GN supports absolute path, so might be provided with absolute path on different drive? e.g. builddir on `D:/` but need winsdk `/C:/Program Files/Windows Kits/Include`\n\nClarified comment",
+      "parentUuid": "34232664_4784f493",
       "revId": "ffc38cde5d064bc20c868f2deb21446b1568a663",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

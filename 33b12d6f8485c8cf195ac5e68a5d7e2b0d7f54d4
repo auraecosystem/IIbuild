@@ -16,6 +16,23 @@
       "message": "Please let me know if this might be incorrect from a starlark behavior point of view.",
       "revId": "33b12d6f8485c8cf195ac5e68a5d7e2b0d7f54d4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "576d0e9c_3d38d58c",
+        "filename": "siso/build/buildconfig/repo.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-13T04:30:02Z",
+      "side": 1,
+      "message": "unnecessary check?\n(nil map returns zero-value, false for lookup)",
+      "revId": "33b12d6f8485c8cf195ac5e68a5d7e2b0d7f54d4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

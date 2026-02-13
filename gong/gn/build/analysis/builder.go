@@ -106,8 +106,8 @@ func (b *Builder) targetDefined(target *Target, record *builderRecord) ([]enviro
 	var unresolvedDeps []environment.LabelWithOrigin
 
 	// Find all variables in this target that references labels.
-	for _, varName := range slices.Sorted(maps.Keys(target.schema.vars)) {
-		varType := target.schema.vars[varName]
+	for _, varName := range slices.Sorted(maps.Keys(target.schema.Vars)) {
+		varType := target.schema.Vars[varName]
 		// Determine the type of label expected.
 		// TODO: only supports lists of labels right now, need to support single labels too?
 		var expectedPlaceholder Item
@@ -171,11 +171,11 @@ func (b *Builder) resolveTarget(target *Target, record *builderRecord) error {
 			Reason: "Attempted to resolve target without schema",
 		}
 	}
-	if target.schema.resolver == nil {
+	if target.schema.Resolver == nil {
 		fmt.Fprintf(os.Stderr, "ignoring target %v for now since no resolver...\n", target.label.UserVisibleString(false))
 		return nil
 	}
-	outFile, err := target.schema.resolver(resolverContext{
+	outFile, err := target.schema.Resolver(resolverContext{
 		declareTool:    target.declareTool,
 		stringFor:      target.stringFor,
 		sourceFilesFor: target.sourceFilesFor,

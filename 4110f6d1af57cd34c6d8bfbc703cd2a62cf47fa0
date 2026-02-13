@@ -142,6 +142,30 @@
       },
       "revId": "4110f6d1af57cd34c6d8bfbc703cd2a62cf47fa0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a4cca37d_d62750d6",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-13T02:22:59Z",
+      "side": 1,
+      "message": "Hmm, I see. Not clear how Siso presents those messages...",
+      "parentUuid": "49a6bf95_e9a9d8aa",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 205,
+        "endChar": 51
+      },
+      "revId": "4110f6d1af57cd34c6d8bfbc703cd2a62cf47fa0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

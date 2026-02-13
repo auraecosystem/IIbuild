@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6e1ebdfc_fcea9f71",
+        "filename": "gong/gn/syntax/input_source.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-13T06:58:06Z",
+      "side": 1,
+      "message": "need CustomNames are equal?",
+      "revId": "7e7af458651e272aba6622dd083e25f436600884",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

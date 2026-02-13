@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "25022ae0_087b7f2d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-13T04:14:56Z",
+      "side": 1,
+      "message": "https://crrev.com/c/7317807 ?",
+      "revId": "2b1112cefd7db9fc474ced13ce7d11e50372d037",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

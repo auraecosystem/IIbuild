@@ -22,6 +22,30 @@
       },
       "revId": "6b981f8f515b606378ab55d9efd299c2bbb0fced",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cda800c6_6b0babd0",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 271,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-02-15T23:26:31Z",
+      "side": 1,
+      "message": "For a proof of concept, I only intend to show that it works by skipping a single step. Actually skipping the steps is out of scope.\n\nWe can skip pretty much every step, in theory, though the implementation may be nontrivial.",
+      "parentUuid": "9f8c8654_ab266401",
+      "range": {
+        "startLine": 271,
+        "startChar": 18,
+        "endLine": 271,
+        "endChar": 21
+      },
+      "revId": "6b981f8f515b606378ab55d9efd299c2bbb0fced",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

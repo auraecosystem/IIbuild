@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e2e66268_10c1c9b4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1110469
+      },
+      "writtenOn": "2026-02-15T17:32:44Z",
+      "side": 1,
+      "message": "I seem to hit this all the time on non clean post-resync builds of android...\n\nframeworks/base/location/java/android/location/LocationManager.java:2334: warning: Method \u0027removeProximityAlert\u0027 documentation duplicates auto-generated documentation by @RequiresPermission. If the permissions are only required under certain circumstances use conditional\u003dtrue to suppress the auto-documentation (ErrorWhenNew) [RequiresPermission]\nE0215 09:30:22.661284       1 rsp.go:40] 2cde5b49-91bc-42da-8c88-950c60d62ab5 unexpected rsp remove detected \"out/soong/.intermediates/packages/providers/MediaProvider/pdf/framework-v/framework-pdf-v.stubs.system.from-text/android_common/metalava/stubs.jar.rsp\"",
+      "revId": "a160ffa57cc700cf35ba66822d089f0d2e439401",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

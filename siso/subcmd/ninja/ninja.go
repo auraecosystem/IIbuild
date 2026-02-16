@@ -348,8 +348,12 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 			if stats.CacheHit+stats.Remote > 0 {
 				cacheHitRatio = float64(stats.CacheHit) / float64(stats.CacheHit+stats.Remote)
 			}
+			var localFallbackRate float64
+			if stats.Remote+stats.Local > 0 {
+				localFallbackRate = float64(stats.Local) / float64(stats.Remote+stats.Local)
+			}
 			isErr := finalErr != nil && !errors.Is(finalErr, errNothingToDo)
-			monitoring.ExportBuildMetrics(ctx, time.Since(c.started), cacheHitRatio, isErr)
+			monitoring.ExportBuildMetrics(ctx, time.Since(c.started), cacheHitRatio, localFallbackRate, isErr)
 		}()
 		pCleanups = append(pCleanups, func() {
 			// Cloud logger is getting shut down in parallel, report locally.

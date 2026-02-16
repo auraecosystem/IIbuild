@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62013af7_aa4cfa1a",
+        "filename": "gong/gn/resolve/testdata/lists.gni",
+        "patchSetId": 4
+      },
+      "lineNbr": 60,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-02-16T09:38:44Z",
+      "side": 1,
+      "message": "How about checking [] - [1], [1] - [] and [] - []?",
+      "range": {
+        "startLine": 58,
+        "startChar": 0,
+        "endLine": 60,
+        "endChar": 1
+      },
+      "revId": "2a39af63f3a6dd7fc80ccc21e3d3c8c93815560c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

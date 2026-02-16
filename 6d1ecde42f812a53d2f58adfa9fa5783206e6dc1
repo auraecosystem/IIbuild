@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f72f2a5_ca963f0e",
+        "filename": "gong/gn/resolve/operators.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 85,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-16T07:59:27Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "20b477d5_27d51041",
+      "range": {
+        "startLine": 85,
+        "startChar": 5,
+        "endLine": 85,
+        "endChar": 32
+      },
+      "revId": "6d1ecde42f812a53d2f58adfa9fa5783206e6dc1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6b2fc371_6a99207c",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-02-16T07:26:53Z",
       "side": 1,
       "message": "Can we have a helper function at this rate?",
+      "range": {
+        "startLine": 467,
+        "startChar": 5,
+        "endLine": 471,
+        "endChar": 7
+      },
+      "revId": "6d1ecde42f812a53d2f58adfa9fa5783206e6dc1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e9af2820_37b54cc2",
+        "filename": "gong/gn/resolve/operators_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 471,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-16T07:59:27Z",
+      "side": 1,
+      "message": "Eeeek yeah\n\nI feel like this has been brought up before for ints, let me spin up a followup CL",
+      "parentUuid": "6b2fc371_6a99207c",
       "range": {
         "startLine": 467,
         "startChar": 5,

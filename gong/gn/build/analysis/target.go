@@ -33,10 +33,10 @@ func (Target) compatibleWith(item Item) bool {
 
 // ResolverContext provides context to a [ResolverFn], allowing only indirect access to underlying target data.
 type ResolverContext struct {
-	declareTool        func(tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error)
-	stringFor          func(varName string) (string, error)
-	sourceFilesFor     func(varName string) iter.Seq2[fs.SourceFile, error]
-	resolvedTargetsFor func(varName string) iter.Seq2[Resolution, error]
+	DeclareTool        func(tool string, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error)
+	StringFor          func(varName string) (string, error)
+	SourceFilesFor     func(varName string) iter.Seq2[fs.SourceFile, error]
+	ResolvedTargetsFor func(varName string) iter.Seq2[Resolution, error]
 }
 
 // A ResolverFn tries to resolve a target.

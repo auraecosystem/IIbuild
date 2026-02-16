@@ -5,6 +5,8 @@
 package environment
 
 import (
+	"fmt"
+	"os"
 	"strings"
 
 	"go.chromium.org/build/gong/gn/build/fs"
@@ -37,6 +39,7 @@ func (l LabelWithOrigin) Equal(other LabelWithOrigin) bool {
 // ResolveLabel computes a string from a build file that may be relative to the
 // current directory into a fully qualified label.
 func ResolveLabel(currentDir fs.SourceDir, currentToolchain Label, input resolve.Value) (Label, error) {
+	fmt.Fprintf(os.Stderr, "try to resolve: currentDir %v currentToolchain %v input %v\n", currentDir, currentToolchain, input)
 	stringValue, ok := input.(*resolve.StringValue)
 	if !ok {
 		return Label{}, resolve.TypeError{
@@ -106,6 +109,11 @@ func ResolveLabel(currentDir fs.SourceDir, currentToolchain Label, input resolve
 		ToolchainDir:  toolchainDir,
 		ToolchainName: toolchainName,
 	}, nil
+}
+
+// ToolchainLabel returns the current label's toolchain as its own Label.
+func (l Label) ToolchainLabel() Label {
+	return Label{Dir: l.ToolchainDir, Name: l.ToolchainName}
 }
 
 // splitLabelComponents splits input into "location", "name", and "toolchain".

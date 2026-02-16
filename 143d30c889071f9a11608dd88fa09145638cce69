@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5d79b0c2_4aefe26c",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 116,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-16T07:20:59Z",
+      "side": 1,
+      "message": "better to define type for varType and use method instead of switch by value?",
+      "revId": "143d30c889071f9a11608dd88fa09145638cce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4748c075_1e0a18fc",
+        "filename": "gong/gn/build/analysis/target.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-16T07:20:59Z",
+      "side": 1,
+      "message": "better to have comment on exported fields in exported type?",
+      "revId": "143d30c889071f9a11608dd88fa09145638cce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f1054763_4c9980c4",
+        "filename": "gong/gn/build/analysis/target_variables.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-16T07:20:59Z",
+      "side": 1,
+      "message": "better to have comment on exported fields in exported type?",
+      "revId": "143d30c889071f9a11608dd88fa09145638cce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

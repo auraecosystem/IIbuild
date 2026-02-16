@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b2b5f909_a016b7b1",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-16T04:16:40Z",
+      "side": 1,
+      "message": "nit: Can this be called \"fallback\" to be aligned with other metric keys in Siso? We call this like \"fallback\" or \"is_fallback\".",
+      "range": {
+        "startLine": 33,
+        "startChar": 22,
+        "endLine": 33,
+        "endChar": 32
+      },
+      "revId": "391d340cee24790e4d51dace65d710da2111230c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

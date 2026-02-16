@@ -41,6 +41,8 @@ var (
 	actionLatency metric.Float64Histogram
 	// buildCacheHitRatio is a metric of the ratio of cache hits in a build.
 	buildCacheHitRatio metric.Float64Histogram
+	// buildLocalFallbackRate is a metric of the ratio of local fallbacks in a build.
+	buildLocalFallbackRate metric.Float64Histogram
 	// buildLatency is a metric for tracking the e2e latency of a build.
 	buildLatency metric.Float64Histogram
 	// buildCount is a metric for tracking the number of builds.
@@ -105,6 +107,15 @@ func SetupViews(ctx context.Context, version, rbeProject string, labels map[stri
 		return nil, err
 	}
 
+	buildLocalFallbackRate, err = meter.Float64Histogram(
+		"build.local_fallback_rate",
+		metric.WithDescription("Ratio of local fallbacks in a build"),
+		metric.WithUnit("{fallback_rate}"),
+	)
+	if err != nil {
+		return nil, err
+	}
+
 	buildLatency, err = meter.Float64Histogram(
 		"build.latency",
 		metric.WithDescription("E2e build time spent in Siso"),
@@ -134,6 +145,10 @@ func SetupViews(ctx context.Context, version, rbeProject string, labels map[stri
 			case "action.count":
 				s.Aggregation = smetric.AggregationSum{}
 			case "build.cache_hit_ratio":
+				s.Aggregation = smetric.AggregationExplicitBucketHistogram{
+					Boundaries: []float64{0.05, 0.1, 0.15, 0.20, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1},
+				}
+			case "build.local_fallback_rate":
 				s.Aggregation = smetric.AggregationExplicitBucketHistogram{
 					Boundaries: []float64{0.05, 0.1, 0.15, 0.20, 0.25, 0.3, 0.35, 0.4, 0.45, 0.5, 0.55, 0.6, 0.65, 0.7, 0.75, 0.8, 0.85, 0.9, 0.95, 1},
 				}
@@ -221,7 +236,7 @@ func ExportActionMetrics(ctx context.Context, latency time.Duration, ar, remoteA
 }
 
 // ExportBuildMetrics exports overall build metrics to OpenTelemetry.
-func ExportBuildMetrics(ctx context.Context, latency time.Duration, cacheHitRatio float64, isErr bool) {
+func ExportBuildMetrics(ctx context.Context, latency time.Duration, cacheHitRatio float64, localFallbackRate float64, isErr bool) {
 	if !enabled() {
 		return
 	}
@@ -235,6 +250,7 @@ func ExportBuildMetrics(ctx context.Context, latency time.Duration, cacheHitRati
 	buildCount.Add(ctx, 1, metric.WithAttributes(attributes...))
 	buildLatency.Record(ctx, latency.Seconds(), metric.WithAttributes(attributes...))
 	buildCacheHitRatio.Record(ctx, cacheHitRatio, metric.WithAttributes(attributes...))
+	buildLocalFallbackRate.Record(ctx, localFallbackRate, metric.WithAttributes(attributes...))
 }
 
 func enabled() bool {
@@ -243,5 +259,6 @@ func enabled() bool {
 		actionLatency != nil &&
 		buildCount != nil &&
 		buildLatency != nil &&
-		buildCacheHitRatio != nil
+		buildCacheHitRatio != nil &&
+		buildLocalFallbackRate != nil
 }

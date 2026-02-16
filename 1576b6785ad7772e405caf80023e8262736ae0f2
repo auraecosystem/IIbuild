@@ -16,6 +16,24 @@
       "message": "It here the right place to add \"obj/\" ?\nit may be toolchain or tool specific part?",
       "revId": "1576b6785ad7772e405caf80023e8262736ae0f2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cb9cda5f_3a82c7f7",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-16T07:10:40Z",
+      "side": 1,
+      "message": "For now this is placeholder behavior, but yeah needs to be fixed.",
+      "parentUuid": "ab34ca37_9fb0b3a4",
+      "revId": "1576b6785ad7772e405caf80023e8262736ae0f2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

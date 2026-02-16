@@ -22,6 +22,30 @@
       },
       "revId": "391d340cee24790e4d51dace65d710da2111230c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "017b544e_3777fa89",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-02-16T04:18:33Z",
+      "side": 1,
+      "message": "Good call, done.",
+      "parentUuid": "b2b5f909_a016b7b1",
+      "range": {
+        "startLine": 33,
+        "startChar": 22,
+        "endLine": 33,
+        "endChar": 32
+      },
+      "revId": "391d340cee24790e4d51dace65d710da2111230c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

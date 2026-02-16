@@ -511,6 +511,14 @@ func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) 
 			}
 			return true
 		}, nil
+	case "nopcm":
+		return func(ctx context.Context, fname string) bool {
+			switch filepath.Ext(fname) {
+			case ".pcm":
+				return false
+			}
+			return true
+		}, nil
 	case "minimum":
 		return func(ctx context.Context, fname string) bool {
 			// force to output local for inputs

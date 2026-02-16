@@ -135,7 +135,7 @@ type AssertError struct {
 }
 
 // Error implements PresentableError.
-func (e AssertError) Error() string { return fmt.Sprintf("assert error: %s", e.Details) }
+func (e AssertError) Error() string { return fmt.Sprintf("assert error: %v", e.OriginFunction.Call.Dump()) }
 
 // Message implements PresentableError.
 func (AssertError) Message() string { return "Assertion failed." }

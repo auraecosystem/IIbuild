@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fae7ebb2_a89c9121",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 116,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-16T08:08:52Z",
+      "side": 1,
+      "message": "Added TODO to address in followup",
+      "parentUuid": "5d79b0c2_4aefe26c",
+      "revId": "143d30c889071f9a11608dd88fa09145638cce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4748c075_1e0a18fc",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "284bbaa2_2104e121",
+        "filename": "gong/gn/build/analysis/target.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-16T08:08:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4748c075_1e0a18fc",
+      "revId": "143d30c889071f9a11608dd88fa09145638cce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f1054763_4c9980c4",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-02-16T07:20:59Z",
       "side": 1,
       "message": "better to have comment on exported fields in exported type?",
+      "revId": "143d30c889071f9a11608dd88fa09145638cce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b8d3f439_805ff1e5",
+        "filename": "gong/gn/build/analysis/target_variables.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-16T08:08:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f1054763_4c9980c4",
       "revId": "143d30c889071f9a11608dd88fa09145638cce69",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

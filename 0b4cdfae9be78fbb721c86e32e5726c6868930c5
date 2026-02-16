@@ -41,6 +41,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3e1036b8_702e2ddb",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 87,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-02-16T04:01:41Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fc73bea4_ec3bc8f6",
+      "range": {
+        "startLine": 83,
+        "startChar": 0,
+        "endLine": 87,
+        "endChar": 2
+      },
+      "revId": "0b4cdfae9be78fbb721c86e32e5726c6868930c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9e175c00_29ec3805",
@@ -54,6 +78,30 @@
       "writtenOn": "2026-02-16T03:45:13Z",
       "side": 1,
       "message": "If you calculate fallback ratio here, it won\u0027t be able to re-aggregate later.",
+      "range": {
+        "startLine": 110,
+        "startChar": 0,
+        "endLine": 117,
+        "endChar": 2
+      },
+      "revId": "0b4cdfae9be78fbb721c86e32e5726c6868930c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a37618d1_260e297e",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-02-16T04:01:41Z",
+      "side": 1,
+      "message": "Agreed - now recording per action, please rereview.",
+      "parentUuid": "9e175c00_29ec3805",
       "range": {
         "startLine": 110,
         "startChar": 0,

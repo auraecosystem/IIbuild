@@ -69,6 +69,23 @@
       "parentUuid": "2d8e7fba_5ea3f23f",
       "revId": "878db2ffc4e444cbcc5bcfbfed3c507a9652b0e9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "07e861fb_6ea8c61f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-16T05:54:05Z",
+      "side": 1,
+      "message": "might be better to separate code change (which is ok without go 1.26) ?",
+      "revId": "878db2ffc4e444cbcc5bcfbfed3c507a9652b0e9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

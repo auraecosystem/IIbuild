@@ -12,16 +12,16 @@ import (
 	"go.chromium.org/build/gong/gn/resolve"
 )
 
-// varType is the type of a target's variable, prior to processing.
-type varType uint8
+// VarType is the type of a target's variable, prior to processing.
+type VarType uint8
 
 const ( //                           Internal [processedValue] type
-	stringType          varType = iota // [stringValue]
-	stringListType                     // [stringListValue]
-	targetLabelListType                // [labelListValue]
-	configLabelListType                // [labelListValue]
-	fileType                           // [fileValue]
-	fileListType                       // [fileListValue]
+	StringType          VarType = iota // [stringValue]
+	StringListType                     // [stringListValue]
+	TargetLabelListType                // [labelListValue]
+	ConfigLabelListType                // [labelListValue]
+	FileType                           // [fileValue]
+	FileListType                       // [fileListValue]
 )
 
 // A processedValue represents a target's variable, after we've converted values such as labels
@@ -89,9 +89,9 @@ func processedValueAs[T processedValue](v processedValue) (T, error) {
 }
 
 // processValue takes a raw buildfile declaration and processes it into the internal representation.
-func (t *Target) processValue(value resolve.Value, expectedType varType) (processedValue, error) {
+func (t *Target) processValue(value resolve.Value, expectedType VarType) (processedValue, error) {
 	switch expectedType {
-	case stringType:
+	case StringType:
 		sv, err := resolve.AsValue[*resolve.StringValue](value)
 		if err != nil {
 			return nil, err
@@ -100,7 +100,7 @@ func (t *Target) processValue(value resolve.Value, expectedType varType) (proces
 			origin: sv,
 			str:    sv.RawGNString(),
 		}, nil
-	case fileType:
+	case FileType:
 		sv, err := resolve.AsValue[*resolve.StringValue](value)
 		if err != nil {
 			return nil, err
@@ -113,7 +113,7 @@ func (t *Target) processValue(value resolve.Value, expectedType varType) (proces
 			origin: sv,
 			file:   sourceFile,
 		}, nil
-	case stringListType:
+	case StringListType:
 		lv, err := resolve.AsValue[*resolve.ListValue](value)
 		if err != nil {
 			return nil, err
@@ -130,7 +130,7 @@ func (t *Target) processValue(value resolve.Value, expectedType varType) (proces
 			origin: lv,
 			list:   list,
 		}, nil
-	case fileListType:
+	case FileListType:
 		lv, err := resolve.AsValue[*resolve.ListValue](value)
 		if err != nil {
 			return nil, err
@@ -152,8 +152,8 @@ func (t *Target) processValue(value resolve.Value, expectedType varType) (proces
 			origin: lv,
 			list:   list,
 		}, nil
-	case targetLabelListType,
-		configLabelListType:
+	case TargetLabelListType,
+		ConfigLabelListType:
 		// Both label list types collapse into [labelListValue], since [Builder] will check deps for validity.
 		lv, err := resolve.AsValue[*resolve.ListValue](value)
 		if err != nil {

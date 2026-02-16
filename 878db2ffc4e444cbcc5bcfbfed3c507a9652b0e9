@@ -16,6 +16,24 @@
       "message": "concern https://github.com/golang/go/issues/77567\nso land this after next roll out.",
       "revId": "878db2ffc4e444cbcc5bcfbfed3c507a9652b0e9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2ca24d72_7af9829c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-02-16T04:03:53Z",
+      "side": 1,
+      "message": "Can we submit now as we released new siso?",
+      "parentUuid": "8f421c97_17cdbded",
+      "revId": "878db2ffc4e444cbcc5bcfbfed3c507a9652b0e9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

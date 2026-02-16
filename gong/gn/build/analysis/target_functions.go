@@ -38,11 +38,11 @@ var (
 		Summary: "Declare a target that runs a script a single time.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"script":  fileType,
-			"sources": fileListType,
-			"outputs": fileListType,
-			"args":    stringListType,
-			"depfile": stringType,
+			"script":  FileType,
+			"sources": FileListType,
+			"outputs": FileListType,
+			"args":    StringListType,
+			"depfile": StringType,
 		},
 	}
 	ExecutableSchema = Schema{
@@ -50,10 +50,10 @@ var (
 		Summary: "Declare an executable target.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"sources": fileListType,
-			"deps":    targetLabelListType,
-			"configs": configLabelListType,
-			"outputs": fileListType,
+			"sources": FileListType,
+			"deps":    TargetLabelListType,
+			"configs": ConfigLabelListType,
+			"outputs": FileListType,
 		},
 		Resolver: func(ctx ResolverContext) (fs.SourceFile, error) {
 			name, err := ctx.stringFor("name")
@@ -103,10 +103,10 @@ var (
 		Summary: "Declare a shared library target.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"sources": fileListType,
-			"deps":    targetLabelListType,
-			"configs": configLabelListType,
-			"defines": stringListType,
+			"sources": FileListType,
+			"deps":    TargetLabelListType,
+			"configs": ConfigLabelListType,
+			"defines": StringListType,
 		},
 		Resolver: func(ctx ResolverContext) (fs.SourceFile, error) {
 			name, err := ctx.stringFor("name")
@@ -143,8 +143,8 @@ var (
 		Summary: "Declare a source set target.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"sources": fileListType,
-			"deps":    targetLabelListType,
+			"sources": FileListType,
+			"deps":    TargetLabelListType,
 		},
 	}
 	StaticLibrarySchema = Schema{
@@ -152,10 +152,10 @@ var (
 		Summary: "Declare a shared library target.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"sources": fileListType,
-			"deps":    targetLabelListType,
-			"configs": configLabelListType,
-			"defines": stringListType,
+			"sources": FileListType,
+			"deps":    TargetLabelListType,
+			"configs": ConfigLabelListType,
+			"defines": StringListType,
 		},
 		Resolver: func(ctx ResolverContext) (fs.SourceFile, error) {
 			name, err := ctx.stringFor("name")
@@ -192,8 +192,8 @@ var (
 		Summary: "Declare a target that copies files.",
 		Vars: map[string]varType{
 			// TODO: support more variables.
-			"sources": fileListType,
-			"outputs": fileListType,
+			"sources": FileListType,
+			"outputs": FileListType,
 		},
 	}
 )

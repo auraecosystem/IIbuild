@@ -114,9 +114,9 @@ func (b *Builder) targetDefined(target *Target, record *builderRecord) ([]enviro
 		// TODO: only supports lists of labels right now, need to support single labels too?
 		var expectedPlaceholder Item
 		switch varType {
-		case targetLabelListType:
+		case TargetLabelListType:
 			expectedPlaceholder = &Target{}
-		case configLabelListType:
+		case ConfigLabelListType:
 			expectedPlaceholder = &Config{}
 		default:
 			continue

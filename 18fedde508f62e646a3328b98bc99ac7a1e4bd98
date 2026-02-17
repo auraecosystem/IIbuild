@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9b552e3a_e2692f7a",
+        "filename": "gong/gn/build/analysis/toolchain_functions_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T01:44:44Z",
+      "side": 1,
+      "message": "need to use pointer?",
+      "revId": "18fedde508f62e646a3328b98bc99ac7a1e4bd98",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1a5dd1d9_e9c8d297",
+        "filename": "gong/gn/build/ninjawriter/toolchain_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T01:44:44Z",
+      "side": 1,
+      "message": "https://chromium.googlesource.com/chromium/src/+/refs/heads/main/build/toolchain/gcc_toolchain.gni#323\n\nuse `{{output}}` etc?",
+      "revId": "18fedde508f62e646a3328b98bc99ac7a1e4bd98",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

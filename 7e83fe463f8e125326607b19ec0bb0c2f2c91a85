@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8ddea48f_99023bec",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 640,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T06:46:04Z",
+      "side": 1,
+      "message": "need to check size not exceeding size?\n\nb/440815127\nhttps://github.com/buildfarm/buildfarm/issues/2366",
+      "revId": "7e83fe463f8e125326607b19ec0bb0c2f2c91a85",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12bf87ea_ddbaebb3",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 663,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T06:46:04Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "7e83fe463f8e125326607b19ec0bb0c2f2c91a85",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b980e148_98ab4899",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 728,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T06:46:04Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "7e83fe463f8e125326607b19ec0bb0c2f2c91a85",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -106,6 +106,24 @@
       "parentUuid": "ba8bf025_1cac02e2",
       "revId": "54f1038538ee103ac5cc6ab98af6cc0a60ed5f61",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "127c8204_e4fcf6e4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-17T12:40:13Z",
+      "side": 1,
+      "message": "\u003e Duplicating is explicitly harder than doing this, **given that I\u0027ve already put in the work to do this, so there needs to be a justification for why we do that additional work**.\n\nI disagree with that. It is basically the definition of the sunk cost fallacy: \"the phenomenon whereby a person is reluctant to abandon a strategy or course of action because they have invested heavily in it, even when it is clear that abandonment would be more beneficial\".\n\nIf you do something before getting a design reviewed and approved, then you accept the risk that you\u0027ll have to redo details or even everything, or throw the whole thing away if it doesn\u0027t work out or get accepted. If you want to minimize that risk, then getting consensus ahead of time is a way to do so. Whether one prefers to take the risk, or to play it safe, I trust you all to make this decision for your experiments and projects yourselves, as it also depends on individual factors and preferences.\n\nBut you can\u0027t \"cheat\" the process, you can\u0027t do something without consensus, and then later argue during the review \"well, you might not like it, but now I already did it, so you should accept it\".\n\nWell, you can, but I highly advise to not play that strategy.\n\nFor this particular review:\n- I would keep this code as a package inside the Siso code with clear boundaries, so that you can extract or copy it easily in the future when we need to do so.\n- The same goes for the \"daemonize\" package. It should be part of Siso, if you need it for an experiment inside Siso, not a separate Go module. If you need the same functionality for gong later, we can copy the code there, or if it seems like the better option then, we can still extract that package as a separate module.",
+      "parentUuid": "a4fa9341_3ddcf0b3",
+      "revId": "54f1038538ee103ac5cc6ab98af6cc0a60ed5f61",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

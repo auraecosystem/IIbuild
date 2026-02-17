@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "27571250_58e03537",
+        "filename": "gong/gn/build/graph/config.go",
+        "patchSetId": 32
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-17T08:25:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a42ef4d4_482c41b6",
+      "revId": "46359d2d04151430039a7cc8b29f455be31770b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6c095842_afebc6ea",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-17T07:11:36Z",
       "side": 1,
       "message": "NewToolchain ?",
+      "revId": "46359d2d04151430039a7cc8b29f455be31770b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1de7e6cc_934b4453",
+        "filename": "gong/gn/build/graph/toolchain.go",
+        "patchSetId": 32
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-17T08:25:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6c095842_afebc6ea",
       "revId": "46359d2d04151430039a7cc8b29f455be31770b6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

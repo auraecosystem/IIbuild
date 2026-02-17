@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1b796ddb_5a504dba",
+        "filename": "siso/go.mod",
+        "patchSetId": 7
+      },
+      "lineNbr": 229,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-17T13:20:42Z",
+      "side": 1,
+      "message": "Can we remove these two separate Go modules and put the needed code into this CL?",
+      "range": {
+        "startLine": 227,
+        "startChar": 0,
+        "endLine": 229,
+        "endChar": 55
+      },
+      "revId": "55054cd56b6116aa80b71b8ee51b7e88c0ec162f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

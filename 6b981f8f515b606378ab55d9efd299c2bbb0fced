@@ -46,6 +46,30 @@
       },
       "revId": "6b981f8f515b606378ab55d9efd299c2bbb0fced",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f3e34a09_589f6607",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 271,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-17T13:20:42Z",
+      "side": 1,
+      "message": "I think it\u0027s fine to get this CL to a point where it works well enough for a tech-demo for the team and shows some sort of impact. During the design discussion, there will likely be questions about how much a daemon mode can speed up things, or how certain anticipated problems should be solved. It\u0027s good to have a prototype ready that you can then modify to gather the requested data.\n\nFrom a design and trade-off perspective, a daemon mode for a build system is already a completely solved problem, of course, thanks to Bazel: You can and probably should just copy what Bazel is doing. By copy I mean: Read its source, read Blaze\u0027s commit history for that part of the code to see what bugs they ran into and edge cases they hit, interview people who worked on it in the past. Check out Alan\u0027s daemon mode code in Herb, where he already implemented a version of it in Go and maybe chat with him about it. Write a doc to put everything you learned together.\n\nThe goal of the doc is to convince the team that you know what you\u0027re doing, have considered the edge cases, that users will love it when we launch it, and that potential concerns (if any) raised by team members have been understood and addressed.\n\nIdeally show some data from a proof-of-concept about the anticipated performance improvements, but definitely do so afterwards if the doc has been approved and when the implementation is done about the final, achieved impact.\n\n(Of course this goes for everyone and every bigger project, not just you, I\u0027m just taking this opportunity to finally write up my thoughts about this topic. 😊)",
+      "parentUuid": "cda800c6_6b0babd0",
+      "range": {
+        "startLine": 271,
+        "startChar": 18,
+        "endLine": 271,
+        "endChar": 21
+      },
+      "revId": "6b981f8f515b606378ab55d9efd299c2bbb0fced",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

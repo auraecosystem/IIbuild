@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2389a012_e495948e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T06:31:48Z",
+      "side": 1,
+      "message": "how about current benchmark result ?",
+      "revId": "161d590476d222219e4ba978e0f9e3c29c54b14d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9b7e960b_89de77ab",
+        "filename": "kajiya/blobstore/benchmark_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T06:31:48Z",
+      "side": 1,
+      "message": "no need to stop timer during cas.Delete?\nhttps://pkg.go.dev/testing#B.StopTimer",
+      "revId": "161d590476d222219e4ba978e0f9e3c29c54b14d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

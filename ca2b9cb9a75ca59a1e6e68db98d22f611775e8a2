@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2022a8eb_9b447844",
+        "filename": "gong/gn/build/analysis/errors.go",
+        "patchSetId": 31
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T07:11:36Z",
+      "side": 1,
+      "message": "why graph.Item doesn\u0027t have TypeName method?",
+      "revId": "ca2b9cb9a75ca59a1e6e68db98d22f611775e8a2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

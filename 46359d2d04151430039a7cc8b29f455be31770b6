@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a42ef4d4_482c41b6",
+        "filename": "gong/gn/build/graph/config.go",
+        "patchSetId": 32
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T07:11:36Z",
+      "side": 1,
+      "message": "NewConfig ?",
+      "revId": "46359d2d04151430039a7cc8b29f455be31770b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c095842_afebc6ea",
+        "filename": "gong/gn/build/graph/toolchain.go",
+        "patchSetId": 32
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T07:11:36Z",
+      "side": 1,
+      "message": "NewToolchain ?",
+      "revId": "46359d2d04151430039a7cc8b29f455be31770b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

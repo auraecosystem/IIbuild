@@ -22,6 +22,30 @@
       },
       "revId": "71eff9c3f1bb992a2612a498db6f5116dd050711",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ec934f97_169e4b69",
+        "filename": "daemonize/version_unix.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-02-17T14:53:22Z",
+      "side": 1,
+      "message": "Not sure - I don\u0027t have a mac to try it on. I can just do linux for now if you\u0027d prefer?",
+      "parentUuid": "869fd519_bb184d26",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 15
+      },
+      "revId": "71eff9c3f1bb992a2612a498db6f5116dd050711",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

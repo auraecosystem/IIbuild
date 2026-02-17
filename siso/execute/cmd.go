@@ -1117,7 +1117,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 
 	}
 	for _, dir := range c.ReconcileOutputdirs {
-		c.HashFS.ForgetMissingsInDir(ctx, c.ExecRoot, dir)
+		c.HashFS.ForgetMissingInDir(ctx, c.ExecRoot, dir)
 	}
 	var additionalFiles []string
 	if c.Depfile != "" && !c.outfiles[c.Depfile] {

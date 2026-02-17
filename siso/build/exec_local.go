@@ -298,7 +298,7 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 		// we need to check this against local disk, not hashfs.
 		// because command may add/remove files that are not
 		// known in ninja build graph.
-		inputs = b.hashFS.ForgetMissings(ctx, step.cmd.ExecRoot, step.cmd.Inputs)
+		inputs = b.hashFS.ForgetMissing(ctx, step.cmd.ExecRoot, step.cmd.Inputs)
 	} else {
 		// if deps is not "msvc", just check against hashfs.
 		inputs = b.hashFS.Availables(ctx, step.cmd.ExecRoot, step.cmd.Inputs)

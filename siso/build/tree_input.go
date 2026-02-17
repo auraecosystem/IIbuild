@@ -173,7 +173,7 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 		}
 		rootDS.Set(data)
 		ds.Delete(st.d)
-		missings, err := b.reapiclient.Missing(ctx, []digest.Digest{st.d})
+		missingBlobs, err := b.reapiclient.Missing(ctx, []digest.Digest{st.d})
 		fullUpload := func(ctx context.Context) {
 			started := time.Now()
 			// upload non-root digest first
@@ -192,7 +192,7 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 			defer st.mu.Unlock()
 			st.err = err
 		}
-		if err == nil && len(missings) == 0 {
+		if err == nil && len(missingBlobs) == 0 {
 			clog.Infof(ctx, "subtree data is ready %s %s", dir, st.d)
 			go func() {
 				// make sure all data are uploaded in background.
@@ -201,7 +201,7 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 			}()
 			return
 		}
-		clog.Infof(ctx, "need to upload subtree data %s (missings=%d): %v", dir, len(missings), err)
+		clog.Infof(ctx, "need to upload subtree data %s (%d missing blobs): %v", dir, len(missingBlobs), err)
 		fullUpload(ctx)
 	})
 	st.mu.Lock()

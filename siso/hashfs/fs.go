@@ -44,9 +44,9 @@ import (
 // see: https://lwn.net/Articles/650786/
 const maxSymlinks = 40
 
-// ForgetMissingsSemaphore is a semaphore to control concurrent ForgetMissings.
-// os.Lstat in ForgetMissings would create lots of thread. b/325565625
-var ForgetMissingsSemaphore = semaphore.New("fs-forget", runtimex.NumCPU()*2)
+// ForgetMissingSemaphore is a semaphore to control concurrent ForgetMissing calls.
+// os.Lstat in ForgetMissing would create lots of threads. b/325565625
+var ForgetMissingSemaphore = semaphore.New("fs-forget", runtimex.NumCPU()*2)
 
 // FlushSemaphore is a semaphore to control concurrent flushes.
 var FlushSemaphore = semaphore.New("fs-flush", runtimex.NumCPU()*8)
@@ -873,10 +873,10 @@ func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []string) {
 	}
 }
 
-// ForgetMissingsInDir forgets cached entry under root/dir if it isn't
-// generated files/dirs by any steps and doesn't exist on local disk.
+// ForgetMissingInDir forgets cached entries under root/dir if they aren't
+// generated files/dirs by any steps and don't exist on local disk.
 // It is used for a step that removes files under a dir. b/350662100
-func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
+func (hfs *HashFS) ForgetMissingInDir(ctx context.Context, root, dir string) {
 	inputs := []string{dir}
 	var needCheck []string
 	for len(inputs) > 0 {
@@ -909,7 +909,7 @@ func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
 		}
 		needCheck = append(needCheck, fname)
 	}
-	err := ForgetMissingsSemaphore.Do(ctx, func(ctx context.Context) error {
+	err := ForgetMissingSemaphore.Do(ctx, func(ctx context.Context) error {
 		for _, fname := range needCheck {
 			fullname := makeFullpath(root, fname)
 			_, err := hfs.OS.Lstat(ctx, fullname)
@@ -922,15 +922,15 @@ func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
 		return nil
 	})
 	if err != nil {
-		clog.Warningf(ctx, "forget missings in dir: %v", err)
+		clog.Warningf(ctx, "forget missing in dir: %v", err)
 	}
 }
 
-// ForgetMissings forgets cached entry for input under root
-// if it doesn't exist on local disk, and returns valid inputs.
+// ForgetMissing forgets cached entries for inputs under root
+// if they don't exist on local disk, and returns valid inputs.
 // It is currently used for deps=msvc only to workaround clang-cl issue.
 // https://github.com/llvm/llvm-project/issues/58726
-func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []string) []string {
+func (hfs *HashFS) ForgetMissing(ctx context.Context, root string, inputs []string) []string {
 	availables := make([]string, 0, len(inputs))
 	needCheck := make([]string, 0, len(inputs))
 	for _, fname := range inputs {
@@ -950,7 +950,7 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 		needCheck = append(needCheck, fname)
 	}
 
-	err := ForgetMissingsSemaphore.Do(ctx, func(ctx context.Context) error {
+	err := ForgetMissingSemaphore.Do(ctx, func(ctx context.Context) error {
 		for _, fname := range needCheck {
 			fullname := makeFullpath(root, fname)
 			_, err := hfs.OS.Lstat(ctx, fullname)
@@ -970,7 +970,7 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 		return nil
 	})
 	if err != nil {
-		clog.Warningf(ctx, "forget missings: %v", err)
+		clog.Warningf(ctx, "forget missing: %v", err)
 	}
 	return availables
 }
@@ -1609,7 +1609,7 @@ type entry struct {
 	local bool
 	// isChanged indicates the file is changed in the session.
 	isChanged bool
-	// isMissingChecked indicates the file is checked in ForgetMissings.
+	// isMissingChecked indicates the file is checked in ForgetMissing.
 	isMissingChecked bool
 
 	target string // symlink.
@@ -2631,7 +2631,7 @@ func (fi FileInfo) IsChanged() bool {
 }
 
 // IsMissingChecked returns true if file has been checked existence
-// for ForgetMissings.
+// for ForgetMissing.
 func (fi FileInfo) IsMissingChecked() bool {
 	fi.e.mu.RLock()
 	defer fi.e.mu.RUnlock()

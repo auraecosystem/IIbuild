@@ -652,7 +652,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 		b.rewrapSema,
 		b.stepSema,
 		hashfs.FlushSemaphore,
-		hashfs.ForgetMissingsSemaphore,
+		hashfs.ForgetMissingSemaphore,
 		osfs.LstatSemaphore,
 		reapi.FileSemaphore,
 		gccutil.Semaphore,

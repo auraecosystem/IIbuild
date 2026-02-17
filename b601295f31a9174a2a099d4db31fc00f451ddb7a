@@ -70,6 +70,23 @@
       "parentUuid": "e03188bc_caa21aa6",
       "revId": "b601295f31a9174a2a099d4db31fc00f451ddb7a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1998f179_3b89ced6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-17T13:00:26Z",
+      "side": 1,
+      "message": "I thought more about this, I still don\u0027t like it.\n\n- **Plans that are a temporary aid for an AI assistant to not forget what it\u0027s supposed to do:** I don\u0027t see why they have to be checked into a project\u0027s Git repository and become permanent part of its history. They are temporary state that can just be stored on our local machines outside the repo, and deleted once the plan has been executed. The commit messages should at that point accurately reflect what was done in each step and are the source of truth for people needing to investigate the history of changes, so the plan file is then no longer valuable. This is also how Claude Code does it by default, for example: https://code.claude.com/docs/en/settings#:~:text\u003dtrue-,plansDirectory,-Customize%20where%20plan\n\n- **Plans that are actually Design Docs:** Should be written for humans and reviewed \u0026 discussed by them. I prefer using Google Docs over Markdown \u0026 Gerrit for that purpose.\n\n- **Supporting files for AI agents,** like those added here in this CL, can be useful, but I still think a single AGENTS.md or GEMINI.md will serve us fine for a start, if even that is required. In my experience the CLI tools work pretty well without one, too, and the files are mostly needed for some targeted fixes if the model keeps making the same mistake over and over (e.g. using a deprecated API).\n\nPlease feel free to convince me if you think I\u0027m wrong, of course. I\u0027m happy to learn more and change my mind, but this is how I currently feel about the situation.",
+      "revId": "b601295f31a9174a2a099d4db31fc00f451ddb7a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

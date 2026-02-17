@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "869fd519_bb184d26",
+        "filename": "daemonize/version_unix.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-17T12:43:58Z",
+      "side": 1,
+      "message": "Does this work on macOS? AFAIK it doesn\u0027t use ELF format for its binaries.",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 15
+      },
+      "revId": "71eff9c3f1bb992a2612a498db6f5116dd050711",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

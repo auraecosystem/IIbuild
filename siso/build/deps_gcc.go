@@ -181,8 +181,17 @@ func (gcc depsGCC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]strin
 
 func (gcc depsGCC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]string, error) {
 	ins, err := gcc.scandeps(ctx, b, step)
-	if errors.Is(err, scandeps.ErrRequireClangScandeps) {
+	switch {
+	case err == nil:
+	case errors.Is(err, scandeps.ErrRequireClangScandeps):
 		step.metrics.ClangScandeps = true
+	case b.graph.ClangScandeps(ctx) == "unsupported-macro" && errors.Is(err, scandeps.ErrUnsupportedMacro):
+		step.metrics.ClangScandeps = true
+	case b.graph.ClangScandeps(ctx) == "scandeps-err" && err != nil:
+		step.metrics.ClangScandeps = true
+	}
+	if step.metrics.ClangScandeps {
+		clog.Warningf(ctx, "use clang scandeps: %v", err)
 		ins, err = gcc.scandepsByClang(ctx, b, step)
 	}
 	if err != nil {

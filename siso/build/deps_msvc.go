@@ -198,8 +198,17 @@ func (msvc depsMSVC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]str
 
 func (msvc depsMSVC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]string, error) {
 	ins, err := msvc.scandeps(ctx, b, step)
-	if errors.Is(err, scandeps.ErrRequireClangScandeps) {
+	switch {
+	case err == nil:
+	case errors.Is(err, scandeps.ErrRequireClangScandeps):
 		step.metrics.ClangScandeps = true
+	case b.graph.ClangScandeps(ctx) == "unsupported-macro" && errors.Is(err, scandeps.ErrUnsupportedMacro):
+		step.metrics.ClangScandeps = true
+	case b.graph.ClangScandeps(ctx) == "scandeps-err" && err != nil:
+		step.metrics.ClangScandeps = true
+	}
+	if step.metrics.ClangScandeps {
+		clog.Warningf(ctx, "use clang scandeps: %v", err)
 		ins, err = msvc.scandepsByClang(ctx, b, step)
 	}
 	if err != nil {

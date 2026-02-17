@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b5bd3c51_31efba6a",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 620,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T06:05:43Z",
+      "side": 1,
+      "message": "no need to set it in response.Responses, rather than failing grpc call?",
+      "revId": "51ef405f4611e37116eb71d301a76c082ecc367c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

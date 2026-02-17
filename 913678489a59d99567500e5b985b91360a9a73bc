@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "68f67857_940b1cd6",
+        "filename": "kajiya/capabilities/service_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T06:03:14Z",
+      "side": 1,
+      "message": "can\u0027t use t.Cleanup for cleanup func?",
+      "revId": "913678489a59d99567500e5b985b91360a9a73bc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6ad43e44_999c7a15",
+        "filename": "kajiya/capabilities/service_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T06:03:14Z",
+      "side": 1,
+      "message": "compare full structure?\ngo/go-style/decisions#compare-full-structures",
+      "revId": "913678489a59d99567500e5b985b91360a9a73bc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12ec2de8_27e02815",
+        "filename": "kajiya/capabilities/service_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T06:03:14Z",
+      "side": 1,
+      "message": "got before want\ngo/go-style/decisions#got-before-want",
+      "revId": "913678489a59d99567500e5b985b91360a9a73bc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f583a42a_b499a0ea",
+        "filename": "kajiya/capabilities/service_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 95,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-17T06:03:14Z",
+      "side": 1,
+      "message": "got before want",
+      "revId": "913678489a59d99567500e5b985b91360a9a73bc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

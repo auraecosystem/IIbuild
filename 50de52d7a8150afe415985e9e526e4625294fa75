@@ -16,6 +16,24 @@
       "message": "What is the reason for making this its own separate Go module? Can we make it a new package inside the Siso code instead?\n\nI read in the other CL that you might want to reuse it for gong in the future, but I think we should still put it into Siso first and see if it proves to be a good idea, before making it a top-level project in our repo.",
       "revId": "50de52d7a8150afe415985e9e526e4625294fa75",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e0c239e8_f2784187",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-17T12:42:51Z",
+      "side": 1,
+      "message": "(Unresolving... I\u0027ll never get used to Gerrit making new comments \"resolved\" by default.)",
+      "parentUuid": "4c863777_edc1b801",
+      "revId": "50de52d7a8150afe415985e9e526e4625294fa75",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

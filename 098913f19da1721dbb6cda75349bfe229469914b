@@ -16,6 +16,24 @@
       "message": "Doesn\u0027t this blow up the amount logs since many builders still run linking steps also locally?",
       "revId": "098913f19da1721dbb6cda75349bfe229469914b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9320dce0_6a76d680",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-02-17T07:28:40Z",
+      "side": 1,
+      "message": "I don\u0027t think this increases the amount of log a lot as this is only one time for one action and action has many other logs.",
+      "parentUuid": "5cdc375f_ae25a5ac",
+      "revId": "098913f19da1721dbb6cda75349bfe229469914b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

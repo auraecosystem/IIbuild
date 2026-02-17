@@ -34,6 +34,24 @@
       "parentUuid": "4c863777_edc1b801",
       "revId": "50de52d7a8150afe415985e9e526e4625294fa75",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9929075b_74e63d03",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-02-17T15:37:40Z",
+      "side": 1,
+      "message": "To be honest, what I really want is something similar to cargo\u0027s workspaces (or just give me bazel), where all members of the workspace can all share dependency versions and depend on each other easily, a feature which seems to be missing in go. Unfortunately, go appears to be lacking that feature.\n\nThis means that either you create a new go module or new go packages.\n\nThe former means maintaining one `go.mod` file per module. This isn\u0027t great but I don\u0027t personally see too much downsides (it\u0027s kind of like a bad `BUILD.bazel` file). The downside of this would be that each module has its own toolchain version and dependency versions to manage. This honestly isn\u0027t too bad in the case of daemonize because it has very few dependencies.\n\nThe latter kind of disgusts me, and I feel a lot more emotionally invested in not doing this. I\u0027m not sure how much of this is rational, how much of this is just my instincts telling me this is a bad idea, and how much of those instincts are with good reason.\n\nI think the main reason for me is that if something is self-contained and useful on its own, my instincts tell me that it should be completely decoupled to avoid tech debt.\n* If it\u0027s a package, it might depend on other siso packages. This screams bad idea to me.\n* Even if we managed to enforce it not depending on siso, as a reader of the code, I don\u0027t know that it can\u0027t depend on other things in siso. Most other siso packages do, and that\u0027s what makes them so confusing. By putting something under siso that implies to me that there\u0027s some logic specific to siso.\n* I abstracted daemonize with features such as `OnClientInterrupted`. If this was in the siso directory, and I wanted to add this feature, it would be very reasonable to just call siso\u0027s interrupt handler instead, because it would be assumed that daemonize was a siso feature, rather than something standalone. This introduces tech debt in the future.\n\nI do note that nothing I say is particularly specific to daemonize. I think in general I just dislike the approach of \"we\u0027ll do it the easy way first and then we can change it to the right way later if it\u0027s required\". Or am I thinking incorrectly by seeing one way as \"the right way\" and the other as \"the easy way\"?\n\nBit of a ramble, sorry, just venting my thoughts on this. Every instinct is telling me that a go package is a bad idea, but it\u0027s potentially just that I don\u0027t have a \"go brain\", so I\u0027m willing to go with whatever you decide on after hearing my thoughts. It\u0027d be good to know whether this aversion to packages is well-founded and if I should be trying to just deal with it and get used to it.",
+      "parentUuid": "e0c239e8_f2784187",
+      "revId": "50de52d7a8150afe415985e9e526e4625294fa75",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

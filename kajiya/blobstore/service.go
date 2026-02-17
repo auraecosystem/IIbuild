@@ -244,7 +244,7 @@ func (s *Service) Read(request *bspb.ReadRequest, server bspb.ByteStream_ReadSer
 	f, err := s.cas.Open(d, request.ReadOffset, request.ReadLimit)
 	if err != nil {
 		var mbe *MissingBlobsError
-		if !errors.As(err, &mbe) {
+		if errors.As(err, &mbe) {
 			return status.Errorf(codes.NotFound, "blob not found: %v", err)
 		}
 		return status.Errorf(codes.Internal, "failed to open file: %v", err)
@@ -609,7 +609,7 @@ func (s *Service) BatchReadBlobs(ctx context.Context, request *repb.BatchReadBlo
 		data, err := s.cas.Get(dg)
 		if err != nil {
 			var mbe *MissingBlobsError
-			if !errors.As(err, &mbe) {
+			if errors.As(err, &mbe) {
 				// The blob doesn't exist. Add a response with an appropriate status code.
 				response.Responses = append(response.Responses, &repb.BatchReadBlobsResponse_Response{
 					Digest: d,
@@ -655,6 +655,10 @@ func (s *Service) GetTree(request *repb.GetTreeRequest, treeServer repb.ContentA
 	// Flatten the directory tree.
 	_, dirs, err := s.cas.FlattenDirectory(d)
 	if err != nil {
+		var mbe *MissingBlobsError
+		if errors.As(err, &mbe) {
+			return status.Errorf(codes.NotFound, "root directory not found: %v", err)
+		}
 		return err
 	}
 

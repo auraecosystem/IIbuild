@@ -124,6 +124,24 @@
       "parentUuid": "a4fa9341_3ddcf0b3",
       "revId": "54f1038538ee103ac5cc6ab98af6cc0a60ed5f61",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8c077170_002a43f6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-02-17T22:49:46Z",
+      "side": 1,
+      "message": "I viewed this CL as a cleanup of tech debt which others saw as unnecessary.\n\nThe reason I said that I\u0027ve already done the work for this wasn\u0027t a sunk cost fallacy, and instead was because I viewed it as a strict improvement on the code even without daemonize, so I was thinking \"fair enough if you don\u0027t think it\u0027s worth the time cost, but since it\u0027s done, and the value is greater than zero, no reason not to submit\".\n\n\nIt\u0027s clear to me now that others don\u0027t share that perspective, and think that this CL provides negative value.",
+      "parentUuid": "127c8204_e4fcf6e4",
+      "revId": "54f1038538ee103ac5cc6ab98af6cc0a60ed5f61",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

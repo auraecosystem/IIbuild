@@ -16,6 +16,24 @@
       "message": "no need to set it in response.Responses, rather than failing grpc call?",
       "revId": "51ef405f4611e37116eb71d301a76c082ecc367c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "90eeec5d_c6615553",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 620,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-17T07:56:36Z",
+      "side": 1,
+      "message": "Ohhhh!! Thanks for spotting that! :)",
+      "parentUuid": "b5bd3c51_31efba6a",
+      "revId": "51ef405f4611e37116eb71d301a76c082ecc367c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

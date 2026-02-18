@@ -349,7 +349,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		stepSema:           semaphore.New("step", opts.Limits.Step),
 		preprocSema:        semaphore.NewPrioritized("preproc", opts.Limits.Preproc),
 		scanDepsSema:       semaphore.NewPrioritized("scandeps", opts.Limits.ScanDeps),
-		scanDeps:           scandeps.New(opts.HashFS, graph.InputDeps(ctx), graph.InputsRequiringClangScandeps(ctx)),
+		scanDeps:           scandeps.New(ctx, opts.HashFS, graph.InputDeps(ctx), graph.InputsRequiringClangScandeps(ctx), graph.ClangScandeps(ctx)),
 		localSema:          semaphore.NewPrioritized("localexec", opts.Limits.Local),
 		localExec:          le,
 		rewrapSema:         semaphore.NewPrioritized("rewrap", opts.Limits.REWrap),

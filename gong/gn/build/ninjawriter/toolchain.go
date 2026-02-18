@@ -29,13 +29,29 @@ func WriteToolchain(w io.Writer, tc *graph.Toolchain) error {
 			return err
 		}
 
-		_, err = fmt.Fprintf(w, "  command = %s\n", tool.Command)
+		_, err = fmt.Fprintf(w, "  command = ")
+		if err != nil {
+			return err
+		}
+		err = graph.WriteWithNinjaVariables(w, &tool.Command)
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Fprintln(w)
 		if err != nil {
 			return err
 		}
 
-		if tool.Description != "" {
-			_, err = fmt.Fprintf(w, "  description = %s\n", tool.Description)
+		if len(tool.Description.Pattern) > 0 {
+			_, err = fmt.Fprintf(w, "  description = ")
+			if err != nil {
+				return err
+			}
+			err = graph.WriteWithNinjaVariables(w, &tool.Description)
+			if err != nil {
+				return err
+			}
+			_, err = fmt.Fprintln(w)
 			if err != nil {
 				return err
 			}

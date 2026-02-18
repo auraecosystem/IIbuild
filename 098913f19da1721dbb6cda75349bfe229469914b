@@ -52,6 +52,24 @@
       "parentUuid": "9320dce0_6a76d680",
       "revId": "098913f19da1721dbb6cda75349bfe229469914b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "050ad0c4_7b24576a",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T06:28:19Z",
+      "side": 1,
+      "message": "but we already have too much log to upload cloud logging...\nb/485417274",
+      "parentUuid": "1f925b54_7c969883",
+      "revId": "098913f19da1721dbb6cda75349bfe229469914b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

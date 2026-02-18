@@ -160,6 +160,24 @@
       "parentUuid": "8c077170_002a43f6",
       "revId": "54f1038538ee103ac5cc6ab98af6cc0a60ed5f61",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "76de26c2_b4ee29dd",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-02-18T04:30:49Z",
+      "side": 1,
+      "message": "I would still like to refactor `filelock` into its own package as it definitely doesn\u0027t belong in `subcmd/ninja`, and I don\u0027t want daemonize to depend on `subcmd/ninja`, which will definitely depend on daemonize.\n\nWhere would you suggest putting the packages? I can do `siso/daemonize` and `siso/filelock`, though I\u0027m hesitant to think that filelock is important enough to give it a top-level directory in siso?",
+      "parentUuid": "3822bd7b_0783c6f7",
+      "revId": "54f1038538ee103ac5cc6ab98af6cc0a60ed5f61",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

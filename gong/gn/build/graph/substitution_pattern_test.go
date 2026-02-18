@@ -1,0 +1,74 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package graph
+
+import (
+	"errors"
+	"testing"
+
+	"github.com/google/go-cmp/cmp"
+)
+
+func TestMakeSubstitutionPattern(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		input   string
+		want    []SubstitutionType
+		wantErr bool
+	}{
+		{
+			name:  "literal",
+			input: "This is a literal",
+			want: []SubstitutionType{
+				SubstitutionLiteral{Literal: "This is a literal"},
+			},
+		},
+		{
+			name:  "complex",
+			input: "AA{{source}}BB{{output}}",
+			want: []SubstitutionType{
+				SubstitutionLiteral{Literal: "AA"},
+				SubstitutionSource{},
+				SubstitutionLiteral{Literal: "BB"},
+				SubstitutionOutput{},
+			},
+		},
+		{
+			name:    "unclosed",
+			input:   "AA{{source",
+			wantErr: true,
+		},
+		{
+			name:    "unknown",
+			input:   "{{source_of_evil}}",
+			wantErr: true,
+		},
+		{
+			name:    "nested",
+			input:   "{{source{{source}}",
+			wantErr: true,
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got, err := MakeSubstitutionPattern(tc.input)
+			gotErr := err != nil
+
+			if gotErr != tc.wantErr {
+				t.Fatalf("MakeSubstitutionPattern(%q) got err=%v (%T), want nil err", tc.input, err, err)
+			}
+
+			if tc.wantErr {
+				if e, ok := errors.AsType[SubstitutionFormatError](err); !ok {
+					t.Errorf("MakeSubstitutionPattern(%q) got err=%v (%T), wantErr %T", tc.input, err, err, e)
+				}
+				return
+			}
+
+			if diff := cmp.Diff(tc.want, got.Pattern); diff != "" {
+				t.Errorf("MakeSubstitutionPattern(%q); diff (-want +got):\n%s", tc.input, diff)
+			}
+		})
+	}
+}

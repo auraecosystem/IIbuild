@@ -9,6 +9,22 @@ import (
 	"go.chromium.org/build/gong/gn/resolve"
 )
 
+// Tool represents arguments to a toolchain tool.
+type Tool struct {
+	Name        string
+	Command     SubstitutionPattern
+	outputs     []string // Simplified: List of output pattern strings
+	Description SubstitutionPattern
+	definedFrom parse.Node
+}
+
+// NewTool creates a new tool struct with the given name.
+func NewTool(name string) *Tool {
+	return &Tool{
+		Name: name,
+	}
+}
+
 // toolExecContext is used for execution inside a tool() call.
 type toolExecContext struct {
 	baseContext resolve.ExecContext
@@ -85,8 +101,10 @@ func (ToolFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args
 		if err != nil {
 			return nil, err
 		}
-		// TODO: need to parse the substitution pattern here.
-		tool.Command = sv.RawGNString()
+		tool.Command, err = MakeSubstitutionPattern(sv.RawGNString())
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	// Outputs.
@@ -111,7 +129,10 @@ func (ToolFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args
 		if err != nil {
 			return nil, err
 		}
-		tool.Description = sv.RawGNString()
+		tool.Description, err = MakeSubstitutionPattern(sv.RawGNString())
+		if err != nil {
+			return nil, err
+		}
 	}
 
 	// Values that haven't been implemented yet.

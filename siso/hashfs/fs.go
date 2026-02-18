@@ -869,7 +869,8 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []string) {
 	for _, fname := range inputs {
 		fullname := makeFullpath(root, fname)
-		hfs.directory.delete(fullname)
+		clog.Infof(ctx, "forget %q", fullname)
+		hfs.directory.delete(ctx, fullname)
 	}
 }
 
@@ -915,7 +916,7 @@ func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
 			_, err := hfs.OS.Lstat(ctx, fullname)
 			if errors.Is(err, fs.ErrNotExist) {
 				clog.Infof(ctx, "forget missing %s", fullname)
-				hfs.directory.delete(fullname)
+				hfs.directory.delete(ctx, fullname)
 				continue
 			}
 		}
@@ -956,7 +957,7 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 			_, err := hfs.OS.Lstat(ctx, fullname)
 			if errors.Is(err, fs.ErrNotExist) {
 				clog.Infof(ctx, "forget missing %s", fullname)
-				hfs.directory.delete(fullname)
+				hfs.directory.delete(ctx, fullname)
 				continue
 			}
 			fi, err := hfs.Stat(ctx, root, fname)
@@ -1434,17 +1435,17 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 		lfi, err := hfs.OS.Lstat(ctx, fullname)
 		if errors.Is(err, fs.ErrNotExist) {
 			clog.Warningf(ctx, "missing local %s: %v", fname, err)
-			hfs.directory.delete(fullname)
+			hfs.directory.delete(ctx, fullname)
 			continue
 		} else if err != nil {
 			clog.Warningf(ctx, "failed to access local %s: %v", fname, err)
-			hfs.directory.delete(fullname)
+			hfs.directory.delete(ctx, fullname)
 			continue
 		}
 		if !lfi.IsDir() {
 			// forget old entries unless dir.
 			// need to keep dir to keep other files in the dir.
-			hfs.directory.delete(fullname)
+			hfs.directory.delete(ctx, fullname)
 		}
 		ent := UpdateEntry{
 			Name:    fname,
@@ -1561,7 +1562,7 @@ func (hfs *HashFS) Flush(ctx context.Context, execRoot string, files []string) e
 			// be wrong, so should delete from the hashfs.
 			if code := status.Code(err); code == codes.NotFound {
 				clog.Warningf(ctx, "flush failed. delete %s from hashfs: %v", fname, err)
-				hfs.directory.delete(fname)
+				hfs.directory.delete(ctx, fname)
 			}
 			return err
 		})
@@ -2305,6 +2306,12 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 					}{pe.origFname, cmdchanged, edgechanged, actionchanged}
 					clog.Infof(ctx, "store %s: cmdchange:%t edgechanged:%t actionchange:%t", lv.origFname, lv.cmdchanged, lv.edgechanged, lv.actionchanged)
 				}
+			} else if e.buf == nil {
+				// e.buf is set by WriteFile.
+				// note: e.buf may be empty.
+				// don't reuse existing entry
+				// to mitigate flush: *.rsp local-ready: chtimes *.rsp: no such file or directory
+				// b/479933778
 			} else if ee.target == e.target && ee.size == e.size && ee.mode == e.mode && (e.d.IsZero() || eed == e.d) {
 				// no change?
 
@@ -2564,7 +2571,7 @@ func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*
 	return d, target, true
 }
 
-func (d *directory) delete(fname string) {
+func (d *directory) delete(ctx context.Context, fname string) {
 	for fname != "" {
 		fname = strings.TrimPrefix(fname, "/")
 		elem, rest, ok := strings.Cut(fname, "/")
@@ -2575,11 +2582,13 @@ func (d *directory) delete(fname string) {
 		fname = rest
 		v, ok := d.m.Load(elem)
 		if !ok {
+			clog.Warningf(ctx, "delete entry: no intermediate dir=%q: rest=%q", elem, rest)
 			return
 		}
 		e := v.(*entry)
 		d = e.getDir()
 		if d == nil {
+			clog.Warningf(ctx, "delete entry: intermediate is not dir=%q: rest=%q", elem, rest)
 			return
 		}
 	}

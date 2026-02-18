@@ -26,6 +26,30 @@ type ScanDeps struct {
 	inputDeps map[string][]string
 
 	inputsRequiringClangScandeps map[string]bool
+
+	clangScandeps clangScandepsMode
+}
+
+type clangScandepsMode int
+
+const (
+	clangScandepsUnspecified clangScandepsMode = iota
+	clangScandepsUnsupportedMacro
+	clangScandepsErr
+)
+
+func clangScandepsModeFromString(ctx context.Context, s string) clangScandepsMode {
+	switch s {
+	case "":
+		return clangScandepsUnspecified
+	case "unsupported-macro":
+		return clangScandepsUnsupportedMacro
+	case "scandeps-err":
+		return clangScandepsErr
+	default:
+		clog.Warningf(ctx, "unknown clangscandeps mode=%q", s)
+		return clangScandepsUnspecified
+	}
 }
 
 var ErrRequireClangScandeps = errors.New("scandeps: require clang scandeps")
@@ -38,7 +62,7 @@ func SetErrForTest(err error) {
 }
 
 // New creates new ScanDeps.
-func New(hashfs *hashfs.HashFS, inputDeps map[string][]string, inputsRequiringClangScandeps []string) *ScanDeps {
+func New(ctx context.Context, hashfs *hashfs.HashFS, inputDeps map[string][]string, inputsRequiringClangScandeps []string, clangScandeps string) *ScanDeps {
 	s := &ScanDeps{
 		fs: &filesystem{
 			hashfs: hashfs,
@@ -46,6 +70,7 @@ func New(hashfs *hashfs.HashFS, inputDeps map[string][]string, inputsRequiringCl
 		},
 		inputDeps:                    inputDeps,
 		inputsRequiringClangScandeps: make(map[string]bool),
+		clangScandeps:                clangScandepsModeFromString(ctx, clangScandeps),
 	}
 	for _, i := range inputsRequiringClangScandeps {
 		s.inputsRequiringClangScandeps[i] = true
@@ -85,7 +110,12 @@ type Request struct {
 }
 
 // Scan scans C/C++ source/header files for req to get C/C++ dependencies.
-func (s *ScanDeps) Scan(ctx context.Context, execRoot string, req Request) ([]string, error) {
+func (s *ScanDeps) Scan(ctx context.Context, execRoot string, req Request) (_ []string, retErr error) {
+	defer func() {
+		if retErr != nil && s.clangScandeps == clangScandepsErr && !errors.Is(retErr, ErrRequireClangScandeps) {
+			retErr = fmt.Errorf("%w: %v", ErrRequireClangScandeps, retErr)
+		}
+	}()
 	if errForTest != nil {
 		return nil, errForTest
 	}
@@ -152,10 +182,27 @@ func (s *ScanDeps) Scan(ctx context.Context, execRoot string, req Request) ([]st
 			}
 			lastCtxCheck = time.Now()
 		}
-		names := scanner.nextInputs(ctx)
+		names, err := scanner.nextInputs(ctx)
 		if log.V(1) {
 			logNames := names
-			clog.Infof(ctx, "try include %q", logNames)
+			clog.Infof(ctx, "try include %q: %v", logNames, err)
+		}
+		if err != nil {
+			if log.V(1) {
+				clog.Infof(ctx, "nextInputs %v", err)
+			}
+			switch s.clangScandeps {
+			case clangScandepsUnspecified:
+				// ignore error
+			case clangScandepsUnsupportedMacro:
+				if errors.Is(err, errUnsupportedMacro) {
+					return nil, fmt.Errorf("%w: %v", ErrRequireClangScandeps, err)
+				}
+				return nil, err
+			case clangScandepsErr:
+				// will wrap ErrRequireClangScandeps in defer
+				return nil, err
+			}
 		}
 		for _, name := range names {
 			incpath, err := scanner.find(ctx, name)

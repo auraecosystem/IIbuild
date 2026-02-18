@@ -20,7 +20,7 @@ func FunctionMap(buildSettings *environment.BuildSettings) map[string]resolve.Fu
 		"config":                configFunction{},
 		"copy":                  targetFunction{schema: &schemas.CopySchema},
 		"executable":            targetFunction{schema: &schemas.ExecutableSchema},
-		"rebase_path":           &rebasePathFunction{buildSettings: buildSettings},
+		"rebase_path":           rebasePathFunction{},
 		"set_defaults":          &setDefaultsFunction{},
 		"set_default_toolchain": setDefaultToolchainFunction{},
 		"shared_library":        targetFunction{schema: &schemas.SharedLibrarySchema},

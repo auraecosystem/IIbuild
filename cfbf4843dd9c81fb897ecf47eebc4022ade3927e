@@ -1,0 +1,276 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "034da508_4a1e5d4b",
+        "filename": "siso/sync/filelock/errors.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "copyright header",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8380fc46_625b64e4",
+        "filename": "siso/sync/filelock/errors.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "package comment on one *.go file.\nmaybe doc.go?",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "53ff26e2_9eb54ced",
+        "filename": "siso/sync/filelock/errors.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 8,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "20ef8e77_7d9b9d6b",
+        "filename": "siso/sync/filelock/errors.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "need to expose all fields?",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5d5e5dbe_dc9f8c8d",
+        "filename": "siso/sync/filelock/lock_unix.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0abb1837_b297846a",
+        "filename": "siso/sync/filelock/lock_unix.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0d5ac9e0_671f0938",
+        "filename": "siso/sync/filelock/lock_unix.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "filelock.NewLockFile seems stutter.\njust call it New?\n\n(and `package lockfile` might be better?)",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "91c24ab2_cffb871d",
+        "filename": "siso/sync/filelock/lock_unix.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b355cdd0_711e3fb8",
+        "filename": "siso/sync/filelock/lock_unix.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b823c213_6e7ae24e",
+        "filename": "siso/sync/filelock/lock_unix.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 60,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ef3a8b5_54038f18",
+        "filename": "siso/sync/filelock/lock_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2ca4928f_c018675c",
+        "filename": "siso/sync/filelock/lock_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "904cfdd0_1bc39811",
+        "filename": "siso/sync/filelock/lock_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "func New?",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc2afae5_c8afec0c",
+        "filename": "siso/sync/filelock/lock_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4c36f9e1_4d77cd45",
+        "filename": "siso/sync/filelock/lock_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "97ea78f9_8274282a",
+        "filename": "siso/sync/filelock/lock_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T04:54:16Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "cfbf4843dd9c81fb897ecf47eebc4022ade3927e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

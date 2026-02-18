@@ -16,6 +16,24 @@
       "message": "I think `err` can never be `nil` because of the first line.",
       "revId": "8ea8b80ff31127639cf8b8c99991cd5189655e11",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "26b6c2f7_dbd22724",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 379,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-18T01:44:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6404087d_f313b6c6",
+      "revId": "8ea8b80ff31127639cf8b8c99991cd5189655e11",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

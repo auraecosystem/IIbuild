@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ac6d892e_00680409",
+        "filename": "gong/gn/build/graph/tool.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-19T07:26:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "40f4541c_98aac6fe",
+      "revId": "faa26c5da43cc63e30b8312d0f140602a1018fe4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "344ceb56_85e471db",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a7b276ae_39a9cf4b",
+        "filename": "gong/gn/build/graph/tool.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-19T07:26:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "344ceb56_85e471db",
+      "revId": "faa26c5da43cc63e30b8312d0f140602a1018fe4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "34d6ed5d_9f2fb4f9",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-02-19T07:21:55Z",
       "side": 1,
       "message": "or tool can have a method to write rule\n(not command/description separately)\n?",
+      "revId": "faa26c5da43cc63e30b8312d0f140602a1018fe4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bb23ca14_96c64a68",
+        "filename": "gong/gn/build/ninjawriter/toolchain.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-19T07:26:18Z",
+      "side": 1,
+      "message": "Prefer clean up in followup CL?",
+      "parentUuid": "34d6ed5d_9f2fb4f9",
       "revId": "faa26c5da43cc63e30b8312d0f140602a1018fe4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

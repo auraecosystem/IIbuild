@@ -33,6 +33,24 @@
       "message": "not return io.EOF ?",
       "revId": "8b3f9d7d0ab45351ba6f7562c8ecb648db38d4ea",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "007588c2_69ed7ea5",
+        "filename": "kajiya/blobstore/service_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 443,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T03:16:25Z",
+      "side": 1,
+      "message": "Mhm.. indeed, good catch. We should expect to get an io.EOF here, otherwise we can\u0027t really know that the server closed the stream early instead of still reading the full blob even for already existing blobs.\n\nThe flow here is like this:\n\n```\n[...]\nclient Send WriteRequest{FinishWrite: false}\nserver Recv\nclient Send WriteRequest{FinishWrite: true}\nserver Recv\nserver SendAndClose WriteResponse\n```\n\nWhen the server calls Recv on our final write, we just get a success (no io.EOF yet). The SendAndClose isn\u0027t yet visible on the client side at that point. So we\u0027ll need to send the blob in smaller chunks.\n\nHowever, even when I modified the test to send each byte of the blob during the second upload as a 1-byte long chunk, we wouldn\u0027t see the io.EOF from the closed stream on the server side. Send() calls on the client may return io.EOF once the gRPC transport layer has processed the server\u0027s close, but when and whether this happens before all the Send() calls complete depends on goroutine scheduling and transport buffering.\n\nIncreasing the blob size to 20 MB and sending it in 4 KB chunks reliably got us an io.EOF error after ~50 uploaded chunks out of a total of ~5000, so while that\u0027s technically a recipe for a flaky test, let\u0027s hope that it works well enough in practice. I couldn\u0027t find any other good way how to manually guarantee that gRPC would process the closed stream and then wait for that.\n\nI also merged the test for the compressed case with the uncompressed one to reduce code duplication.",
+      "parentUuid": "39c5dd56_ebc835ec",
+      "revId": "8b3f9d7d0ab45351ba6f7562c8ecb648db38d4ea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

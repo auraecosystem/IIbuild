@@ -29,12 +29,12 @@ func WriteToolchain(w io.Writer, tc *graph.Toolchain) error {
 			return err
 		}
 
-		err = tool.WriteNinjaCommand(w, "  ")
+		err = tool.WriteNinjaCommand(w)
 		if err != nil {
 			return err
 		}
 
-		err = tool.WriteNinjaDescription(w, "  ")
+		err = tool.WriteNinjaDescription(w)
 		if err != nil {
 			return err
 		}

@@ -29,8 +29,8 @@ func NewTool(name string) *Tool {
 }
 
 // WriteNinjaCommand writes the tool's command to the given writer.
-func (t *Tool) WriteNinjaCommand(w io.Writer, prefix string) error {
-	_, err := fmt.Fprintf(w, "%scommand = ", prefix)
+func (t *Tool) WriteNinjaCommand(w io.Writer) error {
+	_, err := fmt.Fprintf(w, "  command = ")
 	if err != nil {
 		return err
 	}
@@ -45,11 +45,11 @@ func (t *Tool) WriteNinjaCommand(w io.Writer, prefix string) error {
 }
 
 // WriteNinjaDescription writes the tool's description to the given writer.
-func (t *Tool) WriteNinjaDescription(w io.Writer, prefix string) error {
+func (t *Tool) WriteNinjaDescription(w io.Writer) error {
 	if len(t.Description.Pattern) == 0 {
 		return nil
 	}
-	_, err := fmt.Fprintf(w, "%sdescription = ", prefix)
+	_, err := fmt.Fprintf(w, "  description = ")
 	if err != nil {
 		return err
 	}

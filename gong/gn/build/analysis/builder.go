@@ -118,40 +118,33 @@ func (b *Builder) targetDefined(target *graph.Target, record *builderRecord) ([]
 	// Find all variables in this target that references labels.
 	for _, varName := range slices.Sorted(maps.Keys(target.Schema.Vars)) {
 		varType := target.Schema.Vars[varName]
-		// Determine the type of label expected.
+		switch v := varType.(type) {
 		// TODO: only supports lists of labels right now, need to support single labels too?
-		var expectedPlaceholder graph.Item
-		switch varType {
-		case graph.TargetLabelListType:
-			expectedPlaceholder = &graph.Target{}
-		case graph.ConfigLabelListType:
-			expectedPlaceholder = &graph.Config{}
-		default:
-			continue
-		}
-
-		// Get the list.
-		// TODO: only supports lists of labels right now, need to support single labels too?
-		val, ok := target.Values[varName]
-		if !ok {
-			continue
-		}
-		listValue, err := graph.ProcessedValueAs[graph.LabelListValue](val)
-		if err != nil {
-			return nil, err
-		}
-
-		// For each label, ensure the record exists.
-		// Collect deps that aren't yet resolved.
-		for _, dep := range listValue.List {
-			depRecord, err := b.recordFor(dep.Label, dep.Origin, expectedPlaceholder)
+		case graph.LabelListVar:
+			// Get the list.
+			val, ok := target.Values[varName]
+			if !ok {
+				continue
+			}
+			listValue, err := graph.ProcessedValueAs[graph.LabelListValue](val)
 			if err != nil {
 				return nil, err
 			}
-			if depRecord.state != itemStateResolved {
-				unresolvedDeps = append(unresolvedDeps, dep)
+
+			// For each label, ensure the record exists.
+			// Collect deps that aren't yet resolved.
+			for _, dep := range listValue.List {
+				depRecord, err := b.recordFor(dep.Label, dep.Origin, v.ExpectedType())
+				if err != nil {
+					return nil, err
+				}
+				if depRecord.state != itemStateResolved {
+					unresolvedDeps = append(unresolvedDeps, dep)
+				}
+				record.addDep(depRecord)
 			}
-			record.addDep(depRecord)
+		default:
+			continue
 		}
 	}
 

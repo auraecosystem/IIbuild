@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "df1edf18_b174d02d",
+        "filename": "kajiya/blobstore/service_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T11:14:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "25cc9378_2c491faa",
+      "revId": "b1addf1fbd1e1badbba0d50dea6e065ab50e7398",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "66332416_692a0bff",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "164de6cf_c291516d",
+        "filename": "kajiya/capabilities/service_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T11:14:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "66332416_692a0bff",
+      "revId": "b1addf1fbd1e1badbba0d50dea6e065ab50e7398",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "86ca80e0_ce7608df",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-02-19T02:19:21Z",
       "side": 1,
       "message": "se MaxRecvMsgSize that supports MaxBatchTotalSizeBytes?\n\nhttps://pkg.go.dev/google.golang.org/grpc#MaxRecvMsgSize",
+      "revId": "b1addf1fbd1e1badbba0d50dea6e065ab50e7398",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ec7b7579_3510df9e",
+        "filename": "kajiya/main.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 209,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T11:14:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "86ca80e0_ce7608df",
       "revId": "b1addf1fbd1e1badbba0d50dea6e065ab50e7398",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

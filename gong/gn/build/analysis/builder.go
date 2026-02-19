@@ -121,12 +121,9 @@ func (b *Builder) targetDefined(target *graph.Target, record *builderRecord) ([]
 		// Determine the type of label expected.
 		// TODO: only supports lists of labels right now, need to support single labels too?
 		var expectedPlaceholder graph.Item
-		switch varType {
-		case graph.TargetLabelListType:
-			expectedPlaceholder = &graph.Target{}
-		case graph.ConfigLabelListType:
-			expectedPlaceholder = &graph.Config{}
-		default:
+		if v, ok := varType.(graph.LabelListVar); ok {
+			expectedPlaceholder = v.ExpectedPlaceholder
+		} else {
 			continue
 		}
 

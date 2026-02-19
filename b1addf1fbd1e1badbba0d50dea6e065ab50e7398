@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "25cc9378_2c491faa",
+        "filename": "kajiya/blobstore/service_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T02:19:21Z",
+      "side": 1,
+      "message": "use MaxRecvMsgSize option that supports MaxBatchTotalSizeBytes ?\n\nhttps://pkg.go.dev/google.golang.org/grpc#MaxRecvMsgSize",
+      "revId": "b1addf1fbd1e1badbba0d50dea6e065ab50e7398",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "66332416_692a0bff",
+        "filename": "kajiya/capabilities/service_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T02:19:21Z",
+      "side": 1,
+      "message": "use MaxRecvMsgSize that supports MaxBatchTotalSizeBytes?\n\nhttps://pkg.go.dev/google.golang.org/grpc#MaxRecvMsgSize",
+      "revId": "b1addf1fbd1e1badbba0d50dea6e065ab50e7398",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "86ca80e0_ce7608df",
+        "filename": "kajiya/main.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 209,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T02:19:21Z",
+      "side": 1,
+      "message": "se MaxRecvMsgSize that supports MaxBatchTotalSizeBytes?\n\nhttps://pkg.go.dev/google.golang.org/grpc#MaxRecvMsgSize",
+      "revId": "b1addf1fbd1e1badbba0d50dea6e065ab50e7398",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

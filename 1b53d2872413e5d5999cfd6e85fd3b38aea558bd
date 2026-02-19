@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5c686018_e6f510b3",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 123,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T07:06:19Z",
+      "side": 1,
+      "message": "why not \n\n```\nexpectedPlaceholder :\u003d varType.ExpectedType()  // or \", ok :\u003d\"\nif expectedPlaceholder \u003d\u003d nil {\n  continue\n}\n...\n```\n\n?",
+      "revId": "1b53d2872413e5d5999cfd6e85fd3b38aea558bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "79d35793_3ba801fc",
+        "filename": "gong/gn/build/graph/tool.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T07:38:46Z",
+      "side": 1,
+      "message": "might want to use text/template?",
+      "revId": "0fdad86119e6fa7126c0f750903950a9086d03f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dfe4cf0c_d7e79e3b",
+        "filename": "gong/gn/build/ninjawriter/toolchain.go",
+        "patchSetId": 15
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T07:38:46Z",
+      "side": 1,
+      "message": "no need to include this in WriteNinjaRule?",
+      "revId": "0fdad86119e6fa7126c0f750903950a9086d03f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

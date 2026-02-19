@@ -46,6 +46,30 @@
       },
       "revId": "71eff9c3f1bb992a2612a498db6f5116dd050711",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9e7b69f1_66c5b283",
+        "filename": "daemonize/version_unix.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-02-19T04:27:24Z",
+      "side": 1,
+      "message": "How about I just leave it as is for now? If it doesn\u0027t work on mac, `go test` should fail when it runs on a mac, and we can fix it up then",
+      "parentUuid": "ec934f97_169e4b69",
+      "range": {
+        "startLine": 5,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 15
+      },
+      "revId": "71eff9c3f1bb992a2612a498db6f5116dd050711",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

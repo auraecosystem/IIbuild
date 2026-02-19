@@ -16,6 +16,24 @@
       "message": "Could you take this?",
       "revId": "f8e71c8af2600fa62204d924f14a40f8ccacb138",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a3e4440b_95105500",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T06:58:43Z",
+      "side": 1,
+      "message": "I\u0027d like to leave it for anyone, or want someone else drive the effort",
+      "parentUuid": "8db3dcb4_1d823bde",
+      "revId": "f8e71c8af2600fa62204d924f14a40f8ccacb138",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -16,6 +16,23 @@
       "message": "PTAL 🙏",
       "revId": "8b3f9d7d0ab45351ba6f7562c8ecb648db38d4ea",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "39c5dd56_ebc835ec",
+        "filename": "kajiya/blobstore/service_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 443,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T02:12:32Z",
+      "side": 1,
+      "message": "not return io.EOF ?",
+      "revId": "8b3f9d7d0ab45351ba6f7562c8ecb648db38d4ea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

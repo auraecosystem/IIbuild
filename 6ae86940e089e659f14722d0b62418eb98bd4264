@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d7a163a1_f77454d1",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 129,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T08:23:43Z",
+      "side": 1,
+      "message": "no need to report error if val is not label list?",
+      "revId": "6ae86940e089e659f14722d0b62418eb98bd4264",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

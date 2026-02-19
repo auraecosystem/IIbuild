@@ -16,6 +16,24 @@
       "message": "Kajiya now calculates and sets a reasonable GRPCMaxRecvMsgSize depending on the configured",
       "revId": "e33dfcd989c3f8598d315012a97fc158ec5628b9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "13b91314_0d5067f2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T11:24:58Z",
+      "side": 1,
+      "message": "Sent the comment too early ^^;\n\nKajiya now calculates and sets a reasonable GRPCMaxRecvMsgSize depending on the configured MaxBatchTotalSizeBytes, taking into account the overhead of protobuf serialization.\n\nI also added tests for various edge cases and error conditions.\n\nPTAL :)",
+      "parentUuid": "883957ea_c4bf7a25",
+      "revId": "e33dfcd989c3f8598d315012a97fc158ec5628b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "79e0f8af_4bd2494c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T06:19:53Z",
+      "side": 1,
+      "message": "ok, but cipd package doesn\u0027t have this.",
+      "revId": "a7b5c2488c2cdb9b94f54f7110c21ca679dd9f09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

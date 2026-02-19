@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2bdd2964_f94894f7",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T06:48:04Z",
+      "side": 1,
+      "message": "why not have ExpectedPlaceholder method in the varType interface?",
+      "revId": "f9ee2c203518e6404f63fe89b47580bc90cffcfa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

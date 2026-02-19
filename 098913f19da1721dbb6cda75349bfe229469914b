@@ -106,6 +106,24 @@
       "parentUuid": "3263b690_30a5d0b6",
       "revId": "098913f19da1721dbb6cda75349bfe229469914b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f6444641_673abd79",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T05:02:13Z",
+      "side": 1,
+      "message": "or you can fetch build.ninja files by checking digest in \"uploaded build files tree\" log line?",
+      "parentUuid": "813f9947_c504e93c",
+      "revId": "098913f19da1721dbb6cda75349bfe229469914b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

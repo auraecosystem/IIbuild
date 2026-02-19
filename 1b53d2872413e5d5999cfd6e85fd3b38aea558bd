@@ -34,6 +34,24 @@
       "parentUuid": "5c686018_e6f510b3",
       "revId": "1b53d2872413e5d5999cfd6e85fd3b38aea558bd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3658ab82_c0538801",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 123,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-19T07:22:10Z",
+      "side": 1,
+      "message": "Former ok?\n\nLatter bad? Need `graph` to be aware of `builderRecord`?\n\nDone former",
+      "parentUuid": "319de0c1_52a04190",
+      "revId": "1b53d2872413e5d5999cfd6e85fd3b38aea558bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

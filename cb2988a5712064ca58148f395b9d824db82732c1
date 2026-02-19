@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fdc126e0_860248f5",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T07:24:06Z",
+      "side": 1,
+      "message": "can\u0027t make it a method, rather than type switch?",
+      "revId": "cb2988a5712064ca58148f395b9d824db82732c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

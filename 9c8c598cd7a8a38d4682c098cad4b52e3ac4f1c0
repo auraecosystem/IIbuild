@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "51c42bd8_73dcf482",
+        "filename": "gong/gn/build/graph/substitution_types.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-19T06:33:41Z",
+      "side": 1,
+      "message": "Yeah, this CL only adds two substitutions supported hence only two types",
+      "parentUuid": "03b593fe_55dae5a2",
+      "revId": "9c8c598cd7a8a38d4682c098cad4b52e3ac4f1c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3c4e7ae0_774e0a36",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-19T03:05:25Z",
       "side": 1,
       "message": "ah, does RawGNString performs gn variable expansion?\n\nhttps://gn.googlesource.com/gn/+/main/docs/reference.md#string-literals",
+      "revId": "9c8c598cd7a8a38d4682c098cad4b52e3ac4f1c0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b560521b_5bc66d5f",
+        "filename": "gong/gn/build/graph/tool.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-19T06:33:41Z",
+      "side": 1,
+      "message": "No, this should match GN though https://source.chromium.org/gn/gn/+/main:src/gn/substitution_pattern.cc;l\u003d33;drc\u003d8bd36a27c0764c869d40ac4102a24720b781b389 -\u003e https://source.chromium.org/gn/gn/+/main:src/gn/value.h;l\u003d80;drc\u003d69ec4fca1fa69ddadae13f9e6b7507efa0675263",
+      "parentUuid": "3c4e7ae0_774e0a36",
       "revId": "9c8c598cd7a8a38d4682c098cad4b52e3ac4f1c0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

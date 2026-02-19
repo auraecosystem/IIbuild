@@ -17,6 +17,7 @@ import (
 
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"github.com/google/uuid"
+	"github.com/klauspost/compress/zstd"
 	bspb "google.golang.org/genproto/googleapis/bytestream"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
@@ -248,6 +249,91 @@ func TestBatchOperations(t *testing.T) {
 	}
 }
 
+func TestReadWriteZstd(t *testing.T) {
+	ctx := t.Context()
+	client, _ := setupTest(ctx, t)
+
+	// Generate random data
+	blobSize := int64(1 * 1024 * 1024)
+	blobData := make([]byte, blobSize)
+	if _, err := rand.Read(blobData); err != nil {
+		t.Fatalf("Failed to generate random data: %v", err)
+	}
+	d := digest.FromBlob(blobData)
+
+	// Compress the data manually
+	encoder, err := zstd.NewWriter(nil)
+	if err != nil {
+		t.Fatalf("Failed to create zstd writer: %v", err)
+	}
+	compressedData := encoder.EncodeAll(blobData, nil)
+
+	// --- Test Write (Compressed) ---
+	uploadID := uuid.New()
+	// Resource name format: {instance_name}/uploads/{uuid}/compressed-blobs/zstd/{uncompressed_hash}/{uncompressed_size}
+	writeResourceName := fmt.Sprintf("test-instance/uploads/%s/compressed-blobs/zstd/%s/%d", uploadID, d.Hash, d.Size)
+
+	stream, err := client.Write(ctx)
+	if err != nil {
+		t.Fatalf("Failed to create Write stream: %v", err)
+	}
+
+	// Send compressed data
+	if err := stream.Send(&bspb.WriteRequest{
+		ResourceName: writeResourceName,
+		WriteOffset:  0,
+		FinishWrite:  true,
+		Data:         compressedData,
+	}); err != nil {
+		t.Fatalf("Failed to send compressed data: %v", err)
+	}
+
+	resp, err := stream.CloseAndRecv()
+	if err != nil {
+		t.Fatalf("Failed to CloseAndRecv: %v", err)
+	}
+	// CommittedSize should be the size of the uncompressed data (or -1 if blob already exists)
+	if got, want := resp.CommittedSize, d.Size; got != want {
+		t.Errorf("CommittedSize = %d, want %d", got, want)
+	}
+
+	// --- Test Read (Compressed) ---
+	// Resource name format: {instance_name}/compressed-blobs/zstd/{uncompressed_hash}/{uncompressed_size}
+	readResourceName := fmt.Sprintf("test-instance/compressed-blobs/zstd/%s/%d", d.Hash, d.Size)
+	readStream, err := client.Read(ctx, &bspb.ReadRequest{
+		ResourceName: readResourceName,
+	})
+	if err != nil {
+		t.Fatalf("Failed to create Read stream: %v", err)
+	}
+
+	var readBuf bytes.Buffer
+	for {
+		chunk, err := readStream.Recv()
+		if errors.Is(err, io.EOF) {
+			break
+		}
+		if err != nil {
+			t.Fatalf("Failed to Recv read chunk: %v", err)
+		}
+		readBuf.Write(chunk.Data)
+	}
+
+	// Verify we got compressed data back
+	decoder, err := zstd.NewReader(nil)
+	if err != nil {
+		t.Fatalf("Failed to create zstd reader: %v", err)
+	}
+	decompressedData, err := decoder.DecodeAll(readBuf.Bytes(), nil)
+	if err != nil {
+		t.Fatalf("Failed to decompress read data: %v", err)
+	}
+
+	if !bytes.Equal(decompressedData, blobData) {
+		t.Errorf("Read data mismatch after decompression")
+	}
+}
+
 func TestWriteAlreadyExistingBlob(t *testing.T) {
 	ctx := t.Context()
 	client, _ := setupTest(ctx, t)
@@ -300,6 +386,68 @@ func TestWriteAlreadyExistingBlob(t *testing.T) {
 		t.Fatalf("Second upload failed (expected success): %v", err)
 	}
 	if got, want := resp2.CommittedSize, d.Size; got != want {
+		t.Errorf("Second upload: CommittedSize = %d, want %d", got, want)
+	}
+}
+
+func TestWriteAlreadyExistingBlobZstd(t *testing.T) {
+	ctx := t.Context()
+	client, _ := setupTest(ctx, t)
+
+	blobData := []byte("hello world, this is a test for uploading an already existing compressed blob")
+	d := digest.FromBlob(blobData)
+
+	// Compress the data.
+	encoder, err := zstd.NewWriter(nil)
+	if err != nil {
+		t.Fatalf("Failed to create zstd writer: %v", err)
+	}
+	compressedData := encoder.EncodeAll(blobData, nil)
+
+	// Upload the blob for the first time using compression.
+	uploadID := uuid.New()
+	resourceName := fmt.Sprintf("test-instance/uploads/%s/compressed-blobs/zstd/%s/%d", uploadID, d.Hash, d.Size)
+	stream, err := client.Write(ctx)
+	if err != nil {
+		t.Fatalf("Failed to create Write stream: %v", err)
+	}
+	if err := stream.Send(&bspb.WriteRequest{
+		ResourceName: resourceName,
+		WriteOffset:  0,
+		FinishWrite:  true,
+		Data:         compressedData,
+	}); err != nil {
+		t.Fatalf("Failed to send data: %v", err)
+	}
+	resp, err := stream.CloseAndRecv()
+	if err != nil {
+		t.Fatalf("First upload failed: %v", err)
+	}
+	if got, want := resp.CommittedSize, d.Size; got != want {
+		t.Errorf("First upload: CommittedSize = %d, want %d", got, want)
+	}
+
+	// Upload the same blob again using compression. Per the REAPI spec, the
+	// server should return -1 for committed_size for already existing blobs.
+	uploadID2 := uuid.New()
+	resourceName2 := fmt.Sprintf("test-instance/uploads/%s/compressed-blobs/zstd/%s/%d", uploadID2, d.Hash, d.Size)
+	stream2, err := client.Write(ctx)
+	if err != nil {
+		t.Fatalf("Failed to create second Write stream: %v", err)
+	}
+	if err := stream2.Send(&bspb.WriteRequest{
+		ResourceName: resourceName2,
+		WriteOffset:  0,
+		FinishWrite:  true,
+		Data:         compressedData,
+	}); err != nil {
+		t.Fatalf("Failed to send data on second upload: %v", err)
+	}
+	resp2, err := stream2.CloseAndRecv()
+	if err != nil {
+		t.Fatalf("Second upload failed (expected success): %v", err)
+	}
+	if got, want := resp2.CommittedSize, int64(-1); got != want {
 		t.Errorf("Second upload: CommittedSize = %d, want %d", got, want)
 	}
 }

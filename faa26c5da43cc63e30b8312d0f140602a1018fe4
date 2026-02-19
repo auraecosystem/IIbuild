@@ -104,6 +104,24 @@
       "parentUuid": "34d6ed5d_9f2fb4f9",
       "revId": "faa26c5da43cc63e30b8312d0f140602a1018fe4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4df79eb9_fe905f17",
+        "filename": "gong/gn/build/ninjawriter/toolchain.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T07:29:18Z",
+      "side": 1,
+      "message": "hmm, ok.",
+      "parentUuid": "bb23ca14_96c64a68",
+      "revId": "faa26c5da43cc63e30b8312d0f140602a1018fe4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

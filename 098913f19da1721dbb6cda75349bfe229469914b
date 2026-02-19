@@ -70,6 +70,24 @@
       "parentUuid": "1f925b54_7c969883",
       "revId": "098913f19da1721dbb6cda75349bfe229469914b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3263b690_30a5d0b6",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-02-19T04:57:09Z",
+      "side": 1,
+      "message": "But without this, I couldn\u0027t confirm https://crbug.com/gn/484863025#comment5.\n\nI think there are other places which we can reduce the amount of log largely.\nI\u0027ll add log stats on the bug.",
+      "parentUuid": "050ad0c4_7b24576a",
+      "revId": "098913f19da1721dbb6cda75349bfe229469914b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

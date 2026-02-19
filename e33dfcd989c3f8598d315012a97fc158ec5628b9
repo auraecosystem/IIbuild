@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "883957ea_c4bf7a25",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T11:22:20Z",
+      "side": 1,
+      "message": "Kajiya now calculates and sets a reasonable GRPCMaxRecvMsgSize depending on the configured",
+      "revId": "e33dfcd989c3f8598d315012a97fc158ec5628b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

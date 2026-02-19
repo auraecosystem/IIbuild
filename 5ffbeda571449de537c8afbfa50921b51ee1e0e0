@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "219b4a0d_77418ca1",
+        "filename": "gong/gn/build/graph/substitution_types.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-19T02:57:55Z",
+      "side": 1,
+      "message": "Ah I see\n\nDone",
+      "parentUuid": "83d7515f_13dc7c67",
+      "revId": "5ffbeda571449de537c8afbfa50921b51ee1e0e0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "19e9135e_f9ed6cdb",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-19T01:33:21Z",
       "side": 1,
       "message": "ah, would be nice if it returns .literal, so that\nconcat of SubstitutionType.Name() can reproduce original gn string representation?\n\nmaybe, just call String() method?\n\nalso NinjaName returns .literal?\nand NinjaName to NinjaString() or so?",
+      "revId": "5ffbeda571449de537c8afbfa50921b51ee1e0e0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7c2fc631_eb5f0bf9",
+        "filename": "gong/gn/build/graph/substitution_types.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-19T02:57:55Z",
+      "side": 1,
+      "message": "Like this?",
+      "parentUuid": "19e9135e_f9ed6cdb",
       "revId": "5ffbeda571449de537c8afbfa50921b51ee1e0e0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

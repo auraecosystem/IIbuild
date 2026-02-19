@@ -22,6 +22,30 @@
       },
       "revId": "2470d35c6bf549bd88e69b9e0e3b1774ee3a6bb2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ff99fbd0_49ef28bc",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T11:29:05Z",
+      "side": 1,
+      "message": "Thanks, indeed this actually fixes a bug in our tracing, too (due to a typo in a map key, the preproc spans were not put into the traces).",
+      "parentUuid": "d12c211a_93294390",
+      "range": {
+        "startLine": 7,
+        "startChar": 10,
+        "endLine": 7,
+        "endChar": 15
+      },
+      "revId": "2470d35c6bf549bd88e69b9e0e3b1774ee3a6bb2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

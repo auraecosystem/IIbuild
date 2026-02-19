@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "136ae018_6522cd7b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T01:33:13Z",
+      "side": 1,
+      "message": "Added to the commit message.",
+      "parentUuid": "2389a012_e495948e",
+      "revId": "161d590476d222219e4ba978e0f9e3c29c54b14d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9b7e960b_89de77ab",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-17T06:31:48Z",
       "side": 1,
       "message": "no need to stop timer during cas.Delete?\nhttps://pkg.go.dev/testing#B.StopTimer",
+      "revId": "161d590476d222219e4ba978e0f9e3c29c54b14d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0d9b3fb5_86724cb9",
+        "filename": "kajiya/blobstore/benchmark_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T01:33:13Z",
+      "side": 1,
+      "message": "Thanks! I was worried about the impact of this on the measurement, but didn\u0027t know about B.StopTimer. Added :)",
+      "parentUuid": "9b7e960b_89de77ab",
       "revId": "161d590476d222219e4ba978e0f9e3c29c54b14d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

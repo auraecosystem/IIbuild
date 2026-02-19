@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d84796f_6a2eac5f",
+        "filename": "gong/gn/build/graph/substitution_types.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T06:53:53Z",
+      "side": 1,
+      "message": "doc comment?\n\nbtw, need to export substitution related thing (except error)?",
+      "revId": "cb127e667778b0bd80b72c3085ef6056dee33b19",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -603,7 +603,7 @@ func (c *Client) uploadWithBatchUpdateBlobs(ctx context.Context, digests []diges
 			// check again if digest is missing in batchResp.
 			checks := slices.Collect(maps.Keys(checkBlobs))
 			clog.Warningf(ctx, "batch no response for %s", checks)
-			missings, err := c.Missing(ctx, checks)
+			missing, err := c.Missing(ctx, checks)
 			if err != nil {
 				clog.Warningf(ctx, "recheck missing %s: %v", checks, err)
 				for _, d := range checks {
@@ -614,7 +614,7 @@ func (c *Client) uploadWithBatchUpdateBlobs(ctx context.Context, digests []diges
 					})
 				}
 			} else {
-				for _, d := range missings {
+				for _, d := range missing {
 					clog.Warningf(ctx, "recheck missing %s: not uploaded", d)
 					uploads[d].done(errUploadNoResponse)
 					missingBlobs = append(missingBlobs, missingBlob{
@@ -675,12 +675,12 @@ func blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store)
 	wg.Wait()
 
 	var reqs []*rpb.BatchUpdateBlobsRequest_Request
-	var missings []missingBlob
+	var missingBlobs []missingBlob
 	for i, result := range results {
 		blob := blobs[i]
 		switch {
 		case result.err != nil:
-			missings = append(missings, missingBlob{
+			missingBlobs = append(missingBlobs, missingBlob{
 				Digest: blob,
 				Err:    result.err,
 			})
@@ -691,7 +691,7 @@ func blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store)
 			clog.Errorf(ctx, "lookup of blobs[%d]=%v no error nor req", i, blob)
 		}
 	}
-	return reqs, missings
+	return reqs, missingBlobs
 }
 
 // createBatchUpdateBlobsRequests bundles blobs into multiple batch requests.

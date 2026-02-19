@@ -122,6 +122,24 @@
       "parentUuid": "bb23ca14_96c64a68",
       "revId": "faa26c5da43cc63e30b8312d0f140602a1018fe4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "77f3fe57_a1dfba37",
+        "filename": "gong/gn/build/ninjawriter/toolchain.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-19T07:36:25Z",
+      "side": 1,
+      "message": "Hmm then PTAL?",
+      "parentUuid": "4df79eb9_fe905f17",
+      "revId": "faa26c5da43cc63e30b8312d0f140602a1018fe4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

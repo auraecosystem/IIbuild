@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f3265770_4c58697e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-19T05:27:03Z",
+      "side": 1,
+      "message": "confirmed android build won\u0027t fail\n\n```\nukai@ukai-android ~/src/chromium/src\n % cat out/android/args.gn \nandroid_static_analysis \u003d \"off\"\ndcheck_always_on \u003d true\ndebuggable_apks \u003d false\nenable_android_secondary_abi \u003d true\nenable_r8_tracerefs \u003d true\nfail_on_android_expectations \u003d true\nffmpeg_branding \u003d \"Chrome\"\nis_component_build \u003d false\nis_debug \u003d false\nproprietary_codecs \u003d true\nstrip_debug_info \u003d true\nsymbol_level \u003d 0\nsystem_webview_package_name \u003d \"com.google.android.webview.debug\"\ntarget_cpu \u003d \"arm64\"\ntarget_os \u003d \"android\"\nuse_reclient \u003d false\nuse_remoteexec \u003d true\nuse_siso \u003d true\nukai@ukai-android ~/src/chromium/src\n % SISO_EXPERIMENTS\u003dno-fallback siso ninja -C out/android --clobber\ndepot_tools/siso.py: Using Siso binary from SISO_PATH: /usr/local/google/home/ukai/go/bin/siso.\ndepot_tools/siso.py: ninja --verbose_failures\u003dfalse --enable_cloud_logging\u003dfalse -C out/android --clobber --metrics_labels type\u003ddeveloper,tool\u003dsiso,host_os\u003dlinux --enable_cloud_monitoring --enable_cloud_profiler --enable_cloud_trace --metrics_project\u003drbe-chrome-untrusted\nninja: Entering directory `out/android\u0027\n 4.99s init credentials by \"credhelper\"\nuse RBE instance \"projects/rbe-chrome-untrusted/instances/default_instance\"\n 5.68s loading fs state\nSISO_EXPERIMENTS\u003dno-fallback enabled\n 2.14s load build.ninja\nbuild finished\nlocal:22848 remote:3883 cache:128496 cache-write:0(err:0) fallback:0 retry:0 skip:86805\nreapi: ops: 140266(err:3985) / r:113810(err:0) 3.27GiB / w:12773(err:0) 356.58MiB\nfs: ops: 5347866(err:504279) / r:334084(err:0) 95.81GiB / w:7323(err:0) 158.27MiB\n    resource/capa used(err)  wait-avg |   s m |  serv-avg |   s m |\n      fastlocal/6     79(0)     0.00s |       |     7.84s |  ▃█▃▂ |\n  pool\u003daction/128  13355(0)     7.24s |█▃▂▄▅  |     0.71s | ▃█▃▂▂ |\n      pool\u003dcmd/24     41(0)     0.00s |█      |    23.57s |   ██▃ |\n        rbe:sched   3883(0)     0.13s |▄█▂▂▂  |     5.11s |  ▂█▂▂ |\n       rbe:worker   3883(0)     0.96s |    █  |     4.15s |  ▂█▂▂ |\n remoteexec/10240   3883(0)     0.00s |█▂     |     6.18s |   █▂▂ |\n8m35.86s Build Succeeded: 155227 steps - 300.91/s\n\n```",
+      "revId": "8ea461133944ac000ecf728bfdfa79f2c3fc7094",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

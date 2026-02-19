@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "47575d13_5bd92e4d",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 640,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T01:33:13Z",
+      "side": 1,
+      "message": "Good idea. Kajiya currently reports max_batch_total_size_bytes of 0 which means no limit enforced (only gRPC message size limit matters), so the current behavior is at least correct for that.\n\nBut we can make it configurable and then check the limit in both batch operations, as you suggested, which would help test REAPI client behavior for these cases. I\u0027ll send a follow-up CL.",
+      "parentUuid": "8ddea48f_99023bec",
+      "revId": "7e83fe463f8e125326607b19ec0bb0c2f2c91a85",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "12bf87ea_ddbaebb3",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3eba4840_84985cc2",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 663,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T01:33:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "12bf87ea_ddbaebb3",
+      "revId": "7e83fe463f8e125326607b19ec0bb0c2f2c91a85",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b980e148_98ab4899",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-02-17T06:46:04Z",
       "side": 1,
       "message": "doc comment on exported API",
+      "revId": "7e83fe463f8e125326607b19ec0bb0c2f2c91a85",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8c7d5027_c75894c0",
+        "filename": "kajiya/blobstore/service.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 728,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T01:33:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b980e148_98ab4899",
       "revId": "7e83fe463f8e125326607b19ec0bb0c2f2c91a85",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

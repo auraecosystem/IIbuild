@@ -233,6 +233,15 @@ func (c *Command) buildProperties(ctx context.Context, buildPath *build.Path) re
 			properties.Add(k, v)
 		}
 	}
+
+	// Include URL of git revision.
+	for _, setting := range ver.Build.Settings {
+		if setting.Key == "vcs.revision" {
+			properties.Add("git_revision_url", "https://chromium.googlesource.com/build/+/"+setting.Value)
+			break
+		}
+	}
+
 	properties.Add("job_id", c.jobID)
 
 	return properties

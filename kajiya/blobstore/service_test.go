@@ -25,6 +25,7 @@ import (
 	"google.golang.org/grpc/test/bufconn"
 
 	"go.chromium.org/build/kajiya/digest"
+	"go.chromium.org/build/kajiya/server"
 )
 
 // bufferSize is the size of the in-memory buffer.
@@ -32,7 +33,7 @@ const bufferSize = 1024 * 1024
 
 // startTestServer sets up a gRPC server listening on a bufconn listener.
 // It returns the listener (to dial to) and a cleanup function.
-func startTestServer(t testing.TB, cas *ContentAddressableStorage) *bufconn.Listener {
+func startTestServer(t testing.TB, cas *ContentAddressableStorage, cfg server.Config) *bufconn.Listener {
 	t.Helper()
 
 	// Create an in-memory listener
@@ -42,7 +43,7 @@ func startTestServer(t testing.TB, cas *ContentAddressableStorage) *bufconn.List
 	s := grpc.NewServer()
 
 	// Register the service implementation
-	Register(s, cas)
+	Register(s, cas, cfg)
 
 	// Start serving in a background goroutine
 	go func() {
@@ -61,7 +62,7 @@ func startTestServer(t testing.TB, cas *ContentAddressableStorage) *bufconn.List
 	return lis
 }
 
-func setupTest(ctx context.Context, t testing.TB) (bspb.ByteStreamClient, repb.ContentAddressableStorageClient) {
+func setupTest(ctx context.Context, t testing.TB, cfg server.Config) (bspb.ByteStreamClient, repb.ContentAddressableStorageClient) {
 	t.Helper()
 
 	// Setup CAS.
@@ -72,7 +73,7 @@ func setupTest(ctx context.Context, t testing.TB) (bspb.ByteStreamClient, repb.C
 	}
 
 	// Start the server
-	lis := startTestServer(t, cas)
+	lis := startTestServer(t, cas, cfg)
 
 	// Create a client that dials the in-memory listener
 	conn, err := grpc.NewClient("passthrough://bufnet",
@@ -91,7 +92,7 @@ func setupTest(ctx context.Context, t testing.TB) (bspb.ByteStreamClient, repb.C
 
 func TestReadWrite(t *testing.T) {
 	ctx := t.Context()
-	client, _ := setupTest(ctx, t)
+	client, _ := setupTest(ctx, t, server.Config{})
 
 	// Generate random data larger than maxChunkSize (2MB) to force chunking
 	blobSize := int64(5 * 1024 * 1024)
@@ -164,7 +165,7 @@ func TestReadWrite(t *testing.T) {
 
 func TestBatchOperations(t *testing.T) {
 	ctx := t.Context()
-	_, casClient := setupTest(ctx, t)
+	_, casClient := setupTest(ctx, t, server.Config{})
 
 	// Create some blobs
 	blobs := [][]byte{
@@ -247,7 +248,7 @@ func TestBatchOperations(t *testing.T) {
 
 func TestReadWriteZstd(t *testing.T) {
 	ctx := t.Context()
-	client, _ := setupTest(ctx, t)
+	client, _ := setupTest(ctx, t, server.Config{})
 
 	// Generate random data
 	blobSize := int64(1 * 1024 * 1024)
@@ -332,7 +333,7 @@ func TestReadWriteZstd(t *testing.T) {
 
 func TestBatchOperationsZstd(t *testing.T) {
 	ctx := t.Context()
-	_, casClient := setupTest(ctx, t)
+	_, casClient := setupTest(ctx, t, server.Config{})
 
 	// Create some blobs
 	blobs := [][]byte{
@@ -408,7 +409,7 @@ func TestBatchOperationsZstd(t *testing.T) {
 
 func TestWriteAlreadyExistingBlob(t *testing.T) {
 	ctx := t.Context()
-	client, _ := setupTest(ctx, t)
+	client, _ := setupTest(ctx, t, server.Config{})
 
 	// Generate a 20MB random blob.
 	blobSize := int64(20 * 1024 * 1024)
@@ -540,7 +541,7 @@ func TestWriteAlreadyExistingBlob(t *testing.T) {
 
 func TestWriteConcurrentUpload(t *testing.T) {
 	ctx := t.Context()
-	client, _ := setupTest(ctx, t)
+	client, _ := setupTest(ctx, t, server.Config{})
 
 	// Create a blob that we'll upload via two concurrent streams.
 	blobData := make([]byte, 300)
@@ -613,7 +614,7 @@ func TestWriteConcurrentUpload(t *testing.T) {
 
 func TestWriteWrongDigest(t *testing.T) {
 	ctx := t.Context()
-	client, _ := setupTest(ctx, t)
+	client, _ := setupTest(ctx, t, server.Config{})
 
 	// Create two blobs of the same size but with different content,
 	// so only the hash differs (not the size).
@@ -641,6 +642,128 @@ func TestWriteWrongDigest(t *testing.T) {
 		t.Fatal("Expected INVALID_ARGUMENT error, got nil")
 	}
 	// Per REAPI spec: if the digest does not match, an INVALID_ARGUMENT error is returned.
+	if got, want := status.Code(err), codes.InvalidArgument; got != want {
+		t.Errorf("Error code = %v, want %v (error: %v)", got, want, err)
+	}
+}
+
+func TestBatchUpdateBlobsWithinLimit(t *testing.T) {
+	ctx := t.Context()
+	// Set limit to 100 bytes; blobs total 15 bytes ("blob1" + "blob2" + "blob3" = 5+5+5).
+	_, casClient := setupTest(ctx, t, server.Config{MaxBatchTotalSizeBytes: 100})
+
+	blobs := [][]byte{
+		[]byte("blob1"),
+		[]byte("blob2"),
+		[]byte("blob3"),
+	}
+	reqs := make([]*repb.BatchUpdateBlobsRequest_Request, len(blobs))
+	for i, b := range blobs {
+		reqs[i] = &repb.BatchUpdateBlobsRequest_Request{
+			Digest: digest.FromBlob(b).ToProto(),
+			Data:   b,
+		}
+	}
+
+	resp, err := casClient.BatchUpdateBlobs(ctx, &repb.BatchUpdateBlobsRequest{
+		Requests: reqs,
+	})
+	if err != nil {
+		t.Fatalf("BatchUpdateBlobs failed: %v", err)
+	}
+	if got, want := len(resp.Responses), 3; got != want {
+		t.Errorf("Got %d responses, want %d", got, want)
+	}
+}
+
+func TestBatchUpdateBlobsExceedsLimit(t *testing.T) {
+	ctx := t.Context()
+	// Set limit to 10 bytes; blobs total 15 bytes ("blob1" + "blob2" + "blob3" = 5+5+5).
+	_, casClient := setupTest(ctx, t, server.Config{MaxBatchTotalSizeBytes: 10})
+
+	blobs := [][]byte{
+		[]byte("blob1"),
+		[]byte("blob2"),
+		[]byte("blob3"),
+	}
+	reqs := make([]*repb.BatchUpdateBlobsRequest_Request, len(blobs))
+	for i, b := range blobs {
+		reqs[i] = &repb.BatchUpdateBlobsRequest_Request{
+			Digest: digest.FromBlob(b).ToProto(),
+			Data:   b,
+		}
+	}
+
+	_, err := casClient.BatchUpdateBlobs(ctx, &repb.BatchUpdateBlobsRequest{
+		Requests: reqs,
+	})
+	if err == nil {
+		t.Fatal("Expected INVALID_ARGUMENT error, got nil")
+	}
+	if got, want := status.Code(err), codes.InvalidArgument; got != want {
+		t.Errorf("Error code = %v, want %v (error: %v)", got, want, err)
+	}
+}
+
+func TestBatchReadBlobsWithinLimit(t *testing.T) {
+	ctx := t.Context()
+	// Set limit to 100 bytes; blobs total 10 bytes ("blob1" + "blob2" = 5+5).
+	_, casClient := setupTest(ctx, t, server.Config{MaxBatchTotalSizeBytes: 100})
+
+	blobs := [][]byte{
+		[]byte("blob1"),
+		[]byte("blob2"),
+	}
+	digests := make([]*repb.Digest, len(blobs))
+	reqs := make([]*repb.BatchUpdateBlobsRequest_Request, len(blobs))
+	for i, b := range blobs {
+		digests[i] = digest.FromBlob(b).ToProto()
+		reqs[i] = &repb.BatchUpdateBlobsRequest_Request{
+			Digest: digests[i],
+			Data:   b,
+		}
+	}
+
+	// Upload blobs first.
+	_, err := casClient.BatchUpdateBlobs(ctx, &repb.BatchUpdateBlobsRequest{
+		Requests: reqs,
+	})
+	if err != nil {
+		t.Fatalf("BatchUpdateBlobs failed: %v", err)
+	}
+
+	// Read them back.
+	resp, err := casClient.BatchReadBlobs(ctx, &repb.BatchReadBlobsRequest{
+		Digests: digests,
+	})
+	if err != nil {
+		t.Fatalf("BatchReadBlobs failed: %v", err)
+	}
+	if got, want := len(resp.Responses), 2; got != want {
+		t.Errorf("Got %d responses, want %d", got, want)
+	}
+}
+
+func TestBatchReadBlobsExceedsLimit(t *testing.T) {
+	ctx := t.Context()
+	// Set limit to 5 bytes; requesting blobs totaling 10 bytes ("blob1" + "blob2" = 5+5).
+	_, casClient := setupTest(ctx, t, server.Config{MaxBatchTotalSizeBytes: 5})
+
+	blobs := [][]byte{
+		[]byte("blob1"),
+		[]byte("blob2"),
+	}
+	digests := make([]*repb.Digest, len(blobs))
+	for i, b := range blobs {
+		digests[i] = digest.FromBlob(b).ToProto()
+	}
+
+	_, err := casClient.BatchReadBlobs(ctx, &repb.BatchReadBlobsRequest{
+		Digests: digests,
+	})
+	if err == nil {
+		t.Fatal("Expected INVALID_ARGUMENT error, got nil")
+	}
 	if got, want := status.Code(err), codes.InvalidArgument; got != want {
 		t.Errorf("Error code = %v, want %v (error: %v)", got, want, err)
 	}

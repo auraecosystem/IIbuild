@@ -16,6 +16,24 @@
       "message": "should be uncompressed size or -1 ?\n\nhttps://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/remote_execution.proto#L277",
       "revId": "77b70b585a787e19fbdb925d3f46299bf43632ec",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3e0fb7e6_25362558",
+        "filename": "kajiya/blobstore/service_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 293,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-19T00:25:27Z",
+      "side": 1,
+      "message": "Ah, true. Thanks! That was actually a bug in Kajiya that we now found thanks to the new tests...",
+      "parentUuid": "2cc5c13a_b73ca76a",
+      "revId": "77b70b585a787e19fbdb925d3f46299bf43632ec",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

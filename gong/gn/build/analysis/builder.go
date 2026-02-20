@@ -352,6 +352,9 @@ func (b *Builder) resolveTarget(target *graph.Target, record *builderRecord) ([]
 		StringFor:              target.StringFor,
 		SourceFileFor:          target.SourceFileFor,
 		SourceFilesFor:         target.SourceFilesFor,
+		RebaseToBuildDir: func(file fs.SourceFile) (string, error) {
+			return fs.RebasePath(file.Filename(), b.loader.buildSettings.BuildDir, b.loader.buildSettings.RootPath)
+		},
 		ResolvedTargetsFor: func(varName string) iter.Seq2[graph.Resolution, error] {
 			return func(yield func(graph.Resolution, error) bool) {
 				deps, err := target.LabelsFor(varName)

@@ -132,8 +132,12 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 			if alias, ok := aliasedDeps[dep.Label]; ok {
 				depCrateName = alias
 			}
+			rebasedRlib, err := ctx.RebaseToBuildDir(rustLib.OutputRlib)
+			if err != nil {
+				return nil, err
+			}
 			// TODO: maybe it's not filename? see test files for why this seems wrong.
-			externs = append(externs, fmt.Sprintf("--extern %s=%s", depCrateName, rustLib.OutputRlib.Filename()))
+			externs = append(externs, fmt.Sprintf("--extern %s=%s", depCrateName, rebasedRlib))
 		}
 	}
 

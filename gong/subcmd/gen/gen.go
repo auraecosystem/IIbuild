@@ -11,11 +11,14 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/google/subcommands"
 
 	"go.chromium.org/build/gong/gn"
 	"go.chromium.org/build/gong/gn/build"
+	"go.chromium.org/build/gong/gn/build/ninjawriter"
 	"go.chromium.org/build/gong/ui"
 )
 
@@ -43,13 +46,42 @@ func (h *Command) genOneDir(dir string) error {
 	if err := setup.DoSetup(dir, true, &h.CommonFlags); err != nil {
 		return err
 	}
+
+	ninjaPath := filepath.Join(dir, "build.ninja")
+	f, err := os.Create(ninjaPath)
+	if err != nil {
+		return fmt.Errorf("failed to create build.ninja: %w", err)
+	}
+	defer f.Close()
+
+	settings := setup.BuildSettings()
+	var targetSb strings.Builder
 	for target, err := range setup.Targets() {
 		if err != nil {
 			return fmt.Errorf("setup.Targets failed: %w", err)
 		}
-		fmt.Fprintf(os.Stderr, "DEBUG: collected target %s\n", target.Label().UserVisibleString(true))
+		if err := ninjawriter.WriteTarget(&targetSb, target, settings); err != nil {
+			return fmt.Errorf("failed to write target %q: %w", target.Label().UserVisibleString(false), err)
+		}
 	}
-	return fmt.Errorf("genOneDir not implemented. setup: %v", setup)
+
+	// Temporarily only support default toolchain.
+	tcLabel := setup.Builder.DefaultToolchain()
+	tc, err := setup.Builder.Toolchain(tcLabel)
+	if err != nil {
+		return fmt.Errorf("failed to get default toolchain: %w", err)
+	}
+
+	if err := ninjawriter.WriteToolchain(f, tc); err != nil {
+		return fmt.Errorf("failed to write toolchain: %w", err)
+	}
+
+	if _, err := f.WriteString(targetSb.String()); err != nil {
+		return fmt.Errorf("failed to write targets")
+	}
+
+	fmt.Printf("Done. Wrote %s\n", ninjaPath)
+	return nil
 }
 
 func (h *Command) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcommands.ExitStatus {

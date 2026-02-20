@@ -15,6 +15,8 @@ import (
 //
 // TODO: this list of functions one for each type of variable is starting to look a bit silly.
 type ResolverContext struct {
+	// Label is the label of the target being resolved.
+	Label environment.Label
 	// ConfigValues returns the config values for this target.
 	ConfigValues ConfigValues
 	// DeclareTool declares a tool call.

@@ -45,6 +45,30 @@
       },
       "revId": "515c1cdafb2f5f538c6cd9a2d7d29992761be9c7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4c114614_b794e745",
+        "filename": "siso/subcmd/fscmd/status.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-02-20T07:31:22Z",
+      "side": 1,
+      "message": "Nice catch",
+      "parentUuid": "74ab30a8_c8de2e7f",
+      "range": {
+        "startLine": 31,
+        "startChar": 11,
+        "endLine": 31,
+        "endChar": 16
+      },
+      "revId": "515c1cdafb2f5f538c6cd9a2d7d29992761be9c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

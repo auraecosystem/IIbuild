@@ -11,6 +11,8 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"path/filepath"
+	"strings"
 
 	"github.com/google/subcommands"
 
@@ -18,6 +20,7 @@ import (
 	"go.chromium.org/build/gong/gn/build"
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/graph"
+	"go.chromium.org/build/gong/gn/build/ninjawriter"
 	"go.chromium.org/build/gong/ui"
 )
 
@@ -46,17 +49,25 @@ func (h *Command) genOneDir(dir string) error {
 		return err
 	}
 
+	ninjaPath := filepath.Join(dir, "build.ninja")
+	f, err := os.Create(ninjaPath)
+	if err != nil {
+		return fmt.Errorf("failed to create build.ninja: %w", err)
+	}
+	defer f.Close()
+
 	toolchains := make(map[environment.Label]*graph.Toolchain)
 	targetsByToolchain := make(map[environment.Label][]*graph.Target)
+	var targetSb strings.Builder
 	for item, err := range setup.Items() {
 		if err != nil {
 			return fmt.Errorf("build failed: %w", err)
 		}
 		switch i := item.(type) {
 		case *graph.Target:
-			// TODO: write this target's subninja out.
-			fmt.Fprintf(os.Stderr, "DEBUG: collected target %s\n", i.Label().UserVisibleString(true))
-			// Bucket this target by toolchain, so that when we write toolchains we can reference the subninjas.
+			if err := ninjawriter.WriteTarget(&targetSb, i, &setup.BuildSettings); err != nil {
+				return fmt.Errorf("failed to write target %q: %w", i.Label().UserVisibleString(false), err)
+			}
 			tcLabel := i.Label().ToolchainLabel()
 			targetsByToolchain[tcLabel] = append(targetsByToolchain[tcLabel], i)
 		case *graph.Toolchain:
@@ -64,17 +75,22 @@ func (h *Command) genOneDir(dir string) error {
 		}
 	}
 
-	for tcLabel, targets := range targetsByToolchain {
+	for tcLabel := range targetsByToolchain {
 		tc, ok := toolchains[tcLabel]
 		if !ok {
 			return fmt.Errorf("couldn't find toolchain %s", tcLabel.UserVisibleString(false))
 		}
-		// TODO: write this toolchain out.
-		fmt.Fprintf(os.Stderr, "DEBUG: need to write out toolchain %s and its %d targets\n",
-			tc.Label().UserVisibleString(false), len(targets))
+		if err := ninjawriter.WriteToolchain(f, tc); err != nil {
+			return fmt.Errorf("failed to write toolchain: %w", err)
+		}
 	}
 
-	return fmt.Errorf("genOneDir not implemented. setup: %v", setup)
+	if _, err := f.WriteString(targetSb.String()); err != nil {
+		return fmt.Errorf("failed to write targets")
+	}
+
+	fmt.Printf("Done. Wrote %s\n", ninjaPath)
+	return nil
 }
 
 func (h *Command) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcommands.ExitStatus {

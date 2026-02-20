@@ -112,6 +112,14 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 						mustSourceFile(t, "//out/obj/libbaz.rlib"),
 					},
 					OutputName: "foo_crate",
+					Args: map[string]string{
+						"crate_name":     "foo_crate",
+						"crate_type":     "bin",
+						"externs":        "--extern =//out/obj/libbar.rlib",
+						"rustdeps":       "",
+						"rustflags":      "",
+						"target_out_dir": "obj/",
+					},
 				},
 			},
 		},
@@ -150,12 +158,13 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var gotTools []gotToolCall
-			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
+			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, args map[string]string) (fs.SourceFile, error) {
 				gotTools = append(gotTools, gotToolCall{
 					Tool:       tool,
 					Source:     source,
 					Inputs:     inputs,
 					OutputName: outputName,
+					Args:       args,
 				})
 				return mustSourceFile(t, "//out/obj/"+outputName), nil
 			}
@@ -231,12 +240,13 @@ func TestStaticLibrarySchema_Resolver(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var gotTools []gotToolCall
-			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
+			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, args map[string]string) (fs.SourceFile, error) {
 				gotTools = append(gotTools, gotToolCall{
 					Tool:       tool,
 					Source:     source,
 					Inputs:     inputs,
 					OutputName: outputName,
+					Args:       args,
 				})
 				return mustSourceFile(t, "//out/obj/"+outputName), nil
 			}

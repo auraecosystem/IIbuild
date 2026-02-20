@@ -22,6 +22,7 @@ type gotToolCall struct {
 	Source     fs.SourceFile
 	Inputs     []fs.SourceFile
 	OutputName string
+	Args       map[string]string
 }
 
 type fakeResolverData struct {
@@ -45,6 +46,12 @@ func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
 				return v, nil
 			}
 			return "", fmt.Errorf("unknown var %q", varName)
+		},
+		StringForDefault: func(varName string, defaultValue string) string {
+			if v, ok := data.strings[varName]; ok {
+				return v
+			}
+			return defaultValue
 		},
 		SourceFileFor: func(varName string) (fs.SourceFile, error) {
 			if v, ok := data.sourceFiles[varName]; ok {
@@ -78,6 +85,9 @@ func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
 					yield(graph.Resolution{}, fmt.Errorf("unknown var %q", varName))
 				}
 			}
+		},
+		LabelMapFor: func(varName string) (map[string]environment.Label, error) {
+			return nil, nil // TODO: implement for tests that need it
 		},
 	}
 }
@@ -120,6 +130,14 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 					Source:     mustSourceFile(t, "//src/lib.rs"),
 					Inputs:     []fs.SourceFile{mustSourceFile(t, "//src/lib.rs")},
 					OutputName: "libfoo.rlib",
+					Args: map[string]string{
+						"crate_name":     "foo",
+						"crate_type":     "rlib",
+						"externs":        "",
+						"rustdeps":       "",
+						"rustflags":      "",
+						"target_out_dir": "obj/",
+					},
 				},
 			},
 		},
@@ -153,6 +171,14 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 						mustSourceFile(t, "//src/other_file.rs"),
 					},
 					OutputName: "libfoo.rlib",
+					Args: map[string]string{
+						"crate_name":     "foo",
+						"crate_type":     "rlib",
+						"externs":        "",
+						"rustdeps":       "",
+						"rustflags":      "",
+						"target_out_dir": "obj/",
+					},
 				},
 			},
 		},
@@ -167,6 +193,7 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 				},
 				resolvedDeps: []graph.Resolution{
 					{
+						Label: environment.Label{Name: "bar"},
 						Metadata: RustLibraryMetadata{
 							OutputRlib: mustSourceFile(t, "//out/obj/bar.rlib"),
 							TransitiveRlibs: []fs.SourceFile{
@@ -195,6 +222,14 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 						mustSourceFile(t, "//out/obj/baz.rlib"),
 					},
 					OutputName: "libfoo.rlib",
+					Args: map[string]string{
+						"crate_name":     "foo",
+						"crate_type":     "rlib",
+						"externs":        "--extern =//out/obj/bar.rlib",
+						"rustdeps":       "",
+						"rustflags":      "",
+						"target_out_dir": "obj/",
+					},
 				},
 			},
 		},
@@ -216,12 +251,13 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var gotTools []gotToolCall
-			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
+			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, args map[string]string) (fs.SourceFile, error) {
 				gotTools = append(gotTools, gotToolCall{
 					Tool:       tool,
 					Source:     source,
 					Inputs:     inputs,
 					OutputName: outputName,
+					Args:       args,
 				})
 				return mustSourceFile(t, "//out/obj/"+outputName), nil
 			}

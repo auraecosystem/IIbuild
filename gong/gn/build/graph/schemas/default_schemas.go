@@ -135,7 +135,9 @@ var (
 			}
 			targetCategory := binaryUncategorized
 			var inputs []fs.SourceFile
+			sawSources := false // TODO: don't do this
 			for source := range ctx.SourceFilesFor("sources") {
+				sawSources = true
 				sourceName := source.Filename()
 				sourceType, category := fileTypeCategory(source.Filename())
 				if targetCategory == binaryUncategorized {
@@ -150,6 +152,10 @@ var (
 					}
 				}
 				inputs = append(inputs, source)
+			}
+			// TODO: don't do this
+			if !sawSources {
+				targetCategory = binaryC
 			}
 			switch targetCategory {
 			case binaryC:
@@ -205,6 +211,7 @@ var (
 					source,
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
+					nil,
 				)
 				if err != nil {
 					return nil, err
@@ -216,6 +223,7 @@ var (
 				fs.SourceFile{},
 				linkInputs,
 				fmt.Sprintf("%s.so", outPrefix),
+				nil,
 			)
 			if err != nil {
 				return nil, err
@@ -275,6 +283,7 @@ var (
 					source,
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
+					nil,
 				)
 				if err != nil {
 					return nil, err
@@ -286,6 +295,7 @@ var (
 				fs.SourceFile{},
 				linkInputs,
 				fmt.Sprintf("%s.a", outPrefix),
+				nil,
 			)
 			if err != nil {
 				return nil, err

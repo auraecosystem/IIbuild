@@ -132,6 +132,11 @@ func (d SourceDir) Empty() bool {
 	return !d.hasValue || d.value.Value() == ""
 }
 
+// IsZero returns true if the source dir is zero-initialized.
+func (d SourceDir) IsZero() bool {
+	return !d.hasValue
+}
+
 // WithNoTrailingSlash returns a path that does not end with a slash.
 func (d SourceDir) WithNoTrailingSlash() string {
 	if !d.hasValue {

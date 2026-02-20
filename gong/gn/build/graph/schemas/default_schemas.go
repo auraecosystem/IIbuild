@@ -123,6 +123,8 @@ var (
 		Vars: map[string]graph.TargetVar{
 			// TODO: support more variables.
 			"sources":      graph.FileListVar{},
+			"crate_name":   graph.StringVar{},
+			"crate_root":   graph.FileVar{},
 			"deps":         graph.LabelListVar{Expected: &graph.Target{}},
 			"aliased_deps": graph.ScopeOfLabelsVar{Invert: true},
 			"configs":      graph.LabelListVar{Expected: &graph.Config{}},
@@ -220,6 +222,7 @@ var (
 					source,
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
+					nil,
 				)
 				if err != nil {
 					return nil, err
@@ -231,6 +234,7 @@ var (
 				fs.SourceFile{},
 				linkInputs,
 				fmt.Sprintf("%s.so", outPrefix),
+				nil,
 			)
 			if err != nil {
 				return nil, err
@@ -290,6 +294,7 @@ var (
 					source,
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
+					nil,
 				)
 				if err != nil {
 					return nil, err
@@ -301,6 +306,7 @@ var (
 				fs.SourceFile{},
 				linkInputs,
 				fmt.Sprintf("%s.a", outPrefix),
+				nil,
 			)
 			if err != nil {
 				return nil, err

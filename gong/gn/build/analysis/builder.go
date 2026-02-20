@@ -345,8 +345,8 @@ func (b *Builder) resolveTarget(target *graph.Target, record *builderRecord) ([]
 	// Finally, the target resolver can be called.
 	result, err := target.Schema.Resolver(graph.ResolverContext{
 		ConfigValues: configValues,
-		DeclareTool: func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.SourceFile, error) {
-			return target.DeclareTool(outDir, tool, source, inputs, outputName, expansions)
+		DeclareTool: func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.OutputFile, error) {
+			return target.DeclareTool(b.loader.buildSettings, outDir, tool, source, inputs, outputName, expansions)
 		},
 		LabelKeyedStringMapFor: target.LabelKeyedStringMapFor,
 		StringFor:              target.StringFor,

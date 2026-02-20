@@ -36,12 +36,7 @@ func writeTarget(w io.Writer, t *graph.Target, buildSettings *environment.BuildS
 	if len(t.Resolution.Actions) == 0 {
 		var outputPaths []string
 		for _, output := range t.Resolution.Metadata.Outputs() {
-			// TODO: need to port OutputFile so that output path can easily be obtained from SourceFile?
-			outputRel, err := fs.RebasePath(output.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
-			if err != nil {
-				return fmt.Errorf("failed to determine input %s outpath: %w", targetLabel.UserVisibleString(true), err)
-			}
-			outputPaths = append(outputPaths, outputRel)
+			outputPaths = append(outputPaths, output.Value())
 		}
 		_, err := fmt.Fprintf(w, "build phony/%s: phony %s", targetLabel.Name, strings.Join(outputPaths, " "))
 		if err != nil {
@@ -142,10 +137,7 @@ func writeBinaryTarget(w io.Writer, t *graph.Target, buildSettings *environment.
 			}
 		}
 
-		rebasedOutput, err := fs.RebasePath(action.Output.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
-		if err != nil {
-			return err
-		}
+		rebasedOutput := action.Output.Value()
 
 		// TODO: escape special chars (e.g. space, $, : etc?)
 		_, err = fmt.Fprintf(w, "build %s: %s %s",

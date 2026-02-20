@@ -15,7 +15,7 @@ import (
 
 // TODO: can this be merged with shared_library, static_library?
 func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
-	var linkInputs []fs.SourceFile
+	var linkInputs []fs.OutputFile
 	for _, source := range cInputs {
 		sourceName := source.Filename()
 		sourceType, _ := fileTypeCategory(source.Filename())
@@ -47,25 +47,25 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 			return nil, err
 		}
 		for _, depOutput := range dep.Metadata.Outputs() {
-			switch path.Ext(depOutput.Filename()) {
-			case ".a", ".so":
+			val := depOutput.Value()
+			if strings.HasSuffix(val, ".so") || strings.HasSuffix(val, ".a") || strings.HasSuffix(val, ".o") || strings.HasSuffix(val, ".rlib") {
+				// TODO: It might be possible to avoid this copy by converting depOutputs
+				// from fs.SourceFile to string.  Let's profile it later.
 				linkInputs = append(linkInputs, depOutput)
-			default:
-				// TODO: check for other dep input types.
-				return nil, NotImplementedError{
-					what: fmt.Sprintf("%q dep not implemented yet", depOutput.Filename()),
-				}
 			}
 		}
 	}
 
+	var sourceLinkInputs []fs.SourceFile
+	for _, in := range linkInputs {
+		sourceLinkInputs = append(sourceLinkInputs, in.AsSourceFile())
+	}
 	out, err := ctx.DeclareTool(
 		"link",
 		fs.SourceFile{},
-		linkInputs,
+		sourceLinkInputs,
 		name,
 		map[string]string{
-			// TODO: fill these out.
 			"ldflags":      strings.Join(ctx.ConfigValues.Ldflags, " "),
 			"libs":         "",
 			"frameworks":   "",
@@ -76,7 +76,7 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 		return nil, err
 	}
 
-	return DefaultMetadata{[]fs.SourceFile{out}}, nil
+	return DefaultMetadata{OutputFiles: []fs.OutputFile{out}}, nil
 }
 
 func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
@@ -126,14 +126,14 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 			return nil, err
 		}
 		if rustLib, ok := dep.Metadata.(RustLibraryMetadata); ok {
-			transitiveRlibs = append(transitiveRlibs, rustLib.OutputRlib)
+			transitiveRlibs = append(transitiveRlibs, rustLib.OutputRlib.AsSourceFile())
 			transitiveRlibs = append(transitiveRlibs, rustLib.TransitiveRlibs...)
 			depCrateName := rustLib.CrateName
 			if alias, ok := aliasedDeps[dep.Label]; ok {
 				depCrateName = alias
 			}
 			// TODO: maybe it's not filename? see test files for why this seems wrong.
-			externs = append(externs, fmt.Sprintf("--extern %s=%s", depCrateName, rustLib.OutputRlib.Filename()))
+			externs = append(externs, fmt.Sprintf("--extern %s=%s", depCrateName, rustLib.OutputRlib.Value()))
 		}
 	}
 
@@ -165,10 +165,11 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 
 	if isLibrary {
 		return RustLibraryMetadata{
+			DefaultMetadata: DefaultMetadata{OutputFiles: []fs.OutputFile{out}},
 			CrateName:       crateName,
 			OutputRlib:      out,
 			TransitiveRlibs: transitiveRlibs,
 		}, nil
 	}
-	return DefaultMetadata{[]fs.SourceFile{out}}, nil
+	return DefaultMetadata{OutputFiles: []fs.OutputFile{out}}, nil
 }

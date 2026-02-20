@@ -24,6 +24,11 @@ func mustFile(t *testing.T, s string) fs.SourceFile {
 	return f
 }
 
+func mustOutputFile(t *testing.T, path, rel string) fs.OutputFile {
+	t.Helper()
+	return fs.MakeOutputFile(mustFile(t, path), rel)
+}
+
 func TestWriteBinaryTarget(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -37,7 +42,7 @@ func TestWriteBinaryTarget(t *testing.T) {
 					Tool:   "cxx",
 					Source: mustFile(t, "//base/main.cc"),
 					Inputs: []fs.SourceFile{mustFile(t, "//base/main.cc")},
-					Output: mustFile(t, "//out/Default/obj/base/main.o"),
+					Output: mustOutputFile(t, "//out/Default/obj/base/main.o", "obj/base/main.o"),
 					Expansions: map[string]string{
 						"source_file_part": "main.cc",
 						"source_name_part": "main",
@@ -49,7 +54,7 @@ func TestWriteBinaryTarget(t *testing.T) {
 						mustFile(t, "//out/Default/obj/base/main.o"),
 						mustFile(t, "//out/Default/obj/foo/libfoo.o"),
 					},
-					Output: mustFile(t, "//out/Default/obj/base/app"),
+					Output: mustOutputFile(t, "//out/Default/obj/base/app", "obj/base/app"),
 					Expansions: map[string]string{
 						"ldflags":      "",
 						"libs":         "",
@@ -80,7 +85,7 @@ build obj/base/app: link obj/base/main.o obj/foo/libfoo.o
 						mustFile(t, "//src/lib.rs"),
 						mustFile(t, "//out/Default/obj/bar/libbar.rlib"),
 					},
-					Output: mustFile(t, "//out/Default/obj/libfoo.rlib"),
+					Output: mustOutputFile(t, "//out/Default/obj/libfoo.rlib", "obj/libfoo.rlib"),
 					Expansions: map[string]string{
 						"crate_name": "foo",
 						"crate_type": "rlib",

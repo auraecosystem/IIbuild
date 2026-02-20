@@ -80,6 +80,11 @@ func NewSetup() *Setup {
 	return setup
 }
 
+// BuildSettings returns the build settings for this setup.
+func (s *Setup) BuildSettings() *environment.BuildSettings {
+	return &s.buildSettings
+}
+
 // DoSetup configures the build for the current command line.
 func (s *Setup) DoSetup(buildDir string, forceCreate bool, flags *gn.CommonFlags) error {
 	if flags.Time || flags.Tracelog != "" {

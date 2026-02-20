@@ -102,6 +102,29 @@ func (b *Builder) RecordDefinedItem(item graph.Item) ([]environment.LabelWithOri
 	return nil, nil, fmt.Errorf("don't know how to handle %T item yet", item)
 }
 
+// DefaultToolchain returns the label of the default toolchain.
+func (b *Builder) DefaultToolchain() environment.Label {
+	for label, record := range b.records {
+		if _, ok := record.item.(*graph.Toolchain); ok {
+			return label
+		}
+	}
+	return environment.Label{}
+}
+
+// Toolchain returns the toolchain with the given label.
+func (b *Builder) Toolchain(label environment.Label) (*graph.Toolchain, error) {
+	record, ok := b.records[label]
+	if !ok {
+		return nil, fmt.Errorf("toolchain %q not found", label.UserVisibleString(false))
+	}
+	tc, ok := record.item.(*graph.Toolchain)
+	if !ok {
+		return nil, fmt.Errorf("%q is not a toolchain", label.UserVisibleString(false))
+	}
+	return tc, nil
+}
+
 func (b *Builder) targetDefined(target *graph.Target, record *builderRecord) ([]environment.LabelWithOrigin, []*graph.Target, error) {
 	var unresolvedDeps []environment.LabelWithOrigin
 
@@ -210,6 +233,7 @@ func (b *Builder) resolveTarget(target *graph.Target, record *builderRecord) ([]
 	}
 
 	result, err := target.Schema.Resolver(graph.ResolverContext{
+		Label: target.Label(),
 		DeclareTool: func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.SourceFile, error) {
 			return target.DeclareTool(outDir, tool, source, inputs, outputName, expansions)
 		},

@@ -35,16 +35,18 @@ func TestMakeSourceFile(t *testing.T) {
 		t.Run(tc.path, func(t *testing.T) {
 			t.Parallel()
 			s, err := MakeSourceFile(tc.path)
-			if err != nil {
-				if !tc.wantErr {
-					t.Errorf("makeSourceFile(%q).value.Value()=_, %v; want=%v, nil", tc.path, err, tc.want)
+			if (err != nil) != tc.wantErr {
+				if err != nil {
+					t.Errorf("makeSourceFile(%q) got error %v; want no error", tc.path, err)
+				} else {
+					t.Errorf("makeSourceFile(%q) got nil error; want error", tc.path)
 				}
 				return
 			}
-			if err == nil && tc.wantErr {
-				t.Errorf("makeSourceFile(%q).value.Value()=_, nil; want=%v, error", tc.path, tc.want)
-				return
+			if tc.wantErr {
+				return // If we expected an error and got one, we're done.
 			}
+
 			v := s.value.Value()
 			if v != tc.want {
 				t.Errorf("makeSourceFile(%q).value.Value()=%s; want=%v, nil", tc.path, v, tc.want)

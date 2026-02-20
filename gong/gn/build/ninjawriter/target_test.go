@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
+	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
 )
@@ -45,8 +46,8 @@ func TestWriteTarget(t *testing.T) {
 					Output: mustFile(t, "//bin/app"),
 				},
 			},
-			want: `build FAKEPATH//obj/src/main.o: cxx FAKEPATH//src/main.cc
-build FAKEPATH//bin/app: link FAKEPATH//obj/src/main.o FAKEPATH//obj/src/libfoo.o
+			want: `build ../../obj/src/main.o: cxx ../../src/main.cc
+build ../../bin/app: link ../../obj/src/main.o ../../obj/src/libfoo.o
 `,
 		},
 		{
@@ -63,7 +64,7 @@ build FAKEPATH//bin/app: link FAKEPATH//obj/src/main.o FAKEPATH//obj/src/libfoo.
 					Output: mustFile(t, "//obj/libfoo.rlib"),
 				},
 			},
-			want: `build FAKEPATH//obj/libfoo.rlib: rust_rlib FAKEPATH//src/lib.rs | FAKEPATH//obj/other_dep.rlib FAKEPATH//obj/transitive_dep.rlib
+			want: `build ../../obj/libfoo.rlib: rust_rlib ../../src/lib.rs | ../../obj/other_dep.rlib ../../obj/transitive_dep.rlib
 `,
 		},
 	}
@@ -76,8 +77,13 @@ build FAKEPATH//bin/app: link FAKEPATH//obj/src/main.o FAKEPATH//obj/src/libfoo.
 				},
 			}
 
+			bs := &environment.BuildSettings{}
+			bs.SetRootPath("/")
+			outDir, _ := fs.MakeSourceDir("/out/Default")
+			bs.BuildDir = outDir
+
 			var sb strings.Builder
-			if err := WriteTarget(&sb, target); err != nil {
+			if err := WriteTarget(&sb, target, bs); err != nil {
 				t.Fatalf("WriteTarget()=%v; want nil err", err)
 			}
 

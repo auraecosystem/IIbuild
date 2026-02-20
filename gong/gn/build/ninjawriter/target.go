@@ -9,31 +9,32 @@ import (
 	"io"
 	"strings"
 
+	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/graph"
 )
 
 // WriteTarget is a rudimentary stub implementation of writing a ninja build target out.
-func WriteTarget(w io.Writer, t *graph.Target) error {
+func WriteTarget(w io.Writer, t *graph.Target, settings *environment.BuildSettings) error {
 	for _, action := range t.Resolution.Actions {
 		var inputPaths []string
 		var implicitDeps []string
 		if !action.Source.IsZero() {
-			inputPaths = []string{"FAKEPATH" + action.Source.Filename()}
+			inputPaths = []string{settings.NinjaPath(action.Source)}
 			for _, in := range action.Inputs {
 				if in == action.Source {
 					continue
 				}
-				implicitDeps = append(implicitDeps, "FAKEPATH"+in.Filename())
+				implicitDeps = append(implicitDeps, settings.NinjaPath(in))
 			}
 		} else {
 			for _, in := range action.Inputs {
-				inputPaths = append(inputPaths, "FAKEPATH"+in.Filename())
+				inputPaths = append(inputPaths, settings.NinjaPath(in))
 			}
 		}
 
 		// TODO: escape special chars (e.g. space, $, : etc?)
 		_, err := fmt.Fprintf(w, "build %s: %s %s",
-			"FAKEPATH"+action.Output.Filename(),
+			settings.NinjaPath(action.Output),
 			action.Tool,
 			strings.Join(inputPaths, " "),
 		)

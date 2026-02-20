@@ -106,19 +106,23 @@ func (t *Target) LabelsFor(varName string) ([]environment.LabelWithOrigin, error
 }
 
 // DeclareTool declares a tool call.
-func (t *Target) DeclareTool(outDir fs.SourceDir, tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.SourceFile, error) {
+func (t *Target) DeclareTool(buildSettings *environment.BuildSettings, outDir fs.SourceDir, tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.OutputFile, error) {
 	outFile, err := outDir.ResolveRelativeFile(outputName)
 	if err != nil {
-		return fs.SourceFile{}, err
+		return fs.OutputFile{}, err
+	}
+	outputFileObj, err := fs.OutputFileFromSourceFile(outFile, buildSettings.BuildDir, buildSettings.RootPath)
+	if err != nil {
+		return fs.OutputFile{}, err
 	}
 	t.Resolution.Actions = append(t.Resolution.Actions, RunToolAction{
 		Tool:       tool,
 		Source:     source,
 		Inputs:     inputs,
-		Output:     outFile,
+		Output:     outputFileObj,
 		Expansions: expansions,
 	})
-	return outFile, nil
+	return outputFileObj, nil
 }
 
 // OutDir returns the output directory for this target.

@@ -14,19 +14,16 @@ import (
 // RustLibraryMetadata is a rudimentary implementation of metadata that
 // is returned by rust_library targets.
 type RustLibraryMetadata struct {
+	DefaultMetadata
 	// CrateName is the crate name for this target.
 	CrateName string
 	// OutputRlib is the .rlib produced by this target.
-	OutputRlib fs.SourceFile
+	OutputRlib fs.OutputFile
 	// TransitiveRlibs collects the transitive rlibs needed by executable().
 	// TODO: maybe use map[fs.SourceFile]struct{} instead?
 	TransitiveRlibs []fs.SourceFile
 }
 
-// Outputs returns the output(s) from this target.
-func (m RustLibraryMetadata) Outputs() []fs.SourceFile {
-	return []fs.SourceFile{m.OutputRlib}
-}
 
 var RustLibrarySchema = graph.Schema{
 	Name:    "rust_library",

@@ -7,6 +7,7 @@ package graph
 import (
 	"fmt"
 	"iter"
+	"path"
 
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/fs"
@@ -106,23 +107,22 @@ func (t *Target) LabelsFor(varName string) ([]environment.LabelWithOrigin, error
 }
 
 // DeclareTool declares a tool call.
-func (t *Target) DeclareTool(outDir fs.SourceDir, tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.SourceFile, error) {
-	outFile, err := outDir.ResolveRelativeFile(outputName)
-	if err != nil {
-		return fs.SourceFile{}, err
-	}
+func (t *Target) DeclareTool(outDir fs.OutputPath, tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.OutputPath, error) {
+	rel := path.Join(outDir.Value(), outputName)
+	outPath := fs.MakeOutputPath(outDir.BuildDir(), rel)
+
 	t.Resolution.Actions = append(t.Resolution.Actions, RunToolAction{
 		Tool:       tool,
 		Source:     source,
 		Inputs:     inputs,
-		Output:     outFile,
+		Output:     outPath,
 		Expansions: expansions,
 	})
-	return outFile, nil
+	return outPath, nil
 }
 
 // OutDir returns the output directory for this target.
-func (t *Target) OutDir(buildSettings *environment.BuildSettings) (fs.SourceDir, error) {
+func (t *Target) OutDir(buildSettings *environment.BuildSettings) (fs.OutputPath, error) {
 	// TODO: Placeholder implementation that always assumes obj/.
 	// To be correct, we need to also support absolute paths, support gen/, support phony/, etc.
 	//
@@ -132,7 +132,12 @@ func (t *Target) OutDir(buildSettings *environment.BuildSettings) (fs.SourceDir,
 	// Hence we would need to have some kind of "artifact" struct to be able to represent both
 	// sources and intermediate outputs without needing to have a hard dep on the output path.
 	// Then, ninjawriter can decide where to put intermediate outputs.
-	return buildSettings.BuildDir.ResolveRelativeDir("obj/" + t.Label().Dir.Path())
+	rel := "obj/" + t.Label().Dir.Path()[2:]
+	_, err := buildSettings.BuildDir.ResolveRelativeDir(rel)
+	if err != nil {
+		return fs.OutputPath{}, err
+	}
+	return fs.MakeOutputPath(buildSettings.BuildDir, rel), nil
 }
 
 // LabelTargetPair represents a label, and a pointer to its target if that

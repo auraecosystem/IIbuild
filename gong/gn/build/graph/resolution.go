@@ -34,6 +34,11 @@ type ResolverContext struct {
 	SourceFilesFor func(varName string) iter.Seq2[fs.SourceFile, error]
 	// ResolvedTargetsFor returns an iterator over resolutions for the variable, if it accepts target lists.
 	ResolvedTargetsFor func(varName string) iter.Seq2[Resolution, error]
+	// RebaseToBuildDir rebases a source file path to be relative to the build directory.
+	//
+	// TODO: better to allow fs.SourceFile in DeclareTool expansions?
+	// so ninjawriter can then rebase it, rather than expose more logic to schema.
+	RebaseToBuildDir func(file fs.SourceFile) (string, error)
 }
 
 // A ResolverFn tries to resolve a target.

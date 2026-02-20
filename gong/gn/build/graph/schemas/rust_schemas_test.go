@@ -82,6 +82,12 @@ func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
 			}
 		},
 		ConfigValues: data.configValues,
+		RebaseToBuildDir: func(file fs.SourceFile) (string, error) {
+			// Fake RebaseToBuildDir that strips //out/ to produce a relative path,
+			// to simulate being relative to the build directory.
+			outDir, _ := fs.MakeSourceDir("//out/")
+			return fs.RebasePath(file.Filename(), outDir, "/")
+		},
 	}
 }
 
@@ -219,7 +225,7 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 					Expansions: map[string]string{
 						"crate_name": "foo",
 						"crate_type": "rlib",
-						"externs":    "--extern bar=//out/obj/bar.rlib",
+						"externs":    "--extern bar=obj/bar.rlib",
 						"rustflags":  "",
 						"rustdeps":   "",
 					},

@@ -9,6 +9,7 @@ package schemas
 import (
 	"fmt"
 	"path/filepath"
+	"strings"
 
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
@@ -45,10 +46,12 @@ var (
 		Summary: "Declare an executable target.",
 		Vars: map[string]graph.TargetVar{
 			// TODO: support more variables.
-			"sources": graph.FileListVar{},
-			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
-			"configs": graph.LabelListVar{Expected: &graph.Config{}},
-			"outputs": graph.FileListVar{},
+			"sources":    graph.FileListVar{},
+			"deps":       graph.LabelListVar{Expected: &graph.Target{}},
+			"configs":    graph.LabelListVar{Expected: &graph.Config{}},
+			"outputs":      graph.FileListVar{},
+			"crate_name":   graph.StringVar{},
+			"aliased_deps": graph.LabelMapVar{Expected: &graph.Target{}},
 		},
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			name, err := ctx.StringFor("name")
@@ -56,10 +59,23 @@ var (
 				return nil, err
 			}
 			var linkInputs []fs.SourceFile
+			isRust := false
+			var rustCrateRoot fs.SourceFile
+			var rustInputs []fs.SourceFile
+
 			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
 				sourceBase := filepath.Base(sourceName)
-				if filepath.Ext(sourceBase) == ".h" {
+				ext := filepath.Ext(sourceBase)
+				if ext == ".h" {
+					continue
+				}
+				if ext == ".rs" {
+					isRust = true
+					if rustCrateRoot.IsZero() {
+						rustCrateRoot = source
+					}
+					rustInputs = append(rustInputs, source)
 					continue
 				}
 				objFile, err := ctx.DeclareTool(
@@ -67,17 +83,70 @@ var (
 					source,
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", name, sourceBase),
+					nil,
 				)
 				if err != nil {
 					return nil, err
 				}
 				linkInputs = append(linkInputs, objFile)
 			}
+
+			if isRust {
+				crateName := ctx.StringForDefault("crate_name", name)
+				var transitiveRlibs []fs.SourceFile
+				aliasedDeps, err := ctx.LabelMapFor("aliased_deps")
+				if err != nil {
+					return nil, err
+				}
+
+				var externs []string
+				for dep, err := range ctx.ResolvedTargetsFor("deps") {
+					if err != nil {
+						return nil, err
+					}
+					// Check for RustLibraryMetadata
+					if rustLib, ok := dep.Resolution.Metadata.(RustLibraryMetadata); ok {
+						transitiveRlibs = append(transitiveRlibs, rustLib.OutputRlib)
+						transitiveRlibs = append(transitiveRlibs, rustLib.TransitiveRlibs...)
+
+						crateName := rustLib.CrateName
+						// Check for alias.
+						for alias, label := range aliasedDeps {
+							if label == dep.Label {
+								crateName = alias
+								break
+							}
+						}
+						externs = append(externs, fmt.Sprintf("--extern %s=%s", crateName, rustLib.OutputRlib.Filename()))
+					}
+				}
+				rustInputs = append(rustInputs, transitiveRlibs...)
+
+				out, err := ctx.DeclareTool(
+					"rust_bin",
+					rustCrateRoot,
+					rustInputs,
+					crateName,
+					map[string]string{
+						"crate_name":     crateName,
+						"crate_type":     "bin",
+						"target_out_dir": "obj/" + strings.TrimPrefix(ctx.Label.Dir.Path(), "//"),
+						"rustflags":      "",
+						"rustdeps":       "",
+						"externs":        strings.Join(externs, " "),
+					},
+				)
+				if err != nil {
+					return nil, err
+				}
+				return DefaultMetadata{[]fs.SourceFile{out}}, nil
+			}
+
 			for dep, err := range ctx.ResolvedTargetsFor("deps") {
 				if err != nil {
 					return nil, err
 				}
-				for _, depOutput := range dep.Metadata.Outputs() {
+				for _, depOutput := range dep.Resolution.Metadata.Outputs() {
 					switch filepath.Ext(depOutput.Filename()) {
 					case ".a":
 					case ".so":
@@ -89,7 +158,7 @@ var (
 					}
 				}
 			}
-			out, err := ctx.DeclareTool("link", fs.SourceFile{}, linkInputs, name)
+			out, err := ctx.DeclareTool("link", fs.SourceFile{}, linkInputs, name, nil)
 			if err != nil {
 				return nil, err
 			}
@@ -124,6 +193,7 @@ var (
 					source,
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
+					nil,
 				)
 				if err != nil {
 					return nil, err
@@ -135,6 +205,7 @@ var (
 				fs.SourceFile{},
 				linkInputs,
 				fmt.Sprintf("%s.so", outPrefix),
+				nil,
 			)
 			if err != nil {
 				return nil, err
@@ -179,6 +250,7 @@ var (
 					source,
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
+					nil,
 				)
 				if err != nil {
 					return nil, err
@@ -190,6 +262,7 @@ var (
 				fs.SourceFile{},
 				linkInputs,
 				fmt.Sprintf("%s.a", outPrefix),
+				nil,
 			)
 			if err != nil {
 				return nil, err
@@ -204,6 +277,23 @@ var (
 			// TODO: support more variables.
 			"sources": graph.FileListVar{},
 			"outputs": graph.FileListVar{},
+		},
+	}
+	GroupSchema = graph.Schema{
+		Name:    "group",
+		Summary: "Declare a target that groups other targets.",
+		Vars: map[string]graph.TargetVar{
+			"deps": graph.LabelListVar{Expected: &graph.Target{}},
+		},
+		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			var outputs []fs.SourceFile
+			for dep, err := range ctx.ResolvedTargetsFor("deps") {
+				if err != nil {
+					return nil, err
+				}
+				outputs = append(outputs, dep.Resolution.Metadata.Outputs()...)
+			}
+			return DefaultMetadata{OutputFiles: outputs}, nil
 		},
 	}
 )

@@ -84,7 +84,16 @@ func (b *Builder) RecordDefinedItem(item graph.Item) ([]environment.LabelWithOri
 	// Do target-specific dependency setup.
 	switch i := item.(type) {
 	case *graph.Target:
-		return b.targetDefined(i, record)
+		unresolved, err := b.targetDefined(i, record)
+		if err != nil {
+			return nil, err
+		}
+		if record.unresolvedDeps == 0 {
+			if err := b.resolveTarget(i, record); err != nil {
+				return nil, err
+			}
+		}
+		return unresolved, nil
 	case *graph.Config:
 		// HACK: Temporarily do not throw NotImplementedError for test to work.
 		fmt.Fprintf(os.Stderr, "got config %q but will do nothing yet! need to parse this config's deps.\n",
@@ -110,6 +119,29 @@ func (b *Builder) ResolvedTargets() []*graph.Target {
 		return a.Label().Compare(b.Label())
 	})
 	return targets
+}
+
+// DefaultToolchain returns the label of the default toolchain.
+func (b *Builder) DefaultToolchain() environment.Label {
+	for label, record := range b.records {
+		if _, ok := record.item.(*graph.Toolchain); ok {
+			return label
+		}
+	}
+	return environment.Label{}
+}
+
+// Toolchain returns the toolchain with the given label.
+func (b *Builder) Toolchain(label environment.Label) (*graph.Toolchain, error) {
+	record, ok := b.records[label]
+	if !ok {
+		return nil, fmt.Errorf("toolchain %q not found", label.UserVisibleString(false))
+	}
+	tc, ok := record.item.(*graph.Toolchain)
+	if !ok {
+		return nil, fmt.Errorf("%q is not a toolchain", label.UserVisibleString(false))
+	}
+	return tc, nil
 }
 
 func (b *Builder) targetDefined(target *graph.Target, record *builderRecord) ([]environment.LabelWithOrigin, error) {
@@ -205,36 +237,42 @@ func (b *Builder) resolveTarget(target *graph.Target, record *builderRecord) err
 	}
 
 	result, err := target.Schema.Resolver(graph.ResolverContext{
-		DeclareTool: func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
-			return target.DeclareTool(outDir, tool, source, inputs, outputName)
+		Label: target.Label(),
+		DeclareTool: func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, args map[string]string) (fs.SourceFile, error) {
+			return target.DeclareTool(outDir, tool, source, inputs, outputName, args)
 		},
-		StringFor:      target.StringFor,
-		SourceFileFor:  target.SourceFileFor,
-		SourceFilesFor: target.SourceFilesFor,
-		ResolvedTargetsFor: func(varName string) iter.Seq2[graph.Resolution, error] {
-			return func(yield func(graph.Resolution, error) bool) {
+		StringFor:        target.StringFor,
+		StringForDefault: target.StringForDefault,
+		SourceFileFor:    target.SourceFileFor,
+		SourceFilesFor:   target.SourceFilesFor,
+		LabelMapFor:      target.LabelMapFor,
+		ResolvedTargetsFor: func(varName string) iter.Seq2[graph.LabelResolutionPair, error] {
+			return func(yield func(graph.LabelResolutionPair, error) bool) {
 				deps, err := target.LabelsFor(varName)
 				if err != nil {
-					yield(graph.Resolution{}, err)
+					yield(graph.LabelResolutionPair{}, err)
 					return
 				}
 				for _, dep := range deps {
 					depRecord, err := b.recordFor(dep.Label, dep.Origin, &graph.Target{})
 					if err != nil {
-						yield(graph.Resolution{}, err)
+						yield(graph.LabelResolutionPair{}, err)
 						return
 					}
 					if depRecord.state != itemStateResolved {
-						yield(graph.Resolution{}, environment.IllegalStateError{Reason: "unresolved dep found"})
+						yield(graph.LabelResolutionPair{}, environment.IllegalStateError{Reason: "unresolved dep found"})
 						return
 					}
 					switch t := depRecord.item.(type) {
 					case *graph.Target:
-						if !yield(t.Resolution, nil) {
+						if !yield(graph.LabelResolutionPair{
+							Label:      dep.Label,
+							Resolution: t.Resolution,
+						}, nil) {
 							return
 						}
 					default:
-						yield(graph.Resolution{}, ItemTypeMismatchError{
+						yield(graph.LabelResolutionPair{}, ItemTypeMismatchError{
 							OriginNode:        parse.OriginNode{Node: dep.Origin},
 							label:             t.Label(),
 							itemOrPlaceholder: &graph.Target{},

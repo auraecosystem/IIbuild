@@ -151,6 +151,42 @@ func (LabelListVar) Process(t *Target, value resolve.Value) (ProcessedValue, err
 	}, nil
 }
 
+// A LabelMapVar accepts a scope mapping string aliases to labels e.g.
+//
+//	aliased_deps = {
+//	  baz = "//hello_world/foo/src:foo"
+//	}
+type LabelMapVar struct {
+	Expected Item
+}
+
+func (l LabelMapVar) ExpectedItems() Item { return l.Expected }
+func (LabelMapVar) Process(t *Target, value resolve.Value) (ProcessedValue, error) {
+	sv, err := resolve.AsValue[*resolve.ScopeValue](value)
+	if err != nil {
+		return nil, err
+	}
+	res := make(map[string]environment.LabelWithOrigin)
+	for k, v := range sv.Values() {
+		ssv, err := resolve.AsValue[*resolve.StringValue](v)
+		if err != nil {
+			return nil, err
+		}
+		resolvedLabel, err := environment.ResolveLabel(t.label.Dir, t.label.ToolchainLabel(), ssv)
+		if err != nil {
+			return nil, err
+		}
+		res[k] = environment.LabelWithOrigin{
+			Label:  resolvedLabel,
+			Origin: ssv.OriginNode(),
+		}
+	}
+	return LabelMapValue{
+		Origin: sv,
+		Map:    res,
+	}, nil
+}
+
 // A ProcessedValue represents a target's variable, after we've converted values such as labels
 // into concrete underlying types.
 type ProcessedValue interface {
@@ -158,6 +194,25 @@ type ProcessedValue interface {
 	value() resolve.Value
 	// Labels returns an iterator over all label(s) this value contains, if any.
 	Labels() iter.Seq[environment.LabelWithOrigin]
+}
+
+// LabelMapValue represents a processed label map value.
+type LabelMapValue struct {
+	Origin *resolve.ScopeValue
+	Map    map[string]environment.LabelWithOrigin
+}
+
+func (f LabelMapValue) value() resolve.Value {
+	return f.Origin
+}
+func (l LabelMapValue) Labels() iter.Seq[environment.LabelWithOrigin] {
+	return func(yield func(environment.LabelWithOrigin) bool) {
+		for _, v := range l.Map {
+			if !yield(v) {
+				return
+			}
+		}
+	}
 }
 
 // StringValue represents a processed string value.

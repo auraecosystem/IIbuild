@@ -20,6 +20,7 @@ func FunctionMap(buildSettings *environment.BuildSettings) map[string]resolve.Fu
 		"config":                configFunction{},
 		"copy":                  targetFunction{schema: &schemas.CopySchema},
 		"executable":            targetFunction{schema: &schemas.ExecutableSchema},
+		"group":                 targetFunction{schema: &schemas.GroupSchema},
 		"rebase_path":           &rebasePathFunction{buildSettings: buildSettings},
 		"rust_library":          targetFunction{schema: &schemas.RustLibrarySchema},
 		"set_defaults":          &setDefaultsFunction{},

@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
+	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
 )
@@ -16,7 +17,7 @@ type fakeResolverData struct {
 	strings         map[string]string
 	sourceFiles     map[string]fs.SourceFile
 	sourceFileLists map[string][]fs.SourceFile
-	resolvedDeps    []graph.Resolution
+	resolvedDeps    []graph.LabelResolutionPair
 }
 
 func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
@@ -26,6 +27,12 @@ func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
 				return v, nil
 			}
 			return "", fmt.Errorf("unknown var %q", varName)
+		},
+		StringForDefault: func(varName string, defaultValue string) string {
+			if v, ok := data.strings[varName]; ok {
+				return v
+			}
+			return defaultValue
 		},
 		SourceFileFor: func(varName string) (fs.SourceFile, error) {
 			if v, ok := data.sourceFiles[varName]; ok {
@@ -46,8 +53,8 @@ func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
 				yield(fs.SourceFile{}, fmt.Errorf("unknown var %q", varName))
 			}
 		},
-		ResolvedTargetsFor: func(varName string) iter.Seq2[graph.Resolution, error] {
-			return func(yield func(graph.Resolution, error) bool) {
+		ResolvedTargetsFor: func(varName string) iter.Seq2[graph.LabelResolutionPair, error] {
+			return func(yield func(graph.LabelResolutionPair, error) bool) {
 				switch varName {
 				case "deps":
 					for _, res := range data.resolvedDeps {
@@ -56,9 +63,12 @@ func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
 						}
 					}
 				default:
-					yield(graph.Resolution{}, fmt.Errorf("unknown var %q", varName))
+					yield(graph.LabelResolutionPair{}, fmt.Errorf("unknown var %q", varName))
 				}
 			}
+		},
+		LabelMapFor: func(varName string) (map[string]environment.Label, error) {
+			return nil, nil // TODO: implement for tests that need it
 		},
 	}
 }
@@ -78,6 +88,7 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 		Source     fs.SourceFile
 		Inputs     []fs.SourceFile
 		OutputName string
+		Args       map[string]string
 	}
 	cmpOpts := []cmp.Option{
 		cmp.Comparer(func(x, y fs.SourceFile) bool {
@@ -158,12 +169,16 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 				sourceFileLists: map[string][]fs.SourceFile{
 					"sources": {mustSourceFile(t, "//src/lib.rs")},
 				},
-				resolvedDeps: []graph.Resolution{
+				resolvedDeps: []graph.LabelResolutionPair{
 					{
-						Metadata: RustLibraryMetadata{
-							OutputRlib: mustSourceFile(t, "//out/obj/bar.rlib"),
-							TransitiveRlibs: []fs.SourceFile{
-								mustSourceFile(t, "//out/obj/baz.rlib"),
+						Label: environment.Label{Name: "bar"},
+						Resolution: graph.Resolution{
+							Metadata: RustLibraryMetadata{
+								CrateName:  "bar",
+								OutputRlib: mustSourceFile(t, "//out/obj/bar.rlib"),
+								TransitiveRlibs: []fs.SourceFile{
+									mustSourceFile(t, "//out/obj/baz.rlib"),
+								},
 							},
 						},
 					},
@@ -209,12 +224,13 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var gotTools []gotToolCall
-			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
+			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, args map[string]string) (fs.SourceFile, error) {
 				gotTools = append(gotTools, gotToolCall{
 					Tool:       tool,
 					Source:     source,
 					Inputs:     inputs,
 					OutputName: outputName,
+					Args:       args,
 				})
 				return mustSourceFile(t, "//out/obj/"+outputName), nil
 			}

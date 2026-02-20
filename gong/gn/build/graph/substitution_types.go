@@ -31,7 +31,20 @@ func (s substitutionVar) NinjaString() string { return s.Ninja }
 var substitutionSource = substitutionVar{"{{source}}", "${in}"}
 var substitutionOutput = substitutionVar{"{{output}}", "${out}"}
 
+var substitutionTargetOutDir = substitutionVar{"{{target_out_dir}}", "${target_out_dir}"}
+var substitutionCrateName = substitutionVar{"{{crate_name}}", "${crate_name}"}
+var substitutionCrateType = substitutionVar{"{{crate_type}}", "${crate_type}"}
+var substitutionRustFlags = substitutionVar{"{{rustflags}}", "${rustflags}"}
+var substitutionRustDeps = substitutionVar{"{{rustdeps}}", "${rustdeps}"}
+var substitutionExterns = substitutionVar{"{{externs}}", "${externs}"}
+
 var generalSubstitutions = []substitutionPart{
 	substitutionSource,
 	substitutionOutput,
+	substitutionTargetOutDir,
+	substitutionCrateName,
+	substitutionCrateType,
+	substitutionRustFlags,
+	substitutionRustDeps,
+	substitutionExterns,
 }

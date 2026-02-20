@@ -45,6 +45,15 @@ func (t *Target) StringFor(varName string) (string, error) {
 	return sv.str, nil
 }
 
+// StringForDefault returns the string for the variable, or a default value.
+func (t *Target) StringForDefault(varName string, defaultValue string) string {
+	s, err := t.StringFor(varName)
+	if err != nil {
+		return defaultValue
+	}
+	return s
+}
+
 // SourceFileFor returns the source file for the variable, if it accepts a file.
 func (t *Target) SourceFileFor(varName string) (fs.SourceFile, error) {
 	v, ok := t.Values[varName]
@@ -91,8 +100,25 @@ func (t *Target) LabelsFor(varName string) ([]environment.LabelWithOrigin, error
 	return llv.List, nil
 }
 
+// LabelMapFor returns a map of aliases to labels for the variable, if it accepts label maps.
+func (t *Target) LabelMapFor(varName string) (map[string]environment.Label, error) {
+	v, ok := t.Values[varName]
+	if !ok {
+		return nil, nil
+	}
+	lmv, err := ProcessedValueAs[LabelMapValue](v)
+	if err != nil {
+		return nil, err
+	}
+	res := make(map[string]environment.Label, len(lmv.Map))
+	for k, v := range lmv.Map {
+		res[k] = v.Label
+	}
+	return res, nil
+}
+
 // DeclareTool declares a tool call.
-func (t *Target) DeclareTool(outDir fs.SourceDir, tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error) {
+func (t *Target) DeclareTool(outDir fs.SourceDir, tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, args map[string]string) (fs.SourceFile, error) {
 	outFile, err := outDir.ResolveRelativeFile(outputName)
 	if err != nil {
 		return fs.SourceFile{}, err
@@ -102,6 +128,7 @@ func (t *Target) DeclareTool(outDir fs.SourceDir, tool string, source fs.SourceF
 		Source: source,
 		Inputs: inputs,
 		Output: outFile,
+		Args:   args,
 	})
 	return outFile, nil
 }

@@ -9,6 +9,7 @@ import (
 	"io"
 	"maps"
 	"os"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -36,12 +37,7 @@ func writeTarget(w io.Writer, t *graph.Target, buildSettings *environment.BuildS
 	if len(t.Resolution.Actions) == 0 {
 		var outputPaths []string
 		for _, output := range t.Resolution.Metadata.Outputs() {
-			// TODO: need to port OutputFile so that output path can easily be obtained from SourceFile?
-			outputRel, err := fs.RebasePath(output.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
-			if err != nil {
-				return fmt.Errorf("failed to determine input %s outpath: %w", targetLabel.UserVisibleString(true), err)
-			}
-			outputPaths = append(outputPaths, outputRel)
+			outputPaths = append(outputPaths, output.Value())
 		}
 		_, err := fmt.Fprintf(w, "build phony/%s: phony %s", targetLabel.Name, strings.Join(outputPaths, " "))
 		if err != nil {
@@ -54,12 +50,16 @@ func writeTarget(w io.Writer, t *graph.Target, buildSettings *environment.BuildS
 		if err != nil {
 			return fmt.Errorf("failed to determine target %s outdir: %w", targetLabel.UserVisibleString(true), err)
 		}
-		targetNinjaFile, err := targetDir.ResolveRelativeFile(fmt.Sprintf("%s.ninja", targetLabel.Name))
+		sourceDir, err := targetDir.AsSourceDir()
+		if err != nil {
+			return err
+		}
+		targetNinjaFile, err := sourceDir.ResolveRelativeFile(fmt.Sprintf("%s.ninja", targetLabel.Name))
 		if err != nil {
 			return fmt.Errorf("failed to determine target %s ninjafile: %w", targetLabel.UserVisibleString(true), err)
 		}
 
-		outDirAbs := buildSettings.FullDirPath(targetDir)
+		outDirAbs := filepath.Join(buildSettings.RootPath, buildSettings.BuildDir.Path(), targetDir.Value())
 		if err := os.MkdirAll(outDirAbs, 0755); err != nil {
 			return fmt.Errorf("failed to create target dir: %w", err)
 		}
@@ -79,7 +79,7 @@ func writeTarget(w io.Writer, t *graph.Target, buildSettings *environment.BuildS
 			return err
 		}
 
-		// TODO: need to port OutputFile so that output path can easily be obtained from SourceFile?
+		// TODO: need to port OutputPath so that output path can easily be obtained from SourceFile?
 		targetNinjaRel, err := fs.RebasePath(targetNinjaFile.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
 		if err != nil {
 			return fmt.Errorf("failed to determine target %s relpath: %w", targetLabel.UserVisibleString(true), err)
@@ -98,7 +98,7 @@ func writeBinaryTarget(w io.Writer, t *graph.Target, buildSettings *environment.
 	if err != nil {
 		return err
 	}
-	targetOutBuildDirRel, err := fs.RebasePath(targetOutDir.WithNoTrailingSlash(), buildSettings.BuildDir, buildSettings.RootPath)
+	targetOutBuildDirRel, err := fs.RebasePath(targetOutDir.AbsPath(), buildSettings.BuildDir, buildSettings.RootPath)
 	if err != nil {
 		return err
 	}
@@ -142,10 +142,7 @@ func writeBinaryTarget(w io.Writer, t *graph.Target, buildSettings *environment.
 			}
 		}
 
-		rebasedOutput, err := fs.RebasePath(action.Output.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
-		if err != nil {
-			return err
-		}
+		rebasedOutput := action.Output.Value()
 
 		// TODO: escape special chars (e.g. space, $, : etc?)
 		_, err = fmt.Fprintf(w, "build %s: %s %s",

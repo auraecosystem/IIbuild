@@ -19,12 +19,12 @@ import (
 // DefaultMetadata is a minimal implementation of resolution metadata
 // that only provides outputs of the target.
 type DefaultMetadata struct {
-	OutputFiles []fs.SourceFile
+	OutputPaths []fs.OutputPath
 }
 
 // Outputs returns the output(s) from this target.
-func (m DefaultMetadata) Outputs() []fs.SourceFile {
-	return m.OutputFiles
+func (m DefaultMetadata) Outputs() []fs.OutputPath {
+	return m.OutputPaths
 }
 
 type sourceFileType int
@@ -194,7 +194,7 @@ var (
 				return nil, err
 			}
 			targetCategory := binaryUncategorized
-			var linkInputs []fs.SourceFile
+			var linkInputs []fs.OutputPath
 			outPrefix := fmt.Sprintf("lib%s", name)
 			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
@@ -233,10 +233,18 @@ var (
 				}
 				linkInputs = append(linkInputs, objFile)
 			}
+			var sourceLinkInputs []fs.SourceFile
+			for _, in := range linkInputs {
+				src, err := in.AsSourceFile()
+				if err != nil {
+					return nil, err
+				}
+				sourceLinkInputs = append(sourceLinkInputs, src)
+			}
 			out, err := ctx.DeclareTool(
 				"solink",
 				fs.SourceFile{},
-				linkInputs,
+				sourceLinkInputs,
 				fmt.Sprintf("%s.so", outPrefix),
 				map[string]string{
 					// TODO: fill these out.
@@ -249,7 +257,7 @@ var (
 			if err != nil {
 				return nil, err
 			}
-			return DefaultMetadata{[]fs.SourceFile{out}}, nil
+			return DefaultMetadata{[]fs.OutputPath{out}}, nil
 		},
 	}
 	SourceSetSchema = graph.Schema{
@@ -275,7 +283,7 @@ var (
 				return nil, err
 			}
 			targetCategory := binaryUncategorized
-			var linkInputs []fs.SourceFile
+			var linkInputs []fs.OutputPath
 			outPrefix := fmt.Sprintf("lib%s", name)
 			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
@@ -314,10 +322,18 @@ var (
 				}
 				linkInputs = append(linkInputs, objFile)
 			}
+			var sourceLinkInputs []fs.SourceFile
+			for _, in := range linkInputs {
+				src, err := in.AsSourceFile()
+				if err != nil {
+					return nil, err
+				}
+				sourceLinkInputs = append(sourceLinkInputs, src)
+			}
 			out, err := ctx.DeclareTool(
 				"alink",
 				fs.SourceFile{},
-				linkInputs,
+				sourceLinkInputs,
 				fmt.Sprintf("%s.a", outPrefix),
 				map[string]string{
 					// TODO: add more.
@@ -327,7 +343,7 @@ var (
 			if err != nil {
 				return nil, err
 			}
-			return DefaultMetadata{[]fs.SourceFile{out}}, nil
+			return DefaultMetadata{[]fs.OutputPath{out}}, nil
 		},
 	}
 	CopySchema = graph.Schema{
@@ -347,14 +363,14 @@ var (
 			"deps": graph.LabelListVar{Expected: &graph.Target{}},
 		},
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
-			var outputs []fs.SourceFile
+			var outputs []fs.OutputPath
 			for dep, err := range ctx.ResolvedTargetsFor("deps") {
 				if err != nil {
 					return nil, err
 				}
 				outputs = append(outputs, dep.Metadata.Outputs()...)
 			}
-			return DefaultMetadata{OutputFiles: outputs}, nil
+			return DefaultMetadata{OutputPaths: outputs}, nil
 		},
 	}
 )

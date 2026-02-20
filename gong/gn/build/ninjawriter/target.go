@@ -79,6 +79,13 @@ func WriteTarget(w io.Writer, t *graph.Target, buildSettings *environment.BuildS
 		if err != nil {
 			return err
 		}
+
+		for k, v := range action.Args {
+			_, err := fmt.Fprintf(w, "  %s = %s\n", k, v)
+			if err != nil {
+				return err
+			}
+		}
 	}
 	return nil
 }

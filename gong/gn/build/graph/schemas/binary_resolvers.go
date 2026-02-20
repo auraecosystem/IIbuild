@@ -153,9 +153,12 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 		allInputs,
 		outputName,
 		map[string]string{
-			"crate_name": crateName,
-			"crate_type": crateType,
-			"externs":    strings.Join(externs, " "),
+			"crate_name":     crateName,
+			"crate_type":     crateType,
+			"target_out_dir": "obj/" + strings.TrimPrefix(ctx.Label.Dir.Path(), "//"),
+			"rustflags":      "",
+			"rustdeps":       "",
+			"externs":        strings.Join(externs, " "),
 		},
 	)
 	if err != nil {

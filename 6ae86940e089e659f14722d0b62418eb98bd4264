@@ -70,6 +70,24 @@
       "parentUuid": "ecce6126_5b5dbc33",
       "revId": "6ae86940e089e659f14722d0b62418eb98bd4264",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "338d6595_d4853a2e",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 129,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-20T04:12:39Z",
+      "side": 1,
+      "message": "(Feels unnecessary because if processed into non-labels, then `Labels()` will be nil?)",
+      "parentUuid": "1c1f420a_9292ffd2",
+      "revId": "6ae86940e089e659f14722d0b62418eb98bd4264",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

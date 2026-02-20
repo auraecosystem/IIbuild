@@ -222,6 +222,7 @@ var (
 					source,
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
+					nil,
 				)
 				if err != nil {
 					return nil, err
@@ -233,6 +234,7 @@ var (
 				fs.SourceFile{},
 				linkInputs,
 				fmt.Sprintf("%s.so", outPrefix),
+				nil,
 			)
 			if err != nil {
 				return nil, err
@@ -292,6 +294,7 @@ var (
 					source,
 					[]fs.SourceFile{source},
 					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
+					nil,
 				)
 				if err != nil {
 					return nil, err
@@ -303,6 +306,7 @@ var (
 				fs.SourceFile{},
 				linkInputs,
 				fmt.Sprintf("%s.a", outPrefix),
+				nil,
 			)
 			if err != nil {
 				return nil, err

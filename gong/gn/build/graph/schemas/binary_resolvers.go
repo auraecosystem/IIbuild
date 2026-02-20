@@ -6,8 +6,8 @@ package schemas
 
 import (
 	"fmt"
-	"os"
 	"path"
+	"strings"
 
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
@@ -29,6 +29,7 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 			source,
 			[]fs.SourceFile{source},
 			fmt.Sprintf("%s.%s.o", name, sourceBase),
+			nil,
 		)
 		if err != nil {
 			return nil, err
@@ -54,7 +55,7 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 		}
 	}
 
-	out, err := ctx.DeclareTool("link", fs.SourceFile{}, linkInputs, name)
+	out, err := ctx.DeclareTool("link", fs.SourceFile{}, linkInputs, name, nil)
 	if err != nil {
 		return nil, err
 	}
@@ -98,6 +99,7 @@ func rustExecutableResolver(name string, rsInputs []fs.SourceFile, ctx graph.Res
 	// Fetch aliased_deps if it exists, but ignore if it doesn't.
 	aliasedDeps, _ := ctx.LabelKeyedStringMapFor("aliased_deps")
 
+	var externs []string
 	var transitiveRlibs []fs.SourceFile
 	for dep, err := range ctx.ResolvedTargetsFor("deps") {
 		if err != nil {
@@ -106,9 +108,11 @@ func rustExecutableResolver(name string, rsInputs []fs.SourceFile, ctx graph.Res
 		if rustLib, ok := dep.Metadata.(RustLibraryMetadata); ok {
 			transitiveRlibs = append(transitiveRlibs, rustLib.OutputRlib)
 			transitiveRlibs = append(transitiveRlibs, rustLib.TransitiveRlibs...)
-		}
-		if alias, ok := aliasedDeps[dep.Label]; ok {
-			fmt.Fprintf(os.Stderr, "warning: alias not implemented yet. wanted to alias %s to %s\n", dep.Label.UserVisibleString(true), alias)
+			depCrateName := rustLib.CrateName
+			if alias, ok := aliasedDeps[dep.Label]; ok {
+				depCrateName = alias
+			}
+			externs = append(externs, fmt.Sprintf("--extern %s=%s", depCrateName, rustLib.OutputRlib.Filename()))
 		}
 	}
 
@@ -118,6 +122,14 @@ func rustExecutableResolver(name string, rsInputs []fs.SourceFile, ctx graph.Res
 		crateRoot,
 		allInputs,
 		crateName,
+		map[string]string{
+			"crate_name":     crateName,
+			"crate_type":     "bin",
+			"target_out_dir": "obj/" + strings.TrimPrefix(ctx.Label.Dir.Path(), "//"),
+			"rustflags":      "",
+			"rustdeps":       "",
+			"externs":        strings.Join(externs, " "),
+		},
 	)
 	if err != nil {
 		return nil, err

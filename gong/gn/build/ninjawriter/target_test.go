@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
+	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
 	"go.chromium.org/build/gong/gn/build/graph/schemas"
@@ -29,11 +30,13 @@ func TestWriteTarget(t *testing.T) {
 			Actions: []graph.RunToolAction{
 				{
 					Tool:   "cxx",
+					Source: mustFile(t, "//src/main.cc"),
 					Inputs: []fs.SourceFile{mustFile(t, "//src/main.cc")},
 					Output: mustFile(t, "//obj/src/main.o"),
 				},
 				{
 					Tool:   "link",
+					Source: mustFile(t, "//obj/src/main.o"),
 					Inputs: []fs.SourceFile{mustFile(t, "//obj/src/main.o")},
 					Output: mustFile(t, "//bin/app"),
 				},
@@ -41,12 +44,17 @@ func TestWriteTarget(t *testing.T) {
 			Metadata: schemas.DefaultMetadata{OutputFiles: []fs.SourceFile{mustFile(t, "//bin/app")}},
 		},
 	}
-	want := `build FAKEPATH//obj/src/main.o: cxx FAKEPATH//src/main.cc
-build FAKEPATH//bin/app: link FAKEPATH//obj/src/main.o
+	bs := &environment.BuildSettings{}
+	bs.SetRootPath("/")
+	outDir, _ := fs.MakeSourceDir("/out")
+	bs.BuildDir = outDir
+
+	want := `build ../obj/src/main.o: cxx ../src/main.cc
+build ../bin/app: link ../obj/src/main.o
 `
 
 	var buf bytes.Buffer
-	if err := WriteTarget(&buf, target); err != nil {
+	if err := WriteTarget(&buf, target, bs); err != nil {
 		t.Fatalf("WriteTarget()=%v; want nil err", err)
 	}
 

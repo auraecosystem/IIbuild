@@ -64,6 +64,16 @@ func (bs *BuildSettings) FullPathSecondary(file fs.SourceFile) string {
 	return filepath.ToSlash(file.Resolve(bs.secondarySourcePath))
 }
 
+// NinjaPath returns the path to the given file relative to the build directory,
+// suitable for use in a Ninja file.
+func (bs *BuildSettings) NinjaPath(file fs.SourceFile) string {
+	rel, err := filepath.Rel(bs.BuildDir.Path(), bs.FullPath(file))
+	if err != nil {
+		return bs.FullPath(file)
+	}
+	return filepath.ToSlash(rel)
+}
+
 // HasSecondarySourcePath returns whether an alternate directory tree to
 // find input files is available. This behavior is intended to be used when
 // BUILD.gn files can't be checked in to certain source directories for

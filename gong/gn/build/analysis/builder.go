@@ -211,6 +211,7 @@ func (b *Builder) resolveTarget(target *graph.Target, record *builderRecord) ([]
 	}
 
 	result, err := target.Schema.Resolver(graph.ResolverContext{
+		Label: target.Label(),
 		DeclareTool: func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.SourceFile, error) {
 			return target.DeclareTool(outDir, tool, source, inputs, outputName, expansions)
 		},

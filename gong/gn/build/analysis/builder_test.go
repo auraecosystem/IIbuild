@@ -186,7 +186,7 @@ executable("app") {}`),
 		t.Fatalf("Load failed: %v", err)
 	}
 
-	var resolvedTargets []*graph.Target
+	var resolvedTargets []graph.Item
 	for _, item := range items {
 		_, resolved, err := builder.RecordDefinedItem(item)
 		if err != nil {

@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "72bf5146_34f3a122",
+        "filename": "kajiya/blobstore/service_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-20T01:01:30Z",
+      "side": 1,
+      "message": "5MiB ?",
+      "revId": "00311e279f0e923e50a8cbbb2b95b361476dc147",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3ef45845_bb335736",
+        "filename": "kajiya/server/config.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-20T01:01:30Z",
+      "side": 1,
+      "message": "some RE API backend doesn\u0027t calculate this?\nre: https://github.com/bazelbuild/remote-apis/issues/344",
+      "revId": "00311e279f0e923e50a8cbbb2b95b361476dc147",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5ab55cbc_0b8c78e0",
+        "filename": "kajiya/server/config.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-20T01:01:30Z",
+      "side": 1,
+      "message": "no need to calculate this?\nThis method is for RecvMsgSize at server side, and this size is for sending at server side?",
+      "revId": "00311e279f0e923e50a8cbbb2b95b361476dc147",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d6f98a41_5ca0f35c",
+        "filename": "kajiya/server/config.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-20T01:01:30Z",
+      "side": 1,
+      "message": "might want to use round-up MiB or so?",
+      "revId": "00311e279f0e923e50a8cbbb2b95b361476dc147",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

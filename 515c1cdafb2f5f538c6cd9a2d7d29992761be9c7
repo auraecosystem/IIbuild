@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "66aadd60_727ee960",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-20T07:32:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c3cecaf7_d6e0815a",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 13,
+        "endChar": 58
+      },
+      "revId": "515c1cdafb2f5f538c6cd9a2d7d29992761be9c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "74ab30a8_c8de2e7f",
@@ -61,6 +85,30 @@
       "side": 1,
       "message": "Nice catch",
       "parentUuid": "74ab30a8_c8de2e7f",
+      "range": {
+        "startLine": 31,
+        "startChar": 11,
+        "endLine": 31,
+        "endChar": 16
+      },
+      "revId": "515c1cdafb2f5f538c6cd9a2d7d29992761be9c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a48e1876_762749d6",
+        "filename": "siso/subcmd/fscmd/status.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-20T07:32:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4c114614_b794e745",
       "range": {
         "startLine": 31,
         "startChar": 11,

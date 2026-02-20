@@ -15,8 +15,10 @@ import (
 //
 // TODO: this list of functions one for each type of variable is starting to look a bit silly.
 type ResolverContext struct {
+	// Label is the label of the target being resolved.
+	Label environment.Label
 	// DeclareTool declares a tool call.
-	DeclareTool func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string) (fs.SourceFile, error)
+	DeclareTool func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, args map[string]string) (fs.SourceFile, error)
 	// LabelKeyedStringMapFor returns the map of labels to strings for the variable, if it accepts
 	// a variable that is processed into a map of labels to strings.
 	LabelKeyedStringMapFor func(varName string) (map[environment.Label]string, error)
@@ -52,6 +54,7 @@ type RunToolAction struct {
 	Source fs.SourceFile
 	Inputs []fs.SourceFile
 	Output fs.SourceFile
+	Args   map[string]string
 }
 
 // ResolutionMetadata represents metadata provided by target resolvers,

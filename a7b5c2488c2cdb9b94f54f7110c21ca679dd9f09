@@ -52,6 +52,24 @@
       "parentUuid": "b67ef1fb_1c28a0c9",
       "revId": "a7b5c2488c2cdb9b94f54f7110c21ca679dd9f09",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "820fa101_24edf2ca",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-02-24T05:29:06Z",
+      "side": 1,
+      "message": "I don\u0027t mean to include revision in CIPD package itself. Rather I\u0027m considering to change CIPD to include tags in cipd_version metadata and read that from siso to show link to the repository with that revision in addition to existing fields.\n```\n$ cat third_party/siso/cipd/.versions/siso.cipd_version \n{\n  \"package_name\": \"build/siso/linux-amd64\",\n  \"instance_id\": \"3XzsNoLCcX6FvpeCuyEJebwOe-9eMUTr-RZKOVeRyDAC\"\n}\n```",
+      "parentUuid": "cfd76ebf_f5d5b9ac",
+      "revId": "a7b5c2488c2cdb9b94f54f7110c21ca679dd9f09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

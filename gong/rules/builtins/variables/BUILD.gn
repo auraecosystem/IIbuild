@@ -1,0 +1,9 @@
+load("@rules_toolchains//toolchain.bzl", "variable", "types")
+
+output_file_variable("output_file") {
+}
+
+input_file_list_variable("sources") {
+}
+
+string_list_variable("cflags_cc") {}

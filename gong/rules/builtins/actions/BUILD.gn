@@ -1,0 +1,5 @@
+load("@rules_toolchains//toolchain.bzl", "action_type")
+
+action_type("compile_action") {
+  mnemonic = "CxxCompile"
+}

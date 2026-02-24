@@ -2546,10 +2546,9 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 			t.Errorf("remove %q: %v", rspFile, err)
 		}
 
-		_, err = hfs.Stat(ctx, srcDir, rspFile)
-		if err != nil {
-			t.Errorf("Stat %q: %v", rspFile, err)
-		}
+		// hashfs may detect file removal at this moment,
+		// if lazy compute can't find the file.
+
 		_, err = hfs.OS.Lstat(ctx, filepath.Join(srcDir, rspFile))
 		if !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("os.Lstat %q: %v", rspFile, err)

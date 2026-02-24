@@ -8,6 +8,7 @@ package schemas
 
 import (
 	"fmt"
+	"path"
 	"path/filepath"
 
 	"go.chromium.org/build/gong/gn/build/fs"
@@ -117,7 +118,7 @@ var (
 			var linkInputs []fs.SourceFile
 			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
-				sourceBase := filepath.Base(sourceName)
+				sourceBase := path.Base(sourceName)
 				if fileType(sourceBase) == sourceH {
 					continue
 				}
@@ -174,7 +175,7 @@ var (
 			outPrefix := fmt.Sprintf("lib%s", name)
 			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
-				sourceBase := filepath.Base(sourceName)
+				sourceBase := path.Base(sourceName)
 				if fileType(sourceBase) == sourceH {
 					continue
 				}
@@ -229,7 +230,7 @@ var (
 			outPrefix := fmt.Sprintf("lib%s", name)
 			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
-				sourceBase := filepath.Base(sourceName)
+				sourceBase := path.Base(sourceName)
 				if fileType(sourceBase) == sourceH {
 					continue
 				}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c5420425_838ad9d5",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 2550,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-02-24T05:49:16Z",
+      "side": 1,
+      "message": "What causes the lazy computation? Can we wait for it to happen before calling os.Remove above?",
+      "range": {
+        "startLine": 2550,
+        "startChar": 5,
+        "endLine": 2550,
+        "endChar": 41
+      },
+      "revId": "b03667537e30bdd595bc107fafda41000871acec",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

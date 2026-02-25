@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "07cb2dc4_d17d014c",
+        "filename": "gong/gn/build/graph/schemas/default_schemas_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-25T07:03:12Z",
+      "side": 1,
+      "message": "no need by https://crrev.com/c/7605841 ?",
+      "revId": "da3e751f4fde5b944f628dfee2aef43ffff5229d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "41a57fff_789e4810",
+        "filename": "gong/gn/build/graph/schemas/default_schemas_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-25T07:03:12Z",
+      "side": 1,
+      "message": "no need by https://crrev.com/c/7605841 ?",
+      "revId": "da3e751f4fde5b944f628dfee2aef43ffff5229d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

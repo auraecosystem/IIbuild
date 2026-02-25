@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "93b0a250_3600d0f5",
+        "filename": "gong/gn/build/graph/schemas/default_schemas_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-25T05:28:27Z",
+      "side": 1,
+      "message": "Ah, not sure why I forgot this about cmp\n\nThis is already an issue in rust_schemas_test.go so sent followup https://crrev.com/c/7605841",
+      "parentUuid": "4a1bed71_2b0a695a",
+      "revId": "b368d7fe3739779c7497a56cc363a05a69dd6aea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ace04366_0c3b20fa",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-25T05:12:40Z",
       "side": 1,
       "message": "not used?",
+      "revId": "b368d7fe3739779c7497a56cc363a05a69dd6aea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b1708b78_88f2d9c4",
+        "filename": "gong/gn/build/graph/schemas/default_schemas_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-25T05:28:27Z",
+      "side": 1,
+      "message": "Used in followup https://crrev.com/c/7603977",
+      "parentUuid": "ace04366_0c3b20fa",
       "revId": "b368d7fe3739779c7497a56cc363a05a69dd6aea",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1eda345c_034afaab",
+        "filename": "gong/gn/build/graph/schemas/default_schemas_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-25T05:28:27Z",
+      "side": 1,
+      "message": "Used in followup https://crrev.com/c/7603977",
+      "parentUuid": "155d0c79_d9893fd7",
+      "revId": "b368d7fe3739779c7497a56cc363a05a69dd6aea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "94721a9b_a72fc508",
@@ -69,6 +123,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bf13e497_6659b2be",
+        "filename": "gong/gn/build/graph/schemas/default_schemas_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 138,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-25T05:28:27Z",
+      "side": 1,
+      "message": "For now duplicate boilerplate, will cleanup as followup.\n\nWant to refactor this package, default_schemas becoming too large.",
+      "parentUuid": "94721a9b_a72fc508",
+      "revId": "b368d7fe3739779c7497a56cc363a05a69dd6aea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ed374c39_6db93481",
@@ -82,6 +154,24 @@
       "writtenOn": "2026-02-25T05:12:40Z",
       "side": 1,
       "message": "only one test case?\nneed to be table driven test?",
+      "revId": "b368d7fe3739779c7497a56cc363a05a69dd6aea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a31bcbf2_6f030fd8",
+        "filename": "gong/gn/build/graph/schemas/default_schemas_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-25T05:28:27Z",
+      "side": 1,
+      "message": "See above",
+      "parentUuid": "ed374c39_6db93481",
       "revId": "b368d7fe3739779c7497a56cc363a05a69dd6aea",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6253887e_0c12588a",
+        "filename": "bar",
+        "patchSetId": 4
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-02-25T22:48:51Z",
+      "side": 1,
+      "message": "oeau",
+      "revId": "b29d67c916c91b6ce88b869febb1b54074b23da2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

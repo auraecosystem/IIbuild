@@ -56,6 +56,10 @@ Siso supports the [gcloud](https://cloud.google.com/sdk/gcloud) command line
 tool by `SISO_CREDENTIAL_HELPER=gcloud`.  need to [install gcloud
 sdk](https://cloud.google.com/sdk/gcloud#download_and_install_the).
 
+Note: Googler may get "invalid_token" if you're a member of
+mdb:gcloud-mtls-deployment.
+See http://b/479587238 http://go/gcloud-mtls-rollout
+
 ### Google Application Default Credentials
 
 Siso supports [Google Application Default Credentials](https://cloud.google.com/docs/authentication/application-default-credentials)

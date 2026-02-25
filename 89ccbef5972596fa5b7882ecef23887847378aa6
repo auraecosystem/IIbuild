@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0a5bcff0_1a912e88",
+        "filename": "gong/gn/build/graph/schemas/binary_resolvers.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-25T08:10:32Z",
+      "side": 1,
+      "message": "ok to use any other sourceType ?",
+      "revId": "89ccbef5972596fa5b7882ecef23887847378aa6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a49ef197_f2c2808a",
+        "filename": "gong/gn/build/graph/schemas/binary_resolvers.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-25T08:10:32Z",
+      "side": 1,
+      "message": "how about .dylib, .dll, .lib ?",
+      "revId": "89ccbef5972596fa5b7882ecef23887847378aa6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f42ba33f_640911ed",
+        "filename": "gong/gn/build/graph/schemas/binary_resolvers.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 79,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-25T08:10:32Z",
+      "side": 1,
+      "message": "no need to check sourceType ?",
+      "revId": "89ccbef5972596fa5b7882ecef23887847378aa6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0629715e_e03b0690",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-25T08:10:32Z",
+      "side": 1,
+      "message": "ok to use different sourceType?\n(or already captured by category check?)",
+      "revId": "89ccbef5972596fa5b7882ecef23887847378aa6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

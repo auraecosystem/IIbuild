@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2bf1ceb0_ebdf1a2c",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 159,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-25T05:20:46Z",
+      "side": 1,
+      "message": "use cxx for sourceRs, sourceGo, sourceSwift etc?",
+      "revId": "5b18bf1ca51f8cb899dc40766a0b06d67a07863f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "48b903ed_4539b9be",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 232,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-25T05:20:46Z",
+      "side": 1,
+      "message": "use cxx for sourceRs, sourceGo, sourceSwift etc?",
+      "revId": "5b18bf1ca51f8cb899dc40766a0b06d67a07863f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "198191b5_8e1e43a2",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 303,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-25T05:20:46Z",
+      "side": 1,
+      "message": "use cxx for sourceRs, sourceGo, sourceSwift etc?",
+      "revId": "5b18bf1ca51f8cb899dc40766a0b06d67a07863f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

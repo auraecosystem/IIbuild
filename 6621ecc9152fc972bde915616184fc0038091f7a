@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5d30b43b_3b6d75b6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-25T05:54:45Z",
+      "side": 1,
+      "message": "Ext, Base would work same between path and filepath for /-path ?\nas https://cs.opensource.google/go/go/+/refs/tags/go1.26.0:src/internal/filepathlite/path_windows.go;l\u003d19",
+      "revId": "6621ecc9152fc972bde915616184fc0038091f7a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

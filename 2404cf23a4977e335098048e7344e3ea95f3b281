@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "76551e3e_e0ba67e0",
+        "filename": "siso/build/ninjabuild/deps_log.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-26T08:41:24Z",
+      "side": 1,
+      "message": "single entry",
+      "parentUuid": "fcf52f0c_a8419096",
+      "range": {
+        "startLine": 20,
+        "startChar": 39,
+        "endLine": 20,
+        "endChar": 44
+      },
+      "revId": "2404cf23a4977e335098048e7344e3ea95f3b281",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "06f11e78_3e8d4773",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-02-26T08:37:24Z",
       "side": 1,
       "message": "```suggestion\n// DepsLog is an in-memory representation of siso\u0027s depslog.\n```",
+      "range": {
+        "startLine": 58,
+        "startChar": 20,
+        "endLine": 58,
+        "endChar": 27
+      },
+      "revId": "2404cf23a4977e335098048e7344e3ea95f3b281",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "36e80e61_66c8279e",
+        "filename": "siso/build/ninjabuild/deps_log.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 58,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-26T08:41:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "06f11e78_3e8d4773",
       "range": {
         "startLine": 58,
         "startChar": 20,
@@ -70,6 +118,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b6aaf538_12799f3e",
+        "filename": "siso/build/ninjabuild/deps_log.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-26T08:41:24Z",
+      "side": 1,
+      "message": "because it will be old format, and we\u0027ll move to new format that record digest etc.",
+      "parentUuid": "404520a3_2a07b679",
+      "range": {
+        "startLine": 64,
+        "startChar": 1,
+        "endLine": 64,
+        "endChar": 7
+      },
+      "revId": "2404cf23a4977e335098048e7344e3ea95f3b281",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5c8b17fd_1f62b85c",
@@ -93,6 +165,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7b81965d_50655115",
+        "filename": "siso/build/ninjabuild/deps_log.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-26T08:41:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5c8b17fd_1f62b85c",
+      "range": {
+        "startLine": 89,
+        "startChar": 63,
+        "endLine": 89,
+        "endChar": 66
+      },
+      "revId": "2404cf23a4977e335098048e7344e3ea95f3b281",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "58c05b64_80b3b598",
@@ -106,6 +202,30 @@
       "writtenOn": "2026-02-26T08:37:24Z",
       "side": 1,
       "message": "Please fix this WARNING reported by Spellchecker: \"cloes\" is a possible misspelling of \"close\".\n\nTo bypass Spellchecker, add a foo...\n\n\"cloes\" is a possible misspelling of \"close\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER",
+      "range": {
+        "startLine": 96,
+        "startChar": 9,
+        "endLine": 96,
+        "endChar": 14
+      },
+      "revId": "2404cf23a4977e335098048e7344e3ea95f3b281",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "feec28b0_3743bb04",
+        "filename": "siso/build/ninjabuild/deps_log.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-26T08:41:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "58c05b64_80b3b598",
       "range": {
         "startLine": 96,
         "startChar": 9,

@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "41d9672a_08f75bee",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-26T08:26:17Z",
+      "side": 1,
+      "message": "better to have SourceFile.IsZero method or so?",
+      "revId": "f3ed8ad6a22c8ebb8fdd3f136eaea83263394b41",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "89a8188b_7e21c75a",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-26T08:26:17Z",
+      "side": 1,
+      "message": "may need to escape special characters (e.g. space, $, : etc?) in filename or rule?",
+      "revId": "f3ed8ad6a22c8ebb8fdd3f136eaea83263394b41",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8c96e251_b6014577",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-26T08:26:17Z",
+      "side": 1,
+      "message": "may need to escape special characters in filename?",
+      "revId": "f3ed8ad6a22c8ebb8fdd3f136eaea83263394b41",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

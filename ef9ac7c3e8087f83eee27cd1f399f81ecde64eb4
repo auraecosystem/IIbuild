@@ -33,6 +33,24 @@
       "message": "Since this is a map you can probably remove this conditional since a nil map will return !ok",
       "revId": "ef9ac7c3e8087f83eee27cd1f399f81ecde64eb4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b20e17cc_9bd0e11d",
+        "filename": "gong/gn/build/graph/schemas/binary_resolvers.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-26T07:08:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5a31ccc3_97b89740",
+      "revId": "ef9ac7c3e8087f83eee27cd1f399f81ecde64eb4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

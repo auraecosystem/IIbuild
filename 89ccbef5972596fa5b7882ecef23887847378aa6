@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "57d32662_042e252c",
+        "filename": "gong/gn/build/graph/schemas/binary_resolvers.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-26T02:40:20Z",
+      "side": 1,
+      "message": "Shouldn\u0027t be, though known issue\n\nAdded TODO to resolve",
+      "parentUuid": "0a5bcff0_1a912e88",
+      "revId": "89ccbef5972596fa5b7882ecef23887847378aa6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a49ef197_f2c2808a",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-02-25T08:10:32Z",
       "side": 1,
       "message": "how about .dylib, .dll, .lib ?",
+      "revId": "89ccbef5972596fa5b7882ecef23887847378aa6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a2dce58c_dc50ac10",
+        "filename": "gong/gn/build/graph/schemas/binary_resolvers.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-26T02:40:20Z",
+      "side": 1,
+      "message": "Will throw NotImplementedError\n\nAdded TODO to resolve",
+      "parentUuid": "a49ef197_f2c2808a",
       "revId": "89ccbef5972596fa5b7882ecef23887847378aa6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6f4e8342_4a9c60e4",
+        "filename": "gong/gn/build/graph/schemas/binary_resolvers.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 79,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-26T02:40:20Z",
+      "side": 1,
+      "message": "Assumes caller will only pass rs sources (captured by category check)",
+      "parentUuid": "f42ba33f_640911ed",
+      "revId": "89ccbef5972596fa5b7882ecef23887847378aa6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0629715e_e03b0690",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-02-25T08:10:32Z",
       "side": 1,
       "message": "ok to use different sourceType?\n(or already captured by category check?)",
+      "revId": "89ccbef5972596fa5b7882ecef23887847378aa6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "804b3c7b_17bd4796",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-02-26T02:40:20Z",
+      "side": 1,
+      "message": "Yeah, covered by category check",
+      "parentUuid": "0629715e_e03b0690",
       "revId": "89ccbef5972596fa5b7882ecef23887847378aa6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

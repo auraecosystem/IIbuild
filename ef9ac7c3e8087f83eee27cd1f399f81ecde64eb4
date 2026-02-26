@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e20a08c8_545191dc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-02-26T05:31:46Z",
+      "side": 1,
+      "message": "As discussed offline this should eventually have a test demonstrating the dependency alias feature from a usage point of view.",
+      "revId": "ef9ac7c3e8087f83eee27cd1f399f81ecde64eb4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5a31ccc3_97b89740",
+        "filename": "gong/gn/build/graph/schemas/binary_resolvers.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-02-26T05:31:46Z",
+      "side": 1,
+      "message": "Since this is a map you can probably remove this conditional since a nil map will return !ok",
+      "revId": "ef9ac7c3e8087f83eee27cd1f399f81ecde64eb4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -9,6 +9,7 @@ import (
 	"io"
 	"strings"
 
+	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
 )
 
@@ -16,15 +17,38 @@ import (
 func WriteTarget(w io.Writer, t *graph.Target) error {
 	for _, action := range t.Resolution.Actions {
 		var inputPaths []string
-		for _, in := range action.Inputs {
-			inputPaths = append(inputPaths, "FAKEPATH"+in.Filename())
+		var implicitDeps []string
+		if action.Source != (fs.SourceFile{}) {
+			inputPaths = []string{"FAKEPATH" + action.Source.Filename()}
+			for _, in := range action.Inputs {
+				if in == action.Source {
+					continue
+				}
+				implicitDeps = append(implicitDeps, "FAKEPATH"+in.Filename())
+			}
+		} else {
+			for _, in := range action.Inputs {
+				inputPaths = append(inputPaths, "FAKEPATH"+in.Filename())
+			}
 		}
 
-		_, err := fmt.Fprintf(w, "build %s: %s %s\n",
+		_, err := fmt.Fprintf(w, "build %s: %s %s",
 			"FAKEPATH"+action.Output.Filename(),
 			action.Tool,
 			strings.Join(inputPaths, " "),
 		)
+		if err != nil {
+			return err
+		}
+
+		if len(implicitDeps) > 0 {
+			_, err = fmt.Fprint(w, " | "+strings.Join(implicitDeps, " "))
+			if err != nil {
+				return err
+			}
+		}
+
+		_, err = fmt.Fprint(w, "\n")
 		if err != nil {
 			return err
 		}

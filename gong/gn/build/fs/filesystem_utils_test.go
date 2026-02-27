@@ -4,7 +4,11 @@
 
 package fs
 
-import "testing"
+import (
+	"fmt"
+	"runtime"
+	"testing"
+)
 
 func TestNormalizePath(t *testing.T) {
 	for _, tc := range []struct {
@@ -289,121 +293,125 @@ func TestNormalizePathWithSourceRoot_Windows(t *testing.T) {
 }
 
 func TestRebasePath(t *testing.T) {
+	sourceRoot := "/source/root"
+
 	for _, tc := range []struct {
-		name    string
-		input   string
-		destDir string
-		want    string
-		wantErr bool
+		input      string
+		destDir    string
+		sourceRoot string
+		want       string
 	}{
-		{
-			name:    "simple subdirectory",
-			input:   "//foo/bar/baz.txt",
-			destDir: "//foo/",
-			want:    "bar/baz.txt",
-			wantErr: false,
-		},
-		{
-			name:  "simple subdirectory with no slash",
-			input: "//foo/bar/baz.txt",
-			// in case destDir is from DirectoryWithNoLastSlash
-			destDir: "//foo",
-			want:    "bar/baz.txt",
-			wantErr: false,
-		},
-		{
-			name:    "peer directories",
-			input:   "//foo/bar/baz.txt",
-			destDir: "//foo/qux/",
-			want:    "../bar/baz.txt",
-			wantErr: false,
-		},
-		{
-			name:  "peer directories with no slash",
-			input: "//foo/bar/baz.txt",
-			// in case destDir is from DirectoryWithNoLastSlash
-			destDir: "//foo/qux",
-			want:    "../bar/baz.txt",
-			wantErr: false,
-		},
-		{
-			name:    "parent directory",
-			input:   "//foo/",
-			destDir: "//foo/bar/baz/",
-			want:    "../..",
-			wantErr: false,
-		},
-		{
-			name:    "identical paths",
-			input:   "//foo/bar.txt",
-			destDir: "//foo/bar.txt",
-			want:    ".",
-			wantErr: false,
-		},
-		{
-			name:    "to root",
-			input:   "//foo/bar.txt",
-			destDir: "//",
-			want:    "foo/bar.txt",
-			wantErr: false,
-		},
-		{
-			name:  "to root with no slash",
-			input: "//foo/bar.txt",
-			// in case destDir is from DirectoryWithNoLastSlash
-			destDir: "//.",
-			want:    "foo/bar.txt",
-			wantErr: false,
-		},
-		{
-			name:    "from root",
-			input:   "//",
-			destDir: "//foo/bar/",
-			want:    "../..",
-			wantErr: false,
-		},
-		{
-			name:    "error relative input not yet supported",
-			input:   "foo/bar.txt",
-			destDir: "//foo/",
-			wantErr: true,
-		},
-		{
-			name:    "error relative destDir not yet supported",
-			input:   "//foo/bar.txt",
-			destDir: "foo/",
-			wantErr: true,
-		},
-		{
-			name:    "error system absolute input not yet supported",
-			input:   "/foo/bar.txt",
-			destDir: "//foo/",
-			wantErr: true,
-		},
-		{
-			name:    "error system absolute destDir not yet supported",
-			input:   "//foo/bar.txt",
-			destDir: "/foo/",
-			wantErr: true,
-		},
+		// Degenerate case.
+		{"//", "//", sourceRoot, "."},
+		{"//foo/bar/", "//foo/bar/", sourceRoot, "."},
+
+		// Going up the tree.
+		{"//foo", "//bar/", sourceRoot, "../foo"},
+		{"//foo/", "//bar/", sourceRoot, "../foo/"},
+		{"//foo", "//bar/moo", sourceRoot, "../../foo"},
+		{"//foo/", "//bar/moo", sourceRoot, "../../foo/"},
+
+		// Going down the tree.
+		{"//foo/bar", "//", sourceRoot, "foo/bar"},
+		{"//foo/bar/", "//", sourceRoot, "foo/bar/"},
+
+		// Going up and down the tree.
+		{"//foo/bar", "//a/b/", sourceRoot, "../../foo/bar"},
+		{"//foo/bar/", "//a/b/", sourceRoot, "../../foo/bar/"},
+
+		// Sharing prefix.
+		{"//a/foo", "//a/", sourceRoot, "foo"},
+		{"//a/foo", "//a", sourceRoot, "foo"},
+		{"//a/foo/", "//a/", sourceRoot, "foo/"},
+		{"//a/b/foo", "//a/b/", sourceRoot, "foo"},
+		{"//a/b/foo/", "//a/b/", sourceRoot, "foo/"},
+		{"//a/b/foo/bar", "//a/b/", sourceRoot, "foo/bar"},
+		{"//a/b/foo/bar/", "//a/b/", sourceRoot, "foo/bar/"},
+		{"//foo/bar", "//foo/bar/", sourceRoot, "."},
+		{"//foo", "//foo/bar/", sourceRoot, ".."},
+		{"//foo/", "//foo/bar/", sourceRoot, "../"},
+
+		// Check when only |input| is system-absolute
+		{"/source/root/foo", "//", "/source/root", "foo"},
+		{"/source/root/foo/", "//", "/source/root", "foo/"},
+		{"/builddir/Out/Debug", "//", "/source/root", "../../builddir/Out/Debug"},
+		{"/builddir/Out/Debug", "//", "/source/root/foo", "../../../builddir/Out/Debug"},
+		{"/builddir/Out/Debug/", "//", "/source/root/foo", "../../../builddir/Out/Debug/"},
+		{"/path/to/foo", "//", "/source/root", "../../path/to/foo"},
+		{"/path/to/foo", "//a", "/source/root", "../../../path/to/foo"},
+		{"/path/to/foo", "//a/b", "/source/root", "../../../../path/to/foo"},
+
+		// Check when only |dest_dir| is system-absolute.
+		{"//", "/source/root", "/source/root", "."},
+		{"//foo", "/source/root", "/source/root", "foo"},
+		{"//foo", "/source/root/bar", "/source/root", "../foo"},
+		{"//foo", "/other/source/root", "/source/root", "../../../source/root/foo"},
+		{"//foo", "/other/source/root/bar", "/source/root", "../../../../source/root/foo"},
+
+		// Check when |input| and |dest_dir| are both system-absolute. Also,
+		// in this case |source_root| is never used so set it to a dummy
+		// value.
+		{"/source/root/foo", "/source/root", "/x/y/z", "foo"},
+		{"/source/root/foo/", "/source/root", "/x/y/z", "foo/"},
+		{"/builddir/Out/Debug", "/source/root", "/x/y/z", "../../builddir/Out/Debug"},
+		{"/builddir/Out/Debug", "/source/root/foo", "/source/root/foo", "../../../builddir/Out/Debug"},
+		{"/builddir/Out/Debug/", "/source/root/foo", "/source/root/foo", "../../../builddir/Out/Debug/"},
+		{"/path/to/foo", "/source/root", "/x/y/z", "../../path/to/foo"},
+		{"/path/to/foo", "/source/root/a", "/x/y/z", "../../../path/to/foo"},
+		{"/path/to/foo", "/source/root/a/b", "/x/y/z", "../../../../path/to/foo"},
 	} {
-		t.Run(tc.name, func(t *testing.T) {
-			got, err := RebasePath(tc.input, tc.destDir)
-
-			if tc.wantErr {
-				if err == nil {
-					t.Errorf("RebasePath(%q, %q) succeeded with %q, want error", tc.input, tc.destDir, got)
-				}
-				return
-			}
-
+		t.Run(fmt.Sprintf("%s_%s", tc.input, tc.destDir), func(t *testing.T) {
+			destDir, err := MakeSourceDir(tc.destDir)
 			if err != nil {
-				t.Errorf("RebasePath(%q, %q) returned error %v, want success", tc.input, tc.destDir, err)
-				return
+				t.Fatalf("MakeSourceDir(%q) failed: %v", tc.destDir, err)
 			}
-
+			got, err := RebasePath(tc.input, destDir, tc.sourceRoot)
+			if err != nil {
+				t.Fatalf("RebasePath(%q, %q, %q) returned error %v, want success", tc.input, tc.destDir, tc.sourceRoot, err)
+			}
 			if got != tc.want {
-				t.Errorf("RebasePath(%q, %q) = %q; want %q", tc.input, tc.destDir, got, tc.want)
+				t.Errorf("RebasePath(%q, %q, %q) = %q; want %q", tc.input, tc.destDir, tc.sourceRoot, got, tc.want)
+			}
+		})
+	}
+}
+
+func TestRebasePath_Windows(t *testing.T) {
+	if runtime.GOOS != "windows" {
+		t.Skip("skipping Windows-specific RebasePath tests")
+	}
+	for _, tc := range []struct {
+		input      string
+		destDir    string
+		sourceRoot string
+		want       string
+	}{
+		// Test corrections while rebasing Windows-style absolute paths.
+		{"C:/path/to/foo", "//a/b", "/C:/source/root", "../../../../path/to/foo"},
+		{"/C:/path/to/foo", "//a/b", "C:/source/root", "../../../../path/to/foo"},
+		{"/C:/path/to/foo", "//a/b", "/c:/source/root", "../../../../path/to/foo"},
+		{"/c:/path/to/foo", "//a/b", "c:/source/root", "../../../../path/to/foo"},
+		{"/c:/path/to/foo", "//a/b", "C:/source/root", "../../../../path/to/foo"},
+
+		// Should be absolute path of destination if the drive letters are
+		// different between two paths.
+		{"C:/path/to/foo", "//a/b", "D:/source/root", "C:/path/to/foo"},
+		{"D:/path/to/foo", "//a/b", "C:/source/root", "D:/path/to/foo"},
+		{"/E:/path/to/foo", "//a/b", "/c:/source/root", "E:/path/to/foo"},
+		{"/e:/path/to/foo", "//a/b", "c:/source/root", "E:/path/to/foo"},
+		{"/c:/path/to/foo", "//a/b", "D:/source/root", "C:/path/to/foo"},
+	} {
+		t.Run(fmt.Sprintf("%s_%s", tc.input, tc.destDir), func(t *testing.T) {
+			destDir, err := MakeSourceDir(tc.destDir)
+			if err != nil {
+				t.Fatalf("MakeSourceDir(%q) failed: %v", tc.destDir, err)
+			}
+			got, err := RebasePath(tc.input, destDir, tc.sourceRoot)
+			if err != nil {
+				t.Fatalf("RebasePath(%q, %q, %q) returned error %v, want success", tc.input, tc.destDir, tc.sourceRoot, err)
+			}
+			if got != tc.want {
+				t.Errorf("RebasePath(%q, %q, %q) = %q; want %q", tc.input, tc.destDir, tc.sourceRoot, got, tc.want)
 			}
 		})
 	}

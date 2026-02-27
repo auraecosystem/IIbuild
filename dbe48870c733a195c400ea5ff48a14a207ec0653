@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f6e8c7d1_be6ef425",
+        "filename": "siso/main.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-27T06:46:30Z",
+      "side": 1,
+      "message": "Hmm, we don\u0027t have Intel Mac. shall we disable greenteagc entirely on Mac for now?",
+      "range": {
+        "startLine": 64,
+        "startChar": 32,
+        "endLine": 64,
+        "endChar": 57
+      },
+      "revId": "dbe48870c733a195c400ea5ff48a14a207ec0653",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3101e8eb_7b36298b",
+        "filename": "siso/main.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-27T06:46:30Z",
+      "side": 1,
+      "message": "nit: How about having a flag called `enableGreenTeaGC`?",
+      "range": {
+        "startLine": 67,
+        "startChar": 2,
+        "endLine": 67,
+        "endChar": 9
+      },
+      "revId": "dbe48870c733a195c400ea5ff48a14a207ec0653",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4eecc143_bd48bfa6",
+        "filename": "siso/main.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-02-27T06:46:30Z",
+      "side": 1,
+      "message": "Should it print a different error message when it failed to get `debug.ReadBuildInfo()` because we don\u0027t know about GOEXPERIMENT?",
+      "range": {
+        "startLine": 69,
+        "startChar": 11,
+        "endLine": 69,
+        "endChar": 13
+      },
+      "revId": "dbe48870c733a195c400ea5ff48a14a207ec0653",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

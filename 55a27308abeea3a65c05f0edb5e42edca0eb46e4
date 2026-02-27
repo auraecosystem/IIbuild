@@ -22,6 +22,30 @@
       },
       "revId": "55a27308abeea3a65c05f0edb5e42edca0eb46e4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0c84c921_66704054",
+        "filename": "siso/build/ninjabuild/deps_log.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-02-27T01:00:41Z",
+      "side": 1,
+      "message": "hmm. let\u0027s fix in next CL.",
+      "parentUuid": "af03dca8_ba0cefcd",
+      "range": {
+        "startLine": 52,
+        "startChar": 17,
+        "endLine": 52,
+        "endChar": 22
+      },
+      "revId": "55a27308abeea3a65c05f0edb5e42edca0eb46e4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

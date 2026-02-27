@@ -26,8 +26,8 @@ import (
 
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
-	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
+	"go.chromium.org/build/siso/reapi/native"
 )
 
 // Options is options for resultstore uploader.
@@ -41,7 +41,7 @@ type Options struct {
 type Uploader struct {
 	// These are needed for upload and associate files in resultstore.
 	HashFS      *hashfs.HashFS
-	REAPIClient *reapi.Client
+	REAPIClient *native.Client
 
 	conn   *grpc.ClientConn
 	client rspb.ResultStoreUploadClient

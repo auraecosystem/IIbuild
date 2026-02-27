@@ -30,9 +30,9 @@ import (
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
-	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
+	"go.chromium.org/build/siso/reapi/native"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/ui"
 )
@@ -71,8 +71,8 @@ type Command struct {
 	Flags     *flag.FlagSet
 	authOpts  cred.Options
 	projectID string
-	reopt     *reapi.Option
-	casopt    *reapi.Option
+	reopt     *native.Option
+	casopt    *native.Option
 
 	ninjaDir ninjabuild.DirFlag
 
@@ -86,11 +86,11 @@ type Command struct {
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
-	c.reopt = new(reapi.Option)
-	c.reopt.RegisterFlags(flagSet, reapi.Envs("REAPI"))
-	c.casopt = new(reapi.Option)
+	c.reopt = new(native.Option)
+	c.reopt.RegisterFlags(flagSet, native.Envs("REAPI"))
+	c.casopt = new(native.Option)
 	c.casopt.Prefix = "cas"
-	c.casopt.RegisterFlags(flagSet, reapi.Envs("DEST_CASS"))
+	c.casopt.RegisterFlags(flagSet, native.Envs("DEST_CASS"))
 
 	c.ninjaDir.RegisterFlags(flagSet)
 
@@ -170,7 +170,7 @@ func (c *Command) run(ctx context.Context) error {
 	}
 
 	ui.Default.Printf("use %s\n", c.reopt)
-	client, err := reapi.New(ctx, credential, *c.reopt)
+	client, err := native.New(ctx, credential, *c.reopt)
 	if err == nil {
 		err = client.Init(ctx)
 	}
@@ -191,7 +191,7 @@ func (c *Command) run(ctx context.Context) error {
 	if err != nil {
 		return fmt.Errorf("failed to get cas credential: %w", err)
 	}
-	casClient, err := reapi.New(ctx, ccred, *c.casopt)
+	casClient, err := native.New(ctx, ccred, *c.casopt)
 	if err == nil {
 		err = casClient.Init(ctx)
 	}
@@ -295,7 +295,7 @@ func (c *Command) casCred(ctx context.Context) (cred.Cred, error) {
 	return cred.New(ctx, c.casopt.ServiceURI(), authOpts)
 }
 
-func upload(ctx context.Context, execRoot, buildDir string, hashFS *hashfs.HashFS, casClient *reapi.Client, target string) (digest.Digest, error) {
+func upload(ctx context.Context, execRoot, buildDir string, hashFS *hashfs.HashFS, casClient *native.Client, target string) (digest.Digest, error) {
 	isolateName := fmt.Sprintf("%s.isolate", target)
 	buf, err := os.ReadFile(isolateName)
 	if err != nil {

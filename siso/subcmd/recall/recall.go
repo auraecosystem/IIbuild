@@ -28,10 +28,10 @@ import (
 	tspb "google.golang.org/protobuf/types/known/timestamppb"
 
 	"go.chromium.org/build/siso/auth/cred"
-	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree/exporter"
 	"go.chromium.org/build/siso/reapi/merkletree/importer"
+	"go.chromium.org/build/siso/reapi/native"
 	rbepb "go.chromium.org/build/siso/reapi/proto"
 	"go.chromium.org/build/siso/signals"
 
@@ -89,7 +89,7 @@ type Command struct {
 	Flags             *flag.FlagSet
 	authOpts          cred.Options
 	projectID         string
-	reopt             *reapi.Option
+	reopt             *native.Option
 	executeRequestStr string
 	execTimeout       time.Duration
 	reCacheEnableRead bool
@@ -108,8 +108,8 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.BoolVar(&c.hddMode, "hdd", false, "run the action with slowed down I/O that resembles a hard-disk with 12MB/s throughput, 75 read IOPS and 150 write IOPS")
 	flagSet.BoolVar(&c.local, "local", false, "force running the action locally using Docker, even if REAPI is configured")
 	flagSet.BoolVar(&c.stats, "stats", false, "run the command under /usr/bin/time and print detailed resource stats after execution (note: this may fail if the container glibc is incompatible with the host)")
-	c.reopt = new(reapi.Option)
-	c.reopt.RegisterFlags(flagSet, reapi.Envs("REAPI"))
+	c.reopt = new(native.Option)
+	c.reopt.RegisterFlags(flagSet, native.Envs("REAPI"))
 	flagSet.StringVar(&c.executeRequestStr, "execute_request", "", "execute request proto")
 	flagSet.DurationVar(&c.execTimeout, "exec_timeout", 0, "set exec call timeout")
 }
@@ -165,7 +165,7 @@ func (c *Command) run(ctx context.Context) error {
 		executeReq.SkipCacheLookup = !c.reCacheEnableRead
 		return c.call(ctx, *c.reopt, credential, executeReq)
 	}
-	client, err := reapi.New(ctx, credential, *c.reopt)
+	client, err := native.New(ctx, credential, *c.reopt)
 	if err == nil {
 		err = client.Init(ctx)
 	}
@@ -229,7 +229,7 @@ func (c *Command) run(ctx context.Context) error {
 	return nil
 }
 
-func (c *Command) call(ctx context.Context, reopt reapi.Option, credential cred.Cred, executeReq *rpb.ExecuteRequest) error {
+func (c *Command) call(ctx context.Context, reopt native.Option, credential cred.Cred, executeReq *rpb.ExecuteRequest) error {
 	_, err := os.Stat("command.txt")
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "%v\n", err)
@@ -239,7 +239,7 @@ func (c *Command) call(ctx context.Context, reopt reapi.Option, credential cred.
 	if c.local || reopt.CheckValid() != nil {
 		return c.callLocal(ctx)
 	}
-	client, err := reapi.New(ctx, credential, reopt)
+	client, err := native.New(ctx, credential, reopt)
 	if err == nil {
 		err = client.Init(ctx)
 	}
@@ -253,7 +253,7 @@ func (c *Command) call(ctx context.Context, reopt reapi.Option, credential cred.
 	}
 	toolInvocationID := uuid.New().String()
 	actionID := uuid.New().String()
-	ctx = reapi.NewContext(ctx, &rpb.RequestMetadata{
+	ctx = native.NewContext(ctx, &rpb.RequestMetadata{
 		ActionId:         actionID,
 		ToolInvocationId: toolInvocationID,
 	})

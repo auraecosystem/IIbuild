@@ -21,9 +21,9 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/siso/auth/cred"
-	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree/exporter"
+	"go.chromium.org/build/siso/reapi/native"
 	"go.chromium.org/build/siso/signals"
 )
 
@@ -61,14 +61,14 @@ type Command struct {
 	Flags     *flag.FlagSet
 	authOpts  cred.Options
 	projectID string
-	reopt     *reapi.Option
+	reopt     *native.Option
 	dataType  string
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
-	c.reopt = new(reapi.Option)
-	c.reopt.RegisterFlags(flagSet, reapi.Envs("REAPI"))
+	c.reopt = new(native.Option)
+	c.reopt.RegisterFlags(flagSet, native.Envs("REAPI"))
 	flagSet.StringVar(&c.dataType, "type", "raw", `data type.
   raw: raw content
   command: command message in text proto format
@@ -143,7 +143,7 @@ func (c *Command) run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	client, err := reapi.New(ctx, credential, *c.reopt)
+	client, err := native.New(ctx, credential, *c.reopt)
 	if err == nil {
 		err = client.Init(ctx)
 	}

@@ -30,8 +30,8 @@ import (
 	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
+	"go.chromium.org/build/siso/reapi/native"
 )
 
 const (
@@ -225,7 +225,7 @@ func createRequest(ctx context.Context, cmd *execute.Cmd, execTimeout, reclientT
 	reqID := &cpb.Identifiers{
 		CommandId: cmd.ID,
 	}
-	rmd, ok := reapi.MetadataFromOutgoingContext(ctx)
+	rmd, ok := native.MetadataFromOutgoingContext(ctx)
 	if ok {
 		reqID.InvocationId = rmd.ToolInvocationId
 		reqID.CorrelatedInvocationsId = rmd.CorrelatedInvocationsId

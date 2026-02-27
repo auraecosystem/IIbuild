@@ -23,8 +23,8 @@ import (
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	pb "go.chromium.org/build/siso/hashfs/proto"
-	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
+	"go.chromium.org/build/siso/reapi/native"
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/sync/semaphore"
@@ -56,7 +56,7 @@ type flushCommand struct {
 	ninjaDir     ninjabuild.DirFlag
 	stateFile    string
 	projectID    string
-	reopt        *reapi.Option
+	reopt        *native.Option
 	force        bool
 	recursive    bool
 	fileListPath string
@@ -69,8 +69,8 @@ func (c *flushCommand) SetFlags(flagSet *flag.FlagSet) {
 	c.ninjaDir.RegisterFlags(flagSet)
 	flagSet.StringVar(&c.stateFile, "fs_state", stateFile, "fs_state filename")
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
-	c.reopt = new(reapi.Option)
-	c.reopt.RegisterFlags(flagSet, reapi.Envs("REAPI"))
+	c.reopt = new(native.Option)
+	c.reopt.RegisterFlags(flagSet, native.Envs("REAPI"))
 	flagSet.BoolVar(&c.force, "f", false, "force to fetch")
 	flagSet.BoolVar(&c.recursive, "recursive", true, "flush recursively")
 	flagSet.StringVar(&c.fileListPath, "file_list", "", "path to a file containing a list of files to flush, one per line")
@@ -126,7 +126,7 @@ func (c *flushCommand) run(ctx context.Context) error {
 			return err
 		}
 	}
-	client, err := reapi.New(ctx, credential, *c.reopt)
+	client, err := native.New(ctx, credential, *c.reopt)
 	if err == nil {
 		err = client.Init(ctx)
 	}
@@ -236,7 +236,7 @@ func childEntries(stm map[string]*pb.Entry, fullpath string) []*pb.Entry {
 	return children
 }
 
-func (c *flushCommand) flushEntry(ctx context.Context, cacheStore reapi.CacheStore, fname string, ent *pb.Entry) error {
+func (c *flushCommand) flushEntry(ctx context.Context, cacheStore native.CacheStore, fname string, ent *pb.Entry) error {
 	mtime := time.Unix(0, ent.GetId().GetModTime())
 	fi, err := os.Lstat(ent.Name)
 	if !c.force && err == nil {
@@ -280,7 +280,7 @@ func (c *flushCommand) flushEntry(ctx context.Context, cacheStore reapi.CacheSto
 	return nil
 }
 
-func (c *flushCommand) flushFile(ctx context.Context, cacheStore reapi.CacheStore, fname string, d digest.Digest, ent *pb.Entry) error {
+func (c *flushCommand) flushFile(ctx context.Context, cacheStore native.CacheStore, fname string, d digest.Digest, ent *pb.Entry) error {
 	started := time.Now()
 	w, err := os.Create(fname)
 	if err != nil {

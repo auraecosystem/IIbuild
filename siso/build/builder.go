@@ -49,9 +49,9 @@ import (
 	sisopprof "go.chromium.org/build/siso/o11y/pprof"
 	"go.chromium.org/build/siso/o11y/resultstore"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
+	"go.chromium.org/build/siso/reapi/native"
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/scandeps"
 	"go.chromium.org/build/siso/sync/semaphore"
@@ -84,7 +84,7 @@ type Options struct {
 	ProjectID          string
 	Path               *Path
 	HashFS             *hashfs.HashFS
-	REAPIClient        *reapi.Client
+	REAPIClient        *native.Client
 	REExecEnable       bool
 	RECacheEnableRead  bool
 	RECacheEnableWrite bool
@@ -202,7 +202,7 @@ type Builder struct {
 	reExecEnable       bool
 	reCacheEnableRead  bool
 	reCacheEnableWrite bool
-	reapiClient        *reapi.Client
+	reapiClient        *native.Client
 
 	reproxySema *semaphore.Prioritized
 	reproxyExec *reproxyexec.REProxyExec
@@ -406,7 +406,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	}
 	if b.reapiClient != nil {
 		reapiVer := b.reapiClient.APIVersion()
-		clog.Infof(ctx, "reapi version=%v; output_paths=%t action.platform=%t", reapiVer, reapi.UseOutputPaths(reapiVer), reapi.UseActionForPlatformProperties(reapiVer))
+		clog.Infof(ctx, "reapi version=%v; output_paths=%t action.platform=%t", reapiVer, native.UseOutputPaths(reapiVer), native.UseActionForPlatformProperties(reapiVer))
 	}
 	var disableReason string
 	switch {
@@ -668,7 +668,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 		hashfs.ForgetMissingsSemaphore,
 		osfs.LstatSemaphore,
 		localCacheSemaphore,
-		reapi.FileSemaphore,
+		native.FileSemaphore,
 		gccutil.Semaphore,
 		msvcutil.Semaphore,
 		remoteexec.Semaphore,

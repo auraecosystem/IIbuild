@@ -33,7 +33,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/monitoring"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/native"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
@@ -415,10 +415,10 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 		return nil
 	})
 
-	var reapiClient *reapi.Client
+	var reapiClient *native.Client
 	if err := c.reopt.CheckValid(); err == nil {
 		ui.Default.Infof("use %s\n", c.reopt)
-		reapiClient, err = reapi.New(ctx, credential, *c.reopt)
+		reapiClient, err = native.New(ctx, credential, *c.reopt)
 		if err != nil {
 			return stats, err
 		}

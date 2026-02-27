@@ -27,9 +27,9 @@ import (
 
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
-	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
+	"go.chromium.org/build/siso/reapi/native"
 )
 
 // Executor is an interface to run the cmd.
@@ -466,7 +466,7 @@ func (c *Cmd) Digest(ctx context.Context, ds *digest.Store) (actionDigest digest
 		DoNotCache:      c.DoNotCache,
 		Salt:            c.ActionSalt,
 	}
-	if reapi.UseActionForPlatformProperties(c.REAPIVersion) {
+	if native.UseActionForPlatformProperties(c.REAPIVersion) {
 		actionMsg.Platform = c.remoteExecutionPlatform()
 	}
 	action, err := digest.FromProtoMessage(actionMsg)
@@ -782,7 +782,7 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 	}
 	// `OutputFiles` is deprecated. should use `OutputPaths` instead.
 	// https://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/remote_execution.proto#L592
-	if reapi.UseOutputPaths(c.REAPIVersion) {
+	if native.UseOutputPaths(c.REAPIVersion) {
 		command.OutputPaths = make([]string, 0, len(outFiles)+len(outDirs))
 		command.OutputPaths = append(command.OutputPaths, outFiles...)
 		command.OutputPaths = append(command.OutputPaths, outDirs...)

@@ -28,7 +28,7 @@ type targetState struct {
 func (b *Builder) needToRun(ctx context.Context, stepDef StepDef, stepManifest *stepManifest) bool {
 	if stepDef.IsPhony() {
 		var dirtyErr error
-		_, mtime, err := inputMtime(ctx, b, stepDef)
+		_, mtime, err := b.inputMtime(ctx, stepDef)
 
 		if errors.Is(err, errDirty) {
 			// if phony's inputs are dirty, mark this phony's output as dirty.
@@ -57,8 +57,8 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 
 	generator := stepDef.Binding("generator") != ""
 
-	out0, outmtime, cmdhash, edgehash := outputMtime(ctx, b, stepManifest.outputs, stepDef.Binding("restat") != "")
-	lastIn, inmtime, err := inputMtime(ctx, b, stepDef)
+	out0, outmtime, cmdhash, edgehash := b.outputMtime(ctx, stepManifest.outputs, stepDef.Binding("restat") != "")
+	lastIn, inmtime, err := b.inputMtime(ctx, stepDef)
 
 	// TODO(b/288419130): make sure it covers all cases as ninja does.
 
@@ -183,7 +183,7 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 
 // outputMtime returns the oldest modified output, its timestamp and
 // command hash / edge hash that produced the outputs of the step.
-func outputMtime(ctx context.Context, b *Builder, outputs []string, restat bool) (string, time.Time, []byte, []byte) {
+func (b *Builder) outputMtime(ctx context.Context, outputs []string, restat bool) (string, time.Time, []byte, []byte) {
 	var oerr error
 	var outmtime time.Time
 	var outcmdhash []byte
@@ -237,7 +237,7 @@ var errDirty = errors.New("dirty")
 
 // inputMtime returns the last modified input and its modified timestamp.
 // it will return errDirty if input file has been updated in the build session.
-func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.Time, error) {
+func (b *Builder) inputMtime(ctx context.Context, stepDef StepDef) (string, time.Time, error) {
 	var inmtime time.Time
 	lastIn := ""
 	ins := stepDef.TriggerInputs(ctx)

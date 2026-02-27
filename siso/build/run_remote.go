@@ -52,7 +52,7 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 		// TODO: skip check cache when step is too new and can't expect cache hit?
 		if cacheCheck {
 			clog.Infof(ctx, "check cache before fast local")
-			fastStep, fastOK = fastDepsCmd(ctx, b, step)
+			fastStep, fastOK = b.fastDepsCmd(ctx, step)
 			if fastOK {
 				err := b.execRemoteCache(ctx, fastStep)
 				if err == nil {
@@ -63,7 +63,7 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 			}
 			fastChecked = true
 
-			preprocErr = preprocCmd(ctx, b, step)
+			preprocErr = b.preprocCmd(ctx, step)
 			if len(step.cmd.Platform) > 0 && preprocErr == nil {
 				err := b.execRemoteCache(ctx, step)
 				if err == nil {
@@ -84,7 +84,7 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 		}
 	}
 	if !fastChecked {
-		fastStep, fastOK = fastDepsCmd(ctx, b, step)
+		fastStep, fastOK = b.fastDepsCmd(ctx, step)
 	}
 	if fastOK {
 		err := b.tryFastStep(ctx, step, fastStep, fastNeedCheckCache && cacheCheck)
@@ -93,7 +93,7 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 		}
 	}
 	if errors.Is(preprocErr, errNeedPreproc) {
-		preprocErr = preprocCmd(ctx, b, step)
+		preprocErr = b.preprocCmd(ctx, step)
 	}
 	err := preprocErr
 	if err == nil {

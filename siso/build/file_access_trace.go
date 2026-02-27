@@ -104,8 +104,8 @@ func (f *fileTraceExecutor) checkTrace(ctx context.Context, step *Step, dur time
 		inouts = allOutputs
 		allOutputs = nil
 	}
-	inadds, indels, inplatforms, inerrs := filesDiff(ctx, b, allInputs, inouts, f.inputs, step.def.Binding("ignore_extra_input_pattern"))
-	outadds, outdels, outplatforms, outerrs := filesDiff(ctx, b, allOutputs, inouts, f.outputs, step.def.Binding("ignore_extra_output_pattern"))
+	inadds, indels, inplatforms, inerrs := f.filesDiff(ctx, allInputs, inouts, f.inputs, step.def.Binding("ignore_extra_input_pattern"))
+	outadds, outdels, outplatforms, outerrs := f.filesDiff(ctx, allOutputs, inouts, f.outputs, step.def.Binding("ignore_extra_output_pattern"))
 	clog.Infof(ctx, "check-trace inputs=%d+%d+%d=>%d+%d+%d outputs=%d+%d+%d=>%d+%d+%d",
 		len(allInputs), len(inouts), len(f.inputs),
 		len(inadds), len(indels), len(inplatforms),
@@ -214,7 +214,8 @@ allInputs:
 	return nil
 }
 
-func filesDiff(ctx context.Context, b *Builder, x, opts, y []string, ignorePattern string) (adds, dels, platforms, errs []string) {
+func (f *fileTraceExecutor) filesDiff(ctx context.Context, x, opts, y []string, ignorePattern string) (adds, dels, platforms, errs []string) {
+	b := f.b
 	type state int
 	const (
 		stateRequired state = iota

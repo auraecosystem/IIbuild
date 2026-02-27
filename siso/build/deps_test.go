@@ -61,7 +61,7 @@ func TestDepsExpandInputs(t *testing.T) {
 			},
 		},
 	}
-	depsExpandInputs(ctx, b, step)
+	b.depsExpandInputs(ctx, step)
 
 	// expanded and no label and no existing file
 	want := []string{

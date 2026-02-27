@@ -151,7 +151,7 @@ func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []st
 	if err != nil {
 		return nil, fmt.Errorf("gcc-deps: failed to parse depfile %q: %w", step.cmd.Depfile, err)
 	}
-	err = checkDeps(ctx, b, step, deps)
+	err = b.checkDeps(ctx, step, deps)
 	if err != nil {
 		return nil, fmt.Errorf("error in depfile %q: %w", step.cmd.Depfile, err)
 	}

@@ -53,7 +53,7 @@ func (b *Builder) execReproxy(ctx context.Context, step *Step) error {
 			TargetId:                step.outputPaths[0],
 		})
 		clog.Infof(ctx, "step state: remote exec (via reproxy)")
-		maybeDisableLocalFallback(ctx, b, step)
+		b.maybeDisableLocalFallback(ctx, step)
 
 		err := b.reproxyExec.Run(ctx, step.cmd)
 		step.setPhase(stepOutput)
@@ -137,7 +137,7 @@ func allowWriteOutputs(ctx context.Context, cmd *execute.Cmd) error {
 	return nil
 }
 
-func maybeDisableLocalFallback(ctx context.Context, b *Builder, step *Step) {
+func (b *Builder) maybeDisableLocalFallback(ctx context.Context, step *Step) {
 	// Manually override remote_local_fallback to remote when falback is disabled.
 	// TODO: b/297807325 - Siso relies on Reclient metrics and monitoring at this moment.
 	// CompileErrorRatioAlert checks remote failure/local success case. So it

@@ -23,6 +23,7 @@ import (
 
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/native"
+	"go.chromium.org/build/siso/reapi/reapiopts"
 	"go.chromium.org/build/siso/reapi/reapitest"
 )
 
@@ -202,7 +203,7 @@ func TestUploadAll(t *testing.T) {
 func TestUploadAllWithCompression(t *testing.T) {
 	ctx := t.Context()
 	fakere := &reapitest.Fake{}
-	opt := native.Option{
+	opt := reapiopts.Option{
 		CompressedBlob: 1,
 	}
 	cl := reapitest.NewWithOption(ctx, t, fakere, opt)

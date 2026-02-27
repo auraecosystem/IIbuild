@@ -12,35 +12,36 @@ import (
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	bpb "google.golang.org/genproto/googleapis/bytestream"
 
+	"go.chromium.org/build/siso/build/cachestore"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/reapi/bytestreamio"
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
-// CacheStore provides a thin wrapper around REAPI client that gets and uploads blobs and action results.
-type CacheStore struct {
+// cacheStore provides a thin wrapper around REAPI client that gets and uploads blobs and action results.
+type cacheStore struct {
 	client *Client
 }
 
 // CacheStore returns cache store of the client.
-func (c *Client) CacheStore() CacheStore {
-	return CacheStore{
+func (c *Client) CacheStore() cachestore.CacheStore {
+	return cacheStore{
 		client: c,
 	}
 }
 
-func (c CacheStore) String() string {
+func (c cacheStore) String() string {
 	return fmt.Sprintf("cachestore:reapi addr:%s instance:%s", c.client.opt.Address, c.client.opt.Instance)
 }
 
 // GetActionResult gets action result for the action identified by the digest.
-func (c CacheStore) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.ActionResult, error) {
+func (c cacheStore) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.ActionResult, error) {
 	return c.client.GetActionResult(ctx, d)
 }
 
 // SetActionResult sets action result for the action identified by the digest.
 // If a failing action is provided, caching will be skipped.
-func (c CacheStore) SetActionResult(ctx context.Context, d digest.Digest, ar *rpb.ActionResult) error {
+func (c cacheStore) SetActionResult(ctx context.Context, d digest.Digest, ar *rpb.ActionResult) error {
 	// Intentionally no-op. Setting the action result could allow a malicious
 	// actor to perform arbitrary code execution.
 	// May reconsider in the future for trusted workers, but for now, do nothing.
@@ -51,12 +52,12 @@ func (c CacheStore) SetActionResult(ctx context.Context, d digest.Digest, ar *rp
 }
 
 // GetContent gets contents for the fname identified by the digest.
-func (c CacheStore) GetContent(ctx context.Context, d digest.Digest, fname string) ([]byte, error) {
+func (c cacheStore) GetContent(ctx context.Context, d digest.Digest, fname string) ([]byte, error) {
 	return c.client.Get(ctx, d, fname)
 }
 
 // SetContent sets contents for the fname identified by the digest.
-func (c CacheStore) SetContent(ctx context.Context, d digest.Digest, fname string, content []byte) error {
+func (c cacheStore) SetContent(ctx context.Context, d digest.Digest, fname string, content []byte) error {
 	data := digest.FromBytes(fname, content)
 	if d != data.Digest() {
 		return fmt.Errorf("digest mismatch: d=%s content=%s", d, data.Digest())
@@ -68,7 +69,7 @@ func (c CacheStore) SetContent(ctx context.Context, d digest.Digest, fname strin
 }
 
 // HasContent returns whether digest is in cache store.
-func (c CacheStore) HasContent(ctx context.Context, d digest.Digest) bool {
+func (c cacheStore) HasContent(ctx context.Context, d digest.Digest) bool {
 	missing, err := c.client.Missing(ctx, []digest.Digest{d})
 	if err != nil {
 		clog.Warningf(ctx, "failed to call missing [%s]: %v", d, err)
@@ -78,7 +79,7 @@ func (c CacheStore) HasContent(ctx context.Context, d digest.Digest) bool {
 }
 
 // Source returns digest source for fname identified by the digest.
-func (c CacheStore) Source(_ context.Context, d digest.Digest, fname string) digest.Source {
+func (c cacheStore) Source(_ context.Context, d digest.Digest, fname string) digest.Source {
 	return digestSource{
 		c:     c.client,
 		d:     d,

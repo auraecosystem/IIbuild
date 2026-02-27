@@ -194,6 +194,12 @@ func New(ctx context.Context, uri string, opts Options) (Cred, error) {
 	}, nil
 }
 
+// PerRPCCredentials returns the per-RPC credentials, if any.
+func (c Cred) PerRPCCredentials() credentials.PerRPCCredentials { return c.perRPCCredentials }
+
+// TokenSource returns the OAuth2 token source, if any.
+func (c Cred) TokenSource() oauth2.TokenSource { return c.tokenSource }
+
 // grpcDialOptions returns grpc's dial options to use the credential.
 func (c Cred) grpcDialOptions() []grpc.DialOption {
 	perRPCCredentials := c.perRPCCredentials

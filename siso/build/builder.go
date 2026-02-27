@@ -202,7 +202,7 @@ type Builder struct {
 	reExecEnable       bool
 	reCacheEnableRead  bool
 	reCacheEnableWrite bool
-	reapiclient        *reapi.Client
+	reapiClient        *reapi.Client
 
 	reproxySema *semaphore.Prioritized
 	reproxyExec *reproxyexec.REProxyExec
@@ -366,7 +366,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		reproxyExec:        pe,
 		reproxySema:        semaphore.NewPrioritized("reproxyexec", opts.Limits.Remote),
 		actionSalt:         opts.ActionSalt,
-		reapiclient:        opts.REAPIClient,
+		reapiClient:        opts.REAPIClient,
 
 		outputLocal:           opts.OutputLocal,
 		cacheSema:             semaphore.New("cache", opts.Limits.Cache),
@@ -404,8 +404,8 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	if opts.Limits.StartLocal > 0 {
 		b.startLocalCounter.Store(int32(opts.Limits.StartLocal))
 	}
-	if b.reapiclient != nil {
-		reapiVer := b.reapiclient.APIVersion()
+	if b.reapiClient != nil {
+		reapiVer := b.reapiClient.APIVersion()
 		clog.Infof(ctx, "reapi version=%v; output_paths=%t action.platform=%t", reapiVer, reapi.UseOutputPaths(reapiVer), reapi.UseActionForPlatformProperties(reapiVer))
 	}
 	if experiments.Enabled("ignore-missing-out-in-depfile", "ignore missing out error in depfile") {
@@ -503,7 +503,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 		}
 	}
 
-	if b.UploadBuildNinjaFiles && b.rebuildManifest == "" && b.reapiclient != nil {
+	if b.UploadBuildNinjaFiles && b.rebuildManifest == "" && b.reapiClient != nil {
 		// upload build.ninja in background.
 		// if build finished earilier, we'll cancel the uploading
 		// since it would be better to finish build soon rather
@@ -615,12 +615,12 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 			fsstat.WOps, fsstat.WErrs, numBytes(fsstat.WBytes))
 		var depsStatLine string
 		var restatLine string
-		if b.reapiclient != nil {
+		if b.reapiClient != nil {
 			// scandeps is only used in siso native mode.
 			if stat.ScanDepsFailed != 0 || stat.ClangScanDeps != 0 {
 				depsStatLine = fmt.Sprintf("scanErr:%d cc-M:%d\n", stat.ScanDepsFailed, stat.ClangScanDeps)
 			}
-			restat := b.reapiclient.IOMetrics().Stats()
+			restat := b.reapiClient.IOMetrics().Stats()
 			restatLine = fmt.Sprintf("reapi: ops: %d(err:%d) / r:%d(err:%d) %s / w:%d(err:%d) %s\n",
 				restat.Ops, restat.OpsErrs,
 				restat.ROps, restat.RErrs, numBytes(restat.RBytes),
@@ -659,7 +659,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 	}
 	b.tracer.Start(ctx, semas, []*iometrics.IOMetrics{
 		b.hashFS.OS.IOMetrics,
-		b.reapiclient.IOMetrics(),
+		b.reapiClient.IOMetrics(),
 		// TODO: cache iometrics?
 	})
 	b.tracePidPreproc = b.tracer.Process(ctx, "preproc")
@@ -885,7 +885,7 @@ func (b *Builder) uploadBuildNinja(ctx context.Context) {
 		clog.Warningf(ctx, "failed to calculate tree: %v", err)
 		return
 	}
-	_, err = b.reapiclient.UploadAll(ctx, ds)
+	_, err = b.reapiClient.UploadAll(ctx, ds)
 	if err != nil {
 		clog.Warningf(ctx, "failed to upload build files tree %s: %v", d, err)
 		return

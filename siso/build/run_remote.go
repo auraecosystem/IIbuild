@@ -141,7 +141,7 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 		b.progressStepFallback(step)
 		step.metrics.IsRemote = false
 		step.metrics.Fallback = true
-		res := cmdOutput(ctx, cmdOutputResultFALLBACK, step.cmd, b.reapiclient.Instance(), step.def.Binding("command"), step.def.RuleName(), err)
+		res := cmdOutput(ctx, cmdOutputResultFALLBACK, step.cmd, b.reapiClient.Instance(), step.def.Binding("command"), step.def.RuleName(), err)
 		b.logOutput(res, false)
 		// Preserve remote action result and error.
 		ar, _ := step.cmd.ActionResult()

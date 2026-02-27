@@ -158,16 +158,16 @@ type StepMetric struct {
 	skip bool // whether the step was skipped during the build.
 }
 
-func (m *StepMetric) init(ctx context.Context, b *Builder, step *Step, stepStart time.Time, prevStepOut string) {
+func (m *StepMetric) init(ctx context.Context, b *Builder, step *Step, info stepRunInfo) {
 	m.StepID = step.def.String()
 	m.Rule = step.def.RuleName()
 	m.Action = step.def.ActionName()
 	m.Output = b.path.MaybeToWD(ctx, step.def.Outputs(ctx)[0])
 	m.GNTarget = step.def.Binding("gn_target")
 	m.PrevStepID = step.prevStepID
-	m.PrevStepOut = prevStepOut
+	m.PrevStepOut = info.prevStepOut
 	m.Ready = IntervalMetric(step.readyTime.Sub(b.start))
-	m.Start = IntervalMetric(stepStart.Sub(step.readyTime))
+	m.Start = IntervalMetric(step.startTime.Sub(step.readyTime))
 }
 
 func (m *StepMetric) done(ctx context.Context, step *Step, buildStart time.Time) {

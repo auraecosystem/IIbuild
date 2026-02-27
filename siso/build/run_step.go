@@ -115,11 +115,14 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 	}
 
 	step.init(ctx, b, stepManifest)
-	description := stepDescription(step.def)
-	prevStepOut := b.prevStepOut(ctx, step)
-	stepStartLog(ctx, logger, step, description, spanName)
-	step.metrics.init(ctx, b, step, step.startTime, prevStepOut)
-	b.stepSpanInit(ctx, span, step, description, spanName, prevStepOut)
+	info := stepRunInfo{
+		description: stepDescription(step.def),
+		spanName:    spanName,
+		prevStepOut: b.prevStepOut(ctx, step),
+	}
+	stepStartLog(ctx, logger, step, info)
+	step.metrics.init(ctx, b, step, info)
+	b.stepSpanInit(ctx, span, step, info)
 
 	ctx, span = trace.NewSpan(ctx, "run-step")
 	defer span.Close(nil)
@@ -224,6 +227,14 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 	return nil
 }
 
+// stepRunInfo bundles derived values computed once per step run and
+// passed to helper functions.
+type stepRunInfo struct {
+	description string
+	spanName    string
+	prevStepOut string
+}
+
 func (b *Builder) prevStepOut(ctx context.Context, step *Step) string {
 	if step.prevStepOut == 0 {
 		return ""
@@ -236,31 +247,31 @@ func (b *Builder) prevStepOut(ctx context.Context, step *Step) string {
 	return s
 }
 
-func stepStartLog(ctx context.Context, logger *clog.Logger, step *Step, description, spanName string) {
-	logEntry := logger.Entry(logging.Info, description)
+func stepStartLog(ctx context.Context, logger *clog.Logger, step *Step, info stepRunInfo) {
+	logEntry := logger.Entry(logging.Info, info.description)
 	logEntry.Labels = map[string]string{
 		"id":          step.def.String(),
 		"command":     step.def.Binding("command"),
-		"description": description,
+		"description": info.description,
 		"action":      step.def.ActionName(),
-		"span_name":   spanName,
+		"span_name":   info.spanName,
 		"output0":     step.def.Outputs(ctx)[0],
 	}
 	logger.Log(logEntry)
 }
 
-func (b *Builder) stepSpanInit(ctx context.Context, span *trace.Span, step *Step, description, spanName, prevStepOut string) {
+func (b *Builder) stepSpanInit(ctx context.Context, span *trace.Span, step *Step, info stepRunInfo) {
 	span.SetAttr("ready_time", time.Since(step.readyTime).Milliseconds())
 	span.SetAttr("prev", step.prevStepID)
-	span.SetAttr("prev_out", prevStepOut)
+	span.SetAttr("prev_out", info.prevStepOut)
 	span.SetAttr("queue_time", time.Since(step.queueTime).Milliseconds())
 	span.SetAttr("queue_size", step.queueSize)
 	span.SetAttr("build_id", b.id)
 	span.SetAttr("id", step.def.String())
 	span.SetAttr("command", step.def.Binding("command"))
-	span.SetAttr("description", description)
+	span.SetAttr("description", info.description)
 	span.SetAttr("action", step.def.ActionName())
-	span.SetAttr("span_name", spanName)
+	span.SetAttr("span_name", info.spanName)
 	span.SetAttr("output0", step.def.Outputs(ctx)[0])
 	if next := step.def.Next(); next != nil {
 		span.SetAttr("next_id", step.def.Next().String())

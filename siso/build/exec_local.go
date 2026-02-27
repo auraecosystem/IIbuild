@@ -178,7 +178,7 @@ func selectSandbox(ctx context.Context, step *Step) (string, map[string]string) 
 // Note: local step does not fail if cache-write fails but error and metrics are logged
 func (b *Builder) cacheWrite(ctx context.Context, step *Step) {
 	// Cache write must be enabled and step must have pure inputs/outputs
-	if b.reapiclient == nil || !b.reCacheEnableWrite || !step.cmd.Pure {
+	if b.reapiClient == nil || !b.reCacheEnableWrite || !step.cmd.Pure {
 		return
 	}
 
@@ -260,12 +260,12 @@ func (b *Builder) cacheWrite(ctx context.Context, step *Step) {
 		err = b.cacheSema.Do(ctx, func(ctx context.Context) error {
 			step.setPhase(phase)
 			// Upload all collected output data, input data, and action itself
-			_, err = b.reapiclient.UploadAll(ctx, ds)
+			_, err = b.reapiClient.UploadAll(ctx, ds)
 			if err != nil {
 				return err
 			}
 			// Now set the action result in RE
-			return b.reapiclient.UpdateActionResult(ctx, actionDigest, result)
+			return b.reapiClient.UpdateActionResult(ctx, actionDigest, result)
 		})
 		return err
 	}()

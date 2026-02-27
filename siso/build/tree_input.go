@@ -80,7 +80,7 @@ func (b *Builder) resolveSymlinkForInputDeps(ctx context.Context, dir, labelSuff
 }
 
 func (b *Builder) treeInput(ctx context.Context, dir, labelSuffix string, fixFn func(context.Context, []string) []string) (merkletree.TreeEntry, error) {
-	if b.reapiclient == nil {
+	if b.reapiClient == nil {
 		return merkletree.TreeEntry{}, errors.New("reapi is not configured")
 	}
 	m := b.graph.InputDeps(ctx)
@@ -173,11 +173,11 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 		}
 		rootDS.Set(data)
 		ds.Delete(st.d)
-		missings, err := b.reapiclient.Missing(ctx, []digest.Digest{st.d})
+		missings, err := b.reapiClient.Missing(ctx, []digest.Digest{st.d})
 		fullUpload := func(ctx context.Context) {
 			started := time.Now()
 			// upload non-root digest first
-			n, err := b.reapiclient.UploadAll(ctx, ds)
+			n, err := b.reapiClient.UploadAll(ctx, ds)
 			if err != nil {
 				clog.Warningf(ctx, "failed to upload subtree data %s: %v", dir, err)
 				st.mu.Lock()
@@ -186,7 +186,7 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 				return
 			}
 			// upload root digest last.
-			m, err := b.reapiclient.UploadAll(ctx, rootDS)
+			m, err := b.reapiClient.UploadAll(ctx, rootDS)
 			clog.Infof(ctx, "upload subtree data %s %d+%d in %s: %v", dir, n, m, time.Since(started), err)
 			st.mu.Lock()
 			defer st.mu.Unlock()

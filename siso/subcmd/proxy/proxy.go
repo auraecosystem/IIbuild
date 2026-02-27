@@ -16,6 +16,7 @@ import (
 
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/reapi/native"
+	"go.chromium.org/build/siso/reapi/reapiopts"
 	"go.chromium.org/build/siso/signals"
 )
 
@@ -50,14 +51,14 @@ func (*Command) Usage() string {
 type Command struct {
 	authOpts  cred.Options
 	projectID string
-	reopt     *native.Option
+	reopt     *reapiopts.Option
 	addr      string
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
-	c.reopt = new(native.Option)
-	c.reopt.RegisterFlags(flagSet, native.Envs("REAPI"))
+	c.reopt = new(reapiopts.Option)
+	c.reopt.RegisterFlags(flagSet, reapiopts.Envs("REAPI"))
 	flagSet.StringVar(&c.addr, "addr", "", "address to listen on")
 }
 

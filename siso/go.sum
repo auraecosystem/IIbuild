@@ -42,8 +42,10 @@ github.com/bazelbuild/reclient/api v0.0.0-20240617160057-89d6134e48e5 h1:jTwaklo
 github.com/bazelbuild/reclient/api v0.0.0-20240617160057-89d6134e48e5/go.mod h1:6lTiY/RAaAXZO04mHlX/TpZVDuW2L424AaMLZa7pqU8=
 github.com/bazelbuild/remote-apis v0.0.0-20260216160025-715b73f3f9e4 h1:xex9wjjRwOt2OAR30ScGve5AOwDIvTYAJKoXmU/uPXs=
 github.com/bazelbuild/remote-apis v0.0.0-20260216160025-715b73f3f9e4/go.mod h1:7Tyi5f5+hG+6LwC0X/G/EjCQS4ZYJUcpY0geSsU2NAw=
-github.com/bazelbuild/remote-apis-sdks v0.0.0-20260226204128-f61d3747b896 h1:S6YdUCMfU8j3+xzFjFhFnTEebMYnhVhdJB7RhW8+HBQ=
-github.com/bazelbuild/remote-apis-sdks v0.0.0-20260226204128-f61d3747b896/go.mod h1:nU8F1tPgY8w4MwaOxekPD9EvtjYiT9F8daoh+EMzxio=
+github.com/bazelbuild/remote-apis v0.0.0-20260331222004-becdd8f9ff81 h1:vAHLeMHi+CywqDw5V/s5mHj1ahkhYMRtRFqWe18F0kc=
+github.com/bazelbuild/remote-apis v0.0.0-20260331222004-becdd8f9ff81/go.mod h1:7Tyi5f5+hG+6LwC0X/G/EjCQS4ZYJUcpY0geSsU2NAw=
+github.com/bazelbuild/remote-apis-sdks v0.0.0-20260319212129-17fbde8c1ac4 h1:O1bM3DCmOFMvRoLsxpvBf9xPbkVP9R9cgdyIUYY92hE=
+github.com/bazelbuild/remote-apis-sdks v0.0.0-20260319212129-17fbde8c1ac4/go.mod h1:TJlbnIaiJQr3pgZ+EBscj/bpu9wBawCHcqd+YAgumOs=
 github.com/beorn7/perks v1.0.1 h1:VlbKKnNfV8bJzeqoa4cOKqO6bYr3WgKZxO8Z16+hsOM=
 github.com/beorn7/perks v1.0.1/go.mod h1:G2ZrVWU2WbWT9wwq4/hrbKbnv/1ERSJQ0ibhJ6rlkpw=
 github.com/biogo/hts v1.4.5 h1:mhVCpZaTYlAhBjMaAATGWBnauioBtmvOb0ApLdU4/+0=

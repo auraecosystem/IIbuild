@@ -17,7 +17,7 @@ import (
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/reapi/digest"
-	"go.chromium.org/build/siso/reapi/native"
+	"go.chromium.org/build/siso/reapi/reapiopts"
 	"go.chromium.org/build/siso/reapi/reapitest"
 )
 
@@ -58,7 +58,7 @@ func TestBuild_Auxiliary_Remote(t *testing.T) {
 						t.Error(err)
 					}
 				}()
-				ds.Client = reapitest.NewWithOption(ctx, t, refake, native.Option{
+				ds.Client = reapitest.NewWithOption(ctx, t, refake, reapiopts.Option{
 					Instance: "testinstance",
 				})
 				opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{

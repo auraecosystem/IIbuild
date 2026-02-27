@@ -97,7 +97,7 @@ var (
 )
 
 func (c *Client) useCompressedBlob(d digest.Digest) bool {
-	if c.opt.compressor == rpb.Compressor_IDENTITY {
+	if c.compressor == rpb.Compressor_IDENTITY {
 		return false
 	}
 	return d.SizeBytes >= c.opt.CompressedBlob
@@ -105,7 +105,7 @@ func (c *Client) useCompressedBlob(d digest.Digest) bool {
 
 // getCompressor returns a compressor for ByteStream Read/Write APIs.
 func (c *Client) getCompressor() rpb.Compressor_Value {
-	return c.opt.compressor
+	return c.compressor
 }
 
 // resourceName constructs a resource name for reading the blob identified by the digest.

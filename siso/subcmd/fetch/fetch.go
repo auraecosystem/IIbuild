@@ -24,6 +24,7 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree/exporter"
 	"go.chromium.org/build/siso/reapi/native"
+	"go.chromium.org/build/siso/reapi/reapiopts"
 	"go.chromium.org/build/siso/signals"
 )
 
@@ -61,14 +62,14 @@ type Command struct {
 	Flags     *flag.FlagSet
 	authOpts  cred.Options
 	projectID string
-	reopt     *native.Option
+	reopt     *reapiopts.Option
 	dataType  string
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
-	c.reopt = new(native.Option)
-	c.reopt.RegisterFlags(flagSet, native.Envs("REAPI"))
+	c.reopt = new(reapiopts.Option)
+	c.reopt.RegisterFlags(flagSet, reapiopts.Envs("REAPI"))
 	flagSet.StringVar(&c.dataType, "type", "raw", `data type.
   raw: raw content
   command: command message in text proto format

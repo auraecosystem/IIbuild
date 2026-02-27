@@ -15,14 +15,12 @@ import (
 	"time"
 
 	ppb "github.com/bazelbuild/reclient/api/proxy"
-	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	log "github.com/golang/glog"
 
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/execute/reproxyexec"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi/native"
 )
 
 func (b *Builder) execReproxy(ctx context.Context, step *Step) error {
@@ -45,13 +43,6 @@ func (b *Builder) execReproxy(ctx context.Context, step *Step) error {
 		started := time.Now()
 		step.setPhase(phase)
 		b.actionStarted(step)
-		ctx = native.NewContext(ctx, &rpb.RequestMetadata{
-			ActionId:                step.cmd.ID,
-			ToolInvocationId:        b.id,
-			CorrelatedInvocationsId: b.jobID,
-			ActionMnemonic:          step.def.ActionName(),
-			TargetId:                step.outputPaths[0],
-		})
 		clog.Infof(ctx, "step state: remote exec (via reproxy)")
 		maybeDisableLocalFallback(ctx, b, step)
 
@@ -78,7 +69,7 @@ func (b *Builder) execReproxy(ctx context.Context, step *Step) error {
 			if e := fallbackResult.GetExitCode(); e != 0 {
 				exitCode = int(e)
 			}
-			res := cmdOutput(ctx, cmdOutputResultFALLBACK, step.cmd, b.reapiClient.Instance(), step.def.Binding("command"), step.def.RuleName(), fmt.Errorf("fallback in reproxy exit=%d", exitCode))
+			res := cmdOutput(ctx, cmdOutputResultFALLBACK, step.cmd, "", step.def.Binding("command"), step.def.RuleName(), fmt.Errorf("fallback in reproxy exit=%d", exitCode))
 			if stdout := fallbackResult.GetStdoutRaw(); len(stdout) > 0 {
 				res.stdout = stdout
 			}

@@ -29,7 +29,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi/native"
+	"go.chromium.org/build/siso/reapi/reapiopts"
 	"go.chromium.org/build/siso/sync/lockfile"
 	"go.chromium.org/build/siso/toolsupport/watchmanutil"
 	"go.chromium.org/build/siso/ui"
@@ -127,7 +127,7 @@ type NinjaFlags struct {
 	buildPprof         string
 
 	fsopt              *hashfs.Option
-	reopt              *native.Option
+	reopt              *reapiopts.Option
 	reExecEnable       bool
 	reCacheEnableRead  bool
 	reCacheEnableWrite bool
@@ -239,8 +239,8 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	c.fsopt.StateFile = ".siso_fs_state"
 	c.fsopt.RegisterFlags(flagSet)
 
-	c.reopt = new(native.Option)
-	c.reopt.RegisterFlags(flagSet, native.Envs("REAPI"))
+	c.reopt = new(reapiopts.Option)
+	c.reopt.RegisterFlags(flagSet, reapiopts.Envs("REAPI"))
 	flagSet.BoolVar(&c.reExecEnable, "re_exec_enable", true, "remote exec enable")
 	flagSet.BoolVar(&c.reCacheEnableRead, "re_cache_enable_read", true, "remote exec cache enable read")
 	flagSet.BoolVar(&c.reCacheEnableWrite, "re_cache_enable_write", false, "remote exec cache allow local trusted uploads")
@@ -393,7 +393,7 @@ func (c *Command) resolveFlags() error {
 func (c *Command) enableOfflineMode(ctx context.Context) {
 	ui.Default.Warningf("%s", ui.SGR(ui.Red, "offline mode\n"))
 	clog.Warningf(ctx, "offline mode")
-	c.reopt = new(native.Option)
+	c.reopt = new(reapiopts.Option)
 	c.reopt.Insecure = true
 	c.projectID = ""
 	c.collectorAddress = ""

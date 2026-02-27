@@ -378,6 +378,9 @@ type FileSource struct {
 // IsLocal indicates FileSource is local file source.
 func (FileSource) IsLocal() {}
 
+// Path returns the file path of the source.
+func (fsc FileSource) Path() string { return fsc.Fname }
+
 // Open opens the named file for reading.
 func (fsc FileSource) Open(ctx context.Context) (io.ReadCloser, error) {
 	r, err := os.Open(fsc.Fname)

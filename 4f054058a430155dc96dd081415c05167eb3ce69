@@ -1,0 +1,90 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9ad0a8fe_851c73e9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-02-27T14:08:46Z",
+      "side": 1,
+      "message": "Tests look plentiful, I just think that the if logic could use some more chiseling.",
+      "revId": "4f054058a430155dc96dd081415c05167eb3ce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5f47173c_f28dbd8a",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-02-27T14:08:46Z",
+      "side": 1,
+      "message": "Maybe join in input and sourceRoot for shorter function definition?",
+      "range": {
+        "startLine": 115,
+        "startChar": 16,
+        "endLine": 115,
+        "endChar": 66
+      },
+      "revId": "4f054058a430155dc96dd081415c05167eb3ce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "49471712_44e38f94",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-02-27T14:08:46Z",
+      "side": 1,
+      "message": "strings.HasSuffix? Both no need for custom made functions, and clean intention.",
+      "range": {
+        "startLine": 120,
+        "startChar": 25,
+        "endLine": 120,
+        "endChar": 38
+      },
+      "revId": "4f054058a430155dc96dd081415c05167eb3ce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cd419c04_816acf43",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 123,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-02-27T14:08:46Z",
+      "side": 1,
+      "message": "Maybe start it off with or condition, then check not second, then not first, and then you end up with the last option?",
+      "range": {
+        "startLine": 123,
+        "startChar": 1,
+        "endLine": 123,
+        "endChar": 62
+      },
+      "revId": "4f054058a430155dc96dd081415c05167eb3ce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

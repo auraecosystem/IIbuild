@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // Package reapi provides remote execution API.
-package reapi
+package native
 
 import (
 	"context"

@@ -15,7 +15,7 @@ import (
 
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/native"
 	"go.chromium.org/build/siso/reapi/retry"
 )
 
@@ -48,7 +48,7 @@ func (b *Builder) execRemote(ctx context.Context, step *Step) error {
 			}
 			reExecStarted := time.Now()
 			b.actionStarted(step)
-			ctx = reapi.NewContext(ctx, &rpb.RequestMetadata{
+			ctx = native.NewContext(ctx, &rpb.RequestMetadata{
 				ActionId:                step.cmd.ID,
 				ToolInvocationId:        b.id,
 				CorrelatedInvocationsId: b.jobID,

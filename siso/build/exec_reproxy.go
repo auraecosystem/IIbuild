@@ -22,7 +22,7 @@ import (
 	"go.chromium.org/build/siso/execute/reproxyexec"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/native"
 )
 
 func (b *Builder) execReproxy(ctx context.Context, step *Step) error {
@@ -45,7 +45,7 @@ func (b *Builder) execReproxy(ctx context.Context, step *Step) error {
 		started := time.Now()
 		step.setPhase(phase)
 		b.actionStarted(step)
-		ctx = reapi.NewContext(ctx, &rpb.RequestMetadata{
+		ctx = native.NewContext(ctx, &rpb.RequestMetadata{
 			ActionId:                step.cmd.ID,
 			ToolInvocationId:        b.id,
 			CorrelatedInvocationsId: b.jobID,

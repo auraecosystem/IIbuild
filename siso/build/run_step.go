@@ -20,7 +20,7 @@ import (
 
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/native"
 	"go.chromium.org/build/siso/toolsupport/msvcutil"
 	"go.chromium.org/build/siso/ui"
 )
@@ -192,7 +192,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 		case errors.Is(err, context.Canceled):
 			// do nothing
 			return err
-		case errors.Is(err, reapi.ErrBadPlatformContainerImage):
+		case errors.Is(err, native.ErrBadPlatformContainerImage):
 			// RBE returns permission denied when
 			// platform container image are not available
 			// on RBE worker.

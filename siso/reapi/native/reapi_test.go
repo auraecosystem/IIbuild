@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package reapi_test
+package native_test
 
 import (
 	"bytes"
@@ -21,8 +21,8 @@ import (
 	"google.golang.org/grpc/reflection"
 	"google.golang.org/grpc/status"
 
-	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
+	"go.chromium.org/build/siso/reapi/native"
 	"go.chromium.org/build/siso/reapi/reapitest"
 )
 
@@ -135,7 +135,7 @@ func TestServiceConfig_CAS(t *testing.T) {
 				Time:    30 * time.Second,
 				Timeout: 20 * time.Second,
 			}
-			conn, err := grpc.NewClient(addr, append([]grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}, reapi.DialOptions(keepAliveParams)...)...)
+			conn, err := grpc.NewClient(addr, append([]grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}, native.DialOptions(keepAliveParams)...)...)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -202,7 +202,7 @@ func TestUploadAll(t *testing.T) {
 func TestUploadAllWithCompression(t *testing.T) {
 	ctx := t.Context()
 	fakere := &reapitest.Fake{}
-	opt := reapi.Option{
+	opt := native.Option{
 		CompressedBlob: 1,
 	}
 	cl := reapitest.NewWithOption(ctx, t, fakere, opt)

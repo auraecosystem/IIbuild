@@ -13,7 +13,7 @@ import (
 	"github.com/google/subcommands"
 
 	"go.chromium.org/build/siso/auth/cred"
-	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/native"
 )
 
 // CheckCmd creates new CheckCommand.
@@ -40,7 +40,7 @@ func (*CheckCommand) Usage() string {
 type CheckCommand struct {
 	authOpts   cred.Options
 	projectID  string
-	reopt      *reapi.Option
+	reopt      *native.Option
 	checkREAPI bool
 	readOnly   bool
 }
@@ -48,8 +48,8 @@ type CheckCommand struct {
 func (c *CheckCommand) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can set by $SISO_PROJECT")
 
-	c.reopt = new(reapi.Option)
-	c.reopt.RegisterFlags(flagSet, reapi.Envs("REAPI"))
+	c.reopt = new(native.Option)
+	c.reopt.RegisterFlags(flagSet, native.Envs("REAPI"))
 	flagSet.BoolVar(&c.checkREAPI, "check_reapi", true, "check reapi call")
 	flagSet.BoolVar(&c.readOnly, "read_only", false, "check for read only access")
 }
@@ -88,7 +88,7 @@ func (c *CheckCommand) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...
 		fmt.Println("no reapi check")
 		return subcommands.ExitSuccess
 	}
-	client, err := reapi.New(ctx, credential, *c.reopt)
+	client, err := native.New(ctx, credential, *c.reopt)
 	if err == nil {
 		err = client.Init(ctx)
 	}

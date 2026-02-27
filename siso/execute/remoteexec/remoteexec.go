@@ -18,9 +18,9 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
+	"go.chromium.org/build/siso/reapi/native"
 	_ "go.chromium.org/build/siso/reapi/proto" // for auxiliary metadata
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/sync/semaphore"
@@ -31,11 +31,11 @@ var Semaphore = semaphore.New("remoteexec-digest", runtimex.NumCPU()*10)
 
 // RemoteExec is executor with remote exec API.
 type RemoteExec struct {
-	client *reapi.Client
+	client *native.Client
 }
 
 // New creates new remote executor.
-func New(ctx context.Context, client *reapi.Client) *RemoteExec {
+func New(ctx context.Context, client *native.Client) *RemoteExec {
 	return &RemoteExec{
 		client: client,
 	}
@@ -244,7 +244,7 @@ func resultErr(result *rpb.ActionResult) error {
 	}
 }
 
-func setStdout(ctx context.Context, client *reapi.Client, d *rpb.Digest, cmd *execute.Cmd) error {
+func setStdout(ctx context.Context, client *native.Client, d *rpb.Digest, cmd *execute.Cmd) error {
 	if d == nil || d.SizeBytes == 0 {
 		return nil
 	}
@@ -257,7 +257,7 @@ func setStdout(ctx context.Context, client *reapi.Client, d *rpb.Digest, cmd *ex
 	return nil
 }
 
-func setStderr(ctx context.Context, client *reapi.Client, d *rpb.Digest, cmd *execute.Cmd) error {
+func setStderr(ctx context.Context, client *native.Client, d *rpb.Digest, cmd *execute.Cmd) error {
 	if d == nil || d.SizeBytes == 0 {
 		return nil
 	}

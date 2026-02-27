@@ -15,7 +15,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/native"
 )
 
 var errDepsLog = errors.New("failed to exec with deps log")
@@ -115,7 +115,7 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 		if errors.Is(err, context.Canceled) {
 			return err
 		}
-		if errors.Is(err, reapi.ErrBadPlatformContainerImage) {
+		if errors.Is(err, native.ErrBadPlatformContainerImage) {
 			return fmt.Errorf("remote-exec %s failed: %w", step.cmd.ActionDigest(), err)
 		}
 		switch errCode := status.Code(err); errCode {
@@ -190,7 +190,7 @@ func (b *Builder) tryFastStep(ctx context.Context, step, fastStep *Step, cacheCh
 	if errors.Is(err, context.Canceled) {
 		return err
 	}
-	if errors.Is(err, reapi.ErrBadPlatformContainerImage) {
+	if errors.Is(err, native.ErrBadPlatformContainerImage) {
 		return err
 	}
 	step.metrics.DepsLogErr = true

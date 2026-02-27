@@ -183,9 +183,30 @@ func (c *cmdOutputLog) Msg(width int, console, verboseFailure bool) string {
 	return sb.String()
 }
 
-// cmdOutput returns cmd output log (result, id, desc, err, action, output, args, stdout, stderr).
+// stepCmdInfo holds step-specific info needed for cmd output logging.
+type stepCmdInfo struct {
+	instance string
+	cmdline  string
+	rule     string
+}
+
+func (b *Builder) newStepCmdInfo(step *Step) stepCmdInfo {
+	return stepCmdInfo{
+		instance: b.reapiclient.Instance(),
+		cmdline:  step.def.Binding("command"),
+		rule:     step.def.RuleName(),
+	}
+}
+
+// cmdOutput returns cmd output log for a step.
+// It extracts cmd, cmdline, rule, and instance from step and b.
+func (b *Builder) cmdOutput(ctx context.Context, result cmdOutputResult, step *Step, err error) *cmdOutputLog {
+	return newCmdOutputLog(ctx, result, step.cmd, b.newStepCmdInfo(step), err)
+}
+
+// newCmdOutputLog returns cmd output log (result, id, desc, err, action, output, args, stdout, stderr).
 // it will return nil if ctx is canceled or success with no stdout/stderr.
-func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, instance, cmdline, rule string, err error) *cmdOutputLog {
+func newCmdOutputLog(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, info stepCmdInfo, err error) *cmdOutputLog {
 	if ctx.Err() != nil {
 		return nil
 	}
@@ -203,8 +224,8 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, in
 	res := &cmdOutputLog{
 		result:   result,
 		cmd:      cmd,
-		cmdline:  cmdline,
-		sisoRule: rule,
+		cmdline:  info.cmdline,
+		sisoRule: info.rule,
 		err:      err,
 		stdout:   stdout,
 		stderr:   stderr,
@@ -220,7 +241,7 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, in
 	if len(cmd.AuxiliaryOutputDigests) > 0 {
 		for _, name := range slices.Sorted(maps.Keys(cmd.AuxiliaryOutputDigests)) {
 			digest := cmd.AuxiliaryOutputDigests[name]
-			msg := formatAuxiliaryOutput(name, digest, instance)
+			msg := formatAuxiliaryOutput(name, digest, info.instance)
 			res.auxiliaryOutputs = append(res.auxiliaryOutputs, msg)
 		}
 	}

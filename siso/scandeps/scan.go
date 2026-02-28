@@ -89,9 +89,17 @@ func (s *scanner) stats() string {
 		s.slowest, s.slowestDur)
 }
 
-func (s *scanner) reset(fsys *filesystem, execRoot string, inputDeps map[string][]string, precomputedTrees []string) {
+// scanParams bundles the per-scan parameters that are passed through
+// the scanner initialization chain.
+type scanParams struct {
+	execRoot         string
+	inputDeps        map[string][]string
+	precomputedTrees []string
+}
+
+func (s *scanner) reset(fsys *filesystem, params scanParams) {
 	s.pt.Reset()
-	s.fsview.reset(fsys, execRoot, inputDeps, precomputedTrees)
+	s.fsview.reset(fsys, params)
 	s.dirstack = s.dirstack[:0]
 	s.maxDirstack = 0
 	s.inputs = s.inputs[:0]
@@ -149,10 +157,10 @@ type scanResult struct {
 	err error
 }
 
-func (fsys *filesystem) scanner(ctx context.Context, execRoot string, inputDeps map[string][]string, precomputedTrees []string) *scanner {
+func (fsys *filesystem) scanner(ctx context.Context, params scanParams) *scanner {
 	s := scannerPool.Get().(*scanner)
-	s.reset(fsys, execRoot, inputDeps, precomputedTrees)
-	for _, dir := range precomputedTrees {
+	s.reset(fsys, params)
+	for _, dir := range params.precomputedTrees {
 		s.fsview.addDir(ctx, dir, noSearchPath)
 	}
 	return s

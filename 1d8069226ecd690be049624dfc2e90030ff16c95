@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "995363f7_80373aa5",
+        "filename": "gong/gn/build/fs/source_dir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-02T08:10:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6c00e476_9f4e65f5",
+      "revId": "1d8069226ecd690be049624dfc2e90030ff16c95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "09fde626_be75f58c",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-03-02T07:23:58Z",
       "side": 1,
       "message": "can\u0027t use filepath.IsLocal ?",
+      "revId": "1d8069226ecd690be049624dfc2e90030ff16c95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "56684b14_601e3b0e",
+        "filename": "gong/gn/build/fs/source_dir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-02T08:10:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "09fde626_be75f58c",
       "revId": "1d8069226ecd690be049624dfc2e90030ff16c95",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

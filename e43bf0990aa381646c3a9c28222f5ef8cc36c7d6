@@ -95,6 +95,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "82caae6e_d25ae1e2",
+        "filename": "siso/main.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-02T07:36:31Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "111c39a3_baf18d57",
+      "range": {
+        "startLine": 76,
+        "startChar": 3,
+        "endLine": 77,
+        "endChar": 13
+      },
+      "revId": "e43bf0990aa381646c3a9c28222f5ef8cc36c7d6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5dd9567a_8da93173",

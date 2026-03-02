@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4c23d829_6375536c",
+        "filename": "siso/main.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-02T07:08:52Z",
+      "side": 1,
+      "message": "Won\u0027t this be \u003e\u003d0 for your check? \"Compare returns -1, 0, or +1 depending on whether x \u003c y, x \u003d\u003d y, or x \u003e y,\"",
+      "range": {
+        "startLine": 64,
+        "startChar": 51,
+        "endLine": 64,
+        "endChar": 77
+      },
+      "revId": "e43bf0990aa381646c3a9c28222f5ef8cc36c7d6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

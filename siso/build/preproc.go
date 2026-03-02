@@ -16,10 +16,10 @@ import (
 	"go.chromium.org/build/siso/o11y/trace"
 )
 
-func fastDepsCmd(ctx context.Context, b *Builder, step *Step) (*Step, bool) {
+func (b *Builder) fastDepsCmd(ctx context.Context, step *Step) (*Step, bool) {
 	ctx, span := trace.NewSpan(ctx, "fast-deps")
 	defer span.Close(nil)
-	fastStep, err := depsFastStep(ctx, b, step)
+	fastStep, err := b.depsFastStep(ctx, step)
 	if err != nil {
 		if log.V(1) {
 			clog.Infof(ctx, "no fast-deps %s: %v", step.cmd.Deps, err)
@@ -29,12 +29,12 @@ func fastDepsCmd(ctx context.Context, b *Builder, step *Step) (*Step, bool) {
 	return fastStep, true
 }
 
-func preprocCmd(ctx context.Context, b *Builder, step *Step) error {
+func (b *Builder) preprocCmd(ctx context.Context, step *Step) error {
 	step.setPhase(stepPreproc)
 	err := b.preprocSema.Do(ctx, step.weight, func(ctx context.Context) error {
 		ctx, span := trace.NewSpan(ctx, "preproc")
 		defer span.Close(nil)
-		err := depsCmd(ctx, b, step)
+		err := b.depsCmd(ctx, step)
 		if err != nil {
 			// disable remote execution. b/289143861
 			step.cmd.Platform = nil

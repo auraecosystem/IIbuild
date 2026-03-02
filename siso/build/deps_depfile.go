@@ -31,7 +31,7 @@ func (depsDepfile) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]
 	if err != nil {
 		return nil, fmt.Errorf("failed to parse depfile %q: %w", step.cmd.Depfile, err)
 	}
-	err = checkDeps(ctx, b, step, depins)
+	err = b.checkDeps(ctx, step, depins)
 	if err != nil {
 		return nil, fmt.Errorf("error in depfile %q: %w", step.cmd.Depfile, err)
 	}

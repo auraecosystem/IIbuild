@@ -1219,7 +1219,7 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 		clog.Warningf(ctx, "update deps: missing outputs %s: %v", step.cmd.Outputs[0], err)
 		return nil
 	}
-	deps, err := depsAfterRun(ctx, b, step)
+	deps, err := b.depsAfterRun(ctx, step)
 	if err != nil {
 		return err
 	}
@@ -1234,7 +1234,7 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 	for _, dep := range deps {
 		canonicalizedDeps = append(canonicalizedDeps, b.path.MaybeFromWD(ctx, dep))
 	}
-	depsFixCmd(ctx, b, step, canonicalizedDeps)
+	b.depsFixCmd(ctx, step, canonicalizedDeps)
 	return nil
 }
 

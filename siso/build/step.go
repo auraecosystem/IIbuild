@@ -460,13 +460,13 @@ func (s *Step) init(ctx context.Context, b *Builder, stepManifest *stepManifest)
 	for _, out := range stepManifest.outputs {
 		s.outputPaths = append(s.outputPaths, b.path.MaybeToWD(ctx, out))
 	}
-	s.cmd = newCmd(ctx, b, s.def, stepManifest)
+	s.cmd = b.newCmd(ctx, s.def, stepManifest)
 	if log.V(1) {
 		clog.Infof(ctx, "cmdhash:%s", base64.StdEncoding.EncodeToString(s.cmd.CmdHash))
 	}
 }
 
-func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *stepManifest) *execute.Cmd {
+func (b *Builder) newCmd(ctx context.Context, stepDef StepDef, stepManifest *stepManifest) *execute.Cmd {
 	// add build.ninja as outputs of gn step.
 	// gn uses
 	//

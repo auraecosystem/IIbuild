@@ -45,7 +45,7 @@ var depsProcessors = map[string]depsProcessor{
 	"msvc":    depsMSVC{},
 }
 
-func depsFastStep(ctx context.Context, b *Builder, step *Step) (*Step, error) {
+func (b *Builder) depsFastStep(ctx context.Context, step *Step) (*Step, error) {
 	if step.useReclient() {
 		return nil, fmt.Errorf("no fast-deps (use reclient)")
 	}
@@ -85,7 +85,7 @@ func depsFastStep(ctx context.Context, b *Builder, step *Step) (*Step, error) {
 		// just needs ToolInputs.
 		stepInputs := newCmd.ToolInputs
 		depsIns = step.def.ExpandedCaseSensitives(ctx, depsIns)
-		inputs, err := fixInputsByDeps(ctx, b, stepInputs, depsIns)
+		inputs, err := b.fixInputsByDeps(ctx, stepInputs, depsIns)
 		if err != nil {
 			clog.Warningf(ctx, "failed to fix inputs by deps: %v", err)
 			return err
@@ -106,7 +106,7 @@ func depsFastStep(ctx context.Context, b *Builder, step *Step) (*Step, error) {
 
 // depsExpandInputs expands step.cmd.Inputs.
 // result will not contain labels nor non-existing files.
-func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
+func (b *Builder) depsExpandInputs(ctx context.Context, step *Step) {
 	ctx, span := trace.NewSpan(ctx, "deps-expand-inputs")
 	defer span.Close(nil)
 
@@ -170,10 +170,10 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 
 // depsFixCmd checks the purity of the command by checking step inputs and deps.
 // It also updates the command inputs when fast deps is enabled.
-func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps []string) {
+func (b *Builder) depsFixCmd(ctx context.Context, step *Step, deps []string) {
 	stepInputs := step.def.Inputs(ctx) // use ToolInputs?
 	deps = step.def.ExpandedCaseSensitives(ctx, deps)
-	inputs, err := fixInputsByDeps(ctx, b, stepInputs, deps)
+	inputs, err := b.fixInputsByDeps(ctx, stepInputs, deps)
 	if err != nil {
 		clog.Warningf(ctx, "fix inputs by deps: %v", err)
 		step.cmd.Pure = false
@@ -191,7 +191,7 @@ func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps []string) {
 	step.cmd.Inputs = inputs
 }
 
-func depsCmd(ctx context.Context, b *Builder, step *Step) error {
+func (b *Builder) depsCmd(ctx context.Context, step *Step) error {
 	started := time.Now()
 	defer func() {
 		step.metrics.DepsScanTime = IntervalMetric(time.Since(started))
@@ -226,7 +226,7 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 	return nil
 }
 
-func depsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (b *Builder) depsAfterRun(ctx context.Context, step *Step) ([]string, error) {
 	ds, found := depsProcessors[step.cmd.Deps]
 	if !found {
 		if log.V(1) {
@@ -234,7 +234,7 @@ func depsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error)
 		}
 		// deps= is not set, but depfile= is set.
 		if step.cmd.Depfile != "" {
-			err := checkDepfile(ctx, b, step)
+			err := b.checkDepfile(ctx, step)
 			if err != nil {
 				return nil, err
 			}
@@ -248,7 +248,7 @@ func depsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error)
 	return deps, nil
 }
 
-func fixInputsByDeps(ctx context.Context, b *Builder, stepInputs, depsIns []string) ([]string, error) {
+func (b *Builder) fixInputsByDeps(ctx context.Context, stepInputs, depsIns []string) ([]string, error) {
 	ctx, span := trace.NewSpan(ctx, "fix-inputs-by-deps")
 	defer span.Close(nil)
 	span.SetAttr("deps-inputs", len(depsIns))
@@ -276,7 +276,7 @@ func fixInputsByDeps(ctx context.Context, b *Builder, stepInputs, depsIns []stri
 	return inputs, nil
 }
 
-func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
+func (b *Builder) checkDepfile(ctx context.Context, step *Step) error {
 	// need to write depfile on disk even if output_local_strategy skips downloading. b/355099718
 	err := b.hashFS.Flush(ctx, b.path.ExecRoot, []string{step.cmd.Depfile})
 	if err != nil {
@@ -287,14 +287,14 @@ func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
 	if err != nil {
 		return fmt.Errorf("failed to parse depfile %q: %w", step.cmd.Depfile, err)
 	}
-	err = checkDeps(ctx, b, step, deps)
+	err = b.checkDeps(ctx, step, deps)
 	if err != nil {
 		return fmt.Errorf("error in depfile %q: %w", step.cmd.Depfile, err)
 	}
 	return nil
 }
 
-func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error {
+func (b *Builder) checkDeps(ctx context.Context, step *Step, deps []string) error {
 	// TODO: implement check that deps output (target in depfile "<target>: <dependencyList>") matches build graph's output.
 
 	if len(step.cmd.Outputs) == 0 {

@@ -85,7 +85,7 @@ func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.
 	if cmd.Platform["OSFamily"] != "Windows" {
 		clog.Infof(ctx, "expand case sensitive includes")
 		fixFn = func(ctx context.Context, files []string) []string {
-			return expandCPPCaseSensitiveIncludes(ctx, b, files)
+			return b.expandCPPCaseSensitiveIncludes(ctx, files)
 		}
 	} else {
 		clog.Infof(ctx, "cmd platform=%q", cmd.Platform)
@@ -154,7 +154,7 @@ func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]str
 		deps = append(deps, in)
 	}
 
-	err := checkDeps(ctx, b, step, deps)
+	err := b.checkDeps(ctx, step, deps)
 	if err != nil {
 		return nil, fmt.Errorf("error in /showIncludes: %w", err)
 	}
@@ -282,7 +282,7 @@ func fixCaseSensitiveIncludes(ctx context.Context, files []string) []string {
 	return slices.Clip(newFiles)
 }
 
-func expandCPPCaseSensitiveIncludes(ctx context.Context, b *Builder, files []string) []string {
+func (b *Builder) expandCPPCaseSensitiveIncludes(ctx context.Context, files []string) []string {
 	clog.Infof(ctx, "expand cs %d", len(files))
 	seen := make(map[string]bool)
 	includeNames := make(map[string]bool)

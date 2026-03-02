@@ -22,6 +22,52 @@
       },
       "revId": "e43bf0990aa381646c3a9c28222f5ef8cc36c7d6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5a4175a0_4de6c50b",
+        "filename": "siso/main.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-02T07:11:10Z",
+      "side": 1,
+      "message": "Should it be user\u0027s problem if we failed to read their config?",
+      "range": {
+        "startLine": 76,
+        "startChar": 3,
+        "endLine": 77,
+        "endChar": 13
+      },
+      "revId": "e43bf0990aa381646c3a9c28222f5ef8cc36c7d6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5dd9567a_8da93173",
+        "filename": "siso/subcmd/collector/e2e/collector_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-02T07:11:10Z",
+      "side": 1,
+      "message": "Maybe we can check versions here as well somehow?",
+      "range": {
+        "startLine": 48,
+        "startChar": 1,
+        "endLine": 52,
+        "endChar": 2
+      },
+      "revId": "e43bf0990aa381646c3a9c28222f5ef8cc36c7d6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

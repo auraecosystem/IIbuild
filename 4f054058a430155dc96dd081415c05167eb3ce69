@@ -41,6 +41,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c0e2cc1c_059a1ad6",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-02T02:35:35Z",
+      "side": 1,
+      "message": "While it\u0027d be shorter, weaker reason is keeping it closer to the original C++ version, stronger reason is this order reads more correctly\n\n\"Rebase from input to destDir, using sourceRoot if necessary\"",
+      "parentUuid": "5f47173c_f28dbd8a",
+      "range": {
+        "startLine": 115,
+        "startChar": 16,
+        "endLine": 115,
+        "endChar": 66
+      },
+      "revId": "4f054058a430155dc96dd081415c05167eb3ce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "49471712_44e38f94",
@@ -64,6 +88,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce39d833_e5dce86a",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-02T02:35:35Z",
+      "side": 1,
+      "message": "Good catch. Already part of the codebase so this could be a followup",
+      "parentUuid": "49471712_44e38f94",
+      "range": {
+        "startLine": 120,
+        "startChar": 25,
+        "endLine": 120,
+        "endChar": 38
+      },
+      "revId": "4f054058a430155dc96dd081415c05167eb3ce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cd419c04_816acf43",
@@ -77,6 +125,30 @@
       "writtenOn": "2026-02-27T14:08:46Z",
       "side": 1,
       "message": "Maybe start it off with or condition, then check not second, then not first, and then you end up with the last option?",
+      "range": {
+        "startLine": 123,
+        "startChar": 1,
+        "endLine": 123,
+        "endChar": 62
+      },
+      "revId": "4f054058a430155dc96dd081415c05167eb3ce69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3c50fd3e_17a20613",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 123,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-02T02:35:35Z",
+      "side": 1,
+      "message": "Making it an OR would mean flipping into `!IsPathSourceAbsolute(input) || !IsPathSourceAbsolute(dest)` etc which I find more difficult to read, with the tradeoff that the else here becomes a bit wordy\n\ne.g. see how the original C++ uses inverted if https://source.chromium.org/gn/gn/+/main:src/gn/filesystem_utils.cc;l\u003d760-761;drc\u003d4526cdec9338674dfcc2a4b87cfe4b3231d046a9",
+      "parentUuid": "cd419c04_816acf43",
       "range": {
         "startLine": 123,
         "startChar": 1,

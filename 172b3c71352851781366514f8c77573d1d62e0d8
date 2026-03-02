@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "da693949_f8573481",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-02T07:32:56Z",
+      "side": 1,
+      "message": "nit: this part of the comment seems unnecessary.",
+      "range": {
+        "startLine": 230,
+        "startChar": 64,
+        "endLine": 231,
+        "endChar": 29
+      },
+      "revId": "172b3c71352851781366514f8c77573d1d62e0d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

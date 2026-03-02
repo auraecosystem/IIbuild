@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b5eec47c_680b0d76",
+        "filename": "gong/gn/build/graph/target.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-02T05:58:33Z",
+      "side": 1,
+      "message": "expansions ?",
+      "revId": "c462471cb9f36aca81775d338b1a9e69fa52852d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8cf3dbe9_e73bcef4",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-02T05:58:33Z",
+      "side": 1,
+      "message": "may need to escape?",
+      "revId": "c462471cb9f36aca81775d338b1a9e69fa52852d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0e89e818_e11369c1",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-02T05:58:33Z",
+      "side": 1,
+      "message": "need to escape?",
+      "revId": "c462471cb9f36aca81775d338b1a9e69fa52852d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c00e476_9f4e65f5",
+        "filename": "gong/gn/build/fs/source_dir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-02T07:23:58Z",
+      "side": 1,
+      "message": "not handle intermediate symlink dir?\nbetter to have comment about that?",
+      "revId": "1d8069226ecd690be049624dfc2e90030ff16c95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "09fde626_be75f58c",
+        "filename": "gong/gn/build/fs/source_dir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-02T07:23:58Z",
+      "side": 1,
+      "message": "can\u0027t use filepath.IsLocal ?",
+      "revId": "1d8069226ecd690be049624dfc2e90030ff16c95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5569349e_c0d95615",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 478,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-02T07:58:04Z",
+      "side": 1,
+      "message": "nit: this name can be easily interpreted as upload a batch, which feels more like an action rather than a struct, maybe uploadParams so that it reads more like a noun?",
+      "range": {
+        "startLine": 478,
+        "startChar": 5,
+        "endLine": 478,
+        "endChar": 16
+      },
+      "revId": "b3746e47d41242033215140a7bbf1eef6a5c5b2f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

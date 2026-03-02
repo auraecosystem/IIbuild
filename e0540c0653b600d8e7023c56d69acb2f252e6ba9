@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0cf022bc_eb7d8f19",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-02T05:49:15Z",
+      "side": 1,
+      "message": "is args good terminology for this?\n\nargs sounds like (target variable) Arguments passed to an action,\nhttps://gn.googlesource.com/gn/+/main/docs/reference.md#var_args\n\nit may be expansions of the tool?\nhttps://gn.googlesource.com/gn/+/main/docs/reference.md#expansions-for-tool-variables",
+      "revId": "e0540c0653b600d8e7023c56d69acb2f252e6ba9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa2132e0_943c4d86",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 171,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-02T09:08:29Z",
+      "side": 1,
+      "message": "Resolves?",
+      "range": {
+        "startLine": 171,
+        "startChar": 15,
+        "endLine": 171,
+        "endChar": 22
+      },
+      "revId": "207c4c4cdef91cfbf5821796ceb32ae4732d2b82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

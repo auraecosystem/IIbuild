@@ -33,6 +33,24 @@
       "message": "do we need to accept this?\n\n`c:foo` may be different from `c:\\foo`\n(`foo` at current directory of drive c:, not at root directory of drive c:)",
       "revId": "fd173de4f32169ddf9cc9a2663900926e30b9a7c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f71560a_9f40aff3",
+        "filename": "gong/gn/build/fs/filesystem_utils.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 215,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-02T08:45:46Z",
+      "side": 1,
+      "message": "Yeah, accepted in GN and is normalized https://source.chromium.org/gn/gn/+/main:src/gn/filesystem_utils_unittest.cc;l\u003d594;drc\u003d4526cdec9338674dfcc2a4b87cfe4b3231d046a9",
+      "parentUuid": "dce182e5_4267c00c",
+      "revId": "fd173de4f32169ddf9cc9a2663900926e30b9a7c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

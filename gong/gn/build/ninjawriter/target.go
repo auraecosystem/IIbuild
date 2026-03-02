@@ -7,6 +7,8 @@ package ninjawriter
 import (
 	"fmt"
 	"io"
+	"maps"
+	"slices"
 	"strings"
 
 	"go.chromium.org/build/gong/gn/build/environment"
@@ -75,9 +77,27 @@ func WriteTarget(w io.Writer, t *graph.Target, buildSettings *environment.BuildS
 			}
 		}
 
-		_, err = fmt.Fprint(w, "\n")
+		_, err = fmt.Fprintln(w)
 		if err != nil {
 			return err
+		}
+
+		for _, k := range slices.Sorted(maps.Keys(action.Args)) {
+			_, err := fmt.Fprintf(w, "  %s =", k)
+			if err != nil {
+				return err
+			}
+			v := action.Args[k]
+			if v != "" {
+				_, err = fmt.Fprintf(w, " %s", v)
+				if err != nil {
+					return err
+				}
+			}
+			_, err = fmt.Fprintln(w)
+			if err != nil {
+				return err
+			}
 		}
 	}
 	return nil

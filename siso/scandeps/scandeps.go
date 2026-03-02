@@ -146,7 +146,11 @@ func (s *ScanDeps) Scan(ctx context.Context, execRoot string, req Request) (_ []
 	// framework, or some system include dirs may also use precomputed tree
 	// if precomputed tree is defined for the dir (in addDir later).
 
-	scanner := s.fs.scanner(ctx, execRoot, s.inputDeps, precomputedTrees)
+	scanner := s.fs.scanner(ctx, scanParams{
+		execRoot:         execRoot,
+		inputDeps:        s.inputDeps,
+		precomputedTrees: precomputedTrees,
+	})
 	defer scanner.Close()
 	scanner.setMacros(req.Defines)
 

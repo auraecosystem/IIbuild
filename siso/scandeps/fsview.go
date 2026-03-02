@@ -60,11 +60,11 @@ type fsview struct {
 	pathbuf bytes.Buffer
 }
 
-func (fv *fsview) reset(fs *filesystem, execRoot string, inputDeps map[string][]string, precomputedTrees []string) {
+func (fv *fsview) reset(fs *filesystem, params scanParams) {
 	fv.fs = fs
-	fv.execRoot = execRoot
-	fv.inputDeps = inputDeps
-	fv.precomputedTrees = precomputedTrees
+	fv.execRoot = params.execRoot
+	fv.inputDeps = params.inputDeps
+	fv.precomputedTrees = params.precomputedTrees
 	fv.searchPaths = fv.searchPaths[:0]
 	fv.quotePaths = fv.quotePaths[:0]
 	fv.frameworkPaths = fv.frameworkPaths[:0]

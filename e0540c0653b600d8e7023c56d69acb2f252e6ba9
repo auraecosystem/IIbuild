@@ -16,6 +16,24 @@
       "message": "is args good terminology for this?\n\nargs sounds like (target variable) Arguments passed to an action,\nhttps://gn.googlesource.com/gn/+/main/docs/reference.md#var_args\n\nit may be expansions of the tool?\nhttps://gn.googlesource.com/gn/+/main/docs/reference.md#expansions-for-tool-variables",
       "revId": "e0540c0653b600d8e7023c56d69acb2f252e6ba9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "80df9bc1_ea39ccef",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-02T05:54:28Z",
+      "side": 1,
+      "message": "Ah, yeah not good to overload arg naming here\n\nRenamed to expansions",
+      "parentUuid": "0cf022bc_eb7d8f19",
+      "revId": "e0540c0653b600d8e7023c56d69acb2f252e6ba9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

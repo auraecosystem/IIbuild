@@ -75,7 +75,7 @@ rule cc
 	}
 
 	var buf bytes.Buffer
-	err = WriteToolchain(&buf, tc)
+	err = WriteToolchain(&buf, tc, nil)
 	if err != nil {
 		t.Fatalf("WriteToolchain()=%v; want nil err", err)
 	}

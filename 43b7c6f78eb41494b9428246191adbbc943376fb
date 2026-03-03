@@ -16,6 +16,24 @@
       "message": "Add explanation why we flatten the fields.",
       "revId": "43b7c6f78eb41494b9428246191adbbc943376fb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4771acb8_9370686d",
+        "filename": "siso/build/ninjabuild/proto/deps_log_record.proto",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-03T08:19:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3fe826f2_33b2ca7b",
+      "revId": "43b7c6f78eb41494b9428246191adbbc943376fb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

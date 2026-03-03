@@ -16,6 +16,24 @@
       "message": "update comment?",
       "revId": "4f03b6cf9226d3eab8fcafdca21648751ef2eb02",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "47c9d2c8_dd4bec21",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-03T08:12:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f6577fa9_4ed617bc",
+      "revId": "4f03b6cf9226d3eab8fcafdca21648751ef2eb02",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

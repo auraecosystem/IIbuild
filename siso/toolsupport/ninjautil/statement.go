@@ -66,10 +66,20 @@ func isStatement(buf []byte, i int, name []byte) (int, bool) {
 	if !bytes.HasPrefix(buf[i:], name) {
 		return -1, false
 	}
+	if i+len(name) >= len(buf) {
+		return -1, false
+	}
 	ch := buf[i+len(name)]
 	switch ch {
 	case ' ', '\t':
 		return i + len(name) + 1, true
+	case '$':
+		if i+len(name)+1 < len(buf) {
+			nch := buf[i+len(name)+1]
+			if nch == '\n' || nch == '\r' {
+				return i + len(name) + 1, true
+			}
+		}
 	}
 	return -1, false
 }

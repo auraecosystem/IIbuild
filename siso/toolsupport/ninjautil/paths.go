@@ -151,3 +151,26 @@ func (p *pathParser) pipeAt() bool {
 	}
 	return false
 }
+
+// identStrict returns a next identifier, but skipping only literal whitespace and escaped newlines.
+func (p *pathParser) identStrict() ([]byte, error) {
+	for {
+		p.pos += skipBytesAny(p.buf[p.pos:], p.whitespaceChar)
+		if bytes.HasPrefix(p.buf[p.pos:], []byte("$\n")) {
+			p.pos += 2
+			continue
+		}
+		if bytes.HasPrefix(p.buf[p.pos:], []byte("$\r\n")) {
+			p.pos += 3
+			continue
+		}
+		break
+	}
+	if len(p.buf[p.pos:]) == 0 {
+		return nil, fmt.Errorf("no ident")
+	}
+	buf := p.buf[p.pos:]
+	e := skipBytesAny(buf, varnameChar)
+	p.pos += e
+	return buf[:e], nil
+}

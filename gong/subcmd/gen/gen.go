@@ -11,6 +11,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"strings"
 
 	"github.com/google/subcommands"
 
@@ -18,6 +19,7 @@ import (
 	"go.chromium.org/build/gong/gn/build"
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/graph"
+	"go.chromium.org/build/gong/gn/build/ninjawriter"
 	"go.chromium.org/build/gong/ui"
 )
 
@@ -64,17 +66,84 @@ func (h *Command) genOneDir(dir string) error {
 		}
 	}
 
+	// Collect subninjas to include in the root build.ninja.
+	var rootSubninjas []string
+
 	for tcLabel, targets := range targetsByToolchain {
 		tc, ok := toolchains[tcLabel]
 		if !ok {
 			return fmt.Errorf("couldn't find toolchain %s", tcLabel.UserVisibleString(false))
 		}
-		// TODO: write this toolchain out.
-		fmt.Fprintf(os.Stderr, "DEBUG: need to write out toolchain %s and its %d targets\n",
-			tc.Label().UserVisibleString(false), len(targets))
+
+		// Toolchains form their own subdirectories if they are not the default toolchain.
+		// For simplicity we'll just write every toolchain to its own file.
+		tcName := tcLabel.Name
+		if tcLabel.Dir.Path() != "//build/" {
+			// e.g. //build:rust -> rust
+			tcName = fmt.Sprintf("%s_%s", tcLabel.Dir.Path(), tcLabel.Name)
+			// Need to sanitize the toolchain name for a file path.
+			// Just a simple hack for now: replace slashes with underscores.
+			// It would be better to use GN's toolchain output dir semantics later.
+			tcName = strings.ReplaceAll(tcName, "/", "_")
+			tcName = strings.ReplaceAll(tcName, ":", "_")
+		}
+
+		tcNinjaPath := fmt.Sprintf("%s/toolchain_%s.ninja", dir, tcName)
+		tcFile, err := os.Create(tcNinjaPath)
+		if err != nil {
+			return fmt.Errorf("failed to create toolchain %s: %w", tcNinjaPath, err)
+		}
+
+		var tcSubninjas []string
+		for _, t := range targets {
+			// E.g. //hello_world/src:hello_world -> obj/hello_world/src/hello_world.ninja
+			// Note: GN's target output paths are a bit more complex. This is a simplified version
+			// that uses the label directory without the leading '//'
+			relDir := strings.TrimPrefix(t.Label().Dir.Path(), "//")
+			targetNinjaRel := fmt.Sprintf("obj/%s%s.ninja", relDir, t.Label().Name)
+			targetNinjaPath := fmt.Sprintf("%s/%s", dir, targetNinjaRel)
+
+			if err := os.MkdirAll(fmt.Sprintf("%s/obj/%s", dir, relDir), 0755); err != nil {
+				return fmt.Errorf("failed to create target dir: %w", err)
+			}
+			tFile, err := os.Create(targetNinjaPath)
+			if err != nil {
+				return fmt.Errorf("failed to create target %s: %w", targetNinjaPath, err)
+			}
+
+			if err := ninjawriter.WriteTarget(tFile, t, &setup.BuildSettings); err != nil {
+				tFile.Close()
+				return fmt.Errorf("failed to write target %s: %w", t.Label().UserVisibleString(false), err)
+			}
+			tFile.Close()
+			tcSubninjas = append(tcSubninjas, targetNinjaRel)
+		}
+
+		if err := ninjawriter.WriteToolchain(tcFile, tc); err != nil {
+			tcFile.Close()
+			return fmt.Errorf("failed to write toolchain ninja: %w", err)
+		}
+
+		for _, subninja := range tcSubninjas {
+			fmt.Fprintf(tcFile, "subninja %s\n", subninja)
+		}
+		tcFile.Close()
+
+		rootSubninjas = append(rootSubninjas, fmt.Sprintf("toolchain_%s.ninja", tcName))
 	}
 
-	return fmt.Errorf("genOneDir not implemented. setup: %v", setup)
+	buildNinjaPath := fmt.Sprintf("%s/build.ninja", dir)
+	buildFile, err := os.Create(buildNinjaPath)
+	if err != nil {
+		return fmt.Errorf("failed to create build.ninja: %w", err)
+	}
+	defer buildFile.Close()
+
+	for _, subninja := range rootSubninjas {
+		fmt.Fprintf(buildFile, "subninja %s\n", subninja)
+	}
+
+	return nil
 }
 
 func (h *Command) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcommands.ExitStatus {

@@ -125,6 +125,7 @@ func (t *Target) DeclareTool(outDir fs.SourceDir, tool string, source fs.SourceF
 // dependency has been resolved.
 type LabelTargetPair struct {
 	// Label is the label of the dependency.
+	// Label is the label of the dependency.
 	Label environment.Label
 	// Origin is the parse node where this dependency was defined.
 	Origin parse.Node

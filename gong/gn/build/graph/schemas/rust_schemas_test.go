@@ -34,7 +34,12 @@ type fakeResolverData struct {
 }
 
 func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
+	buildDir, _ := fs.MakeSourceDir("//out/")
 	return graph.ResolverContext{
+		BuildSettings: &environment.BuildSettings{
+			RootPath: "/usr/src",
+			BuildDir: buildDir,
+		},
 		LabelKeyedStringMapFor: func(varName string) (map[environment.Label]string, error) {
 			if v, ok := data.labelKeyedStringMap[varName]; ok {
 				return v, nil
@@ -122,9 +127,10 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 					Inputs:     []fs.SourceFile{mustSourceFile(t, "//src/lib.rs")},
 					OutputName: "libfoo.rlib",
 					Expansions: map[string]string{
-						"crate_name": "foo",
-						"crate_type": "rlib",
-						"externs":    "",
+						"crate_name":     "foo",
+						"crate_type":     "rlib",
+						"externs":        "",
+						"target_out_dir": "obj/",
 					},
 				},
 			},
@@ -160,9 +166,10 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 					},
 					OutputName: "libfoo.rlib",
 					Expansions: map[string]string{
-						"crate_name": "foo",
-						"crate_type": "rlib",
-						"externs":    "",
+						"crate_name":     "foo",
+						"crate_type":     "rlib",
+						"externs":        "",
+						"target_out_dir": "obj/",
 					},
 				},
 			},
@@ -208,9 +215,10 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 					},
 					OutputName: "libfoo.rlib",
 					Expansions: map[string]string{
-						"crate_name": "foo",
-						"crate_type": "rlib",
-						"externs":    "--extern bar=//out/obj/bar.rlib",
+						"crate_name":     "foo",
+						"crate_type":     "rlib",
+						"externs":        "--extern bar=obj/bar.rlib",
+						"target_out_dir": "obj/",
 					},
 				},
 			},

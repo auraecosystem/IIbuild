@@ -321,6 +321,14 @@ func (s *Scope) CheckForUnusedVars() error {
 	return nil
 }
 
+// MarkAllUsed marks all variables in the current scope as having been used.
+func (s *Scope) MarkAllUsed() {
+	for ident, record := range s.values {
+		record.used = true
+		s.values[ident] = record
+	}
+}
+
 // checkCurrentScopeValuesEqual returns true if the values in the current scope are the same as all
 // values in the given scope, without going to the parent scopes. Returns false if not.
 func (s *Scope) checkCurrentScopeValuesEqual(other *Scope) bool {

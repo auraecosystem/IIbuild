@@ -54,6 +54,7 @@ func NewConfig(dir fs.SourceDir, scope *resolve.Scope, toolchain environment.Lab
 		},
 	}
 
+	blockScope.MarkAllUsed()
 	err := blockScope.CheckForUnusedVars()
 	if err != nil {
 		return nil, err

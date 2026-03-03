@@ -131,8 +131,12 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 			if alias, ok := aliasedDeps[dep.Label]; ok {
 				depCrateName = alias
 			}
-			// TODO: maybe it's not filename? see test files for why this seems wrong.
-			externs = append(externs, fmt.Sprintf("--extern %s=%s", depCrateName, rustLib.OutputRlib.Filename()))
+			// Need to rebase output paths so they're relative to the build directory.
+			rebasedOutput, err := fs.RebasePath(rustLib.OutputRlib.Filename(), ctx.BuildSettings.BuildDir, ctx.BuildSettings.RootPath)
+			if err != nil {
+				return nil, err
+			}
+			externs = append(externs, fmt.Sprintf("--extern %s=%s", depCrateName, rebasedOutput))
 		}
 	}
 
@@ -151,9 +155,10 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 		allInputs,
 		outputName,
 		map[string]string{
-			"crate_name": crateName,
-			"crate_type": crateType,
-			"externs":    strings.Join(externs, " "),
+			"crate_name":     crateName,
+			"crate_type":     crateType,
+			"externs":        strings.Join(externs, " "),
+			"target_out_dir": "obj/" + strings.TrimPrefix(ctx.Label.Dir.Path(), "//"),
 		},
 	)
 	if err != nil {

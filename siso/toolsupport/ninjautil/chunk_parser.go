@@ -476,11 +476,26 @@ func (ch *chunk) buildGraphInChunk(ctx context.Context, state *State, fileState 
 
 // parseName parses name for variable etc in buf[s:e].
 func (ch *chunk) parseName(s, e int) ([]byte, error) {
-	name := ch.buf[s:e]
-	name = bytes.TrimSpace(name)
-	// need to validate?
-	if len(name) == 0 {
+	b := ch.buf[s:e]
+	// 1. Skip leading and trailing line continuations and whitespace.
+	b = bytes.ReplaceAll(b, []byte("$\r\n"), nil)
+	b = bytes.ReplaceAll(b, []byte("$\n"), nil)
+	b = bytes.TrimSpace(b)
+
+	if len(b) == 0 {
 		return nil, fmt.Errorf("missing name")
+	}
+
+	// 2. Ensure it is a single identifier with valid characters.
+	fields := bytes.Fields(b)
+	if len(fields) > 1 {
+		return nil, fmt.Errorf("unexpected character after identifier: %q", fields[1])
+	}
+	name := fields[0]
+	for _, c := range name {
+		if !varnameChar.contains(c) {
+			return nil, fmt.Errorf("invalid character in identifier: %c", c)
+		}
 	}
 	return name, nil
 }

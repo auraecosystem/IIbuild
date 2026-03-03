@@ -66,10 +66,12 @@ func isStatement(buf []byte, i int, name []byte) (int, bool) {
 	if !bytes.HasPrefix(buf[i:], name) {
 		return -1, false
 	}
-	ch := buf[i+len(name)]
-	switch ch {
-	case ' ', '\t':
-		return i + len(name) + 1, true
+	v := i + len(name)
+	// If the next position after `name` contains a valid character, then `name`
+	// is just a prefix for a larger word and should not be treated as a
+	// statement keyword
+	if v < len(buf) && varnameChar.contains(buf[v]) {
+		return -1, false
 	}
-	return -1, false
+	return v, true
 }

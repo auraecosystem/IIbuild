@@ -61,15 +61,23 @@ func (s statementType) String() string {
 }
 
 // isStatement checks buf[i:] is a statement for name, and
-// returns position after name if so.
+// returns position after name (and potentially one separator character) if so.
 func isStatement(buf []byte, i int, name []byte) (int, bool) {
 	if !bytes.HasPrefix(buf[i:], name) {
 		return -1, false
 	}
-	ch := buf[i+len(name)]
-	switch ch {
-	case ' ', '\t':
-		return i + len(name) + 1, true
+	v := i + len(name)
+	// If the next position after `name` contains a valid character, then `name`
+	// is just a prefix for a larger word and should not be treated as a
+	// statement
+	if v < len(buf) && varnameChar.contains(buf[v]) {
+		return -1, false
 	}
-	return -1, false
+	// Skip one space or tab if present. Do not skip '$', '\n', or '\r' here, as
+	// they are part of the statement syntax (e.g. line continuations) that
+	// subsequent parsers like parseName need to handle.
+	if v < len(buf) && (buf[v] == ' ' || buf[v] == '\t') {
+		return v + 1, true
+	}
+	return v, true
 }

@@ -10,7 +10,10 @@ import (
 	"errors"
 	"flag"
 	"fmt"
+	"maps"
 	"os"
+	"strings"
+	"time"
 
 	"github.com/google/subcommands"
 
@@ -18,6 +21,7 @@ import (
 	"go.chromium.org/build/gong/gn/build"
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/graph"
+	"go.chromium.org/build/gong/gn/build/ninjawriter"
 	"go.chromium.org/build/gong/ui"
 )
 
@@ -41,40 +45,47 @@ func (h *Command) SetFlags(f *flag.FlagSet) {
 }
 
 func (h *Command) genOneDir(dir string) error {
+	start := time.Now()
+
 	setup := build.NewSetup()
 	if err := setup.DoSetup(dir, true, &h.CommonFlags); err != nil {
 		return err
 	}
 
 	toolchains := make(map[environment.Label]*graph.Toolchain)
-	targetsByToolchain := make(map[environment.Label][]*graph.Target)
+	ninjaRulesByToolchain := make(map[environment.Label][]string)
 	for item, err := range setup.Items() {
 		if err != nil {
 			return fmt.Errorf("build failed: %w", err)
 		}
 		switch i := item.(type) {
 		case *graph.Target:
-			// TODO: write this target's subninja out.
-			fmt.Fprintf(os.Stderr, "DEBUG: collected target %s\n", i.Label().UserVisibleString(true))
-			// Bucket this target by toolchain, so that when we write toolchains we can reference the subninjas.
+			var sb strings.Builder
+			if err := ninjawriter.WriteTarget(&sb, i, &setup.BuildSettings); err != nil {
+				return fmt.Errorf("write target failed: %w", err)
+			}
 			tcLabel := i.Label().ToolchainLabel()
-			targetsByToolchain[tcLabel] = append(targetsByToolchain[tcLabel], i)
+			ninjaRulesByToolchain[tcLabel] = append(ninjaRulesByToolchain[tcLabel], sb.String())
 		case *graph.Toolchain:
 			toolchains[i.Label()] = i
 		}
 	}
 
-	for tcLabel, targets := range targetsByToolchain {
-		tc, ok := toolchains[tcLabel]
-		if !ok {
-			return fmt.Errorf("couldn't find toolchain %s", tcLabel.UserVisibleString(false))
-		}
-		// TODO: write this toolchain out.
-		fmt.Fprintf(os.Stderr, "DEBUG: need to write out toolchain %s and its %d targets\n",
-			tc.Label().UserVisibleString(false), len(targets))
+	if err := ninjawriter.WriteNinjaFiles(toolchains, ninjaRulesByToolchain, &setup.BuildSettings); err != nil {
+		return fmt.Errorf("write ninja files failed: %w", err)
 	}
 
-	return fmt.Errorf("genOneDir not implemented. setup: %v", setup)
+	elapsed := time.Since(start)
+	targetsCollected := 0
+	for ninjaRules := range maps.Values(ninjaRulesByToolchain) {
+		targetsCollected += len(ninjaRules)
+	}
+	// TODO: get count of loaded files from fs.InputFileManager somehow?
+	// TODO: color?
+	fmt.Printf(`Done. Made %d targets from ?? files in %dms`, targetsCollected, elapsed.Milliseconds())
+	fmt.Println()
+
+	return nil
 }
 
 func (h *Command) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcommands.ExitStatus {

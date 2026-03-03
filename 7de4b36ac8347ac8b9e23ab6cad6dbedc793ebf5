@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "725550d4_aeedaec2",
+        "filename": "siso/toolsupport/ninjautil/statement.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-03T05:07:39Z",
+      "side": 1,
+      "message": "should fail if $ doesn\u0027t follow \\n ?",
+      "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

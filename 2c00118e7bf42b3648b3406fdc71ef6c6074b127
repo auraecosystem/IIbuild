@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d708fb58_7bde205a",
+        "filename": "siso/build/ninjabuild/proto/deps_log_record.proto",
+        "patchSetId": 2
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-03T08:21:10Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Spellchecker: \"nexted\" is a possible misspelling of \"nested\" or \"texted\".\n\nTo bypass Spellchec...\n\n\"nexted\" is a possible misspelling of \"nested\" or \"texted\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER",
+      "range": {
+        "startLine": 11,
+        "startChar": 14,
+        "endLine": 11,
+        "endChar": 20
+      },
+      "revId": "2c00118e7bf42b3648b3406fdc71ef6c6074b127",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

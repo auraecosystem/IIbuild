@@ -16,6 +16,24 @@
       "message": "should fail if $ doesn\u0027t follow \\n ?",
       "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cd73c546_b11f6ad2",
+        "filename": "siso/toolsupport/ninjautil/statement.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 3589388
+      },
+      "writtenOn": "2026-03-03T20:19:24Z",
+      "side": 1,
+      "message": "Thanks for catching that. I tested with ninja, and found `rule$ foo` fails to parse.\n\nWith some more experimentation I found that `$\\t`, empty names, and multiple names fail when parsed by ninja, so I modified the test to include all these additional cases to ensure they fail when parsed by siso.\n\nThese cases are more complicated than the original issue suggested, so I changed `isStatement` from an \"allow list\" pattern to a \"block list\" pattern. Now `isStatement` checks if `name` is fully present in the buffer, and fails if it contains additional valid characters indicating it is more than the intended name (eg \"rulefoo\" instead of just \"rule\"). It still processes the following space/tab the same as before this CL.\n\nThe validation of newlines is the responsibility of `parseName`, which has been modified to trim escapted newlines in addition to just whitespace, and confirm the name has valid characters. This seems to track with ninja\u0027s documentation about the escape character (https://ninja-build.org/manual.html#ref_lexer).\n\nThese changes pass tests, but I\u0027m not sure about the full coverage of those tests for all ninja file expectations.\n\nWDYT?",
+      "parentUuid": "725550d4_aeedaec2",
+      "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

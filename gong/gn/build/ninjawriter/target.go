@@ -7,7 +7,9 @@ package ninjawriter
 import (
 	"fmt"
 	"io"
+	iofs "io/fs"
 	"maps"
+	"os"
 	"slices"
 	"strings"
 
@@ -16,15 +18,68 @@ import (
 	"go.chromium.org/build/gong/gn/build/graph"
 )
 
-// WriteTarget is a rudimentary stub implementation of writing a ninja build target out.
-//
-// It is nowhere near "correct" if the definition is "replicate C++ GN's outputs",
-// but is enough to help gong in its current incarnation write working Ninja files.
-//
-// (To resolve this, one thing we need is for Builder to stop hardcoding target outdirs.
-// Instead some of that logic will likely need to move to this package. After all, where
-// outputs should go can be thought of as an implementation detail of ninjawriter.)
-func WriteTarget(w io.Writer, t *graph.Target, buildSettings *environment.BuildSettings) error {
+// WriteTarget writes a ninja rule for the target to the given writer. If a subninja is neeed
+// for compiler flag scoping, buildDirFS will be written to.
+func WriteTarget(w io.Writer, buildDirFS iofs.FS, t *graph.Target, buildSettings *environment.BuildSettings) error {
+	targetLabel := t.Label()
+
+	// TODO: this is a hack that naively assumes all targets are either phony or binary.
+	// obviously this is not correct and is only going to work for very simple builds.
+	if len(t.Resolution.Actions) == 0 {
+		var outputPaths []string
+		for _, output := range t.Resolution.Metadata.Outputs() {
+			// TODO: need to port OutputFile so that output path can easily be obtained from SourceFile?
+			outputRel, err := fs.RebasePath(output.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+			if err != nil {
+				return fmt.Errorf("failed to determine input %s outpath: %w", targetLabel.UserVisibleString(true), err)
+			}
+			outputPaths = append(outputPaths, outputRel)
+		}
+		_, err := fmt.Fprintf(w, "build phony/%s: phony %s", targetLabel.Name, strings.Join(outputPaths, " "))
+		if err != nil {
+			return err
+		}
+	} else {
+		outDir, err := buildSettings.BuildDir.ResolveRelativeDir("obj/" + targetLabel.Dir.Path())
+		if err != nil {
+			return fmt.Errorf("failed to determine target %s outdir: %w", targetLabel.UserVisibleString(true), err)
+		}
+		targetNinjaFile, err := outDir.ResolveRelativeFile(fmt.Sprintf("%s.ninja", targetLabel.Name))
+		if err != nil {
+			return fmt.Errorf("failed to determine target %s ninjafile: %w", targetLabel.UserVisibleString(true), err)
+		}
+
+		outDirAbs := buildSettings.FullDirPath(outDir)
+		if err := os.MkdirAll(outDirAbs, 0755); err != nil {
+			return fmt.Errorf("failed to create target dir: %w", err)
+		}
+
+		targetNinjaAbs := buildSettings.FullPath(targetNinjaFile)
+		subninjaFile, err := os.Create(targetNinjaAbs)
+		if err != nil {
+			return fmt.Errorf("failed to create target %s: %w", targetNinjaAbs, err)
+		}
+		defer subninjaFile.Close()
+
+		if err := writeBinaryTarget(subninjaFile, t, buildSettings); err != nil {
+			return fmt.Errorf("failed to write target %s: %w", targetLabel.UserVisibleString(true), err)
+		}
+
+		// TODO: need to port OutputFile so that output path can easily be obtained from SourceFile?
+		targetNinjaRel, err := fs.RebasePath(targetNinjaFile.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+		if err != nil {
+			return fmt.Errorf("failed to determine target %s relpath: %w", targetLabel.UserVisibleString(true), err)
+		}
+		_, err = fmt.Fprintf(w, "subninja %s", targetNinjaRel)
+		if err != nil {
+			return err
+		}
+	}
+
+	return nil
+}
+
+func writeBinaryTarget(w io.Writer, t *graph.Target, buildSettings *environment.BuildSettings) error {
 	for _, action := range t.Resolution.Actions {
 		var inputPaths []string
 		var implicitDeps []string

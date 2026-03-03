@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3fe826f2_33b2ca7b",
+        "filename": "siso/build/ninjabuild/proto/deps_log_record.proto",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-03T08:17:33Z",
+      "side": 1,
+      "message": "Add explanation why we flatten the fields.",
+      "revId": "43b7c6f78eb41494b9428246191adbbc943376fb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

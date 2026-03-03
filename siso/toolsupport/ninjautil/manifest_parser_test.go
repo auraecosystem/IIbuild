@@ -657,3 +657,59 @@ build out2: echo_space
 		t.Errorf("out2 command=%q; want=%q", command, want)
 	}
 }
+
+func TestParser_Rule_EscapedNewline(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+	ninjaContent := `
+rule $
+  rule_with_space
+  command = echo $in > $out
+rule$
+  rule_without_space
+  command = echo $in > $out
+build out1: rule_with_space in
+build out2: rule_without_space in
+`
+	err := os.WriteFile(filepath.Join(dir, "input"), []byte(ninjaContent), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = os.WriteFile(filepath.Join(dir, "in"), []byte("input"), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	state := NewState()
+	p := NewManifestParser(state)
+	p.SetWd(dir)
+	err = p.Load(ctx, "input")
+	if err != nil {
+		t.Fatalf("Load %v", err)
+	}
+	for _, tc := range []struct {
+		target   string
+		wantRule string
+	}{
+		{
+			target:   "out1",
+			wantRule: "rule_with_space",
+		},
+		{
+			target:   "out2",
+			wantRule: "rule_without_space",
+		},
+	} {
+		node, ok := state.LookupNodeByPath(tc.target)
+		if !ok {
+			t.Fatalf("missing %s", tc.target)
+		}
+		edge, ok := node.InEdge()
+		if !ok {
+			t.Fatalf("no inEdge for %s", tc.target)
+		}
+		if edge.RuleName() != tc.wantRule {
+			t.Errorf("RuleName=%q; want=%q", edge.RuleName(), tc.wantRule)
+		}
+	}
+}

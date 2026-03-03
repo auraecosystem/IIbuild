@@ -476,11 +476,10 @@ func (ch *chunk) buildGraphInChunk(ctx context.Context, state *State, fileState 
 
 // parseName parses name for variable etc in buf[s:e].
 func (ch *chunk) parseName(s, e int) ([]byte, error) {
-	name := ch.buf[s:e]
-	name = bytes.TrimSpace(name)
-	// need to validate?
-	if len(name) == 0 {
-		return nil, fmt.Errorf("missing name")
+	pp := newPathParser(ch.buf[s:e])
+	name, err := pp.ident()
+	if err != nil {
+		return nil, err
 	}
 	return name, nil
 }

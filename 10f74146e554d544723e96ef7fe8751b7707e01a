@@ -1,0 +1,123 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "92f5288b_e554c493",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-04T04:20:45Z",
+      "side": 1,
+      "message": "check error of close for writing",
+      "revId": "10f74146e554d544723e96ef7fe8751b7707e01a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "03615326_225a5e6f",
+        "filename": "gong/gn/build/ninjawriter/writer.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-04T04:20:45Z",
+      "side": 1,
+      "message": "ninjawriter.WriteNinjaFiles seems stutter?\ngo/go-style/decisions#repetition",
+      "revId": "10f74146e554d544723e96ef7fe8751b7707e01a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "218f1ea1_fed9b6a4",
+        "filename": "gong/gn/build/ninjawriter/writer.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-04T04:20:45Z",
+      "side": 1,
+      "message": "order of range on map is flaky.\nis it ok?",
+      "revId": "10f74146e554d544723e96ef7fe8751b7707e01a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "03d61140_e827b67e",
+        "filename": "gong/gn/build/ninjawriter/writer.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-04T04:20:45Z",
+      "side": 1,
+      "message": "check error of close for writing.",
+      "revId": "10f74146e554d544723e96ef7fe8751b7707e01a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "272ae634_8ddf7654",
+        "filename": "gong/gn/build/ninjawriter/writer.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-04T04:20:45Z",
+      "side": 1,
+      "message": "check error of close for writing",
+      "revId": "10f74146e554d544723e96ef7fe8751b7707e01a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1db980bf_64803bd6",
+        "filename": "gong/subcmd/gen/gen.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-04T04:20:45Z",
+      "side": 1,
+      "message": "do we need to pass string to WriteNinjaFiles?\ncan\u0027t we pass *graph.Target, so writing in WriteNinjaFiles?",
+      "revId": "10f74146e554d544723e96ef7fe8751b7707e01a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c751abbb_916aefcf",
+        "filename": "gong/subcmd/gen/gen.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-04T04:20:45Z",
+      "side": 1,
+      "message": "why not use fmt.Printf(\"Done ... \\n\",\n?",
+      "revId": "10f74146e554d544723e96ef7fe8751b7707e01a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

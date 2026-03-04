@@ -70,6 +70,24 @@
       "parentUuid": "d3bdd1e8_e483cade",
       "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "36aa8dbe_de2aad7b",
+        "filename": "siso/toolsupport/ninjautil/statement.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-04T01:36:26Z",
+      "side": 1,
+      "message": "do you want to include that in this CL\nor\ngo with https://crrev.com/c/7631135 ?",
+      "parentUuid": "d9acef4f_a8e74c83",
+      "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

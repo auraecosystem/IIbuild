@@ -20,6 +20,7 @@ type Target struct {
 	ItemInfo
 	Schema     *Schema
 	Values     map[string]ProcessedValue
+	Configs    []*Config
 	Resolution Resolution
 }
 
@@ -131,4 +132,14 @@ type LabelTargetPair struct {
 	// Target is the resolved target. This may be nil if the target has not
 	// been resolved yet.
 	Target *Target
+}
+
+// ResolvedValues computes the merged ConfigValues containing this target's values and its sub-configs.
+func (t *Target) ResolvedValues() (*ConfigValues, error) {
+	merged := &ConfigValues{}
+	if err := merged.AppendConfigs(t.Configs); err != nil {
+		return nil, err
+	}
+	merged.AppendProcessedValues(t.Values)
+	return merged, nil
 }

@@ -31,6 +31,7 @@ type fakeResolverData struct {
 	sourceFiles         map[string]fs.SourceFile
 	sourceFileLists     map[string][]fs.SourceFile
 	resolvedDeps        []graph.Resolution
+	configValues        *graph.ConfigValues
 }
 
 func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
@@ -80,6 +81,12 @@ func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
 				}
 			}
 		},
+		ResolvedConfigValues: func() (*graph.ConfigValues, error) {
+			if data.configValues != nil {
+				return data.configValues, nil
+			}
+			return &graph.ConfigValues{}, nil
+		},
 	}
 }
 
@@ -125,6 +132,8 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 						"crate_name": "foo",
 						"crate_type": "rlib",
 						"externs":    "",
+						"rustflags":  "",
+						"rustdeps":   "",
 					},
 				},
 			},
@@ -163,6 +172,8 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 						"crate_name": "foo",
 						"crate_type": "rlib",
 						"externs":    "",
+						"rustflags":  "",
+						"rustdeps":   "",
 					},
 				},
 			},
@@ -211,6 +222,8 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 						"crate_name": "foo",
 						"crate_type": "rlib",
 						"externs":    "--extern bar=//out/obj/bar.rlib",
+						"rustflags":  "",
+						"rustdeps":   "",
 					},
 				},
 			},

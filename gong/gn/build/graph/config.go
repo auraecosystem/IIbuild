@@ -20,6 +20,8 @@ import (
 // flags.
 type Config struct {
 	ItemInfo
+	Values         map[string]ProcessedValue
+	resolvedValues *ConfigValues
 }
 
 // CompatibleWith checks whether the other item is also a *Config.
@@ -46,12 +48,22 @@ func NewConfig(dir fs.SourceDir, scope *resolve.Scope, toolchain environment.Lab
 		return nil, err
 	}
 
-	// TODO: stub impl, need to store the values (cflags, etc)
 	cfg := &Config{
 		ItemInfo: ItemInfo{
 			label:       label,
 			definedFrom: call,
 		},
+		Values: make(map[string]ProcessedValue),
+	}
+
+	for varName, targetVar := range configVars {
+		if val := blockScope.Value(varName, true); val != nil {
+			processed, err := targetVar.Process(label, val)
+			if err != nil {
+				return nil, err
+			}
+			cfg.Values[varName] = processed
+		}
 	}
 
 	err := blockScope.CheckForUnusedVars()
@@ -59,4 +71,38 @@ func NewConfig(dir fs.SourceDir, scope *resolve.Scope, toolchain environment.Lab
 		return nil, err
 	}
 	return cfg, nil
+}
+
+// Resolve computes the merged ConfigValues containing this config's values and its sub-configs.
+func (c *Config) Resolve(configDeps []*Config) (*ConfigValues, error) {
+	if c.resolvedValues != nil {
+		return c.resolvedValues, nil
+	}
+
+	c.resolvedValues = &ConfigValues{}
+	c.resolvedValues.AppendProcessedValues(c.Values)
+	if err := c.resolvedValues.AppendConfigs(configDeps); err != nil {
+		return nil, err
+	}
+
+	return c.resolvedValues, nil
+}
+
+var configVars = map[string]TargetVar{
+	"arflags":         StringListVar{},
+	"asmflags":        StringListVar{},
+	"cflags":          StringListVar{},
+	"cflags_c":        StringListVar{},
+	"cflags_cc":       StringListVar{},
+	"cflags_objc":     StringListVar{},
+	"cflags_objcc":    StringListVar{},
+	"defines":         StringListVar{},
+	"frameworks":      StringListVar{},
+	"weak_frameworks": StringListVar{},
+	"inputs":          FileListVar{},
+	"ldflags":         StringListVar{},
+	"rustflags":       StringListVar{},
+	"rustenv":         StringListVar{},
+	"swiftflags":      StringListVar{},
+	"configs":         LabelListVar{Expected: &Config{}}, // configs can have sub-configs
 }

@@ -15,6 +15,13 @@ import (
 
 // TODO: can this be merged with shared_library, static_library?
 func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+	mergedFlags, err := ctx.ResolvedConfigValues()
+	if err != nil {
+		return nil, err
+	}
+	cflags := strings.Join(mergedFlags.Cflags, " ")
+	ldflags := strings.Join(mergedFlags.Ldflags, " ")
+
 	var linkInputs []fs.SourceFile
 	for _, source := range cInputs {
 		sourceName := source.Filename()
@@ -33,6 +40,7 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 				// TODO: fill these out.
 				"source_file_part": "",
 				"source_name_part": "",
+				"cflags":           cflags,
 			},
 		)
 		if err != nil {
@@ -65,7 +73,7 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 		name,
 		map[string]string{
 			// TODO: fill these out.
-			"ldflags":      "",
+			"ldflags":      ldflags,
 			"libs":         "",
 			"frameworks":   "",
 			"swiftmodules": "",
@@ -79,6 +87,12 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 }
 
 func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+	mergedFlags, err := ctx.ResolvedConfigValues()
+	if err != nil {
+		return nil, err
+	}
+	rustflags := strings.Join(mergedFlags.Rustflags, " ")
+
 	defaultCrateRoot := "main.rs"
 	if isLibrary {
 		defaultCrateRoot = "lib.rs"
@@ -154,6 +168,8 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 			"crate_name": crateName,
 			"crate_type": crateType,
 			"externs":    strings.Join(externs, " "),
+			"rustflags":  rustflags,
+			"rustdeps":   "",
 		},
 	)
 	if err != nil {

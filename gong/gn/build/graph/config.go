@@ -20,6 +20,8 @@ import (
 // flags.
 type Config struct {
 	ItemInfo
+	Values         map[string]ProcessedValue
+	resolvedValues *ConfigValues
 }
 
 // CompatibleWith checks whether the other item is also a *Config.
@@ -46,12 +48,22 @@ func NewConfig(dir fs.SourceDir, scope *resolve.Scope, toolchain environment.Lab
 		return nil, err
 	}
 
-	// TODO: stub impl, need to store the values (cflags, etc)
 	cfg := &Config{
 		ItemInfo: ItemInfo{
 			label:       label,
 			definedFrom: call,
 		},
+		Values: make(map[string]ProcessedValue),
+	}
+
+	for varName, targetVar := range configVars {
+		if val := blockScope.Value(varName, true); val != nil {
+			processed, err := targetVar.Process(label, val)
+			if err != nil {
+				return nil, err
+			}
+			cfg.Values[varName] = processed
+		}
 	}
 
 	err := blockScope.CheckForUnusedVars()
@@ -59,4 +71,66 @@ func NewConfig(dir fs.SourceDir, scope *resolve.Scope, toolchain environment.Lab
 		return nil, err
 	}
 	return cfg, nil
+}
+
+// ResolvedValues computes the merged ConfigValues containing this config's values and its sub-configs.
+func (c *Config) ResolvedValues(subconfig func(environment.Label) (*Config, error)) (*ConfigValues, error) {
+	if c.resolvedValues != nil {
+		return c.resolvedValues, nil
+	}
+
+	c.resolvedValues = &ConfigValues{}
+
+	// Helper to extract string lists and file lists from Values
+	if v, ok := c.Values["arflags"]; ok { c.resolvedValues.Arflags = v.(StringListValue).list }
+	if v, ok := c.Values["asmflags"]; ok { c.resolvedValues.Asmflags = v.(StringListValue).list }
+	if v, ok := c.Values["cflags"]; ok { c.resolvedValues.Cflags = v.(StringListValue).list }
+	if v, ok := c.Values["cflags_c"]; ok { c.resolvedValues.CflagsC = v.(StringListValue).list }
+	if v, ok := c.Values["cflags_cc"]; ok { c.resolvedValues.CflagsCC = v.(StringListValue).list }
+	if v, ok := c.Values["cflags_objc"]; ok { c.resolvedValues.CflagsObjC = v.(StringListValue).list }
+	if v, ok := c.Values["cflags_objcc"]; ok { c.resolvedValues.CflagsObjCC = v.(StringListValue).list }
+	if v, ok := c.Values["defines"]; ok { c.resolvedValues.Defines = v.(StringListValue).list }
+	if v, ok := c.Values["frameworks"]; ok { c.resolvedValues.Frameworks = v.(StringListValue).list }
+	if v, ok := c.Values["weak_frameworks"]; ok { c.resolvedValues.WeakFrameworks = v.(StringListValue).list }
+	if v, ok := c.Values["ldflags"]; ok { c.resolvedValues.Ldflags = v.(StringListValue).list }
+	if v, ok := c.Values["rustflags"]; ok { c.resolvedValues.Rustflags = v.(StringListValue).list }
+	if v, ok := c.Values["rustenv"]; ok { c.resolvedValues.Rustenv = v.(StringListValue).list }
+	if v, ok := c.Values["swiftflags"]; ok { c.resolvedValues.Swiftflags = v.(StringListValue).list }
+	if v, ok := c.Values["inputs"]; ok { c.resolvedValues.Inputs = v.(FileListValue).list }
+
+	if configsVal, ok := c.Values["configs"]; ok {
+		llv := configsVal.(LabelListValue)
+		for _, lblWithOrigin := range llv.List {
+			subConfig, err := subconfig(lblWithOrigin.Label)
+			if err != nil {
+				return nil, err
+			}
+			subVals, err := subConfig.ResolvedValues(subconfig)
+			if err != nil {
+				return nil, err
+			}
+			c.resolvedValues.AppendValues(subVals)
+		}
+	}
+
+	return c.resolvedValues, nil
+}
+
+var configVars = map[string]TargetVar{
+	"arflags":         StringListVar{},
+	"asmflags":        StringListVar{},
+	"cflags":          StringListVar{},
+	"cflags_c":        StringListVar{},
+	"cflags_cc":       StringListVar{},
+	"cflags_objc":     StringListVar{},
+	"cflags_objcc":    StringListVar{},
+	"defines":         StringListVar{},
+	"frameworks":      StringListVar{},
+	"weak_frameworks": StringListVar{},
+	"inputs":          FileListVar{},
+	"ldflags":         StringListVar{},
+	"rustflags":       StringListVar{},
+	"rustenv":         StringListVar{},
+	"swiftflags":      StringListVar{},
+	"configs":         LabelListVar{Expected: &Config{}}, // configs can have sub-configs
 }

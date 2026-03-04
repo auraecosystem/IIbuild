@@ -32,6 +32,8 @@ type ResolverContext struct {
 	SourceFilesFor func(varName string) iter.Seq2[fs.SourceFile, error]
 	// ResolvedTargetsFor returns an iterator over resolutions for the variable, if it accepts target lists.
 	ResolvedTargetsFor func(varName string) iter.Seq2[Resolution, error]
+	// ResolvedConfigValues returns the merged config values from this target and its configs.
+	ResolvedConfigValues func() (*ConfigValues, error)
 }
 
 // A ResolverFn tries to resolve a target.

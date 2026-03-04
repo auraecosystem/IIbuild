@@ -34,6 +34,24 @@
       "parentUuid": "725550d4_aeedaec2",
       "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d3bdd1e8_e483cade",
+        "filename": "siso/toolsupport/ninjautil/statement.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-04T01:23:55Z",
+      "side": 1,
+      "message": "hmm, I\u0027m concern performance impact with this change...\nhow about https://crrev.com/c/7631135 ?",
+      "parentUuid": "cd73c546_b11f6ad2",
+      "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -92,10 +92,7 @@ func (b *Builder) RecordDefinedItem(item graph.Item) ([]environment.LabelWithOri
 	case *graph.Target:
 		return b.targetDefined(i, record)
 	case *graph.Config:
-		// HACK: Temporarily do not throw NotImplementedError for test to work.
-		fmt.Fprintf(os.Stderr, "got config %q but will do nothing yet! need to parse this config's deps.\n",
-			record.item.Label().UserVisibleString(false))
-		return nil, nil, nil
+		return b.configDefined(i, record)
 	case *graph.Toolchain:
 		return b.toolchainDefined(i, record)
 	}
@@ -155,6 +152,90 @@ func (b *Builder) targetDefined(target *graph.Target, record *builderRecord) ([]
 	return nil, allResolved, nil
 }
 
+func (b *Builder) configDefined(config *graph.Config, record *builderRecord) ([]environment.LabelWithOrigin, []graph.Item, error) {
+	var unresolvedDeps []environment.LabelWithOrigin
+
+	// Find all configs referenced by this config.
+	if configsVal, ok := config.Values["configs"]; ok {
+		llv := configsVal.(graph.LabelListValue)
+		for _, dep := range llv.List {
+			depRecord, err := b.recordFor(dep.Label, dep.Origin, &graph.Config{})
+			if err != nil {
+				return nil, nil, err
+			}
+			if depRecord.state != itemStateResolved {
+				unresolvedDeps = append(unresolvedDeps, dep)
+			}
+			record.addDep(depRecord)
+		}
+	}
+
+	if record.unresolvedDeps > 0 {
+		return unresolvedDeps, nil, nil
+	}
+
+	allResolved, err := b.resolveConfig(config, record)
+	if err != nil {
+		return nil, nil, err
+	}
+	return nil, allResolved, nil
+}
+
+func (b *Builder) resolveConfigsForValues(values map[string]graph.ProcessedValue) ([]*graph.Config, error) {
+	var configs []*graph.Config
+	if configsVal, ok := values["configs"]; ok {
+		llv := configsVal.(graph.LabelListValue)
+		for _, lbl := range llv.List {
+			rec, ok := b.records[lbl.Label]
+			if !ok || rec.item == nil {
+				return nil, fmt.Errorf("missing config %v", lbl.Label)
+			}
+			configs = append(configs, rec.item.(*graph.Config))
+		}
+	}
+	return configs, nil
+}
+
+func (b *Builder) resolveConfig(config *graph.Config, record *builderRecord) ([]graph.Item, error) {
+	configs, err := b.resolveConfigsForValues(config.Values)
+	if err != nil {
+		return nil, err
+	}
+	config.Configs = configs
+	_, err = config.ResolvedValues()
+	if err != nil {
+		return nil, err
+	}
+	record.state = itemStateResolved
+
+	allResolved := []graph.Item{config}
+	for dependent := range record.dependents {
+		dependent.unresolvedDeps--
+		if dependent.unresolvedDeps > 0 {
+			continue
+		}
+		switch dependentItem := dependent.item.(type) {
+		case *graph.Target:
+			resolved, err := b.resolveTarget(dependentItem, dependent)
+			if err != nil {
+				return nil, err
+			}
+			allResolved = append(allResolved, resolved...)
+		case *graph.Config:
+			resolved, err := b.resolveConfig(dependentItem, dependent)
+			if err != nil {
+				return nil, err
+			}
+			allResolved = append(allResolved, resolved...)
+		default:
+			return nil, environment.IllegalStateError{
+				Reason: "Builder constructed graph with non-target/config dep on config",
+			}
+		}
+	}
+	return allResolved, nil
+}
+
 // TODO: Support more than one toolchain.
 func (b *Builder) toolchainDefined(toolchain *graph.Toolchain, record *builderRecord) ([]environment.LabelWithOrigin, []graph.Item, error) {
 	if b.seenDefaultToolchain {
@@ -210,6 +291,12 @@ func (b *Builder) resolveTarget(target *graph.Target, record *builderRecord) ([]
 		return nil, err
 	}
 
+	configs, err := b.resolveConfigsForValues(target.Values)
+	if err != nil {
+		return nil, err
+	}
+	target.Configs = configs
+
 	result, err := target.Schema.Resolver(graph.ResolverContext{
 		DeclareTool: func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.SourceFile, error) {
 			return target.DeclareTool(outDir, tool, source, inputs, outputName, expansions)
@@ -251,6 +338,9 @@ func (b *Builder) resolveTarget(target *graph.Target, record *builderRecord) ([]
 					}
 				}
 			}
+		},
+		ResolvedConfigValues: func() (*graph.ConfigValues, error) {
+			return target.ResolvedValues()
 		},
 	})
 	if err != nil {

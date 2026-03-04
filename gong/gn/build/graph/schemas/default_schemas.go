@@ -9,6 +9,7 @@ package schemas
 import (
 	"fmt"
 	"path"
+	"strings"
 
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
@@ -129,6 +130,21 @@ var (
 			"aliased_deps": graph.ScopeOfLabelsVar{Invert: true},
 			"configs":      graph.LabelListVar{Expected: &graph.Config{}},
 			"outputs":      graph.FileListVar{},
+			"arflags":         graph.StringListVar{},
+			"asmflags":        graph.StringListVar{},
+			"cflags":          graph.StringListVar{},
+			"cflags_c":        graph.StringListVar{},
+			"cflags_cc":       graph.StringListVar{},
+			"cflags_objc":     graph.StringListVar{},
+			"cflags_objcc":    graph.StringListVar{},
+			"defines":         graph.StringListVar{},
+			"frameworks":      graph.StringListVar{},
+			"weak_frameworks": graph.StringListVar{},
+			"inputs":          graph.FileListVar{},
+			"ldflags":         graph.StringListVar{},
+			"rustflags":       graph.StringListVar{},
+			"rustenv":         graph.StringListVar{},
+			"swiftflags":      graph.StringListVar{},
 		},
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			name, err := ctx.StringFor("name")
@@ -188,8 +204,29 @@ var (
 			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
 			"configs": graph.LabelListVar{Expected: &graph.Config{}},
 			"defines": graph.StringListVar{},
+			"arflags":         graph.StringListVar{},
+			"asmflags":        graph.StringListVar{},
+			"cflags":          graph.StringListVar{},
+			"cflags_c":        graph.StringListVar{},
+			"cflags_cc":       graph.StringListVar{},
+			"cflags_objc":     graph.StringListVar{},
+			"cflags_objcc":    graph.StringListVar{},
+			"frameworks":      graph.StringListVar{},
+			"weak_frameworks": graph.StringListVar{},
+			"inputs":          graph.FileListVar{},
+			"ldflags":         graph.StringListVar{},
+			"rustflags":       graph.StringListVar{},
+			"rustenv":         graph.StringListVar{},
+			"swiftflags":      graph.StringListVar{},
 		},
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			mergedFlags, err := ctx.ResolvedConfigValues()
+			if err != nil {
+				return nil, err
+			}
+			cflags := strings.Join(mergedFlags.Cflags, " ")
+			ldflags := strings.Join(mergedFlags.Ldflags, " ")
+
 			name, err := ctx.StringFor("name")
 			if err != nil {
 				return nil, err
@@ -226,6 +263,7 @@ var (
 						// TODO: fill these out.
 						"source_file_part": "",
 						"source_name_part": "",
+						"cflags":           cflags,
 					},
 				)
 				if err != nil {
@@ -240,7 +278,7 @@ var (
 				fmt.Sprintf("%s.so", outPrefix),
 				map[string]string{
 					// TODO: fill these out.
-					"ldflags":      "",
+					"ldflags":      ldflags,
 					"libs":         "",
 					"frameworks":   "",
 					"swiftmodules": "",
@@ -259,6 +297,22 @@ var (
 			// TODO: support more variables.
 			"sources": graph.FileListVar{},
 			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
+			"configs": graph.LabelListVar{Expected: &graph.Config{}},
+			"defines": graph.StringListVar{},
+			"arflags":         graph.StringListVar{},
+			"asmflags":        graph.StringListVar{},
+			"cflags":          graph.StringListVar{},
+			"cflags_c":        graph.StringListVar{},
+			"cflags_cc":       graph.StringListVar{},
+			"cflags_objc":     graph.StringListVar{},
+			"cflags_objcc":    graph.StringListVar{},
+			"frameworks":      graph.StringListVar{},
+			"weak_frameworks": graph.StringListVar{},
+			"inputs":          graph.FileListVar{},
+			"ldflags":         graph.StringListVar{},
+			"rustflags":       graph.StringListVar{},
+			"rustenv":         graph.StringListVar{},
+			"swiftflags":      graph.StringListVar{},
 		},
 	}
 	StaticLibrarySchema = graph.Schema{
@@ -270,8 +324,29 @@ var (
 			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
 			"configs": graph.LabelListVar{Expected: &graph.Config{}},
 			"defines": graph.StringListVar{},
+			"arflags":         graph.StringListVar{},
+			"asmflags":        graph.StringListVar{},
+			"cflags":          graph.StringListVar{},
+			"cflags_c":        graph.StringListVar{},
+			"cflags_cc":       graph.StringListVar{},
+			"cflags_objc":     graph.StringListVar{},
+			"cflags_objcc":    graph.StringListVar{},
+			"frameworks":      graph.StringListVar{},
+			"weak_frameworks": graph.StringListVar{},
+			"inputs":          graph.FileListVar{},
+			"ldflags":         graph.StringListVar{},
+			"rustflags":       graph.StringListVar{},
+			"rustenv":         graph.StringListVar{},
+			"swiftflags":      graph.StringListVar{},
 		},
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			mergedFlags, err := ctx.ResolvedConfigValues()
+			if err != nil {
+				return nil, err
+			}
+			cflags := strings.Join(mergedFlags.Cflags, " ")
+			arflags := strings.Join(mergedFlags.Arflags, " ")
+			
 			name, err := ctx.StringFor("name")
 			if err != nil {
 				return nil, err
@@ -308,6 +383,7 @@ var (
 						// TODO: fill these out.
 						"source_file_part": "",
 						"source_name_part": "",
+						"cflags":           cflags,
 					},
 				)
 				if err != nil {
@@ -322,7 +398,7 @@ var (
 				fmt.Sprintf("%s.a", outPrefix),
 				map[string]string{
 					// TODO: fill these out.
-					"arflags": "",
+					"arflags": arflags,
 				},
 			)
 			if err != nil {

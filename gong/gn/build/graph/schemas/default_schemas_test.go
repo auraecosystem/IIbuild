@@ -64,6 +64,7 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 					Expansions: map[string]string{
 						"source_file_part": "",
 						"source_name_part": "",
+						"cflags":           "",
 					},
 				},
 				{
@@ -168,6 +169,8 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 						"crate_name": "foo_crate",
 						"crate_type": "bin",
 						"externs":    "--extern bar=//out/obj/libbar.rlib",
+						"rustflags":  "",
+						"rustdeps":   "",
 					},
 				},
 			},
@@ -212,6 +215,8 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 						"crate_name": "foo_crate",
 						"crate_type": "bin",
 						"externs":    "--extern bar=//out/obj/libbar.rlib",
+						"rustflags":  "",
+						"rustdeps":   "",
 					},
 				},
 			},
@@ -322,6 +327,7 @@ func TestStaticLibrarySchema_Resolver(t *testing.T) {
 					Expansions: map[string]string{
 						"source_file_part": "",
 						"source_name_part": "",
+						"cflags":           "",
 					},
 				},
 				{

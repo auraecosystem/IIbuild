@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9920839_9cc7ffbc",
+        "filename": "siso/toolsupport/ninjautil/chunk_parser.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 489,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-04T02:26:37Z",
+      "side": 1,
+      "message": "I was a bit puzzled about the `\\t` and `:` since it wasn\u0027t checked before. Maybe a comment with allowed characters or link to spec would be helpful.",
+      "revId": "71b1bb82d4067c5641e92231575914bf35bcd43b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -22,6 +22,7 @@ import (
 	"go.chromium.org/build/siso/execute/reproxyexec"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/reapi/digest"
 )
 
 // StepDef is a build step definition.
@@ -121,7 +122,7 @@ type StepDef interface {
 	Sandbox() map[string]string
 
 	// RecordDeps records deps.
-	RecordDeps(context.Context, string, time.Time, []string) (bool, error)
+	RecordDeps(context.Context, string, time.Time, digest.Digest, []string) (bool, error)
 
 	// RuleFix returns required fix for the rule of the step.
 	RuleFix(ctx context.Context, inadds, outadds []string) []byte
@@ -555,7 +556,8 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 	}
 	cmd.InitOutputs()
 
-	if experiments.Enabled("oom-score-adj", "Set oom_score_adj=1000 on local exec") {
+	if !experiments.Enabled("no-oom-score-adj", "") {
+		// Set oom_score_adj=1000 on local exec
 		score := 1000 // OOM_SCORE_ADJ_MAX. likely to be killed by OOM
 		cmd.OOMScoreAdj = &score
 	}

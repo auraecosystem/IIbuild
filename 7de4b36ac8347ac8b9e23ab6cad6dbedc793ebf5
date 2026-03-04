@@ -106,6 +106,24 @@
       "parentUuid": "36aa8dbe_de2aad7b",
       "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "48f0f166_0790518b",
+        "filename": "siso/toolsupport/ninjautil/statement.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-04T01:40:01Z",
+      "side": 1,
+      "message": "ok. thanks for the bug report!",
+      "parentUuid": "9b939645_7ae73d11",
+      "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

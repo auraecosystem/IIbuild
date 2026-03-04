@@ -88,6 +88,24 @@
       "parentUuid": "d9acef4f_a8e74c83",
       "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9b939645_7ae73d11",
+        "filename": "siso/toolsupport/ninjautil/statement.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 3589388
+      },
+      "writtenOn": "2026-03-04T01:39:32Z",
+      "side": 1,
+      "message": "I think it\u0027s fundamentally your solution to the bug, so I\u0027m happy to move your CL forward and I can abandon this one.",
+      "parentUuid": "36aa8dbe_de2aad7b",
+      "revId": "7de4b36ac8347ac8b9e23ab6cad6dbedc793ebf5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

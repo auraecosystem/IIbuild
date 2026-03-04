@@ -21,6 +21,8 @@ linters:
   disable:
     # There are also many unchecked errors.
     - errcheck
+    # prefer proto.String etc over new expr for a while
+    - modernize
   settings:
     # TODO(gregorynisbet): Use default config here.
     errorlint:

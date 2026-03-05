@@ -103,13 +103,13 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 	// equivalent to -q, for quiet execution
 	jail.config.LogLevel = pb.LogLevel_WARNING.Enum()
 	// disable all rlimits, default to limits set by parent.
-	jail.config.DisableRl = proto.Bool(true)
+	jail.config.DisableRl = new(true)
 	// nsjail has a 10 minute time limit by default, disable it.
 	jail.config.TimeLimit = proto.Uint32(0)
 
-	jail.config.Cwd = proto.String(filepath.Join(execRootInSandbox, req.Dir))
+	jail.config.Cwd = new(filepath.Join(execRootInSandbox, req.Dir))
 	// TODO: better environment variable sandboxing
-	jail.config.KeepEnv = proto.Bool(true)
+	jail.config.KeepEnv = new(true)
 
 	// Some build systems (android) set TMPDIR to a folder in their
 	// output directory to avoid memory costs of using /tmp. The absolute
@@ -124,13 +124,13 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 	}
 	for _, dir := range req.PublicDirs {
 		jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-			Src:    proto.String(dir),
-			Dst:    proto.String(dir),
-			IsBind: proto.Bool(true),
-			IsDir:  proto.Bool(true),
+			Src:    new(dir),
+			Dst:    new(dir),
+			IsBind: new(true),
+			IsDir:  new(true),
 		})
 	}
-	jail.config.MountProc = proto.Bool(true)
+	jail.config.MountProc = new(true)
 	// Add a temp directory. Using a directory in the working directory
 	// instead of a tmpfs mount so that we don't have to worry about how
 	// big of a tmpfs to make.
@@ -140,11 +140,11 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 		return nil, err
 	}
 	jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-		Src:    proto.String(tmpDir),
-		Dst:    proto.String("/tmp"),
-		IsBind: proto.Bool(true),
-		IsDir:  proto.Bool(true),
-		Rw:     proto.Bool(true),
+		Src:    new(tmpDir),
+		Dst:    new("/tmp"),
+		IsBind: new(true),
+		IsDir:  new(true),
+		Rw:     new(true),
 	})
 
 	// Add the source directory. Normally this is not necessary,
@@ -159,10 +159,10 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 		return nil, err
 	}
 	jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-		Src:    proto.String(srcDir),
-		Dst:    proto.String(execRootInSandbox),
-		IsBind: proto.Bool(true),
-		IsDir:  proto.Bool(true),
+		Src:    new(srcDir),
+		Dst:    new(execRootInSandbox),
+		IsBind: new(true),
+		IsDir:  new(true),
 	})
 
 	// Add the out directory.
@@ -178,11 +178,11 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 		return nil, err
 	}
 	jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-		Src:    proto.String(absOutDir),
-		Dst:    proto.String(outDirInSandbox),
-		IsBind: proto.Bool(true),
-		IsDir:  proto.Bool(true),
-		Rw:     proto.Bool(true),
+		Src:    new(absOutDir),
+		Dst:    new(outDirInSandbox),
+		IsBind: new(true),
+		IsDir:  new(true),
+		Rw:     new(true),
 	})
 
 	for _, input := range req.Inputs {
@@ -202,17 +202,17 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 				return nil, err
 			}
 			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-				Src:       proto.String(target),
-				Dst:       proto.String(inputPathInSandbox),
-				IsSymlink: proto.Bool(true),
-				IsDir:     proto.Bool(false),
+				Src:       &target,
+				Dst:       &inputPathInSandbox,
+				IsSymlink: new(true),
+				IsDir:     new(false),
 			})
 		case fi.Mode().IsRegular():
 			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-				Src:    proto.String(absInputPath),
-				Dst:    proto.String(inputPathInSandbox),
-				IsBind: proto.Bool(true),
-				IsDir:  proto.Bool(false),
+				Src:    &absInputPath,
+				Dst:    &inputPathInSandbox,
+				IsBind: new(true),
+				IsDir:  new(false),
 			})
 		default:
 			return nil, fmt.Errorf("unsupported input file type %q: %v", input, fi.Mode())
@@ -235,7 +235,7 @@ func (j *NSJail) ExecRoot() string {
 func (j *NSJail) Args(ctx context.Context, args ...string) ([]string, error) {
 	config := proto.CloneOf(j.config)
 	config.ExecBin = &pb.Exe{
-		Path: proto.String(args[0]),
+		Path: new(args[0]),
 		Arg:  args[1:],
 	}
 	configData, err := prototext.MarshalOptions{

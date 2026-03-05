@@ -13,7 +13,6 @@ import (
 	"time"
 
 	"github.com/google/go-cmp/cmp"
-	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/testing/protocmp"
 
 	"go.chromium.org/build/siso/build"
@@ -138,12 +137,12 @@ func TestIDEAnalysis(t *testing.T) {
 						},
 						Wildcards: []*pb.Invalidation_Wildcard{
 							{
-								Suffix:         proto.String(".gn"),
-								CanCrossFolder: proto.Bool(true),
+								Suffix:         new(".gn"),
+								CanCrossFolder: new(true),
 							},
 							{
-								Suffix:         proto.String(".gni"),
-								CanCrossFolder: proto.Bool(true),
+								Suffix:         new(".gni"),
+								CanCrossFolder: new(true),
 							},
 						},
 					},
@@ -259,12 +258,12 @@ func TestIDEAnalysis(t *testing.T) {
 						},
 						Wildcards: []*pb.Invalidation_Wildcard{
 							{
-								Suffix:         proto.String(".gn"),
-								CanCrossFolder: proto.Bool(true),
+								Suffix:         new(".gn"),
+								CanCrossFolder: new(true),
 							},
 							{
-								Suffix:         proto.String(".gni"),
-								CanCrossFolder: proto.Bool(true),
+								Suffix:         new(".gni"),
+								CanCrossFolder: new(true),
 							},
 						},
 					},
@@ -380,12 +379,12 @@ func TestIDEAnalysis(t *testing.T) {
 						},
 						Wildcards: []*pb.Invalidation_Wildcard{
 							{
-								Suffix:         proto.String(".gn"),
-								CanCrossFolder: proto.Bool(true),
+								Suffix:         new(".gn"),
+								CanCrossFolder: new(true),
 							},
 							{
-								Suffix:         proto.String(".gni"),
-								CanCrossFolder: proto.Bool(true),
+								Suffix:         new(".gni"),
+								CanCrossFolder: new(true),
 							},
 						},
 					},
@@ -493,7 +492,7 @@ func TestIDEAnalysis(t *testing.T) {
 					SourceFilePath: "../../foo/bar.h",
 					Status: &pb.AnalysisResult_Status{
 						Code:          pb.AnalysisResult_Status_CODE_NOT_FOUND,
-						StatusMessage: proto.String(`unknown target "../../foo/bar.h^"`),
+						StatusMessage: new(`unknown target "../../foo/bar.h^"`),
 					},
 				},
 			},

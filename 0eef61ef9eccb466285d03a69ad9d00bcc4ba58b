@@ -74,6 +74,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5cc1c204_9416ef46",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-05T04:48:20Z",
+      "side": 1,
+      "message": "yeah, it\u0027s not good idea to use new features immediately after release, without any required reason.\nwait until it becomes stable enough.",
+      "parentUuid": "60bf95af_85796ae7",
+      "revId": "0eef61ef9eccb466285d03a69ad9d00bcc4ba58b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3e9089b6_5f20954d",
         "filename": "siso/toolsupport/nsjailutil/nsjail.go",
         "patchSetId": 3

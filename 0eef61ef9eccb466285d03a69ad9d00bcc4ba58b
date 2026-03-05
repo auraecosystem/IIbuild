@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ff22e0c4_b08d37ee",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-05T04:45:28Z",
+      "side": 1,
+      "message": "Either is fine for me. But could you wait for one day to see siso with go1.26 in prod builders rolled today?",
+      "parentUuid": "73cda700_e8306e0a",
+      "revId": "0eef61ef9eccb466285d03a69ad9d00bcc4ba58b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3e9089b6_5f20954d",
         "filename": "siso/toolsupport/nsjailutil/nsjail.go",
         "patchSetId": 3

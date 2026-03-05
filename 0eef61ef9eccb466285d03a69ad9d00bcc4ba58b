@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e9089b6_5f20954d",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-05T00:39:35Z",
+      "side": 1,
+      "message": "@ukai@google.com Is it safe to use `\u0026target` here (and for the other two variables) instead of `new(target)` or `proto.String(target)`?",
+      "range": {
+        "startLine": 205,
+        "startChar": 16,
+        "endLine": 205,
+        "endChar": 22
+      },
+      "revId": "0eef61ef9eccb466285d03a69ad9d00bcc4ba58b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

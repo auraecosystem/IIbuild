@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "fea3e92a_592af66f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-05T00:44:32Z",
+      "side": 1,
+      "message": "Hmm, we disabled the modernize check in https://crrev.com/c/7632155. Do we want to use new way now?",
+      "revId": "0eef61ef9eccb466285d03a69ad9d00bcc4ba58b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3e9089b6_5f20954d",
         "filename": "siso/toolsupport/nsjailutil/nsjail.go",
         "patchSetId": 3

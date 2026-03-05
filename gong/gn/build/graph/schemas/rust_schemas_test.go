@@ -82,6 +82,13 @@ func fakeResolverContext(data fakeResolverData) graph.ResolverContext {
 			}
 		},
 		ConfigValues: data.configValues,
+		RebasePath: func(file fs.SourceFile) (string, error) {
+			path := file.Filename()
+			if len(path) > 6 && path[:6] == "//out/" {
+				return path[6:], nil
+			}
+			return path, nil
+		},
 	}
 }
 
@@ -219,7 +226,7 @@ func TestRustLibrarySchema_Resolver(t *testing.T) {
 					Expansions: map[string]string{
 						"crate_name": "foo",
 						"crate_type": "rlib",
-						"externs":    "--extern bar=//out/obj/bar.rlib",
+						"externs":    "--extern bar=obj/bar.rlib",
 						"rustflags":  "",
 						"rustdeps":   "",
 					},

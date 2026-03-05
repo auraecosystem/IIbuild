@@ -121,6 +121,13 @@ func (t *Target) DeclareTool(outDir fs.SourceDir, tool string, source fs.SourceF
 	return outFile, nil
 }
 
+// OutDir returns the output directory for this target.
+func (t *Target) OutDir(buildSettings *environment.BuildSettings) (fs.SourceDir, error) {
+	// TODO: Placeholder implementation that always assumes obj/.
+	// To be correct, we need to also support absolute paths, support gen/, support phony/, etc.
+	return buildSettings.BuildDir.ResolveRelativeDir("obj/" + t.Label().Dir.Path())
+}
+
 // LabelTargetPair represents a label, and a pointer to its target if that
 // dependency has been resolved.
 type LabelTargetPair struct {

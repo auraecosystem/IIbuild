@@ -175,7 +175,7 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 					Expansions: map[string]string{
 						"crate_name": "foo_crate",
 						"crate_type": "bin",
-						"externs":    "--extern bar=//out/obj/libbar.rlib",
+						"externs":    "--extern bar=obj/libbar.rlib",
 						"rustflags":  "-Cdebuginfo=2 --edition=2021",
 						"rustdeps":   "",
 					},
@@ -221,7 +221,7 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 					Expansions: map[string]string{
 						"crate_name": "foo_crate",
 						"crate_type": "bin",
-						"externs":    "--extern bar=//out/obj/libbar.rlib",
+						"externs":    "--extern bar=obj/libbar.rlib",
 						"rustflags":  "",
 						"rustdeps":   "",
 					},

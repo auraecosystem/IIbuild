@@ -61,11 +61,13 @@ func TestWriteBinaryTarget(t *testing.T) {
 			want: `build obj/base/main.o: cxx ../../base/main.cc
   source_file_part = main.cc
   source_name_part = main
+  target_out_dir = obj
 build obj/base/app: link obj/base/main.o obj/foo/libfoo.o
   frameworks =
   ldflags =
   libs =
   swiftmodules =
+  target_out_dir = obj
 `,
 		},
 		{
@@ -82,7 +84,6 @@ build obj/base/app: link obj/base/main.o obj/foo/libfoo.o
 					Expansions: map[string]string{
 						"crate_name":     "foo",
 						"crate_type":     "rlib",
-						"target_out_dir": "obj/foo",
 						"rustflags":      "-Cdebuginfo=2",
 						"rustdeps":       "-Ldependency=obj/bar",
 						"externs":        "--extern bar=obj/bar/libbar.rlib",
@@ -95,7 +96,7 @@ build obj/base/app: link obj/base/main.o obj/foo/libfoo.o
   externs = --extern bar=obj/bar/libbar.rlib
   rustdeps = -Ldependency=obj/bar
   rustflags = -Cdebuginfo=2
-  target_out_dir = obj/foo
+  target_out_dir = obj
 `,
 		},
 	}

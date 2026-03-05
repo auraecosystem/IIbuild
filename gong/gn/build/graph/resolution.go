@@ -34,6 +34,8 @@ type ResolverContext struct {
 	SourceFilesFor func(varName string) iter.Seq2[fs.SourceFile, error]
 	// ResolvedTargetsFor returns an iterator over resolutions for the variable, if it accepts target lists.
 	ResolvedTargetsFor func(varName string) iter.Seq2[Resolution, error]
+	// RebasePath rebases a source file path so it is relative to the current build directory.
+	RebasePath func(file fs.SourceFile) (string, error)
 }
 
 // A ResolverFn tries to resolve a target.

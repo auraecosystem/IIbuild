@@ -10,6 +10,7 @@ import (
 	"maps"
 	"os"
 	"path"
+	"path/filepath"
 	"slices"
 	"strings"
 
@@ -104,6 +105,55 @@ func writeBinaryTarget(w io.Writer, t *graph.Target, buildSettings *environment.
 	if err != nil {
 		return err
 	}
+
+	// Output extension and Target Output Name
+	// In GN, output extension might be specified by `output_extension` variable on the target,
+	// and target_output_name might be specified by `output_name`, or computed based on output_prefix.
+	// Since we lack a primary action explicit definition currently, we try to derive both from the
+	// final action's output filename if no explicit target variables are set.
+	var outputExtension, targetOutputName string
+
+	if len(t.Resolution.Actions) > 0 {
+		lastAction := t.Resolution.Actions[len(t.Resolution.Actions)-1]
+		outputBase := filepath.Base(lastAction.Output.Path())
+		outputExtension = filepath.Ext(outputBase)
+		targetOutputName = strings.TrimSuffix(outputBase, outputExtension)
+	} else {
+		targetOutputName = t.Label().Name
+	}
+
+	// Override with explicit variables if they exist
+	if nameVar, err := t.StringFor("output_name"); err == nil {
+		targetOutputName = nameVar
+	}
+	if extVar, err := t.StringFor("output_extension"); err == nil {
+		if extVar != "" {
+			outputExtension = "." + extVar
+		} else {
+			outputExtension = ""
+		}
+	}
+
+	_, err = fmt.Fprintf(w, "target_output_name = %s\n", targetOutputName)
+	if err != nil {
+		return err
+	}
+
+	_, err = fmt.Fprintf(w, "output_extension = %s\n", outputExtension)
+	if err != nil {
+		return err
+	}
+
+	// output_dir
+	outputDir := targetOutBuildDirRel
+	if dirVar, err := t.StringFor("output_dir"); err == nil {
+		outputDir = dirVar
+	}
+	_, err = fmt.Fprintf(w, "output_dir = %s\n", outputDir)
+	if err != nil {
+		return err
+	}
+
 	// TODO: more top-level substitutions
 	_, err = fmt.Fprintln(w)
 	if err != nil {

@@ -95,7 +95,7 @@ func (f *Frontend) PlanHasTotalSteps(total int) {
 	f.total = total
 	m := &pb.Status{
 		TotalEdges: &pb.Status_TotalEdges{
-			TotalEdges: proto.Uint32(uint32(f.total)),
+			TotalEdges: new(uint32(f.total)),
 		},
 	}
 	f.ch <- m
@@ -105,12 +105,12 @@ func (f *Frontend) PlanHasTotalSteps(total int) {
 func (f *Frontend) BuildActionStarted(step *build.Step) {
 	m := &pb.Status{
 		EdgeStarted: &pb.Status_EdgeStarted{
-			Id:        proto.Uint32(uint32(step.IDNum())),
-			StartTime: proto.Uint32(uint32(time.Since(f.startTime).Milliseconds())),
+			Id:        new(uint32(step.IDNum())),
+			StartTime: new(uint32(time.Since(f.startTime).Milliseconds())),
 			Outputs:   step.Outputs(),
-			Desc:      proto.String(step.Desc()),
-			Command:   proto.String(step.Command()),
-			Console:   proto.Bool(step.IsConsole()),
+			Desc:      new(step.Desc()),
+			Command:   new(step.Command()),
+			Console:   new(step.IsConsole()),
 			// TODO: pass more info?
 		},
 	}
@@ -137,10 +137,10 @@ func (f *Frontend) BuildActionFinished(step *build.Step) {
 	}
 	m := &pb.Status{
 		EdgeFinished: &pb.Status_EdgeFinished{
-			Id:      proto.Uint32(uint32(step.IDNum())),
-			EndTime: proto.Uint32(uint32(time.Since(f.startTime).Milliseconds())),
-			Status:  proto.Int32(step.ExitCode()),
-			Output:  proto.String(sb.String()),
+			Id:      new(uint32(step.IDNum())),
+			EndTime: new(uint32(time.Since(f.startTime).Milliseconds())),
+			Status:  new(step.ExitCode()),
+			Output:  new(sb.String()),
 			// TODO: pass more info?
 		},
 	}
@@ -151,10 +151,10 @@ func (f *Frontend) BuildActionFinished(step *build.Step) {
 func (f *Frontend) BuildActionCanceled(step *build.Step) {
 	m := &pb.Status{
 		EdgeFinished: &pb.Status_EdgeFinished{
-			Id:       proto.Uint32(uint32(step.IDNum())),
-			EndTime:  proto.Uint32(uint32(time.Since(f.startTime).Milliseconds())),
+			Id:       new(uint32(step.IDNum())),
+			EndTime:  new(uint32(time.Since(f.startTime).Milliseconds())),
 			Status:   proto.Int32(-1),
-			Canceled: proto.Bool(true),
+			Canceled: new(true),
 		},
 	}
 	f.ch <- m
@@ -189,7 +189,7 @@ func (f *Frontend) message(level pb.Status_Message_Level, msg string) {
 	m := &pb.Status{
 		Message: &pb.Status_Message{
 			Level:   level.Enum(),
-			Message: proto.String(msg),
+			Message: new(msg),
 		},
 	}
 	f.ch <- m

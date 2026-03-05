@@ -72,7 +72,8 @@ func TestWriteBinaryTarget(t *testing.T) {
 					},
 				},
 			},
-			want: `target_out_dir = obj/foo/bar/
+			want: `output_dir = obj/foo/bar/
+target_out_dir = obj/foo/bar/
 
 build obj/base/main.o: cxx ../../base/main.cc
   source_file_part = main.cc
@@ -104,7 +105,9 @@ build obj/base/app: link obj/base/main.o obj/foo/libfoo.o
 					},
 				},
 			},
-			want: `target_out_dir = obj/foo/bar/
+			want: `output_extension = .rlib
+output_dir = obj/foo/bar/
+target_out_dir = obj/foo/bar/
 
 build obj/libfoo.rlib: rust_rlib ../../src/lib.rs | obj/bar/libbar.rlib
   crate_name = foo

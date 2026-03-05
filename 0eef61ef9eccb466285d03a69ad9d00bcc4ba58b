@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "60bf95af_85796ae7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-05T04:46:47Z",
+      "side": 1,
+      "message": "Oh, that\u0027s a good idea. Sure, let\u0027s wait until we are sure that Go 1.26 works fine. 👍",
+      "parentUuid": "ff22e0c4_b08d37ee",
+      "revId": "0eef61ef9eccb466285d03a69ad9d00bcc4ba58b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3e9089b6_5f20954d",
         "filename": "siso/toolsupport/nsjailutil/nsjail.go",
         "patchSetId": 3

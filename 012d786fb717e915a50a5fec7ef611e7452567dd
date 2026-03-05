@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8cf59643_18258be2",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 160,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-05T06:23:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d3d4a29e_16070837",
+      "revId": "012d786fb717e915a50a5fec7ef611e7452567dd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ae13bd19_20cb6626",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-03-05T06:15:26Z",
       "side": 1,
       "message": "similar if-block with resolvedConfig above?",
+      "revId": "012d786fb717e915a50a5fec7ef611e7452567dd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d34b36b2_01404bb8",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 308,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-05T06:23:45Z",
+      "side": 1,
+      "message": "added TODO to dedup",
+      "parentUuid": "ae13bd19_20cb6626",
       "revId": "012d786fb717e915a50a5fec7ef611e7452567dd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7648db98_52e61aae",
+        "filename": "gong/gn/build/graph/configvalues.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-05T06:23:45Z",
+      "side": 1,
+      "message": "added TODO to dedup",
+      "parentUuid": "d51188d7_256356e4",
+      "revId": "012d786fb717e915a50a5fec7ef611e7452567dd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3bb51ea3_6e18005d",
@@ -69,6 +123,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f24996da_e67cb5c3",
+        "filename": "gong/gn/build/graph/configvalues.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-05T06:23:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3bb51ea3_6e18005d",
+      "revId": "012d786fb717e915a50a5fec7ef611e7452567dd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "904e8e3e_45537e02",
@@ -82,6 +154,24 @@
       "writtenOn": "2026-03-05T06:15:26Z",
       "side": 1,
       "message": "why not use append(a, b...) ?",
+      "revId": "012d786fb717e915a50a5fec7ef611e7452567dd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "29f95297_9edf92f1",
+        "filename": "gong/gn/build/graph/configvalues.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-05T06:23:45Z",
+      "side": 1,
+      "message": "Ah, silly mistake\n\nDone",
+      "parentUuid": "904e8e3e_45537e02",
       "revId": "012d786fb717e915a50a5fec7ef611e7452567dd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "66601d8f_ac7cdcad",
+        "filename": "siso/build/ninjabuild/deps_log.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-06T01:29:00Z",
+      "side": 1,
+      "message": "I think the logic here is correct but it\u0027s mixing both the new and legacy implementations relying on the assumption that digest is empty, which might look a little bit confusing for folks\u0027 who do not have the context. Is it better to make the conditions more explicit? Something like: if legacy do this, otherwise, do that?",
+      "range": {
+        "startLine": 67,
+        "startChar": 97,
+        "endLine": 91,
+        "endChar": 117
+      },
+      "revId": "df8e2f942cb47e0a840e83310c3e03878f3655f2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

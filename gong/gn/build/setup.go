@@ -114,7 +114,6 @@ func (s *Setup) DoSetup(buildDir string, forceCreate bool, flags *gn.CommonFlags
 		return err
 	}
 
-	fmt.Fprintf(os.Stderr, "warn: DoSetup not completely implemented\n")
 	return nil
 }
 
@@ -440,4 +439,9 @@ func (s *Setup) Items() iter.Seq2[graph.Item, error] {
 			}
 		}
 	}
+}
+
+// InputFileCount returns the number of input files processed at this point in the build.
+func (s *Setup) InputFileCount() int32 {
+	return s.inputFileManager.Count()
 }

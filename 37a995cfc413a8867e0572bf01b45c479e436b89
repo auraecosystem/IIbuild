@@ -16,6 +16,24 @@
       "message": "b/301193451 ?",
       "revId": "37a995cfc413a8867e0572bf01b45c479e436b89",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e343069c_dc47bffd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-06T07:47:15Z",
+      "side": 1,
+      "message": "Oh, there is more than 2 years old bug.",
+      "parentUuid": "be9e3a36_9ace8da6",
+      "revId": "37a995cfc413a8867e0572bf01b45c479e436b89",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

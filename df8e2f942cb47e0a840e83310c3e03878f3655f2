@@ -22,6 +22,30 @@
       },
       "revId": "df8e2f942cb47e0a840e83310c3e03878f3655f2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6495b4c6_0368d184",
+        "filename": "siso/build/ninjabuild/deps_log.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-06T04:07:17Z",
+      "side": 1,
+      "message": "like this?\nnot sure it\u0027s better...",
+      "parentUuid": "66601d8f_ac7cdcad",
+      "range": {
+        "startLine": 67,
+        "startChar": 97,
+        "endLine": 91,
+        "endChar": 117
+      },
+      "revId": "df8e2f942cb47e0a840e83310c3e03878f3655f2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

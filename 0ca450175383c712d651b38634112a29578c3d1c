@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8f57d4f8_dce41b7a",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 478,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-06T03:56:57Z",
+      "side": 1,
+      "message": "uploadBatch sounds it is for batchUpdateBlobs, but used for bytestream too?\n\nuploadReq, uploadBundle or just upload ?",
+      "revId": "0ca450175383c712d651b38634112a29578c3d1c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

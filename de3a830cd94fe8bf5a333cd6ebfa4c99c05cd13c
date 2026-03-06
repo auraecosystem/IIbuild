@@ -22,6 +22,30 @@
       },
       "revId": "de3a830cd94fe8bf5a333cd6ebfa4c99c05cd13c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0ee4bfd_9ffe5761",
+        "filename": "siso/build/local_cache.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 191,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-06T01:13:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5cb445af_2cd5e727",
+      "range": {
+        "startLine": 191,
+        "startChar": 12,
+        "endLine": 191,
+        "endChar": 19
+      },
+      "revId": "de3a830cd94fe8bf5a333cd6ebfa4c99c05cd13c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

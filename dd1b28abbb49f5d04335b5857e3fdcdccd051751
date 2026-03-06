@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "8fd047a2_44cf1024",
+        "filename": "gong/gn/build/fs/source_dir.go",
+        "patchSetId": 45
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-06T06:22:12Z",
+      "side": 1,
+      "message": "unique.Handle has no way to check nil value so we use this bool to skip checking it if unset, otherwise we hit a panic",
+      "parentUuid": "bbc1a607_c97c48f0",
+      "range": {
+        "startLine": 32,
+        "startChar": 20,
+        "endLine": 32,
+        "endChar": 22
+      },
+      "revId": "dd1b28abbb49f5d04335b5857e3fdcdccd051751",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "294397bb_8b471944",
         "filename": "gong/gn/build/graph/target.go",
         "patchSetId": 45
@@ -37,6 +61,30 @@
       "writtenOn": "2026-03-06T06:18:44Z",
       "side": 1,
       "message": "That\u0027s an awfully long declaration for such a simple function let me tell you. Can we just accept RunToolAction?",
+      "range": {
+        "startLine": 111,
+        "startChar": 0,
+        "endLine": 111,
+        "endChar": 183
+      },
+      "revId": "dd1b28abbb49f5d04335b5857e3fdcdccd051751",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0f927a9_a7147474",
+        "filename": "gong/gn/build/graph/target.go",
+        "patchSetId": 45
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-06T06:22:12Z",
+      "side": 1,
+      "message": "depends on how the future pans out this may make more sense in its current incarnation or indeed be refactored to take RunToolAction.\n\ncurrently ResolverContext is quite an indirection in order to force decoupling of target resolution functions from the rest of the build logic",
+      "parentUuid": "294397bb_8b471944",
       "range": {
         "startLine": 111,
         "startChar": 0,

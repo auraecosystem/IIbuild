@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b33d282f_1e28bbee",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-06T03:50:58Z",
+      "side": 1,
+      "message": "PTAL\n\ncipd is ready and fix PRESUBMIT.py too to use go 1.26.1",
+      "revId": "70dcde40898b8cc5b9e521be478fc7467efd276c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

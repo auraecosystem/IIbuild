@@ -96,8 +96,8 @@ func (h *Command) genOneDir(dir string) error {
 		targetsCollected += len(ninjaRules)
 	}
 
-	// TODO: color?
-	fmt.Printf("Done. Made %d targets from %d files in %dms\n", targetsCollected, setup.InputFileCount(), elapsed.Milliseconds())
+	msgPrefix := ui.SGR(ui.Green, "Done.")
+	ui.Default.Printf("%s Made %d targets from %d files in %dms\n", msgPrefix, targetsCollected, setup.InputFileCount(), elapsed.Milliseconds())
 	return nil
 }
 

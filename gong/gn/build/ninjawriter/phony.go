@@ -85,6 +85,8 @@ func writePhonyAndAllRules(out io.Writer, targets []*graph.Target, buildSettings
 	// "//foo:foo". Expect this is the naming scheme for "big components."
 	var topLevelDirTargets []*graph.Target
 
+	var executables []*graph.Target
+
 	type counts struct {
 		count    int
 		lastSeen *graph.Target
@@ -127,6 +129,19 @@ func writePhonyAndAllRules(out io.Writer, targets []*graph.Target, buildSettings
 			//	dir = //baz/, name = baz
 			// etc.
 			topLevelDirTargets = append(topLevelDirTargets, target)
+		}
+
+		isExecutable := false
+		if len(target.Resolution.Actions) > 0 {
+			lastAction := target.Resolution.Actions[len(target.Resolution.Actions)-1]
+			if rta, ok := lastAction.(graph.RunToolAction); ok {
+				if rta.Tool == "link" || rta.Tool == "rust_bin" || rta.Tool == "solink" {
+					isExecutable = true
+				}
+			}
+		}
+		if isExecutable {
+			executables = append(executables, target)
 		}
 
 		// Register outputs of this target.
@@ -178,6 +193,14 @@ func writePhonyAndAllRules(out io.Writer, targets []*graph.Target, buildSettings
 		if _, ok := writtenRules[name]; !ok {
 			writtenRules[name] = struct{}{}
 			writePhonyRule(out, target, name)
+		}
+	}
+
+	// Write executable short names if they don't collide.
+	for _, t := range executables {
+		if _, ok := writtenRules[t.Resolution.Label.Name]; !ok {
+			writtenRules[t.Resolution.Label.Name] = struct{}{}
+			writePhonyRule(out, t, t.Resolution.Label.Name)
 		}
 	}
 

@@ -134,6 +134,62 @@ func (FileListVar) Process(targetLabel environment.Label, value resolve.Value) (
 	}, nil
 }
 
+// A DirListVar variable accepts lists of directories e.g.
+//
+//	include_dirs = [ "//base" ]
+type DirListVar struct{}
+
+func (DirListVar) ExpectedItems() Item { return nil }
+func (DirListVar) Process(targetLabel environment.Label, value resolve.Value) (ProcessedValue, error) {
+	lv, err := resolve.AsValue[*resolve.ListValue](value)
+	if err != nil {
+		return nil, err
+	}
+	var list []fs.SourceDir
+	for v := range lv.Values() {
+		sv, err := resolve.AsValue[*resolve.StringValue](v)
+		if err != nil {
+			// TODO: "ERROR Items must be strings (directories)."
+			return nil, err
+		}
+		sourceDir, err := targetLabel.Dir.ResolveRelativeDir(sv.RawGNString())
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, sourceDir)
+	}
+	return DirListValue{
+		origin: lv,
+		list:   list,
+	}, nil
+}
+
+// A FileOrDirListVar variable accepts lists of files or directories e.g.
+//
+//	data = [ "test/data/" ]
+type FileOrDirListVar struct{}
+
+func (FileOrDirListVar) ExpectedItems() Item { return nil }
+func (FileOrDirListVar) Process(targetLabel environment.Label, value resolve.Value) (ProcessedValue, error) {
+	lv, err := resolve.AsValue[*resolve.ListValue](value)
+	if err != nil {
+		return nil, err
+	}
+	var list []string
+	for v := range lv.Values() {
+		sv, err := resolve.AsValue[*resolve.StringValue](v)
+		if err != nil {
+			return nil, err
+		}
+		list = append(list, sv.RawGNString())
+	}
+	return FileOrDirListValue{
+		origin: lv,
+		list:   list,
+	}, nil
+}
+
+
 // A LabelListVar accepts lists of labels e.g.
 //
 //	deps = [ ":foo", "//bar:baz" ]
@@ -291,6 +347,17 @@ func (f FileListValue) value() resolve.Value {
 }
 func (FileListValue) Labels() iter.Seq[environment.LabelWithOrigin] { return nil }
 
+// DirListValue represents a processed directory list value.
+type DirListValue struct {
+	origin resolve.Value
+	list   []fs.SourceDir
+}
+
+func (d DirListValue) value() resolve.Value {
+	return d.origin
+}
+func (DirListValue) Labels() iter.Seq[environment.LabelWithOrigin] { return nil }
+
 // LabelKeyedStringMapValue represents a value processed into a map,
 // where the keys are labels and the values are strings.
 //
@@ -311,6 +378,17 @@ func (f LabelKeyedStringMapValue) value() resolve.Value {
 func (f LabelKeyedStringMapValue) Labels() iter.Seq[environment.LabelWithOrigin] {
 	return slices.Values(f.labelWithOrigins)
 }
+
+// FileOrDirListValue represents a processed list of files or directories.
+type FileOrDirListValue struct {
+	origin *resolve.ListValue
+	list   []string
+}
+
+func (f FileOrDirListValue) value() resolve.Value {
+	return f.origin
+}
+func (FileOrDirListValue) Labels() iter.Seq[environment.LabelWithOrigin] { return nil }
 
 // ProcessedValueAs attempts to cast the value as the specified type, and returns an error if it fails.
 func ProcessedValueAs[T ProcessedValue](v ProcessedValue) (T, error) {

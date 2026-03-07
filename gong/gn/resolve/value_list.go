@@ -94,9 +94,13 @@ func (v *ListValue) OriginNode() parse.Node {
 }
 
 func (v *ListValue) CopyWithOrigin(origin parse.Node) Value {
+	newList := make([]Value, len(v.list))
+	for i, item := range v.list {
+		newList[i] = item.CopyWithOrigin(item.OriginNode())
+	}
 	return &ListValue{
 		origin: origin,
-		list:   v.list,
+		list:   newList,
 	}
 }
 

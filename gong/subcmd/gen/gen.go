@@ -10,7 +10,6 @@ import (
 	"errors"
 	"flag"
 	"fmt"
-	"maps"
 	"os"
 	"time"
 
@@ -73,17 +72,27 @@ func (h *Command) genOneDir(dir string) error {
 	// our async model is very different to C++ GN.
 	//
 	// So right now we'll just implement sync generation model.
-	for item, err := range setup.Items() {
+	for _, err := range setup.Items() {
 		if err != nil {
 			return fmt.Errorf("build failed: %w", err)
 		}
-		switch i := item.(type) {
-		case *graph.Target:
-			tcLabel := i.Label().ToolchainLabel()
-			targetsByToolchain[tcLabel] = append(targetsByToolchain[tcLabel], i)
-		case *graph.Toolchain:
-			toolchains[i.Label()] = i
+	}
+
+	if err := setup.CheckForBadItems(); err != nil {
+		return err
+	}
+
+	for _, tc := range setup.GetAllResolvedGeneratedToolchains() {
+		tcLabel := tc.Label()
+		toolchains[tcLabel] = tc
+		if _, ok := targetsByToolchain[tcLabel]; !ok {
+			targetsByToolchain[tcLabel] = nil
 		}
+	}
+
+	for _, target := range setup.GetAllResolvedGeneratedTargets() {
+		tcLabel := target.Label().ToolchainLabel()
+		targetsByToolchain[tcLabel] = append(targetsByToolchain[tcLabel], target)
 	}
 
 	if err := ninjawriter.Write(toolchains, targetsByToolchain, &setup.BuildSettings); err != nil {
@@ -92,12 +101,14 @@ func (h *Command) genOneDir(dir string) error {
 
 	elapsed := time.Since(start)
 	targetsCollected := 0
-	for ninjaRules := range maps.Values(targetsByToolchain) {
-		targetsCollected += len(ninjaRules)
+	for _, targets := range targetsByToolchain {
+		targetsCollected += len(targets)
 	}
 
 	msgPrefix := ui.SGR(ui.Green, "Done.")
 	ui.Default.Printf("%s Made %d targets from %d files in %dms\n", msgPrefix, targetsCollected, setup.InputFileCount(), elapsed.Milliseconds())
+
+	setup.Builder().DumpUnresolved()
 	return nil
 }
 

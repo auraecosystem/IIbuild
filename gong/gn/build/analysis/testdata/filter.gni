@@ -3,7 +3,7 @@
 # found in the LICENSE file.
 
 # Empty list
-assert_failure("First argument must be a list of strings.") {
+assert_failure("First argument must be a list of strings. Got type *resolve.StringValue (value = \"foo\")") {
   filter_exclude("foo", ["*"])
 }
 
@@ -35,7 +35,7 @@ assert(filter_include(values2, ["a", "c"]) == ["a", "c"])
 assert(filter_exclude(values2, ["a", "c"]) == ["b", "d"])
 
 # Error tests
-assert_failure("First argument must be a list of strings.") {
+assert_failure("First argument must be a list of strings. Got type *resolve.StringValue (value = \"not a list\")") {
   filter_include("not a list", [])
 }
 
@@ -52,7 +52,7 @@ assert_failure("Expecting exactly two arguments.") {
 }
 
 # Type errors in lists
-assert_failure("First argument must be a list of strings.") {
+assert_failure("First argument must be a list of strings. Found element of type *resolve.IntegerValue (value = 1)") {
   filter_include([1, 2], ["*"])
 }
 

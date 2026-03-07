@@ -5,6 +5,7 @@
 package analysis
 
 import (
+	"fmt"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
 )
@@ -88,7 +89,7 @@ func runFilter(call *parse.FunctionCallNode, args []resolve.Value, selection fil
 		return nil, resolve.TypeError{
 			Value: args[0],
 			// Error message matching C++ GN.
-			Msg: "First argument must be a list of strings.",
+			Msg: fmt.Sprintf("First argument must be a list of strings. Got type %T (value = %v)", args[0], args[0]),
 		}
 	}
 
@@ -117,7 +118,7 @@ func runFilter(call *parse.FunctionCallNode, args []resolve.Value, selection fil
 			return nil, resolve.TypeError{
 				Value: args[0],
 				// Error message matching C++ GN.
-				Msg: "First argument must be a list of strings.",
+				Msg: fmt.Sprintf("First argument must be a list of strings. Found element of type %T (value = %v)", value, value),
 			}
 		}
 

@@ -96,7 +96,7 @@ func writeSubninjaTarget(w io.Writer, t *graph.Target, buildSettings *environmen
 	// alternatively, look more carefully at how C++ GN uses the funcs
 	// for example do we want GetBuildDirForTargetAsSourceDir, etc?
 	// https://source.chromium.org/gn/gn/+/main:src/gn/filesystem_utils.cc;l=1097;drc=4526cdec9338674dfcc2a4b87cfe4b3231d046a9
-	targetDir := t.OutDir(buildSettings)
+	targetDir := t.OutDir(buildSettings, buildSettings.DefaultToolchain)
 	targetNinjaRel := path.Join(targetDir.Path(), fmt.Sprintf("%s.ninja", targetLabel.Name))
 	targetNinjaOutput := fs.MakeOutputPath(buildSettings.BuildDir, targetNinjaRel)
 
@@ -137,7 +137,7 @@ func writeSubninjaTarget(w io.Writer, t *graph.Target, buildSettings *environmen
 
 func writeSubninjaFile(w io.Writer, t *graph.Target, buildSettings *environment.BuildSettings) error {
 	var outputExtension, targetOutputName string
-	targetOutDir := t.OutDir(buildSettings)
+	targetOutDir := t.OutDir(buildSettings, buildSettings.DefaultToolchain)
 	outputDir := targetOutDir.Path()
 
 	// HACK: Decide the "final output" for this target.
@@ -153,7 +153,19 @@ func writeSubninjaFile(w io.Writer, t *graph.Target, buildSettings *environment.
 			outputExtension = filepath.Ext(outputBase)
 			targetOutputName = strings.TrimSuffix(outputBase, outputExtension)
 		case graph.RunScriptAction:
-			return fmt.Errorf("script actions not implemented for binary targets")
+			if len(action.Outputs) > 0 {
+				outputBase := filepath.Base(action.Outputs[0].Path())
+				outputExtension = filepath.Ext(outputBase)
+				targetOutputName = strings.TrimSuffix(outputBase, outputExtension)
+			}
+		case graph.RunScriptForeachAction:
+			if len(action.Sources) > 0 {
+				if outputs, ok := action.Outputs[action.Sources[0]]; ok && len(outputs) > 0 {
+					outputBase := filepath.Base(outputs[0].Path())
+					outputExtension = filepath.Ext(outputBase)
+					targetOutputName = strings.TrimSuffix(outputBase, outputExtension)
+				}
+			}
 		default:
 			return fmt.Errorf("unknown action type: %T", action)
 		}
@@ -316,6 +328,17 @@ func writeAction(w io.Writer, t *graph.Target, action graph.Action, buildSetting
 			}
 		}
 
+		if len(action.OrderOnlyDeps) > 0 {
+			var escapedOrderOnlyDeps []string
+			for _, p := range action.OrderOnlyDeps {
+				escapedOrderOnlyDeps = append(escapedOrderOnlyDeps, escapeStringNinja(p.Path()))
+			}
+			_, err = fmt.Fprint(w, " || "+strings.Join(escapedOrderOnlyDeps, " "))
+			if err != nil {
+				return err
+			}
+		}
+
 		_, err = fmt.Fprintln(w)
 		if err != nil {
 			return err
@@ -440,6 +463,84 @@ func writeAction(w io.Writer, t *graph.Target, action graph.Action, buildSetting
 		})
 		if err != nil {
 			return err
+		}
+	case graph.RunScriptForeachAction:
+		ruleName := fmt.Sprintf("__%s___rule", strings.ReplaceAll(t.Label().UserVisibleString(true), ":", "_"))
+		ruleName = strings.ReplaceAll(ruleName, "/", "_")
+		ruleName = strings.ReplaceAll(ruleName, "(", "_")
+		ruleName = strings.ReplaceAll(ruleName, ")", "_")
+
+		_, err := fmt.Fprintf(w, "rule %s\n", ruleName)
+		if err != nil {
+			return err
+		}
+
+		rebasedScript, err := fs.RebasePath(action.Script.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+		if err != nil {
+			return err
+		}
+
+		// Use custom variable for args per build statement to share the rule.
+		_, err = fmt.Fprintf(w, "  command = %s %s ${foreach_args}\n", buildSettings.PythonPath, escapeStringNinja(rebasedScript))
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Fprintf(w, "  description = ACTION %s\n", t.Label().UserVisibleString(true))
+		if err != nil {
+			return err
+		}
+		_, err = fmt.Fprintln(w, "  restat = 1")
+		if err != nil {
+			return err
+		}
+
+		for _, src := range action.Sources {
+			evalOutputs := action.Outputs[src]
+			var outPaths []string
+			for _, o := range evalOutputs {
+				outPaths = append(outPaths, escapeStringNinja(o.Path()))
+			}
+
+			rebasedSrc, err := fs.RebasePath(src.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+			if err != nil {
+				return err
+			}
+
+			baseFileName := path.Base(src.Filename())
+			ext := path.Ext(src.Filename())
+			namePart := strings.TrimSuffix(baseFileName, ext)
+			dirPart := path.Dir(src.Filename())
+
+			var escapedArgs []string
+			for _, arg := range action.Args {
+				escapedArg := escapeStringNinja(arg)
+				escapedArg = strings.ReplaceAll(escapedArg, "$${", "${") // Allow Ninja vars if any
+				escapedArg = strings.ReplaceAll(escapedArg, "{{source}}", escapeStringNinja(rebasedSrc))
+				escapedArg = strings.ReplaceAll(escapedArg, "{{source_name_part}}", namePart)
+				escapedArg = strings.ReplaceAll(escapedArg, "{{source_file_part}}", baseFileName)
+				escapedArg = strings.ReplaceAll(escapedArg, "{{source_dir}}", dirPart)
+				escapedArg = strings.ReplaceAll(escapedArg, "{{source_gen_dir}}", path.Join("gen", strings.TrimPrefix(dirPart, "//")))
+				escapedArgs = append(escapedArgs, escapedArg)
+			}
+
+			_, err = fmt.Fprintf(w, "build %s: %s %s\n", strings.Join(outPaths, " "), escapeStringNinja(ruleName), escapeStringNinja(rebasedSrc))
+			if err != nil {
+				return err
+			}
+			_, err = fmt.Fprintf(w, "  foreach_args = %s\n", strings.Join(escapedArgs, " "))
+			if err != nil {
+				return err
+			}
+		}
+		if err != nil {
+			return err
+		}
+
+		if action.Depfile != "" {
+			_, err = fmt.Fprintf(w, "  depfile = %s\n", action.Depfile)
+			if err != nil {
+				return err
+			}
 		}
 	default:
 		return fmt.Errorf("unknown action type: %T", action)

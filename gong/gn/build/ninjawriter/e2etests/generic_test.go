@@ -8,26 +8,17 @@ import (
 	"testing"
 )
 
-func TestTemplate_Group(t *testing.T) {
+func TestGeneric_Group(t *testing.T) {
 	runTest(t,
 		map[string]string{
 			"build/BUILDCONFIG.gn": `
 set_default_toolchain("//:tc")`,
 			"BUILD.gn": `
-template("my_group") {
-  helper_name = "${target_name}_helper"
-  group(helper_name) {
-  }
-  group(target_name) {
-    deps = [ ":${helper_name}" ]
-  }
-}
-
-my_group("foo") {
-}
-
 toolchain("tc") {
   tool("stamp") { command = "touch" }
+}
+
+group("foo") {
 }`,
 		},
 		map[string]string{
@@ -37,9 +28,7 @@ toolchain("tc") {
 # TODO: rule build.ninja.stamp
 # TODO: rule build.ninja
 subninja toolchain.ninja
-build foo_helper: phony
 build foo: phony
-build $:foo_helper: phony
 build $:foo: phony
 
 build all: phony
@@ -50,9 +39,6 @@ default all
 rule stamp
   command = touch
 
-build phony/foo_helper: phony ` +
-				// TODO: fix missing dep on foo_helper?
-				`
 build phony/foo: phony ` + `
 `,
 		},

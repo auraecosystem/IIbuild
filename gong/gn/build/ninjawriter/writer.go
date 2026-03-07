@@ -50,10 +50,7 @@ func Write(toolchains map[environment.Label]*graph.Toolchain, targetsByToolchain
 	// Write each toolchain.ninja file.
 	var tcNinjasRel []string
 	for _, tcLabel := range toolchainsSorted {
-		targets, ok := targetsByToolchain[tcLabel]
-		if !ok {
-			return fmt.Errorf("couldn't find targets for toolchain %s", tcLabel.UserVisibleString(false))
-		}
+		targets := targetsByToolchain[tcLabel]
 		tc, ok := toolchains[tcLabel]
 		if !ok {
 			return fmt.Errorf("couldn't find toolchain %s", tcLabel.UserVisibleString(false))

@@ -5,6 +5,8 @@
 package schemas
 
 import (
+	"maps"
+
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
 )
@@ -36,21 +38,24 @@ var CopySchema = graph.Schema{
 			return nil, CopyBadOutputsError{}
 		}
 
+		var sources []fs.SourceFile
 		for src, err := range ctx.SourceFilesFor("sources") {
 			// TODO: fix SourceFilesFor to distinguish error because none and error from iter.
 			// By doing so it should be clearer when we want to return CopyNoSourcesError.
 			if err != nil {
 				return nil, CopyNoSourcesError{}
 			}
-			out, err := ctx.DeclareTool("copy", src, nil, outputPattern, nil)
-			if err != nil {
-				return nil, err
-			}
-			outputs = append(outputs, out)
+			sources = append(sources, src)
 		}
 
-		return DefaultMetadata{
-			OutputPaths: outputs,
-		}, nil
+		outputs, err := ctx.DeclareCopy(sources, []string{outputPattern})
+		if err != nil {
+			return nil, err
+		}
+		return DefaultMetadata{OutputPaths: outputs}, nil
 	},
+}
+
+func init() {
+	maps.Copy(CopySchema.Vars, graph.ConfigVars)
 }

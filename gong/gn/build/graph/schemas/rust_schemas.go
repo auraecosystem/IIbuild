@@ -32,12 +32,48 @@ var RustLibrarySchema = graph.Schema{
 	Name:    "rust_library",
 	Summary: "Declare a Rust library target.",
 	Vars: map[string]graph.TargetVar{
-		// TODO: support more variables.
-		"sources":    graph.FileListVar{},
-		"crate_name": graph.StringVar{},
-		"crate_root": graph.FileVar{},
-		"deps":       graph.LabelListVar{Expected: &graph.Target{}},
+		"sources":      graph.FileListVar{},
+		"crate_name":   graph.StringVar{},
+		"crate_root":   graph.FileVar{},
+		"deps":         graph.LabelListVar{Expected: &graph.Target{}},
+		"data_deps":    graph.LabelListVar{Expected: &graph.Target{}},
+		"public_deps":  graph.LabelListVar{Expected: &graph.Target{}},
+		"aliased_deps": graph.ScopeOfLabelsVar{Invert: true},
+		"output_name":  graph.StringVar{},
+		"output_extension": graph.StringVar{},
 	},
+	IgnoreUnusedVars: true,
+	Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+		name, err := ctx.StringFor("name")
+		if err != nil {
+			return nil, err
+		}
+		var inputs []fs.SourceFile
+		for source, err := range ctx.SourceFilesFor("sources") {
+			if err != nil {
+				return nil, err
+			}
+			inputs = append(inputs, source)
+		}
+		return rustBinaryResolver(name, true, inputs, ctx)
+	},
+}
+
+var RustProcMacroSchema = graph.Schema{
+	Name:    "rust_proc_macro",
+	Summary: "Declare a Rust proc macro target.",
+	Vars: map[string]graph.TargetVar{
+		"sources":      graph.FileListVar{},
+		"crate_name":   graph.StringVar{},
+		"crate_root":   graph.FileVar{},
+		"deps":         graph.LabelListVar{Expected: &graph.Target{}},
+		"data_deps":    graph.LabelListVar{Expected: &graph.Target{}},
+		"public_deps":  graph.LabelListVar{Expected: &graph.Target{}},
+		"aliased_deps": graph.ScopeOfLabelsVar{Invert: true},
+		"output_name":  graph.StringVar{},
+		"output_extension": graph.StringVar{},
+	},
+	IgnoreUnusedVars: true,
 	Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 		name, err := ctx.StringFor("name")
 		if err != nil {
@@ -56,4 +92,5 @@ var RustLibrarySchema = graph.Schema{
 
 func init() {
 	maps.Copy(RustLibrarySchema.Vars, graph.ConfigVars)
+	maps.Copy(RustProcMacroSchema.Vars, graph.ConfigVars)
 }

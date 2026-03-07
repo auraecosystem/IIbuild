@@ -17,14 +17,15 @@ func TestBuiltinProvider(t *testing.T) {
 	if err != nil {
 		t.Fatalf("setup error: failed to make build dir: %v", err)
 	}
+	settings := &Settings{
+		buildSettings: &environment.BuildSettings{
+			BuildDir:   buildDir,
+			PythonPath: "python3",
+		},
+	}
 	scope := resolve.NewScope(
 		&scopeContext{
-			settings: &Settings{
-				buildSettings: &environment.BuildSettings{
-					BuildDir:   buildDir,
-					PythonPath: "python3",
-				},
-			},
+			settings: settings,
 		},
 		map[string]resolve.FunctionInfo{},
 	)

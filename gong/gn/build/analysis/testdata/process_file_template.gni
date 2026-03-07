@@ -1,0 +1,41 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Empty list
+assert(process_file_template([], "{{source_name_part}}.cc") == [], "empty list")
+
+# Single file, single template
+assert(process_file_template(["foo.cc"], "{{source_name_part}}.o") == ["foo.o"], "single file single tpl")
+
+# Single file, multiple templates
+assert(process_file_template(["foo.cc"], ["{{source_name_part}}.h", "{{source_name_part}}.o"]) == ["foo.h", "foo.o"], "single file multi tpl")
+
+# Multiple files, single template
+assert(process_file_template(["a.cc", "b.cc"], "{{source_name_part}}.o") == ["a.o", "b.o"], "multi file single tpl")
+
+# Multiple files, multiple templates
+assert(process_file_template(["a.cc", "b.cc"], ["{{source_name_part}}.h", "{{source_name_part}}.o"]) == ["a.h", "a.o", "b.h", "b.o"], "multi file multi tpl")
+
+# {{source_file_part}}
+assert(process_file_template(["dir/main.cc"], ["obj/{{source_file_part}}.o"]) == ["obj/main.cc.o"], "source_file_part")
+
+# {{source_dir}}
+assert(process_file_template(["//a/b/c.txt"], ["{{source_dir}}/{{source_name_part}}.out"]) == ["//a/b/c.out"], "source_dir")
+
+# {{source}}
+assert(process_file_template(["//a/b/c.txt"], ["{{source}}.out"]) == ["//a/b/c.txt.out"], "source")
+
+# {{source_target_relative}}
+assert(process_file_template(["//dir/foo.cc"], ["{{source_target_relative}}"]) == ["dir/foo.cc"], "source_target_relative")
+
+# Error tests
+assert_failure("Wrong number of arguments for process_file_template.") {
+  process_file_template(["foo.cc"])
+}
+
+# The stub implementation currently throws normal type errors for wrong args.
+# It doesn't use the exact C++ GN base::Value dump format here, so we'll just check it fails.
+assert_failure("This is not a \"not a list\". Instead I see a string = true") {
+  process_file_template("not a list", "{{source_name_part}}.o")
+}

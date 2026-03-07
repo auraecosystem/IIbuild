@@ -21,15 +21,30 @@ var ConfigVars = map[string]TargetVar{
 	"cflags_objc":     StringListVar{},
 	"cflags_objcc":    StringListVar{},
 	"defines":         StringListVar{},
-	"frameworks":      StringListVar{},
-	"weak_frameworks": StringListVar{},
-	"inputs":          FileListVar{},
-	"ldflags":         StringListVar{},
-	"rustflags":       StringListVar{},
+	"frameworks":         StringListVar{},
+	"framework_dirs":     DirListVar{},
+	"weak_frameworks":    StringListVar{},
+	"include_dirs":       DirListVar{},
+	"inputs":             FileListVar{},
+	"ldflags":            StringListVar{},
+	"lib_dirs":           DirListVar{},
+
+	"libs":               StringListVar{},
+	"precompiled_header": StringVar{},
+	"precompiled_source": FileVar{},
+	"rustflags":          StringListVar{},
+
 	"rustenv":         StringListVar{},
 	"swiftflags":      StringListVar{},
 	"configs":         LabelListVar{Expected: &Config{}},
+	"testonly":        BoolVar{},
+	"visibility":      LabelListVar{},
+	"public_deps":     LabelListVar{Expected: &Target{}},
+	"data_deps":       LabelListVar{Expected: &Target{}},
+	"data":            FileOrDirListVar{},
+	"deps":            LabelListVar{Expected: &Target{}},
 }
+
 
 // Config is an item in the GN dependency graph that represents a named config.
 //

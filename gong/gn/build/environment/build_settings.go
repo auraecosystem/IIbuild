@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 
 	"go.chromium.org/build/gong/gn/build/fs"
+	"go.chromium.org/build/gong/gn/resolve"
 )
 
 // BuildSettings represents settings for one build, which is one toplevel output directory.
@@ -47,6 +48,14 @@ type BuildSettings struct {
 	// It is expected that the root .gn file defines a `buildconfig` variable
 	// that points to the location of the build config file.
 	BuildConfigFile fs.SourceFile
+
+	// DefaultArgs are overrides for declare_args() blocks, parsed from the
+	// dotfile scope ("default_args").
+	DefaultArgs map[string]resolve.Value
+
+	// DefaultToolchain is the label of the default toolchain for this build.
+	// This is set during the first pass of the build config.
+	DefaultToolchain Label
 }
 
 // FullPath returns the full absolute OS path corresponding to the given

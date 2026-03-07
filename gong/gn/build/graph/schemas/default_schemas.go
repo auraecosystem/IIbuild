@@ -27,6 +27,10 @@ func (m DefaultMetadata) Outputs() []fs.OutputPath {
 	return m.OutputPaths
 }
 
+func stubResolver(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+	return DefaultMetadata{}, nil
+}
+
 type sourceFileType int
 
 const (
@@ -119,6 +123,7 @@ var (
 			"aliased_deps": graph.ScopeOfLabelsVar{Invert: true},
 			"outputs":      graph.FileListVar{},
 		},
+		IgnoreUnusedVars: true,
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			name, err := ctx.StringFor("name")
 			if err != nil {
@@ -176,6 +181,7 @@ var (
 			"sources": graph.FileListVar{},
 			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
 		},
+		IgnoreUnusedVars: true,
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			name, err := ctx.StringFor("name")
 			if err != nil {
@@ -217,6 +223,7 @@ var (
 					"cxx",
 					source,
 					[]fs.SourceFile{source},
+					nil,
 					fmt.Sprintf("%s.%s.o", outName, sourceBase),
 					&graph.CompositeExpansions{
 						Common: sharedExpansions,
@@ -240,6 +247,7 @@ var (
 				"solink",
 				fs.SourceFile{},
 				linkInputs,
+				nil,
 				fmt.Sprintf("%s.so", outName),
 				&graph.SimpleExpansions{Elems: map[string]string{
 					// TODO: fill these out.
@@ -262,7 +270,10 @@ var (
 			// TODO: support more variables.
 			"sources": graph.FileListVar{},
 			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
+			"public":  graph.FileListVar{},
 		},
+		IgnoreUnusedVars: true,
+		Resolver:         stubResolver,
 	}
 	StaticLibrarySchema = graph.Schema{
 		Name:    "static_library",
@@ -273,6 +284,7 @@ var (
 			"deps":                   graph.LabelListVar{Expected: &graph.Target{}},
 			"output_prefix_override": graph.BoolVar{},
 		},
+		IgnoreUnusedVars: true,
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			name, err := ctx.StringFor("name")
 			if err != nil {
@@ -314,6 +326,7 @@ var (
 					"cxx",
 					source,
 					[]fs.SourceFile{source},
+					nil,
 					fmt.Sprintf("%s.%s.o", outName, sourceBase),
 					&graph.CompositeExpansions{
 						Common: sharedExpansions,
@@ -337,6 +350,7 @@ var (
 				"alink",
 				fs.SourceFile{},
 				linkInputs,
+				nil,
 				fmt.Sprintf("%s.a", outName),
 				&graph.SimpleExpansions{Elems: map[string]string{
 					// TODO: add more.
@@ -354,8 +368,10 @@ var (
 		Summary: "Declare a named group of targets.",
 		Vars: map[string]graph.TargetVar{
 			// TODO: support more variables.
-			"deps": graph.LabelListVar{Expected: &graph.Target{}},
+			"deps":     graph.LabelListVar{Expected: &graph.Target{}},
+			"testonly": graph.BoolVar{},
 		},
+		IgnoreUnusedVars: true,
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			var outputs []fs.OutputPath
 			for dep, err := range ctx.ResolvedTargetsFor("deps") {
@@ -367,10 +383,101 @@ var (
 			return DefaultMetadata{OutputPaths: outputs}, nil
 		},
 	}
+	LoadableModuleSchema = graph.Schema{
+		Name:    "loadable_module",
+		Summary: "Declare a loadable module target.",
+		Vars: map[string]graph.TargetVar{
+			// TODO: support more variables.
+			"sources":                graph.FileListVar{},
+			"deps":                   graph.LabelListVar{Expected: &graph.Target{}},
+			"data_deps":              graph.LabelListVar{Expected: &graph.Target{}},
+			"public_deps":            graph.LabelListVar{Expected: &graph.Target{}},
+			"aliased_deps":           graph.ScopeOfLabelsVar{Invert: true},
+			"output_name":            graph.StringVar{},
+			"output_extension":       graph.StringVar{},
+			"output_prefix_override": graph.BoolVar{},
+			"output_dir":             graph.FileVar{},
+			// For simplicity in the stub, just include config variables mapping too
+		},
+		IgnoreUnusedVars: true,
+		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			// For now, stub this out with a basic metadata return or fall back to SharedLibrary's logic
+			// since they are very similar in GN. To avoid missing symbol/linking errors in our prototype,
+			// we can actually just call the SharedLibrarySchema's resolver!
+			return SharedLibrarySchema.Resolver(ctx)
+		},
+	}
+	BundleDataSchema = graph.Schema{
+		Name:    "bundle_data",
+		Summary: "Declare a target that copies files into a bundle.",
+		Vars: map[string]graph.TargetVar{
+			// TODO: support more variables.
+			"sources":     graph.FileListVar{},
+			"outputs":     graph.FileListVar{},
+			"deps":        graph.LabelListVar{Expected: &graph.Target{}},
+			"data_deps":   graph.LabelListVar{Expected: &graph.Target{}},
+			"public_deps": graph.LabelListVar{Expected: &graph.Target{}},
+		},
+		IgnoreUnusedVars: true,
+		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			var sources []fs.SourceFile
+			for src, err := range ctx.SourceFilesFor("sources") {
+				if err != nil {
+					return nil, err
+				}
+				sources = append(sources, src)
+			}
+			var outputPatterns []string
+			for out, err := range ctx.SourceFilesFor("outputs") {
+				if err != nil {
+					return nil, err
+				}
+				outputPatterns = append(outputPatterns, out.Filename())
+			}
+			outputs, err := ctx.DeclareOutputs(sources, outputPatterns)
+			if err != nil {
+				return nil, err
+			}
+			return DefaultMetadata{OutputPaths: outputs}, nil
+		},
+	}
+	GeneratedFileSchema = graph.Schema{
+		Name:    "generated_file",
+		Summary: "Declare a generated_file target.",
+		Vars: map[string]graph.TargetVar{
+			// TODO: support more variables.
+			"outputs":     graph.FileListVar{},
+			"deps":        graph.LabelListVar{Expected: &graph.Target{}},
+			"data_deps":   graph.LabelListVar{Expected: &graph.Target{}},
+			"public_deps": graph.LabelListVar{Expected: &graph.Target{}},
+		},
+		IgnoreUnusedVars: true,
+		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			var outputPatterns []string
+			for out, err := range ctx.SourceFilesFor("outputs") {
+				if err != nil {
+					return nil, err
+				}
+				outputPatterns = append(outputPatterns, out.Filename())
+			}
+			// generated_file has no sources; pass a dummy zero-valued SourceFile to force exactly 1 evaluation.
+			outputs, err := ctx.DeclareOutputs([]fs.SourceFile{{}}, outputPatterns)
+			if err != nil {
+				return nil, err
+			}
+			return DefaultMetadata{OutputPaths: outputs}, nil
+		},
+	}
 )
 
 func init() {
 	maps.Copy(ExecutableSchema.Vars, graph.ConfigVars)
 	maps.Copy(SharedLibrarySchema.Vars, graph.ConfigVars)
 	maps.Copy(StaticLibrarySchema.Vars, graph.ConfigVars)
+	maps.Copy(SourceSetSchema.Vars, graph.ConfigVars)
+	maps.Copy(LoadableModuleSchema.Vars, graph.ConfigVars)
+	maps.Copy(BundleDataSchema.Vars, graph.ConfigVars)
+	maps.Copy(GeneratedFileSchema.Vars, graph.ConfigVars)
+	maps.Copy(GroupSchema.Vars, graph.ConfigVars)
+	maps.Copy(CopySchema.Vars, graph.ConfigVars)
 }

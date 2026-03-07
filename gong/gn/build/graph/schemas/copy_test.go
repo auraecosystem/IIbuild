@@ -116,7 +116,7 @@ func TestCopySchema_Resolver(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var gotTools []gotToolCall
-			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions graph.Expansions) (fs.OutputPath, error) {
+			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, orderOnlyDeps []fs.OutputPath, outputName string, expansions graph.Expansions) (fs.OutputPath, error) {
 				gotTools = append(gotTools, gotToolCall{
 					Tool:       tool,
 					Source:     source,
@@ -125,6 +125,19 @@ func TestCopySchema_Resolver(t *testing.T) {
 					Expansions: expansions,
 				})
 				return fs.MakeOutputPath(mustSourceDir(t, "//out/Default/"), "obj/"+outputName), nil
+			}
+			tc.ctx.DeclareCopy = func(sources []fs.SourceFile, outputPatterns []string) ([]fs.OutputPath, error) {
+				var outputs []fs.OutputPath
+				for _, src := range sources {
+					for _, pattern := range outputPatterns {
+						out, err := tc.ctx.DeclareTool("copy", src, nil, nil, pattern, nil)
+						if err != nil {
+							return nil, err
+						}
+						outputs = append(outputs, out)
+					}
+				}
+				return outputs, nil
 			}
 
 			got, err := CopySchema.Resolver(tc.ctx)

@@ -5,6 +5,7 @@
 package environment
 
 import (
+	"path"
 	"strings"
 
 	"go.chromium.org/build/gong/gn/build/fs"
@@ -75,17 +76,21 @@ func ResolveLabel(currentDir fs.SourceDir, currentToolchain Label, input resolve
 	if loc == "" {
 		labelDir = currentDir
 	} else {
-		labelDir, err = fs.MakeSourceDir(loc)
+		labelDir, err = currentDir.ResolveRelativeDir(loc)
 		if err != nil {
 			return Label{}, err
 		}
 	}
 
 	if labelName == "" {
-		return Label{}, &LabelFormatError{
-			OriginValue: resolve.OriginValue{Value: input},
-			message:     "NOT YET IMPLEMENTED: Implicit target name not yet supported.",
+		trimmed := strings.TrimSuffix(labelDir.Path(), "/")
+		if trimmed == "//" || trimmed == "" {
+			return Label{}, &LabelFormatError{
+				OriginValue: resolve.OriginValue{Value: input},
+				message:     "Implicit target name not supported for root directory.",
+			}
 		}
+		labelName = path.Base(trimmed)
 	}
 
 	// Use the current toolchain unless the input explicitly overrides it.

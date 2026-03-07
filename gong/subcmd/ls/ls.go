@@ -39,15 +39,15 @@ func (h *Command) SetFlags(f *flag.FlagSet) {
 	h.SetCommonFlags(f)
 }
 
-func (h *Command) getTargets(dir string) ([]*graph.Target, error) {
+func (h *Command) getTargets(dir string) ([]*graph.Target, *build.Setup, error) {
 	setup := build.NewSetup()
 	if err := setup.DoSetup(dir, true, &h.CommonFlags); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	var targets []*graph.Target
 	for item, err := range setup.Items() {
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 		if target, ok := item.(*graph.Target); ok {
 			targets = append(targets, target)
@@ -56,7 +56,7 @@ func (h *Command) getTargets(dir string) ([]*graph.Target, error) {
 	slices.SortFunc(targets, func(a, b *graph.Target) int {
 		return a.Label().Compare(b.Label())
 	})
-	return targets, nil
+	return targets, setup, nil
 }
 
 func (h *Command) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcommands.ExitStatus {
@@ -71,7 +71,7 @@ func (h *Command) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcom
 		return subcommands.ExitFailure
 	}
 
-	targets, err := h.getTargets(dir)
+	targets, setup, err := h.getTargets(dir)
 	if err != nil {
 		if e, ok := errors.AsType[ui.PresentableError](err); ok {
 			fmt.Fprint(os.Stderr, ui.FormatError(e))
@@ -81,9 +81,12 @@ func (h *Command) Execute(ctx context.Context, f *flag.FlagSet, _ ...any) subcom
 		return subcommands.ExitFailure
 	}
 
-	// Placeholder implementation that only handles default toolchain.
+	// Match GN behavior: only print the toolchain if it's NOT the default toolchain.
+	defaultToolchain := setup.DefaultToolchain()
 	for _, target := range targets {
-		fmt.Println(target.Label().UserVisibleString(false))
+		label := target.Label()
+		includeToolchain := label.ToolchainLabel() != defaultToolchain
+		fmt.Println(label.UserVisibleString(includeToolchain))
 	}
 
 	return subcommands.ExitSuccess

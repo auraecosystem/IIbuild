@@ -15,6 +15,9 @@ import (
 	log "github.com/golang/glog"
 	"github.com/google/subcommands"
 
+	"runtime/pprof"
+	"time"
+
 	"go.chromium.org/build/gong/subcmd/clean"
 	"go.chromium.org/build/gong/subcmd/format"
 	"go.chromium.org/build/gong/subcmd/gen"
@@ -23,6 +26,15 @@ import (
 )
 
 func main() {
+	go func() {
+		for {
+			time.Sleep(10 * time.Second)
+			f, _ := os.Create("heap.out")
+			pprof.WriteHeapProfile(f)
+			f.Close()
+			fmt.Println("Wrote heap profile")
+		}
+	}()
 	// Wraps gongMain() because os.Exit() doesn't wait defers.
 	os.Exit(gongMain())
 }

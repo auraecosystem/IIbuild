@@ -19,9 +19,17 @@ type ResolverContext struct {
 	// ConfigValues returns the config values for this target.
 	ConfigValues ConfigValues
 	// DeclareTool declares a tool call.
-	DeclareTool func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions Expansions) (fs.OutputPath, error)
+	DeclareTool func(tool string, source fs.SourceFile, inputs []fs.SourceFile, orderOnlyDeps []fs.OutputPath, outputName string, expansions Expansions) (fs.OutputPath, error)
 	// DeclareScript declares a script call.
 	DeclareScript func(script fs.SourceFile, args, outputNames []string, inputs []fs.SourceFile, depfile string, rspfileContent []string) ([]fs.OutputPath, error)
+	// DeclareScriptForeach declares a script call for each source file.
+	DeclareScriptForeach func(script fs.SourceFile, args []string, sources []fs.SourceFile, outputPatterns []string, depfile string) ([]fs.OutputPath, error)
+	// DeclareCopy declares a copy action.
+	DeclareCopy func(sources []fs.SourceFile, outputPatterns []string) ([]fs.OutputPath, error)
+	// DeclareOutputs expands outputs without registering an action.
+	DeclareOutputs func(sources []fs.SourceFile, outputPatterns []string) ([]fs.OutputPath, error)
+	// ExpandOutputPatterns expands output patterns.
+	ExpandOutputPatterns func(patterns []string, source fs.SourceFile) []fs.OutputPath
 	// LabelKeyedStringMapFor returns the map of labels to strings for the variable, if it accepts
 	// a variable that is processed into a map of labels to strings.
 	LabelKeyedStringMapFor func(varName string) (map[environment.Label]string, error)
@@ -121,11 +129,12 @@ func (c *CompositeExpansions) Value(k string) ([]string, bool) {
 
 // A RunToolAction represents a call to a tool inside the current toolchain.
 type RunToolAction struct {
-	Tool       string
-	Source     fs.SourceFile
-	Inputs     []fs.SourceFile
-	Output     fs.OutputPath
-	Expansions Expansions
+	Tool          string
+	Source        fs.SourceFile
+	Inputs        []fs.SourceFile
+	Output        fs.OutputPath
+	Expansions    Expansions
+	OrderOnlyDeps []fs.OutputPath
 }
 
 func (r RunToolAction) Ins() []fs.SourceFile { return r.Inputs }
@@ -141,6 +150,17 @@ type RunScriptAction struct {
 }
 
 func (r RunScriptAction) Ins() []fs.SourceFile { return r.Inputs }
+
+// A RunScriptForeachAction represents a script call executed for each file in sources.
+type RunScriptForeachAction struct {
+	Script  fs.SourceFile
+	Args    []string // May contain Ninja substitutions
+	Sources []fs.SourceFile
+	Outputs map[fs.SourceFile][]fs.OutputPath // Evaluated outputs per source file
+	Depfile string
+}
+
+func (r RunScriptForeachAction) Ins() []fs.SourceFile { return r.Sources }
 
 // ResolutionMetadata represents metadata provided by target resolvers,
 // that dependent target resolvers may access.

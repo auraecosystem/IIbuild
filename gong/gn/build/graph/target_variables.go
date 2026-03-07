@@ -41,6 +41,23 @@ func (StringVar) Process(_ environment.Label, value resolve.Value) (ProcessedVal
 	}, nil
 }
 
+// A BoolVar variable accepts single booleans e.g.
+//
+//	testonly = true
+type BoolVar struct{}
+
+func (BoolVar) ExpectedItems() Item { return nil }
+func (BoolVar) Process(_ environment.Label, value resolve.Value) (ProcessedValue, error) {
+	bv, err := resolve.AsValue[*resolve.BooleanValue](value)
+	if err != nil {
+		return nil, err
+	}
+	return BoolValue{
+		origin: bv,
+		bool:   bv.Value(),
+	}, nil
+}
+
 // A StringListVar variable accepts lists of strings e.g.
 //
 //	cflags = [ "-fvisibility=default" ]
@@ -216,6 +233,17 @@ func (f StringValue) value() resolve.Value {
 	return f.origin
 }
 func (StringValue) Labels() iter.Seq[environment.LabelWithOrigin] { return nil }
+
+// BoolValue represents a processed boolean value.
+type BoolValue struct {
+	origin *resolve.BooleanValue
+	bool   bool
+}
+
+func (f BoolValue) value() resolve.Value {
+	return f.origin
+}
+func (BoolValue) Labels() iter.Seq[environment.LabelWithOrigin] { return nil }
 
 // StringListValue represents a processed string list value.
 type StringListValue struct {

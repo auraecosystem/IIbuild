@@ -84,11 +84,6 @@ func TestRebasePathFunction(t *testing.T) {
 			wantErr: &resolve.TypeError{},
 		},
 		{
-			name:    "list input not implemented",
-			args:    []resolve.Value{&resolve.ListValue{}},
-			wantErr: &NotImplementedError{},
-		},
-		{
 			name: "relative input",
 			args: []resolve.Value{
 				resolve.NewOriginlessStringValue("foo/bar.txt"),
@@ -105,14 +100,6 @@ func TestRebasePathFunction(t *testing.T) {
 			},
 			curDir: mustDir(t, "//foo/"),
 			want:   "foo/bar.txt",
-		},
-		{
-			name: "empty new_base not implemented",
-			args: []resolve.Value{
-				resolve.NewOriginlessStringValue("//foo/bar.txt"),
-				resolve.NewOriginlessStringValue(""),
-			},
-			wantErr: &NotImplementedError{},
 		},
 		{
 			name: "relative new_base",
@@ -152,10 +139,14 @@ func TestRebasePathFunction(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			curDir := tc.curDir
+			if curDir == (fs.SourceDir{}) {
+				curDir = mustDir(t, "//")
+			}
 			scope := resolve.NewScope(
 				&scopeContext{
-					settings:  NewSettings(&environment.BuildSettings{}),
-					sourceDir: tc.curDir,
+					settings:  NewSettings(&environment.BuildSettings{}, nil),
+					sourceDir: curDir,
 				},
 				nil,
 				nil,

@@ -16,12 +16,26 @@ type BooleanValue struct {
 	value  bool
 }
 
+// NewOriginlessBooleanValue returns a BooleanValue with no origin.
+// Useful for built-in functions returning bools or injected variables.
+func NewOriginlessBooleanValue(b bool) *BooleanValue {
+	return &BooleanValue{value: b}
+}
+
 func (v *BooleanValue) valueType() ValueType {
 	return ValueTypeBoolean
 }
 
 func (v *BooleanValue) setOrigin(origin parse.Node) {
 	v.origin = origin
+}
+
+func (v *BooleanValue) Value() bool {
+	return v.value
+}
+
+func (v *BooleanValue) Clone() Value {
+	return &BooleanValue{origin: v.origin, value: v.value}
 }
 
 func (v *BooleanValue) OriginNode() parse.Node {

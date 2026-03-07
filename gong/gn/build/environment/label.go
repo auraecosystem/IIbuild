@@ -5,6 +5,7 @@
 package environment
 
 import (
+	"path"
 	"strings"
 
 	"go.chromium.org/build/gong/gn/build/fs"
@@ -75,39 +76,52 @@ func ResolveLabel(currentDir fs.SourceDir, currentToolchain Label, input resolve
 	if loc == "" {
 		labelDir = currentDir
 	} else {
-		labelDir, err = fs.MakeSourceDir(loc)
+		labelDir, err = currentDir.ResolveRelativeDir(loc)
 		if err != nil {
 			return Label{}, err
 		}
 	}
 
 	if labelName == "" {
-		return Label{}, &LabelFormatError{
-			OriginValue: resolve.OriginValue{Value: input},
-			message:     "NOT YET IMPLEMENTED: Implicit target name not yet supported.",
+		trimmed := strings.TrimSuffix(labelDir.Path(), "/")
+		if trimmed == "/" || trimmed == "" {
+			return Label{}, &LabelFormatError{
+				OriginValue: resolve.OriginValue{Value: input},
+				message:     "Implicit target name not supported for root directory.",
+			}
 		}
+		labelName = path.Base(trimmed)
 	}
 
 	// Use the current toolchain unless the input explicitly overrides it.
 	toolchainName := currentToolchain.Name
 	toolchainDir := currentToolchain.Dir
 	if inputToolchain != "" {
-		loc, toolchainName, _, err = splitLabelComponents(inputToolchain, input, true)
+		loc, inputToolchainName, _, err := splitLabelComponents(inputToolchain, input, true)
 		if err != nil {
 			return Label{}, err
 		}
-		if toolchainName == "" {
-			return Label{}, &LabelFormatError{
-				OriginValue: resolve.OriginValue{Value: input},
-				message:     "NOT YET IMPLEMENTED: Implicit toolchain name not yet supported.",
+
+		if loc == "" {
+			toolchainDir = currentDir
+		} else {
+			toolchainDir, err = currentDir.ResolveRelativeDir(loc)
+			if err != nil {
+				return Label{}, err
 			}
 		}
-		// For now, naively derive the toolchain directory from the location.
-		// This means implicit toolchain location isn't supported.
-		// TODO: support implicit toolchain locations.
-		toolchainDir, err = fs.MakeSourceDir(loc)
-		if err != nil {
-			return Label{}, err
+
+		if inputToolchainName == "" {
+			trimmed := strings.TrimSuffix(toolchainDir.Path(), "/")
+			if trimmed == "/" || trimmed == "" {
+				return Label{}, &LabelFormatError{
+					OriginValue: resolve.OriginValue{Value: input},
+					message:     "Implicit toolchain name not supported for root directory.",
+				}
+			}
+			toolchainName = path.Base(trimmed)
+		} else {
+			toolchainName = inputToolchainName
 		}
 	}
 

@@ -28,7 +28,7 @@ func (f schemaRunner) Run(scope *resolve.Scope, call *parse.FunctionCallNode, ar
 	if err != nil {
 		return nil, err
 	}
-	_, err = f.schema.Generate(f.dir, scope, environment.Label{}, call, nameValue, block)
+	_, err = f.schema.Generate(f.dir, scope, scope, environment.Label{}, call, nameValue, block)
 	if err != nil {
 		return nil, err
 	}

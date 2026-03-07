@@ -25,6 +25,7 @@ var ErrToolchainNotReady = errors.New("toolchain not ready")
 type Loader struct {
 	buildSettings    *environment.BuildSettings
 	inputFileManager *fs.InputFileManager
+	importManager    *ImportManager
 
 	// BuildFileExtension is the additional extension for build files in this build.
 	// The resulting file name will be "BUILD.<extension>.gn".
@@ -58,7 +59,7 @@ func newToolchainRecord(loader *Loader) *toolchainRecord {
 	// toolchain is loaded, since we don't know it yet. This will be fixed up
 	// later. It should be valid in all other cases.
 	return &toolchainRecord{
-		settings:     NewSettings(loader.buildSettings),
+		settings:     NewSettings(loader.buildSettings, loader.importManager),
 		configLoaded: false,
 	}
 }
@@ -68,6 +69,7 @@ func MakeLoader(buildSettings *environment.BuildSettings, inputFileManager *fs.I
 	return Loader{
 		buildSettings:    buildSettings,
 		inputFileManager: inputFileManager,
+		importManager:    NewImportManager(buildSettings, inputFileManager),
 		seen:             make(map[loadID]struct{}),
 		toolchains:       make(map[environment.Label]*toolchainRecord),
 	}
@@ -152,28 +154,42 @@ func (l *Loader) loadBuildConfig(settings *Settings) error {
 
 	// Hack to populate os/arch until we properly implement build-level args.
 	// TODO: support os/arch overrides.
+	var gnHostOS string
 	switch os := runtime.GOOS; os {
 	case "windows":
-		settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue("win"), nil)
+		gnHostOS = "win"
 	case "linux":
-		settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue("linux"), nil)
+		gnHostOS = "linux"
 	case "darwin":
-		settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue("mac"), nil)
+		gnHostOS = "mac"
 	default:
 		return fmt.Errorf("OS not handled. (%q)", os)
 	}
-	settings.baseConfig.SetValue("target_os", resolve.NewOriginlessStringValue(""), nil)
-	settings.baseConfig.SetValue("current_os", resolve.NewOriginlessStringValue(""), nil)
+	settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue(gnHostOS), nil)
+	settings.baseConfig.SetValue("target_os", resolve.NewOriginlessStringValue(gnHostOS), nil)
+	settings.baseConfig.SetValue("current_os", resolve.NewOriginlessStringValue(gnHostOS), nil)
 	switch arch := runtime.GOARCH; arch {
 	case "amd64":
 		settings.baseConfig.SetValue("host_cpu", resolve.NewOriginlessStringValue("x64"), nil)
+		settings.baseConfig.SetValue("target_cpu", resolve.NewOriginlessStringValue("x64"), nil)
+		settings.baseConfig.SetValue("current_cpu", resolve.NewOriginlessStringValue("x64"), nil)
 	case "arm64":
 		settings.baseConfig.SetValue("host_cpu", resolve.NewOriginlessStringValue("arm64"), nil)
+		settings.baseConfig.SetValue("target_cpu", resolve.NewOriginlessStringValue("arm64"), nil)
+		settings.baseConfig.SetValue("current_cpu", resolve.NewOriginlessStringValue("arm64"), nil)
 	default:
 		return fmt.Errorf("OS architecture not handled. (%q)", arch)
 	}
-	settings.baseConfig.SetValue("target_cpu", resolve.NewOriginlessStringValue(""), nil)
-	settings.baseConfig.SetValue("current_cpu", resolve.NewOriginlessStringValue(""), nil)
+
+	settings.baseConfig.SetValue("current_toolchain", resolve.NewOriginlessStringValue(""), nil)
+	settings.baseConfig.SetValue("default_toolchain", resolve.NewOriginlessStringValue(""), nil)
+
+	// Add root_build_dir and root_out_dir. In GN, these are technically
+	// absolute paths starting with "//" but we can provide the relative
+	// path to the build dir for now, or just "//out/Default".
+	// The settings object knows the BuildDir.
+	settings.baseConfig.SetValue("root_build_dir", resolve.NewOriginlessStringValue(settings.buildSettings.BuildDir.Path()), nil)
+	settings.baseConfig.SetValue("root_out_dir", resolve.NewOriginlessStringValue(settings.buildSettings.BuildDir.Path()), nil)
 
 	_, err = resolve.ExecuteNode(root, settings.baseConfig)
 	if err != nil {
@@ -191,6 +207,11 @@ for all of this code.`,
 		}
 		settings.toolchainLabel = l.defaultToolchain
 	}
+
+	// Update current and default toolchains in baseConfig after processing the buildconfig file.
+	// This ensures that all subsequently executed build files have the correct toolchains set.
+	settings.baseConfig.SetValue("current_toolchain", resolve.NewOriginlessStringValue(settings.toolchainLabel.UserVisibleString(false)), nil)
+	settings.baseConfig.SetValue("default_toolchain", resolve.NewOriginlessStringValue(l.defaultToolchain.UserVisibleString(false)), nil)
 
 	return nil
 }

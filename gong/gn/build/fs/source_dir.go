@@ -146,6 +146,9 @@ func (d SourceDir) IsSourceAbsolute() bool {
 //   - System-absolute ("/foo/bar.txt"): Returns the normalized system-absolute path.
 //   - Relative ("baz.txt", "../baz.txt"): Resolves relative to this directory.
 func (d SourceDir) ResolveRelativeFile(path string) (SourceFile, error) {
+	if !d.hasValue {
+		return SourceFile{}, fmt.Errorf("SourceDir is uninitialized (cannot resolve %q)", path)
+	}
 	// TODO: This is a placeholder implementation until ResolveRelativeAs is implemented,
 	// because both ResolveRelativeDir and this function should then rely on that common
 	// function.
@@ -156,18 +159,29 @@ func (d SourceDir) ResolveRelativeFile(path string) (SourceFile, error) {
 
 	// Handle source-absolute paths and system-absolute paths.
 	if IsPathSourceAbsolute(norm) || strings.HasPrefix(norm, "/") {
-		return MakeSourceFile(norm)
+		sf, err := MakeSourceFile(norm)
+		if err != nil {
+			return SourceFile{}, fmt.Errorf("MakeSourceFile(%q) failed: %w", norm, err)
+		}
+		return sf, nil
 	}
 
 	// Handle relative paths.
 	// Simple string concatenation is safe here because SourceDir always ends in /
 	// and we know path does not start with /, and NormalizePath will handle ".." resolution.
-	return MakeSourceFile(d.value.Value() + norm)
+	sf, err := MakeSourceFile(d.value.Value() + norm)
+	if err != nil {
+		return SourceFile{}, fmt.Errorf("MakeSourceFile(%q) relative to %q failed: %w", norm, d.value.Value(), err)
+	}
+	return sf, nil
 }
 
 // ResolveRelativeDir resolves a user-supplied path relative to this directory,
 // returning a SourceDir.
 func (d SourceDir) ResolveRelativeDir(path string) (SourceDir, error) {
+	if !d.hasValue {
+		return SourceDir{}, fmt.Errorf("SourceDir is uninitialized (cannot resolve %q)", path)
+	}
 	// TODO: This is a placeholder implementation until ResolveRelativeAs is implemented,
 	// because both ResolveRelativeFile and this function should then rely on that common
 	// function.

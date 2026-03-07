@@ -82,7 +82,11 @@ func (h *Command) genOneDir(dir string) error {
 			tcLabel := i.Label().ToolchainLabel()
 			targetsByToolchain[tcLabel] = append(targetsByToolchain[tcLabel], i)
 		case *graph.Toolchain:
-			toolchains[i.Label()] = i
+			tcLabel := i.Label()
+			toolchains[tcLabel] = i
+			if _, ok := targetsByToolchain[tcLabel]; !ok {
+				targetsByToolchain[tcLabel] = nil
+			}
 		}
 	}
 

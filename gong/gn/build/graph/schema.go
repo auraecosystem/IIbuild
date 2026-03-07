@@ -23,19 +23,25 @@ import (
 // The schema of a target specifies a name (e.g. "shared_library"), the types of variables
 // it accepts (e.g. "sources", "deps"), and how it resolves a target definition.
 type Schema struct {
-	Name     string
-	Summary  string
-	Vars     map[string]TargetVar // TODO: Implement concept of required?
-	Resolver ResolverFn
+	Name             string
+	Summary          string
+	Vars             map[string]TargetVar // TODO: Implement concept of required?
+	Resolver         ResolverFn
+	IgnoreUnusedVars bool
 }
 
 // Generate creates a target from this schema.
-func (s *Schema) Generate(dir fs.SourceDir, scope *resolve.Scope, toolchain environment.Label, call *parse.FunctionCallNode, nameValue *resolve.StringValue, block *parse.BlockNode) (*Target, error) {
+func (s *Schema) Generate(dir fs.SourceDir, scope *resolve.Scope, defaults *resolve.Scope, toolchain environment.Label, call *parse.FunctionCallNode, nameValue *resolve.StringValue, block *parse.BlockNode) (*Target, error) {
 	if block == nil {
 		return nil, fmt.Errorf("target definition missing block?")
 	}
 
 	blockScope := scope.NewNestedScope()
+	if defaults != nil {
+		defaults.NonRecursiveMergeTo(blockScope, resolve.ScopeMergeOptions{
+			DestinationClobber: true,
+		})
+	}
 	if _, err := resolve.ExecuteNode(block, blockScope); err != nil {
 		return nil, err
 	}
@@ -75,9 +81,11 @@ func (s *Schema) Generate(dir fs.SourceDir, scope *resolve.Scope, toolchain envi
 		target.Values[acceptedVar] = processedValue
 	}
 
-	err := blockScope.CheckForUnusedVars()
-	if err != nil {
-		return nil, err
+	if !s.IgnoreUnusedVars {
+		err := blockScope.CheckForUnusedVars()
+		if err != nil {
+			return nil, err
+		}
 	}
 	return target, nil
 }

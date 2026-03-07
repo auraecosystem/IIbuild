@@ -27,6 +27,13 @@ func NewOriginlessStringValue(value string) *StringValue {
 	return &StringValue{value: value}
 }
 
+func (v *StringValue) Clone() Value {
+	return &StringValue{
+		origin: v.origin,
+		value:  v.value,
+	}
+}
+
 func (v *StringValue) valueType() ValueType {
 	return ValueTypeString
 }

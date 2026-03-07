@@ -18,12 +18,28 @@ type IntegerValue struct {
 	value  int64
 }
 
+// NewOriginlessIntegerValue creates an integer value without an origin.
+func NewOriginlessIntegerValue(val int64) *IntegerValue {
+	return &IntegerValue{value: val}
+}
+
+func (v *IntegerValue) Clone() Value {
+	return &IntegerValue{
+		origin: v.origin,
+		value:  v.value,
+	}
+}
+
 func (v *IntegerValue) valueType() ValueType {
 	return ValueTypeInteger
 }
 
 func (v *IntegerValue) setOrigin(origin parse.Node) {
 	v.origin = origin
+}
+
+func (v *IntegerValue) Value() int64 {
+	return v.value
 }
 
 func (v *IntegerValue) OriginNode() parse.Node {

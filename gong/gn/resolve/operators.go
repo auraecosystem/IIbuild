@@ -80,6 +80,7 @@ func removeMatchesFromList(list *ListValue, toRemove Value) error {
 			return v.Equal(toRemove)
 		})
 		if beforeLen == len(list.list) {
+			fmt.Printf("DEBUG remove error. Looking for %v, list is: %s\n", toRemove, list.RawGNString())
 			return ListRemoveNotFoundError{OriginValue: OriginValue{toRemove}}
 		}
 	case *ListValue:
@@ -217,7 +218,9 @@ func executePlusEquals(opNode *parse.BinaryOpNode, scope *Scope) error {
 		case ValueTypeString, ValueTypeList:
 			// The lvalue is a list or string.
 			// We'll create the mutable destination by copying it into the current scope.
-			dest = lvalue.assign(existingValue, opNode)
+			clonedExisting := existingValue.Clone()
+			clonedExisting.setOrigin(opNode.Right)
+			dest = lvalue.assign(clonedExisting, opNode)
 		default:
 			// The lvalue is something else.
 			// In that case we'll always treat it as `foo = foo + bar` i.e. call executePlus,
@@ -243,7 +246,13 @@ func executePlusEquals(opNode *parse.BinaryOpNode, scope *Scope) error {
 	} else if destList, ok := dest.(*ListValue); ok {
 		// List concat. The RHS can only be a list.
 		if appendList, ok := rvalue.(*ListValue); ok {
+			// Note: We deliberately avoid calling item.Clone() to set the origin 
+			// because GN values are immutable, and cloning millions of items
+			// during target construction causes severe memory bloat (e.g. 36GB).
 			destList.list = append(destList.list, appendList.list...)
+			if len(destList.list) > 100000 {
+				panic(fmt.Sprintf("DEBUG MEM: massive plus-equals list grew to %d items at %v", len(destList.list), opNode.Left.LocationRange().Begin().Describe(true)))
+			}
 			return nil
 		}
 		// This matches C++ GN's separate error message for list += invalid.
@@ -403,11 +412,11 @@ func executePlus(opNode *parse.BinaryOpNode, left, right Value, allowLeftTypeCon
 				value:  lvalue.value + fmt.Sprintf("%d", rvalue.value),
 			}, nil
 		} else if rvalue, ok := right.(*StringValue); ok {
-			// String + string -> string concat. Since the left is passed by copy
-			// we can avoid realloc if there is enough buffer by appending to left
-			// and assigning.
-			lvalue.value += rvalue.value
-			return lvalue, nil
+			// String + string -> string concat. 
+			return &StringValue{
+				origin: opNode,
+				value:  lvalue.value + rvalue.value,
+			}, nil
 		}
 		return nil, makeIncompatibleTypeError(opNode, left, right)
 	}
@@ -415,8 +424,15 @@ func executePlus(opNode *parse.BinaryOpNode, left, right Value, allowLeftTypeCon
 	// Left-hand-side list. The only valid thing is to add another list.
 	if lvalue, ok := left.(*ListValue); ok {
 		if rvalue, ok := right.(*ListValue); ok {
-			lvalue.list = append(lvalue.list, rvalue.list...)
-			return lvalue, nil
+			// List + list -> list append.
+			newList := make([]Value, 0, len(lvalue.list)+len(rvalue.list))
+			newList = append(newList, lvalue.list...)
+			for _, item := range rvalue.list {
+				clonedItem := item.Clone()
+				clonedItem.setOrigin(opNode.Right)
+				newList = append(newList, clonedItem)
+			}
+			return &ListValue{origin: opNode, list: newList}, nil
 		}
 	}
 
@@ -438,11 +454,14 @@ func executeMinus(opNode *parse.BinaryOpNode, left, right Value) (Value, error) 
 	// Left-hand-side list. The only thing to do is subtract another list.
 	if lvalue, ok := left.(*ListValue); ok {
 		if rvalue, ok := right.(*ListValue); ok {
-			// In-place modify left and return it.
-			if err := removeMatchesFromList(lvalue, rvalue); err != nil {
+			newList := &ListValue{
+				origin: opNode,
+				list:   slices.Clone(lvalue.list),
+			}
+			if err := removeMatchesFromList(newList, rvalue); err != nil {
 				return nil, err
 			}
-			return lvalue, nil
+			return newList, nil
 		}
 	}
 
@@ -485,7 +504,10 @@ func executeBinaryOperator(opNode *parse.BinaryOpNode, scope *Scope) (Value, err
 			}
 		}
 		// Validation passed, perform the assignment.
-		return lvalue.assign(rvalue, opNode.Right), nil
+		// GN copies values on assignment.
+		clonedRvalue := rvalue.Clone()
+		clonedRvalue.setOrigin(opNode.Right)
+		return lvalue.assign(clonedRvalue, opNode.Right), nil
 
 	case syntax.TokenPlusEquals:
 		return nil, executePlusEquals(opNode, scope)

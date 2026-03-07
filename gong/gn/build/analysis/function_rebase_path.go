@@ -126,52 +126,33 @@ func (rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode
 		}
 	}
 
-	switch v := args[0].(type) {
-	case *resolve.ListValue:
-		return nil, NotImplementedError{OriginFunction: resolve.OriginFunction{Call: call}, what: "list input in rebase_path is not implemented yet."}
-
-	case *resolve.StringValue:
-		path := v.RawGNString()
-		if !fs.IsPathSourceAbsolute(path) && !filepath.IsAbs(path) {
-			// TODO: this is a really rudimentary check. we probably need to switch to something like ValueLooksLikeDir.
-			// https://source.chromium.org/gn/gn/+/main:src/gn/function_rebase_path.cc;l=69;drc=ab32747ae7a399c57b04280f38e49b8fdf237a8a
-			if strings.HasSuffix(path, "/") {
-				sourceDir, err := ctx.sourceDir.ResolveRelativeDir(path)
-				if err != nil {
-					return nil, err
-				}
-				path = sourceDir.Path()
-			} else {
-				sourceFile, err := ctx.sourceDir.ResolveRelativeFile(path)
-				if err != nil {
-					return nil, err
-				}
-				path = sourceFile.Filename()
-			}
-		}
-
-		var newBase string
-		if len(args) >= 2 {
-			val, err := resolve.AsValue[*resolve.StringValue](args[1])
-			if err != nil {
-				return nil, err
-			}
-			newBase = val.RawGNString()
-		}
-		if newBase == "" {
-			return nil, NotImplementedError{OriginFunction: resolve.OriginFunction{Call: call}, what: "empty new_base in rebase_path"}
-		}
-
-		destDir, err := ctx.sourceDir.ResolveRelativeDir(newBase)
+	var newBase string
+	if len(args) >= 2 {
+		val, err := resolve.AsValue[*resolve.StringValue](args[1])
 		if err != nil {
 			return nil, err
 		}
+		newBase = val.RawGNString()
+	}
 
-		if !fs.IsPathSourceAbsolute(newBase) && !filepath.IsAbs(newBase) {
-			// TODO: scope knows curDir now, need to implement support for using it in this param.
-			fmt.Fprintf(os.Stderr, "warn: relative new_base in rebase_path is not correctly implemented yet. this will be treated as relative to //.\n")
+	switch v := args[0].(type) {
+	case *resolve.ListValue:
+		var rebasedList []resolve.Value
+		for item := range v.Values() {
+			itemStr, err := resolve.AsValue[*resolve.StringValue](item)
+			if err != nil {
+				return nil, err
+			}
+			rebased, err := rebaseOnePath(ctx, itemStr.RawGNString(), newBase)
+			if err != nil {
+				return nil, err
+			}
+			rebasedList = append(rebasedList, resolve.NewOriginlessStringValue(rebased))
 		}
-		rebased, err := fs.RebasePath(path, destDir, ctx.settings.buildSettings.RootPath)
+		return resolve.NewOriginlessListValue(rebasedList), nil
+
+	case *resolve.StringValue:
+		rebased, err := rebaseOnePath(ctx, v.RawGNString(), newBase)
 		if err != nil {
 			return nil, err
 		}
@@ -183,4 +164,47 @@ func (rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode
 			Msg:   "rebase_path requires a list or a string.",
 		}
 	}
+}
+
+func rebaseOnePath(ctx *scopeContext, path string, newBase string) (string, error) {
+	if !fs.IsPathSourceAbsolute(path) && !filepath.IsAbs(path) {
+		if path == "." || path == ".." || strings.HasSuffix(path, "/.") || strings.HasSuffix(path, "/..") {
+			path += "/"
+		}
+
+		if strings.HasSuffix(path, "/") {
+			sourceDir, err := ctx.sourceDir.ResolveRelativeDir(path)
+			if err != nil {
+				return "", err
+			}
+			path = sourceDir.Path()
+		} else {
+			sourceFile, err := ctx.sourceDir.ResolveRelativeFile(path)
+			if err != nil {
+				return "", err
+			}
+			path = sourceFile.Filename()
+		}
+	}
+
+	if newBase == "" {
+		systemAbsPath := fs.ResolvePath(path, ctx.settings.buildSettings.RootPath)
+		systemAbsPath = filepath.FromSlash(systemAbsPath)
+		return systemAbsPath, nil
+	}
+
+	destDir, err := ctx.sourceDir.ResolveRelativeDir(newBase)
+	if err != nil {
+		return "", err
+	}
+
+	if !fs.IsPathSourceAbsolute(newBase) && !filepath.IsAbs(newBase) {
+		// TODO: scope knows curDir now, need to implement support for using it in this param.
+		fmt.Fprintf(os.Stderr, "warn: relative new_base in rebase_path is not correctly implemented yet. this will be treated as relative to //.\n")
+	}
+	rebased, err := fs.RebasePath(path, destDir, ctx.settings.buildSettings.RootPath)
+	if err != nil {
+		return "", err
+	}
+	return rebased, nil
 }

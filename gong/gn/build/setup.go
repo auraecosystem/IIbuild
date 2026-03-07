@@ -74,7 +74,9 @@ func NewSetup() *Setup {
 	}
 	setup.loader = analysis.MakeLoader(&setup.BuildSettings, &setup.inputFileManager)
 	setup.builder = analysis.MakeBuilder(&setup.loader)
-	setup.dotfileSettings = analysis.NewSettings(&setup.BuildSettings)
+
+	importManager := analysis.NewImportManager(&setup.BuildSettings, &setup.inputFileManager)
+	setup.dotfileSettings = analysis.NewSettings(&setup.BuildSettings, importManager)
 	setup.dotfileScope = setup.dotfileSettings.NewScope()
 	return setup
 }
@@ -307,6 +309,9 @@ func (s *Setup) RunConfigFile() error {
 		return fmt.Errorf("parse failed: %w", err)
 	}
 
+	dotfileDir, _ := fs.MakeSourceDir("//")
+	analysis.SetScopeSourceDir(s.dotfileScope, dotfileDir)
+
 	_, err = resolve.ExecuteNode(dotfileRoot, s.dotfileScope)
 	if err != nil {
 		return fmt.Errorf("execute failed: %w", err)
@@ -371,15 +376,19 @@ func (s *Setup) fillOtherConfig() error {
 
 	// Targets to check.
 	// TODO: implement
+	s.dotfileScope.Value("check_targets", true)
 
 	// Targets not to check.
 	// TODO: implement
+	s.dotfileScope.Value("no_check_targets", true)
 
 	// Fill exec_script_allowlist.
 	// TODO: implement
+	s.dotfileScope.Value("exec_script_allowlist", true)
 
 	// Fill optional default args.
 	// TODO: implement
+	s.dotfileScope.Value("default_args", true)
 
 	// No stamp files.
 	// TODO: implement

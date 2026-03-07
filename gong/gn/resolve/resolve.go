@@ -16,6 +16,7 @@ import (
 
 // ExecuteNode executes a given node in the AST.
 func ExecuteNode(n parse.Node, s *Scope) (Value, error) {
+
 	switch n := n.(type) {
 	case *parse.AccessorNode:
 		// Accessor nodes represent either a subscript `a[b]` or member `a.b` access.
@@ -81,12 +82,39 @@ func ExecuteNode(n parse.Node, s *Scope) (Value, error) {
 
 	case *parse.FunctionCallNode:
 		name := n.Function
-		info, ok := s.function(name.Value())
+
+		// Templates take precedence over built-in functions.
+		if t := s.GetTemplate(name.Value()); t != nil {
+			if n.Block == nil {
+				return nil, TypeError{
+					Msg:              "This template invocation requires a block.",
+					Help:             `The block's "{" must be on the same line as the template invocation's ")".`,
+					locationOverride: n.Function.Range().Begin(),
+					rangesOverride:   []syntax.LocationRange{n.Function.Range()},
+				}
+			}
+			argsValue, err := ExecuteNode(n.Args, s)
+			if err != nil {
+				return nil, err
+			}
+			args, err := AsValue[*ListValue](argsValue)
+			if err != nil {
+				return nil, err
+			}
+			return t.Invoke(s, n, name.Value(), args.list, n.Block)
+		}
+
+		info, ok := s.GetFunction(name.Value())
 		if !ok {
 			return nil, UnknownFunctionError{
 				OriginToken: syntax.OriginToken{Token: name},
 			}
 		}
+
+		if f, ok := info.(NodeFunctionInfo); ok {
+			return f.RunNode(s, n)
+		}
+
 		argsValue, err := ExecuteNode(n.Args, s)
 		if err != nil {
 			return nil, err
@@ -206,6 +234,27 @@ statement or a target declaration.`,
 	case *parse.BlockCommentNode:
 		return nil, nil
 
+	case *parse.UnaryOpNode:
+		operandValue, err := ExecuteNode(n.Operand, s)
+		if err != nil {
+			return nil, err
+		}
+		if n.Op.TokenType() == syntax.TokenBang {
+			if boolVal, ok := operandValue.(*BooleanValue); ok {
+				return &BooleanValue{
+					origin: n,
+					value:  !boolVal.value,
+				}, nil
+			}
+			return nil, TypeError{
+				Value:            operandValue,
+				Msg:              "Operand of '!' must be a boolean.",
+				locationOverride: n.Op.Range().Begin(),
+				rangesOverride:   []syntax.LocationRange{n.Op.Range()},
+			}
+		}
+		return nil, fmt.Errorf("unsupported unary operator: %v", n.Op.TokenType())
+
 	case *parse.ConditionNode:
 		conditionResult, err := ExecuteNode(n.Condition, s)
 		if err != nil {
@@ -251,7 +300,7 @@ statement or a target declaration.`,
 // executeSubscriptAccess executes a subscript e.g. `a[b]` access for the parse.AccessorNode in the given scope.
 // This is permitted for both lists and scopes.
 func executeSubscriptAccess(n *parse.AccessorNode, scope *Scope) (Value, error) {
-	baseValue := scope.Value(n.Base.Value(), false)
+	baseValue := scope.Value(n.Base.Value(), true)
 	if baseValue == nil {
 		return nil, UndefinedIdentifierError{OriginToken: syntax.OriginToken{Token: n.Base}}
 	}

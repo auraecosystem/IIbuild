@@ -37,9 +37,13 @@ var substitutionOutputDir = substitutionVar{"{{output_dir}}", "${output_dir}"}
 var substitutionOutputExtension = substitutionVar{"{{output_extension}}", "${output_extension}"}
 var substitutionTargetOutDir = substitutionVar{"{{target_out_dir}}", "${target_out_dir}"}
 var substitutionTargetOutputName = substitutionVar{"{{target_output_name}}", "${target_output_name}"}
+var substitutionSourceNamePart = substitutionVar{"{{source_name_part}}", "${source_name_part}"}
+var substitutionLabelName = substitutionVar{"{{label_name}}", "${label_name}"}
+var substitutionRootOutDir = substitutionVar{"{{root_out_dir}}", "${root_out_dir}"}
+var substitutionTargetGenDir = substitutionVar{"{{target_gen_dir}}", "${target_gen_dir}"}
 
 // Valid for compiler tools.
-var cSubstitutionAsmFlags = substitutionVar{"{asmflags}}", "${asmflags}"}
+var cSubstitutionAsmFlags = substitutionVar{"{{asmflags}}", "${asmflags}"}
 var cSubstitutionCFlags = substitutionVar{"{{cflags}}", "${cflags}"}
 var cSubstitutionCFlagsC = substitutionVar{"{{cflags_c}}", "${cflags_c}"}
 var cSubstitutionCFlagsCc = substitutionVar{"{{cflags_cc}}", "${cflags_cc}"}
@@ -50,6 +54,8 @@ var cSubstitutionFrameworkDirs = substitutionVar{"{{framework_dirs}}", "${framew
 var cSubstitutionIncludeDirs = substitutionVar{"{{include_dirs}}", "${include_dirs}"}
 var cSubstitutionModuleDeps = substitutionVar{"{{module_deps}}", "${module_deps}"}
 var cSubstitutionModuleDepsNoSelf = substitutionVar{"{{module_deps_no_self}}", "${module_deps_no_self}"}
+var cSubstitutionCcModuleName = substitutionVar{"{{cc_module_name}}", "${cc_module_name}"}
+var cSubstitutionArFlags = substitutionVar{"{{arflags}}", "${arflags}"}
 
 // Valid for linker tools.
 var cSubstitutionLinkerInputs = substitutionVar{"{{inputs}}", "${in}"}
@@ -77,6 +83,10 @@ var generalSubstitutions = []substitutionPart{
 	substitutionOutputExtension,
 	substitutionTargetOutDir,
 	substitutionTargetOutputName,
+	substitutionSourceNamePart,
+	substitutionLabelName,
+	substitutionRootOutDir,
+	substitutionTargetGenDir,
 }
 
 var cSubstitutions = []substitutionPart{
@@ -91,6 +101,8 @@ var cSubstitutions = []substitutionPart{
 	cSubstitutionIncludeDirs,
 	cSubstitutionModuleDeps,
 	cSubstitutionModuleDepsNoSelf,
+	cSubstitutionCcModuleName,
+	cSubstitutionArFlags,
 	cSubstitutionLinkerInputs,
 	cSubstitutionLinkerInputsNewline,
 	cSubstitutionLdFlags,

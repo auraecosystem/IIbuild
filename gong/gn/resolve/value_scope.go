@@ -20,6 +20,17 @@ type ScopeValue struct {
 	scope  *Scope
 }
 
+// NewScopeValue returns a ScopeValue with no origin.
+// Useful for built-in functions returning scopes.
+func NewScopeValue(s *Scope) *ScopeValue {
+	return &ScopeValue{scope: s}
+}
+
+// Scope returns the underlying GN scope.
+func (v *ScopeValue) Scope() *Scope {
+	return v.scope
+}
+
 // OriginNode returns the node that made this. May be nil.
 func (v *ScopeValue) OriginNode() parse.Node {
 	return v.origin
@@ -33,7 +44,18 @@ func (v *ScopeValue) setOrigin(origin parse.Node) {
 func (v *ScopeValue) CopyWithOrigin(origin parse.Node) Value {
 	return &ScopeValue{
 		origin: origin,
-		scope:  v.scope,
+		scope:  v.scope, // Shallow copy: points to the same underlying Scope
+	}
+}
+
+// Clone performs a deep copy of the value.
+func (v *ScopeValue) Clone() Value {
+	if v.scope == nil {
+		return &ScopeValue{origin: v.origin, scope: nil}
+	}
+	return &ScopeValue{
+		origin: v.origin,
+		scope:  v.scope.Clone(v.scope.parent),
 	}
 }
 

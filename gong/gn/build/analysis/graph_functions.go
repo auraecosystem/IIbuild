@@ -36,18 +36,77 @@ func (f targetFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, 
 			Msg:            "Target name is missing.",
 		}
 	}
-	nameValue, err := resolve.AsValue[*resolve.StringValue](args[0])
+	targetName, err := resolve.AsValue[*resolve.StringValue](args[0])
 	if err != nil {
 		return nil, err
 	}
 
-	target, err := f.schema.Generate(ctx.sourceDir, scope, ctx.settings.toolchainLabel, call, nameValue, block)
+	targetDefaults := ctx.GetTargetDefaults(f.schema.Name)
+	if targetDefaults == nil {
+		// fmt.Printf("DEBUG: targetDefaults for %q is nil\n", f.schema.Name)
+	} else {
+		// fmt.Printf("DEBUG: targetDefaults for %q is present. configs: %v\n", f.schema.Name, val != nil)
+	}
+
+	targetNode, err := f.schema.Generate(ctx.sourceDir, scope, targetDefaults, ctx.settings.toolchainLabel, call, targetName, block)
 	if err != nil {
 		return nil, err
 	}
 
-	ctx.itemCollector(target)
+	ctx.itemCollector(targetNode)
 	return nil, nil
+}
+
+type targetBuiltinFunction struct{}
+
+func (targetBuiltinFunction) IsTarget() bool    { return true }
+func (targetBuiltinFunction) HelpShort() string { return "target: Declare a target with the given type." }
+func (targetBuiltinFunction) Help() string      { return "target: Declare a target with the given type." }
+
+func (f targetBuiltinFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) {
+	if len(args) != 2 {
+		return nil, resolve.ArgumentCountError{
+			OriginFunction: resolve.OriginFunction{Call: call},
+			Msg:            "Wrong number of arguments for target().",
+			Help:           "target() takes exactly two arguments: the target type and the target name.",
+		}
+	}
+
+	targetTypeVal, err := resolve.AsValue[*resolve.StringValue](args[0])
+	if err != nil {
+		return nil, resolve.TypeError{Value: args[0], Msg: "First argument to target() must be a string (the target type)."}
+	}
+	targetTypeName := targetTypeVal.RawGNString()
+
+	// 1. Try builtin functions first
+	// This matches C++ GN's behavior where `target("source_set")` inside a `template("source_set")`
+	// invokes the built-in `source_set`, preventing infinite recursion.
+	info, ok := scope.GetFunction(targetTypeName)
+	if ok && info.IsTarget() {
+		// All built-in targets implement BlockFunctionInfo (e.g., targetFunction)
+		if subFunc, isBlock := info.(resolve.BlockFunctionInfo); isBlock {
+			// Forward only the second argument (the name) to the underlying target function
+			return subFunc.Run(scope, call, []resolve.Value{args[1]}, block)
+		}
+		return nil, fmt.Errorf("target() type %q is not a block function", targetTypeName)
+	}
+
+	// 2. Try template if not a builtin target
+	if t := scope.GetTemplate(targetTypeName); t != nil {
+		if block == nil {
+			return nil, resolve.TypeError{
+				Msg: "This template invocation requires a block.",
+			}
+		}
+		// target() expects the second argument to be passed as the name string. So the list of arguments we pass
+		// to the template is just [name].
+		templateArgs := []resolve.Value{args[1]}
+		return t.Invoke(scope, call, targetTypeName, templateArgs, block)
+	}
+
+	return nil, resolve.TypeError{
+		Msg: "Unknown target type.",
+	}
 }
 
 type toolchainFunction struct{}

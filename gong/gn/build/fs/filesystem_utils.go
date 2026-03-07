@@ -119,6 +119,7 @@ func RebasePath(input string, destDir SourceDir, sourceRoot string) (string, err
 	// work of cleaning paths, but it also strips trailing slashes which are used in GN
 	// to indicate something is a directory.
 	restoreTrailingSlash := endsWithSlash(input)
+	input = NormalizePath(input)
 	dest := destDir.Path()
 
 	if IsPathSourceAbsolute(input) && IsPathSourceAbsolute(dest) {

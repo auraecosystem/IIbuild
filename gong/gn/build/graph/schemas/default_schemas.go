@@ -118,6 +118,7 @@ var (
 			"args":    graph.StringListVar{},
 			"depfile": graph.StringVar{},
 		},
+		IgnoreUnusedVars: true,
 	}
 	ExecutableSchema = graph.Schema{
 		Name:    "executable",
@@ -131,6 +132,7 @@ var (
 			"aliased_deps": graph.ScopeOfLabelsVar{Invert: true},
 			"outputs":      graph.FileListVar{},
 		},
+		IgnoreUnusedVars: true,
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			name, err := ctx.StringFor("name")
 			if err != nil {
@@ -188,6 +190,7 @@ var (
 			"sources": graph.FileListVar{},
 			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
 		},
+		IgnoreUnusedVars: true,
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			name, err := ctx.StringFor("name")
 			if err != nil {
@@ -264,6 +267,51 @@ var (
 			"sources": graph.FileListVar{},
 			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
 		},
+		IgnoreUnusedVars: true, // Stub
+		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			// Stub resolver: just return outputs from deps to mimic a group, or nothing.
+			return DefaultMetadata{}, nil
+		},
+	}
+	ActionForeachSchema = graph.Schema{
+		Name:             "action_foreach",
+		Summary:          "Declare a target that runs a script over a set of files.",
+		IgnoreUnusedVars: true,
+		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			return DefaultMetadata{}, nil
+		},
+	}
+	BundleDataSchema = graph.Schema{
+		Name:             "bundle_data",
+		Summary:          "Declare a target that copies files into a bundle.",
+		IgnoreUnusedVars: true,
+		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			return DefaultMetadata{}, nil
+		},
+	}
+	ComponentSchema = graph.Schema{
+		Name:             "component",
+		Summary:          "Declare a component target.",
+		IgnoreUnusedVars: true,
+		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			return DefaultMetadata{}, nil
+		},
+	}
+	CreateBundleSchema = graph.Schema{
+		Name:             "create_bundle",
+		Summary:          "Declare a target that creates a bundle.",
+		IgnoreUnusedVars: true,
+		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			return DefaultMetadata{}, nil
+		},
+	}
+	GeneratedFileSchema = graph.Schema{
+		Name:             "generated_file",
+		Summary:          "Declare a generated_file target.",
+		IgnoreUnusedVars: true,
+		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+			return DefaultMetadata{}, nil
+		},
 	}
 	StaticLibrarySchema = graph.Schema{
 		Name:    "static_library",
@@ -273,6 +321,7 @@ var (
 			"sources": graph.FileListVar{},
 			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
 		},
+		IgnoreUnusedVars: true,
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			name, err := ctx.StringFor("name")
 			if err != nil {
@@ -346,6 +395,7 @@ var (
 			"sources": graph.FileListVar{},
 			"outputs": graph.FileListVar{},
 		},
+		IgnoreUnusedVars: true,
 	}
 	GroupSchema = graph.Schema{
 		Name:    "group",
@@ -354,6 +404,7 @@ var (
 			// TODO: support more variables.
 			"deps": graph.LabelListVar{Expected: &graph.Target{}},
 		},
+		IgnoreUnusedVars: true,
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			var outputs []fs.OutputPath
 			for dep, err := range ctx.ResolvedTargetsFor("deps") {

@@ -211,3 +211,62 @@ executable("app") {}`),
 		t.Errorf("builder record //:app(//:tc) state = %v; want %v (itemStateResolved)", appRec.state, itemStateResolved)
 	}
 }
+
+func TestBuilder_TargetScopeIsolation(t *testing.T) {
+	builder, loader := tempBuildEnv(t, &fstest.MapFS{
+		"build/BUILDCONFIG.gn": {
+			Data: []byte(`set_default_toolchain("//:tc")`),
+		},
+		"BUILD.gn": {
+			Data: []byte(`
+toolchain("tc") { tool("link") { command = "" } }
+template("executable") {
+    target("executable", target_name) {
+        forward_variables_from(invoker, "*")
+    }
+}
+set_defaults("executable") {
+    public_deps = []
+}
+executable("app1") {
+    public_deps += [ "//:foo" ]
+}
+executable("app2") {
+    public_deps += [ "//:bar" ]
+}`),
+		},
+	})
+	items, err := loader.Load(mustFile(t, "//BUILD.gn"), syntax.LocationRange{}, environment.Label{})
+	if err != nil {
+		t.Fatalf("Load failed: %v", err)
+	}
+
+	for _, item := range items {
+		_, _, err := builder.RecordDefinedItem(item)
+		if err != nil {
+			t.Fatalf("RecordDefinedItem failed: %v", err)
+		}
+	}
+
+	app2Rec, ok := builder.records[environment.Label{
+		Dir:           mustDir(t, "//"),
+		Name:          "app2",
+		ToolchainDir:  mustDir(t, "//"),
+		ToolchainName: "tc",
+	}]
+	if !ok {
+		t.Fatalf("builder missing record for //:app2(//:tc)")
+	}
+
+	app2Target := app2Rec.item.(*graph.Target)
+	if publicDeps, ok := app2Target.Values["public_deps"].(graph.LabelListValue); ok {
+		var names []string
+		for p := range publicDeps.Labels() {
+			names = append(names, p.Label.Name)
+		}
+		if len(names) > 1 {
+			t.Errorf("app2 public_deps leaked from app1! Got %v, want ['bar']", names)
+		}
+	}
+}
+

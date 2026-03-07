@@ -252,15 +252,8 @@ func (b *Builder) resolveConfig(config *graph.Config, record *builderRecord) ([]
 
 // TODO: Support more than one toolchain.
 func (b *Builder) toolchainDefined(toolchain *graph.Toolchain, record *builderRecord) ([]environment.LabelWithOrigin, []graph.Item, error) {
-	if b.seenDefaultToolchain {
-		return nil, nil, NotImplementedError{
-			what: "Support for multiple toolchains is not implemented yet.",
-		}
-	}
-
 	// Don't need to do anything for first toolchain yet, Loader has already seen it.
 	// Also don't support parsing pool(), deps, etc yet so nothing to do right now.
-	b.seenDefaultToolchain = true
 	record.state = itemStateResolved
 
 	// Recursively update everybody waiting on this item to be resolved.

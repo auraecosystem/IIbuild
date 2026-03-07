@@ -33,7 +33,7 @@ func execToolchain(t *testing.T, input string) (*graph.Toolchain, error) {
 	var capturedToolchain *graph.Toolchain
 	scope := resolve.NewScope(
 		&scopeContext{
-			settings:  NewSettings(&environment.BuildSettings{}),
+			settings:  NewSettings(&environment.BuildSettings{}, nil),
 			sourceDir: mustDir(t, "//"),
 			itemCollector: func(i graph.Item) {
 				if tc, ok := i.(*graph.Toolchain); ok {

@@ -94,9 +94,23 @@ func (v *ListValue) OriginNode() parse.Node {
 }
 
 func (v *ListValue) CopyWithOrigin(origin parse.Node) Value {
+	newList := make([]Value, len(v.list))
+	copy(newList, v.list)
 	return &ListValue{
 		origin: origin,
-		list:   v.list,
+		list:   newList, // Shallow copy: slice is copied, but elements are the same references
+	}
+}
+
+// Clone performs a deep copy of the value.
+func (v *ListValue) Clone() Value {
+	newList := make([]Value, len(v.list))
+	for i, item := range v.list {
+		newList[i] = item.Clone()
+	}
+	return &ListValue{
+		origin: v.origin,
+		list:   newList,
 	}
 }
 
@@ -124,6 +138,9 @@ func (v *ListValue) RawGNString() string {
 func (v *ListValue) Values() iter.Seq[Value] {
 	return slices.Values(v.list)
 }
+
+// Elements returns the underlying slice of values.
+func (v *ListValue) Elements() []Value { return v.list }
 
 // starlark.Value interface.
 

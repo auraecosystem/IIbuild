@@ -90,7 +90,7 @@ assert(foo[1] == 2)
 assert(foo[2] == 3)
 
 # TODO(b/388723392): this error message looks wrong, fix this!
-assert_failure("This is not a \"non_integer_index\". Instead I see a string = true") {
+assert_failure("This is not a *resolve.IntegerValue. Instead I see a string") {
     foo["non_integer_index"] = 1
 }
 

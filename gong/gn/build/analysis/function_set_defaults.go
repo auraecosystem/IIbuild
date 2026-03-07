@@ -71,7 +71,7 @@ func (f *setDefaultsFunction) Run(scope *resolve.Scope, call *parse.FunctionCall
 	// Now copy the values set on the scope we made into the free-floating one
 	// (with no containing scope) used to hold the target defaults.
 	dest := ctx.settings.NewScope()
-	err = blockScope.NewNestedScope().NonRecursiveMergeTo(dest, resolve.ScopeMergeOptions{
+	err = blockScope.NonRecursiveMergeTo(dest, resolve.ScopeMergeOptions{
 		SourceNode:         call,
 		SourceFriendlyName: "set_defaults()",
 	})

@@ -165,9 +165,9 @@ func (e KeyError) Location() syntax.Location {
 	return e.memberRange.Begin()
 }
 
-// Range returns the range of the failed member access.
-func (e KeyError) Range() syntax.LocationRange {
-	return e.memberRange
+// Ranges returns the range of the failed member access.
+func (e KeyError) Ranges() []syntax.LocationRange {
+	return []syntax.LocationRange{e.memberRange}
 }
 
 // SubscriptError is returned when a subscript access is invalid.
@@ -227,9 +227,9 @@ func (e UnusedVarError) Location() syntax.Location {
 	return e.assignOrigin.Begin()
 }
 
-// Range returns the range of the failed member access.
-func (e UnusedVarError) Range() syntax.LocationRange {
-	return e.assignOrigin
+// Ranges returns the range of the failed member access.
+func (e UnusedVarError) Ranges() []syntax.LocationRange {
+	return []syntax.LocationRange{e.assignOrigin}
 }
 
 // FloatingScopeError is returned when a free-floating scope is found.
@@ -323,7 +323,7 @@ func (e TypeError) Location() syntax.Location {
 	if e.locationOverride != (syntax.Location{}) {
 		return e.locationOverride
 	}
-	if e.Value == nil {
+	if e.Value == nil || e.Value.OriginNode() == nil {
 		return syntax.Location{}
 	}
 	return e.Value.OriginNode().LocationRange().Begin()
@@ -334,7 +334,7 @@ func (e TypeError) Ranges() []syntax.LocationRange {
 	if e.rangesOverride != nil {
 		return e.rangesOverride
 	}
-	if e.Value == nil {
+	if e.Value == nil || e.Value.OriginNode() == nil {
 		return nil
 	}
 	return []syntax.LocationRange{e.Value.OriginNode().LocationRange()}

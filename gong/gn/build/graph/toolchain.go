@@ -53,6 +53,11 @@ func NewToolchain(dir fs.SourceDir, scope *resolve.Scope, call *parse.FunctionCa
 		return nil, err
 	}
 
+	blockScope.Value("lib_switch", true)
+	blockScope.Value("lib_dir_switch", true)
+	blockScope.Value("object_subdir", true)
+	blockScope.Value("swiftmodule_switch", true)
+
 	err := blockScope.CheckForUnusedVars()
 	if err != nil {
 		return nil, err

@@ -42,7 +42,7 @@ type ExecContext interface {
 type ProgrammaticProvider interface {
 	// ProgrammaticBuiltin returns (Value, true) if the given value can be programmatically
 	// generated, or (nil, false) if there is none.
-	ProgrammaticBuiltin(ident string) (Value, bool)
+	ProgrammaticBuiltin(scope *Scope, ident string) (Value, bool)
 }
 
 // Scope for the script execution.
@@ -64,6 +64,7 @@ type Scope struct {
 	parent               *Scope
 	// functions is a map from names to GN functions and/or GN templates.
 	functions map[string]FunctionInfo
+	templates map[string]*Template
 
 	values map[string]record
 }
@@ -141,13 +142,13 @@ func (a scopeAccess) valueForValidation() Value {
 // such that operations can perform a mutation on it.
 func (a scopeAccess) valueForMutation(origin parse.Node) Value {
 	if r, found := a.scope.values[a.name.Value()]; found {
-		// The value will be written to, reset its tracking information.
-		newValue := r.value.CopyWithOrigin(origin)
-		a.scope.values[a.name.Value()] = record{
-			used:  false,
-			value: newValue,
-		}
-		return newValue
+		// The value will be written to, mark it to suppress unused var checks.
+		// Note: we purposely avoid CopyWithOrigin here to avoid O(N^2) allocations
+		// during heavy += loop appending! Modifying the returned Value in-place
+		// is safe because the assignment operator (a = b) creates defensive copies.
+		r.used = false
+		a.scope.values[a.name.Value()] = r
+		return r.value
 	}
 	return nil
 }
@@ -170,6 +171,7 @@ func NewScope(c ExecContext, programmaticProvider ProgrammaticProvider, function
 		execContext:          c,
 		programmaticProvider: programmaticProvider,
 		functions:            functions,
+		templates:            make(map[string]*Template),
 		values:               make(map[string]record),
 	}
 }
@@ -178,13 +180,15 @@ func NewScope(c ExecContext, programmaticProvider ProgrammaticProvider, function
 func (s *Scope) NewNestedScope() *Scope {
 	if s.execContext == nil {
 		return &Scope{
-			parent: s,
-			values: make(map[string]record),
+			parent:    s,
+			templates: make(map[string]*Template),
+			values:    make(map[string]record),
 		}
 	}
 	return &Scope{
 		parent:      s,
 		execContext: s.execContext.NestedContext(),
+		templates:   make(map[string]*Template),
 		values:      make(map[string]record),
 	}
 }
@@ -195,6 +199,7 @@ func (s *Scope) NewNestedScopeWithContext(c ExecContext) *Scope {
 	return &Scope{
 		parent:      s,
 		execContext: c,
+		templates:   make(map[string]*Template),
 		values:      make(map[string]record),
 	}
 }
@@ -204,9 +209,125 @@ func (s *Scope) HasValues() bool {
 	return len(s.values) > 0
 }
 
+// ValuesInCurrentScope returns a map of values defined only in this scope level.
+func (s *Scope) ValuesInCurrentScope() map[string]Value {
+	res := make(map[string]Value, len(s.values))
+	for k, v := range s.values {
+		res[k] = v.value
+	}
+	return res
+}
+
+// TemplatesInCurrentScope returns a map of templates defined only in this scope level.
+func (s *Scope) TemplatesInCurrentScope() map[string]*Template {
+	res := make(map[string]*Template, len(s.templates))
+	for k, v := range s.templates {
+		res[k] = v
+	}
+	return res
+}
+
+// ScopeInCurrentScope returns true if a value exists in the current scope level.
+// (Helper for forward_variables_from)
+func (s *Scope) ValueInCurrentScope(ident string) Value {
+	if v, ok := s.values[ident]; ok {
+		return v.value
+	}
+	return nil
+}
+
+// TemplateInCurrentScope returns a template if it exists in the current scope level.
+func (s *Scope) TemplateInCurrentScope(ident string) *Template {
+	return s.templates[ident]
+}
+
 // ExecContext returns the execution context for this scope.
 func (s *Scope) ExecContext() ExecContext {
 	return s.execContext
+}
+
+// MakeClosure creates a new scope that serves as a closure over the current scope.
+// It creates a new level with its parent set to this scope's parent, copying
+// the values from this scope into the new level so they're isolated from subsequent changes.
+func (s *Scope) MakeClosure() *Scope {
+	closure := &Scope{
+		parent:               s.parent,
+		execContext:          s.execContext,
+		programmaticProvider: s.programmaticProvider,
+		skipBaseConfig:       s.skipBaseConfig,
+		functions:            s.functions,
+		templates:            make(map[string]*Template),
+		values:               make(map[string]record, len(s.values)),
+	}
+	for k, vTemplate := range s.templates {
+		closure.templates[k] = vTemplate
+	}
+	for k, vRec := range s.values {
+		closure.values[k] = record{
+			used:  vRec.used,
+			value: vRec.value, // Note: Values are immutable so we don't need a deep copy
+		}
+	}
+	return closure
+}
+
+// Clone creates a deep copy of the scope, with the given parent.
+func (s *Scope) Clone(parent *Scope) *Scope {
+	cloned := NewScope(s.execContext, s.programmaticProvider, s.functions) // The new scope uses its own exec context, which may be different if s is a NestedContext.
+	cloned.parent = parent
+	cloned.skipBaseConfig = s.skipBaseConfig
+
+	for k, v := range s.functions {
+		// Functions should be shallow-copied because they are immutable.
+		cloned.functions[k] = v
+	}
+	for k, v := range s.templates {
+		// Templates are shallow copied as they are immutable.
+		cloned.templates[k] = v 
+	}
+	for k, v := range s.values {
+		cloned.values[k] = record{
+			used:  v.used,
+			value: v.value.Clone(), // All Values are immutable, but deep-copy is required to avoid modifying the cloned-from value and inadvertently changing the old scope.
+		}
+	}
+
+	return cloned
+}
+
+// MarkAllUsed marks all values currently in this scope as used to suppress
+// unused variable warnings.
+func (s *Scope) MarkAllUsed() {
+	for k, v := range s.values {
+		v.used = true
+		s.values[k] = v
+	}
+}
+
+// GetTemplate gets the given template in the current scope if found,
+// otherwise recursively searches containing scopes until a match is found
+// or there are no more containing scopes.
+func (s *Scope) GetTemplate(name string) *Template {
+	if t, found := s.templates[name]; found {
+		return t
+	}
+
+	// Search in the containing scope.
+	if s.parent != nil {
+		return s.parent.GetTemplate(name)
+	}
+
+	// If there is no containing scope, search the base config.
+	if !s.skipBaseConfig && s.execContext != nil && s.execContext.BaseConfig() != s {
+		return s.execContext.BaseConfig().GetTemplate(name)
+	}
+
+	return nil
+}
+
+// AddTemplate adds a template to the current scope.
+func (s *Scope) AddTemplate(name string, t *Template) {
+	s.templates[name] = t
 }
 
 // Value gets the value with the ident in the current scope if found,
@@ -217,7 +338,7 @@ func (s *Scope) ExecContext() ExecContext {
 // count for unused variable checking.
 func (s *Scope) Value(ident string, markAsUsed bool) Value {
 	if s.programmaticProvider != nil {
-		if v, ok := s.programmaticProvider.ProgrammaticBuiltin(ident); ok {
+		if v, ok := s.programmaticProvider.ProgrammaticBuiltin(s, ident); ok {
 			return v
 		}
 	}
@@ -255,22 +376,22 @@ func (s *Scope) valueInCurrentScope(ident string, markAsUsed bool) Value {
 	return nil
 }
 
-// function gets the function with the ident in the current scope if found,
+// GetFunction gets the function with the ident in the current scope if found,
 // otherwise recursively searches containing scopes until a match is found
 // or there are no more containing scopes.
-func (s *Scope) function(name string) (FunctionInfo, bool) {
+func (s *Scope) GetFunction(name string) (FunctionInfo, bool) {
 	if f, found := s.functions[name]; found {
 		return f, true
 	}
 
 	// Search in the containing scope.
 	if s.parent != nil {
-		return s.parent.function(name)
+		return s.parent.GetFunction(name)
 	}
 
 	// If there is no containing scope, search the base config.
 	if !s.skipBaseConfig && s.execContext != nil && s.execContext.BaseConfig() != s {
-		return s.execContext.BaseConfig().function(name)
+		return s.execContext.BaseConfig().GetFunction(name)
 	}
 
 	return nil, false
@@ -362,7 +483,7 @@ func (s *Scope) NonRecursiveMergeTo(dest *Scope, options ScopeMergeOptions) erro
 			continue // Skip this excluded value.
 		}
 
-		newValue := rec.value
+		newValue := rec.value.Clone()
 		if !options.DestinationClobber {
 			existingValue := dest.Value(currentName, false)
 			if existingValue != nil && !newValue.Equal(existingValue) {
@@ -378,6 +499,23 @@ func (s *Scope) NonRecursiveMergeTo(dest *Scope, options ScopeMergeOptions) erro
 			used:  options.DestinationMarkUsed,
 			value: newValue,
 		}
+	}
+
+	for currentName, template := range s.templates {
+		if options.SkipPrivateVars && isPrivateVar(currentName) {
+			continue
+		}
+		
+		if !options.DestinationClobber {
+			if existingTemplate := dest.GetTemplate(currentName); existingTemplate != nil && existingTemplate != template {
+				return &ScopeMergeError{
+					mergeOptions:  options,
+					existingIdent: currentName,
+				}
+			}
+		}
+
+		dest.templates[currentName] = template
 	}
 
 	return nil

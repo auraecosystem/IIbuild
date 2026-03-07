@@ -129,6 +129,9 @@ func (t toolExecContext) NestedContext() resolve.ExecContext {
 		toolchain:   t.toolchain,
 	}
 }
+func (t toolExecContext) Unwrap() resolve.ExecContext {
+	return t.baseContext
+}
 
 // ToolFunction defines the tool() function.
 // It is for exclusive use inside the toolchain() function, and will return
@@ -256,6 +259,11 @@ func (ToolFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args
 	blockScope.Value("depsformat", true)
 	blockScope.Value("link_output", true)
 	blockScope.Value("output_prefix", true)
+	
+	blockScope.Value("precompiled_header_type", true)
+	blockScope.Value("pool", true)
+	blockScope.Value("restat", true)
+	blockScope.Value("depfile", true)
 
 	toolchain.Tools[name] = tool
 	return nil, blockScope.CheckForUnusedVars()

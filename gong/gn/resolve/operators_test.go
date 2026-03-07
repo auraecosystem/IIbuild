@@ -434,6 +434,33 @@ func TestBinaryOps_PlusEquals(t *testing.T) {
 	})
 }
 
+func TestBinaryOps_PlusEquals_Allocs(t *testing.T) {
+	// GN handles massive lists. Ensure lists grow iteratively without O(N^2)
+	// cloning and memory allocations per step.
+	scope := &Scope{values: map[string]record{
+		"dest": {value: &ListValue{list: make([]Value, 0, 10000)}},
+	}}
+	op := &parse.BinaryOpNode{
+		Op:    syntax.MakeToken(syntax.TokenPlusEquals, "+="),
+		Left:  &parse.IdentifierNode{Value: syntax.MakeToken(syntax.TokenIdentifier, "dest")},
+		Right: &parse.ListNode{Contents: []parse.Node{&parse.LiteralNode{Token: syntax.MakeToken(syntax.TokenInteger, "1")}}},
+	}
+	
+	// Pre-warm so initial allocation doesn't count
+	executeBinaryOperator(op, scope)
+
+	allocs := testing.AllocsPerRun(1000, func() {
+		executeBinaryOperator(op, scope)
+	})
+
+	// Ideally this is 0 allocations per run because of in-place append
+	// and no escaping. At worst it should be very small (e.g. allocating the return Value placeholder).
+	// If it's cloning the whole list inside `valueForMutation`, it will be massive.
+	if allocs > 10 {
+		t.Errorf("executeBinaryOperator (+=) allocated %f times per run, expected < 10", allocs)
+	}
+}
+
 func TestBinaryOps_ListSubtraction(t *testing.T) {
 	for _, tc := range []struct {
 		name    string

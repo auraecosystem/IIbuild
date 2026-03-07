@@ -6,6 +6,7 @@ package resolve
 
 import (
 	"fmt"
+	"runtime/debug"
 	"strings"
 
 	"go.starlark.net/starlark"
@@ -56,6 +57,8 @@ type Value interface {
 	OriginNode() parse.Node
 	// CopyWithOrigin performs a shallow copy of the value with a new origin.
 	CopyWithOrigin(parse.Node) Value
+	// Clone performs a deep copy of the value.
+	Clone() Value
 	// RawGNString returns a GN-like stringification of the value.
 	//
 	// Behaves similarly to `Value::ToString(false)` in C++ GN, however because
@@ -125,10 +128,20 @@ func AsValue[T Value](v Value) (T, error) {
 	if ok {
 		return t, nil
 	}
+	if v == nil {
+		return t, TypeError{
+			Msg: "Expected a value, but got nothing.",
+		}
+	}
+	var expected T
+	if fmt.Sprintf("%T", expected) == "*resolve.StringValue" {
+		fmt.Printf("DEBUG AsValue returning TypeError for %T\n", expected)
+		debug.PrintStack()
+	}
 	return t, TypeError{
 		Value: v,
-		Msg: fmt.Sprintf("This is not a %s. Instead I see a %s = true",
-			v.String(),
+		Msg: fmt.Sprintf("This is not a %T. Instead I see a %s",
+			expected,
 			v.valueType().String()),
 	}
 }

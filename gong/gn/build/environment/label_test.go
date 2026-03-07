@@ -53,10 +53,15 @@ func TestResolveLabel(t *testing.T) {
 			},
 		},
 		{
-			name:    "implicit target name not yet supported",
-			input:   "//foo/bar",
-			wd:      "//chrome/browser/",
-			wantErr: &LabelFormatError{},
+			name:  "implicit target name",
+			input: "//foo/bar",
+			wd:    "//chrome/browser/",
+			want: Label{
+				Dir:           mustDir(t, "//foo/bar/"),
+				Name:          "bar",
+				ToolchainDir:  fs.SourceDir{},
+				ToolchainName: "",
+			},
 		},
 		{
 			name:      "implicit target dir",

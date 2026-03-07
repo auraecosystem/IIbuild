@@ -5,6 +5,8 @@
 package analysis
 
 import (
+	"fmt"
+
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
@@ -21,6 +23,7 @@ import (
 // TODO: rename this to something else, since build.BuildSettings would be better named build.Settings?
 type Settings struct {
 	buildSettings *environment.BuildSettings
+	importManager *ImportManager
 	// baseConfig is populated by the Loader when initializing the toolchain.
 	// We don't touch it afterwards, as it's used as the top-level exec context for scopes
 	// when executing buildfiles.
@@ -30,9 +33,10 @@ type Settings struct {
 }
 
 // NewSettings creates a new Settings.
-func NewSettings(buildSettings *environment.BuildSettings) *Settings {
+func NewSettings(buildSettings *environment.BuildSettings, importManager *ImportManager) *Settings {
 	s := &Settings{
 		buildSettings: buildSettings,
+		importManager: importManager,
 	}
 	s.baseConfig = s.NewScope()
 	return s
@@ -80,14 +84,30 @@ type scopeContext struct {
 	targetDefaults map[string]*resolve.Scope
 }
 
+type contextUnwrapper interface {
+	Unwrap() resolve.ExecContext
+}
+
 func contextFromScope(scope *resolve.Scope) (*scopeContext, error) {
-	ctx, ok := scope.ExecContext().(*scopeContext)
-	if !ok {
-		return nil, environment.IllegalStateError{
-			Reason: "Builder received a Scope without expected context",
+	ctx := scope.ExecContext()
+	for ctx != nil {
+		if sc, ok := ctx.(*scopeContext); ok {
+			return sc, nil
+		}
+		if unwrapper, ok := ctx.(contextUnwrapper); ok {
+			ctx = unwrapper.Unwrap()
+		} else {
+			break
 		}
 	}
-	return ctx, nil
+	panic(fmt.Sprintf("Builder received a Scope without expected context: %T", scope.ExecContext()))
+}
+
+// SetScopeSourceDir is a helper to set the source directory on a top-level scope.
+func SetScopeSourceDir(scope *resolve.Scope, dir fs.SourceDir) {
+	if ctx, ok := scope.ExecContext().(*scopeContext); ok {
+		ctx.sourceDir = dir
+	}
 }
 
 // BaseConfig returns the base config for the scope.
@@ -99,10 +119,12 @@ func (s *scopeContext) BaseConfig() *resolve.Scope {
 // create a new nested scope.
 func (s *scopeContext) NestedContext() resolve.ExecContext {
 	return &scopeContext{
-		parent:         s,
-		settings:       s.settings,
-		itemCollector:  s.itemCollector,
-		targetDefaults: make(map[string]*resolve.Scope),
+		parent:                s,
+		sourceDir:             s.sourceDir,
+		settings:              s.settings,
+		itemCollector:         s.itemCollector,
+		processingBuildConfig: s.processingBuildConfig,
+		targetDefaults:        make(map[string]*resolve.Scope),
 	}
 }
 
@@ -120,4 +142,22 @@ func (s *scopeContext) isProcessingBuildConfig() bool {
 		return s.parent.isProcessingBuildConfig()
 	}
 	return false
+}
+
+// GetTargetDefaults retrieves the default values set for a target type in this scope or its parents.
+func (s *scopeContext) GetTargetDefaults(targetType string) *resolve.Scope {
+	if defaults, found := s.targetDefaults[targetType]; found {
+		return defaults
+	}
+	if s.parent != nil {
+		return s.parent.GetTargetDefaults(targetType)
+	}
+	if s.settings != nil && s.settings.baseConfig != nil {
+		if baseCtx, ok := s.settings.baseConfig.ExecContext().(*scopeContext); ok && baseCtx != s {
+			if defaults, found := baseCtx.targetDefaults[targetType]; found {
+				return defaults
+			}
+		}
+	}
+	return nil
 }

@@ -133,6 +133,12 @@ func AsValue[T Value](v Value) (T, error) {
 	if ok {
 		return t, nil
 	}
+	if v == nil {
+		return t, TypeError{
+			Value: v,
+			Msg:   "Value is nil.",
+		}
+	}
 	return t, TypeError{
 		Value: v,
 		Msg: fmt.Sprintf("This is not a %s. Instead I see a %s = true",

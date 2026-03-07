@@ -7,6 +7,7 @@ package schemas
 import (
 	"fmt"
 	"path"
+	"strings"
 
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
@@ -14,11 +15,16 @@ import (
 
 // TODO: can this be merged with shared_library, static_library?
 func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
+	outName := name
+	if outNameOverride, err := ctx.StringFor("output_name"); err == nil {
+		outName = outNameOverride
+	}
 	sharedExpansions := &graph.SimpleExpansions{Elems: map[string][]string{
 		"cflags":  ctx.ConfigValues.Cflags,
 		"defines": formatDefines(ctx.ConfigValues.Defines),
 	}}
 	var linkInputs []fs.SourceFile
+	var orderOnlyDeps []fs.OutputPath
 	for _, source := range cInputs {
 		sourceName := source.Filename()
 		sourceType, _ := fileTypeCategory(source.Filename())
@@ -31,7 +37,8 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 			"cxx",
 			source,
 			[]fs.SourceFile{source},
-			fmt.Sprintf("%s.%s.o", name, sourceBase),
+			nil,
+			fmt.Sprintf("%s.%s.o", outName, sourceBase),
 			&graph.CompositeExpansions{
 				Common: sharedExpansions,
 				Elems: map[string][]string{
@@ -88,7 +95,7 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 		}
 		for _, depOutput := range dep.Metadata.Outputs() {
 			switch path.Ext(depOutput.Path()) {
-			case ".a", ".so":
+			case ".a", ".so", ".dylib":
 				linkInput, err := depOutput.AsSourceFile()
 				if err != nil {
 					return nil, err
@@ -98,10 +105,7 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 					seenLinkInputs[linkInput.Filename()] = true
 				}
 			default:
-				// TODO: check for other dep input types.
-				return nil, NotImplementedError{
-					what: fmt.Sprintf("%q dep not implemented yet", depOutput.Path()),
-				}
+				orderOnlyDeps = append(orderOnlyDeps, depOutput)
 			}
 		}
 	}
@@ -110,7 +114,8 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 		"link",
 		fs.SourceFile{},
 		linkInputs,
-		name,
+		orderOnlyDeps,
+		outName,
 		&graph.SimpleExpansions{Elems: map[string][]string{
 			// TODO: fill these out.
 			"ldflags":      ctx.ConfigValues.Ldflags,
@@ -134,8 +139,8 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 
 	crateName, err := ctx.StringFor("crate_name")
 	if err != nil {
-		// Fall back to target name.
-		crateName = name
+		// Fall back to target name, converted for rustc.
+		crateName = strings.ReplaceAll(name, "-", "_")
 	}
 
 	foundCrateRoot := false
@@ -208,7 +213,12 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 	allInputs = append(allInputs, cLibs...)
 	tool := "rust_bin"
 	crateType := "bin"
-	outputName := crateName
+
+	outputName, err := ctx.StringFor("output_name")
+	if err != nil {
+		outputName = name
+	}
+
 	if isLibrary {
 		tool = "rust_rlib"
 		crateType = "rlib"
@@ -218,6 +228,7 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 		tool,
 		crateRoot,
 		allInputs,
+		nil,
 		outputName,
 		&graph.SimpleExpansions{Elems: map[string][]string{
 			"crate_name": {crateName},

@@ -545,10 +545,16 @@ func (p *parser) parseList(startToken syntax.Token, stopBefore syntax.TokenType,
 	firstTime := true
 	for !p.lookAhead(stopBefore) {
 		if !firstTime && !lastWasComma {
-			// Require commas separate things in lists.
-			return ListNode{}, TokenError{
-				OriginToken: syntax.OriginToken{Token: startToken},
-				message:     "Expected comma between items.",
+			// Require commas separate things in lists, unless the previous item was a comment.
+			isPreviousComment := false
+			if len(list.Contents) > 0 {
+				_, isPreviousComment = list.Contents[len(list.Contents)-1].(*BlockCommentNode)
+			}
+			if !isPreviousComment {
+				return ListNode{}, TokenError{
+					OriginToken: syntax.OriginToken{Token: startToken},
+					message:     "Expected comma between items.",
+				}
 			}
 		}
 		firstTime = false
@@ -567,9 +573,17 @@ func (p *parser) parseList(startToken syntax.Token, stopBefore syntax.TokenType,
 				message:     "Unexpected end of file in list.",
 			}
 		}
-		// TODO: If GN sees BlockCommentNode as last node it will pretend a
-		// comma was received, do we need to replicate this behavior?
 		_, lastWasComma = p.consumeOnly(syntax.TokenComma)
+	}
+	
+	isLastComment := false
+	if len(list.Contents) > 0 {
+		_, isLastComment = list.Contents[len(list.Contents)-1].(*BlockCommentNode)
+	}
+	if isLastComment {
+		// If GN sees BlockCommentNode as last node it will pretend a
+		// comma was received.
+		lastWasComma = true
 	}
 	if lastWasComma && !allowTrailingComma {
 		return ListNode{}, TokenError{

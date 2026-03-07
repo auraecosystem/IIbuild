@@ -25,8 +25,9 @@ import (
 type Schema struct {
 	Name     string
 	Summary  string
-	Vars     map[string]TargetVar // TODO: Implement concept of required?
-	Resolver ResolverFn
+	Vars             map[string]TargetVar // TODO: Implement concept of required?
+	IgnoreUnusedVars bool
+	Resolver         ResolverFn
 }
 
 // Generate creates a target from this schema.
@@ -36,12 +37,23 @@ func (s *Schema) Generate(dir fs.SourceDir, scope *resolve.Scope, toolchain envi
 	}
 
 	blockScope := scope.NewNestedScope()
+	if provider, ok := scope.ExecContext().(resolve.TargetDefaultsProvider); ok {
+		if defaults := provider.GetTargetDefaults(s.Name); defaults != nil {
+			defaults.NonRecursiveMergeTo(blockScope, resolve.ScopeMergeOptions{
+				DestinationClobber: true,
+			})
+		}
+	}
+
+	name := nameValue.RawGNString()
+	blockScope.SetValue("target_name", nameValue, nil)
+
 	if _, err := resolve.ExecuteNode(block, blockScope); err != nil {
 		return nil, err
 	}
 
-	name := nameValue.RawGNString()
 	label := environment.Label{
+
 		Dir:           dir,
 		Name:          name,
 		ToolchainDir:  toolchain.Dir,
@@ -75,9 +87,11 @@ func (s *Schema) Generate(dir fs.SourceDir, scope *resolve.Scope, toolchain envi
 		target.Values[acceptedVar] = processedValue
 	}
 
-	err := blockScope.CheckForUnusedVars()
-	if err != nil {
-		return nil, err
+	if !s.IgnoreUnusedVars {
+		err := blockScope.CheckForUnusedVars()
+		if err != nil {
+			return nil, err
+		}
 	}
 	return target, nil
 }

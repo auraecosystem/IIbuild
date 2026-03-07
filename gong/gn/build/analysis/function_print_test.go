@@ -40,6 +40,7 @@ func TestPrintFunction(t *testing.T) {
 					settings: NewSettings(&environment.BuildSettings{}, NewImportManager(&fs.InputFileManager{})),
 				},
 				nil,
+				nil,
 			),
 			&parse.FunctionCallNode{
 				Function: syntax.MakeToken(syntax.TokenIdentifier, "print"),
@@ -79,6 +80,7 @@ func TestPrintFunction(t *testing.T) {
 				&scopeContext{
 					settings: NewSettings(buildSettings, NewImportManager(&fs.InputFileManager{})),
 				},
+				nil,
 				nil,
 			),
 			&parse.FunctionCallNode{

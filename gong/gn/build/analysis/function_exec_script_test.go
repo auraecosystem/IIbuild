@@ -126,6 +126,7 @@ elif mode == "value":
 					sourceDir: mustDir(t, "//"),
 				},
 				nil,
+				nil,
 			)
 
 			callNode := &parse.FunctionCallNode{

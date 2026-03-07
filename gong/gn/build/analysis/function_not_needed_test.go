@@ -26,6 +26,7 @@ func TestNotNeededFunction(t *testing.T) {
 				sourceDir: srcDir,
 			},
 			nil,
+			nil,
 		)
 		return scope
 	}

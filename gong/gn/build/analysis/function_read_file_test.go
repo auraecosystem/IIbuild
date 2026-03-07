@@ -34,7 +34,9 @@ func TestReadFileFunction(t *testing.T) {
 			sourceDir: srcDir,
 		},
 		nil,
+		nil,
 	)
+
 
 	writeFile := func(name, content string) {
 		err := os.WriteFile(filepath.Join(tempDir, name), []byte(content), 0644)

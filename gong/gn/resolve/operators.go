@@ -217,7 +217,8 @@ func executePlusEquals(opNode *parse.BinaryOpNode, scope *Scope) error {
 		case ValueTypeString, ValueTypeList:
 			// The lvalue is a list or string.
 			// We'll create the mutable destination by copying it into the current scope.
-			dest = lvalue.assign(existingValue, opNode)
+			clonedExisting := existingValue.CopyWithOrigin(opNode.Right)
+			dest = lvalue.assign(clonedExisting, opNode)
 		default:
 			// The lvalue is something else.
 			// In that case we'll always treat it as `foo = foo + bar` i.e. call executePlus,
@@ -244,6 +245,19 @@ func executePlusEquals(opNode *parse.BinaryOpNode, scope *Scope) error {
 		// List concat. The RHS can only be a list.
 		if appendList, ok := rvalue.(*ListValue); ok {
 			destList.list = append(destList.list, appendList.list...)
+			
+			// Duplicate list safeguard
+			if len(destList.list) > 10000 {
+				uniqueStrings := make(map[string]struct{})
+				for _, item := range destList.list {
+					if strval, err := AsValue[*StringValue](item); err == nil {
+						uniqueStrings[strval.RawGNString()] = struct{}{}
+					}
+				}
+				if len(uniqueStrings) < len(destList.list)/4 && len(destList.list) - len(uniqueStrings) > 9000 {
+					panic(fmt.Sprintf("DEBUG MEM: List exceeds 10,000 items and appears to be in an infinite loop appending the same values (found %d unique items out of %d). Aborting to prevent memory exhaustion.", len(uniqueStrings), len(destList.list)))
+				}
+			}
 			return nil
 		}
 		// This matches C++ GN's separate error message for list += invalid.
@@ -310,7 +324,7 @@ func prepareAssignOp(opNode *parse.BinaryOpNode, scope *Scope) (lvalue valueDest
 	case *parse.AccessorNode:
 		baseStr := left.Base.Value()
 		// Only allow mutations `a.b = c` or `a[b] = c` where `a` is in this scope.
-		base := scope.valueInCurrentScope(baseStr, false)
+		base := scope.ValueInCurrentScope(baseStr, false)
 		if base == nil {
 			// TODO(b/388723392): GN makes an error "Suspicious in-place modification" with a detailed
 			// help message if the value is found in a parent scope.
@@ -403,11 +417,10 @@ func executePlus(opNode *parse.BinaryOpNode, left, right Value, allowLeftTypeCon
 				value:  lvalue.value + fmt.Sprintf("%d", rvalue.value),
 			}, nil
 		} else if rvalue, ok := right.(*StringValue); ok {
-			// String + string -> string concat. Since the left is passed by copy
-			// we can avoid realloc if there is enough buffer by appending to left
-			// and assigning.
-			lvalue.value += rvalue.value
-			return lvalue, nil
+			return &StringValue{
+				origin: opNode,
+				value:  lvalue.value + rvalue.value,
+			}, nil
 		}
 		return nil, makeIncompatibleTypeError(opNode, left, right)
 	}
@@ -415,8 +428,14 @@ func executePlus(opNode *parse.BinaryOpNode, left, right Value, allowLeftTypeCon
 	// Left-hand-side list. The only valid thing is to add another list.
 	if lvalue, ok := left.(*ListValue); ok {
 		if rvalue, ok := right.(*ListValue); ok {
-			lvalue.list = append(lvalue.list, rvalue.list...)
-			return lvalue, nil
+			// List + list -> list append.
+			newList := make([]Value, 0, len(lvalue.list)+len(rvalue.list))
+			newList = append(newList, lvalue.list...)
+			for _, item := range rvalue.list {
+				clonedItem := item.CopyWithOrigin(opNode.Right)
+				newList = append(newList, clonedItem)
+			}
+			return &ListValue{origin: opNode, list: newList}, nil
 		}
 	}
 
@@ -438,11 +457,14 @@ func executeMinus(opNode *parse.BinaryOpNode, left, right Value) (Value, error) 
 	// Left-hand-side list. The only thing to do is subtract another list.
 	if lvalue, ok := left.(*ListValue); ok {
 		if rvalue, ok := right.(*ListValue); ok {
-			// In-place modify left and return it.
-			if err := removeMatchesFromList(lvalue, rvalue); err != nil {
+			newList := &ListValue{
+				origin: opNode,
+				list:   slices.Clone(lvalue.list),
+			}
+			if err := removeMatchesFromList(newList, rvalue); err != nil {
 				return nil, err
 			}
-			return lvalue, nil
+			return newList, nil
 		}
 	}
 
@@ -485,7 +507,9 @@ func executeBinaryOperator(opNode *parse.BinaryOpNode, scope *Scope) (Value, err
 			}
 		}
 		// Validation passed, perform the assignment.
-		return lvalue.assign(rvalue, opNode.Right), nil
+		// GN copies values on assignment.
+		clonedRvalue := rvalue.CopyWithOrigin(opNode.Right)
+		return lvalue.assign(clonedRvalue, opNode.Right), nil
 
 	case syntax.TokenPlusEquals:
 		return nil, executePlusEquals(opNode, scope)

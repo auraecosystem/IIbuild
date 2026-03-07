@@ -26,10 +26,16 @@ type ConfigValues struct {
 	Ldflags        []string
 	Libs           []string
 	Rustflags      []string
-	Rustenv        []string
-	Swiftflags     []string
-	Inputs         []fs.SourceFile
+	Rustenv          []string
+	Swiftflags       []string
+	IncludeDirs      []fs.SourceDir
+	Inputs           []fs.SourceFile
+	LibDirs          []fs.SourceDir
+	FrameworkDirs    []fs.SourceDir
+	PrecompiledHeader string
+	PrecompiledSource fs.SourceFile
 }
+
 
 // MakeConfigValues creates a new ConfigValues from a map of ProcessedValues.
 func MakeConfigValues(values map[string]ProcessedValue) (ConfigValues, error) {
@@ -83,8 +89,46 @@ func MakeConfigValues(values map[string]ProcessedValue) (ConfigValues, error) {
 	if cv.Inputs, err = extractFileList(values, "inputs"); err != nil {
 		return ConfigValues{}, err
 	}
+	if cv.IncludeDirs, err = extractDirList(values, "include_dirs"); err != nil {
+		return ConfigValues{}, err
+	}
+	if cv.LibDirs, err = extractDirList(values, "lib_dirs"); err != nil {
+		return ConfigValues{}, err
+	}
+	if cv.FrameworkDirs, err = extractDirList(values, "framework_dirs"); err != nil {
+		return ConfigValues{}, err
+	}
+	if cv.Libs, err = extractStringList(values, "libs"); err != nil {
+		return ConfigValues{}, err
+	}
+	if v, ok := values["precompiled_header"]; ok {
+		strVal, err := ProcessedValueAs[StringValue](v)
+		if err != nil {
+			return ConfigValues{}, err
+		}
+		cv.PrecompiledHeader = strVal.str
+	}
+	if v, ok := values["precompiled_source"]; ok {
+		fileVal, err := ProcessedValueAs[FileValue](v)
+		if err != nil {
+			return ConfigValues{}, err
+		}
+		cv.PrecompiledSource = fileVal.file
+	}
 	return cv, nil
 }
+
+func extractDirList(values map[string]ProcessedValue, key string) ([]fs.SourceDir, error) {
+	if v, ok := values[key]; ok {
+		dlv, err := ProcessedValueAs[DirListValue](v)
+		if err != nil {
+			return nil, err
+		}
+		return dlv.list, nil
+	}
+	return nil, nil
+}
+
 
 func extractStringList(values map[string]ProcessedValue, key string) ([]string, error) {
 	if v, ok := values[key]; ok {
@@ -156,5 +200,16 @@ func (c *ConfigValues) appendValues(appendVals *ConfigValues) {
 	c.Rustflags = append(c.Rustflags, appendVals.Rustflags...)
 	c.Rustenv = append(c.Rustenv, appendVals.Rustenv...)
 	c.Swiftflags = append(c.Swiftflags, appendVals.Swiftflags...)
+	c.IncludeDirs = append(c.IncludeDirs, appendVals.IncludeDirs...)
 	c.Inputs = append(c.Inputs, appendVals.Inputs...)
+	c.Libs = append(c.Libs, appendVals.Libs...)
+	c.LibDirs = append(c.LibDirs, appendVals.LibDirs...)
+	c.FrameworkDirs = append(c.FrameworkDirs, appendVals.FrameworkDirs...)
+	if c.PrecompiledHeader == "" {
+		c.PrecompiledHeader = appendVals.PrecompiledHeader
+	}
+	if c.PrecompiledSource == (fs.SourceFile{}) {
+		c.PrecompiledSource = appendVals.PrecompiledSource
+	}
 }
+

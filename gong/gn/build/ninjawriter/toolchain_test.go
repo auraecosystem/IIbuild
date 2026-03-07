@@ -30,7 +30,7 @@ type fakeExecContext struct{}
 
 func (fakeExecContext) BaseConfig() *resolve.Scope                         { return &resolve.Scope{} }
 func (fakeExecContext) NestedContext() resolve.ExecContext                 { return &fakeExecContext{} }
-func (fakeExecContext) ProgrammaticBuiltin(_ string) (resolve.Value, bool) { return nil, false }
+func (fakeExecContext) ProgrammaticBuiltin(_ *resolve.Scope, _ string) (resolve.Value, bool) { return nil, false }
 
 func TestWriteToolchain(t *testing.T) {
 	// Referencing "clang++" catches accidental use of html/template instead of text/template,

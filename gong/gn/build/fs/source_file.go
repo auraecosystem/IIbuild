@@ -24,8 +24,9 @@ func MakeSourceFile(value string) (SourceFile, error) {
 		return SourceFile{}, fmt.Errorf("should start with slash")
 	}
 	if endsWithSlash(value) {
-		return SourceFile{}, fmt.Errorf("should not end with slash")
+		return SourceFile{}, fmt.Errorf("SourceFile %q should not end with slash", value)
 	}
+
 	return SourceFile{
 		value: unique.Make(NormalizePath(value)),
 	}, nil

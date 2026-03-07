@@ -48,6 +48,8 @@ func (v *BooleanValue) CopyWithOrigin(origin parse.Node) Value {
 	}
 }
 
+
+
 func (v *BooleanValue) RawGNString() string {
 	if v.value {
 		return "true"

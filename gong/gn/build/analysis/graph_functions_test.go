@@ -31,23 +31,27 @@ func execToolchain(t *testing.T, input string) (*graph.Toolchain, error) {
 		t.Fatalf("failed to parse: %v", err)
 	}
 
-	var capturedToolchain *graph.Toolchain
+	collector := &ItemCollector{}
 	scope := resolve.NewScope(
 		&scopeContext{
-			settings:  NewSettings(&environment.BuildSettings{}, NewImportManager(&fs.InputFileManager{})),
-			sourceDir: mustDir(t, "//"),
-			itemCollector: func(i graph.Item) {
-				if tc, ok := i.(*graph.Toolchain); ok {
-					capturedToolchain = tc
-				}
-			},
+			settings:      NewSettings(&environment.BuildSettings{}, NewImportManager(&fs.InputFileManager{})),
+			sourceDir:     mustDir(t, "//"),
+			itemCollector: collector,
 		},
+		nil,
 		map[string]resolve.FunctionInfo{
 			"toolchain": &toolchainFunction{},
 		},
 	)
 
 	_, err = resolve.ExecuteNode(root, scope)
+	
+	var capturedToolchain *graph.Toolchain
+	for _, item := range collector.Items {
+		if tc, ok := item.(*graph.Toolchain); ok {
+			capturedToolchain = tc
+		}
+	}
 	return capturedToolchain, err
 }
 

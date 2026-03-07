@@ -38,9 +38,19 @@ var substitutionOutputExtension = SubstitutionVar{"{{output_extension}}", "${out
 var substitutionTargetOutDir = SubstitutionVar{"{{target_out_dir}}", "${target_out_dir}"}
 var substitutionTargetOutputName = SubstitutionVar{"{{target_output_name}}", "${target_output_name}"}
 
+var substitutionLabel = SubstitutionVar{"{{label}}", "${label}"}
+var substitutionLabelName = SubstitutionVar{"{{label_name}}", "${label_name}"}
+
+
 // Valid for compiler tools.
-var cSubstitutionAsmFlags = SubstitutionVar{"{asmflags}}", "${asmflags}"}
+var cSubstitutionAsmFlags = SubstitutionVar{"{{asmflags}}", "${asmflags}"}
 var cSubstitutionCFlags = SubstitutionVar{"{{cflags}}", "${cflags}"}
+
+var substitutionSourceFilePart = SubstitutionVar{"{{source_file_part}}", "${source_file_part}"}
+var substitutionSourceNamePart = SubstitutionVar{"{{source_name_part}}", "${source_name_part}"}
+var substitutionSourceGenDir = SubstitutionVar{"{{source_gen_dir}}", "${source_gen_dir}"}
+var substitutionSourceOutDir = SubstitutionVar{"{{source_out_dir}}", "${source_out_dir}"}
+
 var cSubstitutionCFlagsC = SubstitutionVar{"{{cflags_c}}", "${cflags_c}"}
 var cSubstitutionCFlagsCc = SubstitutionVar{"{{cflags_cc}}", "${cflags_cc}"}
 var cSubstitutionCFlagsObjC = SubstitutionVar{"{{cflags_objc}}", "${cflags_objc}"}
@@ -59,7 +69,20 @@ var cSubstitutionLibs = SubstitutionVar{"{{libs}}", "${libs}"}
 var cSubstitutionSoLibs = SubstitutionVar{"{{solibs}}", "${solibs}"}
 var cSubstitutionRlibs = SubstitutionVar{"{{rlibs}}", "${rlibs}"}
 var cSubstitutionFrameworks = SubstitutionVar{"{{frameworks}}", "${frameworks}"}
+var cSubstitutionArFlags = SubstitutionVar{"{{arflags}}", "${arflags}"}
+
 var cSubstitutionSwiftModules = SubstitutionVar{"{{swiftmodules}}", "${swiftmodules}"}
+var cSubstitutionCcModuleName = SubstitutionVar{"{{cc_module_name}}", "${cc_module_name}"}
+
+// iOS/Mac Apple tools
+var substitutionBundleProductType = SubstitutionVar{"{{bundle_product_type}}", "${bundle_product_type}"}
+var substitutionBundlePartialInfoPlist = SubstitutionVar{"{{bundle_partial_info_plist}}", "${bundle_partial_info_plist}"}
+var substitutionXcassetCompilerFlags = SubstitutionVar{"{{xcasset_compiler_flags}}", "${xcasset_compiler_flags}"}
+
+// Swift tools
+var substitutionModuleName = SubstitutionVar{"{{module_name}}", "${module_name}"}
+var substitutionModuleDirs = SubstitutionVar{"{{module_dirs}}", "${module_dirs}"}
+var substitutionSwiftFlags = SubstitutionVar{"{{swiftflags}}", "${swiftflags}"}
 
 // Rust substitutions.
 var substitutionCrateName = SubstitutionVar{"{{crate_name}}", "${crate_name}"}
@@ -81,6 +104,12 @@ var generalSubstitutions = []SubstitutionPart{
 	substitutionTargetOutDir,
 	substitutionTargetOutputName,
 	substitutionRspFileName,
+	substitutionLabel,
+	substitutionLabelName,
+	substitutionSourceFilePart,
+	substitutionSourceNamePart,
+	substitutionSourceGenDir,
+	substitutionSourceOutDir,
 }
 
 var cSubstitutions = []SubstitutionPart{
@@ -102,7 +131,16 @@ var cSubstitutions = []SubstitutionPart{
 	cSubstitutionSoLibs,
 	cSubstitutionRlibs,
 	cSubstitutionFrameworks,
+	cSubstitutionArFlags,
 	cSubstitutionSwiftModules,
+	cSubstitutionCcModuleName,
+
+	substitutionBundleProductType,
+	substitutionBundlePartialInfoPlist,
+	substitutionXcassetCompilerFlags,
+	substitutionModuleName,
+	substitutionModuleDirs,
+	substitutionSwiftFlags,
 }
 
 var rustSubstitutions = []SubstitutionPart{

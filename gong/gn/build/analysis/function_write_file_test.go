@@ -50,6 +50,7 @@ func TestWriteFileFunction(t *testing.T) {
 		nil,
 	)
 
+
 	readFile := func(name string) string {
 		bytes, err := os.ReadFile(filepath.Join(buildDirAbs, name))
 		if err != nil {

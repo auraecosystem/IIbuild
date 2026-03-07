@@ -81,12 +81,38 @@ func ExecuteNode(n parse.Node, s *Scope) (Value, error) {
 
 	case *parse.FunctionCallNode:
 		name := n.Function
-		info, ok := s.Function(name.Value())
+
+		// Templates take precedence over built-in functions.
+		if t := s.GetTemplate(name.Value()); t != nil {
+			if n.Block == nil {
+				return nil, TypeError{
+					Msg:              "This template invocation requires a block.",
+					Help:             `The block's "{" must be on the same line as the template invocation's ")".`,
+					locationOverride: n.Function.Range().Begin(),
+					rangesOverride:   []syntax.LocationRange{n.Function.Range()},
+				}
+			}
+			argsValue, err := ExecuteNode(n.Args, s)
+			if err != nil {
+				return nil, err
+			}
+			args, err := AsValue[*ListValue](argsValue)
+			if err != nil {
+				return nil, err
+			}
+			return t.Invoke(s, n, name.Value(), args.list, n.Block)
+		}
+
+		info, ok := s.function(name.Value())
 		if !ok {
 			return nil, UnknownFunctionError{
 				OriginToken: syntax.OriginToken{Token: name},
 			}
 		}
+		if f, ok := info.(NodeFunctionInfo); ok {
+			return f.RunNode(s, n)
+		}
+
 		argsValue, err := ExecuteNode(n.Args, s)
 		if err != nil {
 			return nil, err
@@ -119,7 +145,7 @@ statement or a target declaration.`,
 			}
 			return f.Run(s, n, args.list)
 		}
-		return nil, fmt.Errorf("don't know how to execute this function yet")
+		return nil, fmt.Errorf("don't know how to execute function %s yet", name.Value())
 
 	case *parse.IdentifierNode:
 		value := s.Value(n.Value.Value(), true)
@@ -202,6 +228,27 @@ statement or a target declaration.`,
 			OriginNode: parse.OriginNode{Node: n},
 			details:    "Found a LiteralNode that wasn't a boolean, integer, or string",
 		}
+
+	case *parse.UnaryOpNode:
+		operandValue, err := ExecuteNode(n.Operand, s)
+		if err != nil {
+			return nil, err
+		}
+		if n.Op.TokenType() == syntax.TokenBang {
+			if boolVal, ok := operandValue.(*BooleanValue); ok {
+				return &BooleanValue{
+					origin: n,
+					value:  !boolVal.value,
+				}, nil
+			}
+			return nil, TypeError{
+				Value:            operandValue,
+				Msg:              "Operand of '!' must be a boolean.",
+				locationOverride: n.Op.Range().Begin(),
+				rangesOverride:   []syntax.LocationRange{n.Op.Range()},
+			}
+		}
+		return nil, fmt.Errorf("unsupported unary operator: %v", n.Op.TokenType())
 
 	case *parse.BlockCommentNode:
 		return nil, nil

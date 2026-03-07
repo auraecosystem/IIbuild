@@ -186,7 +186,7 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 			}),
 			want: DefaultMetadata{
 				OutputPaths: []fs.OutputPath{
-					mustOutputPath(t, "//out/", "obj/foo_crate"),
+					mustOutputPath(t, "//out/", "obj/foo_app"),
 				},
 			},
 			wantTools: []gotToolCall{
@@ -199,7 +199,7 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 						mustSourceFile(t, "//out/obj/libbar.rlib"),
 						mustSourceFile(t, "//out/obj/libbaz.rlib"),
 					},
-					OutputName: "foo_crate",
+					OutputName: "foo_app",
 					Expansions: &graph.SimpleExpansions{Elems: map[string][]string{
 						"crate_name": {"foo_crate"},
 						"crate_type": {"bin"},
@@ -234,7 +234,7 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 			}),
 			want: DefaultMetadata{
 				OutputPaths: []fs.OutputPath{
-					mustOutputPath(t, "//out/", "obj/foo_crate"),
+					mustOutputPath(t, "//out/", "obj/foo_app"),
 				},
 			},
 			wantTools: []gotToolCall{
@@ -245,7 +245,7 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 						mustSourceFile(t, "//out/obj/libbar.rlib"),
 						mustSourceFile(t, "//out/obj/libbaz.rlib"),
 					},
-					OutputName: "foo_crate",
+					OutputName: "foo_app",
 					Expansions: &graph.SimpleExpansions{Elems: map[string][]string{
 						"crate_name": {"foo_crate"},
 						"crate_type": {"bin"},
@@ -291,7 +291,7 @@ func TestExecutableSchema_Resolver(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var gotTools []gotToolCall
-			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions graph.Expansions) (fs.OutputPath, error) {
+			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, orderOnlyDeps []fs.OutputPath, outputName string, expansions graph.Expansions) (fs.OutputPath, error) {
 				gotTools = append(gotTools, gotToolCall{
 					Tool:       tool,
 					Source:     source,
@@ -454,7 +454,7 @@ func TestStaticLibrarySchema_Resolver(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			var gotTools []gotToolCall
-			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions graph.Expansions) (fs.OutputPath, error) {
+			tc.ctx.DeclareTool = func(tool string, source fs.SourceFile, inputs []fs.SourceFile, orderOnlyDeps []fs.OutputPath, outputName string, expansions graph.Expansions) (fs.OutputPath, error) {
 				gotTools = append(gotTools, gotToolCall{
 					Tool:       tool,
 					Source:     source,

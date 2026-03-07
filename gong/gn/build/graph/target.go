@@ -141,14 +141,25 @@ func (t *Target) LabelsFor(varName string) ([]environment.LabelWithOrigin, error
 }
 
 // DeclareTool declares a tool call.
-func (t *Target) DeclareTool(outDir fs.OutputPath, tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions Expansions) (fs.OutputPath, error) {
-	outPath := fs.MakeOutputPath(outDir.BuildDir(), path.Join(outDir.Path(), outputName))
+func (t *Target) DeclareTool(outDir fs.OutputPath, tool string, source fs.SourceFile, inputs []fs.SourceFile, orderOnlyDeps []fs.OutputPath, outputName string, expansions Expansions) (fs.OutputPath, error) {
+	buildDirPath := outDir.BuildDir().Path()
+	relPath := outputName
+	if strings.HasPrefix(outputName, buildDirPath) {
+		relPath = strings.TrimPrefix(outputName, buildDirPath)
+	} else if strings.HasPrefix(outputName, "//") {
+		// Output outside build dir is placed relative to OutDir
+		relPath = path.Join(outDir.Path(), strings.TrimPrefix(outputName, "//"))
+	} else {
+		relPath = path.Join(outDir.Path(), outputName)
+	}
+	outPath := fs.MakeOutputPath(outDir.BuildDir(), relPath)
 	t.Resolution.Actions = append(t.Resolution.Actions, RunToolAction{
-		Tool:       tool,
-		Source:     source,
-		Inputs:     inputs,
-		Output:     outPath,
-		Expansions: expansions,
+		Tool:          tool,
+		Source:        source,
+		Inputs:        inputs,
+		OrderOnlyDeps: orderOnlyDeps,
+		Output:        outPath,
+		Expansions:    expansions,
 	})
 	return outPath, nil
 }
@@ -172,8 +183,17 @@ func (t *Target) DeclareScript(outDir fs.OutputPath, script fs.SourceFile, args 
 		parsedRsp = append(parsedRsp, parsed)
 	}
 	var outputs []fs.OutputPath
+	buildDirPath := outDir.BuildDir().Path()
 	for _, name := range outputNames {
-		outputs = append(outputs, fs.MakeOutputPath(outDir.BuildDir(), path.Join(outDir.Path(), name)))
+		relPath := name
+		if strings.HasPrefix(name, buildDirPath) {
+			relPath = strings.TrimPrefix(name, buildDirPath)
+		} else if strings.HasPrefix(name, "//") {
+			relPath = path.Join(outDir.Path(), strings.TrimPrefix(name, "//"))
+		} else {
+			relPath = path.Join(outDir.Path(), name)
+		}
+		outputs = append(outputs, fs.MakeOutputPath(outDir.BuildDir(), relPath))
 	}
 	t.Resolution.Actions = append(t.Resolution.Actions, RunScriptAction{
 		Script:         script,
@@ -186,21 +206,132 @@ func (t *Target) DeclareScript(outDir fs.OutputPath, script fs.SourceFile, args 
 	return outputs, nil
 }
 
+// DeclareScriptForeach declares a script call for each source file.
+func (t *Target) DeclareScriptForeach(outDir fs.OutputPath, script fs.SourceFile, args []string, sources []fs.SourceFile, outputPatterns []string, depfile string) ([]fs.OutputPath, error) {
+	outputMap := make(map[fs.SourceFile][]fs.OutputPath)
+	var allOutputs []fs.OutputPath
+
+	for _, src := range sources {
+		outputs := t.ExpandOutputPatterns(outputPatterns, src, outDir)
+		outputMap[src] = outputs
+		allOutputs = append(allOutputs, outputs...)
+	}
+
+	t.Resolution.Actions = append(t.Resolution.Actions, RunScriptForeachAction{
+		Script:  script,
+		Args:    args,
+		Sources: sources,
+		Outputs: outputMap,
+		Depfile: depfile,
+	})
+	return allOutputs, nil
+}
+
+// DeclareCopy declares a copy action (which maps sources to output patterns and runs the tool "copy").
+func (t *Target) DeclareCopy(outDir fs.OutputPath, sources []fs.SourceFile, outputPatterns []string) ([]fs.OutputPath, error) {
+	var allOutputs []fs.OutputPath
+
+	for _, src := range sources {
+		outputs := t.ExpandOutputPatterns(outputPatterns, src, outDir)
+		allOutputs = append(allOutputs, outputs...)
+		// Copy is modeled as a RunToolAction applying the "copy" tool for each source file natively in GN.
+		for _, out := range outputs {
+			t.Resolution.Actions = append(t.Resolution.Actions, RunToolAction{
+				Tool:   "copy",
+				Source: src,
+				Output: out,
+			})
+		}
+	}
+	return allOutputs, nil
+}
+
+// DeclareOutputs purely expands the output patterns without generating any Ninja actions. Used for schema aggregation like bundle_data.
+func (t *Target) DeclareOutputs(outDir fs.OutputPath, sources []fs.SourceFile, outputPatterns []string) ([]fs.OutputPath, error) {
+	var allOutputs []fs.OutputPath
+
+	for _, src := range sources {
+		outputs := t.ExpandOutputPatterns(outputPatterns, src, outDir)
+		allOutputs = append(allOutputs, outputs...)
+	}
+	return allOutputs, nil
+}
+
+func (t *Target) ExpandOutputPatterns(patterns []string, source fs.SourceFile, outDir fs.OutputPath) []fs.OutputPath {
+	var outputs []fs.OutputPath
+	var filename, baseName, ext, namePart, dirPart, sourceTargetRelative string
+	var sourceGenDir, sourceOutDir string
+	if !source.IsZero() {
+		filename = source.Filename()
+		baseName = path.Base(filename)
+		ext = path.Ext(filename)
+		namePart = strings.TrimSuffix(baseName, ext)
+		dirPart = path.Dir(filename)
+
+		targetDir := t.Label().Dir.Path() // e.g. //ui/accessibility/extensions
+		sourceTargetRelative = filename
+		if strings.HasPrefix(filename, targetDir) {
+			sourceTargetRelative = strings.TrimPrefix(strings.TrimPrefix(filename, targetDir), "/")
+		}
+
+		buildDir := outDir.BuildDir().Path()
+		// TODO: handle toolchain prefixes here when we support them correctly
+		rootGenDir := buildDir + "gen"
+		rootOutDir := buildDir + "obj"
+
+		if dirPart != "" {
+			sourceGenDir = rootGenDir + "/" + strings.TrimPrefix(dirPart, "//")
+			sourceOutDir = rootOutDir + "/" + strings.TrimPrefix(dirPart, "//")
+		} else {
+			sourceGenDir = rootGenDir
+			sourceOutDir = rootOutDir
+		}
+	}
+
+	for _, p := range patterns {
+		expanded := p
+		expanded = strings.ReplaceAll(expanded, "{{source}}", filename)
+		expanded = strings.ReplaceAll(expanded, "{{source_name_part}}", namePart)
+		expanded = strings.ReplaceAll(expanded, "{{source_file_part}}", baseName)
+		expanded = strings.ReplaceAll(expanded, "{{source_dir}}", dirPart)
+		expanded = strings.ReplaceAll(expanded, "{{source_target_relative}}", sourceTargetRelative)
+		expanded = strings.ReplaceAll(expanded, "{{source_gen_dir}}", sourceGenDir)
+		expanded = strings.ReplaceAll(expanded, "{{source_out_dir}}", sourceOutDir)
+
+		relPath := expanded
+		buildDirPath := outDir.BuildDir().Path()
+		if strings.HasPrefix(expanded, buildDirPath) {
+			relPath = strings.TrimPrefix(expanded, buildDirPath)
+		} else if strings.HasPrefix(expanded, "//") {
+			relPath = path.Join(outDir.Path(), strings.TrimPrefix(expanded, "//"))
+		} else {
+			relPath = path.Join(outDir.Path(), expanded)
+		}
+
+		outputs = append(outputs, fs.MakeOutputPath(outDir.BuildDir(), relPath))
+	}
+	return outputs
+}
+
 // OutDir returns the output directory for this target.
-func (t *Target) OutDir(buildSettings *environment.BuildSettings) fs.OutputPath {
+func (t *Target) OutDir(buildSettings *environment.BuildSettings, defaultToolchain environment.Label) fs.OutputPath {
 	// The source dir is source-absolute, so we trim off the two leading
 	// slashes to append to the toolchain object directory.
 	targetAsPath := strings.TrimPrefix(t.Label().Dir.Path(), "//")
-	// TODO: Placeholder implementation that always assumes obj/.
-	// To be correct, we need to also support absolute paths, support gen/, support phony/, etc.
-	//
-	// TODO: Alternatively, this path should be considered implementation detail of ninjawriter.
-	// Right now this is not possible because this outdir is then used to create fs.SourceFile
-	// so that we can use outputs as intermediate sources.
-	// Hence we would need to have some kind of "artifact" struct to be able to represent both
-	// sources and intermediate outputs without needing to have a hard dep on the output path.
-	// Then, ninjawriter can decide where to put intermediate outputs.
-	return fs.MakeOutputPath(buildSettings.BuildDir, path.Join("obj", targetAsPath))
+
+	base := "obj"
+	// Mojo and other generated files are in gen/
+	if t.Schema != nil && (t.Schema.Name == "action" || t.Schema.Name == "action_foreach" || t.Schema.Name == "generated_file" || t.Schema.Name == "copy") {
+		base = "gen"
+	}
+
+	tc := t.Label().ToolchainLabel()
+	prefix := ""
+	if tc != (environment.Label{}) && tc != defaultToolchain {
+		prefix = tc.Name + "/"
+	}
+
+	return fs.MakeOutputPath(buildSettings.BuildDir, path.Join(prefix+base, targetAsPath))
 }
 
 // LabelTargetPair represents a label, and a pointer to its target if that

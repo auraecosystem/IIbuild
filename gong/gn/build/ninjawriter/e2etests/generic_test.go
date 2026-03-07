@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-func TestGroup_Simple(t *testing.T) {
+func TestGeneric_Group(t *testing.T) {
 	runTest(t,
 		map[string]string{
 			"build/BUILDCONFIG.gn": `

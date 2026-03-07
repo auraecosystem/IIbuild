@@ -38,6 +38,15 @@ type Loader struct {
 
 	// Label for the default toolchain.
 	defaultToolchain environment.Label
+
+	// Callback to retrieve toolchain args for a resolved toolchain.
+	// Returns false if the toolchain is not yet fully defined and resolved.
+	ToolchainArgsFetcher func(environment.Label) (*resolve.ScopeValue, bool)
+}
+
+// DefaultToolchain returns the label for the default toolchain.
+func (l *Loader) DefaultToolchain() environment.Label {
+	return l.defaultToolchain
 }
 
 // loadID represents a tuple of a file and toolchain label for tracking loaded files.
@@ -53,12 +62,14 @@ type toolchainRecord struct {
 	configLoaded bool
 }
 
-func newToolchainRecord(loader *Loader) *toolchainRecord {
+func newToolchainRecord(loader *Loader, label environment.Label) *toolchainRecord {
 	// The default toolchain label can be empty for the first time the default
 	// toolchain is loaded, since we don't know it yet. This will be fixed up
 	// later. It should be valid in all other cases.
+	settings := NewSettings(loader.buildSettings, NewImportManager(loader.inputFileManager))
+	settings.toolchainLabel = label
 	return &toolchainRecord{
-		settings:     NewSettings(loader.buildSettings, NewImportManager(loader.inputFileManager)),
+		settings:     settings,
 		configLoaded: false,
 	}
 }
@@ -83,6 +94,10 @@ func (l *Loader) BuildFileForLabel(label environment.Label) (fs.SourceFile, erro
 //
 // For initial prototyping purposes, this will run synchronously and will not be threadsafe.
 func (l *Loader) Load(file fs.SourceFile, origin syntax.LocationRange, intoToolchain environment.Label) ([]graph.Item, error) {
+	if intoToolchain == (environment.Label{}) {
+		intoToolchain = l.defaultToolchain
+	}
+
 	loadID := loadID{
 		file:      file,
 		toolchain: intoToolchain,
@@ -91,40 +106,53 @@ func (l *Loader) Load(file fs.SourceFile, origin syntax.LocationRange, intoToolc
 		// Already seen, so this file was already loaded or scheduled for load.
 		return nil, nil
 	}
-	l.seen[loadID] = struct{}{}
-
-	if intoToolchain == (environment.Label{}) {
-		intoToolchain = l.defaultToolchain
-	}
 
 	record, ok := l.toolchains[intoToolchain]
 	if !ok {
-		record = newToolchainRecord(l)
-		if len(l.toolchains) == 0 {
-			if intoToolchain != (environment.Label{}) {
-				return nil, fmt.Errorf("can't load into toolchain %q before default build config is loaded", intoToolchain.UserVisibleString(false))
-			}
-			if err := l.loadBuildConfig(record.settings); err != nil {
+		record = newToolchainRecord(l, intoToolchain)
+		l.toolchains[intoToolchain] = record
+	}
+
+	if !record.configLoaded {
+		if intoToolchain == (environment.Label{}) {
+			l.seen[loadID] = struct{}{}
+			if err := l.loadBuildConfig(record.settings, nil); err != nil {
+				delete(l.seen, loadID)
 				return nil, err
 			}
-			intoToolchain = l.defaultToolchain
+			newLabel := l.defaultToolchain
+			delete(l.toolchains, intoToolchain)
+			record.settings.toolchainLabel = newLabel
+			l.toolchains[newLabel] = record
+			record.configLoaded = true
 		} else {
-			if err := l.loadBuildConfig(record.settings); err != nil {
-				return nil, err
+			if l.ToolchainArgsFetcher != nil {
+				args, ready := l.ToolchainArgsFetcher(intoToolchain)
+				if !ready {
+					return nil, ErrToolchainNotReady
+				}
+				if err := l.loadBuildConfig(record.settings, args); err != nil {
+					return nil, err
+				}
+				record.configLoaded = true
+			} else {
+				if err := l.loadBuildConfig(record.settings, nil); err != nil {
+					return nil, err
+				}
+				record.configLoaded = true
 			}
 		}
-		record.configLoaded = true
-		l.toolchains[intoToolchain] = record
 	}
 
 	if !record.configLoaded {
 		return nil, ErrToolchainNotReady
 	}
+	l.seen[loadID] = struct{}{}
 	return l.loadFile(file, record.settings)
 }
 
 // loadBuildConfig loads the build config for the provided toolchain settings object.
-func (l *Loader) loadBuildConfig(settings *Settings) error {
+func (l *Loader) loadBuildConfig(settings *Settings, toolchainArgs *resolve.ScopeValue) error {
 	baseContext, err := contextFromScope(settings.baseConfig)
 	if err != nil {
 		return err
@@ -150,30 +178,97 @@ func (l *Loader) loadBuildConfig(settings *Settings) error {
 		return fmt.Errorf("failed to load buildconfig: %w", err)
 	}
 
-	// Hack to populate os/arch until we properly implement build-level args.
-	// TODO: support os/arch overrides.
+	// Define toolchain variables.
+	settings.baseConfig.SetValue("current_toolchain", resolve.NewOriginlessStringValue(settings.toolchainLabel.UserVisibleString(false)), nil)
+	settings.baseConfig.SetValue("default_toolchain", resolve.NewOriginlessStringValue(l.defaultToolchain.UserVisibleString(false)), nil)
+	// Set host OS/CPU and toolchain.
+	var hostOS, hostCPU string
 	switch os := runtime.GOOS; os {
 	case "windows":
-		settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue("win"), nil)
+		hostOS = "win"
 	case "linux":
-		settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue("linux"), nil)
+		hostOS = "linux"
 	case "darwin":
-		settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue("mac"), nil)
+		hostOS = "mac"
 	default:
 		return fmt.Errorf("OS not handled. (%q)", os)
 	}
-	settings.baseConfig.SetValue("target_os", resolve.NewOriginlessStringValue(""), nil)
-	settings.baseConfig.SetValue("current_os", resolve.NewOriginlessStringValue(""), nil)
 	switch arch := runtime.GOARCH; arch {
 	case "amd64":
-		settings.baseConfig.SetValue("host_cpu", resolve.NewOriginlessStringValue("x64"), nil)
+		hostCPU = "x64"
 	case "arm64":
-		settings.baseConfig.SetValue("host_cpu", resolve.NewOriginlessStringValue("arm64"), nil)
+		hostCPU = "arm64"
 	default:
 		return fmt.Errorf("OS architecture not handled. (%q)", arch)
 	}
-	settings.baseConfig.SetValue("target_cpu", resolve.NewOriginlessStringValue(""), nil)
-	settings.baseConfig.SetValue("current_cpu", resolve.NewOriginlessStringValue(""), nil)
+
+	settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue(hostOS), nil)
+	settings.baseConfig.SetValue("host_cpu", resolve.NewOriginlessStringValue(hostCPU), nil)
+
+	// In Chromium Mac builds, host_toolchain is typically clang_$host_cpu.
+	var hostToolchain string
+	switch hostOS {
+	case "mac":
+		hostToolchain = "//build/toolchain/mac:clang_" + hostCPU
+	case "linux":
+		hostToolchain = "//build/toolchain/linux:clang_" + hostCPU
+	case "win":
+		hostToolchain = "//build/toolchain/win:win_clang_" + hostCPU
+	}
+	settings.baseConfig.SetValue("host_toolchain", resolve.NewOriginlessStringValue(hostToolchain), nil)
+	// Default target/current OS/CPU to host.
+	settings.baseConfig.SetValue("target_os", resolve.NewOriginlessStringValue(hostOS), nil)
+	settings.baseConfig.SetValue("target_cpu", resolve.NewOriginlessStringValue(hostCPU), nil)
+	// current_os and current_cpu should track target_os/cpu in the default toolchain.
+	settings.baseConfig.SetValue("current_os", resolve.NewOriginlessStringValue(hostOS), nil)
+	settings.baseConfig.SetValue("current_cpu", resolve.NewOriginlessStringValue(hostCPU), nil)
+
+	// Mac benchmarks rely on these to enable extensions and other features.
+	isMac := hostOS == "mac"
+	settings.baseConfig.SetValue("is_mac", resolve.NewOriginlessBooleanValue(isMac), nil)
+	settings.baseConfig.SetValue("is_linux", resolve.NewOriginlessBooleanValue(hostOS == "linux"), nil)
+	settings.baseConfig.SetValue("is_win", resolve.NewOriginlessBooleanValue(hostOS == "win"), nil)
+	settings.baseConfig.SetValue("is_apple", resolve.NewOriginlessBooleanValue(isMac), nil)
+	settings.baseConfig.SetValue("is_ios", resolve.NewOriginlessBooleanValue(false), nil)
+	settings.baseConfig.SetValue("is_android", resolve.NewOriginlessBooleanValue(false), nil)
+	settings.baseConfig.SetValue("is_fuchsia", resolve.NewOriginlessBooleanValue(false), nil)
+	settings.baseConfig.SetValue("is_castos", resolve.NewOriginlessBooleanValue(false), nil)
+
+	// NACL and Chromium-specific flags.
+	settings.baseConfig.SetValue("enable_nacl", resolve.NewOriginlessBooleanValue(true), nil)
+	settings.baseConfig.SetValue("build_with_chromium", resolve.NewOriginlessBooleanValue(true), nil)
+	settings.baseConfig.SetValue("is_clang", resolve.NewOriginlessBooleanValue(true), nil)
+	settings.baseConfig.SetValue("is_debug", resolve.NewOriginlessBooleanValue(true), nil)
+	settings.baseConfig.SetValue("is_component_build", resolve.NewOriginlessBooleanValue(true), nil)
+	settings.baseConfig.SetValue("use_aura", resolve.NewOriginlessBooleanValue(true), nil)
+	settings.baseConfig.SetValue("is_chrome_branded", resolve.NewOriginlessBooleanValue(false), nil)
+	settings.baseConfig.SetValue("crashpad_dependencies", resolve.NewOriginlessStringValue("chromium"), nil)
+	settings.baseConfig.SetValue("crashpad_is_in_chromium", resolve.NewOriginlessBooleanValue(true), nil)
+	settings.baseConfig.SetValue("angle_root", resolve.NewOriginlessStringValue("//third_party/angle"), nil)
+	settings.baseConfig.SetValue("angle_has_build", resolve.NewOriginlessBooleanValue(true), nil)
+	settings.baseConfig.SetValue("angle_vulkan_headers_dir", resolve.NewOriginlessStringValue("//third_party/vulkan-headers/src"), nil)
+	settings.baseConfig.SetValue("angle_vulkan_loader_dir", resolve.NewOriginlessStringValue("//third_party/vulkan-loader/src"), nil)
+	settings.baseConfig.SetValue("angle_vulkan_tools_dir", resolve.NewOriginlessStringValue("//third_party/vulkan-tools/src"), nil)
+	settings.baseConfig.SetValue("angle_vulkan_validation_layers_dir", resolve.NewOriginlessStringValue("//third_party/vulkan-validation-layers/src"), nil)
+	settings.baseConfig.SetValue("angle_spirv_headers_dir", resolve.NewOriginlessStringValue("//third_party/spirv-headers/src"), nil)
+	settings.baseConfig.SetValue("angle_spirv_tools_dir", resolve.NewOriginlessStringValue("//third_party/spirv-tools/src"), nil)
+	settings.baseConfig.SetValue("vma_vulkan_headers_dir", resolve.NewOriginlessStringValue("//third_party/vulkan-headers/src"), nil)
+
+	// Initialize default_toolchain correctly.
+	settings.baseConfig.SetValue("default_toolchain", resolve.NewOriginlessStringValue(hostToolchain), nil)
+	if settings.toolchainLabel == (environment.Label{}) {
+		settings.baseConfig.SetValue("current_toolchain", resolve.NewOriginlessStringValue(hostToolchain), nil)
+	}
+	settings.baseConfig.SetValue("current_cpu", resolve.NewOriginlessStringValue(hostCPU), nil)
+	settings.baseConfig.SetValue("current_os", resolve.NewOriginlessStringValue(hostOS), nil)
+
+	if toolchainArgs != nil {
+		settings.ToolchainArgs = make(map[string]resolve.Value)
+		for k, v := range toolchainArgs.Values() {
+			settings.ToolchainArgs[k] = v
+			settings.baseConfig.SetValue(k, v, nil)
+		}
+	}
 
 	_, err = resolve.ExecuteNode(root, settings.baseConfig)
 	if err != nil {
@@ -190,6 +285,16 @@ for all of this code.`,
 			}
 		}
 		settings.toolchainLabel = l.defaultToolchain
+		l.buildSettings.DefaultToolchain = l.defaultToolchain
+		settings.baseConfig.SetValue("current_toolchain", resolve.NewOriginlessStringValue(settings.toolchainLabel.UserVisibleString(false)), nil)
+		settings.baseConfig.SetValue("default_toolchain", resolve.NewOriginlessStringValue(l.defaultToolchain.UserVisibleString(false)), nil)
+
+		// Alias any files that were loaded with the zero toolchain to the newly discovered default toolchain.
+		for id := range l.seen {
+			if id.toolchain == (environment.Label{}) {
+				l.seen[loadID{file: id.file, toolchain: l.defaultToolchain}] = struct{}{}
+			}
+		}
 	}
 
 	return nil
@@ -197,23 +302,22 @@ for all of this code.`,
 
 // loadBuildConfig loads the buildfile into the provided toolchain settings object.
 func (l *Loader) loadFile(file fs.SourceFile, settings *Settings) ([]graph.Item, error) {
+	fmt.Printf("DEBUG: Loading file: %s in toolchain %s\n", file.Filename(), settings.toolchainLabel.UserVisibleString(false))
 	root, err := l.inputFileManager.LoadFile(syntax.LocationRange{}, l.buildSettings, file)
 	if err != nil {
 		return nil, err
 	}
 
-	var items []graph.Item
+	collector := &ItemCollector{}
 	scope := settings.NewScope()
 	ctx := scope.ExecContext().(*scopeContext)
 	ctx.sourceDir = file.Dir()
-	ctx.itemCollector = func(item graph.Item) {
-		items = append(items, item)
-	}
+	ctx.itemCollector = collector
 
 	_, err = resolve.ExecuteNode(root, scope)
 	if err != nil {
 		return nil, err
 	}
 
-	return items, nil
+	return collector.Items, nil
 }

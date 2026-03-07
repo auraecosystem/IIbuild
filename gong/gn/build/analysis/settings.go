@@ -29,6 +29,8 @@ type Settings struct {
 	toolchainLabel environment.Label
 	// Cache for file imports.
 	importManager *ImportManager
+	// Arguments for the toolchain.
+	ToolchainArgs map[string]resolve.Value
 }
 
 // NewSettings creates a new Settings.
@@ -48,6 +50,20 @@ func (s *Settings) NewScope() *resolve.Scope {
 			settings:       s,
 			targetDefaults: make(map[string]*resolve.Scope),
 		},
+		&builtinProvider{buildSettings: s.buildSettings},
+		FunctionMap,
+	)
+}
+
+// NewScopeWithDir creates a new top-level scope with a SourceDir.
+func (s *Settings) NewScopeWithDir(dir fs.SourceDir) *resolve.Scope {
+	return resolve.NewScope(
+		&scopeContext{
+			settings:       s,
+			sourceDir:      dir,
+			targetDefaults: make(map[string]*resolve.Scope),
+		},
+		&builtinProvider{buildSettings: s.buildSettings},
 		FunctionMap,
 	)
 }
@@ -66,7 +82,7 @@ type scopeContext struct {
 	//
 	// TODO: maybe itemCollector scopes should use a different scopeContext, like tool() scopeContext?
 	// then inside function impl can use typecast rather than check for whether this var is nil.
-	itemCollector func(graph.Item)
+	itemCollector *ItemCollector
 	// The toolchain invocation this scope belongs to.
 	settings *Settings
 	// Flag to indicate that we're currently processing the build configuration file.
@@ -87,15 +103,27 @@ type scopeContext struct {
 	importChain []fs.SourceFile
 }
 
-func contextFromScope(scope *resolve.Scope) (*scopeContext, error) {
-	ctx, ok := scope.ExecContext().(*scopeContext)
-	if !ok {
-		return nil, environment.IllegalStateError{
-			Reason: "Builder received a Scope without expected context",
-		}
-	}
-	return ctx, nil
+// ContextUnwrapper allows a wrapper ExecContext to expose its underlying context.
+type ContextUnwrapper interface {
+	Unwrap() resolve.ExecContext
 }
+
+func contextFromScope(scope *resolve.Scope) (*scopeContext, error) {
+	ctx := scope.ExecContext()
+	for ctx != nil {
+		if sc, ok := ctx.(*scopeContext); ok {
+			return sc, nil
+		}
+		if unwrapper, ok := ctx.(ContextUnwrapper); ok {
+			ctx = unwrapper.Unwrap()
+			continue
+		}
+		break
+	}
+	panic("Builder received a Scope without expected context")
+}
+
+
 
 // BaseConfig returns the base config for the scope.
 func (s *scopeContext) BaseConfig() *resolve.Scope {
@@ -115,6 +143,36 @@ func (s *scopeContext) NestedContext() resolve.ExecContext {
 	}
 }
 
+func (s *scopeContext) GetTargetDefaults(targetType string) *resolve.Scope {
+	if defaults, ok := s.targetDefaults[targetType]; ok {
+		return defaults
+	}
+	if s.parent != nil {
+		return s.parent.GetTargetDefaults(targetType)
+	}
+
+	if s.settings != nil && s.settings.baseConfig != nil {
+		baseCtx := s.settings.baseConfig.ExecContext()
+		if baseCtx != s {
+			if provider, ok := baseCtx.(resolve.TargetDefaultsProvider); ok {
+				if defaults := provider.GetTargetDefaults(targetType); defaults != nil {
+					return defaults
+				}
+			}
+		}
+	}
+	return nil
+}
+
+func (s *scopeContext) SetTargetDefaults(targetType string, scope *resolve.Scope) {
+	s.targetDefaults[targetType] = scope
+}
+
+func (s *scopeContext) TargetDefaultsMap() map[string]*resolve.Scope {
+	return s.targetDefaults
+}
+
+
 // isProcessingBuildConfig indicates if we're currently processing the build
 // configuration file. This is true when processing the config file for any
 // toolchain.
@@ -131,13 +189,15 @@ func (s *scopeContext) isProcessingBuildConfig() bool {
 	return false
 }
 
-// ProgrammaticBuiltin implements resolve.ExecContext.
-func (s *scopeContext) ProgrammaticBuiltin(ident string) (resolve.Value, bool) {
-	switch ident {
-	case "python_path":
-		return resolve.NewOriginlessStringValue(s.settings.buildSettings.PythonPath), true
-	case "root_build_dir":
-		return resolve.NewOriginlessStringValue(s.settings.buildSettings.BuildDir.WithNoTrailingSlash()), true
+// ItemCollector aggregates all items defined in a given execution context.
+// In GN, targets and configs are saved to the current file's collector until the file
+// finishes executing, at which point the items are streamed to the global Builder graph.
+type ItemCollector struct {
+	Items []graph.Item
+}
+
+func (c *ItemCollector) Add(item graph.Item) {
+	if c != nil {
+		c.Items = append(c.Items, item)
 	}
-	return nil, false
 }

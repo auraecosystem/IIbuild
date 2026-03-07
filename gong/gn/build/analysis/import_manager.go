@@ -5,6 +5,7 @@
 package analysis
 
 import (
+	"fmt"
 	"slices"
 
 	"go.chromium.org/build/gong/gn/build/fs"
@@ -52,8 +53,12 @@ func (im *ImportManager) DoImport(file fs.SourceFile, nodeForErr parse.Node, des
 
 	// Find the cached import, otherwise run the import.
 	info, ok := im.imports[file]
-	if !ok {
+	if ok {
+		fmt.Printf("DEBUG: Import cache HIT for %s\n", file.Filename())
+	} else {
+		fmt.Printf("DEBUG: Import cache MISS for %s\n", file.Filename())
 		scope, err := im.uncachedImport(settings, im.inputFileManager, file, nodeForErr, destScope)
+
 		if err != nil {
 			// Wrap the cause in an ImportError.
 			// This will create a chain of ImportErrors if the cause is also an
@@ -90,7 +95,8 @@ func (im *ImportManager) uncachedImport(settings *Settings, inputFileManager *fs
 	}
 
 	// Prepare the scope to execute the file's root node into.
-	scope := settings.NewScope()
+	scope := settings.NewScopeWithDir(file.Dir())
+
 
 	// Set the import chain for the new scope.
 	if ctx, err := contextFromScope(scope); err == nil {

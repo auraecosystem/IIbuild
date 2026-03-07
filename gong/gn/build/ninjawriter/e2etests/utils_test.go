@@ -111,6 +111,8 @@ func runTest(t *testing.T, files map[string]string, wantNinja map[string]string)
 		resolvedItems = append(resolvedItems, resolved...)
 	}
 
+	builder.DumpUnresolved()
+
 	toolchains := make(map[environment.Label]*graph.Toolchain)
 	targetsByTC := make(map[environment.Label][]*graph.Target)
 

@@ -59,7 +59,6 @@ build obj/app: rust_bin ../../main.rs
 		},
 	)
 }
-
 func TestRust_DepOnStaticLibrary(t *testing.T) {
 	runTest(t,
 		map[string]string{
@@ -104,6 +103,102 @@ build obj/rust_bin: rust_bin ../../rust/main.rs | obj/libcpp_lib.a
   crate_type = bin
   externs =
   rustdeps = -Clink-arg=obj/libcpp_lib.a
+  rustflags =
+`,
+		},
+	)
+}
+
+func TestRust_AliasedDeps(t *testing.T) {
+	runTest(t,
+		map[string]string{
+			"build/BUILDCONFIG.gn": `
+set_default_toolchain("//:tc")`,
+			"BUILD.gn": `
+toolchain("tc") {
+  tool("rust_rlib") { command = "rustc" }
+}
+
+rust_library("bar") {
+  crate_root = "bar.rs"
+}
+
+rust_library("foo") {
+  crate_root = "foo.rs"
+  deps = [ ":bar" ]
+  aliased_deps = {
+    bar_aliased = ":bar"
+  }
+}`,
+			"foo.rs": "",
+			"bar.rs": "",
+		},
+		map[string]string{
+			"obj/foo.ninja": `
+output_extension = .rlib
+output_dir = obj
+target_output_name = libfoo
+target_out_dir = obj
+
+build obj/libfoo.rlib: rust_rlib ../../foo.rs | obj/libbar.rlib
+  crate_name = foo
+  crate_type = rlib
+  externs = --extern bar_aliased=obj/libbar.rlib
+  rustdeps =
+  rustflags =
+`,
+		},
+	)
+}
+
+func TestRust_OutputNameOverride(t *testing.T) {
+	runTest(t,
+		map[string]string{
+			"build/BUILDCONFIG.gn": `
+set_default_toolchain("//:tc")`,
+			"BUILD.gn": `
+toolchain("tc") {
+  tool("rust_rlib") { command = "rustc" }
+}
+
+rust_library("bar") {
+  crate_root = "bar.rs"
+  crate_name = "bar_crate"
+  output_name = "bar1"
+}
+
+rust_library("bar2") {
+  crate_root = "bar.rs"
+  crate_name = "bar_crate"
+  output_name = "bar2"
+}`,
+			"bar.rs": "",
+		},
+		map[string]string{
+			"obj/bar.ninja": `
+output_extension = .rlib
+output_dir = obj
+target_output_name = bar1
+target_out_dir = obj
+
+build obj/libbar1.rlib: rust_rlib ../../bar.rs
+  crate_name = bar_crate
+  crate_type = rlib
+  externs =
+  rustdeps =
+  rustflags =
+`,
+			"obj/bar2.ninja": `
+output_extension = .rlib
+output_dir = obj
+target_output_name = bar2
+target_out_dir = obj
+
+build obj/libbar2.rlib: rust_rlib ../../bar.rs
+  crate_name = bar_crate
+  crate_type = rlib
+  externs =
+  rustdeps =
   rustflags =
 `,
 		},

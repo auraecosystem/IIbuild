@@ -5,6 +5,8 @@
 package graph
 
 import (
+	"fmt"
+
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/parse"
@@ -23,6 +25,8 @@ type Toolchain struct {
 	ItemInfo
 	// Tools defined in this toolchain.
 	Tools map[string]*Tool
+	// The toolchain arguments associated with this toolchain.
+	Args *resolve.ScopeValue
 }
 
 // NewToolchain creates a new toolchain from a toolchain definition.
@@ -53,10 +57,21 @@ func NewToolchain(dir fs.SourceDir, scope *resolve.Scope, call *parse.FunctionCa
 		return nil, err
 	}
 
+	if value := blockScope.Value("toolchain_args", false); value != nil {
+		if scopeValue, ok := value.(*resolve.ScopeValue); ok {
+			toolchain.Args = scopeValue
+		} else {
+			return nil, fmt.Errorf("toolchain_args must be a scope")
+		}
+		// Mark it as used so CheckForUnusedVars doesn't trip.
+		blockScope.MarkUsed("toolchain_args")
+	}
+
 	err := blockScope.CheckForUnusedVars()
 	if err != nil {
 		return nil, err
 	}
+
 	return toolchain, nil
 }
 

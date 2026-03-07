@@ -42,9 +42,10 @@ func (t toolExecContext) NestedContext() resolve.ExecContext {
 		toolchain:   t.toolchain,
 	}
 }
-func (t toolExecContext) ProgrammaticBuiltin(ident string) (resolve.Value, bool) {
-	return t.baseContext.ProgrammaticBuiltin(ident)
+func (t toolExecContext) Unwrap() resolve.ExecContext {
+	return t.baseContext
 }
+
 
 // ToolFunction defines the tool() function.
 // It is for exclusive use inside the toolchain() function, and will return
@@ -172,7 +173,28 @@ func (ToolFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args
 	blockScope.Value("depsformat", true)
 	blockScope.Value("link_output", true)
 	blockScope.Value("output_prefix", true)
+	blockScope.Value("pool", true)
+	blockScope.Value("restat", true)
+	blockScope.Value("rust_sysroot", true)
+	blockScope.Value("command_launcher", true)
+	blockScope.Value("framework_switch", true)
+	blockScope.Value("framework_dir_switch", true)
+	blockScope.Value("lib_switch", true)
+	blockScope.Value("lib_dir_switch", true)
+	blockScope.Value("swiftmodule_switch", true)
+	blockScope.Value("dynamic_link_switch", true)
+	blockScope.Value("exe_output_extension", true)
+	blockScope.Value("rlib_output_extension", true)
+	blockScope.Value("dylib_output_extension", true)
+	blockScope.Value("cdylib_output_extension", true)
+	blockScope.Value("rust_proc_macro_output_extension", true)
+	blockScope.Value("weak_framework_switch", true)
+	blockScope.Value("rust_swiftmodule_switch", true)
+	blockScope.Value("precompiled_header_type", true)
+	blockScope.Value("runtime_outputs", true)
 
 	toolchain.Tools[name] = tool
 	return nil, blockScope.CheckForUnusedVars()
+
+
 }

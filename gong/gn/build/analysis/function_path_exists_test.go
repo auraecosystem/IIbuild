@@ -43,6 +43,7 @@ func TestPathExistsFunction(t *testing.T) {
 			sourceDir: srcDir,
 		},
 		nil,
+		nil,
 	)
 
 	t.Run("existing file", func(t *testing.T) {

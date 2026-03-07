@@ -35,11 +35,11 @@ copy("my_copy") {
 # TODO: rule build.ninja.stamp
 # TODO: rule build.ninja
 subninja toolchain.ninja
-build my_copy: phony obj/{{source_out_dir}}/{{source_name_part}}.out obj/{{source_out_dir}}/{{source_name_part}}.out
-build $:my_copy: phony obj/{{source_out_dir}}/{{source_name_part}}.out obj/{{source_out_dir}}/{{source_name_part}}.out
+build my_copy: phony obj//src/foo.out obj//src/bar.out
+build $:my_copy: phony obj//src/foo.out obj//src/bar.out
 
 build all: phony $
-    obj/{{source_out_dir}}/{{source_name_part}}.out
+    obj//src/foo.out
 
 default all
 `,
@@ -50,9 +50,9 @@ rule copy
 rule stamp
   command = touch
 
-build obj/{{source_out_dir}}/{{source_name_part}}.out: copy ../../src/foo.txt
-build obj/{{source_out_dir}}/{{source_name_part}}.out: copy ../../src/bar.txt
-build phony/my_copy: phony obj/{{source_out_dir}}/{{source_name_part}}.out obj/{{source_out_dir}}/{{source_name_part}}.out
+build obj//src/foo.out: copy ../../src/foo.txt
+build obj//src/bar.out: copy ../../src/bar.txt
+build phony/my_copy: phony obj//src/foo.out obj//src/bar.out
 `,
 		},
 	)

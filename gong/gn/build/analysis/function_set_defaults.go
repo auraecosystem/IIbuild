@@ -5,6 +5,8 @@
 package analysis
 
 import (
+	"fmt"
+
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
 )
@@ -50,7 +52,7 @@ Example
 `
 }
 
-func (f *setDefaultsFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) {
+func (f setDefaultsFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) {
 	ctx, err := contextFromScope(scope)
 	if err != nil {
 		return nil, err
@@ -67,11 +69,12 @@ func (f *setDefaultsFunction) Run(scope *resolve.Scope, call *parse.FunctionCall
 	if err != nil {
 		return nil, err
 	}
+	fmt.Printf("DEBUG: set_defaults block executed, blockScope has configs: %v\n", blockScope.Value("configs", true) != nil)
 
 	// Now copy the values set on the scope we made into the free-floating one
 	// (with no containing scope) used to hold the target defaults.
 	dest := ctx.settings.NewScope()
-	err = blockScope.NewNestedScope().NonRecursiveMergeTo(dest, resolve.ScopeMergeOptions{
+	err = blockScope.NonRecursiveMergeTo(dest, resolve.ScopeMergeOptions{
 		SourceNode:         call,
 		SourceFriendlyName: "set_defaults()",
 	})
@@ -79,6 +82,9 @@ func (f *setDefaultsFunction) Run(scope *resolve.Scope, call *parse.FunctionCall
 		return nil, err
 	}
 
+	if targetTypeName.RawGNString() == "test" {
+		fmt.Printf("DEBUG: set_defaults RECORDED for %q with configs=%v\n", targetTypeName.RawGNString(), dest.Value("configs", true) != nil)
+	}
 	ctx.targetDefaults[targetTypeName.RawGNString()] = dest
 	return nil, nil
 }

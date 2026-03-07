@@ -37,6 +37,14 @@ type SimpleFunctionInfo interface {
 	Run(scope *Scope, call *parse.FunctionCallNode, args []Value) (Value, error)
 }
 
+// NodeFunctionInfo represents a function that takes the raw AST node.
+// This is used for built-in functions like defined() that need their arguments unevaluated.
+type NodeFunctionInfo interface {
+	FunctionInfo
+	// RunNode executes the function given the raw function call node.
+	RunNode(scope *Scope, call *parse.FunctionCallNode) (Value, error)
+}
+
 // EnsureSingleStringArg is a helper to check for a single string arg,
 // and standardize the error message if this isn't the case.
 func EnsureSingleStringArg(function *parse.FunctionCallNode, args []Value) (*StringValue, error) {

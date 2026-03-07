@@ -74,9 +74,30 @@ func NewSetup() *Setup {
 	}
 	setup.loader = analysis.MakeLoader(&setup.BuildSettings, &setup.inputFileManager)
 	setup.builder = analysis.MakeBuilder(&setup.loader)
+
+	setup.loader.ToolchainArgsFetcher = func(lbl environment.Label) (*resolve.ScopeValue, bool) {
+		toolchain, ok := setup.builder.GetToolchain(lbl)
+		if !ok {
+			return nil, false
+		}
+		if toolchain.Args != nil {
+			return toolchain.Args, true
+		}
+		return nil, true
+	}
+
 	setup.dotfileSettings = analysis.NewSettings(&setup.BuildSettings, analysis.NewImportManager(&setup.inputFileManager))
 	setup.dotfileScope = setup.dotfileSettings.NewScope()
 	return setup
+}
+
+func (s *Setup) Builder() *analysis.Builder {
+	return &s.builder
+}
+
+// DefaultToolchain returns the label for the default toolchain.
+func (s *Setup) DefaultToolchain() environment.Label {
+	return s.loader.DefaultToolchain()
 }
 
 // DoSetup configures the build for the current command line.
@@ -151,9 +172,10 @@ func (s *Setup) fillArguments(flags *gn.CommonFlags) error {
 		return fmt.Errorf("args execute failed: %w", err)
 	}
 
-	// TODO: do something with the resulting scope
-	if argScope.HasValues() {
-		fmt.Fprintf(os.Stderr, "warn: you have set args! these are not used yet.\n")
+	// Populate the default args from the scope.
+	s.BuildSettings.DefaultArgs = make(map[string]resolve.Value)
+	for k, v := range argScope.ValuesInCurrentScope() {
+		s.BuildSettings.DefaultArgs[k] = v
 	}
 
 	return nil
@@ -199,7 +221,7 @@ func (s *Setup) FillSourceDir(flags *gn.CommonFlags) error {
 		rootPath = filepath.Dir(s.dotfileName)
 	}
 
-	rootRealpath, err := filepath.Abs(rootPath)
+	rootRealpath, err := filepath.EvalSymlinks(rootPath)
 	if err != nil {
 		return fmt.Errorf("can't get the real root path of %s: %w", rootPath, err)
 	}
@@ -297,6 +319,12 @@ func (s *Setup) RunConfigFile() error {
 		return fmt.Errorf("could not load dotfile: %w", err)
 	}
 
+	rootDir, err := fs.MakeSourceDir("//")
+	if err != nil {
+		return fmt.Errorf("could not make root source dir: %w", err)
+	}
+	s.dotfileScope = s.dotfileSettings.NewScopeWithDir(rootDir)
+
 	dotfileTokens, err := syntax.Tokenize(dotfileInputFile)
 	if err != nil {
 		return fmt.Errorf("tokenize failed: %w", err)
@@ -334,6 +362,22 @@ func (s *Setup) fillOtherConfig() error {
 		}
 		s.loader.BuildFileExtension = "." + extension
 	}
+
+	// Default args read from the .gn file if present.
+	if value := s.dotfileScope.Value("default_args", true); value != nil {
+		scopeValue, err := resolve.AsValue[*resolve.ScopeValue](value)
+		if err != nil {
+			return err
+		}
+		s.BuildSettings.DefaultArgs = make(map[string]resolve.Value)
+		for ident, val := range scopeValue.Scope().ValuesInCurrentScope() {
+			s.BuildSettings.DefaultArgs[ident] = val.CopyWithOrigin(nil)
+		}
+	}
+
+	// Mark no_check_targets and exec_script_allowlist as used to prevent unused variable errors.
+	s.dotfileScope.Value("no_check_targets", true)
+	s.dotfileScope.Value("exec_script_allowlist", true)
 
 	// Ninja required version.
 	// TODO: implement
@@ -393,9 +437,25 @@ func (s *Setup) fillOtherConfig() error {
 	return nil
 }
 
+// CheckForBadItems returns an error if any items in the graph are unresolved.
+func (s *Setup) CheckForBadItems() error {
+	return s.builder.CheckForBadItems()
+}
+
+// GetAllResolvedGeneratedTargets returns all Target items that are resolved and marked to be generated.
+func (s *Setup) GetAllResolvedGeneratedTargets() []*graph.Target {
+	return s.builder.GetAllResolvedGeneratedTargets()
+}
+
+// GetAllResolvedGeneratedToolchains returns all Toolchain items that are resolved and marked to be generated.
+func (s *Setup) GetAllResolvedGeneratedToolchains() []*graph.Toolchain {
+	return s.builder.GetAllResolvedGeneratedToolchains()
+}
+
 type pendingLoad struct {
-	file   fs.SourceFile
-	origin syntax.LocationRange
+	file      fs.SourceFile
+	origin    syntax.LocationRange
+	toolchain environment.Label
 }
 
 // Items returns a single-use iterator, running the build, and yielding successive items
@@ -404,15 +464,36 @@ func (s *Setup) Items() iter.Seq2[graph.Item, error] {
 	return func(yield func(graph.Item, error) bool) {
 		// TODO: run in parallel on errgroup.
 		// make sure both Builder and Loader are thread-safe to convert to async.
-		pending := []pendingLoad{{s.rootBuildFile, syntax.LocationRange{}}}
+		type seenID struct {
+			file      string
+			toolchain environment.Label
+		}
+		seenLoads := make(map[seenID]struct{})
+		stalledCount := 0
+		pending := []pendingLoad{{s.rootBuildFile, syntax.LocationRange{}, environment.Label{}}}
+		seenLoads[seenID{s.rootBuildFile.Filename(), environment.Label{}}] = struct{}{}
+
 		for len(pending) > 0 {
-			// TODO: support loads for other toolchains.
-			items, err := s.loader.Load(pending[0].file, pending[0].origin, environment.Label{})
-			if err != nil {
+			current := pending[0]
+			pending = pending[1:]
+
+			fmt.Printf("DEBUG: Setup.Items loading %s in tc %s\n", current.file.Filename(), current.toolchain.UserVisibleString(false))
+			items, err := s.loader.Load(current.file, current.origin, current.toolchain)
+			if err == analysis.ErrToolchainNotReady {
+				fmt.Printf("DEBUG:   -> Toolchain %s NOT READY, stalled count: %d\n", current.toolchain.UserVisibleString(false), stalledCount+1)
+				stalledCount++
+				if stalledCount > len(pending) {
+					yield(nil, fmt.Errorf("deadlock: all %d pending loads are waiting for toolchains: %v", len(pending), pending))
+					return
+				}
+				// Requeue to the back
+				pending = append(pending, current)
+				continue
+			} else if err != nil {
 				yield(nil, err)
 				return
 			}
-			pending = pending[1:]
+			stalledCount = 0
 			for _, item := range items {
 				unresolvedDeps, allResolved, err := s.builder.RecordDefinedItem(item)
 				if err != nil {
@@ -429,12 +510,23 @@ func (s *Setup) Items() iter.Seq2[graph.Item, error] {
 				// from the same buildfile. But the Loader will ignore seen buildfiles, so
 				// it might be okay?
 				for _, dep := range unresolvedDeps {
+					if dep.Label == (environment.Label{}) {
+						fmt.Printf("!!! EMPTY DEP LABEL in target %s ! Origin: %v\n", item.Label().UserVisibleString(true), dep.Origin)
+					}
 					depFile, err := s.loader.BuildFileForLabel(dep.Label)
 					if err != nil {
 						yield(nil, err)
 						return
 					}
-					pending = append(pending, pendingLoad{depFile, dep.Origin.LocationRange()})
+					var origin syntax.LocationRange
+					if dep.Origin != nil {
+						origin = dep.Origin.LocationRange()
+					}
+					id := seenID{file: depFile.Filename(), toolchain: dep.Label.ToolchainLabel()}
+					if _, ok := seenLoads[id]; !ok {
+						seenLoads[id] = struct{}{}
+						pending = append(pending, pendingLoad{depFile, origin, dep.Label.ToolchainLabel()})
+					}
 				}
 			}
 		}

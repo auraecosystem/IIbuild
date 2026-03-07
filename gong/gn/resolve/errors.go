@@ -165,10 +165,11 @@ func (e KeyError) Location() syntax.Location {
 	return e.memberRange.Begin()
 }
 
-// Range returns the range of the failed member access.
-func (e KeyError) Range() syntax.LocationRange {
-	return e.memberRange
+// Ranges returns the range of the failed member access.
+func (e KeyError) Ranges() []syntax.LocationRange {
+	return []syntax.LocationRange{e.memberRange}
 }
+
 
 // SubscriptError is returned when a subscript access is invalid.
 type SubscriptError struct {
@@ -227,10 +228,11 @@ func (e UnusedVarError) Location() syntax.Location {
 	return e.assignOrigin.Begin()
 }
 
-// Range returns the range of the failed member access.
-func (e UnusedVarError) Range() syntax.LocationRange {
-	return e.assignOrigin
+// Ranges returns the range of the failed member access.
+func (e UnusedVarError) Ranges() []syntax.LocationRange {
+	return []syntax.LocationRange{e.assignOrigin}
 }
+
 
 // FloatingScopeError is returned when a free-floating scope is found.
 type FloatingScopeError struct {

@@ -94,6 +94,7 @@ func TestGetLabelInfoFunction(t *testing.T) {
 					sourceDir: curDir,
 				},
 				nil,
+				nil,
 			)
 
 			callNode := &parse.FunctionCallNode{

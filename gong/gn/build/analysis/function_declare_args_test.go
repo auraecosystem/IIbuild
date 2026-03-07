@@ -59,6 +59,7 @@ func TestDeclareArgsFunction(t *testing.T) {
 				sourceDir: mustDir(t, "//"),
 			},
 			nil,
+			nil,
 		)
 
 		block := parseString(t, `
@@ -115,6 +116,7 @@ func TestDeclareArgsFunction(t *testing.T) {
 				sourceDir: mustDir(t, "//"),
 			},
 			nil,
+			nil,
 		)
 
 		block := parseString(t, `
@@ -168,6 +170,7 @@ func TestDeclareArgsFunction(t *testing.T) {
 				settings:  settings,
 				sourceDir: mustDir(t, "//"),
 			},
+			nil,
 			nil,
 		)
 

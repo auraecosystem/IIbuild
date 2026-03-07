@@ -5,6 +5,7 @@
 package analysis
 
 import (
+	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/graph"
 	"go.chromium.org/build/gong/gn/parse"
 )
@@ -29,6 +30,7 @@ const (
 // The item will get filled in when we encounter the declaration for the item
 // (or when we're done and realize there are undefined items).
 type builderRecord struct {
+	label environment.Label
 	item  graph.Item
 	state itemState
 	// The node that referenced this item.
@@ -38,16 +40,18 @@ type builderRecord struct {
 	dependents   map[*builderRecord]struct{}
 	// How many dependencies are not resolved yet.
 	// Keep track here instead of checking each dep, so verifying all deps resolved is O(1).
-	// When deps are resolved, the builder needs to decrement this num in each dependent.
 	unresolvedDeps int
+	// If this record should be written to output by Ninja.
+	shouldGenerate bool
 }
 
 // newBuilderRecord creates a new builder record.
 //
 // The item can be the zero value for a concrete item, see the [builderRecord] docs
 // for how this is used.
-func newBuilderRecord(item graph.Item, referencedFrom parse.Node) *builderRecord {
+func newBuilderRecord(label environment.Label, item graph.Item, referencedFrom parse.Node) *builderRecord {
 	return &builderRecord{
+		label:          label,
 		item:           item,
 		state:          itemStateUndefined,
 		referencedFrom: referencedFrom,

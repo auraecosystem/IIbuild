@@ -33,13 +33,13 @@ action("foo") {
 # TODO: rule build.ninja.stamp
 # TODO: rule build.ninja
 subninja toolchain.ninja
-build foo: phony obj/gen/foo.out
-build $:foo: phony obj/gen/foo.out
+build foo: phony gen/gen/foo.out
+build $:foo: phony gen/gen/foo.out
 
 build all: phony $` +
-				// TODO: should be phony/foo instead of obj/gen/foo.out
+				// TODO: should be phony/foo instead of gen/gen/foo.out
 				`
-    obj/gen/foo.out
+    gen/gen/foo.out
 
 default all
 `,
@@ -52,8 +52,8 @@ rule ___foo____tc__rule
   description = ACTION //:foo(//:tc)
   restat = 1
 
-build obj/gen/foo.out: ___foo____tc__rule | ../../foo.py
-build phony/foo: phony obj/gen/foo.out
+build gen/gen/foo.out: ___foo____tc__rule | ../../foo.py
+build phony/foo: phony gen/gen/foo.out
 `,
 		},
 	)
@@ -85,13 +85,13 @@ action("multi_output") {
 # TODO: rule build.ninja.stamp
 # TODO: rule build.ninja
 subninja toolchain.ninja
-build multi_output: phony obj/gen/output1.txt obj/gen/output2.txt
-build $:multi_output: phony obj/gen/output1.txt obj/gen/output2.txt
+build multi_output: phony gen/gen/output1.txt gen/gen/output2.txt
+build $:multi_output: phony gen/gen/output1.txt gen/gen/output2.txt
 
 build all: phony $` +
-				// TODO: should be phony/multi_output instead of obj/gen/output1.txt
+				// TODO: should be phony/multi_output instead of gen/gen/output1.txt
 				`
-    obj/gen/output1.txt
+    gen/gen/output1.txt
 
 default all
 `,
@@ -104,8 +104,8 @@ rule ___multi_output____tc__rule
   description = ACTION //:multi_output(//:tc)
   restat = 1
 
-build obj/gen/output1.txt obj/gen/output2.txt: ___multi_output____tc__rule | ../../tools/myscript.py
-build phony/multi_output: phony obj/gen/output1.txt obj/gen/output2.txt
+build gen/gen/output1.txt gen/gen/output2.txt: ___multi_output____tc__rule | ../../tools/myscript.py
+build phony/multi_output: phony gen/gen/output1.txt gen/gen/output2.txt
 `,
 		},
 	)
@@ -135,11 +135,11 @@ action("foo") {
 # TODO: rule build.ninja.stamp
 # TODO: rule build.ninja
 subninja toolchain.ninja
-build foo: phony obj/gen/foo.out
-build $:foo: phony obj/gen/foo.out
+build foo: phony gen/gen/foo.out
+build $:foo: phony gen/gen/foo.out
 
 build all: phony $
-    obj/gen/foo.out
+    gen/gen/foo.out
 
 default all
 `,
@@ -154,8 +154,8 @@ rule ___foo____tc__rule
   rspfile = ___foo____tc__rule.rsp
   rspfile_content = --rsp file contents
 
-build obj/gen/foo.out: ___foo____tc__rule | ../../foo.py
-build phony/foo: phony obj/gen/foo.out
+build gen/gen/foo.out: ___foo____tc__rule | ../../foo.py
+build phony/foo: phony gen/gen/foo.out
 `,
 		},
 	)

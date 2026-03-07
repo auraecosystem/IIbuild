@@ -109,6 +109,7 @@ func TestGetPathInfoFunction(t *testing.T) {
 					sourceDir: curDir,
 				},
 				nil,
+				nil,
 			)
 
 			callNode := &parse.FunctionCallNode{

@@ -32,4 +32,3 @@ func (stringHashFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode
 	hashStr := hex.EncodeToString(hash[:])
 	return resolve.NewStringValueAt(call, hashStr[:8]), nil
 }
-

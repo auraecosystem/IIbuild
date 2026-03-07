@@ -42,6 +42,8 @@ func (configFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, ar
 		return nil, err
 	}
 
-	ctx.itemCollector(config)
+	if ctx.itemCollector != nil {
+		ctx.itemCollector.Add(config)
+	}
 	return nil, nil
 }

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "17821703_383ca1a9",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-09T02:44:31Z",
+      "side": 1,
+      "message": "This logic for initializing the `NinjaLogWriter` is now duplicated in `Run` (lines 133-138).\n\nConsider encapsulating it in a new helper function, for example `ensureNinjaLogWriter(bopts *build.Options, builddir string) error`.\nThis function would check if `bopts.NinjaLogWriter` is `nil`, and if so, initialize it.\n\nYou could then use this new function here and in `Run` to avoid code duplication.\n\nAdditionally, the `os.MkdirAll(builddir, ...)` call is also duplicated in both functions and could potentially be part of this new helper.",
+      "range": {
+        "startLine": 88,
+        "startChar": 0,
+        "endLine": 88,
+        "endChar": 0
+      },
+      "revId": "8a7e7fb262837c77fdd9aea03035b7355e1d2913",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

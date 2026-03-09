@@ -22,6 +22,9 @@ import (
 )
 
 func TestBuild_Auxiliary_Remote(t *testing.T) {
+	if !runInSubProcess(t) {
+		return
+	}
 	ctx := t.Context()
 	testDataName := t.Name()
 
@@ -45,6 +48,7 @@ func TestBuild_Auxiliary_Remote(t *testing.T) {
 
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
+			t.Fatalf("this should not happen")
 			dir := tempDir(t)
 			runNinjaTest := func(t *testing.T, refake *reapitest.Fake, outputLog, failureSummaryLog *bytes.Buffer) (build.Stats, error) {
 				t.Helper()

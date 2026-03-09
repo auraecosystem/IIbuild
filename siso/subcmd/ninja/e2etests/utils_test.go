@@ -10,6 +10,7 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"sync"
 	"testing"
@@ -20,6 +21,31 @@ import (
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 )
+
+// runInSubProcess runs the test in a separate process to allow safe chdir.
+// It returns true if the test should proceed (i.e., we are in the subprocess).
+// It returns false if we are in the parent process and should skip the actual test logic.
+func runInSubProcess(t *testing.T) bool {
+	t.Helper()
+	if os.Getenv("SISO_TEST_SUBPROCESS") == "1" {
+		return true // Execute the actual test
+	}
+	t.Parallel()
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatalf("could not get executable: %v", err)
+	}
+	cmd := exec.Command(exe, "-test.run=^"+t.Name()+"$")
+	cmd.Env = append(os.Environ(), "SISO_TEST_SUBPROCESS=1")
+	out, err := cmd.CombinedOutput()
+	if len(out) > 0 {
+		t.Logf("\n%s", out)
+	}
+	if err != nil {
+		t.Fatalf("subprocess test failed: %v", err)
+	}
+	return false // Indicates parent should skip test logic
+}
 
 // tempDir returns real path of temp dir.
 // mac uses /tmp -> private/tmp symlink, so TempDir may contains

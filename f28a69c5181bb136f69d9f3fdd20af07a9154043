@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "48168236_139e201c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-09T07:29:02Z",
+      "side": 1,
+      "message": "Yeah, seems like\nhttps://ci.chromium.org/ui/p/infra/builders/try/buildinfra-try-mac/b8687825911914917265/overview",
+      "parentUuid": "60ee8ed6_a3b82498",
+      "revId": "f28a69c5181bb136f69d9f3fdd20af07a9154043",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5c693101_ae41599d",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1143235d_c6dff62d",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-09T07:29:02Z",
+      "side": 1,
+      "message": "I think t.Logf already include information of t.Name().\nhttps://ci.chromium.org/ui/p/infra/builders/try/buildinfra-try-mac/b8687825911914917265/overview",
+      "parentUuid": "5c693101_ae41599d",
+      "revId": "f28a69c5181bb136f69d9f3fdd20af07a9154043",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cdecc431_43fa1ca3",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-03-09T02:50:12Z",
       "side": 1,
       "message": "include t.Name() ?",
+      "revId": "f28a69c5181bb136f69d9f3fdd20af07a9154043",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "45b5b56a_152ba8e4",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-09T07:29:02Z",
+      "side": 1,
+      "message": "Ditto",
+      "parentUuid": "cdecc431_43fa1ca3",
       "revId": "f28a69c5181bb136f69d9f3fdd20af07a9154043",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

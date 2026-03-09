@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1382ee6b_491e148b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-09T01:31:40Z",
+      "side": 1,
+      "message": "no need to have a test for self referencing symlink to make sure it won\u0027t perform badly?",
+      "revId": "a1ab88300e60a6c251fe9e046c41f6e3e0f1e1f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

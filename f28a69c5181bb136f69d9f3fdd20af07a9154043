@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "60ee8ed6_a3b82498",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-09T02:50:12Z",
+      "side": 1,
+      "message": "does it work well with \"Failed Tests\" on luci builder?",
+      "revId": "f28a69c5181bb136f69d9f3fdd20af07a9154043",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5c693101_ae41599d",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-09T02:50:12Z",
+      "side": 1,
+      "message": "annotete with t.Name()?",
+      "revId": "f28a69c5181bb136f69d9f3fdd20af07a9154043",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cdecc431_43fa1ca3",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-09T02:50:12Z",
+      "side": 1,
+      "message": "include t.Name() ?",
+      "revId": "f28a69c5181bb136f69d9f3fdd20af07a9154043",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

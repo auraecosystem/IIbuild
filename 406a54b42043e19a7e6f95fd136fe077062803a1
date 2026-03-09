@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "28c21b9a_fb4faca7",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 230,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-09T03:04:45Z",
+      "side": 1,
+      "message": "it is only needed for init phase and not want to keep them in *Step?",
+      "revId": "406a54b42043e19a7e6f95fd136fe077062803a1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

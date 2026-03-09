@@ -27,6 +27,7 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/signals"
+	"go.chromium.org/build/siso/sync/lockfile"
 	"go.chromium.org/build/siso/sync/semaphore"
 )
 
@@ -234,18 +235,67 @@ func childEntries(stm map[string]*pb.Entry, fullpath string) []*pb.Entry {
 }
 
 func (c *flushCommand) flushEntry(ctx context.Context, cacheStore reapi.CacheStore, fname string, ent *pb.Entry) error {
+	res, err := c.checkEntry(ent)
+	if err != nil {
+		return err
+	}
+	switch res {
+	case needFetch:
+	case alreadyExist:
+		// disk is same.
+		fmt.Printf("exists\n")
+		return nil
+	case symlinkEntry:
+		fmt.Printf("symlink\n")
+		return nil
+	case localGenerated:
+		fmt.Printf("local generated\n")
+		return nil
+	}
+	d := toDigest(ent.Digest)
+	fmt.Printf("file %s %s\n", fname, d)
+	c.eg.Go(func() error {
+		return c.sema.Do(ctx, func(ctx context.Context) (retErr error) {
+			waited, done, err := c.lockFile(ctx, fname, ent.Name)
+			if err != nil {
+				return err
+			}
+			defer done(&retErr)
+			if waited {
+				res, err := c.checkEntry(ent)
+				if err != nil || res != needFetch {
+					return err
+				}
+			}
+			err = c.flushFile(ctx, cacheStore, fname, d, ent)
+			if err != nil {
+				return fmt.Errorf("flush err: %w", err)
+			}
+			return nil
+		})
+	})
+	return nil
+}
+
+type checkResult int
+
+const (
+	needFetch checkResult = iota
+	alreadyExist
+	symlinkEntry
+	localGenerated
+)
+
+func (c *flushCommand) checkEntry(ent *pb.Entry) (checkResult, error) {
 	mtime := time.Unix(0, ent.GetId().GetModTime())
 	fi, err := os.Lstat(ent.Name)
 	if !c.force && err == nil {
 		if fi.ModTime().Equal(mtime) {
-			// disk is same.
-			fmt.Printf("exists\n")
-			return nil
+			return alreadyExist, nil
 		}
 		if fi.ModTime().After(mtime) {
 			// disk is newer than state.
-			fmt.Printf("new file exists\n")
-			return fmt.Errorf("disk is newer than state: disk=%s state=%s. use '-f' to force update", fi.ModTime(), mtime)
+			return needFetch, fmt.Errorf("disk is newer than state: disk=%s state=%s. use '-f' to force update", fi.ModTime(), mtime)
 		}
 	}
 	// force, or no disk, or disk is older than state.
@@ -254,27 +304,57 @@ func (c *flushCommand) flushEntry(ctx context.Context, cacheStore reapi.CacheSto
 		if err != nil {
 			fmt.Printf("%v\n", err)
 		}
-		fmt.Printf("symlink\n")
-		return nil
+		return symlinkEntry, nil
 	}
-	d := toDigest(ent.Digest)
 	action := toDigest(ent.Action)
 	if action.IsZero() {
 		// no remote action
-		fmt.Printf("local generated\n")
-		return nil
+		return localGenerated, nil
 	}
-	fmt.Printf("file %s\n", d)
-	c.eg.Go(func() error {
-		return c.sema.Do(ctx, func(ctx context.Context) error {
-			err := c.flushFile(ctx, cacheStore, fname, d, ent)
-			if err != nil {
-				return fmt.Errorf("flush err: %w", err)
+	return needFetch, nil
+
+}
+
+func (c *flushCommand) lockFile(ctx context.Context, fname, entName string) (bool, func(*error), error) {
+	started := time.Now()
+	lockfname := filepath.Join(filepath.Dir(entName), "."+filepath.Base(entName)+".lock")
+	lock, err := lockfile.New(lockfname)
+	if err != nil {
+		return false, nil, err
+	}
+	wait := false
+	for {
+		err := lock.Lock()
+		alreadyLocked := &lockfile.ErrAlreadyLocked{}
+		if errors.As(err, &alreadyLocked) {
+			if !wait {
+				fmt.Printf("wait for %s\n", fname)
+				wait = true
 			}
-			return nil
-		})
-	})
-	return nil
+			select {
+			case <-ctx.Done():
+				return wait, nil, context.Cause(ctx)
+			case <-time.After(500 * time.Millisecond):
+			}
+			continue
+		} else if err != nil {
+			return wait, nil, err
+		}
+		break
+	}
+	if wait {
+		fmt.Printf("wait for %s finished %s\n", fname, time.Since(started))
+	}
+	return wait, func(errp *error) {
+		err := lock.Unlock()
+		if errp != nil && *errp == nil {
+			*errp = err
+		}
+		err = lock.Close()
+		if errp != nil && *errp == nil {
+			*errp = err
+		}
+	}, nil
 }
 
 func (c *flushCommand) flushFile(ctx context.Context, cacheStore reapi.CacheStore, fname string, d digest.Digest, ent *pb.Entry) error {

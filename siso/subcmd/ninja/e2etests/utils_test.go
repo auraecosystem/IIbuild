@@ -10,7 +10,9 @@ import (
 	"errors"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
+	"strings"
 	"sync"
 	"testing"
 	"time"
@@ -20,6 +22,82 @@ import (
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 )
+
+// runInSubProcess runs the test in a separate process to allow safe chdir.
+// It returns true if the test should proceed (i.e., we are in the subprocess).
+// It returns false if we are in the parent process and should skip the actual test logic.
+func runInSubProcess(t *testing.T) bool {
+	t.Helper()
+	if os.Getenv("SISO_TEST_SUBPROCESS") == "1" {
+		return true // Execute the actual test
+	}
+	t.Parallel()
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatalf("could not get executable: %v", err)
+	}
+
+	args := []string{"-test.run=^" + t.Name() + "$"}
+	skipNext := false
+	for i, arg := range os.Args[1:] {
+		if skipNext {
+			skipNext = false
+			continue
+		}
+
+		if strings.HasPrefix(arg, "-test.") {
+			if strings.HasPrefix(arg, "-test.v=") || arg == "-test.v" ||
+				strings.HasPrefix(arg, "-test.short=") || arg == "-test.short" ||
+				strings.HasPrefix(arg, "-test.failfast=") || arg == "-test.failfast" ||
+				strings.HasPrefix(arg, "-test.paniconexit0=") || arg == "-test.paniconexit0" ||
+				strings.HasPrefix(arg, "-test.timeout=") || arg == "-test.timeout" {
+				args = append(args, arg)
+			} else if strings.HasPrefix(arg, "-test.cpuprofile") ||
+				strings.HasPrefix(arg, "-test.memprofile") ||
+				strings.HasPrefix(arg, "-test.mutexprofile") ||
+				strings.HasPrefix(arg, "-test.blockprofile") ||
+				strings.HasPrefix(arg, "-test.trace") ||
+				strings.HasPrefix(arg, "-test.outputdir") {
+
+				// Handle both `-test.cpuprofile=cpu.prof` and `-test.cpuprofile cpu.prof`
+				val := ""
+				key := arg
+				hasEq := strings.Contains(arg, "=")
+				if hasEq {
+					parts := strings.SplitN(arg, "=", 2)
+					key = parts[0]
+					val = parts[1]
+				} else if i+1 < len(os.Args[1:]) {
+					val = os.Args[1:][i+1]
+					skipNext = true
+				}
+
+				if val != "" {
+					newDir := val + "." + t.Name()
+					if key == "-test.outputdir" {
+						os.MkdirAll(newDir, 0755)
+					}
+					args = append(args, key+"="+newDir)
+				} else {
+					args = append(args, arg)
+				}
+			}
+		} else {
+			args = append(args, arg)
+		}
+	}
+
+	cmd := exec.CommandContext(t.Context(), exe, args...)
+	cmd.Env = append(os.Environ(), "SISO_TEST_SUBPROCESS=1")
+	out, err := cmd.CombinedOutput()
+	if len(out) > 0 {
+		t.Logf("\n%s", out)
+	}
+	if err != nil {
+		t.Fatalf("subprocess test failed: %v", err)
+	}
+	return false // Indicates parent should skip test logic
+}
 
 // tempDir returns real path of temp dir.
 // mac uses /tmp -> private/tmp symlink, so TempDir may contains

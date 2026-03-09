@@ -2208,7 +2208,14 @@ func TestSymlinkFlush(t *testing.T) {
 	for _, name := range flushTestNames {
 		t.Run(name, func(t *testing.T) {
 			hashFS, dir := setupForFlush(t)
-			target := filepath.Join(dir, "target-file")
+			target := filepath.Join(dir, "subdir/some-file")
+			// macOS `os.RemoveAll` hangs processing a self-referencing symlink loop.
+			// Rename it so that it is no longer self-referencing.
+			if name == "subdir/some-file" {
+				t.Cleanup(func() {
+					os.Rename(filepath.Join(dir, name), filepath.Join(dir, "subdir/some-file.test-cleanup-rename"))
+				})
+			}
 			now := time.Now()
 			err := hashFS.Symlink(ctx, dir, target, name, now, []byte("cmdhash"), nil)
 			if err != nil {

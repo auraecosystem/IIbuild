@@ -34,6 +34,24 @@
       "parentUuid": "1547978a_bedd7289",
       "revId": "774e33d220f148996a94ea5a4ee7e6d221122d63",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "56f5b0e9_8a6e20f1",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 2212,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-09T05:16:41Z",
+      "side": 1,
+      "message": "so, it won\u0027t hang, but just too slow (how much) ?\n\n\u003e\u003e better to restore it to pre-test state, rather than renaming to other one?\n\n\u003e I think relying on builtin file deletion after rename is bit simpler rather than adding file deletion code too.\n\nrename as before symlink, not to different one, or why not just remove?",
+      "parentUuid": "553fdb55_f8f07cff",
+      "revId": "774e33d220f148996a94ea5a4ee7e6d221122d63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

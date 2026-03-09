@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1547978a_bedd7289",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 2212,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-09T03:20:51Z",
+      "side": 1,
+      "message": "seems like os.RemoveAll bug?\n\nbtw, why it didn\u0027t fail on https://ci.chromium.org/ui/p/infra/builders/luci.infra.ci/buildinfra-continuous-mac ?\n\nbetter to restore it to pre-test state, rather than renaming to other one?",
+      "revId": "774e33d220f148996a94ea5a4ee7e6d221122d63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

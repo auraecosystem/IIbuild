@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "54709eab_42adb450",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-10T06:46:45Z",
+      "side": 1,
+      "message": "@ukai@google.com and @msta@google.com\n\nMatt wrote go/removing-siso-configs-dd, while Ukai-san made this CL. Let\u0027s make sure that your works don\u0027t conflict each other.",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 39
+      },
+      "revId": "445e24c5d54cb638b535c008bdfeee9d4a88d5c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "139b7e09_34aa627b",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-10T06:50:08Z",
+      "side": 1,
+      "message": "I don\u0027t think so. If we skip the test in parent or child process, test failure is not reported in parent process?",
+      "parentUuid": "eec054e1_d5b2cb0c",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c749b26b_fef15c39",
         "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
         "patchSetId": 9
@@ -31,6 +49,24 @@
       "writtenOn": "2026-03-10T01:08:37Z",
       "side": 1,
       "message": "t.SkipNow()\nso no need to use if-statement in caller side?",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f879baa_0abc9d80",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-10T06:50:08Z",
+      "side": 1,
+      "message": "Ditto",
+      "parentUuid": "c749b26b_fef15c39",
       "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -54,6 +90,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2302c999_33ba6e74",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-10T06:50:08Z",
+      "side": 1,
+      "message": "Hmm, I prefer to make this line self contained.",
+      "parentUuid": "352d7a62_06997d93",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "6279a191_723bc6f1",
         "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
         "patchSetId": 9
@@ -65,6 +119,24 @@
       "writtenOn": "2026-03-10T01:08:37Z",
       "side": 1,
       "message": "comment why does it need this?",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ba485380_05503347",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-10T06:50:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6279a191_723bc6f1",
       "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -86,6 +158,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "19a4bf45_af799ba5",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-10T06:50:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1c2ca0e3_bec3dc4c",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "63146584_caffd41d",
@@ -99,6 +189,24 @@
       "writtenOn": "2026-03-10T01:08:37Z",
       "side": 1,
       "message": "check error?",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "191fda93_16f8ed3b",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-10T06:50:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "63146584_caffd41d",
       "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

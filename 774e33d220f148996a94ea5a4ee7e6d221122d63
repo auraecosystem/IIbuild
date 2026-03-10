@@ -88,6 +88,24 @@
       "parentUuid": "23bf4b75_361e7515",
       "revId": "774e33d220f148996a94ea5a4ee7e6d221122d63",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dc59beca_6ce05986",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 2212,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-10T04:39:19Z",
+      "side": 1,
+      "message": "Yes, unlink syscall becomes just slow for self reference symlink.",
+      "parentUuid": "a4800986_f0a8e93e",
+      "revId": "774e33d220f148996a94ea5a4ee7e6d221122d63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

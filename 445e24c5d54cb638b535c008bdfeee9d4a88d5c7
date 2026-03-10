@@ -22,6 +22,53 @@
       },
       "revId": "445e24c5d54cb638b535c008bdfeee9d4a88d5c7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c67a751b_f9d8d427",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-10T07:33:34Z",
+      "side": 1,
+      "message": "I left my comment on http://b/490906618#comment18. PTAL",
+      "parentUuid": "54709eab_42adb450",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 39
+      },
+      "revId": "445e24c5d54cb638b535c008bdfeee9d4a88d5c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "915000b0_4a7d6030",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 279,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-10T07:33:34Z",
+      "side": 1,
+      "message": "nit: `clang -MD` for scandeps.",
+      "range": {
+        "startLine": 279,
+        "startChar": 35,
+        "endLine": 279,
+        "endChar": 40
+      },
+      "revId": "445e24c5d54cb638b535c008bdfeee9d4a88d5c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

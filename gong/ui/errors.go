@@ -5,6 +5,8 @@
 package ui
 
 import (
+	"iter"
+
 	"go.chromium.org/build/gong/gn/syntax"
 )
 
@@ -45,4 +47,34 @@ type PresentableSourceError interface {
 	Location() syntax.Location
 	// Ranges returns origin range(s) of the error if available.
 	Ranges() []syntax.LocationRange
+}
+
+// A BackwardPresentableError is a PresentableError that should be displayed in backward order
+// of wrapping in the UI.
+//
+// It is most useful to think of GN import errors for where this would be useful.
+//
+// For example, the native Go error message should be in native order of wrapping:
+//
+//	import //BUILD.gn failed: import //foo.gni failed: import //bar.gni failed: import //baz.gni failed: undefined identifier "give_you_up"
+//
+// However, the GN UI presents the underlying error first, then the chain of wrapped errors
+// in backward to native Go order:
+//
+//	ERROR at //baz.gni:5:15: Undefined identifier.
+//	never_going_to = give_you_up
+//	                 ^----------
+//	See //baz.gni:2:1: whence it was imported.
+//	import("//baz.gni")
+//	^-----------------
+//	See //foo.gni:2:1: whence it was imported.
+//	import("//bar.gni")
+//	^-----------------
+//	See //BUILD.gn:2:1: whence it was imported.
+//	import("//foo.gni")
+//	^-----------------
+type BackwardPresentableError interface {
+	PresentableError
+	// UnwrapBackward returns the chain of wrapped errors in backward order.
+	UnwrapBackward() iter.Seq2[int, error]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "24a478d4_b5ccbe6d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-10T04:39:56Z",
+      "side": 1,
+      "message": "Sorry if it waste your time. But fqj@ already made https://crrev.com/c/7650516 to not run `siso fs state` in parallel, which makes this CL unnecessary. \n\nDo you think we still should make this command safe for parallel runs?",
+      "revId": "fe6474685cd1392c60f4d5a4ac0ed423b1b8503d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

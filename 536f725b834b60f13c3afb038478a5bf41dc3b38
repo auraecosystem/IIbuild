@@ -34,6 +34,24 @@
       "parentUuid": "598130f4_a50a78be",
       "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f3e62632_79bae156",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 263,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-10T09:21:09Z",
+      "side": 1,
+      "message": "https://pkg.go.dev/go.chromium.org/build/siso@v1.5.5/version",
+      "parentUuid": "2cc81728_b2f86369",
+      "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

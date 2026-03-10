@@ -27,6 +27,7 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/signals"
+	"go.chromium.org/build/siso/sync/lockfile"
 	"go.chromium.org/build/siso/sync/semaphore"
 )
 
@@ -234,40 +235,39 @@ func childEntries(stm map[string]*pb.Entry, fullpath string) []*pb.Entry {
 }
 
 func (c *flushCommand) flushEntry(ctx context.Context, cacheStore reapi.CacheStore, fname string, ent *pb.Entry) error {
-	mtime := time.Unix(0, ent.GetId().GetModTime())
-	fi, err := os.Lstat(ent.Name)
-	if !c.force && err == nil {
-		if fi.ModTime().Equal(mtime) {
-			// disk is same.
-			fmt.Printf("exists\n")
-			return nil
-		}
-		if fi.ModTime().After(mtime) {
-			// disk is newer than state.
-			fmt.Printf("new file exists\n")
-			return fmt.Errorf("disk is newer than state: disk=%s state=%s. use '-f' to force update", fi.ModTime(), mtime)
-		}
+	res, err := c.checkEntry(ent)
+	if err != nil {
+		return err
 	}
-	// force, or no disk, or disk is older than state.
-	if ent.Target != "" {
-		err := os.Symlink(ent.Target, ent.Name)
-		if err != nil {
-			fmt.Printf("%v\n", err)
-		}
+	switch res {
+	case needFetch:
+	case alreadyExist:
+		// disk is same.
+		fmt.Printf("exists\n")
+		return nil
+	case symlinkEntry:
 		fmt.Printf("symlink\n")
 		return nil
-	}
-	d := toDigest(ent.Digest)
-	action := toDigest(ent.Action)
-	if action.IsZero() {
-		// no remote action
+	case localGenerated:
 		fmt.Printf("local generated\n")
 		return nil
 	}
-	fmt.Printf("file %s\n", d)
+	d := toDigest(ent.Digest)
+	fmt.Printf("file %s %s\n", fname, d)
 	c.eg.Go(func() error {
-		return c.sema.Do(ctx, func(ctx context.Context) error {
-			err := c.flushFile(ctx, cacheStore, fname, d, ent)
+		return c.sema.Do(ctx, func(ctx context.Context) (retErr error) {
+			waited, done, err := c.lockFile(ctx, fname, ent.Name)
+			if err != nil {
+				return err
+			}
+			defer done(&retErr)
+			if waited {
+				res, err := c.checkEntry(ent)
+				if err != nil || res != needFetch {
+					return err
+				}
+			}
+			err = c.flushFile(ctx, cacheStore, fname, d, ent)
 			if err != nil {
 				return fmt.Errorf("flush err: %w", err)
 			}
@@ -277,31 +277,121 @@ func (c *flushCommand) flushEntry(ctx context.Context, cacheStore reapi.CacheSto
 	return nil
 }
 
-func (c *flushCommand) flushFile(ctx context.Context, cacheStore reapi.CacheStore, fname string, d digest.Digest, ent *pb.Entry) error {
+type checkResult int
+
+const (
+	needFetch checkResult = iota
+	alreadyExist
+	symlinkEntry
+	localGenerated
+)
+
+func (c *flushCommand) checkEntry(ent *pb.Entry) (checkResult, error) {
+	// TODO: check digest?
+	mtime := time.Unix(0, ent.GetId().GetModTime())
+	fi, err := os.Lstat(ent.Name)
+	if !c.force && err == nil {
+		if fi.ModTime().Equal(mtime) {
+			return alreadyExist, nil
+		}
+		if fi.ModTime().After(mtime) {
+			// disk is newer than state.
+			return needFetch, fmt.Errorf("disk is newer than state: disk=%s state=%s. use '-f' to force update", fi.ModTime(), mtime)
+		}
+	}
+	// force, or no disk, or disk is older than state.
+	if ent.Target != "" {
+		err := os.Symlink(ent.Target, ent.Name)
+		if err != nil {
+			fmt.Printf("%v\n", err)
+		}
+		return symlinkEntry, nil
+	}
+	action := toDigest(ent.Action)
+	if action.IsZero() {
+		// no remote action
+		return localGenerated, nil
+	}
+	return needFetch, nil
+
+}
+
+func (c *flushCommand) lockFile(ctx context.Context, fname, entName string) (bool, func(*error), error) {
 	started := time.Now()
-	w, err := os.Create(fname)
+	lockfname := filepath.Join(filepath.Dir(entName), "."+filepath.Base(entName)+".lock")
+	lock, err := lockfile.New(lockfname)
+	if err != nil {
+		return false, nil, err
+	}
+	wait := false
+	for {
+		err := lock.Lock()
+		alreadyLocked := &lockfile.ErrAlreadyLocked{}
+		if errors.As(err, &alreadyLocked) {
+			if !wait {
+				fmt.Printf("wait for %s\n", fname)
+				wait = true
+			}
+			select {
+			case <-ctx.Done():
+				return wait, nil, context.Cause(ctx)
+			case <-time.After(500 * time.Millisecond):
+			}
+			continue
+		} else if err != nil {
+			return wait, nil, err
+		}
+		break
+	}
+	if wait {
+		fmt.Printf("wait for %s finished %s\n", fname, time.Since(started))
+	}
+	return wait, func(errp *error) {
+		err := lock.Unlock()
+		if errp != nil && *errp == nil {
+			*errp = err
+		}
+		err = lock.Close()
+		if errp != nil && *errp == nil {
+			*errp = err
+		}
+	}, nil
+}
+
+func (c *flushCommand) flushFile(ctx context.Context, cacheStore reapi.CacheStore, fname string, d digest.Digest, ent *pb.Entry) (retErr error) {
+	started := time.Now()
+	tmpname := filepath.Join(filepath.Dir(fname), "."+filepath.Base(fname)+".tmp")
+	w, err := os.Create(tmpname)
 	if err != nil {
 		return err
 	}
+	defer func() {
+		if w != nil && retErr == nil {
+			_ = os.Remove(tmpname)
+		}
+	}()
+	_ = os.Remove(fname)
 	src := cacheStore.Source(ctx, d, fname)
 	r, err := src.Open(ctx)
 	if err != nil {
 		_ = w.Close()
-		_ = os.Remove(fname)
 		return err
 	}
 	defer r.Close()
 	_, err = io.Copy(w, r)
 	if err != nil {
 		_ = w.Close()
-		_ = os.Remove(fname)
 		return err
 	}
 	err = w.Close()
 	if err != nil {
-		_ = os.Remove(fname)
 		return err
 	}
+	err = os.Rename(tmpname, fname)
+	if err != nil {
+		return err
+	}
+	w = nil
 	if ent.IsExecutable {
 		err = os.Chmod(fname, 0755)
 		if err != nil {

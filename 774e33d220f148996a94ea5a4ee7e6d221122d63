@@ -70,6 +70,24 @@
       "parentUuid": "56f5b0e9_8a6e20f1",
       "revId": "774e33d220f148996a94ea5a4ee7e6d221122d63",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a4800986_f0a8e93e",
+        "filename": "siso/hashfs/fs_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 2212,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-10T01:18:34Z",
+      "side": 1,
+      "message": "os.Remove self reference symlink also takes long time (not os.RemoveAll) ?",
+      "parentUuid": "23bf4b75_361e7515",
+      "revId": "774e33d220f148996a94ea5a4ee7e6d221122d63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

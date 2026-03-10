@@ -48,6 +48,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "e5ddf311_afed922a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-03-10T23:42:35Z",
+      "side": 1,
+      "message": "I\u0027d like to understand what the purpose of this CL is from a more high-level perspective. Was it made in response to my design doc, or is it trying to address a different problem?\n\nIf it\u0027s the former, unfortunately my design doc was still a WIP and I\u0027ve since updated the design to simplify the design significantly.",
+      "parentUuid": "c67a751b_f9d8d427",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 39
+      },
+      "revId": "445e24c5d54cb638b535c008bdfeee9d4a88d5c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "fb692032_8e5b04f8",

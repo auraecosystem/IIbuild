@@ -6,8 +6,10 @@ package analysis
 
 import (
 	"fmt"
+	"strings"
 
 	"go.chromium.org/build/gong/gn/build/environment"
+	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
@@ -161,4 +163,62 @@ func itemTypeName(item graph.Item) string {
 		return "pool"
 	}
 	return "unknown"
+}
+
+// ImportError is returned when an import("...") call fails due to evaluating the imported file.
+type ImportError struct {
+	file fs.SourceFile
+	err  error
+}
+
+// Error returns the error string.
+func (e ImportError) Error() string {
+	return fmt.Sprintf("import %s failed: %v", e.file.Filename(), e.err)
+}
+
+// Message returns the user-facing error message.
+func (e ImportError) Message() string { return "Import failed." }
+
+// HelpText returns the user-facing error help text.
+func (e ImportError) HelpText() string {
+	// TODO: "whence it was imported:" then depict the location of the import.
+	return ""
+}
+
+// ImportLoopError is returned when an import("...") call creates a circular dependency.
+type ImportLoopError struct {
+	parse.OriginNode
+	cause fs.SourceFile
+	chain []fs.SourceFile
+}
+
+// Error returns the error string.
+func (e ImportLoopError) Error() string {
+	return fmt.Sprintf("%s is part of an import loop", e.cause.Filename())
+}
+
+// Message returns the user-facing error message.
+func (e ImportLoopError) Message() string {
+	return fmt.Sprintf("%s is part of an import loop.", e.cause.Filename())
+}
+
+// HelpText returns the user-facing error help text.
+// Draws a tree of the import chain leading to the loop.
+//
+// (C++ GN at time of writing doesn't do this, but because we store the actual import chain
+// rather than only a set of files currently being imported, this becomes possible.)
+func (e ImportLoopError) HelpText() string {
+	var sb strings.Builder
+	for _, v := range e.chain {
+		if v == e.cause {
+			sb.WriteString(".-> ")
+		} else {
+			sb.WriteString("|   ")
+		}
+		sb.WriteString(v.Filename())
+		sb.WriteString("\n")
+	}
+	sb.WriteString("`-- ")
+	sb.WriteString(e.cause.Filename())
+	return sb.String()
 }

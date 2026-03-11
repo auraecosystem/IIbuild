@@ -171,11 +171,20 @@ to register handlers and step configs.
          used as input, "A.txt" will be added as input too.
      * `inputs_requiring_clang_scandeps`
         a list of filename that requires clang scandeps.
+        deprecated: use `scandeps.inputs_requiring_clang` instead.
      * `clang_scandeps`
-        clang scandeps mode
-        * "": don't use clang scandeps
-        * "unsupported-macro": use clang scandeps when unsupported macro detected.
-        * "scandeps-err": use clang scandeps when builtin scandeps failed.
+        clang scandeps mode.
+        deprecated: use `scandeps.use_clang` instead.
+     * `scandeps`:
+        * `inputs_requiring_clang`: 
+        a list of filename that requires clang scandeps.
+        * `use_clang`:
+          * "": don't use clang scandeps
+          * "unsupported-macro": use clang scandeps when unsupported macro detected.
+          * "scandeps-err": use clang scandeps when builtin scandeps failed.
+        * `step_inputs`: specify what inputs are used in addition to tool_inputs, scandeps results.
+           * `excludes`: glob patterns not to include in action inputs.
+           * `includes`: glob patterns to include in action inputs from step inputs. same as `indirect_inputs.includes`.
      * `bad_deps`
        * key: output target known to have bad deps
        * value: annotation (usually bug link)
@@ -200,9 +209,15 @@ to register handlers and step configs.
             The matched indirect input are included recursively.
             Sibling outputs are also included. e.g. gen/{foo.stamp, foo.h, foo.cc} -> a step depending on gen/foo.stamp may need foo.h/foo.cc.
             Consider using `replace` or `accumulate` first, and use `indirect_inputs` only when they are not sufficient.
-            * `includes`: glob patterns to match to indirect inputs.
-              * if it contains '/', full match to input path with [path.Match](https://pkg.go.dev/path#Match).
+            * `excludes`: glob patterns not to include from indirect inputs.
+            * `includes`: glob patterns to include from indirect inputs.
+            * glob pattern: if it contains '/', full match to input path with [path.Match](https://pkg.go.dev/path#Match).
               * otherwise, match basename of input path with [path.Match](https://pkg.go.dev/path#Match).
+            * if `excludes` is specified, check that and excludes matching paths.
+            * if `includes` is not specified, path will be included in action
+              inputs. Otherwise, only matching path with `includes` will be
+              included in action inputs. e.g. non matching paths are not
+              included in action inputs.
           * `outputs`: additional outputs. note: ignored in `cleandead`.
           * `outputs_map`: different deps based on outputs[0]
              * key: outputs[0]

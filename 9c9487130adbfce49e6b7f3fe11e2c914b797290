@@ -16,6 +16,24 @@
       "message": "original code keeps using same underlying array by moving.\n\nit will going to extend underlying array?",
       "revId": "9c9487130adbfce49e6b7f3fe11e2c914b797290",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b2b7ace4_ea2dd1e5",
+        "filename": "siso/hashfs/digester.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-11T05:35:37Z",
+      "side": 1,
+      "message": "We are paying a copy tax on every insert to q though. \nHere we slowly reach capacity which will then cause Go to allocate a new array (freeing the old one) and copying once instead of all the time.\n\nI can also fix it and keep the copy. Which do you prefer?",
+      "parentUuid": "196ca3b7_e1aff4e1",
+      "revId": "9c9487130adbfce49e6b7f3fe11e2c914b797290",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

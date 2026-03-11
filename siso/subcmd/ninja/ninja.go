@@ -37,6 +37,7 @@ import (
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 	"go.chromium.org/build/siso/toolsupport/soongutil"
 	"go.chromium.org/build/siso/ui"
+	"google.golang.org/grpc"
 )
 
 const ninjaUsage = `build the requested targets as ninja.
@@ -423,7 +424,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	ds := build.NewDataSource(ctx, credential, c.localCacheEnable, c.cacheDir, reapiClient)
 	defer func() {
 		err := ds.Close(ctx)
-		if err != nil {
+		if err != nil && !errors.Is(err, grpc.ErrClientConnClosing) {
 			clog.Errorf(ctx, "close datasource: %v", err)
 		}
 	}()

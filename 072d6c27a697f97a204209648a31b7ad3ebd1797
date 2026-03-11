@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e61321e4_2890844b",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-11T06:53:55Z",
+      "side": 1,
+      "message": "Ah, I see. But if we use t.SkipNow(), test status is considered to be SKIP. That is not correct for this case?",
+      "parentUuid": "2536c6a6_20f77d53",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c749b26b_fef15c39",
         "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
         "patchSetId": 9

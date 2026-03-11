@@ -52,6 +52,24 @@
       "parentUuid": "b2b7ace4_ea2dd1e5",
       "revId": "9c9487130adbfce49e6b7f3fe11e2c914b797290",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1f2f4070_d8c4d325",
+        "filename": "siso/hashfs/digester.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-11T05:57:31Z",
+      "side": 1,
+      "message": "Agree on in general less allocations \u003d better. \nLet me fix it with the copy for now and benchmark if I find time. At least we won\u0027t have a regression since it\u0027s the same behavior.",
+      "parentUuid": "fe76993e_bd90e0ab",
+      "revId": "9c9487130adbfce49e6b7f3fe11e2c914b797290",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -16,6 +16,24 @@
       "message": "If we use a regex rather than a glob, it would be both more expressive and more performant (since you can precompile the regex, you don\u0027t need to loop through all includes and excludes, you can just merge them into a single include regex and a single exclude regex, which can be checked in O(n) instead of O(nk)).",
       "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c56dabb1_0af8ce55",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-11T02:18:45Z",
+      "side": 1,
+      "message": "well, pattern is not so many and regex will match unexpected for path matching (e.g. `.`), so prefer glob for path matching.",
+      "parentUuid": "0276d596_3c7f2aae",
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

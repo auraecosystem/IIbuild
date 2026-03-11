@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc146da6_9cc4f7ad",
+        "filename": "gong/gn/build/analysis/errors.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 209,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-11T07:46:45Z",
+      "side": 1,
+      "message": "Maybe an example would be helpful?",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 209,
+        "endChar": 84
+      },
+      "revId": "41384f2cfdfcced1d19ccb9a35af80d40e44cac8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3315810b_7ba00fb6",
+        "filename": "gong/gn/build/analysis/import_manager.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-11T07:46:45Z",
+      "side": 1,
+      "message": "Shouldn\u0027t it be just New?",
+      "range": {
+        "startLine": 32,
+        "startChar": 5,
+        "endLine": 32,
+        "endChar": 21
+      },
+      "revId": "41384f2cfdfcced1d19ccb9a35af80d40e44cac8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

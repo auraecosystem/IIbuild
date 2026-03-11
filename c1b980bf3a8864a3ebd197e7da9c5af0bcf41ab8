@@ -16,6 +16,40 @@
       "message": "This shaves off a little less than 2 seconds from no-op startup.\nI don\u0027t particularly like the implementation because we need to call \u0027Init\u0027 which is temporal coupling. I will send another version that uses sync.Once which I didn\u0027t choose first because I fear all the go routines so much. Please let me know which version you prefer or if you have ideas on how to improve. Startup feels much snappier with this being async.",
       "revId": "c1b980bf3a8864a3ebd197e7da9c5af0bcf41ab8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bd7ea620_e2e44366",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 418,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-11T01:34:51Z",
+      "side": 1,
+      "message": "can use err in this scope?",
+      "revId": "c1b980bf3a8864a3ebd197e7da9c5af0bcf41ab8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "210eaf7a_390acbd5",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 423,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-11T01:34:51Z",
+      "side": 1,
+      "message": "err ?",
+      "revId": "c1b980bf3a8864a3ebd197e7da9c5af0bcf41ab8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

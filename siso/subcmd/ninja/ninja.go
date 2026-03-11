@@ -415,10 +415,9 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 			return stats, err
 		}
 		if c.reExecEnable {
-			err = reapiClient.CheckWritable(ctx)
-			if err != nil {
-				return stats, err
-			}
+			eg.Go(func() error {
+				return reapiClient.CheckWritable(ctx)
+			})
 		}
 	}
 	ds := build.NewDataSource(ctx, credential, c.localCacheEnable, c.cacheDir, reapiClient)

@@ -29,6 +29,9 @@ var ErrBadPlatformContainerImage = errors.New("reapi: bad platform container ima
 
 // ExecuteAndWait executes a cmd and waits for the result.
 func (c *Client) ExecuteAndWait(ctx context.Context, req *rpb.ExecuteRequest, opts ...grpc.CallOption) (string, *rpb.ExecuteResponse, error) {
+	if err := c.waitInit(); err != nil {
+		return "", nil, err
+	}
 	clog.Infof(ctx, "execute action")
 
 	if req.InstanceName == "" {
@@ -268,6 +271,9 @@ func erespErr(ctx context.Context, eresp *rpb.ExecuteResponse) error {
 }
 
 func (c *Client) executeOperation(ctx context.Context, opName string, opts ...grpc.CallOption) (*rpb.ExecuteOperationMetadata, error) {
+	if err := c.waitInit(); err != nil {
+		return nil, err
+	}
 	lroClient := longrunningpb.NewOperationsClient(c.conn)
 	ctx, cancel := context.WithTimeout(context.WithoutCancel(ctx), 5*time.Second)
 	defer cancel()

@@ -265,6 +265,9 @@ type Client struct {
 	zstdDecoderPool *sync.Pool
 
 	m *iometrics.IOMetrics
+
+	waitInit   func() error
+	cancelInit context.CancelFunc
 }
 
 // serviceConfig is gRPC service config for RE API.
@@ -362,20 +365,102 @@ func New(ctx context.Context, cred cred.Cred, opt Option) (*Client, error) {
 		return nil, errors.New("no reapi instance")
 	}
 	clog.Infof(ctx, "address: %q instance: %q", opt.Address, opt.Instance)
-	conn, err := newConn(ctx, opt.Address, cred, opt)
-	if err != nil {
-		return nil, err
+
+	zstdDecoderPool := &sync.Pool{}
+	zstdDecoderPool.New = func() any {
+		d, err := zstd.NewReader(nil)
+		if err != nil {
+			clog.Fatalf(ctx, "failed to create zstd.Decoder: %v", err)
+		}
+		pd := &pooledDecoder{
+			Decoder: d,
+			pool:    zstdDecoderPool,
+		}
+		return pd
 	}
-	casConn := conn
-	if opt.CASAddress != "" {
-		clog.Infof(ctx, "cas address: %q", opt.CASAddress)
-		casConn, err = newConn(ctx, opt.CASAddress, cred, opt)
+	initCtx, cancelInit := context.WithCancel(ctx)
+	c := &Client{
+		opt:             opt,
+		zstdDecoderPool: zstdDecoderPool,
+		m:               iometrics.New("reapi"),
+		cancelInit:      cancelInit,
+	}
+	c.knownDigests.Store(digest.Empty, true)
+
+	c.waitInit = sync.OnceValue(func() error {
+		conn, err := newConn(initCtx, opt.Address, cred, opt)
+		if err != nil {
+			return err
+		}
+		casConn := conn
+		if opt.CASAddress != "" {
+			clog.Infof(initCtx, "cas address: %q", opt.CASAddress)
+			casConn, err = newConn(initCtx, opt.CASAddress, cred, opt)
+			if err != nil {
+				conn.Close()
+				return err
+			}
+		}
+		c.conn = conn
+		c.casConn = casConn
+
+		cc := rpb.NewCapabilitiesClient(conn)
+		var capa *rpb.ServerCapabilities
+		// TODO(b/328332495): grpc should retry by service config?
+		err = retry.Do(initCtx, func() error {
+			var err error
+			capa, err = cc.GetCapabilities(initCtx, &rpb.GetCapabilitiesRequest{
+				InstanceName: opt.Instance,
+			})
+			return err
+		})
 		if err != nil {
 			conn.Close()
-			return nil, err
+			if casConn != conn {
+				casConn.Close()
+			}
+			return fmt.Errorf("failed to get capabilities: %w", err)
 		}
-	}
-	return NewFromConn(ctx, opt, conn, casConn)
+		clog.Infof(ctx, "capabilities of %s: %s", opt.Instance, capa)
+		if opt.CompressedBlob > 0 {
+			opt.compressor = selectCompressor(capa.GetCacheCapabilities().GetSupportedCompressors())
+			if opt.compressor != rpb.Compressor_IDENTITY {
+				clog.Infof(ctx, "compressed-blobs/%s for > %d", strings.ToLower(opt.compressor.String()), opt.CompressedBlob)
+			} else {
+				clog.Infof(ctx, "compressed-blobs is not supported")
+			}
+		}
+		clog.Infof(ctx, "byte stream read threshold: %d", opt.ByteStreamReadThreshold)
+		var apiVersion *semverpb.SemVer
+		if opt.REAPIVersion != "" {
+			var major, minor int32
+			_, err := fmt.Sscanf(opt.REAPIVersion, "v%d.%d", &major, &minor)
+			if err != nil {
+				clog.Warningf(ctx, "failed to parse reapi version %q: %v", opt.REAPIVersion, err)
+			} else {
+				apiVersion = &semverpb.SemVer{
+					Major: major,
+					Minor: minor,
+				}
+				highVer := capa.GetHighApiVersion()
+				if highVer.GetMajor() < major || (highVer.GetMajor() == major && highVer.GetMinor() < minor) {
+					clog.Errorf(ctx, "higher api version is specified than server capabilities: %v > %v", apiVersion, highVer)
+				}
+				lowVer := capa.GetLowApiVersion()
+				if lowVer.GetMajor() > major || (lowVer.GetMajor() == major && lowVer.GetMinor() > minor) {
+					clog.Errorf(ctx, "lower api version is specified than server capabilities: %v < %v", apiVersion, lowVer)
+				}
+			}
+		}
+
+		c.opt = opt
+		c.capabilities = capa
+		c.apiVersion = apiVersion
+		return nil
+	})
+
+	go c.waitInit()
+	return c, nil
 }
 
 func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpcClientConn, error) {
@@ -466,51 +551,6 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpc
 
 // NewFromConn creates new remote exec API client from conn and casConn.
 func NewFromConn(ctx context.Context, opt Option, conn, casConn grpcClientConn) (*Client, error) {
-	cc := rpb.NewCapabilitiesClient(conn)
-	var capa *rpb.ServerCapabilities
-	// TODO(b/328332495): grpc should retry by service config?
-	err := retry.Do(ctx, func() error {
-		var err error
-		capa, err = cc.GetCapabilities(ctx, &rpb.GetCapabilitiesRequest{
-			InstanceName: opt.Instance,
-		})
-		return err
-	})
-	if err != nil {
-		conn.Close()
-		return nil, fmt.Errorf("failed to get capabilities: %w", err)
-	}
-	clog.Infof(ctx, "capabilities of %s: %s", opt.Instance, capa)
-	if opt.CompressedBlob > 0 {
-		opt.compressor = selectCompressor(capa.GetCacheCapabilities().GetSupportedCompressors())
-		if opt.compressor != rpb.Compressor_IDENTITY {
-			clog.Infof(ctx, "compressed-blobs/%s for > %d", strings.ToLower(opt.compressor.String()), opt.CompressedBlob)
-		} else {
-			clog.Infof(ctx, "compressed-blobs is not supported")
-		}
-	}
-	clog.Infof(ctx, "byte stream read threshold: %d", opt.ByteStreamReadThreshold)
-	var apiVersion *semverpb.SemVer
-	if opt.REAPIVersion != "" {
-		var major, minor int32
-		_, err := fmt.Sscanf(opt.REAPIVersion, "v%d.%d", &major, &minor)
-		if err != nil {
-			clog.Warningf(ctx, "failed to parse reapi version %q: %v", opt.REAPIVersion, err)
-		} else {
-			apiVersion = &semverpb.SemVer{
-				Major: major,
-				Minor: minor,
-			}
-			highVer := capa.GetHighApiVersion()
-			if highVer.GetMajor() < major || (highVer.GetMajor() == major && highVer.GetMinor() < minor) {
-				clog.Errorf(ctx, "higher api version is specified than server capabilities: %v > %v", apiVersion, highVer)
-			}
-			lowVer := capa.GetLowApiVersion()
-			if lowVer.GetMajor() > major || (lowVer.GetMajor() == major && lowVer.GetMinor() > minor) {
-				clog.Errorf(ctx, "lower api version is specified than server capabilities: %v < %v", apiVersion, lowVer)
-			}
-		}
-	}
 	zstdDecoderPool := &sync.Pool{}
 	zstdDecoderPool.New = func() any {
 		d, err := zstd.NewReader(nil)
@@ -523,22 +563,95 @@ func NewFromConn(ctx context.Context, opt Option, conn, casConn grpcClientConn) 
 		}
 		return pd
 	}
+	initCtx, cancelInit := context.WithCancel(ctx)
 	c := &Client{
 		opt:             opt,
-		conn:            conn,
-		casConn:         casConn,
-		capabilities:    capa,
-		apiVersion:      apiVersion,
 		zstdDecoderPool: zstdDecoderPool,
 		m:               iometrics.New("reapi"),
+		cancelInit:      cancelInit,
 	}
 	c.knownDigests.Store(digest.Empty, true)
+
+	c.waitInit = sync.OnceValue(func() error {
+		c.conn = conn
+		c.casConn = casConn
+
+		cc := rpb.NewCapabilitiesClient(conn)
+		var capa *rpb.ServerCapabilities
+		// TODO(b/328332495): grpc should retry by service config?
+		err := retry.Do(initCtx, func() error {
+			var err error
+			capa, err = cc.GetCapabilities(initCtx, &rpb.GetCapabilitiesRequest{
+				InstanceName: opt.Instance,
+			})
+			return err
+		})
+		if err != nil {
+			conn.Close()
+			if casConn != conn {
+				casConn.Close()
+			}
+			return fmt.Errorf("failed to get capabilities: %w", err)
+		}
+		clog.Infof(ctx, "capabilities of %s: %s", opt.Instance, capa)
+		if opt.CompressedBlob > 0 {
+			opt.compressor = selectCompressor(capa.GetCacheCapabilities().GetSupportedCompressors())
+			if opt.compressor != rpb.Compressor_IDENTITY {
+				clog.Infof(ctx, "compressed-blobs/%s for > %d", strings.ToLower(opt.compressor.String()), opt.CompressedBlob)
+			} else {
+				clog.Infof(ctx, "compressed-blobs is not supported")
+			}
+		}
+		clog.Infof(ctx, "byte stream read threshold: %d", opt.ByteStreamReadThreshold)
+		var apiVersion *semverpb.SemVer
+		if opt.REAPIVersion != "" {
+			var major, minor int32
+			_, err := fmt.Sscanf(opt.REAPIVersion, "v%d.%d", &major, &minor)
+			if err != nil {
+				clog.Warningf(ctx, "failed to parse reapi version %q: %v", opt.REAPIVersion, err)
+			} else {
+				apiVersion = &semverpb.SemVer{
+					Major: major,
+					Minor: minor,
+				}
+				highVer := capa.GetHighApiVersion()
+				if highVer.GetMajor() < major || (highVer.GetMajor() == major && highVer.GetMinor() < minor) {
+					clog.Errorf(ctx, "higher api version is specified than server capabilities: %v > %v", apiVersion, highVer)
+				}
+				lowVer := capa.GetLowApiVersion()
+				if lowVer.GetMajor() > major || (lowVer.GetMajor() == major && lowVer.GetMinor() > minor) {
+					clog.Errorf(ctx, "lower api version is specified than server capabilities: %v < %v", apiVersion, lowVer)
+				}
+			}
+		}
+
+		c.opt = opt
+		c.capabilities = capa
+		c.apiVersion = apiVersion
+		return nil
+	})
+
+	go c.waitInit()
 	return c, nil
 }
 
 // Close closes the client.
 func (c *Client) Close() error {
-	return c.conn.Close()
+	if c.cancelInit != nil {
+		c.cancelInit()
+	}
+	_ = c.waitInit()
+	var err error
+	if c.conn != nil {
+		err = c.conn.Close()
+	}
+	if c.casConn != nil && c.casConn != c.conn {
+		casErr := c.casConn.Close()
+		if err == nil {
+			err = casErr
+		}
+	}
+	return err
 }
 
 // IOMetrics returns an IOMetrics of the client.
@@ -551,6 +664,9 @@ func (c *Client) IOMetrics() *iometrics.IOMetrics {
 
 // Proto fetches contents of digest into proto message.
 func (c *Client) Proto(ctx context.Context, d digest.Digest, p proto.Message) error {
+	if err := c.waitInit(); err != nil {
+		return err
+	}
 	b, err := c.Get(ctx, d, fmt.Sprintf("%s -> %T", d, p))
 	if err != nil {
 		return err
@@ -560,6 +676,9 @@ func (c *Client) Proto(ctx context.Context, d digest.Digest, p proto.Message) er
 
 // GetActionResult gets the action result by the digest.
 func (c *Client) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.ActionResult, error) {
+	if err := c.waitInit(); err != nil {
+		return nil, err
+	}
 	client := rpb.NewActionCacheClient(c.casConn)
 	result, err := client.GetActionResult(ctx, &rpb.GetActionResultRequest{
 		InstanceName: c.opt.Instance,
@@ -571,6 +690,9 @@ func (c *Client) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.Act
 
 // UpdateActionResult updates the action result by the digest.
 func (c *Client) UpdateActionResult(ctx context.Context, d digest.Digest, result *rpb.ActionResult) error {
+	if err := c.waitInit(); err != nil {
+		return err
+	}
 	client := rpb.NewActionCacheClient(c.casConn)
 	_, err := client.UpdateActionResult(ctx, &rpb.UpdateActionResultRequest{
 		InstanceName: c.opt.Instance,
@@ -586,6 +708,7 @@ func (c *Client) APIVersion() *semverpb.SemVer {
 	if c == nil {
 		return nil
 	}
+	_ = c.waitInit()
 	if c.apiVersion != nil {
 		return c.apiVersion
 	}

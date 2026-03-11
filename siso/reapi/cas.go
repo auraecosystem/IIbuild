@@ -97,6 +97,7 @@ var (
 )
 
 func (c *Client) useCompressedBlob(d digest.Digest) bool {
+	_ = c.waitInit()
 	if c.opt.compressor == rpb.Compressor_IDENTITY {
 		return false
 	}
@@ -105,6 +106,7 @@ func (c *Client) useCompressedBlob(d digest.Digest) bool {
 
 // getCompressor returns a compressor for ByteStream Read/Write APIs.
 func (c *Client) getCompressor() rpb.Compressor_Value {
+	_ = c.waitInit()
 	return c.opt.compressor
 }
 
@@ -170,6 +172,9 @@ func (d *pooledDecoder) Close() error {
 func (c *Client) Get(ctx context.Context, d digest.Digest, name string) ([]byte, error) {
 	if c == nil {
 		return nil, fmt.Errorf("reapi is not configured")
+	}
+	if err := c.waitInit(); err != nil {
+		return nil, err
 	}
 	if d.SizeBytes == 0 {
 		return nil, nil
@@ -254,6 +259,9 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 
 // Missing returns digests of missing blobs.
 func (c *Client) Missing(ctx context.Context, blobs []digest.Digest) ([]digest.Digest, error) {
+	if err := c.waitInit(); err != nil {
+		return nil, err
+	}
 	blobspb := make([]*rpb.Digest, 0, len(blobs))
 	for _, b := range blobs {
 		blobspb = append(blobspb, b.Proto())
@@ -304,6 +312,9 @@ func (c *Client) Missing(ctx context.Context, blobs []digest.Digest) ([]digest.D
 
 // UploadAll uploads all blobs specified in ds that are still missing in the CAS.
 func (c *Client) UploadAll(ctx context.Context, ds *digest.Store) (numUploaded int, err error) {
+	if err := c.waitInit(); err != nil {
+		return 0, err
+	}
 	if c.casConn == nil {
 		return 0, status.Error(codes.FailedPrecondition, "conn is not configured")
 	}
@@ -439,6 +450,9 @@ func (c *Client) UploadAll(ctx context.Context, ds *digest.Store) (numUploaded i
 
 // CheckWritable checks reapi instance writable permission.
 func (c *Client) CheckWritable(ctx context.Context) error {
+	if err := c.waitInit(); err != nil {
+		return err
+	}
 	if c.casConn == nil {
 		return status.Error(codes.FailedPrecondition, "conn is not configured")
 	}

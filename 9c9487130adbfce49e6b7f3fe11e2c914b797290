@@ -34,6 +34,24 @@
       "parentUuid": "196ca3b7_e1aff4e1",
       "revId": "9c9487130adbfce49e6b7f3fe11e2c914b797290",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fe76993e_bd90e0ab",
+        "filename": "siso/hashfs/digester.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 133,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-11T05:50:31Z",
+      "side": 1,
+      "message": "I\u0027m not sure what is the best approach here, but usually moving and less allocation would be better as it uses the same cache lines most of time.\nDid you measure any difference here?",
+      "parentUuid": "b2b7ace4_ea2dd1e5",
+      "revId": "9c9487130adbfce49e6b7f3fe11e2c914b797290",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2536c6a6_20f77d53",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-11T03:52:38Z",
+      "side": 1,
+      "message": "https://pkg.go.dev/testing#B.SkipNow\n\u003e If a test fails (see Error, Errorf, Fail) and is then skipped, it is still considered to have failed. \n\nso can use t.SkipNow() instead of return false?",
+      "parentUuid": "139b7e09_34aa627b",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c749b26b_fef15c39",
         "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
         "patchSetId": 9

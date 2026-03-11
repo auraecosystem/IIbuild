@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5d904f20_0bb2401e",
+        "filename": "siso/build/buildconfig/star_filegroups.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-11T08:49:05Z",
+      "side": 1,
+      "message": "This is not necessary in current go version.",
+      "range": {
+        "startLine": 128,
+        "startChar": 2,
+        "endLine": 128,
+        "endChar": 14
+      },
+      "revId": "4d6514a044b440bcf3bc8661a615669271125e09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffdf9834_413f2492",
+        "filename": "gong/gn/build/analysis/errors.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 209,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-12T06:08:04Z",
+      "side": 1,
+      "message": "This way of doing errors turned out wrong, doing it as just a chain of errors wrapping each other was actually correct\n\nUnfortunately it expanded the scope of this CL",
+      "parentUuid": "fc146da6_9cc4f7ad",
+      "range": {
+        "startLine": 205,
+        "startChar": 0,
+        "endLine": 209,
+        "endChar": 84
+      },
+      "revId": "41384f2cfdfcced1d19ccb9a35af80d40e44cac8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3315810b_7ba00fb6",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-03-11T07:46:45Z",
       "side": 1,
       "message": "Shouldn\u0027t it be just New?",
+      "range": {
+        "startLine": 32,
+        "startChar": 5,
+        "endLine": 32,
+        "endChar": 21
+      },
+      "revId": "41384f2cfdfcced1d19ccb9a35af80d40e44cac8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "908b0545_8570d322",
+        "filename": "gong/gn/build/analysis/import_manager.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-12T06:08:04Z",
+      "side": 1,
+      "message": "https://go.dev/doc/effective_go#:~:text\u003dSimilarly%2C%20the%20function,choose%20good%20names.\n\nThe `analysis` package has a lot more stuff so NewImportManager would be the correct name.",
+      "parentUuid": "3315810b_7ba00fb6",
       "range": {
         "startLine": 32,
         "startChar": 5,

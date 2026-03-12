@@ -8,6 +8,7 @@ import (
 	"go.chromium.org/build/gong/gn/build/environment"
 	"go.chromium.org/build/gong/gn/build/graph"
 	"go.chromium.org/build/gong/gn/build/graph/schemas"
+	"go.chromium.org/build/gong/gn/build/stdlib"
 	"go.chromium.org/build/gong/gn/resolve"
 )
 
@@ -27,6 +28,7 @@ func FunctionMap(buildSettings *environment.BuildSettings) map[string]resolve.Fu
 		"set_default_toolchain": setDefaultToolchainFunction{},
 		"shared_library":        targetFunction{schema: &schemas.SharedLibrarySchema},
 		"static_library":        targetFunction{schema: &schemas.StaticLibrarySchema},
+		"string_split":          stdlib.StringSplitFunction{},
 		"toolchain":             toolchainFunction{},
 		"tool":                  graph.ToolFunction{},
 	}

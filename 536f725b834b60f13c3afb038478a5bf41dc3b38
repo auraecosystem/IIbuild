@@ -52,6 +52,24 @@
       "parentUuid": "2cc81728_b2f86369",
       "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ad170d4_e654ad07",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 263,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-12T05:11:58Z",
+      "side": 1,
+      "message": "I think calling debug.ReadBuildInfo() directly is bit simpler than using wrapper function.",
+      "parentUuid": "f3e62632_79bae156",
+      "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

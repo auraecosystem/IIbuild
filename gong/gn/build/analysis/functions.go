@@ -9,6 +9,7 @@ import (
 	"go.chromium.org/build/gong/gn/build/graph"
 	"go.chromium.org/build/gong/gn/build/graph/schemas"
 	"go.chromium.org/build/gong/gn/resolve"
+	"go.chromium.org/build/gong/gn/stdlib"
 )
 
 // FunctionMap returns a map of GN buildfile functions to their implementations.
@@ -27,6 +28,7 @@ func FunctionMap(buildSettings *environment.BuildSettings) map[string]resolve.Fu
 		"set_default_toolchain": setDefaultToolchainFunction{},
 		"shared_library":        targetFunction{schema: &schemas.SharedLibrarySchema},
 		"static_library":        targetFunction{schema: &schemas.StaticLibrarySchema},
+		"string_split":          stdlib.StringSplitFunction{},
 		"toolchain":             toolchainFunction{},
 		"tool":                  graph.ToolFunction{},
 	}

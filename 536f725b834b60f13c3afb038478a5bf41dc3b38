@@ -88,6 +88,24 @@
       "parentUuid": "9ad170d4_e654ad07",
       "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e406b36_bfc34cb3",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 263,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-12T08:06:54Z",
+      "side": 1,
+      "message": "But then users may run `siso ninja` without noticing that siso is built with greentea gc?",
+      "parentUuid": "3028874c_a1185aeb",
+      "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

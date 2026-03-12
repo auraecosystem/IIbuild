@@ -74,6 +74,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "49571b25_1cef27ca",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-12T00:01:29Z",
+      "side": 1,
+      "message": "```\nukai@ukai /tmp/x % cat a_test.go\npackage main\n\nimport \"testing\"\n\nfunc TestSkip(t *testing.T) {\n        t.SkipNow()\n}\n\nfunc TestFailSkip(t *testing.T) {\n        t.Error(\"error!\")\n        t.SkipNow()\n}\nukai@ukai /tmp/x % go test -v .\n\u003d\u003d\u003d RUN   TestSkip\n--- SKIP: TestSkip (0.00s)\n\u003d\u003d\u003d RUN   TestFailSkip\n    a_test.go:10: error!\n--- FAIL: TestFailSkip (0.00s)\nFAIL\nFAIL    a       0.005s\nFAIL\n```\n?",
+      "parentUuid": "e61321e4_2890844b",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c749b26b_fef15c39",
         "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
         "patchSetId": 9

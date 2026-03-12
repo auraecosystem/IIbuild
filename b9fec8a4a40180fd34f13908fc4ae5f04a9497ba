@@ -3,6 +3,46 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "73f5c87e_5572b63a",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-12T06:59:34Z",
+      "side": 1,
+      "message": "Does it make sense to separate a CL to extract the path filter logic? You can still keep it in this CL if you want.",
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae21d49a_e1b00977",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-12T06:59:34Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Spellchecker: \"globa\" is a possible misspelling of \"global\".\n\nTo bypass Spellchecker, add a fo...\n\n\"globa\" is a possible misspelling of \"global\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER",
+      "range": {
+        "startLine": 17,
+        "startChar": 4,
+        "endLine": 17,
+        "endChar": 9
+      },
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0276d596_3c7f2aae",
         "filename": "siso/build/ninjabuild/path_filter.go",
         "patchSetId": 2

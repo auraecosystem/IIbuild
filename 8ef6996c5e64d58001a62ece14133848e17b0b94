@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ad5ba2a9_e2b9e4cc",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 209,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-12T06:59:34Z",
+      "side": 0,
+      "message": "Are we going to deprecate ToolInputs, maybe?",
+      "range": {
+        "startLine": 209,
+        "startChar": 25,
+        "endLine": 209,
+        "endChar": 35
+      },
+      "revId": "8ef6996c5e64d58001a62ece14133848e17b0b94",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

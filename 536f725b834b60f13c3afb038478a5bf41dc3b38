@@ -106,6 +106,24 @@
       "parentUuid": "3028874c_a1185aeb",
       "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1852352e_5c27d042",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 263,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-12T08:22:31Z",
+      "side": 1,
+      "message": "I mean we can implement `GOEXPERIMENT` check in siso/version.Version\u0027s Check method and call it at the end of subcmd/version and after version logged/before build in subcmd/ninja.",
+      "parentUuid": "5e406b36_bfc34cb3",
+      "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

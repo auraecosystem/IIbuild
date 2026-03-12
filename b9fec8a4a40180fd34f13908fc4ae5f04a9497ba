@@ -34,6 +34,75 @@
       "parentUuid": "0276d596_3c7f2aae",
       "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e752522_44b64533",
+        "filename": "siso/docs/starlark_config.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-12T06:55:05Z",
+      "side": 1,
+      "message": "Btw, are we using it anywhere in Chromium?",
+      "range": {
+        "startLine": 175,
+        "startChar": 0,
+        "endLine": 175,
+        "endChar": 23
+      },
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "69ddd277_0a6184d6",
+        "filename": "siso/docs/starlark_config.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-12T06:55:05Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Trailing Whitespace: Please remove the trailing whitespace.\n\nPlease remove the trailing whitespace.",
+      "range": {
+        "startLine": 179,
+        "startChar": 35,
+        "endLine": 179,
+        "endChar": 36
+      },
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a435c1d4_2d51dd24",
+        "filename": "siso/docs/starlark_config.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-12T06:55:05Z",
+      "side": 1,
+      "message": "I wonder if we can set the scandeps config to step rule so that we can enable clang scandeps to certain steps. Or, do we want to make it global options so that we don\u0027t need to maintain the compile targets that need clang scandeps?",
+      "range": {
+        "startLine": 181,
+        "startChar": 11,
+        "endLine": 181,
+        "endChar": 20
+      },
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

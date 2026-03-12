@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d5f535ed_f148a349",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-12T06:38:30Z",
+      "side": 1,
+      "message": "http://b/492014037 regression in v1.5.6? sub build/linux/debian_bullseye_arm64-sysroot/usr/lib: stat build/linux/debian_bullseye_arm64-sysroot/usr/lib: store resolve next dir debian_bullseye_arm64-sysroot failed",
+      "revId": "f448bd687c069ef05a154384621cfb325bbdaef3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

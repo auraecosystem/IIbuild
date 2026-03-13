@@ -103,6 +103,24 @@
       "parentUuid": "949c919b_98c6241d",
       "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2f86c147_92d8dde3",
+        "filename": "gong/ui/errors.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-13T02:43:07Z",
+      "side": 1,
+      "message": "So, error outside of `ui` package needs to learn how to format error for UI display?\n\n```\nfunc (e ImportError) HelpText() string {\n    return ui.FormatError(e.stackTrace)\n}\n```\n\nIntroduces SGR concerns into string as well?\n\n```\nfunc (e ImportError) HelpText() string {\n    return ui.Default.FormatError(e.stackTrace)\n}\n```\n\nSeems like couples non-ui function to UI?",
+      "parentUuid": "0b9e450a_e479a1b0",
+      "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

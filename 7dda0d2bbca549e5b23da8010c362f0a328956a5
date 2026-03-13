@@ -16,6 +16,24 @@
       "message": "need this?\nI always check .siso_filegroups",
       "revId": "7dda0d2bbca549e5b23da8010c362f0a328956a5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d9e97829_8be83a24",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-13T01:31:09Z",
+      "side": 1,
+      "message": "Maybe the export is superfluous but to get the stats I need to do magic jq incantations. What do you think?",
+      "parentUuid": "ea7ed43a_02680878",
+      "revId": "7dda0d2bbca549e5b23da8010c362f0a328956a5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

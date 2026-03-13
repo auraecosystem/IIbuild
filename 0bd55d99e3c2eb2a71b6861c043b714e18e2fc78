@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bcb3a718_2e89cb2a",
+        "filename": "gong/gn/build/ninjawriter/e2etests/cxx_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T02:29:34Z",
+      "side": 1,
+      "message": "can\u0027t use \"clang++ -c {{source}} -o {{output}}\" yet?",
+      "revId": "0bd55d99e3c2eb2a71b6861c043b714e18e2fc78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dca72454_cc73711b",
+        "filename": "gong/gn/build/ninjawriter/e2etests/utils_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T02:29:34Z",
+      "side": 1,
+      "message": "strings.TrimPrefix(s, \"\\n\")\n?",
+      "revId": "0bd55d99e3c2eb2a71b6861c043b714e18e2fc78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d7637150_330cc5be",
+        "filename": "gong/gn/build/ninjawriter/e2etests/utils_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T02:29:34Z",
+      "side": 1,
+      "message": "filepath.FromSlash may not be necessary?",
+      "revId": "0bd55d99e3c2eb2a71b6861c043b714e18e2fc78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e19fb2fa_a27e3016",
+        "filename": "gong/gn/build/ninjawriter/e2etests/utils_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 84,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T02:29:34Z",
+      "side": 1,
+      "message": "maybe, it\u0027s not test helper?\nit performs actual test too, not only setup/cleanup.\ngo/go-style/decisions#mark-test-helpers",
+      "revId": "0bd55d99e3c2eb2a71b6861c043b714e18e2fc78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "09e049a3_0181b03b",
+        "filename": "gong/gn/build/ninjawriter/e2etests/utils_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 118,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T02:29:34Z",
+      "side": 1,
+      "message": "Tc -\u003e TC ?\ngo/go-style/decisions#initialisms",
+      "revId": "0bd55d99e3c2eb2a71b6861c043b714e18e2fc78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

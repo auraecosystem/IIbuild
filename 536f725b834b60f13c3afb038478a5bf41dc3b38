@@ -128,6 +128,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "1700321d_0f3b132f",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 263,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-13T05:34:41Z",
+      "side": 1,
+      "message": "Like this https://crrev.com/c/7665018?",
+      "parentUuid": "1852352e_5c27d042",
+      "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ef0b1965_1ba87b75",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 3
@@ -139,6 +157,30 @@
       "writtenOn": "2026-03-13T03:32:51Z",
       "side": 1,
       "message": "Btw, does it really need to fail? I think it just causes only a performance regression. Since we haven\u0027t released(?) the bad binary to chromium/src, we don\u0027t need to spend time on how to handle this that much?\n\nIMO, just printing a warning message would be fine.\n\nnit: Including http://crbug.com/485402463 helps to find the tracking bug.",
+      "range": {
+        "startLine": 275,
+        "startChar": 0,
+        "endLine": 276,
+        "endChar": 13
+      },
+      "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "57de33cc_48076b64",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 276,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-13T05:34:41Z",
+      "side": 1,
+      "message": "I\u0027m afraid that warning is overlooked and build becomes slow unintentionally if we don\u0027t make that hard failure.\n\nAdded link to the bug in https://crrev.com/c/7665018.",
+      "parentUuid": "ef0b1965_1ba87b75",
       "range": {
         "startLine": 275,
         "startChar": 0,

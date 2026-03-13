@@ -213,6 +213,30 @@
       },
       "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4bc28318_f807e04a",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 276,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-13T06:25:13Z",
+      "side": 1,
+      "message": "Is this for the build team to be aware this issue when building Siso binary manually? If so, either is fine as long as the message is obvious for us.",
+      "parentUuid": "10360c3a_8553e082",
+      "range": {
+        "startLine": 275,
+        "startChar": 0,
+        "endLine": 276,
+        "endChar": 13
+      },
+      "revId": "536f725b834b60f13c3afb038478a5bf41dc3b38",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

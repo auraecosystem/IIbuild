@@ -67,6 +67,24 @@
       "message": "Is it used for other error than ImportError?\n\nbetter to format that import stack trace in ImportError ?",
       "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "949c919b_98c6241d",
+        "filename": "gong/ui/errors.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-13T02:27:26Z",
+      "side": 1,
+      "message": "Root error is underlying cause, so not ImportError, but needs to unwrap stack trace of 1..n ImportError in reverse order?\n\nIf formatted in ImportError following stack trace order, then results in `.Error()`:\n\n    syntax error: import //baz.gni failed: import //bar.gni failed: import //foo.gni failed\n\nIs this okay?",
+      "parentUuid": "2569c3bb_2669a210",
+      "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

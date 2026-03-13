@@ -157,6 +157,24 @@
       "parentUuid": "98340b7e_3597138d",
       "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "71dcf2c6_8fc2af2f",
+        "filename": "gong/ui/errors.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T02:51:45Z",
+      "side": 1,
+      "message": "hmm..\n\nfeel better to call it StackTraceError or so?\nand Stack or StackTrace method?",
+      "parentUuid": "0f415ca3_3233df59",
+      "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

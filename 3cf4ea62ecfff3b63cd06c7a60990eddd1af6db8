@@ -139,6 +139,24 @@
       "parentUuid": "2f86c147_92d8dde3",
       "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0f415ca3_3233df59",
+        "filename": "gong/ui/errors.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-13T02:47:46Z",
+      "side": 1,
+      "message": "Stack trace also needed to implement `template()` https://source.chromium.org/gn/gn/+/main:src/gn/template.cc;l\u003d109;drc\u003dfeafd1012a32c05ec6095f69ddc3850afb621f3a",
+      "parentUuid": "98340b7e_3597138d",
+      "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

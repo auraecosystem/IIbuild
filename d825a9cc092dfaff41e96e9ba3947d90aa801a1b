@@ -52,6 +52,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f8b2f16a_1c6bc3da",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-13T05:56:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "120935b5_cc4079fd",
+      "revId": "d825a9cc092dfaff41e96e9ba3947d90aa801a1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e36076fd_dcee79f9",
@@ -65,6 +83,24 @@
       "writtenOn": "2026-03-13T02:57:03Z",
       "side": 1,
       "message": "no need to limit max number of concurrent subprocesses?",
+      "revId": "d825a9cc092dfaff41e96e9ba3947d90aa801a1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "377b8da6_20c4ed31",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 98,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-13T05:56:08Z",
+      "side": 1,
+      "message": "Using GOMAXPROCS by default is sufficient?\nhttps://pkg.go.dev/cmd/go#hdr-Testing_flags:~:text\u003dBy%20default%2C%20%2Dparallel%20is%20set%20to%20the%20value%20of%20GOMAXPROCS.",
+      "parentUuid": "e36076fd_dcee79f9",
       "revId": "d825a9cc092dfaff41e96e9ba3947d90aa801a1b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

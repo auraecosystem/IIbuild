@@ -200,9 +200,16 @@ to register handlers and step configs.
             The matched indirect input are included recursively.
             Sibling outputs are also included. e.g. gen/{foo.stamp, foo.h, foo.cc} -> a step depending on gen/foo.stamp may need foo.h/foo.cc.
             Consider using `replace` or `accumulate` first, and use `indirect_inputs` only when they are not sufficient.
+            * `excludes`: glob patterns not to include from indirect inputs.
             * `includes`: glob patterns to match to indirect inputs.
+            * glob pattern:
               * if it contains '/', full match to input path with [path.Match](https://pkg.go.dev/path#Match).
               * otherwise, match basename of input path with [path.Match](https://pkg.go.dev/path#Match).
+            * if `excludes` is specified, check that and excludes matching paths.
+            * if `includes` is not specified, path will be included in action
+              inputs. Otherwise, only matching path with `includes` will be
+              included in action inputs. e.g. non matching paths are not
+              included in action inputs.
           * `outputs`: additional outputs. note: ignored in `cleandead`.
           * `outputs_map`: different deps based on outputs[0]
              * key: outputs[0]

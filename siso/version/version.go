@@ -6,6 +6,8 @@ package version
 
 import (
 	"fmt"
+	gover "go/version"
+	"runtime"
 	"runtime/debug"
 	"strings"
 	"sync"
@@ -40,6 +42,24 @@ func Current() (Version, error) {
 			currentVer.CIPD = &cipdver
 		}
 		currentVer.Build = buildInfo
+
+		if runtime.GOOS == "darwin" && gover.Compare(runtime.Version(), "go1.26") >= 0 {
+			// If go1.26.0+ is used, check greenteagc is disabled.
+			// See https://github.com/golang/go/issues/77824
+			enableGreenTeaGC := true
+
+			if buildInfo != nil {
+				for _, setting := range buildInfo.Settings {
+					if setting.Key == "GOEXPERIMENT" && setting.Value == "nogreenteagc" {
+						enableGreenTeaGC = false
+					}
+				}
+			}
+
+			if enableGreenTeaGC && currentErr == nil {
+				currentErr = fmt.Errorf("siso must be built with GOEXPERIMENT=nogreenteagc on darwin when using go1.26.0 or later (http://crbug.com/485402463)")
+			}
+		}
 	})
 	return currentVer, currentErr
 }

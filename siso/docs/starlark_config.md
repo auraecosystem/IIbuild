@@ -171,11 +171,20 @@ to register handlers and step configs.
          used as input, "A.txt" will be added as input too.
      * `inputs_requiring_clang_scandeps`
         a list of filename that requires clang scandeps.
+        deprecated: use `scandeps.inputs_requiring_clang` instead.
      * `clang_scandeps`
-        clang scandeps mode
-        * "": don't use clang scandeps
-        * "unsupported-macro": use clang scandeps when unsupported macro detected.
-        * "scandeps-err": use clang scandeps when builtin scandeps failed.
+        clang scandeps mode.
+        deprecated: use `scandeps.use_clang` instead.
+     * `scandeps`:
+        * `inputs_requiring_clang`:
+        a list of filename that requires clang scandeps.
+        * `use_clang`:
+          * "": don't use clang scandeps
+          * "unsupported-macro": use clang scandeps when unsupported macro detected.
+          * "scandeps-err": use clang scandeps when builtin scandeps failed.
+        * `step_inputs`: specify what inputs are used in addition to tool_inputs, scandeps results.
+           * `excludes`: glob patterns not to include in action inputs.
+           * `includes`: glob patterns to include in action inputs from step inputs. same as `indirect_inputs.includes`.
      * `bad_deps`
        * key: output target known to have bad deps
        * value: annotation (usually bug link)

@@ -33,6 +33,40 @@
       "message": "ping?",
       "revId": "d825a9cc092dfaff41e96e9ba3947d90aa801a1b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "120935b5_cc4079fd",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T02:57:03Z",
+      "side": 1,
+      "message": "can we have a flag to run tests without subprocess serially?",
+      "revId": "d825a9cc092dfaff41e96e9ba3947d90aa801a1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e36076fd_dcee79f9",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 98,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T02:57:03Z",
+      "side": 1,
+      "message": "no need to limit max number of concurrent subprocesses?",
+      "revId": "d825a9cc092dfaff41e96e9ba3947d90aa801a1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

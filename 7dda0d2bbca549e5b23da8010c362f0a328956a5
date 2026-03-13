@@ -70,6 +70,24 @@
       "parentUuid": "8297eb9a_7416b056",
       "revId": "7dda0d2bbca549e5b23da8010c362f0a328956a5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2bcf3fe3_2a6993ba",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T02:46:50Z",
+      "side": 1,
+      "message": "have sample jq scripts in some doc, like go/siso-log-analytics  ?",
+      "parentUuid": "f0aa7ef7_ce7bbfdf",
+      "revId": "7dda0d2bbca549e5b23da8010c362f0a328956a5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ],
   "submitRequirementResults": [

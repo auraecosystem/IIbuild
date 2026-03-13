@@ -43,6 +43,7 @@ func (c Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) s
 	commander.Register(&commandsCommand{}, "")
 	commander.Register(&depsCommand{}, "")
 	commander.Register(&digraphCommand{}, "advanced")
+	commander.Register(&filegroupsCommand{}, "")
 	commander.Register(&ideAnalysisCommand{}, "advanced")
 	commander.Register(&inputsCommand{}, "")
 	commander.Register(&ruleCommand{}, "")

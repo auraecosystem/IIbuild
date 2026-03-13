@@ -34,6 +34,24 @@
       "parentUuid": "ea7ed43a_02680878",
       "revId": "7dda0d2bbca549e5b23da8010c362f0a328956a5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8297eb9a_7416b056",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T01:34:25Z",
+      "side": 1,
+      "message": "I think it\u0027s fine with jq.",
+      "parentUuid": "d9e97829_8be83a24",
+      "revId": "7dda0d2bbca549e5b23da8010c362f0a328956a5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

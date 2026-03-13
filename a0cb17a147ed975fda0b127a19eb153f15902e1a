@@ -52,6 +52,24 @@
       "parentUuid": "451ecd87_0b8aa7e7",
       "revId": "a0cb17a147ed975fda0b127a19eb153f15902e1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "362cccb8_583af241",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-13T07:45:57Z",
+      "side": 1,
+      "message": "Thanks for the suggestion! Just tried to compile Chromium base and Android m nothing with the race detector enabled 10 times each, and no warnings or crashes were found.\n\nFor the filegroup initialization, this approach should be safe as long as it\u0027s done sequentially, and we wouldn\u0027t be able to parallelize filegroups there anyway until the underlying thread safety issue with is strengthened in HashFS.",
+      "parentUuid": "9ca6637e_797aa744",
+      "revId": "a0cb17a147ed975fda0b127a19eb153f15902e1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

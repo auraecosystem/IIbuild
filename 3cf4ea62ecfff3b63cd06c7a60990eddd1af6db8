@@ -121,6 +121,24 @@
       "parentUuid": "0b9e450a_e479a1b0",
       "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "98340b7e_3597138d",
+        "filename": "gong/ui/errors.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-13T02:46:35Z",
+      "side": 1,
+      "message": "\"cause\" pattern used in multiple locations in GN\n\nhttps://source.chromium.org/search?q\u003dappendsuberr\u0026ss\u003dgn\n\nGN solves by \"appending\" errors to root cause\n\nBut in Go, should wrap error not append error, so reverse direction",
+      "parentUuid": "2f86c147_92d8dde3",
+      "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

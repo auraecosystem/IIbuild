@@ -124,6 +124,24 @@
       "parentUuid": "1a7d165a_3e8ec0b0",
       "revId": "7dda0d2bbca549e5b23da8010c362f0a328956a5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7e1e449d_d71a7103",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-13T06:00:35Z",
+      "side": 1,
+      "message": "Thanks for the link to the doc, I didn\u0027t know it.\n\nWhy don\u0027t we keep this code for now? Not everyone needs to prefer the same way of investigation and Yuke is just now looking into filegroups in Android so it might come in handy. Software is soft after all and if we don\u0027t like it we can tweak it or remove it again.",
+      "parentUuid": "926ac5f0_bff9299a",
+      "revId": "7dda0d2bbca549e5b23da8010c362f0a328956a5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ],
   "submitRequirementResults": [

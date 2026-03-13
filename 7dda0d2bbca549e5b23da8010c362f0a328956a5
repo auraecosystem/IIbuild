@@ -52,6 +52,24 @@
       "parentUuid": "d9e97829_8be83a24",
       "revId": "7dda0d2bbca549e5b23da8010c362f0a328956a5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f0aa7ef7_ce7bbfdf",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-13T02:36:49Z",
+      "side": 1,
+      "message": "Selfishly, I actually find the stats really useful because I’m terrible at jq, given that this change doesn\u0027t really touch the core build logic or impact performance, is the concern on the binary size?",
+      "parentUuid": "8297eb9a_7416b056",
+      "revId": "7dda0d2bbca549e5b23da8010c362f0a328956a5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ],
   "submitRequirementResults": [

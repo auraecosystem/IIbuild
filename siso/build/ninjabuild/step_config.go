@@ -276,7 +276,7 @@ type ScandepsConfig struct {
 	// scan deps.
 	InputsRequiringClang []string `json:"inputs_requiring_clang,omitempty"`
 
-	// UseClang specifies when to use clang for scandeps.
+	// UseClang specifies when to use `clang -M` for scandeps.
 	//  - "" - no clang scandeps
 	//  - "unsupported-macro" - if unsupported macro is detected.
 	//  - "scandeps-err" - if scandeps failed.

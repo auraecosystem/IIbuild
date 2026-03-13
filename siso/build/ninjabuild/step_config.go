@@ -9,7 +9,6 @@ import (
 	"encoding/json"
 	"fmt"
 	"maps"
-	"path"
 	"path/filepath"
 	"regexp"
 	"slices"
@@ -32,90 +31,6 @@ type StepDeps struct {
 	Outputs     []string          `json:"outputs,omitempty"`
 	Platform    map[string]string `json:"platform,omitempty"`
 	PlatformRef string            `json:"platform_ref,omitempty"`
-}
-
-// IndirectInputs specifies what indirect inputs are used as action inputs.
-type IndirectInputs struct {
-	// glob pattern to use as action inputs from indirect inputs.
-	Includes []string `json:"includes,omitempty"`
-
-	// add other options? max depth, exclude etc?
-}
-
-// enabled returns true when IndirectInputs is enabled.
-func (ii *IndirectInputs) enabled() bool {
-	if ii == nil {
-		return false
-	}
-	return len(ii.Includes) > 0
-}
-
-func (ii *IndirectInputs) filter(ctx context.Context) func(context.Context, string, bool) bool {
-	var m []func(context.Context, string, bool) bool
-	for _, in := range ii.Includes {
-		if in == "*" {
-			// match any file
-			m = append(m, func(ctx context.Context, p string, debug bool) bool {
-				if debug {
-					clog.Infof(ctx, "match any: %q", p)
-				}
-				return true
-			})
-			continue
-		}
-		if strings.HasPrefix(in, "*") && !strings.ContainsAny(in[1:], "*?[\\/") {
-			// just has * prefix, and no pattern meta or '/' in suffix.
-			// just suffix match with base name.
-			suffix := in[1:]
-			m = append(m, func(ctx context.Context, p string, debug bool) bool {
-				ok := strings.HasSuffix(path.Base(p), suffix)
-				if debug {
-					clog.Infof(ctx, "match suffix %q: %q => %t", suffix, p, ok)
-				}
-				return ok
-			})
-			continue
-		}
-		// just check ErrBadPattern for pattern `in`.
-		// it's sufficient to check error once, and no other way
-		// to test pattern.
-		_, err := path.Match(in, in)
-		if err != nil {
-			clog.Warningf(ctx, "bad indirect_inputs.includes pattern %q: %v", in, err)
-			continue
-		}
-		pattern := in
-		if strings.Count(in, "/") == 0 {
-			// basename match.
-			m = append(m, func(ctx context.Context, p string, debug bool) bool {
-				b := path.Base(p)
-				ok, _ := path.Match(pattern, b)
-				if debug {
-					clog.Infof(ctx, "match pattern(base) %q: %q => %t", pattern, p, ok)
-				}
-				return ok
-			})
-			continue
-		}
-		m = append(m, func(ctx context.Context, p string, debug bool) bool {
-			ok, _ := path.Match(pattern, p)
-			if debug {
-				clog.Infof(ctx, "match pattern %q: %q => %t", pattern, p, ok)
-			}
-			return ok
-		})
-	}
-	return func(ctx context.Context, p string, debug bool) bool {
-		for _, f := range m {
-			if f(ctx, p, debug) {
-				return true
-			}
-		}
-		if debug {
-			clog.Infof(ctx, "match none %q", p)
-		}
-		return false
-	}
 }
 
 // StepRule is a rule for step.
@@ -152,7 +67,7 @@ type StepRule struct {
 
 	// IndirectInputs enables indirect (transitive, recursive) inputs
 	// as action input of the step.
-	IndirectInputs *IndirectInputs `json:"indirect_inputs,omitempty"`
+	IndirectInputs *PathFilter `json:"indirect_inputs,omitempty"`
 
 	// Outputs are outputs to add to the step.
 	Outputs []string `json:"outputs,omitempty"`
@@ -319,14 +234,19 @@ type StepConfig struct {
 	// use these case sensitive filename. apply only for deps?
 	CaseSensitiveInputs []string `json:"case_sensitive_inputs,omitempty"`
 
+	// Scandeps specifies scandeps config.
+	Scandeps *ScandepsConfig `json:"scandeps,omitempty"`
+
 	// InputsRequiringClangScandeps lists inputs that requires clang
 	// scan deps.
+	// deprecated: use scandeps.inputs_requiring_clang instead.
 	InputsRequiringClangScandeps []string `json:"inputs_requiring_clang_scandeps,omitempty"`
 
 	// ClangScandeps specifies clang scandeps mode.
 	//  - "" - no clang scandeps
 	//  - "unsupported-macro" - if unsupported macro is detected.
 	//  - "scandeps-err" - if scandeps failed.
+	// deprecated: use scandeps.use_clang instead.
 	ClangScandeps string `json:"clang_scandeps,omitempty"`
 
 	// Rules lists step rules.
@@ -350,8 +270,28 @@ type StepConfig struct {
 	Sandbox map[string]string `json:"sandbox,omitempty"`
 }
 
+// ScandepsConfig is a config for scandeps.
+type ScandepsConfig struct {
+	// InputsRequiringClang lists inputs that requires clang
+	// scan deps.
+	InputsRequiringClang []string `json:"inputs_requiring_clang,omitempty"`
+
+	// UseClang specifies when to use clang for scandeps.
+	//  - "" - no clang scandeps
+	//  - "unsupported-macro" - if unsupported macro is detected.
+	//  - "scandeps-err" - if scandeps failed.
+	UseClang string `json:"use_clang,omitempty"`
+
+	// StepInputs filters step inputs for as action inputs
+	// in addition to scandeps results.
+	// If not set, all step inputs wil be discarded and scandeps results
+	// and tool_inputs are used.
+	StepInputs       *PathFilter `json:"step_inputs,omitempty"`
+	stepInputsFilter func(context.Context, string, bool) bool
+}
+
 // Init initializes StepConfig.
-func (sc StepConfig) Init(ctx context.Context) error {
+func (sc *StepConfig) Init(ctx context.Context) error {
 	seen := make(map[string]bool)
 	for _, rule := range sc.Rules {
 		if rule == nil {
@@ -371,6 +311,20 @@ func (sc StepConfig) Init(ctx context.Context) error {
 			clog.Errorf(ctx, "Failed to init rule %q: %v", rule.Name, err)
 			return fmt.Errorf("failed to init rule %q: %w", rule.Name, err)
 		}
+	}
+	if sc.Scandeps == nil {
+		sc.Scandeps = &ScandepsConfig{
+			InputsRequiringClang: sc.InputsRequiringClangScandeps,
+			UseClang:             sc.ClangScandeps,
+		}
+		sc.InputsRequiringClangScandeps = nil
+		sc.ClangScandeps = ""
+	}
+	if len(sc.InputsRequiringClangScandeps) > 0 || sc.ClangScandeps != "" {
+		return fmt.Errorf("inputs_requiring_clang_scandeps and clang_scandeps is deprecated. just use scandeps")
+	}
+	if sc.Scandeps.StepInputs.enabled() {
+		sc.Scandeps.stepInputsFilter = sc.Scandeps.StepInputs.filter(ctx, "scandeps.step_inputs")
 	}
 	return nil
 }

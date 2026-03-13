@@ -88,7 +88,9 @@ func (c *Command) run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	hashFS, err := hashfs.New(ctx, hashfs.Option{})
+	hashFS, err := hashfs.New(ctx, hashfs.Option{
+		ExecRoot: execRoot,
+	})
 	if err != nil {
 		return err
 	}

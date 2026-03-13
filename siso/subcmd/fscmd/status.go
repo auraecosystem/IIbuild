@@ -54,12 +54,13 @@ func (c *statusCommand) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ..
 }
 
 func (c *statusCommand) run(ctx context.Context) error {
-	_, _, _, err := ninjabuild.InitDir(ctx, c.ninjaDir)
+	_, execRoot, _, err := ninjabuild.InitDir(ctx, c.ninjaDir)
 	if err != nil {
 		return fmt.Errorf("failed to init dir %s: %w", c.ninjaDir, err)
 	}
 
 	hfs, err := hashfs.New(ctx, hashfs.Option{
+		ExecRoot:       execRoot,
 		KeepTainted:    true,
 		SetStateLogger: os.Stdout,
 	})

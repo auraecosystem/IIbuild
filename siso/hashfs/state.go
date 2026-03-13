@@ -60,6 +60,8 @@ type Option struct {
 	CompressLevel   int    // compression level (0 = uncompressed, 1 = fastest, 10 = best)
 	CompressThreads int    // number of threads to use for data compression
 
+	ExecRoot string // execution root of the build
+
 	KeepTainted bool // keep manually modified generated file
 
 	DeferDigest bool // defer digest calculation to speed up nop build.
@@ -202,7 +204,56 @@ func Load(ctx context.Context, opts Option) (*pb.State, error) {
 	durUnmarshal := time.Since(start)
 	clog.Infof(ctx, "Load fs state from %s: read/uncompress %s + unmarshal %s = total %s", opts.StateFile, durUncompress, durUnmarshal, durUncompress+durUnmarshal)
 
+	if state.ExecRoot != "" && opts.ExecRoot != "" && state.ExecRoot != opts.ExecRoot {
+		clog.Infof(ctx, "translating fs state from %s to %s", state.ExecRoot, opts.ExecRoot)
+		translateStatePaths(state, state.ExecRoot, opts.ExecRoot)
+		state.ExecRoot = opts.ExecRoot
+	}
+
 	return state, nil
+}
+
+// translateStatePaths rewrites absolute paths within the loaded State's entries
+// from the old execution root to the current one, enabling relocatable build directories.
+// TODO: Look into whether state.BuildTargets could ever contain absolute paths from ninja args.
+func translateStatePaths(state *pb.State, oldRoot, newRoot string) {
+	oldRootSlash := filepath.ToSlash(oldRoot)
+	newRootSlash := filepath.ToSlash(newRoot)
+	if !strings.HasSuffix(oldRootSlash, "/") {
+		oldRootSlash += "/"
+	}
+	if !strings.HasSuffix(newRootSlash, "/") {
+		newRootSlash += "/"
+	}
+
+	for _, ent := range state.Entries {
+		if rest, ok := strings.CutPrefix(ent.Name, oldRootSlash); ok {
+			ent.Name = newRootSlash + rest
+		} else if filepath.ToSlash(ent.Name) == filepath.ToSlash(oldRoot) {
+			ent.Name = filepath.ToSlash(newRoot)
+		}
+		if ent.Target != "" {
+			if rest, ok := strings.CutPrefix(ent.Target, oldRootSlash); ok {
+				ent.Target = newRootSlash + rest
+			} else if filepath.ToSlash(ent.Target) == filepath.ToSlash(oldRoot) {
+				ent.Target = filepath.ToSlash(newRoot)
+			}
+		}
+	}
+	for i, mo := range state.MissingOutputs {
+		if rest, ok := strings.CutPrefix(mo, oldRootSlash); ok {
+			state.MissingOutputs[i] = newRootSlash + rest
+		} else if filepath.ToSlash(mo) == filepath.ToSlash(oldRoot) {
+			state.MissingOutputs[i] = filepath.ToSlash(newRoot)
+		}
+	}
+	for i, md := range state.MissingDigests {
+		if rest, ok := strings.CutPrefix(md, oldRootSlash); ok {
+			state.MissingDigests[i] = newRootSlash + rest
+		} else if filepath.ToSlash(md) == filepath.ToSlash(oldRoot) {
+			state.MissingDigests[i] = filepath.ToSlash(newRoot)
+		}
+	}
 }
 
 type entryStateType int
@@ -1060,7 +1111,8 @@ func (hfs *HashFS) State(ctx context.Context) *pb.State {
 		}
 		return true
 	})
-	clog.Infof(ctx, "state %d entries token:%q buildTargets:%v: missingOutputs:%d missingDigests:%d %s", len(state.Entries), state.LastChecked, state.BuildTargets, len(state.MissingOutputs), len(state.MissingDigests), time.Since(started))
+	state.ExecRoot = hfs.opt.ExecRoot
+	clog.Infof(ctx, "state %d entries token:%q buildTargets:%v: missingOutputs:%d missingDigests:%d execRoot:%q %s", len(state.Entries), state.LastChecked, state.BuildTargets, len(state.MissingOutputs), len(state.MissingDigests), state.ExecRoot, time.Since(started))
 	return state
 }
 

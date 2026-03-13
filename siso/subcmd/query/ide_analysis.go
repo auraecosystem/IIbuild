@@ -154,7 +154,9 @@ func (c *ideAnalysisCommand) analyze(ctx context.Context, buildPath *build.Path,
 		path: buildPath,
 	}
 	defer analyzer.Close(ctx)
-	hashFS, err := hashfs.New(ctx, hashfs.Option{})
+	hashFS, err := hashfs.New(ctx, hashfs.Option{
+		ExecRoot: buildPath.ExecRoot,
+	})
 	if err != nil {
 		return analysis, err
 	}

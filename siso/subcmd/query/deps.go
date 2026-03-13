@@ -165,7 +165,9 @@ func (c *depsCommand) run(ctx context.Context, args []string) error {
 		}
 	} else {
 		var err error
-		hashFS, err = hashfs.New(ctx, hashfs.Option{})
+		hashFS, err = hashfs.New(ctx, hashfs.Option{
+			ExecRoot: execRoot,
+		})
 		if err != nil {
 			return err
 		}

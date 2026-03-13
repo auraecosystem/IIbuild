@@ -211,6 +211,7 @@ func (c *Command) run(ctx context.Context) error {
 	}
 	c.fsopt.StateFile = ""
 	c.fsopt.DataSource = artifactStore
+	c.fsopt.ExecRoot = execRoot
 	c.fsopt.OutputLocal = func(ctx context.Context, fname string) bool {
 		return false
 	}

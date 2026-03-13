@@ -229,7 +229,9 @@ func (c *Command) scanWithRequest(ctx context.Context, buildPath *build.Path, re
 	}
 	clog.Infof(ctx, "input_deps=%q\n", inputDeps)
 
-	hashFS, err := hashfs.New(ctx, hashfs.Option{})
+	hashFS, err := hashfs.New(ctx, hashfs.Option{
+		ExecRoot: buildPath.ExecRoot,
+	})
 	if err != nil {
 		return err
 	}

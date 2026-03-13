@@ -298,8 +298,10 @@ type State struct {
 	MissingOutputs []string `protobuf:"bytes,4,rep,name=missing_outputs,json=missingOutputs,proto3" json:"missing_outputs,omitempty"`
 	// files that are used as inputs, but digest is still unknown.
 	MissingDigests []string `protobuf:"bytes,5,rep,name=missing_digests,json=missingDigests,proto3" json:"missing_digests,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// The execution root where this state was generated.
+	ExecRoot      string `protobuf:"bytes,6,opt,name=exec_root,json=execRoot,proto3" json:"exec_root,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *State) Reset() {
@@ -367,6 +369,13 @@ func (x *State) GetMissingDigests() []string {
 	return nil
 }
 
+func (x *State) GetExecRoot() string {
+	if x != nil {
+		return x.ExecRoot
+	}
+	return ""
+}
+
 var File_state_proto protoreflect.FileDescriptor
 
 const file_state_proto_rawDesc = "" +
@@ -391,13 +400,14 @@ const file_state_proto_rawDesc = "" +
 	"\x05local\x18\n" +
 	" \x01(\bR\x05local\"(\n" +
 	"\fBuildTargets\x12\x18\n" +
-	"\atargets\x18\x01 \x03(\tR\atargets\"\xea\x01\n" +
+	"\atargets\x18\x01 \x03(\tR\atargets\"\x87\x02\n" +
 	"\x05State\x12,\n" +
 	"\aentries\x18\x01 \x03(\v2\x12.siso.hashfs.EntryR\aentries\x12!\n" +
 	"\flast_checked\x18\x02 \x01(\tR\vlastChecked\x12>\n" +
 	"\rbuild_targets\x18\x03 \x01(\v2\x19.siso.hashfs.BuildTargetsR\fbuildTargets\x12'\n" +
 	"\x0fmissing_outputs\x18\x04 \x03(\tR\x0emissingOutputs\x12'\n" +
-	"\x0fmissing_digests\x18\x05 \x03(\tR\x0emissingDigestsB)Z'go.chromium.org/build/siso/hashfs/protob\x06proto3"
+	"\x0fmissing_digests\x18\x05 \x03(\tR\x0emissingDigests\x12\x1b\n" +
+	"\texec_root\x18\x06 \x01(\tR\bexecRootB)Z'go.chromium.org/build/siso/hashfs/protob\x06proto3"
 
 var (
 	file_state_proto_rawDescOnce sync.Once

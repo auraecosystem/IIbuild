@@ -695,6 +695,7 @@ func (c *Command) saveFailedTargetsAndCommand(ctx context.Context, err error, ta
 }
 
 func (c *Command) setupHashFS(ctx context.Context, buildPath *build.Path, ds build.DataSource) (*hashfs.HashFS, func([]string, error), error) {
+	c.fsopt.ExecRoot = buildPath.ExecRoot
 	c.fsopt.DataSource = ds
 	var err error
 	c.fsopt.OutputLocal, err = initOutputLocal(c.outputLocalStrategy)

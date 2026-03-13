@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "60e2fa80_ffb2c79a",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 256,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T05:40:41Z",
+      "side": 1,
+      "message": "better to fail after version is logged?",
+      "revId": "9410276cc46ba5fde94fe85cf3fd3ad0531a5ab5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e76a6762_6a7292af",
+        "filename": "siso/version/version.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 60,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T05:40:41Z",
+      "side": 1,
+      "message": "should `siso version` fail after it prints version information?",
+      "revId": "9410276cc46ba5fde94fe85cf3fd3ad0531a5ab5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0852820c_d257ab01",
+        "filename": "gong/gn/build/analysis/errors.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-13T06:05:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0982376a_085df281",
+      "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "dbb80df3_facff828",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ba3b15dc_b86f7456",
+        "filename": "gong/gn/build/analysis/errors.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-13T06:05:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dbb80df3_facff828",
+      "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a868b960_c871487a",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-03-13T02:18:34Z",
       "side": 1,
       "message": "doc comment on exported API",
+      "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0ada372_7ddba34b",
+        "filename": "gong/gn/build/analysis/import_manager.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-13T06:05:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a868b960_c871487a",
       "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -173,6 +227,24 @@
       "side": 1,
       "message": "hmm..\n\nfeel better to call it StackTraceError or so?\nand Stack or StackTrace method?",
       "parentUuid": "0f415ca3_3233df59",
+      "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "09b50039_0e882ba3",
+        "filename": "gong/ui/errors.go",
+        "patchSetId": 20
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-13T06:05:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "71dcf2c6_8fc2af2f",
       "revId": "3cf4ea62ecfff3b63cd06c7a60990eddd1af6db8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

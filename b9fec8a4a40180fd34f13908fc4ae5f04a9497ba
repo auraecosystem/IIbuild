@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d7468e63_4a012aa2",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T04:34:37Z",
+      "side": 1,
+      "message": "https://crrev.com/c/7665098",
+      "parentUuid": "73f5c87e_5572b63a",
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ae21d49a_e1b00977",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-03-12T06:59:34Z",
       "side": 1,
       "message": "Please fix this WARNING reported by Spellchecker: \"globa\" is a possible misspelling of \"global\".\n\nTo bypass Spellchecker, add a fo...\n\n\"globa\" is a possible misspelling of \"global\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER",
+      "range": {
+        "startLine": 17,
+        "startChar": 4,
+        "endLine": 17,
+        "endChar": 9
+      },
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e754cfca_8e7de12d",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T04:34:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ae21d49a_e1b00977",
       "range": {
         "startLine": 17,
         "startChar": 4,
@@ -99,6 +141,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8313bb1a_259dfe12",
+        "filename": "siso/docs/starlark_config.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T04:34:37Z",
+      "side": 1,
+      "message": "no. only android platform build.",
+      "parentUuid": "5e752522_44b64533",
+      "range": {
+        "startLine": 175,
+        "startChar": 0,
+        "endLine": 175,
+        "endChar": 23
+      },
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "69ddd277_0a6184d6",
@@ -122,6 +188,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bd3d0412_1223e6fd",
+        "filename": "siso/docs/starlark_config.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T04:34:37Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "69ddd277_0a6184d6",
+      "range": {
+        "startLine": 179,
+        "startChar": 35,
+        "endLine": 179,
+        "endChar": 36
+      },
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a435c1d4_2d51dd24",
@@ -135,6 +225,30 @@
       "writtenOn": "2026-03-12T06:55:05Z",
       "side": 1,
       "message": "I wonder if we can set the scandeps config to step rule so that we can enable clang scandeps to certain steps. Or, do we want to make it global options so that we don\u0027t need to maintain the compile targets that need clang scandeps?",
+      "range": {
+        "startLine": 181,
+        "startChar": 11,
+        "endLine": 181,
+        "endChar": 20
+      },
+      "revId": "b9fec8a4a40180fd34f13908fc4ae5f04a9497ba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "256d1b4d_9efbce96",
+        "filename": "siso/docs/starlark_config.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T04:34:37Z",
+      "side": 1,
+      "message": "There are too many targets that require `clang -M` in android platform build (~5k, few % in all targets). inputs_requiring_clang is much fewer than that, but it was still too many to maintain, so clang_scandeps (i.e. scandeps.use_clang) was introduced.",
+      "parentUuid": "a435c1d4_2d51dd24",
       "range": {
         "startLine": 181,
         "startChar": 11,

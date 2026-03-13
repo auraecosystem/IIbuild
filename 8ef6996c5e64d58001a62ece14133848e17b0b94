@@ -22,6 +22,30 @@
       },
       "revId": "8ef6996c5e64d58001a62ece14133848e17b0b94",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "50835b38_2886aa13",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 209,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T04:34:37Z",
+      "side": 0,
+      "message": "ah, yeah.\nif we preserve inputs for deps, no need to have tool_inputs.",
+      "parentUuid": "ad5ba2a9_e2b9e4cc",
+      "range": {
+        "startLine": 209,
+        "startChar": 25,
+        "endLine": 209,
+        "endChar": 35
+      },
+      "revId": "8ef6996c5e64d58001a62ece14133848e17b0b94",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

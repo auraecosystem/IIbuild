@@ -34,6 +34,24 @@
       "parentUuid": "d3344b05_7be7528c",
       "revId": "0841a84c8f18d01bcc9686849051a7e019c6bdac",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e0133337_4b134482",
+        "filename": "gong/gn/stdlib/string_split.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T07:47:28Z",
+      "side": 1,
+      "message": "well, I\u0027m not sure where is good place to go\nand why functions are defined in various packages...\nsince FunctionMap is in analysis, maybe ok as private type in analysis package?",
+      "parentUuid": "ce428080_9da9d7b8",
+      "revId": "0841a84c8f18d01bcc9686849051a7e019c6bdac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -34,6 +34,24 @@
       "parentUuid": "4255130b_9c2926ce",
       "revId": "a0cb17a147ed975fda0b127a19eb153f15902e1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ca6637e_797aa744",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-13T07:15:04Z",
+      "side": 1,
+      "message": "also note that intermediate dir is not strong enough for concurrent initialization in hashfs. e.g. https://crrev.com/c/7659465",
+      "parentUuid": "451ecd87_0b8aa7e7",
+      "revId": "a0cb17a147ed975fda0b127a19eb153f15902e1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

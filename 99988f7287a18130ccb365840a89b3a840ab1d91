@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "404e97eb_1d87c9f0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-13T00:20:33Z",
+      "side": 1,
+      "message": "I locally tried a version with sync.OnceValues, but liked it even less.",
+      "revId": "99988f7287a18130ccb365840a89b3a840ab1d91",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

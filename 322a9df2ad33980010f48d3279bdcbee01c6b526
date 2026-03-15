@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9caab3d8_705f9c45",
+        "filename": "siso/build/step.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-03-15T23:31:50Z",
+      "side": 1,
+      "message": "Nit: rather than \"used with\", \"combined with\" would be more accurate?",
+      "revId": "322a9df2ad33980010f48d3279bdcbee01c6b526",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dd08a3fa_4b18ec94",
+        "filename": "siso/docs/starlark_config.md",
+        "patchSetId": 4
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1450817
+      },
+      "writtenOn": "2026-03-15T23:31:50Z",
+      "side": 1,
+      "message": "Nit: \"specify what inputs from the ninja graph are used in addition to tool_inputs, scandeps results.\"",
+      "revId": "322a9df2ad33980010f48d3279bdcbee01c6b526",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

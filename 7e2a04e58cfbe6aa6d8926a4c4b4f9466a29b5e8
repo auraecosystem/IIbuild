@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "425d71b1_06353f86",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T08:00:56Z",
+      "side": 1,
+      "message": "ah.\n\nbetter to check path exists in https://chromium.googlesource.com/chromium/src/+/refs/heads/main/build/config/siso/clang_linux.star#56 etc\nbefore defining filegroups?",
+      "revId": "7e2a04e58cfbe6aa6d8926a4c4b4f9466a29b5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "87bbcb7a_ad970a73",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T08:00:56Z",
+      "side": 1,
+      "message": "not sure it\u0027s good to create vritual dir entry for this case.\n\nintermediate dir for missing leaf may be fs.ErrNotExist, not virtual dir?",
+      "revId": "7e2a04e58cfbe6aa6d8926a4c4b4f9466a29b5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "61af9d8f_41f0eb20",
+        "filename": "siso/hashfs/nextdir_race_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T08:00:56Z",
+      "side": 1,
+      "message": "t.Context()",
+      "revId": "7e2a04e58cfbe6aa6d8926a4c4b4f9466a29b5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

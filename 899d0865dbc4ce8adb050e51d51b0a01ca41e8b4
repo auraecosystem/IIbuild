@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "38e4aad5_71c052ed",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 239,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T08:39:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "83c6c9db_090d56ad",
+      "range": {
+        "startLine": 239,
+        "startChar": 0,
+        "endLine": 239,
+        "endChar": 60
+      },
+      "revId": "899d0865dbc4ce8adb050e51d51b0a01ca41e8b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d37129c6_cb0496ef",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cb4bb880_37e17db4",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 246,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T08:39:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d37129c6_cb0496ef",
+      "range": {
+        "startLine": 246,
+        "startChar": 0,
+        "endLine": 246,
+        "endChar": 47
+      },
+      "revId": "899d0865dbc4ce8adb050e51d51b0a01ca41e8b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a3fbde7f_012c1104",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-03-16T08:36:52Z",
       "side": 1,
       "message": "nit: this change isn\u0027t necessary in this CL.",
+      "range": {
+        "startLine": 271,
+        "startChar": 0,
+        "endLine": 271,
+        "endChar": 55
+      },
+      "revId": "899d0865dbc4ce8adb050e51d51b0a01ca41e8b4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "862ac20b_a021b2cf",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 271,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T08:39:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a3fbde7f_012c1104",
       "range": {
         "startLine": 271,
         "startChar": 0,

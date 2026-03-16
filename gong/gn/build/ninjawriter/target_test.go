@@ -106,7 +106,7 @@ build obj/base/app: link obj/base/main.o obj/foo/libfoo.o
 					},
 				},
 			},
-			want: `output_extension = .rlib
+	want: `output_extension = .rlib
 output_dir = obj
 target_output_name = libfoo
 target_out_dir = obj
@@ -117,6 +117,27 @@ build obj/libfoo.rlib: rust_rlib ../../src/lib.rs | obj/bar/libbar.rlib
   externs = --extern bar=obj/bar/libbar.rlib
   rustdeps = -Ldependency=obj/bar
   rustflags = -Cdebuginfo=2
+`,
+		},
+		{
+			name: "escaping",
+			actions: []graph.RunToolAction{
+				{
+					Tool:   "copy",
+					Source: mustFile(t, "//src/file with spaces.txt"),
+					Inputs: []fs.SourceFile{
+						mustFile(t, "//src/file with spaces.txt"),
+					},
+					Output: mustOutputPath(t, mustSourceDir(t, "//out/Default/"), "obj/out file with spaces.txt"),
+					Expansions: map[string]string{},
+				},
+			},
+			want: `output_extension = .txt
+output_dir = obj
+target_output_name = out$ file$ with$ spaces
+target_out_dir = obj
+
+build obj/out$ file$ with$ spaces.txt: copy ../../src/file$ with$ spaces.txt
 `,
 		},
 	}

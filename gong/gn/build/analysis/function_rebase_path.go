@@ -8,12 +8,36 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"strings"
 
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
 )
+
+// Port of C++ GN's logic to determine whether inputs to rebase_path() look like a directory.
+func valueLooksLikeDir(value string) bool {
+	if value == "" {
+		return true
+	}
+
+	// Count the number of dots at the end of the string.
+	numDots := 0
+	valLen := len(value)
+	for numDots < valLen && value[valLen-numDots-1] == '.' {
+		numDots++
+	}
+
+	if numDots == valLen {
+		return true // String is all dots.
+	}
+
+	// String is a slash followed by 0 or more dots.
+	if value[valLen-numDots-1] == '/' {
+		return true
+	}
+
+	return false
+}
 
 type rebasePathFunction struct{}
 
@@ -133,9 +157,7 @@ func (rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode
 	case *resolve.StringValue:
 		path := v.RawGNString()
 		if !fs.IsPathSourceAbsolute(path) && !filepath.IsAbs(path) {
-			// TODO: this is a really rudimentary check. we probably need to switch to something like ValueLooksLikeDir.
-			// https://source.chromium.org/gn/gn/+/main:src/gn/function_rebase_path.cc;l=69;drc=ab32747ae7a399c57b04280f38e49b8fdf237a8a
-			if strings.HasSuffix(path, "/") {
+			if valueLooksLikeDir(path) {
 				sourceDir, err := ctx.sourceDir.ResolveRelativeDir(path)
 				if err != nil {
 					return nil, err

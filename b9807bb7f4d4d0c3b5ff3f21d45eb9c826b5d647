@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b8472983_58aec61a",
+        "filename": "gong/gn/build/analysis/function_rebase_path.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-16T08:56:44Z",
+      "side": 1,
+      "message": "In hindsight maybe `looksLikeDir` would have been a better name.",
+      "range": {
+        "startLine": 51,
+        "startChar": 4,
+        "endLine": 51,
+        "endChar": 21
+      },
+      "revId": "b9807bb7f4d4d0c3b5ff3f21d45eb9c826b5d647",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

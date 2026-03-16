@@ -72,6 +72,52 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "56c7136a_dcd66e42",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 249,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-16T01:51:01Z",
+      "side": 1,
+      "message": "same here.",
+      "range": {
+        "startLine": 237,
+        "startChar": 0,
+        "endLine": 249,
+        "endChar": 47
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "943b5705_061f4297",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 328,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-16T01:51:01Z",
+      "side": 1,
+      "message": "Can\u0027t this change be included in the next CL? https://crrev.com/c/7637345",
+      "range": {
+        "startLine": 273,
+        "startChar": 0,
+        "endLine": 328,
+        "endChar": 2
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "8d5e1c44_1d3a6e1b",
         "filename": "siso/docs/starlark_config.md",
         "patchSetId": 2

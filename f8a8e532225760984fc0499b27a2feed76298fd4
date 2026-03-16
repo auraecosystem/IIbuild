@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d14bca33_ecca12b5",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-16T00:56:12Z",
+      "side": 1,
+      "message": "Should this return be outside of the if block",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 17
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b893ab31_c9adc9f8",
+        "filename": "siso/build/ninjabuild/path_filter_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-16T00:56:12Z",
+      "side": 1,
+      "message": "Let\u0027s have at least one test that have both includes and excludes to test the interaction between them.",
+      "range": {
+        "startLine": 9,
+        "startChar": 5,
+        "endLine": 9,
+        "endChar": 19
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

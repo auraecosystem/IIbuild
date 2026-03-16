@@ -72,6 +72,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f4650d54_8ac9528a",
+        "filename": "siso/build/ninjabuild/path_filter_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-16T01:53:16Z",
+      "side": 1,
+      "message": "+1 \n\nIt\u0027s also better to have a test only with excludes, too.",
+      "parentUuid": "b893ab31_c9adc9f8",
+      "range": {
+        "startLine": 9,
+        "startChar": 5,
+        "endLine": 9,
+        "endChar": 19
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "56c7136a_dcd66e42",
         "filename": "siso/build/ninjabuild/step_config.go",
         "patchSetId": 2

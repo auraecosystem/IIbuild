@@ -6,6 +6,7 @@ package analysis
 
 import (
 	"errors"
+	"path/filepath"
 	"testing"
 
 	"go.chromium.org/build/gong/gn/build/environment"
@@ -21,7 +22,7 @@ func TestRebasePathFunction(t *testing.T) {
 		name    string
 		args    []resolve.Value
 		curDir  fs.SourceDir
-		want    string
+		want    func(rootPath string) string
 		wantErr any
 	}{
 		{
@@ -30,7 +31,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//foo/bar.txt"),
 				resolve.NewOriginlessStringValue("//foo/"),
 			},
-			want: "bar.txt",
+			want: func(rootPath string) string { return "bar.txt" },
 		},
 		{
 			name: "source-absolute up one level",
@@ -38,7 +39,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//foo/bar.txt"),
 				resolve.NewOriginlessStringValue("//baz/"),
 			},
-			want: "../foo/bar.txt",
+			want: func(rootPath string) string { return "../foo/bar.txt" },
 		},
 		{
 			name: "directory path",
@@ -46,7 +47,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//foo/bar/"),
 				resolve.NewOriginlessStringValue("//baz/"),
 			},
-			want: "../foo/bar/",
+			want: func(rootPath string) string { return "../foo/bar/" },
 		},
 		{
 			name: "new_base is a file",
@@ -58,7 +59,7 @@ func TestRebasePathFunction(t *testing.T) {
 			// To reproduce, in function_rebase_path_unittest.cc, add the following:
 			//     EXPECT_EQ("../../foo/bar.txt", RebaseOne(scope, "//foo/bar.txt", "//baz/qux.txt", "."));
 			// Adding such a test should pass.
-			want: "../../foo/bar.txt",
+			want: func(rootPath string) string { return "../../foo/bar.txt" },
 		},
 		{
 			name:    "too few args",
@@ -97,7 +98,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("."),
 			},
 			curDir: mustDir(t, "//gn/"),
-			want:   `["../../gn/foo.txt", "../../gn/bar.txt"]`,
+			want:   func(rootPath string) string { return `["../../gn/foo.txt", "../../gn/bar.txt"]` },
 		},
 		{
 			name: "relative input",
@@ -106,7 +107,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//foo/"),
 			},
 			curDir: mustDir(t, "//"),
-			want:   "bar.txt",
+			want:   func(rootPath string) string { return "bar.txt" },
 		},
 		{
 			name: "relative input with non-root curDir",
@@ -115,15 +116,32 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//"),
 			},
 			curDir: mustDir(t, "//foo/"),
-			want:   "foo/bar.txt",
+			want:   func(rootPath string) string { return "foo/bar.txt" },
 		},
 		{
-			name: "empty new_base not implemented",
+			name: "empty new_base converts to system-absolute file",
 			args: []resolve.Value{
 				resolve.NewOriginlessStringValue("//foo/bar.txt"),
 				resolve.NewOriginlessStringValue(""),
 			},
-			wantErr: &NotImplementedError{},
+			want: func(rootPath string) string { return filepath.Join(rootPath, "foo", "bar.txt") },
+		},
+		{
+			name: "empty new_base converts to system-absolute directory",
+			args: []resolve.Value{
+				resolve.NewOriginlessStringValue("//foo/bar/"),
+				resolve.NewOriginlessStringValue(""),
+			},
+			want: func(rootPath string) string { return filepath.Join(rootPath, "foo", "bar") },
+		},
+		{
+			name: "empty new_base relative path",
+			args: []resolve.Value{
+				resolve.NewOriginlessStringValue("bar.txt"),
+				resolve.NewOriginlessStringValue(""),
+			},
+			curDir: mustDir(t, "//foo/"),
+			want:   func(rootPath string) string { return filepath.Join(rootPath, "foo", "bar.txt") },
 		},
 		{
 			name: "relative new_base",
@@ -132,7 +150,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("baz/"),
 			},
 			curDir: mustDir(t, "//"),
-			want:   "../foo/bar.txt",
+			want:   func(rootPath string) string { return "../foo/bar.txt" },
 		},
 		{
 			name: "relative new_base with non-root curDir",
@@ -141,7 +159,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("."),
 			},
 			curDir: mustDir(t, "//baz/"),
-			want:   "../foo/bar.txt",
+			want:   func(rootPath string) string { return "../foo/bar.txt" },
 		},
 		{
 			name: "relative input and new_base with non-root curDir",
@@ -150,7 +168,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("."),
 			},
 			curDir: mustDir(t, "//foo/bar/"),
-			want:   "sub/file.txt",
+			want:   func(rootPath string) string { return "sub/file.txt" },
 		},
 		{
 			name: "directory path with non-root curDir",
@@ -159,7 +177,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//"),
 			},
 			curDir: mustDir(t, "//foo/"),
-			want:   "foo/sub/dir/",
+			want:   func(rootPath string) string { return "foo/sub/dir/" },
 		},
 		{
 			name: "relative input dot",
@@ -168,7 +186,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//"),
 			},
 			curDir: mustDir(t, "//foo/"),
-			want:   "foo/",
+			want:   func(rootPath string) string { return "foo/" },
 		},
 		{
 			name: "relative input double dot",
@@ -177,7 +195,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//"),
 			},
 			curDir: mustDir(t, "//foo/bar/"),
-			want:   "foo/",
+			want:   func(rootPath string) string { return "foo/" },
 		},
 		{
 			name: "relative input path with dot",
@@ -186,7 +204,7 @@ func TestRebasePathFunction(t *testing.T) {
 				resolve.NewOriginlessStringValue("//"),
 			},
 			curDir: mustDir(t, "//foo/"),
-			want:   "foo/sub/",
+			want:   func(rootPath string) string { return "foo/sub/" },
 		},
 		{
 			name: "relative input empty string",
@@ -199,9 +217,10 @@ func TestRebasePathFunction(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
+			settings := NewSettings(&environment.BuildSettings{RootPath: "/C:/fake/root"})
 			scope := resolve.NewScope(
 				&scopeContext{
-					settings:  NewSettings(&environment.BuildSettings{}),
+					settings:  settings,
 					sourceDir: tc.curDir,
 				},
 				nil,
@@ -235,8 +254,8 @@ func TestRebasePathFunction(t *testing.T) {
 				return
 			}
 
-			if tc.want != got.RawGNString() {
-				t.Errorf("Run(...) got %q; want %q", got.RawGNString(), tc.want)
+			if tc.want != nil && tc.want(settings.buildSettings.RootPath) != got.RawGNString() {
+				t.Errorf("Run(...) got %q; want %q", got.RawGNString(), tc.want(settings.buildSettings.RootPath))
 			}
 		})
 	}

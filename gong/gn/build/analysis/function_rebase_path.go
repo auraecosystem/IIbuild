@@ -46,6 +46,24 @@ func rebaseOnePath(ctx *scopeContext, path string, destDir fs.SourceDir) (resolv
 	return resolve.NewOriginlessStringValue(rebased), nil
 }
 
+func systemAbsoluteOnePath(ctx *scopeContext, path string) (resolve.Value, error) {
+	var rebased string
+	if valueLooksLikeDir(path) {
+		sourceDir, err := ctx.sourceDir.ResolveRelativeDir(path)
+		if err != nil {
+			return nil, err
+		}
+		rebased = ctx.settings.buildSettings.FullDirPath(sourceDir)
+	} else {
+		sourceFile, err := ctx.sourceDir.ResolveRelativeFile(path)
+		if err != nil {
+			return nil, err
+		}
+		rebased = ctx.settings.buildSettings.FullPath(sourceFile)
+	}
+	return resolve.NewOriginlessStringValue(rebased), nil
+}
+
 type rebasePathFunction struct{}
 
 func (rebasePathFunction) IsTarget() bool { return false }
@@ -165,21 +183,24 @@ func (rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode
 		}
 		newBase = val.RawGNString()
 	}
-	if newBase == "" {
-		return nil, NotImplementedError{OriginFunction: resolve.OriginFunction{Call: call}, what: "empty new_base in rebase_path"}
+
+	if newBase != "" {
+		if !fs.IsPathSourceAbsolute(newBase) && !filepath.IsAbs(newBase) {
+			// TODO: scope knows curDir now, need to implement support for using it in this param.
+			fmt.Fprintf(os.Stderr, "warn: relative new_base in rebase_path is not correctly implemented yet. this will be treated as relative to //.\n")
+		}
+		destDir, err := ctx.sourceDir.ResolveRelativeDir(newBase)
+		if err != nil {
+			return nil, err
+		}
+		return rebaseInputToDir(ctx, args[0], destDir)
 	}
 
-	destDir, err := ctx.sourceDir.ResolveRelativeDir(newBase)
-	if err != nil {
-		return nil, err
-	}
+	return rebaseInputToSystemAbsolute(ctx, args[0])
+}
 
-	if !fs.IsPathSourceAbsolute(newBase) && !filepath.IsAbs(newBase) {
-		// TODO: scope knows curDir now, need to implement support for using it in this param.
-		fmt.Fprintf(os.Stderr, "warn: relative new_base in rebase_path is not correctly implemented yet. this will be treated as relative to //.\n")
-	}
-
-	switch v := args[0].(type) {
+func rebaseInputToDir(ctx *scopeContext, input resolve.Value, destDir fs.SourceDir) (resolve.Value, error) {
+	switch v := input.(type) {
 	case *resolve.ListValue:
 		listResult := make([]resolve.Value, 0, v.Len())
 		for item := range v.Values() {
@@ -200,9 +221,32 @@ func (rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode
 		return rebaseOnePath(ctx, v.RawGNString(), destDir)
 
 	default:
-		return nil, resolve.TypeError{
-			Value: v,
-			Msg:   "rebase_path requires a list or a string.",
+		return nil, resolve.TypeError{Value: v, Msg: "rebase_path requires a list or a string."}
+	}
+}
+
+func rebaseInputToSystemAbsolute(ctx *scopeContext, input resolve.Value) (resolve.Value, error) {
+	switch v := input.(type) {
+	case *resolve.ListValue:
+		listResult := make([]resolve.Value, 0, v.Len())
+		for item := range v.Values() {
+			sv, err := resolve.AsValue[*resolve.StringValue](item)
+			if err != nil {
+				return nil, err
+			}
+			converted, err := systemAbsoluteOnePath(ctx, sv.RawGNString())
+			if err != nil {
+				return nil, err
+			}
+			listResult = append(listResult, converted)
 		}
+		// TODO: Implement NewListValueAt to attach origin to list values if needed.
+		return resolve.NewOriginlessListValue(listResult), nil
+
+	case *resolve.StringValue:
+		return systemAbsoluteOnePath(ctx, v.RawGNString())
+
+	default:
+		return nil, resolve.TypeError{Value: v, Msg: "rebase_path requires a list or a string."}
 	}
 }

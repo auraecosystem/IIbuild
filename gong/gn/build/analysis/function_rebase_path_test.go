@@ -18,11 +18,13 @@ import (
 func TestRebasePathFunction(t *testing.T) {
 	f := rebasePathFunction{}
 	for _, tc := range []struct {
-		name    string
-		args    []resolve.Value
-		curDir  fs.SourceDir
-		want    string
-		wantErr any
+		name       string
+		args       []resolve.Value
+		curDir     fs.SourceDir
+		buildDir   fs.SourceDir
+		sourceRoot string
+		want       string
+		wantErr    any
 	}{
 		{
 			name: "source-absolute paths",
@@ -118,12 +120,47 @@ func TestRebasePathFunction(t *testing.T) {
 			want:   "foo/bar.txt",
 		},
 		{
-			name: "empty new_base not implemented",
+			name: "empty new_base with system-absolute path",
 			args: []resolve.Value{
 				resolve.NewOriginlessStringValue("//foo/bar.txt"),
 				resolve.NewOriginlessStringValue(""),
 			},
-			wantErr: &NotImplementedError{},
+			sourceRoot: "/path/to/src",
+			want:       "/path/to/src/foo/bar.txt",
+		},
+		{
+			name: "empty new_base with current_base",
+			args: []resolve.Value{
+				resolve.NewOriginlessStringValue("foo.txt"),
+				resolve.NewOriginlessStringValue(""),
+				resolve.NewOriginlessStringValue("//baz/"),
+			},
+			sourceRoot: "/path/to/src",
+			want:       "/path/to/src/baz/foo.txt",
+		},
+		{
+			name: "system absolute to-dir",
+			args: []resolve.Value{
+				resolve.NewOriginlessStringValue("foo/"),
+				resolve.NewOriginlessStringValue("//"),
+				resolve.NewOriginlessStringValue("/ssd/out/Debug"),
+			},
+			curDir:     mustDir(t, "//"),
+			buildDir:   mustDir(t, "/ssd/out/Debug/"),
+			sourceRoot: "/hdd/src",
+			want:       "../../ssd/out/Debug/foo/",
+		},
+		{
+			name: "system absolute from-dir",
+			args: []resolve.Value{
+				resolve.NewOriginlessStringValue("foo/"),
+				resolve.NewOriginlessStringValue("/ssd/out/Debug"),
+				resolve.NewOriginlessStringValue("//"),
+			},
+			curDir:     mustDir(t, "//"),
+			buildDir:   mustDir(t, "/ssd/out/Debug/"),
+			sourceRoot: "/hdd/src",
+			want:       "../../../hdd/src/foo/",
 		},
 		{
 			name: "relative new_base",
@@ -201,7 +238,10 @@ func TestRebasePathFunction(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			scope := resolve.NewScope(
 				&scopeContext{
-					settings:  NewSettings(&environment.BuildSettings{}),
+					settings: NewSettings(&environment.BuildSettings{
+						RootPath: tc.sourceRoot,
+						BuildDir: tc.buildDir,
+					}),
 					sourceDir: tc.curDir,
 				},
 				nil,

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1d75ce14_c8f91edf",
+        "filename": "gong/gn/build/analysis/function_rebase_path.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-16T05:57:05Z",
+      "side": 1,
+      "message": "Kick out all dots with TrimString, and check the last element of it?",
+      "range": {
+        "startLine": 24,
+        "startChar": 1,
+        "endLine": 28,
+        "endChar": 2
+      },
+      "revId": "cac7570e50c1f0ea05c558e37b20e17449a6f033",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -5,8 +5,6 @@
 package analysis
 
 import (
-	"fmt"
-	"os"
 	"path/filepath"
 	"strings"
 
@@ -14,6 +12,98 @@ import (
 	"go.chromium.org/build/gong/gn/parse"
 	"go.chromium.org/build/gong/gn/resolve"
 )
+
+// We want the output to match the input in terms of ending in a slash or not.
+// Through all the transformations, these can get added or removed in various
+// cases.
+func makeSlashEndingMatchInput(input string, output *string) {
+	if strings.HasSuffix(input, "/") {
+		if !strings.HasSuffix(*output, "/") { // Preserve same slash type as input.
+			*output = *output + string(input[len(input)-1])
+		}
+	} else {
+		if strings.HasSuffix(*output, "/") {
+			*output = (*output)[:len(*output)-1]
+		}
+	}
+}
+
+// Returns true if the given value looks like a directory, otherwise we'll
+// assume it's a file.
+func valueLooksLikeDir(value string) bool {
+	if value == "" {
+		return true
+	}
+
+	// Count the number of dots at the end of the string.
+	numDots := 0
+	valLen := len(value)
+	for numDots < valLen && value[valLen-numDots-1] == '.' {
+		numDots++
+	}
+
+	if numDots == valLen {
+		return true // String is all dots.
+	}
+
+	// String is a slash followed by 0 or more dots.
+	// We only check for forward slash because Gong/GN paths use forward slashes.
+	if value[valLen-numDots-1] == '/' {
+		return true
+	}
+
+	return false
+}
+
+func convertOneToSystemAbsolute(ctx *scopeContext, call *parse.FunctionCallNode, input string, fromDir fs.SourceDir) (resolve.Value, error) {
+	looksLikeDir := valueLooksLikeDir(input)
+
+	var systemPath string
+	if looksLikeDir {
+		resolvedDir, err := fromDir.ResolveRelativeDir(input)
+		if err != nil {
+			return nil, err
+		}
+		systemPath = filepath.ToSlash(filepath.Join(ctx.settings.buildSettings.RootPath, resolvedDir.Path()))
+	} else {
+		resolvedFile, err := fromDir.ResolveRelativeFile(input)
+		if err != nil {
+			return nil, err
+		}
+		systemPath = filepath.ToSlash(filepath.Join(ctx.settings.buildSettings.RootPath, resolvedFile.Filename()))
+	}
+
+	makeSlashEndingMatchInput(input, &systemPath)
+	return resolve.NewStringValueAt(call, systemPath), nil
+}
+
+func convertOneToRelativePath(ctx *scopeContext, call *parse.FunctionCallNode, input string, fromDir fs.SourceDir, destDir fs.SourceDir) (resolve.Value, error) {
+	looksLikeDir := valueLooksLikeDir(input)
+
+	var result string
+	if looksLikeDir {
+		resolvedDir, err := fromDir.ResolveRelativeDir(input)
+		if err != nil {
+			return nil, err
+		}
+		result, err = fs.RebasePath(resolvedDir.Path(), destDir, ctx.settings.buildSettings.RootPath)
+		if err != nil {
+			return nil, err
+		}
+		makeSlashEndingMatchInput(input, &result)
+	} else {
+		resolvedFile, err := fromDir.ResolveRelativeFile(input)
+		if err != nil {
+			return nil, err
+		}
+		result, err = fs.RebasePath(resolvedFile.Filename(), destDir, ctx.settings.buildSettings.RootPath)
+		if err != nil {
+			return nil, err
+		}
+	}
+
+	return resolve.NewStringValueAt(call, result), nil
+}
 
 type rebasePathFunction struct{}
 
@@ -126,56 +216,69 @@ func (rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode
 		}
 	}
 
-	switch v := args[0].(type) {
-	case *resolve.ListValue:
-		return nil, NotImplementedError{OriginFunction: resolve.OriginFunction{Call: call}, what: "list input in rebase_path is not implemented yet."}
-
-	case *resolve.StringValue:
-		path := v.RawGNString()
-		if !fs.IsPathSourceAbsolute(path) && !filepath.IsAbs(path) {
-			// TODO: this is a really rudimentary check. we probably need to switch to something like ValueLooksLikeDir.
-			// https://source.chromium.org/gn/gn/+/main:src/gn/function_rebase_path.cc;l=69;drc=ab32747ae7a399c57b04280f38e49b8fdf237a8a
-			if strings.HasSuffix(path, "/") {
-				sourceDir, err := ctx.sourceDir.ResolveRelativeDir(path)
-				if err != nil {
-					return nil, err
-				}
-				path = sourceDir.Path()
-			} else {
-				sourceFile, err := ctx.sourceDir.ResolveRelativeFile(path)
-				if err != nil {
-					return nil, err
-				}
-				path = sourceFile.Filename()
-			}
+	// To path.
+	convertToSystemAbsolute := true
+	var toDir fs.SourceDir
+	currentDir := ctx.sourceDir
+	if len(args) > 1 {
+		val, err := resolve.AsValue[*resolve.StringValue](args[1])
+		if err != nil {
+			return nil, err
 		}
-
-		var newBase string
-		if len(args) >= 2 {
-			val, err := resolve.AsValue[*resolve.StringValue](args[1])
+		newBase := val.RawGNString()
+		if newBase != "" {
+			toDir, err = currentDir.ResolveRelativeDir(newBase)
 			if err != nil {
 				return nil, err
 			}
-			newBase = val.RawGNString()
+			convertToSystemAbsolute = false
 		}
-		if newBase == "" {
-			return nil, NotImplementedError{OriginFunction: resolve.OriginFunction{Call: call}, what: "empty new_base in rebase_path"}
-		}
+	}
 
-		destDir, err := ctx.sourceDir.ResolveRelativeDir(newBase)
+	// From path.
+	var fromDir fs.SourceDir
+	if len(args) > 2 {
+		val, err := resolve.AsValue[*resolve.StringValue](args[2])
 		if err != nil {
 			return nil, err
 		}
-
-		if !fs.IsPathSourceAbsolute(newBase) && !filepath.IsAbs(newBase) {
-			// TODO: scope knows curDir now, need to implement support for using it in this param.
-			fmt.Fprintf(os.Stderr, "warn: relative new_base in rebase_path is not correctly implemented yet. this will be treated as relative to //.\n")
-		}
-		rebased, err := fs.RebasePath(path, destDir, ctx.settings.buildSettings.RootPath)
+		fromDir, err = currentDir.ResolveRelativeDir(val.RawGNString())
 		if err != nil {
 			return nil, err
 		}
-		return resolve.NewOriginlessStringValue(rebased), nil
+	} else {
+		fromDir = currentDir
+	}
+
+	switch v := args[0].(type) {
+	case *resolve.ListValue:
+		listResult := []resolve.Value{}
+		for item := range v.Values() {
+			sv, err := resolve.AsValue[*resolve.StringValue](item)
+			if err != nil {
+				return nil, err
+			}
+			
+			var res resolve.Value
+			if convertToSystemAbsolute {
+				res, err = convertOneToSystemAbsolute(ctx, call, sv.RawGNString(), fromDir)
+			} else {
+				res, err = convertOneToRelativePath(ctx, call, sv.RawGNString(), fromDir, toDir)
+			}
+			
+			if err != nil {
+				return nil, err
+			}
+			listResult = append(listResult, res)
+		}
+		// TODO: Implement NewListValueAt to attach origin to list values if needed.
+		return resolve.NewOriginlessListValue(listResult), nil
+
+	case *resolve.StringValue:
+		if convertToSystemAbsolute {
+			return convertOneToSystemAbsolute(ctx, call, v.RawGNString(), fromDir)
+		}
+		return convertOneToRelativePath(ctx, call, v.RawGNString(), fromDir, toDir)
 
 	default:
 		return nil, resolve.TypeError{

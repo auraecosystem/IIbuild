@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6f684305_509d1098",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T06:14:50Z",
+      "side": 1,
+      "message": "could be, but it won\u0027t be in step_config json, so need to set name before calling filter, so not worth?",
+      "parentUuid": "43763773_1984b011",
+      "range": {
+        "startLine": 34,
+        "startChar": 50,
+        "endLine": 34,
+        "endChar": 61
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d14bca33_ecca12b5",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-03-16T00:56:12Z",
       "side": 1,
       "message": "Should this return be outside of the if block",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 17
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "73544940_49ffe320",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T06:14:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d14bca33_ecca12b5",
       "range": {
         "startLine": 42,
         "startChar": 0,
@@ -140,6 +188,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "12e02619_41172706",
+        "filename": "siso/build/ninjabuild/path_filter_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T06:14:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f4650d54_8ac9528a",
+      "range": {
+        "startLine": 9,
+        "startChar": 5,
+        "endLine": 9,
+        "endChar": 19
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "56c7136a_dcd66e42",
@@ -153,6 +225,30 @@
       "writtenOn": "2026-03-16T01:51:01Z",
       "side": 1,
       "message": "same here.",
+      "range": {
+        "startLine": 237,
+        "startChar": 0,
+        "endLine": 249,
+        "endChar": 47
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "922bc8e5_6a67abb2",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 249,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T06:14:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "56c7136a_dcd66e42",
       "range": {
         "startLine": 237,
         "startChar": 0,
@@ -186,6 +282,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e503b039_b4aa50c8",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 328,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T06:14:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "943b5705_061f4297",
+      "range": {
+        "startLine": 273,
+        "startChar": 0,
+        "endLine": 328,
+        "endChar": 2
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8d5e1c44_1d3a6e1b",
@@ -199,6 +319,30 @@
       "writtenOn": "2026-03-16T01:47:22Z",
       "side": 1,
       "message": "The documentation for `excludes` and `includes` is a bit hard to follow. To make it clearer, I suggest replacing lines 203-212 with the text below:\n\n```markdown\n* `excludes`: A list of glob patterns. Any input path that matches a pattern in this list is excluded. `excludes` are processed before `includes`.\n* `includes`: An optional list of glob patterns that specifies which inputs to include.\n  * If `includes` is not specified or is empty, all inputs not excluded by `excludes` are included.\n  * If `includes` is specified, an input is included only if it matches a pattern in `includes` (and is not excluded by `excludes`).\n* `glob pattern`:\n  * If a pattern contains `/`, it is matched against the full path of an input.\n  * Otherwise, the pattern is matched against the basename of the input\u0027s path.\n  * The matching logic is equivalent to Go\u0027s [path.Match](https://pkg.go.dev/path#Match).\n```",
+      "range": {
+        "startLine": 203,
+        "startChar": 0,
+        "endLine": 203,
+        "endChar": 0
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "16d7b0ed_cb3ad879",
+        "filename": "siso/docs/starlark_config.md",
+        "patchSetId": 2
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-16T06:14:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8d5e1c44_1d3a6e1b",
       "range": {
         "startLine": 203,
         "startChar": 0,

@@ -150,6 +150,33 @@ func TestRebasePathFunction(t *testing.T) {
 			curDir: mustDir(t, "//foo/"),
 			want:   "foo/sub/dir/",
 		},
+		{
+			name: "relative input dot",
+			args: []resolve.Value{
+				resolve.NewOriginlessStringValue("."),
+				resolve.NewOriginlessStringValue("//"),
+			},
+			curDir: mustDir(t, "//foo/"),
+			want:   "foo/",
+		},
+		{
+			name: "relative input double dot",
+			args: []resolve.Value{
+				resolve.NewOriginlessStringValue(".."),
+				resolve.NewOriginlessStringValue("//"),
+			},
+			curDir: mustDir(t, "//foo/bar/"),
+			want:   "foo/",
+		},
+		{
+			name: "relative input path with dot",
+			args: []resolve.Value{
+				resolve.NewOriginlessStringValue("sub/."),
+				resolve.NewOriginlessStringValue("//"),
+			},
+			curDir: mustDir(t, "//foo/"),
+			want:   "foo/sub/",
+		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			scope := resolve.NewScope(

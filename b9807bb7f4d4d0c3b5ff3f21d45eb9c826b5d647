@@ -46,6 +46,30 @@
       },
       "revId": "b9807bb7f4d4d0c3b5ff3f21d45eb9c826b5d647",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7dcfc43a_91a8b6d4",
+        "filename": "gong/gn/build/analysis/function_rebase_path.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-16T09:06:20Z",
+      "side": 1,
+      "message": "There\u0027s still more incremental work to do on rebase_path to bring it to full feature parity so I\u0027ll do it in a followup",
+      "parentUuid": "4647f5d3_581a0682",
+      "range": {
+        "startLine": 51,
+        "startChar": 4,
+        "endLine": 51,
+        "endChar": 21
+      },
+      "revId": "b9807bb7f4d4d0c3b5ff3f21d45eb9c826b5d647",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

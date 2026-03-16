@@ -47,6 +47,52 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2556706c_c8d3f05a",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-16T02:03:18Z",
+      "side": 1,
+      "message": "Btw, what is the use case of \"*\" pattern? If it\u0027s for includes, we don\u0027t need to specify patterns at all. If it\u0027s for excludes, indirect inputs aren\u0027t necessary at all.",
+      "range": {
+        "startLine": 67,
+        "startChar": 5,
+        "endLine": 67,
+        "endChar": 15
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b64e0cdf_f081a034",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-16T02:03:18Z",
+      "side": 1,
+      "message": "Hmm, this error is discarded silently. Should it make the build fail?",
+      "range": {
+        "startLine": 95,
+        "startChar": 0,
+        "endLine": 96,
+        "endChar": 11
+      },
+      "revId": "f8a8e532225760984fc0499b27a2feed76298fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b893ab31_c9adc9f8",

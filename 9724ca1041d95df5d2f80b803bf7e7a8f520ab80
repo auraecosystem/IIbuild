@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0fcf2c0a_d2e83ebe",
+        "filename": "gong/gn/build/analysis/function_rebase_path.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-17T09:17:14Z",
+      "side": 1,
+      "message": "Maybe \"and\" + \"else if\"? So merge first 2 ifs with and, and second will be else if.",
+      "range": {
+        "startLine": 28,
+        "startChar": 1,
+        "endLine": 31,
+        "endChar": 3
+      },
+      "revId": "9724ca1041d95df5d2f80b803bf7e7a8f520ab80",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

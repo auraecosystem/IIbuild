@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ff690f05_5bd1c029",
+        "filename": "gong/gn/build/ninjawriter/phony.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-17T08:15:06Z",
+      "side": 1,
+      "message": "strings.Count(\"//foo\", \"/\") is not 3?\nwhat `strings.Count(dirString, \"/\") \u003d\u003d 3` mean here?",
+      "revId": "95933a29c4cca2222b1c5a4071849cdde91a7a87",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

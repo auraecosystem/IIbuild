@@ -16,6 +16,23 @@
       "message": "@ukai@google.com Anything else looks blocking?",
       "revId": "b67b5ee3b4c9f74d4ca52db4653c229d1abeb3f7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1e1b7c9a_e42205cf",
+        "filename": "gong/gn/build/analysis/errors.go",
+        "patchSetId": 25
+      },
+      "lineNbr": 180,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-17T05:01:38Z",
+      "side": 1,
+      "message": "need to create clone?\n\nret.stack \u003d slices.Concat(ret.stack, []error{err})\n?",
+      "revId": "b67b5ee3b4c9f74d4ca52db4653c229d1abeb3f7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

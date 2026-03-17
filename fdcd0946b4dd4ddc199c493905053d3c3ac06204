@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3aeaef5f_a215ee46",
+        "filename": "gong/gn/build/ninjawriter/phony.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-17T08:21:35Z",
+      "side": 1,
+      "message": "so, prefix\u003d\"//\" and suffix\u003d\"/\" for shortName?\nnot for \"//foo/bar\"?\nand not want to include \"//foo/bar/\" ?",
+      "revId": "fdcd0946b4dd4ddc199c493905053d3c3ac06204",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

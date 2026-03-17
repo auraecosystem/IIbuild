@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa10b3a9_cfea4593",
+        "filename": "gong/gn/build/analysis/errors.go",
+        "patchSetId": 26
+      },
+      "lineNbr": 180,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-17T06:37:05Z",
+      "side": 1,
+      "message": "better to comment why we can\u0027t use `ret.stack \u003d append(ret.stack, err)` here?",
+      "revId": "4cf411aca3041cbda851f1bbf16c0170ddefcbb6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

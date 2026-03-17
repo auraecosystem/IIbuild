@@ -52,6 +52,24 @@
       "parentUuid": "e8463406_ad629c50",
       "revId": "fdcd0946b4dd4ddc199c493905053d3c3ac06204",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4e09bf06_6b108f87",
+        "filename": "gong/gn/build/ninjawriter/phony.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-17T08:35:47Z",
+      "side": 1,
+      "message": "Oops //foo/bar would be `Label{Dir: //foo/, Name: bar}`\n\nBut would still be ineligible\n\nAnd ah, yeah is `dirString \u003d\u003d \"//\"+shortName+\"/\"`\n\nSo can convert into switch",
+      "parentUuid": "86617b49_d781e99a",
+      "revId": "fdcd0946b4dd4ddc199c493905053d3c3ac06204",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b6b4e931_b87b43c5",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-17T02:34:07Z",
+      "side": 1,
+      "message": "```\nsiso: Introduce scandeps struct in step_config\n\nThis change introduces a scandeps struct in the step configuration to group settings related to dependency scanning. This improves configuration clarity by moving related fields into a single, dedicated struct.\n\nThe new scandeps object includes:\n\ninputs_requiring_clang (replaces inputs_requiring_clang_scandeps)\nuse_clang (replaces clang_scandeps)\nstep_inputs: A new path filter for step inputs to be used with scandeps.\nFor backward compatibility, the top-level inputs_requiring_clang_scandeps and clang_scandeps fields are migrated to the new scandeps object during initialization. Using both the old and new fields will result in an error.\n\nThe logic for determining the base inputs for dependency scanning is now centralized in a new DepsBaseInputs method, which uses the new step_inputs filter.\n```",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 12,
+        "endChar": 67
+      },
+      "revId": "cb3f223f0e83093f7c365943c896dc0c6cc49952",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af71394b_0758efa1",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-17T02:34:07Z",
+      "side": 1,
+      "message": "This was done in the previous CL.",
+      "range": {
+        "startLine": 14,
+        "startChar": 0,
+        "endLine": 15,
+        "endChar": 21
+      },
+      "revId": "cb3f223f0e83093f7c365943c896dc0c6cc49952",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e71544f_54694d3d",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 286,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-17T02:34:07Z",
+      "side": 1,
+      "message": "`and tool_inputs`.",
+      "range": {
+        "startLine": 286,
+        "startChar": 19,
+        "endLine": 286,
+        "endChar": 35
+      },
+      "revId": "cb3f223f0e83093f7c365943c896dc0c6cc49952",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c2ca081_40b6d7db",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 288,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-17T02:34:07Z",
+      "side": 1,
+      "message": "The explanation above `in addition to` is sufficient?",
+      "range": {
+        "startLine": 287,
+        "startChar": 0,
+        "endLine": 288,
+        "endChar": 29
+      },
+      "revId": "cb3f223f0e83093f7c365943c896dc0c6cc49952",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eb5fce77_08118d4f",
+        "filename": "siso/docs/starlark_config.md",
+        "patchSetId": 6
+      },
+      "lineNbr": 219,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-17T02:34:07Z",
+      "side": 1,
+      "message": "Shall we extract this documentation as `path_filter`, which can be used for `indirect_inputs` and `scandeps.step_inputs`? So that you don\u0027t need to duplicate it.",
+      "range": {
+        "startLine": 212,
+        "startChar": 0,
+        "endLine": 219,
+        "endChar": 102
+      },
+      "revId": "cb3f223f0e83093f7c365943c896dc0c6cc49952",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

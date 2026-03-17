@@ -1,0 +1,2306 @@
+
+<!DOCTYPE html>
+<html>
+	<head>
+		<meta http-equiv="Content-Type" content="text/html; charset=utf-8">
+		<title>analysis: Go Coverage Report</title>
+		<style>
+			body {
+				background: black;
+				color: rgb(80, 80, 80);
+			}
+			body, pre, #legend span {
+				font-family: Menlo, monospace;
+				font-weight: bold;
+			}
+			#topbar {
+				background: black;
+				position: fixed;
+				top: 0; left: 0; right: 0;
+				height: 42px;
+				border-bottom: 1px solid rgb(80, 80, 80);
+			}
+			#content {
+				margin-top: 50px;
+			}
+			#nav, #legend {
+				float: left;
+				margin-left: 10px;
+			}
+			#legend {
+				margin-top: 12px;
+			}
+			#nav {
+				margin-top: 10px;
+			}
+			#legend span {
+				margin: 0 5px;
+			}
+			.cov0 { color: rgb(192, 0, 0) }
+.cov1 { color: rgb(128, 128, 128) }
+.cov2 { color: rgb(116, 140, 131) }
+.cov3 { color: rgb(104, 152, 134) }
+.cov4 { color: rgb(92, 164, 137) }
+.cov5 { color: rgb(80, 176, 140) }
+.cov6 { color: rgb(68, 188, 143) }
+.cov7 { color: rgb(56, 200, 146) }
+.cov8 { color: rgb(44, 212, 149) }
+.cov9 { color: rgb(32, 224, 152) }
+.cov10 { color: rgb(20, 236, 155) }
+
+		</style>
+	</head>
+	<body>
+		<div id="topbar">
+			<div id="nav">
+				<select id="files">
+				
+				<option value="file0">go.chromium.org/build/gong/gn/build/analysis/builder.go (0.0%)</option>
+				
+				<option value="file1">go.chromium.org/build/gong/gn/build/analysis/builder_record.go (0.0%)</option>
+				
+				<option value="file2">go.chromium.org/build/gong/gn/build/analysis/config_function.go (0.0%)</option>
+				
+				<option value="file3">go.chromium.org/build/gong/gn/build/analysis/errors.go (0.0%)</option>
+				
+				<option value="file4">go.chromium.org/build/gong/gn/build/analysis/function_import.go (0.0%)</option>
+				
+				<option value="file5">go.chromium.org/build/gong/gn/build/analysis/function_rebase_path.go (84.0%)</option>
+				
+				<option value="file6">go.chromium.org/build/gong/gn/build/analysis/function_set_default_toolchain.go (0.0%)</option>
+				
+				<option value="file7">go.chromium.org/build/gong/gn/build/analysis/function_set_defaults.go (0.0%)</option>
+				
+				<option value="file8">go.chromium.org/build/gong/gn/build/analysis/function_string_replace.go (0.0%)</option>
+				
+				<option value="file9">go.chromium.org/build/gong/gn/build/analysis/function_string_split.go (0.0%)</option>
+				
+				<option value="file10">go.chromium.org/build/gong/gn/build/analysis/functions.go (100.0%)</option>
+				
+				<option value="file11">go.chromium.org/build/gong/gn/build/analysis/graph_functions.go (0.0%)</option>
+				
+				<option value="file12">go.chromium.org/build/gong/gn/build/analysis/import_manager.go (3.4%)</option>
+				
+				<option value="file13">go.chromium.org/build/gong/gn/build/analysis/loader.go (0.0%)</option>
+				
+				<option value="file14">go.chromium.org/build/gong/gn/build/analysis/scope_builtins.go (0.0%)</option>
+				
+				<option value="file15">go.chromium.org/build/gong/gn/build/analysis/settings.go (46.7%)</option>
+				
+				</select>
+			</div>
+			<div id="legend">
+				<span>not tracked</span>
+			
+				<span class="cov0">not covered</span>
+				<span class="cov8">covered</span>
+			
+			</div>
+		</div>
+		<div id="content">
+		
+		<pre class="file" id="file0" style="display: none">// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// Package analysis loads and analyzes GN buildfiles to produce the resolved dependency graph.
+package analysis
+
+import (
+        "fmt"
+        "iter"
+        "maps"
+        "os"
+        "slices"
+
+        "go.chromium.org/build/gong/gn/build/environment"
+        "go.chromium.org/build/gong/gn/build/fs"
+        "go.chromium.org/build/gong/gn/build/graph"
+        "go.chromium.org/build/gong/gn/parse"
+)
+
+// Builder assembles the GN dependency graph.
+//
+// The builder is responsible for receiving all item (target, config, toolchain, pool) definitions,
+// and requesting loads of their dependencies where necessary.
+//
+// Item records will start in an unresolved state.
+type Builder struct {
+        loader *Loader
+        // All items, resolved or unresolved, are tracked here.
+        records map[environment.Label]*builderRecord
+        // Temporarily only support one toolchain.
+        seenDefaultToolchain bool
+}
+
+// MakeBuilder constructs a new builder.
+func MakeBuilder(loader *Loader) Builder <span class="cov0" title="0">{
+        return Builder{
+                loader:  loader,
+                records: make(map[environment.Label]*builderRecord),
+        }
+}</span>
+
+// RecordDefinedItem receives an item definition, normally created by loading buildfiles.
+//
+// Returns ONE of the following:
+//   - If the item has newly-discovered dependencies that the builder hasn't seen yet,
+//     a slice of labels to these deps (and the origin of each dep for error-reporting
+//     purposes), OR
+//   - If the item's dependencies are fully resolved, a slice of item(s) that were
+//     successfully resolved (this allows callers to eagerly collect resolved items,
+//     rather than waiting til the build graph is fully resolved), including the item
+//     itself, OR
+//   - An error if there was an issue updating the builder's records.
+//
+// Callers of this function are responsible for loading the buildfile(s) containing the deps
+// requested.
+func (b *Builder) RecordDefinedItem(item graph.Item) ([]environment.LabelWithOrigin, []graph.Item, error) <span class="cov0" title="0">{
+        // If there were items waiting for this one to be defined, a record already exists.
+        // Try to get the existing record, else create a new record.
+        label := item.Label()
+        record, ok := b.records[label]
+        if ok </span><span class="cov0" title="0">{
+                // Check types, if the record was not just created.
+                if !record.item.CompatibleWith(item) </span><span class="cov0" title="0">{
+                        return nil, nil, ItemTypeMismatchError{
+                                OriginNode:        parse.OriginNode{Node: item.DefinedFrom()},
+                                label:             label,
+                                itemOrPlaceholder: item,
+                                existingRecord:    record,
+                        }
+                }</span>
+                // Check that it's not been already defined.
+                <span class="cov0" title="0">if record.state != itemStateUndefined </span><span class="cov0" title="0">{
+                        return nil, nil, ItemRedefinedError{
+                                previousOrigin: record.item.DefinedFrom(),
+                                duplicateItem:  item,
+                        }
+                }</span>
+                // Verified undefined item of same type, therefore safe to record.
+                <span class="cov0" title="0">record.item = item</span>
+        } else<span class="cov0" title="0"> {
+                // No record yet, need to create with this item.
+                b.records[label] = newBuilderRecord(item, item.DefinedFrom())
+                record = b.records[label]
+        }</span>
+
+        // Obtained a record in undefined state, now ready to move into unresolved state.
+        <span class="cov0" title="0">record.state = itemStateUnresolved
+
+        // Do target-specific dependency setup.
+        switch i := item.(type) </span>{
+        case *graph.Target:<span class="cov0" title="0">
+                return b.targetDefined(i, record)</span>
+        case *graph.Config:<span class="cov0" title="0">
+                return b.configDefined(i, record)</span>
+        case *graph.Toolchain:<span class="cov0" title="0">
+                return b.toolchainDefined(i, record)</span>
+        }
+        <span class="cov0" title="0">return nil, nil, fmt.Errorf("don't know how to handle %T item yet", item)</span>
+}
+
+func (b *Builder) targetDefined(target *graph.Target, record *builderRecord) ([]environment.LabelWithOrigin, []graph.Item, error) <span class="cov0" title="0">{
+        var unresolvedDeps []environment.LabelWithOrigin
+
+        // Find all variables in this target that references labels.
+        for _, varName := range slices.Sorted(maps.Keys(target.Schema.Vars)) </span><span class="cov0" title="0">{
+                varType := target.Schema.Vars[varName]
+                expectedPlaceholder := varType.ExpectedItems()
+                if expectedPlaceholder == nil </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov0" title="0">val, ok := target.Values[varName]
+                if !ok </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov0" title="0">for dep := range val.Labels() </span><span class="cov0" title="0">{
+                        depRecord, err := b.recordFor(dep.Label, dep.Origin, expectedPlaceholder)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return nil, nil, err
+                        }</span>
+                        <span class="cov0" title="0">if depRecord.state != itemStateResolved </span><span class="cov0" title="0">{
+                                unresolvedDeps = append(unresolvedDeps, dep)
+                        }</span>
+                        <span class="cov0" title="0">record.addDep(depRecord)</span>
+                }
+        }
+
+        // If this target's toolchain hasn't been resolved, add it to the requested deps.
+        <span class="cov0" title="0">toolchainDep := environment.LabelWithOrigin{
+                Label:  target.Label().ToolchainLabel(),
+                Origin: target.DefinedFrom(),
+        }
+        toolchainRec, err := b.recordFor(toolchainDep.Label, toolchainDep.Origin, &amp;graph.Toolchain{})
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, err
+        }</span>
+        <span class="cov0" title="0">if toolchainRec.state != itemStateResolved </span><span class="cov0" title="0">{
+                unresolvedDeps = append(unresolvedDeps, toolchainDep)
+        }</span>
+        <span class="cov0" title="0">record.addDep(toolchainRec)
+
+        // Return with the unresolved deps if we have any.
+        if record.unresolvedDeps &gt; 0 </span><span class="cov0" title="0">{
+                return unresolvedDeps, nil, nil
+        }</span>
+
+        // Otherwise we can immediately try to resolve this target.
+        <span class="cov0" title="0">allResolved, err := b.resolveTarget(target, record)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, err
+        }</span>
+        <span class="cov0" title="0">return nil, allResolved, nil</span>
+}
+
+func (b *Builder) configDefined(config *graph.Config, record *builderRecord) ([]environment.LabelWithOrigin, []graph.Item, error) <span class="cov0" title="0">{
+        var unresolvedDeps []environment.LabelWithOrigin
+
+        // Find all configs referenced by this config.
+        if configsVal, ok := config.DefinedValues["configs"]; ok </span><span class="cov0" title="0">{
+                llv, err := graph.ProcessedValueAs[graph.LabelListValue](configsVal)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, nil, err
+                }</span>
+                <span class="cov0" title="0">for _, dep := range llv.List </span><span class="cov0" title="0">{
+                        depRecord, err := b.recordFor(dep.Label, dep.Origin, &amp;graph.Config{})
+                        if err != nil </span><span class="cov0" title="0">{
+                                return nil, nil, err
+                        }</span>
+                        <span class="cov0" title="0">if depRecord.state != itemStateResolved </span><span class="cov0" title="0">{
+                                unresolvedDeps = append(unresolvedDeps, dep)
+                        }</span>
+                        <span class="cov0" title="0">record.addDep(depRecord)</span>
+                }
+        }
+
+        <span class="cov0" title="0">if record.unresolvedDeps &gt; 0 </span><span class="cov0" title="0">{
+                return unresolvedDeps, nil, nil
+        }</span>
+
+        <span class="cov0" title="0">allResolved, err := b.resolveConfig(config, record)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, nil, err
+        }</span>
+        <span class="cov0" title="0">return nil, allResolved, nil</span>
+}
+
+func (b *Builder) resolveConfig(config *graph.Config, record *builderRecord) ([]graph.Item, error) <span class="cov0" title="0">{
+        // TODO: can dedup with target since it needs to resolve configs too?
+        var configDeps []*graph.Config
+        if configsVal, ok := config.DefinedValues["configs"]; ok </span><span class="cov0" title="0">{
+                llv, err := graph.ProcessedValueAs[graph.LabelListValue](configsVal)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov0" title="0">for _, lbl := range llv.List </span><span class="cov0" title="0">{
+                        rec, ok := b.records[lbl.Label]
+                        if !ok </span><span class="cov0" title="0">{
+                                return nil, environment.IllegalStateError{
+                                        Reason: fmt.Sprintf("Config has dep on unrecorded config %s", lbl.Label.UserVisibleString(true)),
+                                }
+                        }</span>
+                        <span class="cov0" title="0">if rec.state != itemStateResolved </span><span class="cov0" title="0">{
+                                return nil, environment.IllegalStateError{
+                                        Reason: fmt.Sprintf("Config has dep on unresolved config %s", lbl.Label.UserVisibleString(true)),
+                                }
+                        }</span>
+                        <span class="cov0" title="0">switch i := rec.item.(type) </span>{
+                        case *graph.Config:<span class="cov0" title="0">
+                                configDeps = append(configDeps, i)</span>
+                        default:<span class="cov0" title="0">
+                                return nil, environment.IllegalStateError{
+                                        Reason: "Builder constructed graph with config dep pointing at non-config",
+                                }</span>
+                        }
+                }
+        }
+
+        <span class="cov0" title="0">_, err := config.Resolve(configDeps)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">record.state = itemStateResolved
+
+        // Recursively update everybody waiting on this item to be resolved.
+        allResolved := []graph.Item{config}
+        for dependent := range record.dependents </span><span class="cov0" title="0">{
+                dependent.unresolvedDeps--
+                if dependent.unresolvedDeps &gt; 0 </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov0" title="0">switch dependentItem := dependent.item.(type) </span>{
+                case *graph.Target:<span class="cov0" title="0">
+                        resolved, err := b.resolveTarget(dependentItem, dependent)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                        <span class="cov0" title="0">allResolved = append(allResolved, resolved...)</span>
+                case *graph.Config:<span class="cov0" title="0">
+                        resolved, err := b.resolveConfig(dependentItem, dependent)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                        <span class="cov0" title="0">allResolved = append(allResolved, resolved...)</span>
+                default:<span class="cov0" title="0">
+                        return nil, environment.IllegalStateError{
+                                Reason: "Builder constructed graph with invalid dep on config",
+                        }</span>
+                }
+        }
+        <span class="cov0" title="0">return allResolved, nil</span>
+}
+
+// TODO: Support more than one toolchain.
+func (b *Builder) toolchainDefined(toolchain *graph.Toolchain, record *builderRecord) ([]environment.LabelWithOrigin, []graph.Item, error) <span class="cov0" title="0">{
+        if b.seenDefaultToolchain </span><span class="cov0" title="0">{
+                return nil, nil, NotImplementedError{
+                        what: "Support for multiple toolchains is not implemented yet.",
+                }
+        }</span>
+
+        // Don't need to do anything for first toolchain yet, Loader has already seen it.
+        // Also don't support parsing pool(), deps, etc yet so nothing to do right now.
+        <span class="cov0" title="0">b.seenDefaultToolchain = true
+        record.state = itemStateResolved
+
+        // Recursively update everybody waiting on this item to be resolved.
+        allResolved := []graph.Item{toolchain}
+        for dependent := range record.dependents </span><span class="cov0" title="0">{
+                dependent.unresolvedDeps--
+                if dependent.unresolvedDeps &gt; 0 </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov0" title="0">switch dependentItem := dependent.item.(type) </span>{
+                case *graph.Target:<span class="cov0" title="0">
+                        resolved, err := b.resolveTarget(dependentItem, dependent)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return nil, nil, err
+                        }</span>
+                        <span class="cov0" title="0">allResolved = append(allResolved, resolved...)</span>
+                default:<span class="cov0" title="0">
+                        fmt.Fprintf(os.Stderr, "don't know how to resolve %T items yet, skipping\n", dependentItem)</span>
+                }
+        }
+        <span class="cov0" title="0">return nil, allResolved, nil</span>
+}
+
+// resolveTarget attempts to resolve the target, recursively resolving dependents if found.
+// All resolved targets are returned.
+func (b *Builder) resolveTarget(target *graph.Target, record *builderRecord) ([]graph.Item, error) <span class="cov0" title="0">{
+        if target.Schema == nil </span><span class="cov0" title="0">{
+                return nil, environment.IllegalStateError{
+                        Reason: "Attempted to resolve target without schema",
+                }
+        }</span>
+        <span class="cov0" title="0">if target.Schema.Resolver == nil </span><span class="cov0" title="0">{
+                fmt.Fprintf(os.Stderr, "ignoring target %v for now since no resolver...\n", target.Label().UserVisibleString(false))
+                return nil, nil
+        }</span>
+
+        // Determine the outdir for the target.
+        <span class="cov0" title="0">outDir := target.OutDir(b.loader.buildSettings)
+
+        // Resolve the config values for this target.
+        // Note that configs apply after the values set on a target.
+        // TODO: can dedup with config resolver?
+        configValues, err := graph.MakeConfigValues(target.Values)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">var configDeps []*graph.Config
+        if configsVal, ok := target.Values["configs"]; ok </span><span class="cov0" title="0">{
+                llv, err := graph.ProcessedValueAs[graph.LabelListValue](configsVal)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov0" title="0">for _, lbl := range llv.List </span><span class="cov0" title="0">{
+                        rec, ok := b.records[lbl.Label]
+                        if !ok </span><span class="cov0" title="0">{
+                                return nil, environment.IllegalStateError{
+                                        Reason: fmt.Sprintf("Target has dep on unrecorded config %s", lbl.Label.UserVisibleString(true)),
+                                }
+                        }</span>
+                        <span class="cov0" title="0">if rec.state != itemStateResolved </span><span class="cov0" title="0">{
+                                return nil, environment.IllegalStateError{
+                                        Reason: fmt.Sprintf("Target has dep on unresolved config %s", lbl.Label.UserVisibleString(true)),
+                                }
+                        }</span>
+                        <span class="cov0" title="0">switch i := rec.item.(type) </span>{
+                        case *graph.Config:<span class="cov0" title="0">
+                                configDeps = append(configDeps, i)</span>
+                        default:<span class="cov0" title="0">
+                                return nil, environment.IllegalStateError{
+                                        Reason: "Builder constructed graph with config dep pointing at non-config",
+                                }</span>
+                        }
+                }
+        }
+        <span class="cov0" title="0">if err := configValues.Append(configDeps...); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        // Finally, the target resolver can be called.
+        <span class="cov0" title="0">result, err := target.Schema.Resolver(graph.ResolverContext{
+                ConfigValues: configValues,
+                DeclareTool: func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.OutputPath, error) </span><span class="cov0" title="0">{
+                        return target.DeclareTool(outDir, tool, source, inputs, outputName, expansions)
+                }</span>,
+                LabelKeyedStringMapFor: target.LabelKeyedStringMapFor,
+                StringFor:              target.StringFor,
+                SourceFileFor:          target.SourceFileFor,
+                SourceFilesFor:         target.SourceFilesFor,
+                ResolvedTargetsFor: func(varName string) iter.Seq2[graph.Resolution, error] <span class="cov0" title="0">{
+                        return func(yield func(graph.Resolution, error) bool) </span><span class="cov0" title="0">{
+                                deps, err := target.LabelsFor(varName)
+                                if err != nil </span><span class="cov0" title="0">{
+                                        yield(graph.Resolution{}, err)
+                                        return
+                                }</span>
+                                <span class="cov0" title="0">for _, dep := range deps </span><span class="cov0" title="0">{
+                                        depRecord, err := b.recordFor(dep.Label, dep.Origin, &amp;graph.Target{})
+                                        if err != nil </span><span class="cov0" title="0">{
+                                                yield(graph.Resolution{}, err)
+                                                return
+                                        }</span>
+                                        <span class="cov0" title="0">if depRecord.state != itemStateResolved </span><span class="cov0" title="0">{
+                                                yield(graph.Resolution{}, environment.IllegalStateError{Reason: "unresolved dep found"})
+                                                return
+                                        }</span>
+                                        <span class="cov0" title="0">switch t := depRecord.item.(type) </span>{
+                                        case *graph.Target:<span class="cov0" title="0">
+                                                if !yield(t.Resolution, nil) </span><span class="cov0" title="0">{
+                                                        return
+                                                }</span>
+                                        default:<span class="cov0" title="0">
+                                                yield(graph.Resolution{}, ItemTypeMismatchError{
+                                                        OriginNode:        parse.OriginNode{Node: dep.Origin},
+                                                        label:             t.Label(),
+                                                        itemOrPlaceholder: &amp;graph.Target{},
+                                                        existingRecord:    depRecord,
+                                                })
+                                                return</span>
+                                        }
+                                }
+                        }
+                },
+        })
+        <span class="cov0" title="0">if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">target.Resolution.Label = target.Label()
+        target.Resolution.Metadata = result
+        record.state = itemStateResolved
+
+        // Recursively update everybody waiting on this item to be resolved.
+        allResolved := []graph.Item{target}
+        for dependent := range record.dependents </span><span class="cov0" title="0">{
+                dependent.unresolvedDeps--
+                if dependent.unresolvedDeps &gt; 0 </span><span class="cov0" title="0">{
+                        continue</span>
+                }
+                <span class="cov0" title="0">switch dependentTarget := dependent.item.(type) </span>{
+                case *graph.Target:<span class="cov0" title="0">
+                        resolved, err := b.resolveTarget(dependentTarget, dependent)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                        <span class="cov0" title="0">allResolved = append(allResolved, resolved...)</span>
+                default:<span class="cov0" title="0">
+                        return nil, environment.IllegalStateError{
+                                Reason: "Builder constructed graph with non-target dep on target",
+                        }</span>
+                }
+        }
+        <span class="cov0" title="0">return allResolved, nil</span>
+}
+
+// recordFor returns the record associated with the given label. Checks
+// that if we already have references for it, the type matches. If no record
+// exists yet, a new one will be created.
+//
+// If any of the conditions fail, the return value will be nil and the error
+// will be set. requestFrom is used as the source of the error.
+func (b *Builder) recordFor(label environment.Label, requestFrom parse.Node, itemOrPlaceholder graph.Item) (*builderRecord, error) <span class="cov0" title="0">{
+        if record, ok := b.records[label]; ok </span><span class="cov0" title="0">{
+                // Check types, if the record was not just created.
+                if !record.item.CompatibleWith(itemOrPlaceholder) </span><span class="cov0" title="0">{
+                        return nil, ItemTypeMismatchError{
+                                OriginNode:        parse.OriginNode{Node: requestFrom},
+                                label:             label,
+                                itemOrPlaceholder: itemOrPlaceholder,
+                                existingRecord:    record,
+                        }
+                }</span>
+                <span class="cov0" title="0">return record, nil</span>
+        }
+        <span class="cov0" title="0">b.records[label] = newBuilderRecord(itemOrPlaceholder, requestFrom)
+        return b.records[label], nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file1" style="display: none">// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "go.chromium.org/build/gong/gn/build/graph"
+        "go.chromium.org/build/gong/gn/parse"
+)
+
+type itemState int
+
+const (
+        itemStateUndefined itemState = iota
+        itemStateUnresolved
+        itemStateResolved
+)
+
+// builderRecord is used by the builder to manage the loading of the dependency
+// tree. It holds a reference to an item and links to other records that the
+// item depends on, both resolved ones, and unresolved ones.
+//
+// If a target depends on another one that hasn't been defined yet, we'll make
+// a placeholder builderRecord with the zero value for the item.
+// The type of the zero value item can be used once the item's definition is
+// seen to check whether the expected type matches.
+//
+// The item will get filled in when we encounter the declaration for the item
+// (or when we're done and realize there are undefined items).
+type builderRecord struct {
+        item  graph.Item
+        state itemState
+        // The node that referenced this item.
+        referencedFrom parse.Node
+        // Dependencies from this item, either resolved or unresolved.
+        dependencies map[*builderRecord]struct{}
+        dependents   map[*builderRecord]struct{}
+        // How many dependencies are not resolved yet.
+        // Keep track here instead of checking each dep, so verifying all deps resolved is O(1).
+        // When deps are resolved, the builder needs to decrement this num in each dependent.
+        unresolvedDeps int
+}
+
+// newBuilderRecord creates a new builder record.
+//
+// The item can be the zero value for a concrete item, see the [builderRecord] docs
+// for how this is used.
+func newBuilderRecord(item graph.Item, referencedFrom parse.Node) *builderRecord <span class="cov0" title="0">{
+        return &amp;builderRecord{
+                item:           item,
+                state:          itemStateUndefined,
+                referencedFrom: referencedFrom,
+                dependencies:   make(map[*builderRecord]struct{}),
+                dependents:     make(map[*builderRecord]struct{}),
+        }
+}</span>
+
+// addDep adds the dep if it hasn't been seen, incrementing the unresolved deps count if needed.
+func (r *builderRecord) addDep(dep *builderRecord) <span class="cov0" title="0">{
+        if _, ok := r.dependencies[dep]; !ok </span><span class="cov0" title="0">{
+                r.dependencies[dep] = struct{}{}
+                if dep.state != itemStateResolved </span><span class="cov0" title="0">{
+                        r.unresolvedDeps++
+                }</span>
+                <span class="cov0" title="0">dep.dependents[r] = struct{}{}</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file2" style="display: none">// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "go.chromium.org/build/gong/gn/build/graph"
+        "go.chromium.org/build/gong/gn/parse"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+type configFunction struct{}
+
+func (configFunction) HelpShort() string <span class="cov0" title="0">{ return "config: Defines a configuration object." }</span>
+func (configFunction) Help() string      <span class="cov0" title="0">{ return "" }</span>
+func (configFunction) IsTarget() bool    <span class="cov0" title="0">{ return false }</span>
+
+func (configFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) <span class="cov0" title="0">{
+        ctx, err := contextFromScope(scope)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">if ctx.isProcessingBuildConfig() </span><span class="cov0" title="0">{
+                return nil, ItemInBuildConfigError{OriginFunction: resolve.OriginFunction{Call: call}}
+        }</span>
+
+        <span class="cov0" title="0">if len(args) != 1 </span><span class="cov0" title="0">{
+                return nil, resolve.ArgumentCountError{
+                        OriginFunction: resolve.OriginFunction{Call: call},
+                        Msg:            "Incorrect arguments.",
+                        Help:           "This function requires a single string argument.",
+                }
+        }</span>
+        <span class="cov0" title="0">nameValue, err := resolve.AsValue[*resolve.StringValue](args[0])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">config, err := graph.NewConfig(ctx.sourceDir, scope, ctx.settings.toolchainLabel, call, nameValue, block)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">ctx.itemCollector(config)
+        return nil, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file3" style="display: none">// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "errors"
+        "fmt"
+        "slices"
+
+        "go.chromium.org/build/gong/gn/build/environment"
+        "go.chromium.org/build/gong/gn/build/fs"
+        "go.chromium.org/build/gong/gn/build/graph"
+        "go.chromium.org/build/gong/gn/parse"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+// NotImplementedError is returned by functions that are missing functionality
+// compared to GN.
+type NotImplementedError struct {
+        resolve.OriginFunction
+        what string
+}
+
+// Error returns the error string.
+func (e NotImplementedError) Error() string <span class="cov0" title="0">{
+        return fmt.Sprintf("not implemented: %s", e.what)
+}</span>
+
+// Message returns the user-facing error message.
+func (NotImplementedError) Message() string <span class="cov0" title="0">{
+        return "Not implemented."
+}</span>
+
+// HelpText returns the user-facing error help text.
+func (e NotImplementedError) HelpText() string <span class="cov0" title="0">{
+        return fmt.Sprintf("%s is not implemented.", e.what)
+}</span>
+
+// OutsideBuildConfigError is returned by functions that expect to only be called from build config.
+type OutsideBuildConfigError struct {
+        resolve.OriginFunction
+}
+
+// Error returns the error string.
+func (e OutsideBuildConfigError) Error() string <span class="cov0" title="0">{
+        return fmt.Sprintf("called %q outside of build config", e.Call.Function.Value())
+}</span>
+
+// Message returns the user-facing error message.
+func (OutsideBuildConfigError) Message() string <span class="cov0" title="0">{
+        return "Must be called from build config."
+}</span>
+
+// HelpText returns the user-facing error help text.
+func (e OutsideBuildConfigError) HelpText() string <span class="cov0" title="0">{
+        return fmt.Sprintf("%s can only be called from the build configuration file.", e.Call.Function.Value())
+}</span>
+
+// ItemInBuildConfigError is returned when attempting to define an item in build config.
+type ItemInBuildConfigError struct {
+        resolve.OriginFunction
+}
+
+// Error returns the error string.
+func (e ItemInBuildConfigError) Error() string <span class="cov0" title="0">{
+        return fmt.Sprintf("called %q inside of build config", e.Call.Function.Value())
+}</span>
+
+// Message returns the user-facing error message.
+func (ItemInBuildConfigError) Message() string <span class="cov0" title="0">{
+        return "Not valid from the build config."
+}</span>
+
+// HelpText returns the user-facing error help text.
+func (e ItemInBuildConfigError) HelpText() string <span class="cov0" title="0">{
+        return `You can't do this kind of thing from the build config script, silly!
+Put it in a regular BUILD file.`
+}</span>
+
+// ItemRedefinedError is returned when encountering a second attempt to define
+// the same item.
+type ItemRedefinedError struct {
+        previousOrigin parse.Node
+        duplicateItem  graph.Item
+}
+
+// Error returns the error string.
+func (e ItemRedefinedError) Error() string <span class="cov0" title="0">{
+        return fmt.Sprintf("redefined item: %s", e.duplicateItem.Label().UserVisibleString(true))
+}</span>
+
+// Message returns the user-facing error message.
+func (ItemRedefinedError) Message() string <span class="cov0" title="0">{ return "Duplicate definition." }</span>
+
+// HelpText returns the user-facing error help text.
+func (e ItemRedefinedError) HelpText() string <span class="cov0" title="0">{
+        // TODO: need to implement ShouldShowToolchain for parity with C++ GN
+        // (i.e. don't need to always show the toolchain)
+        return fmt.Sprintf(
+                `The item
+  %s
+was already defined.`,
+                e.duplicateItem.Label().UserVisibleString(true))
+}</span>
+
+type itemRedefinedSuberror struct {
+        parse.OriginNode
+}
+
+func (e itemRedefinedSuberror) Error() string  <span class="cov0" title="0">{ return fmt.Sprintf("previously saw item: %v", e.Node) }</span>
+func (itemRedefinedSuberror) Title() string    <span class="cov0" title="0">{ return "Previous definition:" }</span>
+func (itemRedefinedSuberror) HelpText() string <span class="cov0" title="0">{ return "" }</span>
+
+// Unwrap returns a single suberror to indicate where the previous definition of the item was seen.
+func (e ItemRedefinedError) Unwrap() error <span class="cov0" title="0">{
+        return itemRedefinedSuberror{OriginNode: parse.OriginNode{Node: e.previousOrigin}}
+}</span>
+
+// ItemTypeMismatchError is returned when encountering a reference to an item that
+// doesn't match the type it was defined as.
+//
+// For example, a config() object being referenced from deps of a target or
+// vice-versa.
+type ItemTypeMismatchError struct {
+        parse.OriginNode
+        label             environment.Label
+        itemOrPlaceholder graph.Item
+        existingRecord    *builderRecord
+}
+
+// Error returns the error string.
+func (e ItemTypeMismatchError) Error() string <span class="cov0" title="0">{
+        return fmt.Sprintf("tried to reference item as a %T, but was previously seen as a %T",
+                e.itemOrPlaceholder, e.existingRecord.item)
+}</span>
+
+// Message returns the user-facing error message.
+func (ItemTypeMismatchError) Message() string <span class="cov0" title="0">{ return "Item type does not match." }</span>
+
+// HelpText returns the user-facing error help text.
+func (e ItemTypeMismatchError) HelpText() string <span class="cov0" title="0">{
+        return fmt.Sprintf(
+                `The type of %s here is a %s type but was previously seen as a %s type.
+
+The most common cause is that the label of a config was put
+in the deps section of a target (or vice-versa).`,
+                e.label.UserVisibleString(true),
+                itemTypeName(e.itemOrPlaceholder),
+                itemTypeName(e.existingRecord.item))
+}</span>
+
+// TODO: make this a function on graph.Item rather than this package?
+func itemTypeName(item graph.Item) string <span class="cov0" title="0">{
+        switch item.(type) </span>{
+        case *graph.Target:<span class="cov0" title="0">
+                return "target"</span>
+        case *graph.Config:<span class="cov0" title="0">
+                return "config"</span>
+        case *graph.Toolchain:<span class="cov0" title="0">
+                return "toolchain"</span>
+        case *graph.Pool:<span class="cov0" title="0">
+                return "pool"</span>
+        }
+        <span class="cov0" title="0">return "unknown"</span>
+}
+
+// ImportError is returned when an import call fails while evaluating the imported file.
+type ImportError struct {
+        parse.OriginNode
+        file  fs.SourceFile
+        stack []error
+}
+
+// makeImportError wraps an error in an ImportError, preserving the unwrap chain if the cause is an ImportError.
+func makeImportError(nodeForErr parse.Node, file fs.SourceFile, err error) *ImportError <span class="cov0" title="0">{
+        ret := &amp;ImportError{OriginNode: parse.OriginNode{Node: nodeForErr}, file: file}
+        if e, ok := errors.AsType[*ImportError](err); ok </span><span class="cov0" title="0">{
+                // Don't mutate the slice held by the wrapped ImportError.
+                ret.stack = slices.Concat(e.stack, []error{err})
+        }</span> else<span class="cov0" title="0"> {
+                ret.stack = []error{err}
+        }</span>
+        <span class="cov0" title="0">return ret</span>
+}
+
+// Stack returns the chain of wrapped errors in stack trace order.
+func (e ImportError) Stack() []error <span class="cov0" title="0">{
+        return e.stack
+}</span>
+
+// Error returns the error string.
+func (e ImportError) Error() string <span class="cov0" title="0">{
+        if len(e.stack) == 0 </span><span class="cov0" title="0">{
+                return fmt.Sprintf("import %s failed, but cause missing", e.file.Filename())
+        }</span>
+        <span class="cov0" title="0">return fmt.Sprintf("import %s failed: %v", e.file.Filename(), e.stack[0])</span>
+}
+
+// Message returns the user-facing error message.
+//
+// Because ui.StackTraceError is used, this function is expected to be
+// called *after* the root error has been displayed.
+//
+// This should result in something like:
+//
+//        ERROR at //baz.gni:5:15: Undefined identifier.
+//        never_going_to = give_you_up
+//                         ^----------
+//        See //baz.gni:2:1: whence it was imported.
+//        import("//baz.gni")
+//        ^-----------------
+//        See //foo.gni:2:1: whence it was imported.
+//        import("//bar.gni")
+//        ^-----------------
+//        See //BUILD.gn:2:1: whence it was imported.
+//        import("//foo.gni")
+//        ^-----------------
+//
+// In case an ImportError is accidentally constructed without an underlying
+// cause, this is handled so that a fallback is displayed:
+//
+//        ERROR at //BUILD.gn:2:1: Import failed, but cause missing.
+//        import("//foo.gni")
+//        ^-----------------
+func (e ImportError) Message() string <span class="cov0" title="0">{
+        if len(e.stack) == 0 </span><span class="cov0" title="0">{
+                return "Import failed, but cause missing."
+        }</span>
+        <span class="cov0" title="0">return "whence it was imported."</span>
+}
+
+// HelpText returns the user-facing error help text.
+// It returns an empty string because there is no detailed help text for this error.
+func (e ImportError) HelpText() string <span class="cov0" title="0">{ return "" }</span>
+
+// ImportLoopError is returned when an import call creates a circular dependency.
+type ImportLoopError struct {
+        parse.OriginNode
+        cause fs.SourceFile
+        chain []fs.SourceFile
+}
+
+// Error returns the error string.
+func (e ImportLoopError) Error() string <span class="cov0" title="0">{
+        return fmt.Sprintf("%s is part of an import loop", e.cause.Filename())
+}</span>
+
+// Message returns the user-facing error message.
+func (e ImportLoopError) Message() string <span class="cov0" title="0">{
+        return fmt.Sprintf("%s is part of an import loop.", e.cause.Filename())
+}</span>
+
+// HelpText returns the user-facing error help text.
+// It returns an empty string because there is no detailed help text for this error.
+func (e ImportLoopError) HelpText() string <span class="cov0" title="0">{ return "" }</span>
+</pre>
+		
+		<pre class="file" id="file4" style="display: none">// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "go.chromium.org/build/gong/gn/parse"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+type importFunction struct{}
+
+func (importFunction) IsTarget() bool <span class="cov0" title="0">{ return false }</span>
+func (importFunction) HelpShort() string <span class="cov0" title="0">{
+        return "import: Import a file into the current scope."
+}</span>
+func (importFunction) Help() string <span class="cov0" title="0">{
+        return `import: Import a file into the current scope.
+
+  The import command loads the rules and variables resulting from executing the
+  given file into the current scope.
+
+  By convention, imported files are named with a .gni extension.
+
+  An import is different than a C++ "include". The imported file is executed in
+  a standalone environment from the caller of the import command. The results
+  of this execution are cached for other files that import the same .gni file.
+
+  Note that you can not import a BUILD.gn file that's otherwise used in the
+  build. Files must either be imported or implicitly loaded as a result of deps
+  rules, but not both.
+
+  The imported file's scope will be merged with the scope at the point import
+  was called. If there is a conflict (both the current scope and the imported
+  file define some variable or rule with the same name but different value), a
+  runtime error will be thrown. Therefore, it's good practice to minimize the
+  stuff that an imported file defines.
+
+  Variables and templates beginning with an underscore '_' are considered
+  private and will not be imported. Imported files can use such variables for
+  internal computation without affecting other files.
+
+Examples
+
+  import("//build/rules/idl_compilation_rule.gni")
+
+  # Looks in the current directory.
+  import("my_vars.gni")
+`
+}</span>
+
+func (importFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value) (resolve.Value, error) <span class="cov0" title="0">{
+        ctx, err := contextFromScope(scope)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">if len(args) != 1 </span><span class="cov0" title="0">{
+                return nil, resolve.ArgumentCountError{
+                        OriginFunction: resolve.OriginFunction{Call: call},
+                        Msg:            "This function requires a single string argument.",
+                }
+        }</span>
+
+        <span class="cov0" title="0">argValue, err := resolve.AsValue[*resolve.StringValue](args[0])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">path := argValue.RawGNString()
+
+        sourceFile, err := ctx.sourceDir.ResolveRelativeFile(path)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">err = ctx.settings.importManager.DoImport(sourceFile, call, scope, ctx.settings)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return nil, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file5" style="display: none">// Copyright 2025 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "fmt"
+        "os"
+        "path/filepath"
+        "strings"
+
+        "go.chromium.org/build/gong/gn/build/fs"
+        "go.chromium.org/build/gong/gn/parse"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+// Port of C++ GN's logic to determine whether inputs to rebase_path() look like a directory.
+// Basically, does it end with a slash (optionally with dots after) or is it all dots.
+func valueLooksLikeDir(value string) bool <span class="cov8" title="1">{
+        trimmed := strings.TrimRight(value, ".")
+        return trimmed == "" || strings.HasSuffix(trimmed, "/")
+}</span>
+
+// matchSlashEnding ensures the output path has a trailing slash iff the input path does.
+// TODO: what happens with windows style paths?
+func matchSlashEnding(input, output string) string <span class="cov8" title="1">{
+        if strings.HasSuffix(input, "/") </span><span class="cov8" title="1">{
+                if !strings.HasSuffix(output, "/") </span><span class="cov8" title="1">{
+                        return output + "/"
+                }</span>
+        } else<span class="cov8" title="1"> if strings.HasSuffix(output, "/") </span><span class="cov8" title="1">{
+                return strings.TrimSuffix(output, "/")
+        }</span>
+        <span class="cov8" title="1">return output</span>
+}
+
+func rebaseOnePath(ctx *scopeContext, path string, fromDir, destDir fs.SourceDir) (resolve.Value, error) <span class="cov8" title="1">{
+        origPath := path
+        if valueLooksLikeDir(path) </span><span class="cov8" title="1">{
+                sourceDir, err := fromDir.ResolveRelativeDir(path)
+                if err != nil </span><span class="cov8" title="1">{
+                        return nil, err
+                }</span>
+                <span class="cov8" title="1">path = sourceDir.Path()</span>
+        } else<span class="cov8" title="1"> {
+                sourceFile, err := fromDir.ResolveRelativeFile(path)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov8" title="1">path = sourceFile.Filename()</span>
+        }
+
+        <span class="cov8" title="1">rebased, err := fs.RebasePath(path, destDir, ctx.settings.buildSettings.RootPath)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov8" title="1">rebased = matchSlashEnding(origPath, rebased)
+        return resolve.NewOriginlessStringValue(rebased), nil</span>
+}
+
+func systemAbsoluteOnePath(ctx *scopeContext, path string, fromDir fs.SourceDir) (resolve.Value, error) <span class="cov8" title="1">{
+        origPath := path
+        var rebased string
+        if valueLooksLikeDir(path) </span><span class="cov8" title="1">{
+                sourceDir, err := fromDir.ResolveRelativeDir(path)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov8" title="1">rebased = ctx.settings.buildSettings.FullDirPath(sourceDir)</span>
+        } else<span class="cov8" title="1"> {
+                sourceFile, err := fromDir.ResolveRelativeFile(path)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov8" title="1">rebased = ctx.settings.buildSettings.FullPath(sourceFile)</span>
+        }
+        <span class="cov8" title="1">rebased = matchSlashEnding(origPath, rebased)
+        return resolve.NewOriginlessStringValue(rebased), nil</span>
+}
+
+type rebasePathFunction struct{}
+
+func (rebasePathFunction) IsTarget() bool <span class="cov0" title="0">{ return false }</span>
+func (rebasePathFunction) HelpShort() string <span class="cov0" title="0">{
+        return "rebase_path: Rebase a file or directory to another location."
+}</span>
+func (rebasePathFunction) Help() string <span class="cov0" title="0">{
+        return `rebase_path: Rebase a file or directory to another location.
+
+  converted = rebase_path(input,
+                          new_base = "",
+                          current_base = ".")
+
+  Takes a string argument representing a file name, or a list of such strings
+  and converts it/them to be relative to a different base directory.
+
+  When invoking the compiler or scripts, GN will automatically convert sources
+  and include directories to be relative to the build directory. However, if
+  you're passing files directly in the "args" array or doing other manual
+  manipulations where GN doesn't know something is a file name, you will need
+  to convert paths to be relative to what your tool is expecting.
+
+  The common case is to use this to convert paths relative to the current
+  directory to be relative to the build directory (which will be the current
+  directory when executing scripts).
+
+  If you want to convert a file path to be source-absolute (that is, beginning
+  with a double slash like "//foo/bar"), you should use the get_path_info()
+  function. This function won't work because it will always make relative
+  paths, and it needs to support making paths relative to the source root, so
+  it can't also generate source-absolute paths without more special-cases.
+
+Arguments
+
+  input
+      A string or list of strings representing file or directory names. These
+      can be relative paths ("foo/bar.txt"), system absolute paths
+      ("/foo/bar.txt"), or source absolute paths ("//foo/bar.txt").
+
+  new_base
+      The directory to convert the paths to be relative to. This can be an
+      absolute path or a relative path (which will be treated as being relative
+      to the current BUILD-file's directory).
+
+      As a special case, if new_base is the empty string (the default), all
+      paths will be converted to system-absolute native style paths with system
+      path separators. This is useful for invoking external programs.
+
+  current_base
+      Directory representing the base for relative paths in the input. If this
+      is not an absolute path, it will be treated as being relative to the
+      current build file. Use "." (the default) to convert paths from the
+      current BUILD-file's directory.
+
+Return value
+
+  The return value will be the same type as the input value (either a string or
+  a list of strings). All relative and source-absolute file names will be
+  converted to be relative to the requested output System-absolute paths will
+  be unchanged.
+
+  Whether an output path will end in a slash will match whether the
+  corresponding input path ends in a slash. It will return "." or "./"
+  (depending on whether the input ends in a slash) to avoid returning empty
+  strings. This means if you want a root path ("//" or "/") not ending in a
+  slash, you can add a dot ("//.").
+
+Example
+
+  # Convert a file in the current directory to be relative to the build
+  # directory (the current dir when executing compilers and scripts).
+  foo = rebase_path("myfile.txt", root_build_dir)
+  # might produce "../../project/myfile.txt".
+
+  # Convert a file to be system absolute:
+  foo = rebase_path("myfile.txt")
+  # Might produce "D:\\source\\project\\myfile.txt" on Windows or
+  # "/home/you/source/project/myfile.txt" on Linux.
+
+  # Typical usage for converting to the build directory for a script.
+  action("myscript") {
+    # Don't convert sources, GN will automatically convert these to be relative
+    # to the build directory when it constructs the command line for your
+    # script.
+    sources = [ "foo.txt", "bar.txt" ]
+
+    # Extra file args passed manually need to be explicitly converted
+    # to be relative to the build directory:
+    args = [
+      "--data",
+      rebase_path("//mything/data/input.dat", root_build_dir),
+      "--rel",
+      rebase_path("relative_path.txt", root_build_dir)
+    ] + rebase_path(sources, root_build_dir)
+  }
+`
+}</span>
+
+func (rebasePathFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value) (resolve.Value, error) <span class="cov8" title="1">{
+        ctx, err := contextFromScope(scope)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov8" title="1">if len(args) &lt; 1 || len(args) &gt; 3 </span><span class="cov8" title="1">{
+                return nil, resolve.ArgumentCountError{
+                        OriginFunction: resolve.OriginFunction{Call: call},
+                        Msg:            "Wrong # of arguments for rebase_path.",
+                }
+        }</span>
+
+        <span class="cov8" title="1">var newBase string
+        if len(args) &gt;= 2 </span><span class="cov8" title="1">{
+                val, err := resolve.AsValue[*resolve.StringValue](args[1])
+                if err != nil </span><span class="cov8" title="1">{
+                        return nil, err
+                }</span>
+                <span class="cov8" title="1">newBase = val.RawGNString()</span>
+        }
+
+        <span class="cov8" title="1">fromDir := ctx.sourceDir
+        if len(args) &gt;= 3 </span><span class="cov8" title="1">{
+                val, err := resolve.AsValue[*resolve.StringValue](args[2])
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov8" title="1">fromDir, err = ctx.sourceDir.ResolveRelativeDir(val.RawGNString())
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+        }
+
+        <span class="cov8" title="1">if newBase != "" </span><span class="cov8" title="1">{
+                if !fs.IsPathSourceAbsolute(newBase) &amp;&amp; !filepath.IsAbs(newBase) </span><span class="cov8" title="1">{
+                        // TODO: scope knows curDir now, need to implement support for using it in this param.
+                        fmt.Fprintf(os.Stderr, "warn: relative new_base in rebase_path is not correctly implemented yet. this will be treated as relative to //.\n")
+                }</span>
+                <span class="cov8" title="1">destDir, err := ctx.sourceDir.ResolveRelativeDir(newBase)
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov8" title="1">return rebaseInput(args[0], func(path string) (resolve.Value, error) </span><span class="cov8" title="1">{
+                        return rebaseOnePath(ctx, path, fromDir, destDir)
+                }</span>)
+        }
+
+        <span class="cov8" title="1">return rebaseInput(args[0], func(path string) (resolve.Value, error) </span><span class="cov8" title="1">{
+                return systemAbsoluteOnePath(ctx, path, fromDir)
+        }</span>)
+}
+
+func rebaseInput(input resolve.Value, rebaser func(path string) (resolve.Value, error)) (resolve.Value, error) <span class="cov8" title="1">{
+        switch v := input.(type) </span>{
+        case *resolve.ListValue:<span class="cov8" title="1">
+                listResult := make([]resolve.Value, 0, v.Len())
+                for item := range v.Values() </span><span class="cov8" title="1">{
+                        sv, err := resolve.AsValue[*resolve.StringValue](item)
+                        if err != nil </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                        <span class="cov8" title="1">converted, err := rebaser(sv.RawGNString())
+                        if err != nil </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                        <span class="cov8" title="1">listResult = append(listResult, converted)</span>
+                }
+                // TODO: Implement NewListValueAt to attach origin to list values if needed.
+                <span class="cov8" title="1">return resolve.NewOriginlessListValue(listResult), nil</span>
+
+        case *resolve.StringValue:<span class="cov8" title="1">
+                return rebaser(v.RawGNString())</span>
+
+        default:<span class="cov8" title="1">
+                return nil, resolve.TypeError{
+                        Value: v,
+                        Msg:   "rebase_path requires a list or a string.",
+                }</span>
+        }
+}
+</pre>
+		
+		<pre class="file" id="file6" style="display: none">// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "fmt"
+
+        "go.chromium.org/build/gong/gn/build/environment"
+        "go.chromium.org/build/gong/gn/build/fs"
+        "go.chromium.org/build/gong/gn/parse"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+type setDefaultToolchainFunction struct {
+}
+
+func (setDefaultToolchainFunction) IsTarget() bool <span class="cov0" title="0">{ return false }</span>
+func (setDefaultToolchainFunction) HelpShort() string <span class="cov0" title="0">{
+        return "set_default_toolchain: Sets the default toolchain name."
+}</span>
+func (setDefaultToolchainFunction) Help() string <span class="cov0" title="0">{
+        return `set_default_toolchain: Sets the default toolchain name.
+
+  set_default_toolchain(toolchain_label)
+
+  The given label should identify a toolchain definition (see "gn help
+  toolchain"). This toolchain will be used for all targets unless otherwise
+  specified.
+
+  This function is only valid to call during the processing of the build
+  configuration file. Since the build configuration file is processed
+  separately for each toolchain, this function will be a no-op when called
+  under any non-default toolchains.
+
+  For example, the default toolchain should be appropriate for the current
+  environment. If the current environment is 32-bit and somebody references a
+  target with a 64-bit toolchain, we wouldn't want processing of the build
+  config file for the 64-bit toolchain to reset the default toolchain to
+  64-bit, we want to keep it 32-bits.
+
+Argument
+
+  toolchain_label
+      Toolchain name.
+
+Example
+
+  # Set default toolchain only has an effect when run in the context of the
+  # default toolchain. Pick the right one according to the current CPU
+  # architecture.
+  if (target_cpu == "x64") {
+    set_default_toolchain("//toolchains:64")
+  } else if (target_cpu == "x86") {
+    set_default_toolchain("//toolchains:32")
+  }
+`
+}</span>
+
+func (setDefaultToolchainFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value) (resolve.Value, error) <span class="cov0" title="0">{
+        ctx, ok := scope.ExecContext().(*scopeContext)
+        if !ok </span><span class="cov0" title="0">{
+                return nil, fmt.Errorf("internal error: received a scope without a scopeContext")
+        }</span>
+
+        <span class="cov0" title="0">if !ctx.isProcessingBuildConfig() </span><span class="cov0" title="0">{
+                return nil, OutsideBuildConfigError{OriginFunction: resolve.OriginFunction{Call: call}}
+        }</span>
+
+        // TODO: we should be a noop if the loader isn't expecting a default toolchain to be set (because it's already been set)
+        // https://source.chromium.org/gn/gn/+/main:src/gn/function_set_default_toolchain.cc;l=66-71;drc=a899709c3b024eddade4cf7eab167b5962164fb0
+
+        <span class="cov0" title="0">input, err := resolve.EnsureSingleStringArg(call, args)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        // TODO: Scope doesn't support current directory yet so pretend we're in the root.
+        <span class="cov0" title="0">fakeWd, err := fs.MakeSourceDir("//")
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        // TODO: C++ GN retrieves the "default toolchain" from the Scope (this isn't implemented yet)
+        // and passes it to ResolveLabel. But we call set_default_toolchain when we don't know the default toolchain yet,
+        // so is that actually necessary? For now just pass an empty label as the "current toolchain".
+        // https://source.chromium.org/gn/gn/+/main:src/gn/function_set_default_toolchain.cc;l=80;drc=a899709c3b024eddade4cf7eab167b5962164fb0
+        <span class="cov0" title="0">toolchainLabel, err := environment.ResolveLabel(fakeWd, environment.Label{}, input)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        // If the default toolchain receiver is set, call it.
+        // If it isn't set, it means we're not processing the default toolchain, therefore the label is already known.
+        // (Hence just no-op and continue processing the rest of the buildconfig file.)
+        <span class="cov0" title="0">if ctx.defaultToolchainReceiver != nil </span><span class="cov0" title="0">{
+                ctx.defaultToolchainReceiver(toolchainLabel)
+        }</span>
+        <span class="cov0" title="0">return nil, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file7" style="display: none">// Copyright 2025 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "go.chromium.org/build/gong/gn/parse"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+type setDefaultsFunction struct {
+}
+
+func (setDefaultsFunction) IsTarget() bool <span class="cov0" title="0">{ return false }</span>
+func (setDefaultsFunction) HelpShort() string <span class="cov0" title="0">{
+        return "set_defaults: Set default values for a target type."
+}</span>
+func (setDefaultsFunction) Help() string <span class="cov0" title="0">{
+        return `set_defaults: Set default values for a target type.
+
+  set_defaults(&lt;target_type_name&gt;) { &lt;values...&gt; }
+
+  Sets the default values for a given target type. Whenever target_type_name is
+  seen in the future, the values specified in set_default's block will be
+  copied into the current scope.
+
+  When the target type is used, the variable copying is very strict. If a
+  variable with that name is already in scope, the build will fail with an
+  error.
+
+  set_defaults can be used for built-in target types ("executable",
+  "shared_library", etc.) and custom ones defined via the "template" command.
+  It can be called more than once and the most recent call in any scope will
+  apply, but there is no way to refer to the previous defaults and modify them
+  (each call to set_defaults must supply a complete list of all defaults it
+  wants). If you want to share defaults, store them in a separate variable.
+
+Example
+
+  set_defaults("static_library") {
+    configs = [ "//tools/mything:settings" ]
+  }
+
+  static_library("mylib") {
+    # The configs will be auto-populated as above. You can remove it if
+    # you don't want the default for a particular default:
+    configs -= [ "//tools/mything:settings" ]
+  }
+`
+}</span>
+
+func (f *setDefaultsFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) <span class="cov0" title="0">{
+        ctx, err := contextFromScope(scope)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">targetTypeName, err := resolve.EnsureSingleStringArg(call, args)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        // Run the block for the rule invocation.
+        <span class="cov0" title="0">blockScope := scope.NewNestedScope()
+        _, err = resolve.ExecuteNode(block, blockScope)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        // Now copy the values set on the scope we made into the free-floating one
+        // (with no containing scope) used to hold the target defaults.
+        <span class="cov0" title="0">dest := ctx.settings.NewScope()
+        err = blockScope.NewNestedScope().NonRecursiveMergeTo(dest, resolve.ScopeMergeOptions{
+                SourceNode:         call,
+                SourceFriendlyName: "set_defaults()",
+        })
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">ctx.targetDefaults[targetTypeName.RawGNString()] = dest
+        return nil, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file8" style="display: none">// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "math"
+        "strings"
+
+        "go.chromium.org/build/gong/gn/parse"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+type stringReplaceFunction struct{}
+
+func (stringReplaceFunction) HelpShort() string <span class="cov0" title="0">{
+        return "string_replace: Replaces substring in the given string."
+}</span>
+
+func (stringReplaceFunction) Help() string <span class="cov0" title="0">{
+        return `string_replace: Replaces substring in the given string.
+
+  result = string_replace(str, old, new[, max])
+
+  Returns a copy of the string str in which the occurrences of old have been
+  replaced with new, optionally restricting the number of replacements. The
+  replacement is performed sequentially, so if new contains old, it won't be
+  replaced.
+
+Example
+
+  The code:
+    mystr = "Hello, world!"
+    print(string_replace(mystr, "world", "GN"))
+
+  Will print:
+    Hello, GN!
+`
+}</span>
+
+func (stringReplaceFunction) IsTarget() bool <span class="cov0" title="0">{ return false }</span>
+
+func (stringReplaceFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value) (resolve.Value, error) <span class="cov0" title="0">{
+        if len(args) &lt; 3 || len(args) &gt; 4 </span><span class="cov0" title="0">{
+                return nil, resolve.ArgumentCountError{
+                        OriginFunction: resolve.OriginFunction{Call: call},
+                        Msg:            "Wrong number of arguments to string_replace().",
+                        Help:           "Usage: string_replace(str, old, new[, max])",
+                }
+        }</span>
+
+        <span class="cov0" title="0">strVal, err := resolve.AsValue[*resolve.StringValue](args[0])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">str := strVal.RawGNString()
+
+        oldVal, err := resolve.AsValue[*resolve.StringValue](args[1])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">old := oldVal.RawGNString()
+
+        newVal, err := resolve.AsValue[*resolve.StringValue](args[2])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">new := newVal.RawGNString()
+
+        max := int64(-1)
+        if len(args) &gt; 3 </span><span class="cov0" title="0">{
+                iv, err := resolve.AsValue[*resolve.IntegerValue](args[3])
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov0" title="0">max = iv.Value()
+                if max &lt;= 0 </span><span class="cov0" title="0">{
+                        return nil, resolve.ValueError{
+                                OriginFunction: resolve.OriginFunction{Call: call},
+                                Msg:            "Requested number of replacements is not positive.",
+                                Help:           "Usage: string_replace(str, old, new[, max])",
+                        }
+                }</span>
+        }
+
+        // For 32-bit platforms, int64 max value is larger than int max value.
+        <span class="cov0" title="0">for max &gt; math.MaxInt </span><span class="cov0" title="0">{
+                str = strings.Replace(str, old, new, math.MaxInt)
+                max -= math.MaxInt
+        }</span>
+
+        <span class="cov0" title="0">str = strings.Replace(str, old, new, int(max))
+        return resolve.NewOriginlessStringValue(str), nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file9" style="display: none">// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "strings"
+
+        "go.chromium.org/build/gong/gn/parse"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+type stringSplitFunction struct{}
+
+func (stringSplitFunction) HelpShort() string <span class="cov0" title="0">{
+        return "string_split: Split string into a list of strings."
+}</span>
+
+func (stringSplitFunction) Help() string <span class="cov0" title="0">{
+        return `string_split: Split string into a list of strings.
+
+  result = string_split(str[, sep])
+
+  Split string into all substrings separated by separator and returns a list
+  of the substrings between those separators.
+
+  If the separator argument is omitted, the split is by any whitespace, and
+  any leading/trailing whitespace is ignored; similar to Python's str.split().
+
+Examples without a separator (split on whitespace):
+
+  string_split("")          --&gt; []
+  string_split("a")         --&gt; ["a"]
+  string_split(" aa  bb")   --&gt; ["aa", "bb"]
+
+Examples with a separator (split on separators):
+
+  string_split("", "|")           --&gt; [""]
+  string_split("  a b  ", " ")    --&gt; ["", "", "a", "b", "", ""]
+  string_split("aa+-bb+-c", "+-") --&gt; ["aa", "bb", "c"]
+`
+}</span>
+
+func (stringSplitFunction) IsTarget() bool <span class="cov0" title="0">{ return false }</span>
+func (stringSplitFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value) (resolve.Value, error) <span class="cov0" title="0">{
+        // Check usage: argument count.
+        if len(args) != 1 &amp;&amp; len(args) != 2 </span><span class="cov0" title="0">{
+                return nil, resolve.ArgumentCountError{
+                        OriginFunction: resolve.OriginFunction{Call: call},
+                        Msg:            "Wrong number of arguments to string_split().",
+                        Help:           "Usage: string_split(str[, sep])",
+                }
+        }</span>
+
+        // Check usage: str is a string.
+        <span class="cov0" title="0">strVal, err := resolve.AsValue[*resolve.StringValue](args[0])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">str := strVal.RawGNString()
+
+        // Check usage: sep is a non-empty string.
+        var sep string
+        if len(args) == 2 </span><span class="cov0" title="0">{
+                sepVal, err := resolve.AsValue[*resolve.StringValue](args[1])
+                if err != nil </span><span class="cov0" title="0">{
+                        return nil, err
+                }</span>
+                <span class="cov0" title="0">sep = sepVal.RawGNString()
+                if sep == "" </span><span class="cov0" title="0">{
+                        return nil, resolve.ValueError{
+                                OriginFunction: resolve.OriginFunction{Call: call},
+                                Msg:            "Separator argument to string_split() cannot be empty string",
+                                Help:           "Usage: string_split(str[, sep])",
+                        }
+                }</span>
+        }
+
+        // Split the string.
+        <span class="cov0" title="0">var split []string
+        if sep != "" </span><span class="cov0" title="0">{
+                // Case: Explicit separator argument.
+                split = strings.Split(str, sep)
+        }</span> else<span class="cov0" title="0"> {
+                // Case: Split on any whitespace and strip ends.
+                split = strings.Fields(str)
+        }</span>
+
+        // Convert slice of strings to GN list of GN strings.
+        <span class="cov0" title="0">resultValues := make([]resolve.Value, len(split))
+        for i, s := range split </span><span class="cov0" title="0">{
+                resultValues[i] = resolve.NewOriginlessStringValue(s)
+        }</span>
+        <span class="cov0" title="0">return resolve.NewOriginlessListValue(resultValues), nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file10" style="display: none">// Copyright 2025 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "go.chromium.org/build/gong/gn/build/environment"
+        "go.chromium.org/build/gong/gn/build/graph"
+        "go.chromium.org/build/gong/gn/build/graph/schemas"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+// FunctionMap returns a map of GN buildfile functions to their implementations.
+// It requires the top-level BuildSettings object.
+func FunctionMap(buildSettings *environment.BuildSettings) map[string]resolve.FunctionInfo <span class="cov8" title="1">{
+        return map[string]resolve.FunctionInfo{
+                "action":                targetFunction{schema: &amp;schemas.ActionSchema},
+                "assert":                resolve.AssertFunction{},
+                "import":                importFunction{},
+                "config":                configFunction{},
+                "copy":                  targetFunction{schema: &amp;schemas.CopySchema},
+                "group":                 targetFunction{schema: &amp;schemas.GroupSchema},
+                "executable":            targetFunction{schema: &amp;schemas.ExecutableSchema},
+                "rebase_path":           rebasePathFunction{},
+                "rust_library":          targetFunction{schema: &amp;schemas.RustLibrarySchema},
+                "set_defaults":          &amp;setDefaultsFunction{},
+                "set_default_toolchain": setDefaultToolchainFunction{},
+                "shared_library":        targetFunction{schema: &amp;schemas.SharedLibrarySchema},
+                "static_library":        targetFunction{schema: &amp;schemas.StaticLibrarySchema},
+                "string_replace":        stringReplaceFunction{},
+                "string_split":          stringSplitFunction{},
+                "toolchain":             toolchainFunction{},
+                "tool":                  graph.ToolFunction{},
+        }
+}</span>
+</pre>
+		
+		<pre class="file" id="file11" style="display: none">// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "fmt"
+
+        "go.chromium.org/build/gong/gn/build/graph"
+        "go.chromium.org/build/gong/gn/parse"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+type targetFunction struct {
+        schema *graph.Schema
+}
+
+func (targetFunction) IsTarget() bool <span class="cov0" title="0">{ return true }</span>
+func (f targetFunction) HelpShort() string <span class="cov0" title="0">{
+        return fmt.Sprintf("%s: %s", f.schema.Name, f.schema.Summary)
+}</span>
+func (f targetFunction) Help() string <span class="cov0" title="0">{ return f.HelpShort() }</span> // TODO: support full description
+func (f targetFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) <span class="cov0" title="0">{
+        ctx, err := contextFromScope(scope)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">if ctx.isProcessingBuildConfig() </span><span class="cov0" title="0">{
+                return nil, ItemInBuildConfigError{OriginFunction: resolve.OriginFunction{Call: call}}
+        }</span>
+
+        <span class="cov0" title="0">if len(args) == 0 </span><span class="cov0" title="0">{
+                return nil, resolve.ArgumentCountError{
+                        OriginFunction: resolve.OriginFunction{Call: call},
+                        Msg:            "Target name is missing.",
+                }
+        }</span>
+        <span class="cov0" title="0">nameValue, err := resolve.AsValue[*resolve.StringValue](args[0])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">target, err := f.schema.Generate(ctx.sourceDir, scope, ctx.settings.toolchainLabel, call, nameValue, block)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">ctx.itemCollector(target)
+        return nil, nil</span>
+}
+
+type toolchainFunction struct{}
+
+func (toolchainFunction) IsTarget() bool    <span class="cov0" title="0">{ return false }</span>
+func (toolchainFunction) HelpShort() string <span class="cov0" title="0">{ return "toolchain: Defines a toolchain." }</span>
+func (toolchainFunction) Help() string      <span class="cov0" title="0">{ return "" }</span>
+func (f toolchainFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, args []resolve.Value, block *parse.BlockNode) (resolve.Value, error) <span class="cov0" title="0">{
+        ctx, err := contextFromScope(scope)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">if ctx.isProcessingBuildConfig() </span><span class="cov0" title="0">{
+                return nil, ItemInBuildConfigError{OriginFunction: resolve.OriginFunction{Call: call}}
+        }</span>
+
+        <span class="cov0" title="0">if len(args) == 0 </span><span class="cov0" title="0">{
+                return nil, resolve.ArgumentCountError{
+                        OriginFunction: resolve.OriginFunction{Call: call},
+                        Msg:            "Incorrect arguments.",
+                        Help:           "This function requires a single string argument.",
+                }
+        }</span>
+        <span class="cov0" title="0">nameValue, err := resolve.AsValue[*resolve.StringValue](args[0])
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">toolchain, err := graph.NewToolchain(ctx.sourceDir, scope, call, nameValue, block)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">ctx.itemCollector(toolchain)
+        return nil, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file12" style="display: none">// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "slices"
+
+        "go.chromium.org/build/gong/gn/build/fs"
+        "go.chromium.org/build/gong/gn/parse"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+// ImportManager caches results of scope imports for a toolchain so the results can
+// be reused rather than running the imported files multiple times.
+type ImportManager struct {
+        inputFileManager *fs.InputFileManager
+        // TODO: add mutex when we start implementing concurrent file loads.
+        // TODO: alternatively use sync.Map like fs.InputFileManager?
+        imports map[fs.SourceFile]*importInfo
+}
+
+// importInfo represents a load succeeding or failing.
+// (We need to record errors, not just immediately return them, because multiple concurrent
+// imports may be happening for the same file. All requesters should see the same error.)
+type importInfo struct {
+        scope *resolve.Scope
+        err   error
+}
+
+// NewImportManager creates an empty import manager that uses the given input file manager.
+func NewImportManager(inputFileManager *fs.InputFileManager) *ImportManager <span class="cov8" title="1">{
+        return &amp;ImportManager{
+                inputFileManager: inputFileManager,
+                imports:          make(map[fs.SourceFile]*importInfo),
+        }
+}</span>
+
+// DoImport does an import of the given file into the given scope.
+func (im *ImportManager) DoImport(file fs.SourceFile, nodeForErr parse.Node, destScope *resolve.Scope, settings *Settings) error <span class="cov0" title="0">{
+        // Circular import check using the import chain if it exists.
+        if ctx, err := contextFromScope(destScope); err == nil </span><span class="cov0" title="0">{
+                if slices.Contains(ctx.importChain, file) </span><span class="cov0" title="0">{
+                        return &amp;ImportLoopError{
+                                OriginNode: parse.OriginNode{Node: nodeForErr},
+                                cause:      file,
+                                chain:      ctx.importChain,
+                        }
+                }</span>
+        }
+
+        // Find the cached import, otherwise run the import.
+        <span class="cov0" title="0">info, ok := im.imports[file]
+        if !ok </span><span class="cov0" title="0">{
+                scope, err := im.uncachedImport(settings, im.inputFileManager, file, nodeForErr, destScope)
+                if err != nil </span><span class="cov0" title="0">{
+                        // Wrap the cause in an ImportError.
+                        // This will create a chain of ImportErrors if the cause is also an
+                        // ImportError. This allows us to print the entire chain of imports
+                        // when an error occurs.
+                        err = makeImportError(nodeForErr, file, err)
+                }</span>
+                <span class="cov0" title="0">info = &amp;importInfo{
+                        scope: scope,
+                        err:   err,
+                }
+                im.imports[file] = info</span>
+        }
+
+        // Stop if the import (cached or uncached) failed.
+        <span class="cov0" title="0">if info.err != nil </span><span class="cov0" title="0">{
+                return info.err
+        }</span>
+
+        <span class="cov0" title="0">return info.scope.NonRecursiveMergeTo(destScope, resolve.ScopeMergeOptions{
+                SkipPrivateVars:     true,
+                DestinationMarkUsed: true, // Don't require all imported values be used.
+                SourceNode:          nodeForErr,
+                SourceFriendlyName:  "import",
+        })</span>
+}
+
+// uncachedImport actually parses and executes a new scope for the import file.
+func (im *ImportManager) uncachedImport(settings *Settings, inputFileManager *fs.InputFileManager, file fs.SourceFile, nodeForErr parse.Node, destScope *resolve.Scope) (*resolve.Scope, error) <span class="cov0" title="0">{
+        // Load the file.
+        root, err := inputFileManager.LoadFile(nodeForErr.LocationRange(), settings.buildSettings, file)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        // Prepare the scope to execute the file's root node into.
+        <span class="cov0" title="0">scope := settings.NewScope()
+
+        // Set the import chain for the new scope.
+        if ctx, err := contextFromScope(scope); err == nil </span><span class="cov0" title="0">{
+                if destCtx, err := contextFromScope(destScope); err == nil </span><span class="cov0" title="0">{
+                        newChainLen := len(destCtx.importChain)
+                        newChainCap := newChainLen + 1
+                        newChain := make([]fs.SourceFile, newChainLen, newChainCap)
+                        copy(newChain, destCtx.importChain)
+                        ctx.importChain = append(newChain, file)
+                }</span> else<span class="cov0" title="0"> {
+                        ctx.importChain = []fs.SourceFile{file}
+                }</span>
+        }
+
+        // TODO: need to port SetProcessingImport?
+        // TODO: need to port disallow ScopePerFileProvider providing target-related vars?
+        <span class="cov0" title="0">if _, err := resolve.ExecuteNode(root, scope); err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+        <span class="cov0" title="0">return scope, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file13" style="display: none">// Copyright 2025 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "errors"
+        "fmt"
+        "runtime"
+
+        "go.chromium.org/build/gong/gn/build/environment"
+        "go.chromium.org/build/gong/gn/build/fs"
+        "go.chromium.org/build/gong/gn/build/graph"
+        "go.chromium.org/build/gong/gn/resolve"
+        "go.chromium.org/build/gong/gn/syntax"
+)
+
+// ErrToolchainNotReady is returned when attempted load into non-ready toolchain.
+var ErrToolchainNotReady = errors.New("toolchain not ready")
+
+// Loader manages execution of the different build files. It receives
+// requests when new references are found, and also manages loading the
+// build config files.
+type Loader struct {
+        buildSettings    *environment.BuildSettings
+        inputFileManager *fs.InputFileManager
+
+        // BuildFileExtension is the additional extension for build files in this build.
+        // The resulting file name will be "BUILD.&lt;extension&gt;.gn".
+        BuildFileExtension string
+
+        // Set of build files that have already been requested for load.
+        seen map[loadID]struct{}
+
+        // Metadata for each toolchain.
+        toolchains map[environment.Label]*toolchainRecord
+
+        // Label for the default toolchain.
+        defaultToolchain environment.Label
+}
+
+// loadID represents a tuple of a file and toolchain label for tracking loaded files.
+type loadID struct {
+        file      fs.SourceFile
+        toolchain environment.Label
+}
+
+type toolchainRecord struct {
+        settings *Settings
+        // Whether the global build config has been loaded for this toolchain instance.
+        // Once the build config is loaded, we can start loading other files.
+        configLoaded bool
+}
+
+func newToolchainRecord(loader *Loader) *toolchainRecord <span class="cov0" title="0">{
+        // The default toolchain label can be empty for the first time the default
+        // toolchain is loaded, since we don't know it yet. This will be fixed up
+        // later. It should be valid in all other cases.
+        return &amp;toolchainRecord{
+                settings:     NewSettings(loader.buildSettings, NewImportManager(loader.inputFileManager)),
+                configLoaded: false,
+        }
+}</span>
+
+// MakeLoader creates a loader.
+func MakeLoader(buildSettings *environment.BuildSettings, inputFileManager *fs.InputFileManager) Loader <span class="cov0" title="0">{
+        return Loader{
+                buildSettings:    buildSettings,
+                inputFileManager: inputFileManager,
+                seen:             make(map[loadID]struct{}),
+                toolchains:       make(map[environment.Label]*toolchainRecord),
+        }
+}</span>
+
+// BuildFileForLabel returns the build file that the given label references.
+func (l *Loader) BuildFileForLabel(label environment.Label) (fs.SourceFile, error) <span class="cov0" title="0">{
+        return fs.MakeSourceFile(label.Dir.Path() + "BUILD" + l.BuildFileExtension + ".gn")
+}</span>
+
+// Load attempts to load and execute a buildfile, noting down where the load came from.
+// If intoToolchain is the zero value, the default toolchain will be used.
+//
+// For initial prototyping purposes, this will run synchronously and will not be threadsafe.
+func (l *Loader) Load(file fs.SourceFile, origin syntax.LocationRange, intoToolchain environment.Label) ([]graph.Item, error) <span class="cov0" title="0">{
+        loadID := loadID{
+                file:      file,
+                toolchain: intoToolchain,
+        }
+        if _, ok := l.seen[loadID]; ok </span><span class="cov0" title="0">{
+                // Already seen, so this file was already loaded or scheduled for load.
+                return nil, nil
+        }</span>
+        <span class="cov0" title="0">l.seen[loadID] = struct{}{}
+
+        if intoToolchain == (environment.Label{}) </span><span class="cov0" title="0">{
+                intoToolchain = l.defaultToolchain
+        }</span>
+
+        <span class="cov0" title="0">record, ok := l.toolchains[intoToolchain]
+        if !ok </span><span class="cov0" title="0">{
+                record = newToolchainRecord(l)
+                if len(l.toolchains) == 0 </span><span class="cov0" title="0">{
+                        if intoToolchain != (environment.Label{}) </span><span class="cov0" title="0">{
+                                return nil, fmt.Errorf("can't load into toolchain %q before default build config is loaded", intoToolchain.UserVisibleString(false))
+                        }</span>
+                        <span class="cov0" title="0">if err := l.loadBuildConfig(record.settings); err != nil </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                        <span class="cov0" title="0">intoToolchain = l.defaultToolchain</span>
+                } else<span class="cov0" title="0"> {
+                        if err := l.loadBuildConfig(record.settings); err != nil </span><span class="cov0" title="0">{
+                                return nil, err
+                        }</span>
+                }
+                <span class="cov0" title="0">record.configLoaded = true
+                l.toolchains[intoToolchain] = record</span>
+        }
+
+        <span class="cov0" title="0">if !record.configLoaded </span><span class="cov0" title="0">{
+                return nil, ErrToolchainNotReady
+        }</span>
+        <span class="cov0" title="0">return l.loadFile(file, record.settings)</span>
+}
+
+// loadBuildConfig loads the build config for the provided toolchain settings object.
+func (l *Loader) loadBuildConfig(settings *Settings) error <span class="cov0" title="0">{
+        baseContext, err := contextFromScope(settings.baseConfig)
+        if err != nil </span><span class="cov0" title="0">{
+                return err
+        }</span>
+
+        <span class="cov0" title="0">baseContext.processingBuildConfig = true
+        defer func() </span><span class="cov0" title="0">{
+                baseContext.processingBuildConfig = false
+        }</span>()
+
+        // If the default toolchain label is unknown, the default toolchain is being processed.
+        // Set the receiver to populate it.
+        // (It can be called an unlimited number of times, the last call wins.)
+        <span class="cov0" title="0">if l.defaultToolchain == (environment.Label{}) </span><span class="cov0" title="0">{
+                baseContext.defaultToolchainReceiver = func(toolchainLabel environment.Label) </span><span class="cov0" title="0">{
+                        l.defaultToolchain = toolchainLabel
+                }</span>
+        }
+
+        // TODO: run the load asynchronously in the background.
+        <span class="cov0" title="0">root, err := l.inputFileManager.LoadFile(syntax.LocationRange{}, l.buildSettings, l.buildSettings.BuildConfigFile)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to load buildconfig: %w", err)
+        }</span>
+
+        // Hack to populate os/arch until we properly implement build-level args.
+        // TODO: support os/arch overrides.
+        <span class="cov0" title="0">switch os := runtime.GOOS; os </span>{
+        case "windows":<span class="cov0" title="0">
+                settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue("win"), nil)</span>
+        case "linux":<span class="cov0" title="0">
+                settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue("linux"), nil)</span>
+        case "darwin":<span class="cov0" title="0">
+                settings.baseConfig.SetValue("host_os", resolve.NewOriginlessStringValue("mac"), nil)</span>
+        default:<span class="cov0" title="0">
+                return fmt.Errorf("OS not handled. (%q)", os)</span>
+        }
+        <span class="cov0" title="0">settings.baseConfig.SetValue("target_os", resolve.NewOriginlessStringValue(""), nil)
+        settings.baseConfig.SetValue("current_os", resolve.NewOriginlessStringValue(""), nil)
+        switch arch := runtime.GOARCH; arch </span>{
+        case "amd64":<span class="cov0" title="0">
+                settings.baseConfig.SetValue("host_cpu", resolve.NewOriginlessStringValue("x64"), nil)</span>
+        case "arm64":<span class="cov0" title="0">
+                settings.baseConfig.SetValue("host_cpu", resolve.NewOriginlessStringValue("arm64"), nil)</span>
+        default:<span class="cov0" title="0">
+                return fmt.Errorf("OS architecture not handled. (%q)", arch)</span>
+        }
+        <span class="cov0" title="0">settings.baseConfig.SetValue("target_cpu", resolve.NewOriginlessStringValue(""), nil)
+        settings.baseConfig.SetValue("current_cpu", resolve.NewOriginlessStringValue(""), nil)
+
+        _, err = resolve.ExecuteNode(root, settings.baseConfig)
+        if err != nil </span><span class="cov0" title="0">{
+                return fmt.Errorf("failed to execute buildconfig: %w", err)
+        }</span>
+
+        <span class="cov0" title="0">if baseContext.defaultToolchainReceiver != nil </span><span class="cov0" title="0">{
+                // The default toolchain must have been set in the default build config file.
+                if l.defaultToolchain == (environment.Label{}) </span><span class="cov0" title="0">{
+                        return environment.BuildConfigError{
+                                Msg: "The default build config file did not call set_default_toolchain()",
+                                Help: `If you don't call this, I can't figure out what toolchain to use
+for all of this code.`,
+                        }
+                }</span>
+                <span class="cov0" title="0">settings.toolchainLabel = l.defaultToolchain</span>
+        }
+
+        <span class="cov0" title="0">return nil</span>
+}
+
+// loadBuildConfig loads the buildfile into the provided toolchain settings object.
+func (l *Loader) loadFile(file fs.SourceFile, settings *Settings) ([]graph.Item, error) <span class="cov0" title="0">{
+        root, err := l.inputFileManager.LoadFile(syntax.LocationRange{}, l.buildSettings, file)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">var items []graph.Item
+        scope := settings.NewScope()
+        ctx := scope.ExecContext().(*scopeContext)
+        ctx.sourceDir = file.Dir()
+        ctx.itemCollector = func(item graph.Item) </span><span class="cov0" title="0">{
+                items = append(items, item)
+        }</span>
+
+        <span class="cov0" title="0">_, err = resolve.ExecuteNode(root, scope)
+        if err != nil </span><span class="cov0" title="0">{
+                return nil, err
+        }</span>
+
+        <span class="cov0" title="0">return items, nil</span>
+}
+</pre>
+		
+		<pre class="file" id="file14" style="display: none">// Copyright 2025 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "go.chromium.org/build/gong/gn/build/environment"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+// builtinProvider provides GN builtin variables.
+type builtinProvider struct {
+        buildSettings *environment.BuildSettings
+}
+
+// ProgrammaticBuiltin implements resolve.ProgrammaticProvider.
+func (p *builtinProvider) ProgrammaticBuiltin(ident string) (resolve.Value, bool) <span class="cov0" title="0">{
+        switch ident </span>{
+        case "python_path":<span class="cov0" title="0">
+                return resolve.NewOriginlessStringValue(p.buildSettings.PythonPath), true</span>
+        case "root_build_dir":<span class="cov0" title="0">
+                return resolve.NewOriginlessStringValue(p.buildSettings.BuildDir.WithNoTrailingSlash()), true</span>
+        }
+        <span class="cov0" title="0">return nil, false</span>
+}
+</pre>
+		
+		<pre class="file" id="file15" style="display: none">// Copyright 2025 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package analysis
+
+import (
+        "go.chromium.org/build/gong/gn/build/environment"
+        "go.chromium.org/build/gong/gn/build/fs"
+        "go.chromium.org/build/gong/gn/build/graph"
+        "go.chromium.org/build/gong/gn/resolve"
+)
+
+// Settings holds the settings for one toolchain invocation. There will be one
+// Settings object for each toolchain type, each referring to the same
+// BuildSettings object for shared stuff.
+//
+// The Toolchain object holds the set of stuff that is set by the toolchain
+// declaration, which obviously needs to be set later when we actually parse
+// the file with the toolchain declaration in it.
+// TODO: rename this to something else, since build.BuildSettings would be better named build.Settings?
+type Settings struct {
+        buildSettings *environment.BuildSettings
+        // baseConfig is populated by the Loader when initializing the toolchain.
+        // We don't touch it afterwards, as it's used as the top-level exec context for scopes
+        // when executing buildfiles.
+        baseConfig *resolve.Scope
+        // The toolchain this object represents.
+        toolchainLabel environment.Label
+        // Cache for file imports.
+        importManager *ImportManager
+}
+
+// NewSettings creates a new Settings.
+func NewSettings(buildSettings *environment.BuildSettings, importManager *ImportManager) *Settings <span class="cov8" title="1">{
+        s := &amp;Settings{
+                buildSettings: buildSettings,
+                importManager: importManager,
+        }
+        s.baseConfig = s.NewScope()
+        return s
+}</span>
+
+// NewScope creates a new top-level scope for this toolchain invocation.
+func (s *Settings) NewScope() *resolve.Scope <span class="cov8" title="1">{
+        return resolve.NewScope(
+                &amp;scopeContext{
+                        settings:       s,
+                        targetDefaults: make(map[string]*resolve.Scope),
+                },
+                &amp;builtinProvider{buildSettings: s.buildSettings},
+                FunctionMap(s.buildSettings),
+        )
+}</span>
+
+// scopeContext is the exec context for a scope.
+// This makes it possible to hold scope-local data such as target defaults that cannot be
+// represented as simple GN values inside the scope itself, or should not be exposed.
+type scopeContext struct {
+        parent    *scopeContext
+        sourceDir fs.SourceDir
+        // A scope may be set up as an item collector.
+        // There are two use cases for this:
+        //        - Primarily, the top-level scope for executing a buildfile needs to collect items defined in it.
+        //        - Secondarily, a template() needs to collect items defined in it.
+        // Child scopes will inherit the parent scope's item collector.
+        //
+        // TODO: maybe itemCollector scopes should use a different scopeContext, like tool() scopeContext?
+        // then inside function impl can use typecast rather than check for whether this var is nil.
+        itemCollector func(graph.Item)
+        // The toolchain invocation this scope belongs to.
+        settings *Settings
+        // Flag to indicate that we're currently processing the build configuration file.
+        // TODO: is it safe to allow users to directly flip this bool?
+        // or do we need protection like C++ GN e.g.
+        // https://source.chromium.org/gn/gn/+/main:src/gn/scope.cc;l=507-508;drc=feafd1012a32c05ec6095f69ddc3850afb621f3a
+        processingBuildConfig bool
+        // Receiver for the default toolchain label.
+        // This is set by the Loader when initializing the default toolchain.
+        defaultToolchainReceiver func(toolchainLabel environment.Label)
+        // The target defaults for this scope.
+        // Target defaults are scope-local, not toolchain-global.
+        targetDefaults map[string]*resolve.Scope
+        // The chain of imported files that led to this scope being evaluated.
+        // TODO: just change to boolean, and keep a set in ImportManager instead?
+        // chain is unnecessary to keep track of for errors because ImportError
+        // is a chain of wrapped errors. This is what C++ GN does.
+        importChain []fs.SourceFile
+}
+
+func contextFromScope(scope *resolve.Scope) (*scopeContext, error) <span class="cov8" title="1">{
+        ctx, ok := scope.ExecContext().(*scopeContext)
+        if !ok </span><span class="cov0" title="0">{
+                return nil, environment.IllegalStateError{
+                        Reason: "Builder received a Scope without expected context",
+                }
+        }</span>
+        <span class="cov8" title="1">return ctx, nil</span>
+}
+
+// BaseConfig returns the base config for the scope.
+func (s *scopeContext) BaseConfig() *resolve.Scope <span class="cov0" title="0">{
+        return s.settings.baseConfig
+}</span>
+
+// NestedContext prepares a new nested context when the resolve package needs to
+// create a new nested scope.
+func (s *scopeContext) NestedContext() resolve.ExecContext <span class="cov0" title="0">{
+        return &amp;scopeContext{
+                parent:         s,
+                sourceDir:      s.sourceDir,
+                settings:       s.settings,
+                itemCollector:  s.itemCollector,
+                targetDefaults: make(map[string]*resolve.Scope),
+                importChain:    s.importChain,
+        }
+}</span>
+
+// isProcessingBuildConfig indicates if we're currently processing the build
+// configuration file. This is true when processing the config file for any
+// toolchain.
+//
+// Note that querying the state of the flag recursively checks all containing
+// scopes until it reaches the top or finds the flag set.
+func (s *scopeContext) isProcessingBuildConfig() bool <span class="cov0" title="0">{
+        if s.processingBuildConfig </span><span class="cov0" title="0">{
+                return true
+        }</span>
+        <span class="cov0" title="0">if s.parent != nil </span><span class="cov0" title="0">{
+                return s.parent.isProcessingBuildConfig()
+        }</span>
+        <span class="cov0" title="0">return false</span>
+}
+</pre>
+		
+		</div>
+	</body>
+	<script>
+	(function() {
+		var files = document.getElementById('files');
+		var visible;
+		files.addEventListener('change', onChange, false);
+		function select(part) {
+			if (visible)
+				visible.style.display = 'none';
+			visible = document.getElementById(part);
+			if (!visible)
+				return;
+			files.value = part;
+			visible.style.display = 'block';
+			location.hash = part;
+		}
+		function onChange() {
+			select(files.value);
+			window.scrollTo(0, 0);
+		}
+		if (location.hash != "") {
+			select(location.hash.substr(1));
+		}
+		if (!visible) {
+			select("file0");
+		}
+	})();
+	</script>
+</html>

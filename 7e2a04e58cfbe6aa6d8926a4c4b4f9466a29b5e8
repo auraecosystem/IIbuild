@@ -37,6 +37,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ca03c2e6_39d1ba92",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 2569,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-17T05:41:59Z",
+      "side": 1,
+      "message": "I feel better to use CompareAndSwap, rather than CompareAndDelete and LoadToStore",
+      "revId": "7e2a04e58cfbe6aa6d8926a4c4b4f9466a29b5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "61af9d8f_41f0eb20",
         "filename": "siso/hashfs/nextdir_race_test.go",
         "patchSetId": 1

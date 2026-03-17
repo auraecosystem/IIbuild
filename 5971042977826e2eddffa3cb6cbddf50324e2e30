@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "00354c17_f221fd2b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-17T11:49:17Z",
+      "side": 1,
+      "message": "**ERROR**\nCheck golangci-lint on gong/gn/build/analysis\n/b/s/w/ir/cache/builder/buildinfra_try_presubmit/s/.cipd_bin/golangci-lint run --timeout\u003d15m --allow-parallel-runners . (1.42s) failed\ngong/gn/build/analysis/function_rebase_path.go:32:12: stringscutprefix: HasSuffix + TrimSuffix can be simplified to CutSuffix (modernize)\n\t} else if strings.HasSuffix(output, \"/\") {\n\t          ^\n1 issues:\n* modernize: 1\n\nDone",
+      "revId": "5971042977826e2eddffa3cb6cbddf50324e2e30",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

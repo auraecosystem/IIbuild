@@ -108,6 +108,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f9379e63_a215073b",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-17T03:02:24Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "d1fd6242_14a85d90",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c749b26b_fef15c39",
@@ -143,6 +161,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "63088ecb_49abe843",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-17T03:02:24Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "9f879baa_0abc9d80",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "352d7a62_06997d93",
@@ -174,6 +210,24 @@
       "side": 1,
       "message": "Hmm, I prefer to make this line self contained.",
       "parentUuid": "352d7a62_06997d93",
+      "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b18fbcd9_c192939f",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-17T03:02:24Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "2302c999_33ba6e74",
       "revId": "072d6c27a697f97a204209648a31b7ad3ebd1797",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

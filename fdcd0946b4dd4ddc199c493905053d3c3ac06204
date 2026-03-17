@@ -16,6 +16,24 @@
       "message": "so, prefix\u003d\"//\" and suffix\u003d\"/\" for shortName?\nnot for \"//foo/bar\"?\nand not want to include \"//foo/bar/\" ?",
       "revId": "fdcd0946b4dd4ddc199c493905053d3c3ac06204",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e8463406_ad629c50",
+        "filename": "gong/gn/build/ninjawriter/phony.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-17T08:24:04Z",
+      "side": 1,
+      "message": "//foo/bar is stored as `Label{Dir: //foo/bar/, Name: bar}`\n//foo/bar/ is stored as `Label{Dir: //foo/bar/, Name: bar}`\n\nThis is not top-level dir? Not eligible for this alias?",
+      "parentUuid": "3aeaef5f_a215ee46",
+      "revId": "fdcd0946b4dd4ddc199c493905053d3c3ac06204",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

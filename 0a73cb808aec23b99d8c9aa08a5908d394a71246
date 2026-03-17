@@ -16,6 +16,23 @@
       "message": "you are getting hacked!! some one is deleating your files!",
       "revId": "0a73cb808aec23b99d8c9aa08a5908d394a71246",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9061363d_18d92f78",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4650868
+      },
+      "writtenOn": "2026-03-17T21:26:48Z",
+      "side": 1,
+      "message": "// Copyright 2016 The Chromium Authors\n// Use of this source code is governed by a BSD-style license that can be\n// found in the LICENSE file.\n#include \"build/build_config.h\"\n#include \"headless/public/headless_shell.h\"\n#if BUILDFLAG(IS_WIN)\n#include \"content/public/app/sandbox_helper_win.h\"\n#include \"sandbox/win/src/sandbox_types.h\"  // nogncheck\n#elif BUILDFLAG(IS_MAC)\n#include \"base/check.h\"\n#include \"sandbox/mac/seatbelt_exec.h\"\n#endif\nint main(int argc, const char** argv) {\n  content::ContentMainParams params(nullptr);\n#if BUILDFLAG(IS_WIN)\n  sandbox::SandboxInterfaceInfo sandbox_info \u003d {nullptr};\n  content::InitializeSandboxInfo(\u0026sandbox_info);\n  // Sandbox info has to be set and initialized.\n  params.sandbox_info \u003d \u0026sandbox_info;\n#elif !BUILDFLAG(IS_ANDROID)\n  params.argc \u003d argc;\n  params.argv \u003d argv;\n#if BUILDFLAG(IS_MAC)\n  sandbox::SeatbeltExecServer::CreateFromArgumentsResult seatbelt \u003d\n      sandbox::SeatbeltExecServer::CreateFromArguments(\n          argv[0], argc, const_cast\u003cchar**\u003e(argv));\n  if (seatbelt.sandbox_required) {\n    CHECK(seatbelt.server-\u003eInitializeSandbox());\n  }\n#endif  // BUILDFLAG(IS_MAC)\n#endif  // BUILDFLAG(IS_WIN)\n  return headless::HeadlessShellMain(std::move(params));",
+      "revId": "0a73cb808aec23b99d8c9aa08a5908d394a71246",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

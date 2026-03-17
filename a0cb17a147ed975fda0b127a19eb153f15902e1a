@@ -106,6 +106,23 @@
       "parentUuid": "0e2e8c10_d03a5e43",
       "revId": "a0cb17a147ed975fda0b127a19eb153f15902e1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4b2ba730_48291c4a",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-17T05:39:44Z",
+      "side": 1,
+      "message": "I\u0027m still concerning to use hashFS before it becomes ready to use.\ncan we use new hashFS with empty state (i.e. no StateFile) in NewStepConfig, so it won\u0027t race between config initialization and hashfs initialization?\n\nwe might want to propagate hashfs states from hashFS in NewStepConfig to main hashFS, but it might not be needed.",
+      "revId": "a0cb17a147ed975fda0b127a19eb153f15902e1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

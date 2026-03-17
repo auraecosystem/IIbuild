@@ -34,6 +34,24 @@
       "parentUuid": "3aeaef5f_a215ee46",
       "revId": "fdcd0946b4dd4ddc199c493905053d3c3ac06204",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "86617b49_d781e99a",
+        "filename": "gong/gn/build/ninjawriter/phony.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-17T08:31:37Z",
+      "side": 1,
+      "message": "hmm, so both are the same? \n\nisn\u0027t it just\n`if dirString \u003d\u003d \"//\" + shortName + \"/\"` ?\n\n(not sure need to check `strings.Count(shortName, \"/\") \u003d\u003d 0` too )",
+      "parentUuid": "e8463406_ad629c50",
+      "revId": "fdcd0946b4dd4ddc199c493905053d3c3ac06204",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

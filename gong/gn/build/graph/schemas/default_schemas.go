@@ -112,11 +112,12 @@ var (
 		Summary: "Declare a target that runs a script a single time.",
 		Vars: map[string]graph.TargetVar{
 			// TODO: support more variables.
-			"script":  graph.FileVar{},
-			"sources": graph.FileListVar{},
-			"outputs": graph.FileListVar{},
-			"args":    graph.StringListVar{},
-			"depfile": graph.StringVar{},
+			"script":                 graph.FileVar{},
+			"sources":                graph.FileListVar{},
+			"outputs":                graph.FileListVar{},
+			"args":                   graph.StringListVar{},
+			"depfile":                graph.StringVar{},
+			"output_prefix_override": graph.BoolVar{},
 		},
 	}
 	ExecutableSchema = graph.Schema{
@@ -124,12 +125,13 @@ var (
 		Summary: "Declare an executable target.",
 		Vars: map[string]graph.TargetVar{
 			// TODO: support more variables.
-			"sources":      graph.FileListVar{},
-			"crate_name":   graph.StringVar{},
-			"crate_root":   graph.FileVar{},
-			"deps":         graph.LabelListVar{Expected: &graph.Target{}},
-			"aliased_deps": graph.ScopeOfLabelsVar{Invert: true},
-			"outputs":      graph.FileListVar{},
+			"sources":                graph.FileListVar{},
+			"crate_name":             graph.StringVar{},
+			"crate_root":             graph.FileVar{},
+			"deps":                   graph.LabelListVar{Expected: &graph.Target{}},
+			"aliased_deps":           graph.ScopeOfLabelsVar{Invert: true},
+			"outputs":                graph.FileListVar{},
+			"output_prefix_override": graph.BoolVar{},
 		},
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			name, err := ctx.StringFor("name")
@@ -195,7 +197,11 @@ var (
 			}
 			targetCategory := binaryUncategorized
 			var linkInputs []fs.SourceFile
-			outPrefix := fmt.Sprintf("lib%s", name)
+			outName := fmt.Sprintf("lib%s", name)
+			override, err := ctx.BoolFor("output_prefix_override")
+			if err == nil && override {
+				outName = name
+			}
 			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
 				sourceType, category := fileTypeCategory(source.Filename())
@@ -220,7 +226,7 @@ var (
 					"cxx",
 					source,
 					[]fs.SourceFile{source},
-					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
+					fmt.Sprintf("%s.%s.o", outName, sourceBase),
 					map[string]string{
 						// TODO: fill these out.
 						"source_file_part": "",
@@ -241,7 +247,7 @@ var (
 				"solink",
 				fs.SourceFile{},
 				linkInputs,
-				fmt.Sprintf("%s.so", outPrefix),
+				fmt.Sprintf("%s.so", outName),
 				map[string]string{
 					// TODO: fill these out.
 					"ldflags":      strings.Join(ctx.ConfigValues.Ldflags, " "),
@@ -261,8 +267,9 @@ var (
 		Summary: "Declare a source set target.",
 		Vars: map[string]graph.TargetVar{
 			// TODO: support more variables.
-			"sources": graph.FileListVar{},
-			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
+			"sources":                graph.FileListVar{},
+			"deps":                   graph.LabelListVar{Expected: &graph.Target{}},
+			"output_prefix_override": graph.BoolVar{},
 		},
 	}
 	StaticLibrarySchema = graph.Schema{
@@ -270,8 +277,9 @@ var (
 		Summary: "Declare a shared library target.",
 		Vars: map[string]graph.TargetVar{
 			// TODO: support more variables.
-			"sources": graph.FileListVar{},
-			"deps":    graph.LabelListVar{Expected: &graph.Target{}},
+			"sources":                graph.FileListVar{},
+			"deps":                   graph.LabelListVar{Expected: &graph.Target{}},
+			"output_prefix_override": graph.BoolVar{},
 		},
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			name, err := ctx.StringFor("name")
@@ -280,7 +288,11 @@ var (
 			}
 			targetCategory := binaryUncategorized
 			var linkInputs []fs.SourceFile
-			outPrefix := fmt.Sprintf("lib%s", name)
+			outName := fmt.Sprintf("lib%s", name)
+			override, err := ctx.BoolFor("output_prefix_override")
+			if err == nil && override {
+				outName = name
+			}
 			for source := range ctx.SourceFilesFor("sources") {
 				sourceName := source.Filename()
 				sourceType, category := fileTypeCategory(source.Filename())
@@ -305,7 +317,7 @@ var (
 					"cxx",
 					source,
 					[]fs.SourceFile{source},
-					fmt.Sprintf("%s.%s.o", outPrefix, sourceBase),
+					fmt.Sprintf("%s.%s.o", outName, sourceBase),
 					map[string]string{
 						// TODO: fill these out.
 						"source_file_part": "",
@@ -326,7 +338,7 @@ var (
 				"alink",
 				fs.SourceFile{},
 				linkInputs,
-				fmt.Sprintf("%s.a", outPrefix),
+				fmt.Sprintf("%s.a", outName),
 				map[string]string{
 					// TODO: add more.
 					"arflags": strings.Join(ctx.ConfigValues.Arflags, " "),
@@ -343,8 +355,9 @@ var (
 		Summary: "Declare a target that copies files.",
 		Vars: map[string]graph.TargetVar{
 			// TODO: support more variables.
-			"sources": graph.FileListVar{},
-			"outputs": graph.FileListVar{},
+			"sources":                graph.FileListVar{},
+			"outputs":                graph.FileListVar{},
+			"output_prefix_override": graph.BoolVar{},
 		},
 	}
 	GroupSchema = graph.Schema{
@@ -352,7 +365,8 @@ var (
 		Summary: "Declare a named group of targets.",
 		Vars: map[string]graph.TargetVar{
 			// TODO: support more variables.
-			"deps": graph.LabelListVar{Expected: &graph.Target{}},
+			"deps":                   graph.LabelListVar{Expected: &graph.Target{}},
+			"output_prefix_override": graph.BoolVar{},
 		},
 		Resolver: func(ctx graph.ResolverContext) (graph.ResolutionMetadata, error) {
 			var outputs []fs.OutputPath

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8cde0713_303a9516",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 249,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-18T07:21:59Z",
+      "side": 1,
+      "message": "ah, we can pass hashfs here?\n\nor can run hashFS.Refresh and NewStepConfig concurrently?",
+      "revId": "d27777a48400ce51809cc144ebb8d4048d7d606e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

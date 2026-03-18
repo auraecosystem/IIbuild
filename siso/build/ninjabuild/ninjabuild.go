@@ -97,11 +97,16 @@ func (g gnTarget) String() string {
 // NewStepConfig creates new *StepConfig and stores it in .siso_config
 // and .siso_filegroups.
 func NewStepConfig(ctx context.Context, config *buildconfig.Config, p *build.Path, hashFS *hashfs.HashFS, fname, stateDir string) (*StepConfig, error) {
-	err := hashFS.WaitReady(ctx)
+	// Use a temporary HashFS for config initialization and updating filegroups.
+	// Config initialization is mostly CPU-bound (loading Starlark scripts, parsing config),
+	// while HashFS initialization is Disk-bound (scanning directory state, computing digests).
+	// Isolating config parsing avoids blocking the CPU execution phase on the long
+	// background disk scan of the main HashFS, allowing them to run concurrently.
+	tempHfs, err := hashfs.New(ctx, hashfs.Option{})
 	if err != nil {
 		return nil, err
 	}
-	s, err := config.Init(ctx, hashFS, p)
+	s, err := config.Init(ctx, tempHfs, p)
 	if err != nil {
 		return nil, err
 	}
@@ -127,7 +132,7 @@ func NewStepConfig(ctx context.Context, config *buildconfig.Config, p *build.Pat
 		return nil, err
 	}
 	clog.Infof(ctx, "save to %s", configFilename)
-	err = updateFilegroups(ctx, config, p, hashFS, fname, stepConfig)
+	err = updateFilegroups(ctx, config, p, tempHfs, fname, stepConfig)
 	if err != nil {
 		return nil, err
 	}

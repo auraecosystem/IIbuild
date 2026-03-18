@@ -2177,6 +2177,8 @@ func (d *directory) lookup(ctx context.Context, fname string) (*entry, string, *
 	return nil, fname, nil, false
 }
 
+var missingEntry = &entry{err: fs.ErrNotExist}
+
 func (d *directory) lookupEntry(ctx context.Context, fname string) (*entry, *directory, string, bool) {
 	pe := pathElements{
 		origFname: fname,
@@ -2197,6 +2199,9 @@ func (d *directory) lookupEntry(ctx context.Context, fname string) (*entry, *dir
 		if subdir == nil {
 			if target != "" {
 				return nil, nil, target, false
+			}
+			if ok {
+				return missingEntry, nil, "", true
 			}
 			if !ok {
 				return nil, nil, "", false
@@ -2256,6 +2261,9 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 	}
 	if strings.HasPrefix(fname, "/") {
 		pe.elems = append(pe.elems, "/")
+	}
+	nextDir := func(ctx context.Context, d *directory, pe pathElements, elem string) (*directory, string, bool) {
+		return storeNextDir(ctx, d, pe, elem, errors.Is(e.err, fs.ErrNotExist))
 	}
 	for fname != "" {
 		fname = strings.TrimPrefix(fname, "/")
@@ -2393,6 +2401,7 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 // resolveNextDir resolves a dir named `elem` by calling `next`.
 // `next` will return *directory if `elem` entry is directory.
 // `next` will return string if `elem` entry is symlink.
+// `next` will return (nil, "", true) if `elem` is recorded as not found.
 // resolveNextDir returns directory if resolved `elem` is directory.
 // resolveNextDir returns resolved path name as string if resolved `elem` is symlink.
 func resolveNextDir(ctx context.Context, d *directory, next func(context.Context, *directory, pathElements, string) (*directory, string, bool), pe pathElements, elem, rest string) (*directory, string, bool) {
@@ -2440,6 +2449,9 @@ func resolveNextDir(ctx context.Context, d *directory, next func(context.Context
 		if nextDir != nil {
 			return nextDir, "", true
 		}
+		if nextDir == nil && target == "" && ok {
+			return nil, "", true
+		}
 		if log.V(1) {
 			clog.Infof(ctx, "next %s %d", elem, i)
 		}
@@ -2458,6 +2470,9 @@ func lookupNextDir(ctx context.Context, d *directory, pe pathElements, elem stri
 	}
 	dent := v.(*entry)
 	if dent != nil {
+		if errors.Is(dent.err, fs.ErrNotExist) {
+			return nil, "", true
+		}
 		if dent.err != nil {
 			return nil, "", false
 		}
@@ -2472,11 +2487,15 @@ func lookupNextDir(ctx context.Context, d *directory, pe pathElements, elem stri
 }
 
 // next for store case.
-// nextDir will create next dir entry if needed.
-func nextDir(ctx context.Context, d *directory, pe pathElements, elem string) (*directory, string, bool) {
+// storeNextDir will create next dir entry if needed.
+// storeNextDir will not create next dir if notExistEntry is true and entry has ErrNotExist.
+func storeNextDir(ctx context.Context, d *directory, pe pathElements, elem string, notExistEntry bool) (*directory, string, bool) {
 	v, ok := d.m.Load(elem)
 	if ok {
 		dent := v.(*entry)
+		if notExistEntry && dent != nil && errors.Is(dent.err, fs.ErrNotExist) {
+			return nil, "", true
+		}
 		if dent != nil && dent.err == nil {
 			target := dent.target
 			subdir := dent.getDir()

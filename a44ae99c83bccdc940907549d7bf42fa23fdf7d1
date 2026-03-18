@@ -16,6 +16,24 @@
       "message": "please leave this comment",
       "revId": "a44ae99c83bccdc940907549d7bf42fa23fdf7d1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c2c53e29_766dbb0b",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 238,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-18T07:42:25Z",
+      "side": 0,
+      "message": "Sorry I was thinking if this should be moved to the top of the function, and ended up not moving it anywhere, added it back.",
+      "parentUuid": "1a90b5d9_8f3388ba",
+      "revId": "a44ae99c83bccdc940907549d7bf42fa23fdf7d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

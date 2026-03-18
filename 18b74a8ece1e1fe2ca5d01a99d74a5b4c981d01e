@@ -16,6 +16,24 @@
       "message": "no need to take hashFS?",
       "revId": "18b74a8ece1e1fe2ca5d01a99d74a5b4c981d01e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8923e80b_b18d2158",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 99,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-18T07:17:41Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bb1f12a6_b8264b0e",
+      "revId": "18b74a8ece1e1fe2ca5d01a99d74a5b4c981d01e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

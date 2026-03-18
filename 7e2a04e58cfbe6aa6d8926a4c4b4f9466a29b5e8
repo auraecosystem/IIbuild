@@ -138,6 +138,24 @@
       "message": "t.Context()",
       "revId": "7e2a04e58cfbe6aa6d8926a4c4b4f9466a29b5e8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "78cabf91_a6e636d8",
+        "filename": "siso/hashfs/nextdir_race_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-18T05:42:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "61af9d8f_41f0eb20",
+      "revId": "7e2a04e58cfbe6aa6d8926a4c4b4f9466a29b5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "12aad73b_fdb443c7",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 550,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-18T05:34:48Z",
+      "side": 1,
+      "message": "Should we fall back to `InputsRequiringClangScandeps` if `Scandeps \u003d\u003d nil`? Or maybe `InputsRequiringClangScandeps` is in the code but not used at all anymore? Just a thought.",
+      "revId": "0c824d71dbd54643bfb8c0049476a479d92c2cae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

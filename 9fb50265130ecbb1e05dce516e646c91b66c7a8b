@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fba02b3d_b4423129",
+        "filename": "gong/gn/build/analysis/pattern.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 87,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-18T07:22:54Z",
+      "side": 1,
+      "message": "strings.HasPrefix(p[i:], \"\\\\b\")\n?",
+      "revId": "9fb50265130ecbb1e05dce516e646c91b66c7a8b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "252be13c_be252a67",
+        "filename": "gong/gn/build/analysis/pattern_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-18T07:22:54Z",
+      "side": 1,
+      "message": "no \"foo*\" pattern?",
+      "revId": "9fb50265130ecbb1e05dce516e646c91b66c7a8b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e195813_590e20fb",
+        "filename": "gong/gn/build/analysis/pattern_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-18T07:22:54Z",
+      "side": 1,
+      "message": "Think subtest name more like identifier.\ngo/go-style/decisions#subtest-names\n\nmaybe, no need to be subtest?",
+      "revId": "9fb50265130ecbb1e05dce516e646c91b66c7a8b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

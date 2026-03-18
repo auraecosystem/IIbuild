@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "468387a9_148af7f2",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 2569,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-18T06:03:14Z",
+      "side": 1,
+      "message": "Good idea.",
+      "parentUuid": "ecdc38fe_8db52870",
+      "revId": "23056697847560c719b317c0db4f73c1baabd1be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4e17b797_05a9400c",
         "filename": "siso/hashfs/nextdir_race_test.go",
         "patchSetId": 4
@@ -31,6 +49,24 @@
       "writtenOn": "2026-03-18T05:48:34Z",
       "side": 1,
       "message": "need this?",
+      "revId": "23056697847560c719b317c0db4f73c1baabd1be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c3c36a3f_b8bb7ac8",
+        "filename": "siso/hashfs/nextdir_race_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-18T06:03:14Z",
+      "side": 1,
+      "message": "I thought that given it\u0027s fixed this will iterate 10000 times for nothing. It was mainly meant to explain the problem, but the code is super fast so I\u0027ll just enable it.",
+      "parentUuid": "4e17b797_05a9400c",
       "revId": "23056697847560c719b317c0db4f73c1baabd1be",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

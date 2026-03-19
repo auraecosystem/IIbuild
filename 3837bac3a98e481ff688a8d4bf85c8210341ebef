@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cbb9572a_8495e22a",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 2198,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-19T06:37:49Z",
+      "side": 1,
+      "message": "Should we call this \"missing\"? When a variable is called \"ok\", I usually think it means that the request *succeeded*, not that it *failed* because an element was not found.",
+      "range": {
+        "startLine": 2198,
+        "startChar": 18,
+        "endLine": 2198,
+        "endChar": 20
+      },
+      "revId": "3837bac3a98e481ff688a8d4bf85c8210341ebef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8ec2534f_d2133c77",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 2202,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-19T06:37:49Z",
+      "side": 1,
+      "message": "If every case where `ok` is `true`, target is always returned as `\"\"`, so the ordering of these two conditions can be safely reversed.\n\nThat means that the code could look like this:\n\n```\nif ok {\n  return missingEntry, nil, \"\", true\n}\nif target !\u003d \"\" {\n  return nil, nil, target, false\n}\nreturn nil, nil, \"\", false\n```\n\nIn that case, we can safely remove the second if condition and shorten this to\n\n```\nif ok {\n  return missingEntry, nil, \"\", true\n}\nreturn nil, nil, \"\", false\n```\n\nWDYT?",
+      "range": {
+        "startLine": 2200,
+        "startChar": 0,
+        "endLine": 2202,
+        "endChar": 4
+      },
+      "revId": "3837bac3a98e481ff688a8d4bf85c8210341ebef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6023fa0a_669d4473",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 348,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-19T08:05:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7bb2cc70_dd79ee11",
+      "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "dba4a248_411973cc",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-03-19T07:56:56Z",
       "side": 1,
       "message": ", args, outputNames []string,",
+      "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5edf582f_cbb566d3",
+        "filename": "gong/gn/build/graph/resolution.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-19T08:05:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dba4a248_411973cc",
       "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0218bb26_0d4f40f2",
+        "filename": "gong/gn/build/graph/schemas/action.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-19T08:05:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "292acdb3_d10380be",
+      "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0bf5b1a2_3c527234",
@@ -69,6 +123,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "70ac01e3_e44f0f75",
+        "filename": "gong/gn/build/graph/schemas/action_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-19T08:05:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0bf5b1a2_3c527234",
+      "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3e4f0245_cee48a06",
@@ -82,6 +154,24 @@
       "writtenOn": "2026-03-19T07:56:56Z",
       "side": 1,
       "message": "empty slice can be nil?",
+      "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b5ca535e_b44c9868",
+        "filename": "gong/gn/build/ninjawriter/phony_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-19T08:05:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3e4f0245_cee48a06",
       "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

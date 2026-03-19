@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "20d85530_a966e9fd",
+        "filename": "gong/gn/build/graph/target.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-19T06:49:58Z",
+      "side": 1,
+      "message": "Is this some sort of recursion? Can we have lists of lists?",
+      "range": {
+        "startLine": 90,
+        "startChar": 3,
+        "endLine": 90,
+        "endChar": 22
+      },
+      "revId": "9bb023e3db4f577846f316954905f3403889c8d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

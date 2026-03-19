@@ -103,9 +103,14 @@ func writeBinaryTarget(w io.Writer, t *graph.Target, buildSettings *environment.
 	// the final tool declared by the target is the "final output".
 	if len(t.Resolution.Actions) > 0 {
 		lastAction := t.Resolution.Actions[len(t.Resolution.Actions)-1]
-		outputBase := filepath.Base(lastAction.Output.Path())
-		outputExtension = filepath.Ext(outputBase)
-		targetOutputName = strings.TrimSuffix(outputBase, outputExtension)
+		switch action := lastAction.(type) {
+		case graph.RunToolAction:
+			outputBase := filepath.Base(action.Output.Path())
+			outputExtension = filepath.Ext(outputBase)
+			targetOutputName = strings.TrimSuffix(outputBase, outputExtension)
+		case graph.RunScriptAction:
+			return fmt.Errorf("script actions not implemented yet")
+		}
 	} else {
 		targetOutputName = t.Label().Name
 	}
@@ -154,74 +159,80 @@ func writeBinaryTarget(w io.Writer, t *graph.Target, buildSettings *environment.
 	}
 
 	// Then, write out each tool call action.
-	for _, action := range t.Resolution.Actions {
-		var inputPaths []string
-		var implicitDeps []string
-		if !action.Source.IsZero() {
-			rebasedSource, err := fs.RebasePath(action.Source.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
-			if err != nil {
-				return err
-			}
-			inputPaths = []string{escapeStringNinja(rebasedSource)}
-			for _, in := range action.Inputs {
-				if in == action.Source {
-					continue
-				}
-				rebasedIn, err := fs.RebasePath(in.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+	for _, a := range t.Resolution.Actions {
+		switch action := a.(type) {
+		case graph.RunToolAction:
+			var inputPaths []string
+			var implicitDeps []string
+			if !action.Source.IsZero() {
+				rebasedSource, err := fs.RebasePath(action.Source.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
 				if err != nil {
 					return err
 				}
-				implicitDeps = append(implicitDeps, escapeStringNinja(rebasedIn))
-			}
-		} else {
-			for _, in := range action.Inputs {
-				rebasedIn, err := fs.RebasePath(in.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
-				if err != nil {
-					return err
+				inputPaths = []string{escapeStringNinja(rebasedSource)}
+				for _, in := range action.Inputs {
+					if in == action.Source {
+						continue
+					}
+					rebasedIn, err := fs.RebasePath(in.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+					if err != nil {
+						return err
+					}
+					implicitDeps = append(implicitDeps, escapeStringNinja(rebasedIn))
 				}
-				inputPaths = append(inputPaths, escapeStringNinja(rebasedIn))
+			} else {
+				for _, in := range action.Inputs {
+					rebasedIn, err := fs.RebasePath(in.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+					if err != nil {
+						return err
+					}
+					inputPaths = append(inputPaths, escapeStringNinja(rebasedIn))
+				}
 			}
-		}
 
-		rebasedOutput := escapeStringNinja(action.Output.Path())
+			rebasedOutput := escapeStringNinja(action.Output.Path())
 
-		_, err = fmt.Fprintf(w, "build %s: %s %s",
-			rebasedOutput,
-			escapeStringNinja(action.Tool),
-			strings.Join(inputPaths, " "),
-		)
-		if err != nil {
-			return err
-		}
-
-		if len(implicitDeps) > 0 {
-			_, err = fmt.Fprint(w, " | "+strings.Join(implicitDeps, " "))
+			_, err = fmt.Fprintf(w, "build %s: %s %s",
+				rebasedOutput,
+				escapeStringNinja(action.Tool),
+				strings.Join(inputPaths, " "),
+			)
 			if err != nil {
 				return err
 			}
-		}
 
-		_, err = fmt.Fprintln(w)
-		if err != nil {
-			return err
-		}
-
-		for _, k := range slices.Sorted(maps.Keys(action.Expansions)) {
-			_, err := fmt.Fprintf(w, "  %s =", k)
-			if err != nil {
-				return err
-			}
-			v := action.Expansions[k]
-			if v != "" {
-				_, err = fmt.Fprintf(w, " %s", v)
+			if len(implicitDeps) > 0 {
+				_, err = fmt.Fprint(w, " | "+strings.Join(implicitDeps, " "))
 				if err != nil {
 					return err
 				}
 			}
+
 			_, err = fmt.Fprintln(w)
 			if err != nil {
 				return err
 			}
+
+			for _, k := range slices.Sorted(maps.Keys(action.Expansions)) {
+				_, err := fmt.Fprintf(w, "  %s =", k)
+				if err != nil {
+					return err
+				}
+				v := action.Expansions[k]
+				if v != "" {
+					_, err = fmt.Fprintf(w, " %s", v)
+					if err != nil {
+						return err
+					}
+				}
+				_, err = fmt.Fprintln(w)
+				if err != nil {
+					return err
+				}
+			}
+
+		case graph.RunScriptAction:
+			return fmt.Errorf("script actions not implemented yet")
 		}
 	}
 	return nil

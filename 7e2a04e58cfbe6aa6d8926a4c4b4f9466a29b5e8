@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bce69c3b_a1cba4a5",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-19T00:27:11Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "60d0616f_0db3568c",
+      "revId": "7e2a04e58cfbe6aa6d8926a4c4b4f9466a29b5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "87bbcb7a_ad970a73",
@@ -67,6 +85,24 @@
       "side": 1,
       "message": "I re-created the CI scenario locally with the current siso version and as far as I could reproduce this is already what siso is doing.\nOn line 2500 we delete the error entry so that afterwards on line 2561 we can create a directory entry. So behavior should be equal except that it doesn\u0027t have the race. \nThe race being another go routine B adding the error entry after go routine A passed line 2500.",
       "parentUuid": "87bbcb7a_ad970a73",
+      "revId": "7e2a04e58cfbe6aa6d8926a4c4b4f9466a29b5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8fecf7c6_a3aeca43",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-19T00:27:11Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "3054bf9e_79b2d124",
       "revId": "7e2a04e58cfbe6aa6d8926a4c4b4f9466a29b5e8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

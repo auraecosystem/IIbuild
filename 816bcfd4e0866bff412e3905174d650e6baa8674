@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "82cc8595_d0756db5",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 4715887
+      },
+      "writtenOn": "2026-03-19T17:41:24Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Spellchecker: \"intermediate\" is a possible misspelling of \"intermediate\".\n\nTo bypass Spellcheck...\n\n\"intemediate\" is a possible misspelling of \"intermediate\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER\n\n\n```suggestion\nsiso: don\u0027t create intemediate dir for notExist entry\n```",
+      "range": {
+        "startLine": 7,
+        "startChar": 19,
+        "endLine": 7,
+        "endChar": 30
+      },
+      "revId": "816bcfd4e0866bff412e3905174d650e6baa8674",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

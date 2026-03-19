@@ -22,6 +22,30 @@
       },
       "revId": "9bb023e3db4f577846f316954905f3403889c8d7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "77f07dd4_9a7f4049",
+        "filename": "gong/gn/build/graph/target.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-19T06:51:53Z",
+      "side": 1,
+      "message": "No, a StringListValue holds a string list:\n\n```\ntype StringListValue struct {\n\torigin *resolve.ListValue\n\tlist   []string\n}\n```\n\nThis for loop is converting it into a iter.Seq2 to abstract away the underlying slice\n\nSee SourceFilesFor below, it\u0027s pretty much the same thing but for string lists",
+      "parentUuid": "20d85530_a966e9fd",
+      "range": {
+        "startLine": 90,
+        "startChar": 3,
+        "endLine": 90,
+        "endChar": 22
+      },
+      "revId": "9bb023e3db4f577846f316954905f3403889c8d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

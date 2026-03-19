@@ -103,9 +103,18 @@ func writeBinaryTarget(w io.Writer, t *graph.Target, buildSettings *environment.
 	// the final tool declared by the target is the "final output".
 	if len(t.Resolution.Actions) > 0 {
 		lastAction := t.Resolution.Actions[len(t.Resolution.Actions)-1]
-		outputBase := filepath.Base(lastAction.Output.Path())
-		outputExtension = filepath.Ext(outputBase)
-		targetOutputName = strings.TrimSuffix(outputBase, outputExtension)
+		switch action := lastAction.(type) {
+		case graph.RunToolAction:
+			outputBase := filepath.Base(action.Output.Path())
+			outputExtension = filepath.Ext(outputBase)
+			targetOutputName = strings.TrimSuffix(outputBase, outputExtension)
+		case graph.RunScriptAction:
+			if len(action.Outputs) > 0 {
+				outputBase := filepath.Base(action.Outputs[0].Path())
+				outputExtension = filepath.Ext(outputBase)
+				targetOutputName = strings.TrimSuffix(outputBase, outputExtension)
+			}
+		}
 	} else {
 		targetOutputName = t.Label().Name
 	}
@@ -155,72 +164,184 @@ func writeBinaryTarget(w io.Writer, t *graph.Target, buildSettings *environment.
 
 	// Then, write out each tool call action.
 	for _, action := range t.Resolution.Actions {
-		var inputPaths []string
-		var implicitDeps []string
-		if !action.Source.IsZero() {
-			rebasedSource, err := fs.RebasePath(action.Source.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+		switch action := action.(type) {
+		case graph.RunToolAction:
+			var inputPaths []string
+			var implicitDeps []string
+			if !action.Source.IsZero() {
+				rebasedSource, err := fs.RebasePath(action.Source.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+				if err != nil {
+					return err
+				}
+				inputPaths = []string{escapeStringNinja(rebasedSource)}
+				for _, in := range action.Inputs {
+					if in == action.Source {
+						continue
+					}
+					rebasedIn, err := fs.RebasePath(in.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+					if err != nil {
+						return err
+					}
+					implicitDeps = append(implicitDeps, escapeStringNinja(rebasedIn))
+				}
+			} else {
+				for _, in := range action.Inputs {
+					rebasedIn, err := fs.RebasePath(in.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+					if err != nil {
+						return err
+					}
+					inputPaths = append(inputPaths, escapeStringNinja(rebasedIn))
+				}
+			}
+
+			rebasedOutput := escapeStringNinja(action.Output.Path())
+
+			_, err = fmt.Fprintf(w, "build %s: %s %s",
+				rebasedOutput,
+				escapeStringNinja(action.Tool),
+				strings.Join(inputPaths, " "),
+			)
 			if err != nil {
 				return err
 			}
-			inputPaths = []string{escapeStringNinja(rebasedSource)}
-			for _, in := range action.Inputs {
-				if in == action.Source {
-					continue
+
+			if len(implicitDeps) > 0 {
+				_, err = fmt.Fprint(w, " | "+strings.Join(implicitDeps, " "))
+				if err != nil {
+					return err
 				}
+			}
+
+			_, err = fmt.Fprintln(w)
+			if err != nil {
+				return err
+			}
+
+			for _, k := range slices.Sorted(maps.Keys(action.Expansions)) {
+				_, err := fmt.Fprintf(w, "  %s =", k)
+				if err != nil {
+					return err
+				}
+				v := action.Expansions[k]
+				if v != "" {
+					_, err = fmt.Fprintf(w, " %s", v)
+					if err != nil {
+						return err
+			}
+				}
+				_, err = fmt.Fprintln(w)
+				if err != nil {
+					return err
+				}
+			}
+		case graph.RunScriptAction:
+			ruleName := fmt.Sprintf("__%s___rule", strings.ReplaceAll(t.Label().UserVisibleString(true), ":", "_"))
+			ruleName = strings.ReplaceAll(ruleName, "/", "_")
+			ruleName = strings.ReplaceAll(ruleName, "(", "_")
+			ruleName = strings.ReplaceAll(ruleName, ")", "_")
+
+			_, err = fmt.Fprintf(w, "rule %s\n", ruleName)
+			if err != nil {
+				return err
+			}
+
+			rebasedScript, err := fs.RebasePath(action.Script.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+			if err != nil {
+				return err
+			}
+
+			var escapedArgs []string
+			for _, arg := range action.Args {
+				escapedArg := escapeStringNinja(arg)
+				escapedArg = strings.ReplaceAll(escapedArg, "$${", "${")
+				escapedArgs = append(escapedArgs, escapedArg)
+			}
+
+			pythonCmd := "python3"
+			if buildSettings.PythonPath != "" {
+				pythonCmd = buildSettings.PythonPath
+			}
+			_, err = fmt.Fprintf(w, "  command = %s %s %s\n", pythonCmd, escapeStringNinja(rebasedScript), strings.Join(escapedArgs, " "))
+			if err != nil {
+				return err
+			}
+
+			_, err = fmt.Fprintf(w, "  description = ACTION %s\n", t.Label().UserVisibleString(true))
+			if err != nil {
+				return err
+			}
+			_, err = fmt.Fprintln(w, "  restat = 1")
+			if err != nil {
+				return err
+			}
+
+			var outPaths []string
+			for _, optr := range action.Outputs {
+				outPaths = append(outPaths, escapeStringNinja(optr.Path()))
+			}
+
+			var implicitDeps []string
+			for _, in := range action.Inputs {
 				rebasedIn, err := fs.RebasePath(in.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
 				if err != nil {
 					return err
 				}
 				implicitDeps = append(implicitDeps, escapeStringNinja(rebasedIn))
 			}
-		} else {
-			for _, in := range action.Inputs {
-				rebasedIn, err := fs.RebasePath(in.Filename(), buildSettings.BuildDir, buildSettings.RootPath)
+
+			_, err = fmt.Fprintf(w, "build %s: %s", strings.Join(outPaths, " "), ruleName)
+			if err != nil {
+				return err
+			}
+
+			if len(implicitDeps) > 0 || action.Script.Filename() != "" {
+				_, err = fmt.Fprint(w, " | ")
 				if err != nil {
 					return err
 				}
-				inputPaths = append(inputPaths, escapeStringNinja(rebasedIn))
-			}
-		}
 
-		rebasedOutput := escapeStringNinja(action.Output.Path())
+				if action.Script.Filename() != "" {
+					_, err = fmt.Fprint(w, escapeStringNinja(rebasedScript))
+					if err != nil {
+						return err
+					}
+					if len(implicitDeps) > 0 {
+						_, err = fmt.Fprint(w, " ")
+					}
+				}
 
-		_, err = fmt.Fprintf(w, "build %s: %s %s",
-			rebasedOutput,
-			escapeStringNinja(action.Tool),
-			strings.Join(inputPaths, " "),
-		)
-		if err != nil {
-			return err
-		}
-
-		if len(implicitDeps) > 0 {
-			_, err = fmt.Fprint(w, " | "+strings.Join(implicitDeps, " "))
-			if err != nil {
-				return err
-			}
-		}
-
-		_, err = fmt.Fprintln(w)
-		if err != nil {
-			return err
-		}
-
-		for _, k := range slices.Sorted(maps.Keys(action.Expansions)) {
-			_, err := fmt.Fprintf(w, "  %s =", k)
-			if err != nil {
-				return err
-			}
-			v := action.Expansions[k]
-			if v != "" {
-				_, err = fmt.Fprintf(w, " %s", v)
-				if err != nil {
-					return err
+				if len(implicitDeps) > 0 {
+					_, err = fmt.Fprint(w, strings.Join(implicitDeps, " "))
 				}
 			}
 			_, err = fmt.Fprintln(w)
 			if err != nil {
 				return err
+			}
+
+			for _, k := range slices.Sorted(maps.Keys(action.Expansions)) {
+				_, err := fmt.Fprintf(w, "  %s =", k)
+				if err != nil {
+					return err
+				}
+				v := action.Expansions[k]
+				if v != "" {
+					_, err = fmt.Fprintf(w, " %s", v)
+					if err != nil {
+						return err
+					}
+				}
+				_, err = fmt.Fprintln(w)
+				if err != nil {
+					return err
+				}
+			}
+
+			if action.Depfile != "" {
+				_, err = fmt.Fprintf(w, "  depfile = %s\n", action.Depfile)
+				if err != nil {
+					return err
+				}
 			}
 		}
 	}

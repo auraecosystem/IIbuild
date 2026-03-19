@@ -153,6 +153,24 @@ func (t *Target) DeclareTool(outDir fs.OutputPath, tool string, source fs.Source
 	return outPath, nil
 }
 
+// DeclareScript declares a script call.
+func (t *Target) DeclareScript(buildDir fs.SourceDir, script fs.SourceFile, args []string, outputNames []string, inputs []fs.SourceFile, depfile string, rspfile []string, expansions map[string]string) ([]fs.OutputPath, error) {
+	var outputs []fs.OutputPath
+	for _, name := range outputNames {
+		outputs = append(outputs, fs.MakeOutputPath(buildDir, name))
+	}
+	t.Resolution.Actions = append(t.Resolution.Actions, RunScriptAction{
+		Script:       script,
+		Args:         args,
+		Outputs:      outputs,
+		Inputs:       inputs,
+		Depfile:      depfile,
+		ResponseFile: rspfile,
+		Expansions:   expansions,
+	})
+	return outputs, nil
+}
+
 // OutDir returns the output directory for this target.
 func (t *Target) OutDir(buildSettings *environment.BuildSettings) fs.OutputPath {
 	// The source dir is source-absolute, so we trim off the two leading

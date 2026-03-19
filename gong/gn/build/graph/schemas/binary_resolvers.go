@@ -184,3 +184,36 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 	}
 	return DefaultMetadata{[]fs.OutputPath{out}}, nil
 }
+
+// actionExpansions generates Ninja variables for an Action step by checking what substitutions are present in its args.
+func actionExpansions(ctx graph.ResolverContext, args []string) map[string]string {
+	expansions := make(map[string]string)
+
+	argsStr := strings.Join(args, " ")
+
+	if strings.Contains(argsStr, "{{cflags}}") || strings.Contains(argsStr, "{{cflags_cc}}") || strings.Contains(argsStr, "{{cflags_c}}") {
+		// Just generate all of them to be safe if any are requested.
+		cflags := append([]string{}, ctx.ConfigValues.Cflags...)
+		expansions["cflags"] = strings.Join(cflags, " ")
+
+		cflagsCc := append(cflags, ctx.ConfigValues.CflagsCC...)
+		expansions["cflags_cc"] = strings.Join(cflagsCc, " ")
+
+		cflagsC := append(cflags, ctx.ConfigValues.CflagsC...)
+		expansions["cflags_c"] = strings.Join(cflagsC, " ")
+	}
+
+	if strings.Contains(argsStr, "{{defines}}") {
+		var defines []string
+		for _, def := range ctx.ConfigValues.Defines {
+			defines = append(defines, "-D"+def)
+		}
+		expansions["defines"] = strings.Join(defines, " ")
+	}
+
+	if strings.Contains(argsStr, "{{rustflags}}") {
+		expansions["rustflags"] = strings.Join(ctx.ConfigValues.Rustflags, " ")
+	}
+
+	return expansions
+}

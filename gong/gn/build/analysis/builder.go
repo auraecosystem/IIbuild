@@ -345,6 +345,9 @@ func (b *Builder) resolveTarget(target *graph.Target, record *builderRecord) ([]
 		DeclareTool: func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.OutputPath, error) {
 			return target.DeclareTool(outDir, tool, source, inputs, outputName, expansions)
 		},
+		DeclareScript: func(script fs.SourceFile, args []string, outputs []string, inputs []fs.SourceFile, depfile string, rspfile []string, expansions map[string]string) ([]fs.OutputPath, error) {
+			return target.DeclareScript(b.loader.buildSettings.BuildDir, script, args, outputs, inputs, depfile, rspfile, expansions)
+		},
 		LabelKeyedStringMapFor: target.LabelKeyedStringMapFor,
 		StringFor:              target.StringFor,
 		StringsFor:             target.StringsFor,

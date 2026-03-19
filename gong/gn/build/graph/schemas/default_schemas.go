@@ -132,9 +132,33 @@ var (
 				args = append(args, arg)
 			}
 
-			return nil, NotImplementedError{
-				what: fmt.Sprintf("action targets. you requested to run %s with args %v", script.Filename(), args),
+			var inputs []fs.SourceFile
+			for f, err := range ctx.SourceFilesFor("sources") {
+				if err != nil {
+					return nil, err
+				}
+				inputs = append(inputs, f)
 			}
+
+			var outputNames []string
+			for f, err := range ctx.SourceFilesFor("outputs") {
+				if err != nil {
+					return nil, err
+				}
+				// TODO: this is wrong need to rebase somehow?
+				outputNames = append(outputNames, f.Filename())
+			}
+
+			depfile, _ := ctx.StringFor("depfile")
+
+			expansions := actionExpansions(ctx, args)
+
+			outputs, err := ctx.DeclareScript(script, args, outputNames, inputs, depfile, nil, expansions)
+			if err != nil {
+				return nil, err
+			}
+
+			return DefaultMetadata{OutputPaths: outputs}, nil
 		},
 	}
 	ExecutableSchema = graph.Schema{

@@ -1,0 +1,89 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7bb2cc70_dd79ee11",
+        "filename": "gong/gn/build/analysis/builder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 348,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-19T07:56:56Z",
+      "side": 1,
+      "message": ", args, outputs []string,",
+      "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dba4a248_411973cc",
+        "filename": "gong/gn/build/graph/resolution.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-19T07:56:56Z",
+      "side": 1,
+      "message": ", args, outputNames []string,",
+      "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "292acdb3_d10380be",
+        "filename": "gong/gn/build/graph/schemas/action.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-19T07:56:56Z",
+      "side": 1,
+      "message": "\"inputs\" too?\n\n\u003e  In an action the \"sources\" and \"inputs\" are treated the same\n\u003e  It is recommended you put inputs to your script in the \"sources\" variable,\n  and stuff like other Python files required to run your script in the \"inputs\"\n  variable.",
+      "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0bf5b1a2_3c527234",
+        "filename": "gong/gn/build/graph/schemas/action_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-19T07:56:56Z",
+      "side": 1,
+      "message": "probably this is inputs",
+      "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e4f0245_cee48a06",
+        "filename": "gong/gn/build/ninjawriter/phony_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-19T07:56:56Z",
+      "side": 1,
+      "message": "empty slice can be nil?",
+      "revId": "07f98e7aaa049094140a81fe8781f0d1e4884a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

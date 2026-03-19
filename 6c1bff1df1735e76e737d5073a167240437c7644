@@ -77,6 +77,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b4e7d116_f190f45a",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 2200,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-19T06:15:40Z",
+      "side": 1,
+      "message": "resolveNextDir returns false if it is not directory but target!\u003d\"\" means it detected symlink (maybe symlink to dir)?\nresolving symlink is caller\u0027s responsibility.",
+      "parentUuid": "c43f6139_74725b85",
+      "range": {
+        "startLine": 2200,
+        "startChar": 3,
+        "endLine": 2200,
+        "endChar": 18
+      },
+      "revId": "6c1bff1df1735e76e737d5073a167240437c7644",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c5978d5c_8f5486e1",
@@ -90,6 +114,30 @@
       "writtenOn": "2026-03-19T03:20:19Z",
       "side": 1,
       "message": "maybe `else` or just the return without an `if` block?",
+      "range": {
+        "startLine": 2206,
+        "startChar": 3,
+        "endLine": 2206,
+        "endChar": 11
+      },
+      "revId": "6c1bff1df1735e76e737d5073a167240437c7644",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4ae88f8c_8c3f66a2",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 2206,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-19T06:15:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c5978d5c_8f5486e1",
       "range": {
         "startLine": 2206,
         "startChar": 3,

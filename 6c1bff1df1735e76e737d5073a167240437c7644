@@ -34,6 +34,70 @@
       "parentUuid": "9e8deef9_f7b33fbc",
       "revId": "6c1bff1df1735e76e737d5073a167240437c7644",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "35d0fbdf_1eff1098",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-19T03:20:19Z",
+      "side": 1,
+      "message": "OK, I asked Neri this morning to submit his CL for now.\n\nI think we all agree that the idea in your CL here is a good fix for the root cause of the race condition. I think the further increase in complexity of this code due to the additional conditionals and return value cases is concerning, but if we need the fix, then I don\u0027t see a better way right now. Could you rebase this?",
+      "parentUuid": "fefc64de_3c8b717e",
+      "revId": "6c1bff1df1735e76e737d5073a167240437c7644",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c43f6139_74725b85",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 2200,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-19T03:20:19Z",
+      "side": 1,
+      "message": "For my understanding: If `target !\u003d \"\"`, then it\u0027s safe to ignore the value of `ok`, because... it\u0027s always `false` anyway? So, I guess that means if `target !\u003d \"\"` the meaning is that it\u0027s a broken symlink, because otherwise it would have been resolved and resulted in `subdir !\u003d nil`?",
+      "range": {
+        "startLine": 2200,
+        "startChar": 3,
+        "endLine": 2200,
+        "endChar": 18
+      },
+      "revId": "6c1bff1df1735e76e737d5073a167240437c7644",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c5978d5c_8f5486e1",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 2206,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-19T03:20:19Z",
+      "side": 1,
+      "message": "maybe `else` or just the return without an `if` block?",
+      "range": {
+        "startLine": 2206,
+        "startChar": 3,
+        "endLine": 2206,
+        "endChar": 11
+      },
+      "revId": "6c1bff1df1735e76e737d5073a167240437c7644",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -49,6 +49,9 @@ type StepDef interface {
 	// IsPhony returns true if the step is phony.
 	IsPhony() bool
 
+	// NumEdgeInputs returns the total number of edge inputs
+	// (explicit + implicit + order-only) before any filtering.
+	NumEdgeInputs() int
 	// CmdHash returns command hash of the step.
 	CmdHash() []byte
 

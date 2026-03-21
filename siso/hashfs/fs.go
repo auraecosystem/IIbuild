@@ -147,11 +147,11 @@ func New(ctx context.Context, opt Option) (*HashFS, error) {
 			clog.Infof(ctx, "Load fs state from %s: %s", opt.StateFile, time.Since(start))
 		}
 
-		// for corrupted fs state, we also don't use journal,
-		// as we don't have base state for the journal.
 		if fsys.loadErr == nil {
 			// if previous build didn't finish properly, journal file
 			// is not removed, so recover last build updates from the journal.
+			// For corrupted fs state, we skip the journal since we
+			// don't have a valid base state to apply it to.
 			reconciled := loadJournal(ctx, journalFile, fstate)
 			if err := fsys.SetState(ctx, fstate); err != nil {
 				return nil, err
@@ -162,6 +162,13 @@ func New(ctx context.Context, opt Option) (*HashFS, error) {
 				if err != nil {
 					clog.Errorf(ctx, "Failed to save reconciled fs state in %s: %v", opt.StateFile, err)
 				}
+			}
+		} else {
+			// State was corrupted. Initialize with empty state so
+			// that Close can save a valid state after a successful
+			// build, replacing the corrupted file.
+			if err := fsys.SetState(ctx, fstate); err != nil {
+				return nil, err
 			}
 		}
 		err = os.Remove(journalFile)

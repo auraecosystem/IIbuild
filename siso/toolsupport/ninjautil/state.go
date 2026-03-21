@@ -394,6 +394,47 @@ func (s *State) Binding(name string) string {
 	return string(value)
 }
 
+// FixPhonyCycles detects phony edges where an output is also listed as an
+// input (a phony self-reference cycle) and removes those self-referencing
+// inputs. It returns the paths of the affected phony targets so that the
+// caller can emit appropriate warnings or errors.
+func (s *State) FixPhonyCycles() []string {
+	var targets []string
+	for _, e := range s.edges {
+		if !e.IsPhony() {
+			continue
+		}
+		outputSet := make(map[*Node]bool, len(e.outputs))
+		for _, out := range e.outputs {
+			outputSet[out] = true
+		}
+		// Count how many explicit inputs are self-references.
+		explicitCount := len(e.inputs) - e.implicitDeps - e.orderOnlyDeps
+		var selfRefs int
+		for i := range explicitCount {
+			if outputSet[e.inputs[i]] {
+				selfRefs++
+			}
+		}
+		if selfRefs == 0 {
+			continue
+		}
+		for _, out := range e.outputs {
+			targets = append(targets, out.path)
+		}
+		// Rebuild the inputs slice without self-referencing explicit inputs.
+		newInputs := make([]*Node, 0, len(e.inputs)-selfRefs)
+		for i, in := range e.inputs {
+			if i < explicitCount && outputSet[in] {
+				continue
+			}
+			newInputs = append(newInputs, in)
+		}
+		e.inputs = newInputs
+	}
+	return targets
+}
+
 // Filenames returns files parsed by the parser (e.g. build.ninja and its subninja etc.)
 func (s *State) Filenames() []string {
 	return s.filenames

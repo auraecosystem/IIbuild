@@ -540,6 +540,17 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	}
 	spin.Stop(nil)
 
+	// Detect and fix phony self-reference cycles (e.g. "build a: phony a").
+	if phonyCycleTargets := nstate.FixPhonyCycles(); len(phonyCycleTargets) > 0 {
+		for _, t := range phonyCycleTargets {
+			if c.warnFlags.PhonyCycle == phonyCycleErr {
+				ui.Default.Errorf("error: phony target %q names itself as an input (use -w phonycycle=warn to downgrade to a warning)\n", t)
+				return stats, fmt.Errorf("phony target %q names itself as an input", t)
+			}
+			ui.Default.Warningf("warning: phony target %q names itself as an input; ignoring\n", t)
+		}
+	}
+
 	graph := ninjabuild.NewGraph(ctx, c.fname, nstate, config, buildPath, hashFS, stepConfig, localDepsLog)
 
 	// Set last failure targets if necessary, and remove the last failed targets file unconditionally.

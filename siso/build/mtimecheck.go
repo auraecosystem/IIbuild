@@ -33,6 +33,11 @@ func (b *Builder) needToRun(ctx context.Context, stepDef StepDef, stepManifest *
 		if errors.Is(err, errDirty) {
 			// if phony's inputs are dirty, mark this phony's output as dirty.
 			dirtyErr = err
+		} else if err == nil && len(stepDef.TriggerInputs(ctx)) == 0 {
+			// A phony target with no inputs is always considered dirty,
+			// matching Ninja semantics. This forces any dependent target
+			// to rebuild on every invocation.
+			dirtyErr = fmt.Errorf("phony with no inputs: %w", errDirty)
 		}
 		for _, outpath := range stepManifest.outputs {
 			b.targets.Store(outpath, targetState{

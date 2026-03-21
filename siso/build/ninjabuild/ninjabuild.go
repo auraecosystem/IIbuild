@@ -626,6 +626,113 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	return len(deads), len(genFiles), err
 }
 
+// CleanOpts configures the clean operation.
+type CleanOpts struct {
+	// Generator controls whether to also clean generator outputs.
+	Generator bool
+	// Rule limits cleaning to outputs of the specified rule.
+	Rule string
+	// Targets limits cleaning to the specified targets.
+	Targets []string
+	// DryRun reports files that would be cleaned without deleting them.
+	DryRun bool
+}
+
+// Clean removes build outputs from the filesystem.
+// It returns the number of files removed and any error encountered.
+func (g *Graph) Clean(ctx context.Context, opts CleanOpts) (int, error) {
+	started := time.Now()
+	dir := filepath.Join(g.globals.path.WorkspaceRoot, g.globals.path.BaseDir)
+	seen := make(map[*ninjautil.Edge]bool)
+	// Use a map to deduplicate paths.
+	toClean := make(map[string]bool)
+
+	cleanEdge := func(e *ninjautil.Edge) {
+		if seen[e] {
+			return
+		}
+		seen[e] = true
+		if e.IsPhony() {
+			return
+		}
+		if !opts.Generator && e.BindingBool("generator") {
+			return
+		}
+		for _, out := range e.Outputs() {
+			toClean[out.Path()] = true
+		}
+		// Also clean depfile if present.
+		if depfile := e.UnescapedBinding("depfile"); depfile != "" {
+			toClean[depfile] = true
+		}
+		// Also clean rspfile if present.
+		if rspfile := e.UnescapedBinding("rspfile"); rspfile != "" {
+			toClean[rspfile] = true
+		}
+	}
+
+	switch {
+	case opts.Rule != "":
+		for _, e := range g.globals.nstate.Edges() {
+			if e.RuleName() == opts.Rule {
+				cleanEdge(e)
+			}
+		}
+	case len(opts.Targets) > 0:
+		for _, target := range opts.Targets {
+			g.cleanTarget(target, cleanEdge)
+		}
+	default:
+		for _, e := range g.globals.nstate.Edges() {
+			cleanEdge(e)
+		}
+	}
+
+	if opts.DryRun {
+		for path := range toClean {
+			fmt.Println("Remove " + path)
+		}
+		return len(toClean), nil
+	}
+
+	for path := range toClean {
+		err := g.globals.hashFS.Remove(ctx, dir, path)
+		if err != nil {
+			return 0, err
+		}
+		clog.Infof(ctx, "clean %s", path)
+	}
+	if len(toClean) > 0 {
+		err := g.globals.hashFS.Flush(ctx, dir, slices.Collect(maps.Keys(toClean)))
+		if err != nil {
+			clog.Warningf(ctx, "clean %d files %s: %v", len(toClean), time.Since(started), err)
+			return len(toClean), err
+		}
+	}
+	clog.Infof(ctx, "clean %d files %s", len(toClean), time.Since(started))
+	return len(toClean), nil
+}
+
+// cleanTarget recursively finds edges to clean for a given target.
+// For phony targets, it walks through inputs to find real build edges.
+func (g *Graph) cleanTarget(target string, cleanEdge func(*ninjautil.Edge)) {
+	n, ok := g.globals.nstate.LookupNodeByPath(target)
+	if !ok {
+		return
+	}
+	e, ok := n.InEdge()
+	if !ok {
+		return
+	}
+	if e.IsPhony() {
+		for _, in := range e.Inputs() {
+			g.cleanTarget(in.Path(), cleanEdge)
+		}
+		return
+	}
+	cleanEdge(e)
+}
+
 // isDead reports fname is dead generated file or not.
 // i.e. it is considered as dead if one of the following conditions is met.
 //   - it is not used in current ninja build graph.

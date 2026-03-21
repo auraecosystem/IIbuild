@@ -40,6 +40,12 @@ func (e StepError) Unwrap() error {
 	return e.Cause
 }
 
+// dyndepValidator is optionally implemented by StepDef implementations
+// that support dyndep file validation.
+type dyndepValidator interface {
+	ValidateDyndep(context.Context) error
+}
+
 // runStep runs a step.
 //
 //   - check if up-to-date. do nothing if so.
@@ -116,6 +122,16 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 	}
 
 	step.init(ctx, b, stepManifest)
+
+	// Validate dyndep file if present. This catches malformed dyndep
+	// files, dyndep-introduced cycles, and duplicate output claims
+	// before the step runs.
+	if v, ok := step.def.(dyndepValidator); ok {
+		if err := v.ValidateDyndep(ctx); err != nil {
+			return fmt.Errorf("ninja: %w", err)
+		}
+	}
+
 	description := stepDescription(step.def)
 	prevStepOut := b.prevStepOut(ctx, step)
 	stepStartLog(ctx, logger, step, description, spanName)

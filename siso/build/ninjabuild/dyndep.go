@@ -10,12 +10,19 @@ import (
 	"fmt"
 	"io/fs"
 	"iter"
+	"slices"
 	"strings"
 
 	log "github.com/golang/glog"
 
 	"go.chromium.org/build/siso/o11y/clog"
 )
+
+// dyndepResult holds the parsed dyndep information for a build statement.
+type dyndepResult struct {
+	implicitInputs  []string
+	implicitOutputs []string
+}
 
 // dyndepInputs returns dep inputs discovered via dyndep for the step.
 // If the step has no dyndep binding, returns an empty iterator.
@@ -72,9 +79,19 @@ func parseDyndepInputs(fsys fs.FS, fname string, output string) ([]string, error
 // parseDyndepInputsFromBytes parses dyndep content and returns implicit
 // inputs for the given output.
 func parseDyndepInputsFromBytes(data []byte, output string) ([]string, error) {
+	result, err := parseDyndepFromBytes(data, output)
+	if err != nil {
+		return nil, err
+	}
+	return result.implicitInputs, nil
+}
+
+// parseDyndepFromBytes parses dyndep content and returns the full result
+// (implicit inputs and implicit outputs) for the given output.
+func parseDyndepFromBytes(data []byte, output string) (*dyndepResult, error) {
 	hasVersion := false
-	var deps []string
-	for _, line := range bytes.Split(data, []byte("\n")) {
+	result := &dyndepResult{}
+	for line := range bytes.SplitSeq(data, []byte("\n")) {
 		line = bytes.TrimRight(line, "\r")
 		line = bytes.TrimSpace(line)
 		if len(line) == 0 || line[0] == '#' {
@@ -82,9 +99,9 @@ func parseDyndepInputsFromBytes(data []byte, output string) ([]string, error) {
 		}
 		// Check for version line.
 		if bytes.HasPrefix(line, []byte("ninja_dyndep_version")) {
-			parts := bytes.SplitN(line, []byte("="), 2)
-			if len(parts) == 2 {
-				ver := bytes.TrimSpace(parts[1])
+			_, val, ok := bytes.Cut(line, []byte("="))
+			if ok {
+				ver := bytes.TrimSpace(val)
 				if string(ver) != "1" {
 					return nil, fmt.Errorf("unsupported ninja_dyndep_version: %s", ver)
 				}
@@ -98,20 +115,24 @@ func parseDyndepInputsFromBytes(data []byte, output string) ([]string, error) {
 		}
 		line = line[len("build "):]
 		// Split on ": dyndep" to get outputs and inputs.
-		colonIdx := bytes.Index(line, []byte(": dyndep"))
-		if colonIdx < 0 {
+		outputsPart, inputsPart, ok := bytes.Cut(line, []byte(": dyndep"))
+		if !ok {
 			continue
 		}
-		outputsPart := line[:colonIdx]
-		inputsPart := line[colonIdx+len(": dyndep"):]
 
 		// Check if any of the outputs match. Outputs are before the
 		// colon, with implicit outputs after |.
 		explicitOutputs := outputsPart
-		if pipeIdx := bytes.Index(outputsPart, []byte(" | ")); pipeIdx >= 0 {
-			explicitOutputs = outputsPart[:pipeIdx]
+		if before, after, ok := bytes.Cut(outputsPart, []byte(" | ")); ok {
+			explicitOutputs = before
+			// Extract implicit outputs.
+			for out := range strings.FieldsSeq(string(after)) {
+				result.implicitOutputs = append(result.implicitOutputs, out)
+			}
 		}
 		if !matchesOutput(string(explicitOutputs), output) {
+			// Reset implicit outputs for non-matching statements.
+			result.implicitOutputs = result.implicitOutputs[:0]
 			continue
 		}
 
@@ -131,27 +152,79 @@ func parseDyndepInputsFromBytes(data []byte, output string) ([]string, error) {
 			continue
 		}
 		// Everything up to || is implicit inputs.
-		implicit := inputsPart
-		if ooIdx := bytes.Index(inputsPart, []byte("||")); ooIdx >= 0 {
-			implicit = inputsPart[:ooIdx]
-		}
-		for _, dep := range strings.Fields(string(implicit)) {
-			deps = append(deps, dep)
+		implicit, _, _ := bytes.Cut(inputsPart, []byte("||"))
+		for dep := range strings.FieldsSeq(string(implicit)) {
+			result.implicitInputs = append(result.implicitInputs, dep)
 		}
 	}
 	if !hasVersion {
-		return nil, fmt.Errorf("missing ninja_dyndep_version in %s", string(data))
+		return nil, fmt.Errorf("expected 'ninja_dyndep_version = ...'")
 	}
-	return deps, nil
+	return result, nil
+}
+
+// ValidateDyndep validates the dyndep file for the step.
+// It checks:
+//   - dyndep file has a valid version header
+//   - no dependency cycles (dyndep input is the same as a step output)
+//   - no duplicate output ownership (dyndep implicit output is already
+//     produced by another edge)
+func (s *StepDef) ValidateDyndep(ctx context.Context) error {
+	dyndepFile := s.edge.UnescapedBinding("dyndep")
+	if dyndepFile == "" {
+		return nil
+	}
+	df := s.globals.path.MaybeFromWD(ctx, dyndepFile)
+	_, err := s.globals.hashFS.Stat(ctx, s.globals.path.ExecRoot, df)
+	if err != nil {
+		// Dyndep file doesn't exist yet. Nothing to validate.
+		return nil
+	}
+	outputs := s.edge.Outputs()
+	if len(outputs) == 0 {
+		return nil
+	}
+	output := outputs[0].Path()
+	fsys := s.globals.hashFS.FileSystem(ctx, s.globals.path.ExecRoot)
+	data, err := fs.ReadFile(fsys, df)
+	if err != nil {
+		return fmt.Errorf("dyndep file %s: %w", dyndepFile, err)
+	}
+	result, err := parseDyndepFromBytes(data, output)
+	if err != nil {
+		return err
+	}
+
+	// Check for dependency cycles: if any implicit input matches
+	// one of the step's outputs.
+	outputSet := make(map[string]bool, len(outputs))
+	for _, out := range outputs {
+		outputSet[out.Path()] = true
+	}
+	for _, in := range result.implicitInputs {
+		if outputSet[in] {
+			return fmt.Errorf("dependency cycle: %s -> %s", output, in)
+		}
+	}
+
+	// Check for duplicate output ownership: if any implicit output
+	// is already produced by another edge.
+	for _, implOut := range result.implicitOutputs {
+		node, ok := s.globals.nstate.LookupNodeByPath(implOut)
+		if !ok {
+			continue
+		}
+		existingEdge, hasEdge := node.InEdge()
+		if hasEdge && existingEdge != s.edge {
+			return fmt.Errorf("multiple rules generate %s", implOut)
+		}
+	}
+
+	return nil
 }
 
 // matchesOutput checks if the space-separated outputs string contains
 // the given output path.
 func matchesOutput(outputs, output string) bool {
-	for _, o := range strings.Fields(outputs) {
-		if o == output {
-			return true
-		}
-	}
-	return false
+	return slices.Contains(slices.Collect(strings.FieldsSeq(outputs)), output)
 }

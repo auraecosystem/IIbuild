@@ -45,7 +45,7 @@
 ## Handling of depfile parse error
 
   * **Ninja:** Ignores a depfile parse error.
-  * **Siso:** Fails for a depfile parse error.
+  * **Siso:** Fails for a depfile parse error. (A missing depfile is treated as "no deps", matching Ninja.)
 
 ## Re-run when inputs/outputs list has changed
 

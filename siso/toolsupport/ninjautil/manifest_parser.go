@@ -7,7 +7,6 @@ package ninjautil
 import (
 	"context"
 	"fmt"
-	"path/filepath"
 
 	"golang.org/x/sync/errgroup"
 
@@ -83,7 +82,11 @@ func (p *ManifestParser) loadFile(ctx context.Context, fname string) error {
 		sema:  p.fsema,
 		wd:    p.wd,
 	}
-	err := fp.parseFile(ctx, filepath.Join(p.wd, fname))
+	resolved, err := resolveIncludePath(p.wd, fname)
+	if err != nil {
+		return err
+	}
+	err = fp.parseFile(ctx, resolved)
 	if err != nil {
 		return err
 	}
@@ -114,12 +117,16 @@ func (p *ManifestParser) LoadSingle(ctx context.Context, fname string) error {
 		p.fsema = make(chan struct{}, loaderConcurrency)
 	}
 	p.eg.Go(func() error {
+		resolved, err := resolveIncludePath(p.wd, fname)
+		if err != nil {
+			return err
+		}
 		fp := &fileParser{
 			scope: p.scope,
 			state: p.state,
 			sema:  p.fsema,
 		}
-		return fp.parseFile(ctx, filepath.Join(p.wd, fname))
+		return fp.parseFile(ctx, resolved)
 	})
 	err := p.eg.Wait()
 	if err != nil {

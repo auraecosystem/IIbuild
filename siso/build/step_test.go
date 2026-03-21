@@ -48,6 +48,7 @@ func (f fakeStepDef) Rspfile(context.Context) string { return "" }
 
 func (fakeStepDef) Inputs(context.Context) []string        { return nil }
 func (fakeStepDef) TriggerInputs(context.Context) []string { return nil }
+func (fakeStepDef) NumEdgeInputs() int                     { return 0 }
 
 func (fakeStepDef) DepInputs(context.Context) (iter.Seq[string], error) {
 	return func(yield func(string) bool) {}, nil

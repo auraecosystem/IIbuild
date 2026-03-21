@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 	"runtime/trace"
+	"slices"
 	"strconv"
 	"sync"
 	"time"
@@ -370,6 +371,9 @@ func (ch *chunk) setupInChunk(ctx context.Context) error {
 			include, err := ch.parseInclude(i)
 			if err != nil {
 				return err
+			}
+			if slices.Contains(ch.state.filenames, include) {
+				return fmt.Errorf("line:%d include cycle: %q already included", lineno(ch.buf, st.s), include)
 			}
 			fp := &fileParser{
 				state: ch.state,

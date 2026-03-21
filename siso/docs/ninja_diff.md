@@ -54,6 +54,11 @@
  * **Siso:** similar with [n2](https://neugierig.org/software/blog/2022/03/n2.html),
      re-run when inputs/outputs list has changed too.
 
+## Phony self-reference cycles
+
+  * **Ninja:** Defaults to `-w phonycycle=warn`, emitting a warning when a phony target names itself as an input (e.g. `build a: phony a`).
+  * **Siso:** Defaults to `-w phonycycle=err`, treating phony self-reference cycles as fatal errors. Use `-w phonycycle=warn` to get the Ninja behavior.
+
 ## Unsupported features
 
    Siso may not support Ninja features if they are not used for Chromium

@@ -6,6 +6,7 @@ package ninjabuild
 
 import (
 	"slices"
+	"strings"
 	"testing"
 )
 
@@ -86,6 +87,70 @@ func TestParseDyndepInputsFromBytes(t *testing.T) {
 			}
 			if !slices.Equal(got, tt.want) {
 				t.Errorf("parseDyndepInputsFromBytes() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+func TestParseDyndepFromBytes(t *testing.T) {
+	tests := []struct {
+		name            string
+		data            string
+		output          string
+		wantInputs      []string
+		wantOutputs     []string
+		wantErr         bool
+		wantErrContains string
+	}{
+		{
+			name:        "implicit outputs extracted",
+			data:        "ninja_dyndep_version = 1\nbuild out.txt | imp1.o imp2.o: dyndep | dep.h\n",
+			output:      "out.txt",
+			wantInputs:  []string{"dep.h"},
+			wantOutputs: []string{"imp1.o", "imp2.o"},
+		},
+		{
+			name:        "no implicit outputs",
+			data:        "ninja_dyndep_version = 1\nbuild out.txt: dyndep | dep.h\n",
+			output:      "out.txt",
+			wantInputs:  []string{"dep.h"},
+			wantOutputs: nil,
+		},
+		{
+			name:            "missing version error message",
+			data:            "build out.txt: dyndep\n",
+			output:          "out.txt",
+			wantErr:         true,
+			wantErrContains: "expected 'ninja_dyndep_version = ...'",
+		},
+		{
+			name:        "output mismatch resets implicit outputs",
+			data:        "ninja_dyndep_version = 1\nbuild other.txt | imp.o: dyndep\nbuild out.txt: dyndep | dep.h\n",
+			output:      "out.txt",
+			wantInputs:  []string{"dep.h"},
+			wantOutputs: nil,
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			got, err := parseDyndepFromBytes([]byte(tt.data), tt.output)
+			if tt.wantErr {
+				if err == nil {
+					t.Fatalf("parseDyndepFromBytes() error = nil, wantErr = true")
+				}
+				if tt.wantErrContains != "" && !strings.Contains(err.Error(), tt.wantErrContains) {
+					t.Errorf("parseDyndepFromBytes() error = %q, want containing %q", err, tt.wantErrContains)
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("parseDyndepFromBytes() error = %v", err)
+			}
+			if !slices.Equal(got.implicitInputs, tt.wantInputs) {
+				t.Errorf("parseDyndepFromBytes() inputs = %v, want %v", got.implicitInputs, tt.wantInputs)
+			}
+			if !slices.Equal(got.implicitOutputs, tt.wantOutputs) {
+				t.Errorf("parseDyndepFromBytes() outputs = %v, want %v", got.implicitOutputs, tt.wantOutputs)
 			}
 		})
 	}

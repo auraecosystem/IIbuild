@@ -522,40 +522,46 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[string], error) {
 		}, nil
 
 	case "":
-		// deps info is in depfile
-		depfile := s.edge.UnescapedBinding("depfile")
-		if depfile == "" {
-			return func(yield func(string) bool) {}, nil
+		// deps info is in depfile or dyndep.
+		if depfile := s.edge.UnescapedBinding("depfile"); depfile != "" {
+			return depfileInputs(ctx, s, depfile)
 		}
-		df := s.globals.path.MaybeFromWD(ctx, depfile)
-		if s.edge.Binding("generator") != "" {
-			// e.g. rule gn.
-			// generator runs locally, so believe a local file
-			// rather than a file in hashfs.
-			s.globals.hashFS.Forget(ctx, s.globals.path.ExecRoot, []string{df})
+		if dyndepFile := s.edge.UnescapedBinding("dyndep"); dyndepFile != "" {
+			return dyndepInputs(ctx, s, dyndepFile)
 		}
-		_, err := s.globals.hashFS.Stat(ctx, s.globals.path.ExecRoot, df)
-		if err != nil {
-			return nil, fmt.Errorf("%w: no depfile %s: %w", build.ErrMissingDeps, depfile, err)
-		}
-		fsys := s.globals.hashFS.FileSystem(ctx, s.globals.path.ExecRoot)
-		deps, err = makeutil.ParseDepsFile(ctx, fsys, df)
-		if err != nil {
-			return nil, fmt.Errorf("%w: failed to load depfile %s: %w", build.ErrMissingDeps, df, err)
-		}
-		if log.V(1) {
-			clog.Infof(ctx, "depfile %s: %d", depfile, len(deps))
-		}
-		return func(yield func(string) bool) {
-			for _, in := range deps {
-				in = s.globals.path.MaybeFromWD(ctx, in)
-				if !yield(in) {
-					return
-				}
-			}
-		}, nil
 	}
 	return func(yield func(string) bool) {}, nil
+}
+
+// depfileInputs returns discovered inputs from a depfile (Makefile-style dependency file).
+func depfileInputs(ctx context.Context, s *StepDef, depfile string) (iter.Seq[string], error) {
+	df := s.globals.path.MaybeFromWD(ctx, depfile)
+	if s.edge.Binding("generator") != "" {
+		// e.g. rule gn.
+		// generator runs locally, so believe a local file
+		// rather than a file in hashfs.
+		s.globals.hashFS.Forget(ctx, s.globals.path.ExecRoot, []string{df})
+	}
+	_, err := s.globals.hashFS.Stat(ctx, s.globals.path.ExecRoot, df)
+	if err != nil {
+		return nil, fmt.Errorf("%w: no depfile %s: %w", build.ErrMissingDeps, depfile, err)
+	}
+	fsys := s.globals.hashFS.FileSystem(ctx, s.globals.path.ExecRoot)
+	deps, err := makeutil.ParseDepsFile(ctx, fsys, df)
+	if err != nil {
+		return nil, fmt.Errorf("%w: failed to load depfile %s: %w", build.ErrMissingDeps, df, err)
+	}
+	if log.V(1) {
+		clog.Infof(ctx, "depfile %s: %d", depfile, len(deps))
+	}
+	return func(yield func(string) bool) {
+		for _, in := range deps {
+			in = s.globals.path.MaybeFromWD(ctx, in)
+			if !yield(in) {
+				return
+			}
+		}
+	}, nil
 }
 
 // DepsBaseInputs returns inputs of the step, which will be combined with scandeps results.

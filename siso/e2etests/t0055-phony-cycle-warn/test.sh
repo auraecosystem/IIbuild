@@ -3,7 +3,7 @@
 # Use of this source code is governed by a BSD-style license that can be
 # found in the LICENSE file.
 
-# Test: Phony self-reference with default (warn) succeeds
+# Test: Phony self-reference with explicit -w phonycycle=warn succeeds
 . "$(dirname "$0")/../test_helper.sh"
 # Need a real target as default so build has work to do
 cat > build.ninja <<'EOF'

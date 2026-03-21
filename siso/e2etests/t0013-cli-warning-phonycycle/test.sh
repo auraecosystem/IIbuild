@@ -12,12 +12,22 @@ build a: phony a
 default a
 EOF
 
-# Warn mode: the self-reference is removed, build succeeds
+# Default behavior depends on the variant:
+# - ninja defaults to phonycycle=warn (success)
+# - siso defaults to phonycycle=err (failure)
+run_ninja
+if [ "${NINJA_VARIANT}" = "siso" ]; then
+  assert_exit_failure
+else
+  assert_exit_success
+  assert_stderr_contains "phony target"
+fi
+
+# Explicit warn mode: the self-reference is removed, build succeeds
 run_ninja -w phonycycle=warn
 assert_exit_success
 assert_stderr_contains "phony target"
 
-# Error mode: self-reference is kept, cycle is detected during build
-rm -f .ninja_log .ninja_deps
+# Explicit error mode: self-reference is detected, build fails
 run_ninja -w phonycycle=err
 assert_exit_failure

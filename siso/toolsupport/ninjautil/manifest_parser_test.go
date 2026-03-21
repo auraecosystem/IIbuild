@@ -929,3 +929,191 @@ include included.ninja
 		t.Errorf("RuleName=%q; want=%q", got, want)
 	}
 }
+
+func TestParser_IncludeCycle(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+
+	write := func(fname, content string) {
+		t.Helper()
+		fname = filepath.Join(dir, fname)
+		err := os.MkdirAll(filepath.Dir(fname), 0755)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = os.WriteFile(fname, []byte(content), 0644)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	t.Run("self_include", func(t *testing.T) {
+		write("self.ninja", "include self.ninja\n")
+
+		state := NewState()
+		p := NewManifestParser(state)
+		p.SetWd(dir)
+		err := p.Load(ctx, "self.ninja")
+		if err == nil {
+			t.Fatal("expected error for self-include, got nil")
+		}
+		t.Logf("got expected error: %v", err)
+	})
+
+	t.Run("mutual_include", func(t *testing.T) {
+		write("a.ninja", "include b.ninja\n")
+		write("b.ninja", "include a.ninja\n")
+
+		state := NewState()
+		p := NewManifestParser(state)
+		p.SetWd(dir)
+		err := p.Load(ctx, "a.ninja")
+		if err == nil {
+			t.Fatal("expected error for mutual include cycle, got nil")
+		}
+		t.Logf("got expected error: %v", err)
+	})
+
+	t.Run("diamond_include_across_subninjas", func(t *testing.T) {
+		write("build.ninja", "subninja sub_a.ninja\nsubninja sub_b.ninja\n")
+		write("sub_a.ninja", "include shared.ninja\n")
+		write("sub_b.ninja", "include shared.ninja\n")
+		write("shared.ninja", "rule cat\n  command = cat $in > $out\n")
+
+		state := NewState()
+		p := NewManifestParser(state)
+		p.SetWd(dir)
+		err := p.Load(ctx, "build.ninja")
+		if err != nil {
+			t.Fatalf("diamond include across subninjas should not be a cycle, got: %v", err)
+		}
+	})
+
+	t.Run("diamond_include_within_file", func(t *testing.T) {
+		write("main.ninja", "include common.ninja\ninclude common.ninja\n")
+		write("common.ninja", "myvar = hello\n")
+
+		state := NewState()
+		p := NewManifestParser(state)
+		p.SetWd(dir)
+		err := p.Load(ctx, "main.ninja")
+		if err != nil {
+			t.Fatalf("including the same file twice sequentially should not be a cycle, got: %v", err)
+		}
+	})
+
+	t.Run("absolute_path_include", func(t *testing.T) {
+		absIncluded := filepath.Join(dir, "abs_included.ninja")
+		write("abs_included.ninja", "myvar = hello\n")
+		write("abs_build.ninja", fmt.Sprintf("include %s\n", absIncluded))
+
+		state := NewState()
+		p := NewManifestParser(state)
+		p.SetWd(dir)
+		err := p.Load(ctx, "abs_build.ninja")
+		if err != nil {
+			t.Fatalf("include with absolute path should work, got: %v", err)
+		}
+	})
+
+	t.Run("absolute_path_self_cycle", func(t *testing.T) {
+		absPath := filepath.Join(dir, "abs_self.ninja")
+		write("abs_self.ninja", fmt.Sprintf("include %s\n", absPath))
+
+		state := NewState()
+		p := NewManifestParser(state)
+		p.SetWd(dir)
+		err := p.Load(ctx, "abs_self.ninja")
+		if err == nil {
+			t.Fatal("expected error for absolute-path self-include, got nil")
+		}
+		t.Logf("got expected error: %v", err)
+	})
+
+	t.Run("mixed_relative_absolute_cycle", func(t *testing.T) {
+		absA := filepath.Join(dir, "mix_a.ninja")
+		write("mix_a.ninja", "include mix_b.ninja\n")
+		write("mix_b.ninja", fmt.Sprintf("include %s\n", absA))
+
+		state := NewState()
+		p := NewManifestParser(state)
+		p.SetWd(dir)
+		err := p.Load(ctx, "mix_a.ninja")
+		if err == nil {
+			t.Fatal("expected error for mixed relative/absolute include cycle, got nil")
+		}
+		t.Logf("got expected error: %v", err)
+	})
+
+	t.Run("symlink_cycle", func(t *testing.T) {
+		write("sym_target.ninja", "include sym_link.ninja\n")
+		linkPath := filepath.Join(dir, "sym_link.ninja")
+		os.Remove(linkPath) // remove if exists from prior test run
+		err := os.Symlink(filepath.Join(dir, "sym_target.ninja"), linkPath)
+		if err != nil {
+			t.Skipf("symlinks not supported: %v", err)
+		}
+
+		state := NewState()
+		p := NewManifestParser(state)
+		p.SetWd(dir)
+		err = p.Load(ctx, "sym_target.ninja")
+		if err == nil {
+			t.Fatal("expected error for symlink include cycle, got nil")
+		}
+		t.Logf("got expected error: %v", err)
+	})
+}
+
+func TestResolveIncludePath(t *testing.T) {
+	tests := []struct {
+		name string
+		wd   string
+		path string
+		want string
+	}{
+		{
+			name: "relative_path",
+			wd:   "/wd",
+			path: "rel/path",
+			want: "/wd/rel/path",
+		},
+		{
+			name: "absolute_path",
+			wd:   "/wd",
+			path: "/abs/path",
+			want: "/abs/path",
+		},
+		{
+			name: "dotdot_relative",
+			wd:   "/wd/sub",
+			path: "../up/path",
+			want: "/wd/up/path",
+		},
+		{
+			name: "dotdot_absolute",
+			wd:   "/wd",
+			path: "/abs/../norm",
+			want: "/norm",
+		},
+		{
+			name: "empty_wd_relative",
+			wd:   "",
+			path: "rel/path",
+			want: "rel/path",
+		},
+		{
+			name: "empty_wd_absolute",
+			wd:   "",
+			path: "/abs/path",
+			want: "/abs/path",
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			if got, want := resolveIncludePath(tt.wd, tt.path), tt.want; got != want {
+				t.Errorf("resolveIncludePath(%q, %q) = %q; want %q", tt.wd, tt.path, got, want)
+			}
+		})
+	}
+}

@@ -84,6 +84,13 @@ func NewState() *State {
 	return s
 }
 
+// addFilename adds a filename to the list of parsed files.
+func (s *State) addFilename(fname string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.filenames = append(s.filenames, fname)
+}
+
 func (s *State) addPool(pool *Pool) {
 	s.pools.Store(pool.name, pool)
 }

@@ -51,6 +51,13 @@ type chunk struct {
 	scope *fileScope
 	wd    string // working directory for resolving relative paths
 
+	// includeAncestors tracks the chain of files leading to this
+	// chunk via include directives, used to detect include cycles.
+	// It does NOT include files from sibling subninja trees, so
+	// diamond dependencies (two subninjas both including the same
+	// file) are correctly allowed.
+	includeAncestors map[string]bool
+
 	nodemap *localNodeMap
 
 	ruleArena    arena[rule]
@@ -373,13 +380,23 @@ func (ch *chunk) setupInChunk(ctx context.Context) error {
 			if err != nil {
 				return err
 			}
-			fp := &fileParser{
-				state: ch.state,
-				scope: ch.scope,
-				sema:  make(chan struct{}, 1),
-				wd:    ch.wd,
+			includePath := filepath.Join(ch.wd, include)
+			if ch.includeAncestors[includePath] {
+				return fmt.Errorf("line:%d include cycle: %q already included", lineno(ch.buf, st.s), include)
 			}
-			ch.state.filenames = append(ch.state.filenames, include)
+			ancestors := make(map[string]bool, len(ch.includeAncestors)+1)
+			for k := range ch.includeAncestors {
+				ancestors[k] = true
+			}
+			ancestors[includePath] = true
+			fp := &fileParser{
+				state:            ch.state,
+				scope:            ch.scope,
+				sema:             make(chan struct{}, 1),
+				wd:               ch.wd,
+				includeAncestors: ancestors,
+			}
+			ch.state.addFilename(include)
 			fp.buf, err = fp.readFile(ctx, filepath.Join(ch.wd, include))
 			if err != nil {
 				return err

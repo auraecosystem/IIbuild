@@ -552,7 +552,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	// and won't match with .siso_fs_state.
 	// in this case, don't shortcut noop build, but better to check
 	// build graph again.
-	if !c.clobber && c.fastNop && !c.dryRun && !c.debugMode.Explain && c.subtool != "cleandead" && !c.prepare && hashFSErr == nil && isClean && !lastFailed {
+	if !c.clobber && c.fastNop && !c.dryRun && !c.debugMode.Explain && c.subtool != "cleandead" && c.subtool != "clean" && !c.prepare && hashFSErr == nil && isClean && !lastFailed {
 		// TODO: better to check digest of .siso_fs_state?
 		return stats, errNothingToDo
 	}
@@ -642,9 +642,11 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 		return stats, err
 	}
 	return ninjabuild.Run(ctx, graph, bopts, targets, ninjabuild.RunNinjaOpts{
-		Cleandead:     c.cleandead,
-		Subtool:       c.subtool,
-		EnableStatusz: true,
+		Cleandead:      c.cleandead,
+		Subtool:        c.subtool,
+		CleanGenerator: c.cleanGenerator,
+		CleanRule:      c.cleanRule,
+		EnableStatusz:  true,
 	})
 }
 

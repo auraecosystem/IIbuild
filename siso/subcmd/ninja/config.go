@@ -149,10 +149,12 @@ type NinjaFlags struct {
 	traceThreshold              time.Duration
 	traceSpanThreshold          time.Duration
 
-	subtool   string
-	cleandead bool
-	debugMode debugMode
-	warnFlags warnFlags
+	subtool        string
+	cleandead      bool
+	cleanGenerator bool
+	cleanRule      string
+	debugMode      debugMode
+	warnFlags      warnFlags
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
@@ -265,6 +267,8 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 
 	flagSet.StringVar(&c.subtool, "t", "", "run a subtool (use '-t list' to list subtools)")
 	flagSet.BoolVar(&c.cleandead, "cleandead", false, "clean built files that are no longer produced by the manifest")
+	flagSet.BoolVar(&c.cleanGenerator, "g", false, "used with -t clean: also clean generator outputs")
+	flagSet.StringVar(&c.cleanRule, "r", "", "used with -t clean: clean outputs of specified rule only")
 	flagSet.Var(&c.debugMode, "d", "enable debugging (use '-d list' to list modes)")
 	flagSet.Var(&c.warnFlags, "w", "adjust warnings (e.g. -w phonycycle=err)")
 }
@@ -526,12 +530,15 @@ func checkSubtool(subtool string) (bool, error) {
 	case "list":
 		return false, flagError{
 			err: errors.New(`ninja subtools:
+  clean      clean built files
   commands   Use "siso query commands" instead
   deps       Use "siso query deps" instead
   inputs     Use "siso query inputs" instead
   targets    Use "siso query targets" instead
   cleandead  clean built files that are no longer produced by the manifest`),
 		}
+	case "clean":
+		// Valid subtool, handled later in doBuild.
 	case "commands":
 		return false, flagError{
 			err: errors.New("use `siso query commands` instead"),

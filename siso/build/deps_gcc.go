@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"os"
 	"path/filepath"
 	"slices"
 	"sort"
@@ -141,6 +142,11 @@ func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []st
 	}()
 	buf, err := b.hashFS.ReadFile(ctx, step.cmd.ExecRoot, step.cmd.Depfile)
 	if err != nil {
+		if errors.Is(err, os.ErrNotExist) {
+			// Ninja treats a missing depfile as "no extra deps recorded" and continues. Match that behavior.
+			clog.Warningf(ctx, "gcc-deps: depfile %q not found for %s; recording no deps", step.cmd.Depfile, step)
+			return nil, nil
+		}
 		return nil, fmt.Errorf("gcc-deps: failed to get depfile %q of %s: %w", step.cmd.Depfile, step, err)
 	}
 	span.SetAttr("depfile", step.cmd.Depfile)

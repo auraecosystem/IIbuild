@@ -143,7 +143,7 @@ _run_siso_ninja() {
   _siso_args="-offline"
   for _arg in "$@"; do
     case "${_arg}" in
-      -j[0-9]*)  _siso_args="${_siso_args} -local_jobs ${_arg#-j}" ;;
+      -j[0-9]*)  _siso_args="${_siso_args} -j ${_arg#-j}" ;;
       -k[0-9]*)  _siso_args="${_siso_args} -k ${_arg#-k}" ;;
       *)         _siso_args="${_siso_args} ${_arg}" ;;
     esac
@@ -374,6 +374,39 @@ assert_file_not_newer() {
     fail "'$1' should not be newer than '$2'"
   fi
   _pass_assert "'$1' is not newer than '$2'"
+}
+
+assert_file_count() {
+  _pattern="$1"
+  _expected="$2"
+  _actual="$(find . -maxdepth 1 -name "${_pattern}" | wc -l)"
+  _actual="$(echo "${_actual}" | tr -d ' ')"
+  if [ "${_actual}" -ne "${_expected}" ]; then
+    fail "expected ${_expected} file(s) matching '${_pattern}', got ${_actual}"
+  fi
+  _pass_assert "${_expected} file(s) matching '${_pattern}'"
+}
+
+assert_file_count_at_least() {
+  _pattern="$1"
+  _min="$2"
+  _actual="$(find . -maxdepth 1 -name "${_pattern}" | wc -l)"
+  _actual="$(echo "${_actual}" | tr -d ' ')"
+  if [ "${_actual}" -lt "${_min}" ]; then
+    fail "expected at least ${_min} file(s) matching '${_pattern}', got ${_actual}"
+  fi
+  _pass_assert "at least ${_min} file(s) matching '${_pattern}' (got ${_actual})"
+}
+
+assert_file_count_at_most() {
+  _pattern="$1"
+  _max="$2"
+  _actual="$(find . -maxdepth 1 -name "${_pattern}" | wc -l)"
+  _actual="$(echo "${_actual}" | tr -d ' ')"
+  if [ "${_actual}" -gt "${_max}" ]; then
+    fail "expected at most ${_max} file(s) matching '${_pattern}', got ${_actual}"
+  fi
+  _pass_assert "at most ${_max} file(s) matching '${_pattern}' (got ${_actual})"
 }
 
 # Skip test (exit 77 convention)

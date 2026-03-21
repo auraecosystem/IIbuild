@@ -246,6 +246,12 @@ func (s *StepDef) IsPhony() bool {
 	return s.edge.IsPhony()
 }
 
+// NumEdgeInputs returns the total number of edge inputs
+// (explicit + implicit + order-only) before any filtering.
+func (s *StepDef) NumEdgeInputs() int {
+	return len(s.edge.Inputs())
+}
+
 // CmdHash returns command hash of the step.
 func (s *StepDef) CmdHash() []byte {
 	return s.edge.CmdHash()

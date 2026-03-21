@@ -199,6 +199,9 @@ func (c *Command) computeLimits(ctx context.Context) build.Limits {
 	// compute default limits based on fstype of work dir (e.g. artfs),
 	// not of exec root.
 	limits := build.DefaultLimits(ctx)
+	if c.stepLimit > 0 {
+		limits.Step = c.stepLimit
+	}
 	if c.localJobs > 0 {
 		limits.Local = c.localJobs
 	}

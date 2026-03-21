@@ -394,6 +394,11 @@ func (s *State) Binding(name string) string {
 	return string(value)
 }
 
+// Edges returns all edges.
+func (s *State) Edges() []*Edge {
+	return s.edges
+}
+
 // Filenames returns files parsed by the parser (e.g. build.ninja and its subninja etc.)
 func (s *State) Filenames() []string {
 	return s.filenames

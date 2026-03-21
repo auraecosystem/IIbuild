@@ -149,10 +149,10 @@ type NinjaFlags struct {
 	traceThreshold              time.Duration
 	traceSpanThreshold          time.Duration
 
-	subtool    string
-	cleandead  bool
-	debugMode  debugMode
-	adjustWarn string
+	subtool   string
+	cleandead bool
+	debugMode debugMode
+	warnFlags warnFlags
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
@@ -266,7 +266,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.subtool, "t", "", "run a subtool (use '-t list' to list subtools)")
 	flagSet.BoolVar(&c.cleandead, "cleandead", false, "clean built files that are no longer produced by the manifest")
 	flagSet.Var(&c.debugMode, "d", "enable debugging (use '-d list' to list modes)")
-	flagSet.StringVar(&c.adjustWarn, "w", "", "adjust warnings. not supported b/288807840")
+	flagSet.Var(&c.warnFlags, "w", "adjust warnings (e.g. -w phonycycle=err)")
 }
 
 // initConfigFlags initializes a map of flag values to be used in starlark configuration.
@@ -366,9 +366,6 @@ func (c *Command) resolveFlags() error {
 	}
 	if c.failuresAllowed <= 0 {
 		c.failuresAllowed = math.MaxInt
-	}
-	if c.adjustWarn != "" {
-		ui.Default.Warningf("-w is specified. but not supported. b/288807840\n")
 	}
 
 	if err = uuid.Validate(c.buildID); err != nil {

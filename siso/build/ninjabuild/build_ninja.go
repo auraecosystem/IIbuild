@@ -30,7 +30,14 @@ type RunNinjaOpts struct {
 
 	// subtool name.
 	// if "cleandead", it returns after cleandead performed.
+	// if "clean", it returns after clean performed.
 	Subtool string
+
+	// CleanGenerator controls whether -t clean also removes generator outputs.
+	CleanGenerator bool
+
+	// CleanRule limits -t clean to outputs of the specified rule.
+	CleanRule string
 
 	// enable statusz (for `siso ps`)
 	EnableStatusz bool
@@ -301,6 +308,22 @@ func doBuild(ctx context.Context, graph *Graph, bopts build.Options, nopts RunNi
 			return stats, nil
 		}
 		spin.Stop(nil)
+	}
+
+	if nopts.Subtool == "clean" {
+		n, err := graph.Clean(ctx, CleanOpts{
+			Generator: nopts.CleanGenerator,
+			Rule:      nopts.CleanRule,
+			Targets:   args,
+			DryRun:    bopts.DryRun,
+		})
+		if err != nil {
+			return stats, err
+		}
+		if !bopts.DryRun {
+			ui.Default.PrintLines(fmt.Sprintf("Cleaning... %d file(s).", n))
+		}
+		return stats, nil
 	}
 
 	b, err := build.New(ctx, graph, bopts)

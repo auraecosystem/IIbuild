@@ -60,8 +60,12 @@
   * **Siso:** Rejects absolute paths in `include` and `subninja` statements.
       Use relative paths instead.
 
+## Phony self-reference cycles
+
+  * **Ninja:** Defaults to `-w phonycycle=warn`, emitting a warning when a phony target names itself as an input (e.g. `build a: phony a`).
+  * **Siso:** Defaults to `-w phonycycle=err`, treating phony self-reference cycles as fatal errors. Use `-w phonycycle=warn` to get the Ninja behavior.
+
 ## Unsupported features
 
    Siso may not support Ninja features if they are not used for Chromium
    builds. e.g. [dynamic dependencies](https://ninja-build.org/manual.html#ref_dyndep), `ninja -t browse` etc
-

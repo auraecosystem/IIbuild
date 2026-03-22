@@ -330,7 +330,10 @@ func (sc *StepConfig) Init(ctx context.Context) error {
 }
 
 // UpdateFilegroups updates filegroups (input_deps) in the step config.
-func (sc StepConfig) UpdateFilegroups(ctx context.Context, filegroups map[string][]string) error {
+func (sc *StepConfig) UpdateFilegroups(ctx context.Context, filegroups map[string][]string) error {
+	if sc.InputDeps == nil {
+		sc.InputDeps = make(map[string][]string)
+	}
 	maps.Copy(sc.InputDeps, filegroups)
 	return nil
 }

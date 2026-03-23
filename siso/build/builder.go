@@ -709,118 +709,107 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 
 	var wg sync.WaitGroup
 	var stuck bool
-	errch := make(chan error, 1000)
+	capacity := b.stepSema.Capacity()
+	// results collects step errors from goroutines. Buffered to
+	// capacity so sends never block: at most capacity goroutines
+	// exist (gated by active < capacity), each sends exactly once.
+	results := make(chan error, capacity)
+	active := 0
+	qClosed := false
+	ctxDone := ctx.Done()
 
-loop:
-	for {
-		t := time.Now()
-		ctx, done, err := b.stepSema.WaitAcquire(ctx)
-		if err != nil {
-			clog.Warningf(ctx, "wait acquire: %v", err)
-			cancel()
-			return err
+	for active > 0 || !qClosed {
+		// Only accept new steps when we have capacity and the
+		// failure budget is not exhausted.
+		var qch <-chan *Step
+		if !qClosed && active < capacity && !b.failures.budgetExhausted() {
+			qch = b.plan.q
 		}
-		dur := time.Since(t)
-		if dur > 1*time.Millisecond {
-			clog.Infof(ctx, "step sema wait %s", dur)
+		// Nothing to wait for: all goroutines finished and no
+		// more steps can be scheduled.
+		if active == 0 && qch == nil {
+			break
 		}
 
-		var step *Step
-		var ok bool
 		select {
-		case step, ok = <-b.plan.q:
+		case err := <-results:
+			active--
+			if err != nil {
+				clog.Infof(ctx, "step error: %v", err)
+			}
+			b.failures.record(err)
+			if log.V(1) {
+				clog.Infof(ctx, "errs=%d active=%d hasReady=%t stuck=%t", b.failures.n, active, b.plan.hasReady(), stuck)
+			}
+			stuck = active == 0 && !qClosed && !b.plan.hasReady()
+			if stuck || b.failures.budgetExhausted() {
+				clog.Infof(ctx, "unable to proceed nerrs=%d active=%d stuck=%t", b.failures.n, active, stuck)
+				cancel()
+				ctxDone = nil
+				qClosed = true
+			}
+
+		case step, ok := <-qch:
 			if !ok {
 				clog.Infof(ctx, "q is closed")
-				done(nil)
-				break loop
+				qClosed = true
+				continue
 			}
-		case err := <-errch:
-			done(err)
-			var shouldFail bool
-			if err != nil {
-				clog.Infof(ctx, "err from errch: %v", err)
-				shouldFail = b.failures.shouldFail(err)
-			}
-			numServs := b.stepSema.NumServs()
-			hasReady := b.plan.hasReady()
-			// no active steps and no ready steps?
-			if !stuck {
-				stuck = numServs == 0 && !hasReady
-			}
-			if log.V(1) {
-				clog.Infof(ctx, "errs=%d numServs=%d hasReady=%t stuck=%t", b.failures.n, numServs, hasReady, stuck)
-			}
-			if shouldFail || stuck {
-				clog.Infof(ctx, "unable to proceed nerrs=%d numServs=%d hasReady=%t stuck=%t", b.failures.n, numServs, hasReady, stuck)
-				cancel()
-				break loop
-			}
-			continue
-		case <-ctx.Done():
-			clog.Infof(ctx, "context done")
-			done(context.Cause(ctx))
-			cancel()
-			b.plan.dump(ctx, b.graph)
-			return context.Cause(ctx)
-		}
-		b.plan.pushReady()
-		wg.Add(1)
-		go func(step *Step) {
-			defer wg.Done()
-			var err error
-			defer func() {
-				// send errch after done is called. b/297301112
-				select {
-				case <-ctx.Done():
-				case errch <- err:
+			b.plan.pushReady()
+			active++
+			wg.Go(func() {
+				semaCtx, done, semaErr := b.stepSema.WaitAcquire(ctx)
+				if semaErr != nil {
+					results <- context.Cause(ctx)
+					return
 				}
-			}()
-			defer func() {
-				if r := recover(); r != nil {
-					const size = 64 << 10
-					buf := make([]byte, size)
-					buf = buf[:runtime.Stack(buf, false)]
-					var out string
-					if outs := step.def.Outputs(ctx); len(outs) > 0 {
-						out = outs[0]
-					} else {
-						out = fmt.Sprintf("%p", step)
-					}
-					loc := panicLocation(buf)
-					clog.Errorf(ctx, "runStep panic: %v\nstep: %s\n%s", r, out, loc)
-					clog.Warningf(ctx, "%s", buf)
-					err = fmt.Errorf("panic: %v: %s", r, loc)
-				}
-			}()
-			defer done(nil)
+				var err error
+				func() {
+					defer func() {
+						if r := recover(); r != nil {
+							const size = 64 << 10
+							buf := make([]byte, size)
+							buf = buf[:runtime.Stack(buf, false)]
+							var out string
+							if outs := step.def.Outputs(semaCtx); len(outs) > 0 {
+								out = outs[0]
+							} else {
+								out = fmt.Sprintf("%p", step)
+							}
+							loc := panicLocation(buf)
+							clog.Errorf(semaCtx, "runStep panic: %v\nstep: %s\n%s", r, out, loc)
+							clog.Warningf(semaCtx, "%s", buf)
+							err = fmt.Errorf("panic: %v: %s", r, loc)
+						}
+					}()
+					err = b.runStep(semaCtx, step)
+				}()
+				done(err)
+				results <- err
+			})
 
-			err = b.runStep(ctx, step)
-			select {
-			case <-ctx.Done():
-				clog.Infof(ctx, "context done")
-				return
-			default:
-			}
-		}(step)
+		case <-ctxDone:
+			clog.Infof(ctx, "context done")
+			b.plan.dump(ctx, b.graph)
+			ctxDone = nil
+			qClosed = true
+		}
 	}
 	clog.Infof(ctx, "all pendings becomes ready")
-	errdone := make(chan error)
+	errdone := make(chan error, 1)
 	go func() {
-		var canceled bool
-		for e := range errch {
-			b.failures.shouldFail(e)
-			if errors.Is(e, context.Canceled) {
-				canceled = true
-			}
+		// Drain results from goroutines still running when
+		// the main loop exited.
+		for range active {
+			b.failures.record(<-results)
 		}
 		// step error is already reported in run_step.
-		// report errStuck if it coulddn't progress.
+		// report errStuck if it couldn't progress.
 		// otherwise, report just number of errors.
 		if b.failures.n == 0 {
-			if canceled {
-				errdone <- context.Cause(ctx)
-				return
-			}
+			// No step failures. The defer in Build checks
+			// context.Cause(pctx) to handle external
+			// cancellation (e.g. SIGINT).
 			errdone <- nil
 			return
 		}
@@ -831,7 +820,6 @@ loop:
 		errdone <- fmt.Errorf("%d steps failed: %w", b.failures.n, b.failures.firstErr)
 	}()
 	wg.Wait()
-	close(errch)
 	err = <-errdone
 	if !b.verbose {
 		// replace 2 progress lines.

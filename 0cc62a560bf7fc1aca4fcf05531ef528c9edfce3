@@ -99,6 +99,24 @@
       "parentUuid": "f7397639_2ab8a53f",
       "revId": "0cc62a560bf7fc1aca4fcf05531ef528c9edfce3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8323ecfc_b6b6c560",
+        "filename": "siso/toolsupport/ninjautil/file_parser.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 280,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-23T06:13:15Z",
+      "side": 1,
+      "message": "I can squash it into this change, if you prefer and think the test looks good :)",
+      "parentUuid": "290812bf_3b77e29f",
+      "revId": "0cc62a560bf7fc1aca4fcf05531ef528c9edfce3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

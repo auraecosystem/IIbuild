@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5eb3c763_04bc4412",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-23T23:56:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d6f9551b_2ab3c55f",
+      "range": {
+        "startLine": 17,
+        "startChar": 0,
+        "endLine": 17,
+        "endChar": 15
+      },
+      "revId": "f8179646381271923961f28277aa9b54e39377f4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b4084d1f_5aa0a177",
@@ -37,6 +61,24 @@
       "writtenOn": "2026-03-23T08:56:51Z",
       "side": 1,
       "message": "can do it in Init?\n\nor avoid creating map if len(filegroups) \u003d\u003d 0 ?",
+      "revId": "f8179646381271923961f28277aa9b54e39377f4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a7ba24b3_2c15c3c2",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 334,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-23T23:56:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b4084d1f_5aa0a177",
       "revId": "f8179646381271923961f28277aa9b54e39377f4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

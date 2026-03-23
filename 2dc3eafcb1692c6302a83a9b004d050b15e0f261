@@ -39,6 +39,30 @@
       },
       "revId": "2dc3eafcb1692c6302a83a9b004d050b15e0f261",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2af7cb7f_669ee31d",
+        "filename": "siso/toolsupport/ninjautil/manifest_parser_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 892,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-23T23:56:07Z",
+      "side": 1,
+      "message": "Ah, you mean in case t.TempDir() would return the current working directory, we would not actually test what we think we\u0027re testing?\n\nThat seems very unlikely and would probably break a lot of other things, but I can add a check to make sure!",
+      "parentUuid": "9cc65968_b052a614",
+      "range": {
+        "startLine": 892,
+        "startChar": 1,
+        "endLine": 892,
+        "endChar": 4
+      },
+      "revId": "2dc3eafcb1692c6302a83a9b004d050b15e0f261",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

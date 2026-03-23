@@ -81,6 +81,24 @@
       "parentUuid": "659ca78b_f8bc20f3",
       "revId": "0cc62a560bf7fc1aca4fcf05531ef528c9edfce3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "290812bf_3b77e29f",
+        "filename": "siso/toolsupport/ninjautil/file_parser.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 280,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-23T06:12:26Z",
+      "side": 1,
+      "message": "Good idea. I uploaded crrev.com/c/7692672 - what do you think?",
+      "parentUuid": "f7397639_2ab8a53f",
+      "revId": "0cc62a560bf7fc1aca4fcf05531ef528c9edfce3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

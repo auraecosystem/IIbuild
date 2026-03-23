@@ -22,6 +22,23 @@
       },
       "revId": "f8179646381271923961f28277aa9b54e39377f4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b4084d1f_5aa0a177",
+        "filename": "siso/build/ninjabuild/step_config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 334,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-23T08:56:51Z",
+      "side": 1,
+      "message": "can do it in Init?\n\nor avoid creating map if len(filegroups) \u003d\u003d 0 ?",
+      "revId": "f8179646381271923961f28277aa9b54e39377f4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

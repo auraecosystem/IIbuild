@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dbaa99bf_614b2ef8",
+        "filename": "siso/toolsupport/ninjautil/manifest_parser_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 786,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-23T06:17:56Z",
+      "side": 1,
+      "message": "If we use `p.SetWd(dir)`, we don\u0027t need `t.Chdir`?",
+      "revId": "778189af5e6ea1fcfa88dc24e08e67b50962b61c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

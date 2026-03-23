@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c738d81c_872dcd9c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-23T23:56:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0468d85b_a47a0c97",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 18,
+        "endChar": 0
+      },
+      "revId": "f4d9321caf50c54ea578b9ac57d23ea8b4ecd528",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cfcd10ca_2fdbbe64",
@@ -37,6 +61,24 @@
       "writtenOn": "2026-03-23T10:15:47Z",
       "side": 1,
       "message": "Is this necessary even if we use `p.SetWd`?",
+      "revId": "f4d9321caf50c54ea578b9ac57d23ea8b4ecd528",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8789574a_0bd9207b",
+        "filename": "siso/toolsupport/ninjautil/manifest_parser_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 836,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-23T23:56:07Z",
+      "side": 1,
+      "message": "We don\u0027t need both, but p.SetWd will only work after the fix in the following commit (but we can\u0027t pull that commit before this one, because the tests in that one also depend on the panic fix from this commit...).\n\nI\u0027ve resolved this by using t.Chdir here now, and in the follow-up we replace it with p.SetWd + an explanation in the commit message.",
+      "parentUuid": "cfcd10ca_2fdbbe64",
       "revId": "f4d9321caf50c54ea578b9ac57d23ea8b4ecd528",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

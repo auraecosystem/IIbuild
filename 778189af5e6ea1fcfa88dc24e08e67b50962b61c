@@ -34,6 +34,24 @@
       "parentUuid": "dbaa99bf_614b2ef8",
       "revId": "778189af5e6ea1fcfa88dc24e08e67b50962b61c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ec189824_f12b52e9",
+        "filename": "siso/toolsupport/ninjautil/manifest_parser_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 786,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-23T08:27:55Z",
+      "side": 1,
+      "message": "I made a fix and test for that here: crrev.com/c/7692380\n\nThanks for catching that! 😊 By the way, I\u0027ll abandon this CL and have instead merged the test into",
+      "parentUuid": "6f9055f3_6d82e104",
+      "revId": "778189af5e6ea1fcfa88dc24e08e67b50962b61c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

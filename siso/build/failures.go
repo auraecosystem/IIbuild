@@ -16,16 +16,16 @@ type failures struct {
 	firstErr error
 }
 
-func (f *failures) shouldFail(err error) bool {
+// record counts non-nil, non-Canceled errors and saves the first one.
+func (f *failures) record(err error) {
 	if err == nil {
-		return false
+		return
 	}
 	if errors.Is(err, context.Canceled) {
-		return false
+		return
 	}
 	if f.firstErr == nil {
 		f.firstErr = err
 	}
 	f.n++
-	return f.n >= f.allowed
 }

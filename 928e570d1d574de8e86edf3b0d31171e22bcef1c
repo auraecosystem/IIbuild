@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3ff0af1e_4993d25c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-23T08:53:24Z",
+      "side": 1,
+      "message": "can we run this on Windows?\nand can we run this on our CI and CQ?\n\nmight want to use https://github.com/rsc/script or so, so it could run as part of `go test`?\nshell script is easy to start, but I\u0027m afraid it would make it difficult to maintain over time...",
+      "revId": "928e570d1d574de8e86edf3b0d31171e22bcef1c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

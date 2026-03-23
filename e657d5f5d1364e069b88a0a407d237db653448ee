@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "84276c74_e1f2c3c0",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 15,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-23T05:17:36Z",
+      "side": 1,
+      "message": "What are these?",
+      "range": {
+        "startLine": 15,
+        "startChar": 24,
+        "endLine": 15,
+        "endChar": 39
+      },
+      "revId": "e657d5f5d1364e069b88a0a407d237db653448ee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1f45ee34_d9f678ab",
+        "filename": "siso/toolsupport/ninjautil/chunk_parser.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 418,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-23T05:17:36Z",
+      "side": 1,
+      "message": "Is it possible to add test for this?",
+      "revId": "e657d5f5d1364e069b88a0a407d237db653448ee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

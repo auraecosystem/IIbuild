@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2303d6b2_234f1e77",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 393,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-23T02:22:13Z",
+      "side": 1,
+      "message": "Does it look more intuitive to print with event names/timestamps more explicitly?\n\ne.g.\n```\nworker start: {timestamp}\ninput fetch start: {timestamp} (took {duration} since \"worker start\")\ninput fetch complete: {timestamp} (took {duration} since \"input fetch start\")\nexec start: {timestamp} (took {duration} since \"input fetch complete\")\nexec complete: {timestamp} (took {duration} since \"exec start\")\noutput upload start: {timestamp} (took {duration} since \"exec complete\")\noutput upload complete: {timestamp} (took {duration} since \"output upload start\")\nworker complete: {timestamp} (took {duration} since \"output upload complete\")\n```",
+      "range": {
+        "startLine": 387,
+        "startChar": 0,
+        "endLine": 393,
+        "endChar": 95
+      },
+      "revId": "3e376190351eeed5c094ad2a52d9b4adc9c6e412",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

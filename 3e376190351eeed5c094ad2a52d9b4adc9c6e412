@@ -46,6 +46,30 @@
       },
       "revId": "3e376190351eeed5c094ad2a52d9b4adc9c6e412",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d501d5d5_e5208a2c",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 393,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-23T02:51:29Z",
+      "side": 1,
+      "message": "In that case, is it better to explain the blank durations? e.g. `transition`, `gap`, `overhead` etc?\n\n```\nworker: {duration} {timestamp}\n  (transition) : {duration}\n  input fetch  : {duration} {timestamp}\n  (transition) : {duration}\n  execution    : {duration} {timestamp}\n  (transition) : {duration}\n  output upload: {duration} {timestamp}\n  (transition) : {duration} {timestamp}\n```\n\nBtw, I noticed that the \"worker\" line has \"worker start time\", while the new lines have \"end\" timestamps. It\u0027s better to keep the consistency.",
+      "parentUuid": "3c0db4dc_ddba1e32",
+      "range": {
+        "startLine": 387,
+        "startChar": 0,
+        "endLine": 393,
+        "endChar": 95
+      },
+      "revId": "3e376190351eeed5c094ad2a52d9b4adc9c6e412",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -16,16 +16,22 @@ type failures struct {
 	firstErr error
 }
 
-func (f *failures) shouldFail(err error) bool {
+// budgetExhausted reports whether the failure budget has been reached.
+// allowed == 0 means unlimited (never exhausted).
+func (f *failures) budgetExhausted() bool {
+	return f.allowed > 0 && f.n >= f.allowed
+}
+
+// record counts non-nil, non-Canceled errors and saves the first one.
+func (f *failures) record(err error) {
 	if err == nil {
-		return false
+		return
 	}
 	if errors.Is(err, context.Canceled) {
-		return false
+		return
 	}
 	if f.firstErr == nil {
 		f.firstErr = err
 	}
 	f.n++
-	return f.n >= f.allowed
 }

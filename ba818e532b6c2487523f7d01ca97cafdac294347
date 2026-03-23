@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "776935f1_d27eaadc",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1600,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-23T06:03:37Z",
+      "side": 1,
+      "message": "might want to have comment about dir/symlink/file?\n\n dir: directory is not nil.  target must be \"\" and d must be zero value.\n symlink: target is not \"\".  directory must be nil. and d must be zero value.\n file: directory is nil and target is \"\".  d may be zero (if digest was not calcuulated yet).",
+      "revId": "ba818e532b6c2487523f7d01ca97cafdac294347",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1327cc6c_29ed0491",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1966,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-23T06:03:37Z",
+      "side": 1,
+      "message": "d.IsZero() may not be needed here?",
+      "revId": "ba818e532b6c2487523f7d01ca97cafdac294347",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

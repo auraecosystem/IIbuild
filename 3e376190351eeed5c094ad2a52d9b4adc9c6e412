@@ -94,6 +94,30 @@
       },
       "revId": "3e376190351eeed5c094ad2a52d9b4adc9c6e412",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aa033e14_6aa0fe56",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 393,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-23T04:36:22Z",
+      "side": 1,
+      "message": "Looks better. Thank you.",
+      "parentUuid": "4f216bde_7bbdefc7",
+      "range": {
+        "startLine": 387,
+        "startChar": 0,
+        "endLine": 393,
+        "endChar": 95
+      },
+      "revId": "3e376190351eeed5c094ad2a52d9b4adc9c6e412",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -806,7 +806,7 @@ build obj/a.o: cc a.c
 
 	state := NewState()
 	p := NewManifestParser(state)
-	t.Chdir(dir)
+	p.SetWd(dir)
 	err = p.Load(ctx, "build.ninja")
 	if err != nil {
 		t.Fatalf("Load: %v", err)
@@ -863,7 +863,7 @@ include included.ninja
 
 	state := NewState()
 	p := NewManifestParser(state)
-	t.Chdir(dir)
+	p.SetWd(dir)
 	err = p.Load(ctx, "build.ninja")
 	if err != nil {
 		t.Fatalf("Load: %v", err)
@@ -882,5 +882,73 @@ include included.ninja
 	}
 	if got, want := len(edge.Inputs()), 3; got != want {
 		t.Errorf("len(Inputs)=%d; want=%d", got, want)
+	}
+}
+
+// requireDifferentDirs ensures two paths resolve to different physical directories.
+func requireDifferentDirs(t *testing.T, path1, path2 string) {
+	t.Helper()
+
+	info1, err1 := os.Stat(path1)
+	info2, err2 := os.Stat(path2)
+
+	// If a path doesn't exist, we can't reliably compare their underlying inodes.
+	if err1 != nil || err2 != nil {
+		t.Fatalf("Failed to stat paths (do they both exist?): %v, %v", err1, err2)
+	}
+
+	if os.SameFile(info1, info2) {
+		t.Fatalf("Expected %q and %q to point to different directories, but they resolved to the same location", path1, path2)
+	}
+}
+
+// TestParser_IncludeResolvesRelativeToWd verifies that include directives are
+// resolved relative to the working directory set via SetWd, not the process
+// working directory (regression test for crrev.com/c/7692380).
+func TestParser_IncludeResolvesRelativeToWd(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+
+	// It's highly unlikely that t.TempDir() would ever return the current
+	// working directory as the temporary directory, but if it did, we
+	// accidentally wouldn't test what we think we're testing here. So, let's
+	// check just in case.
+	requireDifferentDirs(t, dir, ".")
+
+	err := os.WriteFile(filepath.Join(dir, "included.ninja"), []byte(`
+rule cc
+  command = cc -c ${in} -o ${out}
+
+build obj/a.o: cc a.c
+`), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	err = os.WriteFile(filepath.Join(dir, "build.ninja"), []byte(`
+include included.ninja
+`), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	state := NewState()
+	p := NewManifestParser(state)
+	p.SetWd(dir)
+	err = p.Load(ctx, "build.ninja")
+	if err != nil {
+		t.Fatalf("Load: %v", err)
+	}
+
+	node, ok := state.LookupNodeByPath("obj/a.o")
+	if !ok {
+		t.Fatal("missing node for obj/a.o")
+	}
+	edge, ok := node.InEdge()
+	if !ok {
+		t.Fatal("no inEdge for obj/a.o")
+	}
+	if got, want := edge.RuleName(), "cc"; got != want {
+		t.Errorf("RuleName=%q; want=%q", got, want)
 	}
 }

@@ -16,6 +16,29 @@
       "message": "Thanks to @tikuta@chromium.org for spotting this issue :)",
       "revId": "2dc3eafcb1692c6302a83a9b004d050b15e0f261",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9cc65968_b052a614",
+        "filename": "siso/toolsupport/ninjautil/manifest_parser_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 892,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-23T08:47:46Z",
+      "side": 1,
+      "message": "It might be better to check working directory is not the same with this too?",
+      "range": {
+        "startLine": 892,
+        "startChar": 1,
+        "endLine": 892,
+        "endChar": 4
+      },
+      "revId": "2dc3eafcb1692c6302a83a9b004d050b15e0f261",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

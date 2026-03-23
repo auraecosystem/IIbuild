@@ -16,6 +16,24 @@
       "message": "If we use `p.SetWd(dir)`, we don\u0027t need `t.Chdir`?",
       "revId": "778189af5e6ea1fcfa88dc24e08e67b50962b61c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6f9055f3_6d82e104",
+        "filename": "siso/toolsupport/ninjautil/manifest_parser_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 786,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-23T07:27:14Z",
+      "side": 1,
+      "message": "Mhm.. it seems to be still needed - removing it causes the test to fail with \"open included.ninja: no such file or directory\".\n\nI had a look why:\n\n`SetWd` only affects the top-level `Load` call. At `manifest_parser.go:85`, `loadFile` does `filepath.Join(p.wd, fname)` to resolve the initial `build.ninja` - so `Load(ctx, \"build.ninja\")` correctly opens `/tmp/.../build.ninja`.\n\nHowever, when an include directive is processed inside the chunk parser `(chunk_parser.go:373-387)`, the included filename `\"included.ninja\"` is parsed from the ninja file content and passed directly to `fp.readFile(ctx, include)`. That `readFile` call `(file_parser.go:94)` does a plain `os.Open(fname)` with no path joining - the `wd` is not propagated to the `fileParser` created for includes. So `included.ninja` is opened relative to the process working directory, not relative to `p.wd`.\n\nIn short: `SetWd` makes `Load` find the root `build.ninja`, but include resolution inside the chunk parser doesn\u0027t use `wd` - it relies on the process `cwd`. That\u0027s why `t.Chdir(dir)` is needed.\n\nThis could arguably be considered a bug in the parser (includes should probably be resolved relative to `wd` too), but that\u0027s the current behavior.",
+      "parentUuid": "dbaa99bf_614b2ef8",
+      "revId": "778189af5e6ea1fcfa88dc24e08e67b50962b61c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

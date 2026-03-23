@@ -22,6 +22,30 @@
       },
       "revId": "3e376190351eeed5c094ad2a52d9b4adc9c6e412",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3c0db4dc_ddba1e32",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 393,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-23T02:31:37Z",
+      "side": 1,
+      "message": "I think interesting data for most case are duration, so better to put them more front of lines.",
+      "parentUuid": "2303d6b2_234f1e77",
+      "range": {
+        "startLine": 387,
+        "startChar": 0,
+        "endLine": 393,
+        "endChar": 95
+      },
+      "revId": "3e376190351eeed5c094ad2a52d9b4adc9c6e412",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

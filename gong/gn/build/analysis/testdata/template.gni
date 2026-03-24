@@ -1,0 +1,10 @@
+template("my_template") {
+  assert(target_name == "foo")
+  assert(invoker.some_var == "hello")
+  assert(invoker.forward_me == "world")
+}
+
+my_template("foo") {
+  some_var = "hello"
+  forward_me = "world"
+}

@@ -16,6 +16,24 @@
       "message": "doesn\u0027t it depend on foo_helper?",
       "revId": "5a15ccb11c6c0b0de953e67060536f3cad1e9a22",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "024f26e0_79f6f06f",
+        "filename": "gong/gn/build/ninjawriter/e2etests/template_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-24T08:20:12Z",
+      "side": 1,
+      "message": "Ah, yeah. Added a TODO to fix this.",
+      "parentUuid": "6cfd795a_da49d310",
+      "revId": "5a15ccb11c6c0b0de953e67060536f3cad1e9a22",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

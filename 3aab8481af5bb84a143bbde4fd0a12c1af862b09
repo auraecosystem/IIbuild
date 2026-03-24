@@ -16,6 +16,24 @@
       "message": "does it fix b/428883433 ?",
       "revId": "3aab8481af5bb84a143bbde4fd0a12c1af862b09",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d388b892_380c7d24",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-24T07:28:00Z",
+      "side": 1,
+      "message": "Oh! I think so! Together with the other commit before and two commits after this one in the chain, I believe this should be fixed then. Thank you for noticing that! 😊",
+      "parentUuid": "ba4303cf_7ac357b9",
+      "revId": "3aab8481af5bb84a143bbde4fd0a12c1af862b09",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

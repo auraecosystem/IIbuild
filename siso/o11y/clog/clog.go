@@ -16,6 +16,7 @@ import (
 	"io"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -642,6 +643,37 @@ func (l *Logger) exitf(ctx context.Context, format string, args ...any) {
 func Exitf(ctx context.Context, format string, args ...any) {
 	logger := FromContext(ctx)
 	logger.exitf(ctx, format, args...)
+}
+
+// https://docs.cloud.google.com/error-reporting/docs/formatting-error-messages
+// https://github.com/googleapis/google-cloud-go/blob/errorreporting/v0.4.0/errorreporting/errors.go#L180
+func errorReportEntry(err error) map[string]any {
+	return map[string]any{
+		"@type":       "type.googleapis.com/google.devtools.clouderrorreporting.v1beta1.ReportedErrorEvent",
+		"message":     err.Error(),
+		"stack_trace": err.Error() + "\n" + string(debug.Stack()),
+	}
+}
+
+// ErrorReport reports error with stacktrace.
+// if cloud logging is not configured, glog warning.
+func (l *Logger) ErrorReport(ctx context.Context, err error) {
+	if l == nil || (l.logger == nil && l.otelLogger == nil) {
+		l.log(l.Entry(logging.Warning, fmt.Sprintf("ErrorReport: %v\n%s", err, debug.Stack())))
+		return
+	}
+	l.log(l.Entry(logging.Error, errorReportEntry(err)))
+}
+
+// ErrorReport reports error with stacktrace.
+// if cloud logging is not configured, glog warning.
+func ErrorReport(ctx context.Context, err error) {
+	logger := FromContext(ctx)
+	if logger == nil || (logger.logger == nil && logger.otelLogger == nil) {
+		logger.log(logger.Entry(logging.Warning, fmt.Sprintf("ErrorReport: %v\n%s", err, debug.Stack())))
+		return
+	}
+	logger.log(logger.Entry(logging.Error, errorReportEntry(err)))
 }
 
 // Entry creates a new log entry for the given severity.

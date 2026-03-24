@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6cfd795a_da49d310",
+        "filename": "gong/gn/build/ninjawriter/e2etests/template_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-24T07:11:27Z",
+      "side": 1,
+      "message": "doesn\u0027t it depend on foo_helper?",
+      "revId": "5a15ccb11c6c0b0de953e67060536f3cad1e9a22",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

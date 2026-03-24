@@ -156,15 +156,6 @@ func ID(ctx context.Context) string {
 	return uuid.UUID(t.traceID).String()
 }
 
-// CurSpan returns current span in the context.
-func CurSpan(ctx context.Context) *Span {
-	span, ok := ctx.Value(spanKey).(*Span)
-	if !ok {
-		return nil
-	}
-	return span
-}
-
 // Span is a trace span.
 type Span struct {
 	t      *Context

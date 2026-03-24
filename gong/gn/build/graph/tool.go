@@ -130,6 +130,10 @@ func (t toolExecContext) NestedContext() resolve.ExecContext {
 	}
 }
 
+func (t toolExecContext) ProgrammaticBuiltin(ident string) (resolve.Value, bool) {
+	return t.baseContext.ProgrammaticBuiltin(ident)
+}
+
 // ToolFunction defines the tool() function.
 // It is for exclusive use inside the toolchain() function, and will return
 // an error if it is executed anywhere else.

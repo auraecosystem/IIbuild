@@ -454,7 +454,24 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	defer func() {
 		err := ds.Close(ctx)
 		if err != nil {
-			clog.Errorf(ctx, "close datasource: %v", err)
+			isCanceled := errors.Is(err, context.Canceled)
+			if !isCanceled {
+				if errs, ok := err.(interface{ Unwrap() []error }); ok {
+					for _, e := range errs.Unwrap() {
+						if status.Code(e) == codes.Canceled {
+							isCanceled = true
+							break
+						}
+					}
+				} else {
+					isCanceled = status.Code(err) == codes.Canceled
+				}
+			}
+			if isCanceled {
+				clog.Infof(ctx, "close datasource: %v", err)
+			} else {
+				clog.Errorf(ctx, "close datasource: %v", err)
+			}
 		}
 	}()
 	hashFS, closeHashFS, err := c.setupHashFS(ctx, buildPath, ds)

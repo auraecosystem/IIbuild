@@ -276,6 +276,14 @@ func (s *Scope) function(name string) (FunctionInfo, bool) {
 	return nil, false
 }
 
+// AddFunction adds a function to the current scope level.
+func (s *Scope) AddFunction(name string, f FunctionInfo) {
+	if s.functions == nil {
+		s.functions = make(map[string]FunctionInfo)
+	}
+	s.functions[name] = f
+}
+
 // valuesInCurrentScope returns an iterator over the values in the current scope
 // in sorted order.
 func (s *Scope) valuesInCurrentScope() iter.Seq2[string, Value] {

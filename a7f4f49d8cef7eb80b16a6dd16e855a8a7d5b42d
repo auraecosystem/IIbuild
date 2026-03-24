@@ -22,6 +22,30 @@
       },
       "revId": "a7f4f49d8cef7eb80b16a6dd16e855a8a7d5b42d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "68ce76fd_e89bed9f",
+        "filename": "siso/toolsupport/ninjautil/manifest_parser_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 916,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-24T07:01:41Z",
+      "side": 1,
+      "message": "As discussed, doing a string comparison of `os.Getwd() \u003d\u003d dir` is insufficient, because one of the paths could be slightly differently formatted, or there might be symlinks involved somewhere. Checking that the inodes are the same is the safest method.",
+      "parentUuid": "0abbef4d_af48f163",
+      "range": {
+        "startLine": 916,
+        "startChar": 30,
+        "endLine": 916,
+        "endChar": 33
+      },
+      "revId": "a7f4f49d8cef7eb80b16a6dd16e855a8a7d5b42d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

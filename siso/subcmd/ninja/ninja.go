@@ -407,7 +407,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 		return stats, err
 	}
 
-	var eg errgroup.Group
+	var eg, reeg errgroup.Group
 	var localDepsLog *ninjabuild.DepsLog
 	eg.Go(func() error {
 		depsLog, err := initDepsLog(ctx, c.stateDir, c.depsLogFile)
@@ -425,7 +425,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 		if err != nil {
 			return stats, err
 		}
-		eg.Go(func() error {
+		reeg.Go(func() error {
 			err := reapiClient.Init(ctx)
 			if err != nil {
 				return err
@@ -454,7 +454,24 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	defer func() {
 		err := ds.Close(ctx)
 		if err != nil {
-			clog.Errorf(ctx, "close datasource: %v", err)
+			isCanceled := errors.Is(err, context.Canceled)
+			if !isCanceled {
+				if errs, ok := err.(interface{ Unwrap() []error }); ok {
+					for _, e := range errs.Unwrap() {
+						if status.Code(e) == codes.Canceled {
+							isCanceled = true
+							break
+						}
+					}
+				} else {
+					isCanceled = status.Code(err) == codes.Canceled
+				}
+			}
+			if isCanceled {
+				clog.Infof(ctx, "close datasource: %v", err)
+			} else {
+				clog.Errorf(ctx, "close datasource: %v", err)
+			}
 		}
 	}()
 	hashFS, closeHashFS, err := c.setupHashFS(ctx, buildPath, ds)
@@ -550,6 +567,10 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 		return stats, err
 	}
 
+	err = reeg.Wait()
+	if err != nil {
+		return stats, err
+	}
 	return ninjabuild.Run(ctx, graph, bopts, targets, ninjabuild.RunNinjaOpts{
 		Cleandead:     c.cleandead,
 		Subtool:       c.subtool,

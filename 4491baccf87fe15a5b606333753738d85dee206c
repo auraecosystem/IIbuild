@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "16fc0030_3447d31a",
+        "filename": "siso/o11y/pprof/uploader.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-24T00:19:15Z",
+      "side": 0,
+      "message": "Acknowledged",
+      "parentUuid": "06628158_5a63bd00",
+      "revId": "4491baccf87fe15a5b606333753738d85dee206c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "206fdc79_b52bf2b5",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-01-08T08:56:37Z",
       "side": 0,
       "message": "maybe, some strings.Join should be replaced with shutil.Join for proper quoting?",
+      "revId": "4491baccf87fe15a5b606333753738d85dee206c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f2c3236b_c437fd9b",
+        "filename": "siso/toolsupport/shutil/join.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-24T00:19:15Z",
+      "side": 0,
+      "message": "Acknowledged",
+      "parentUuid": "206fdc79_b52bf2b5",
       "revId": "4491baccf87fe15a5b606333753738d85dee206c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -72,6 +108,30 @@
       "side": 0,
       "message": "ah, need to call this in build/file_access_trace.go Run method?",
       "parentUuid": "f82e6ac7_9e30c37b",
+      "range": {
+        "startLine": 71,
+        "startChar": 17,
+        "endLine": 71,
+        "endChar": 22
+      },
+      "revId": "4491baccf87fe15a5b606333753738d85dee206c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f7dff06b_fb8d42b1",
+        "filename": "siso/toolsupport/straceutil/strace.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-24T00:19:15Z",
+      "side": 0,
+      "message": "Done",
+      "parentUuid": "f4c925f4_9fd2a430",
       "range": {
         "startLine": 71,
         "startChar": 17,

@@ -16,6 +16,24 @@
       "message": "Close may not save if hfs.loaded still false?  is it ok?\nhttps://chromium.googlesource.com/build/+/refs/heads/main/siso/hashfs/fs.go#253",
       "revId": "897684abd803da957852ab9de3acd502299939e3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "87f9646a_77b1880d",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 166,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-25T08:08:23Z",
+      "side": 1,
+      "message": "I thought about it for a while now, but I can\u0027t see any way how we could reach Close() with hfs.loaded still false:\n\nWe call SetState here, which starts a Go routine that eventually calls hfs.loaded.Store(true). I understand your concern so that this is racy with us finishing the rest of the build and reaching Close() before the Go routine finishes.\n\nI think this is unlikely, because the state is empty so the amount of work that the Go routine has to do is basically nothing. It iterates over two empty lists and then finishes.\n\nBut of course, this is technically still a race condition. We would only be safe if we reached the ninjabuild.Run() call at the end of the subcmd/ninja/ninja.go Run function, because the first thing that this function does is call hashFS.WaitReady(), which waits for Loaded to become true.\n\nApart from hitting a fatal error condition, for example by trying to build an unknown target, the only way we could exit a successful build before that call is if fast-nop would exit with errNothingToDo. But fast-nop will not trigger, because hashFS.IsClean() always returns false for an initial build, because hfs.buildTargets is nil.\n\nSo, I think this is safe? At least in my E2E and manual tests, this is also working fine, and from reading the info logs, I can\u0027t see anything that would look risky from a timing perspective either.\n\nEven when calling `siso fs status` or `siso ninja gfhdjkhfjkshgds`, which both trigger the loading but not saving, nothing bad happens.\n\nPlease let me know if you think I missed something or there\u0027s a good way how to make this even better, but I think this is fine.",
+      "parentUuid": "013cfafb_de018e81",
+      "revId": "897684abd803da957852ab9de3acd502299939e3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

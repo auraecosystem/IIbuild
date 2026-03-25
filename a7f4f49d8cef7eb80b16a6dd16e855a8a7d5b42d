@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4d3ba113_d6f00700",
+        "filename": "siso/toolsupport/ninjautil/manifest_parser_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 913,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-25T08:19:33Z",
+      "side": 1,
+      "message": "I read the doc for T.TempDir again.\n\nIt clearly says \"each subsequent call to TempDir returns a unique directory; if the directory creation fails, TempDir terminates the test by calling Fatal\". That means it cannot simply return the current working directory.\n\nThus, the only other way how os.Getwd() could be the same as the returned directory of t.TempDir() is if t.TempDir() would automatically call os.Chdir() to change the current working directory into the returned dir.\n\nThe documentation does not say that, and that would definitely be a behavior that would need to be documented. Because changing that behavior afterwards would be a breaking change, and there\u0027s no good reason to make such a change, and the Go team in general is very conservative about breaking changes, I think the risk that the behavior of t.TempDir() suddenly changes in the future in this regard is zero.\n\nThus, let\u0027s remove the check.",
+      "parentUuid": "e13c8ebe_827f59ee",
+      "revId": "a7f4f49d8cef7eb80b16a6dd16e855a8a7d5b42d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0abbef4d_af48f163",

@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "68a8371b_e3acfa13",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T02:05:51Z",
+      "side": 1,
+      "message": "how credential error will be reported?",
+      "revId": "6c613d56d8d2ca7f78d4804b352784ec800d7320",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b8fd9d74_7fd1a762",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 245,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T02:05:51Z",
+      "side": 1,
+      "message": "no spinner needed for cred.New now?",
+      "revId": "6c613d56d8d2ca7f78d4804b352784ec800d7320",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -45,6 +45,54 @@
       },
       "revId": "38a10230b9ba79b48e3d52311a2bcc3d894a6340",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5e73b307_778a8e56",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 457,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T09:09:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "474ff8bd_dba50995",
+      "range": {
+        "startLine": 457,
+        "startChar": 29,
+        "endLine": 457,
+        "endChar": 40
+      },
+      "revId": "38a10230b9ba79b48e3d52311a2bcc3d894a6340",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c4cee085_55fc4498",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 457,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T09:09:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ae239033_c7c4e88f",
+      "range": {
+        "startLine": 457,
+        "startChar": 29,
+        "endLine": 457,
+        "endChar": 40
+      },
+      "revId": "38a10230b9ba79b48e3d52311a2bcc3d894a6340",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"go/version"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
@@ -25,6 +26,8 @@ import (
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/encoding/prototext"
+	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/build"
@@ -37,6 +40,7 @@ import (
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
+	"go.chromium.org/build/siso/toolsupport/reclientutil"
 	"go.chromium.org/build/siso/toolsupport/soongutil"
 	"go.chromium.org/build/siso/ui"
 )
@@ -126,7 +130,7 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	}
 
 	stats, err := c.Run(ctx)
-	return c.postRun(stats, err)
+	return c.postRun(ctx, stats, err)
 }
 
 // parse flags without stopping at non flags.
@@ -558,8 +562,11 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 }
 
 // postRun prints build result messages and returns exit status based on the build stats and the error from Run().
-func (c *Command) postRun(stats build.Stats, runErr error) subcommands.ExitStatus {
+func (c *Command) postRun(ctx context.Context, stats build.Stats, runErr error) subcommands.ExitStatus {
 	d := time.Since(c.started)
+	if err := c.writeRBEBuildMetrics(d, stats); err != nil {
+		clog.Warningf(ctx, "failed to write RBE build metrics: %v", err)
+	}
 	sps := float64(stats.Done-stats.Skipped) / d.Seconds()
 	dur := ui.FormatDuration(d)
 	if runErr != nil {
@@ -649,6 +656,29 @@ func (c *Command) postRun(stats build.Stats, runErr error) subcommands.ExitStatu
 	ui.Default.Infof("%6s %s: %d steps - %.02f/s\n", dur, msgPrefix, stats.Done-stats.Skipped, sps)
 	return subcommands.ExitSuccess
 
+}
+
+func (c *Command) writeRBEBuildMetrics(dur time.Duration, stats build.Stats) error {
+	m := reclientutil.RBEBuildMetrics(c.buildID, c.version, dur, stats)
+	mb, err := proto.Marshal(m)
+	if err != nil {
+		return fmt.Errorf("failed to marshal RBE build metrics. %w", err)
+	}
+	if err := os.WriteFile(path.Join(c.logDir, "rbe_metrics.pb"), mb, 0644); err != nil {
+		return fmt.Errorf("failed to write iRBE build metrics. %w", err)
+	}
+	opts := prototext.MarshalOptions{
+		Multiline: true,
+		Indent:    "  ",
+	}
+	mt, err := opts.Marshal(m)
+	if err != nil {
+		return fmt.Errorf("failed to marshal RBE build metrics. %w", err)
+	}
+	if err := os.WriteFile(path.Join(c.logDir, "rbe_metrics.txt"), mt, 0644); err != nil {
+		return fmt.Errorf("failed to write iRBE build metrics. %w", err)
+	}
+	return nil
 }
 
 func (c *Command) saveFailedTargetsAndCommand(ctx context.Context, err error, targets []string) {

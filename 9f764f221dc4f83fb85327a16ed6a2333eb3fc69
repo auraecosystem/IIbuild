@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "74aaacdb_59e0f59e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 9
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T08:11:55Z",
+      "side": 1,
+      "message": "do we need this?\n(for cmake?)",
+      "revId": "9f764f221dc4f83fb85327a16ed6a2333eb3fc69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "64abb053_f494c803",
+        "filename": "siso/build/ninjabuild/dyndep.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 60,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T08:11:55Z",
+      "side": 1,
+      "message": "https://ninja-build.org/manual.html#ref_dyndep\n\u003e Files specified by dyndep bindings use the same lexical syntax as ninja build files\n\nso better to use ninja parser, and check ninja_dyndep_version in top level and implicit dyndep rule?\n\nhow do we handle restat ?\nhttps://ninja-build.org/manual.html#ref_dyndep\n\u003e An optional restat variable binding on each build statement.",
+      "revId": "9f764f221dc4f83fb85327a16ed6a2333eb3fc69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bace0e4f_1ab2910f",
+        "filename": "siso/build/ninjabuild/dyndep_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T08:11:55Z",
+      "side": 1,
+      "message": "think of subtest name more like identifier?\ngo/go-style/decisions#subtest-names",
+      "revId": "9f764f221dc4f83fb85327a16ed6a2333eb3fc69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "91fdd698_818d6d0d",
+        "filename": "siso/build/ninjabuild/dyndep_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T08:11:55Z",
+      "side": 1,
+      "message": "if gotErr :\u003d err !\u003d nil; gotErr !\u003d tt.wantErr {\n\n?\ngo/go-style/decisions#test-error-semantics",
+      "revId": "9f764f221dc4f83fb85327a16ed6a2333eb3fc69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

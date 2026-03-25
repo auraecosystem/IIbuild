@@ -16,6 +16,24 @@
       "message": "I think ninja\u0027s clean doesn\u0027t work well and misleading feature,\nso chromium switched to `gn clean` from `ninja -t clean`, IIRC.\n\nWDYT, @jwata",
       "revId": "44a387324e9c3ec8dbbcbfd809e08f5f84d0558d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1ff56edb_da5a935c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-25T10:24:40Z",
+      "side": 1,
+      "message": "I wrote extensive end-to-end tests that show that it works exactly as expected. You can check crrev.com/c/7691709 tests t0160 to t0171. If you know about specific bugs or issues with the feature, or some interesting edge cases that caused problems in the past, please describe them so that I can add tests for them and ideally fix them.\n\n`gn clean` simply deletes everything except `args.gn` - how is that a good implementation of a \"clean\" feature? It\u0027s blunt and not much better than `rm -rf`.\n\nThe `ninja -t clean` feature is much better designed. It supports cleaning individual targets, all targets of specific rules, you don\u0027t have to re-run `gn gen` after a `ninja -t clean`... I often wanted this feature when I worked on particular benchmarks or rules, without having to constantly wipe my output directory and start from scratch.",
+      "parentUuid": "42d3ae2b_76d0cf36",
+      "revId": "44a387324e9c3ec8dbbcbfd809e08f5f84d0558d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

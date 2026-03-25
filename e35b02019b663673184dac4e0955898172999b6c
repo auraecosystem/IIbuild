@@ -117,6 +117,24 @@
       "parentUuid": "37544c09_2b54a773",
       "revId": "e35b02019b663673184dac4e0955898172999b6c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "41599d84_86e25214",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-25T04:47:02Z",
+      "side": 1,
+      "message": "Thank you for testing it!\n\nIt seems like all local fallback errors are grouped as one error kind...\nhttp://screen/4nvduA2ekHHqEfM\n\nIs there any mechanism to help ErrorReporting to do grouping as we want? e.g. grouping hints \nWe want to group by \"error type\", \"target\", I think.",
+      "parentUuid": "453012ed_f4ee0078",
+      "revId": "e35b02019b663673184dac4e0955898172999b6c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

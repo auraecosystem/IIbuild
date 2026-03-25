@@ -6,3 +6,4 @@
 package proto
 
 //go:generate ../../../scripts/install-protoc-gen-go protoc -I. --go_out=. --go_opt=paths=source_relative frontend.proto
+//go:generate ../../../scripts/install-protoc-gen-go protoc -I. --go_out=. --go_opt=paths=source_relative rbe_metrics.proto

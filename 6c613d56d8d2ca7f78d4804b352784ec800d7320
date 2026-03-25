@@ -146,6 +146,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b92854e5_04a05b47",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T07:39:05Z",
+      "side": 1,
+      "message": "if GetCapabilities returns Unauthenticated error, check cred\u0027s error?\nor cred.Wait before GetCapabilities might be simpler?",
+      "parentUuid": "12609922_ad2d5031",
+      "revId": "6c613d56d8d2ca7f78d4804b352784ec800d7320",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b8fd9d74_7fd1a762",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 5

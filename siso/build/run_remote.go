@@ -8,6 +8,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"runtime/debug"
 
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -109,11 +110,21 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 		if errors.Is(err, reapi.ErrBadPlatformContainerImage) {
 			return fmt.Errorf("remote-exec %s failed: %w", step.cmd.ActionDigest(), err)
 		}
-		switch status.Code(err) {
+		fallbackErr := "fallback-on-error"
+		var stack []byte
+		switch errCode := status.Code(err); errCode {
 		case codes.PermissionDenied,
 			codes.InvalidArgument,
 			codes.FailedPrecondition:
 			return fmt.Errorf("remote-exec %s failed: %w", step.cmd.ActionDigest(), err)
+		case codes.Canceled:
+			if errors.Is(ctx.Err(), context.Canceled) {
+				return fmt.Errorf("remote-exec %s canceled: %w", step.cmd.ActionDigest(), err)
+			}
+		case codes.Unknown:
+		default:
+			fallbackErr = fmt.Sprintf("fallback-on-%s", errCode)
+			stack = debug.Stack()
 		}
 		if errors.Is(err, errNotRelocatable) {
 			clog.Errorf(ctx, "not relocatable: %v", err)
@@ -123,14 +134,17 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 			clog.Errorf(ctx, "not remote executable: %v\nUse `use_system_inputs` or put them under exec_root", err)
 			return fmt.Errorf("remote-exec %s failed: %w", step.cmd.ActionDigest(), err)
 		}
+		output := step.outputPaths[0]
 		var eerr execute.ExitError
 		if errors.As(err, &eerr) && len(step.cmd.Stdout())+len(step.cmd.Stderr()) > 0 && b.failures.allowed == 1 {
-			output := step.outputPaths[0]
 			switch {
 			case eerr.ExitCode == 137:
-				clog.Warningf(ctx, "Fallback due to potential SIGKILL by docker: remote exec %s failed: output=%q siso_config=%q, gn_target=%q: %v", step.cmd.ActionDigest(), output, step.def.RuleName(), step.def.Binding("gn_target"), err)
+				fallbackErr = "fallback-on-SIGKILL"
+				stack = debug.Stack()
+
 			case experiments.Enabled("fallback-on-exec-error", "remote exec %s failed: %v", step.cmd.ActionDigest(), err):
-				clog.Warningf(ctx, "fallback-on-exec-error: remote exec %s failed: output=%q siso_config=%q, gn_target=%q: %v", step.cmd.ActionDigest(), output, step.def.RuleName(), step.def.Binding("gn_target"), err)
+				fallbackErr = "fallback-on-exec-error"
+				stack = debug.Stack()
 			default:
 				// report compile fail early to developers.
 				// If user runs on non-terminal or user sets a
@@ -143,7 +157,7 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 		if !b.localFallbackEnabled() {
 			return fmt.Errorf("remote-exec %s failed no-fallback: %w", step.cmd.ActionDigest(), err)
 		}
-		clog.Warningf(ctx, "remote-exec %s failed, fallback to local: %v", step.cmd.ActionDigest(), err)
+		clog.ErrorReport(ctx, fmt.Errorf("%s: remote-exec %s failed, fallback to local: %q siso_config=%q, gn_target=%q: %v", fallbackErr, step.cmd.ActionDigest(), output, step.def.RuleName(), step.def.Binding("gn_target"), err), stack)
 		b.progressStepFallback(step)
 		step.metrics.IsRemote = false
 		step.metrics.Fallback = true

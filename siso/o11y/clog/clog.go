@@ -16,6 +16,7 @@ import (
 	"io"
 	"path/filepath"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"sync"
 	"time"
@@ -394,6 +395,26 @@ func (l *Logger) Log(e logging.Entry) {
 	l.log(e)
 }
 
+func toOtelValue(v any) otelog.Value {
+	switch val := v.(type) {
+	case string:
+		return otelog.StringValue(val)
+	case map[string]any:
+		var kvs []otelog.KeyValue
+		for k, v := range val {
+			kvs = append(kvs, otelog.KeyValue{
+				Key:   k,
+				Value: toOtelValue(v),
+			})
+		}
+		return otelog.MapValue(kvs...)
+
+		// TODO: bool, float64, int64, []byte, slice
+	default:
+		return otelog.StringValue(fmt.Sprintf("%v", val))
+	}
+}
+
 func (l *Logger) log(e logging.Entry) {
 	if l != nil && l.otelLogger != nil {
 		rec := otelog.Record{}
@@ -416,7 +437,7 @@ func (l *Logger) log(e logging.Entry) {
 		rec.SetSeverity(s)
 		rec.SetSeverityText(e.Severity.String())
 
-		rec.SetBody(otelog.StringValue(fmt.Sprintf("%v", e.Payload)))
+		rec.SetBody(toOtelValue(e.Payload))
 
 		var attrs []otelog.KeyValue
 		for k, v := range e.Labels {
@@ -582,10 +603,11 @@ func (l *Logger) Errorf(format string, args ...any) {
 	l.log(l.Entry(logging.Error, fmt.Sprintf(format, args...)))
 }
 
-// Errorf logs at error log level in the manner of fmt.Printf.
+// Errorf logs at error log level in the manner of fmt.Printf,
+// and report error to errorreporting.
 func Errorf(ctx context.Context, format string, args ...any) {
 	logger := FromContext(ctx)
-	logger.log(logger.Entry(logging.Error, fmt.Sprintf(format, args...)))
+	logger.ErrorReport(ctx, fmt.Errorf(format, args...), debug.Stack())
 }
 
 // Fatal logs at fatal log level in the manner of fmt.Print with stacktrace, and exit.
@@ -642,6 +664,37 @@ func (l *Logger) exitf(ctx context.Context, format string, args ...any) {
 func Exitf(ctx context.Context, format string, args ...any) {
 	logger := FromContext(ctx)
 	logger.exitf(ctx, format, args...)
+}
+
+// https://docs.cloud.google.com/error-reporting/docs/formatting-error-messages
+// https://github.com/googleapis/google-cloud-go/blob/errorreporting/v0.4.0/errorreporting/errors.go#L180
+func errorReportEntry(err error, stack []byte) map[string]any {
+	return map[string]any{
+		"@type":       "type.googleapis.com/google.devtools.clouderrorreporting.v1beta1.ReportedErrorEvent",
+		"message":     err.Error(),
+		"stack_trace": err.Error() + "\n" + string(stack),
+	}
+}
+
+// ErrorReport reports error with stacktrace.
+// if cloud logging is not configured, glog warning.
+func (l *Logger) ErrorReport(ctx context.Context, err error, stack []byte) {
+	if l == nil || (l.logger == nil && l.otelLogger == nil) {
+		l.log(l.Entry(logging.Warning, fmt.Sprintf("ErrorReport: %v\n%s", err, stack)))
+		return
+	}
+	l.log(l.Entry(logging.Error, errorReportEntry(err, stack)))
+}
+
+// ErrorReport reports error with stacktrace.
+// if cloud logging is not configured, glog warning.
+func ErrorReport(ctx context.Context, err error, stack []byte) {
+	logger := FromContext(ctx)
+	if logger == nil || (logger.logger == nil && logger.otelLogger == nil) {
+		logger.log(logger.Entry(logging.Warning, fmt.Sprintf("ErrorReport: %v\n%s", err, stack)))
+		return
+	}
+	logger.log(logger.Entry(logging.Error, errorReportEntry(err, stack)))
 }
 
 // Entry creates a new log entry for the given severity.

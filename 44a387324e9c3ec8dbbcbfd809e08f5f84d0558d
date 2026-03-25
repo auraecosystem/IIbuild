@@ -34,6 +34,24 @@
       "parentUuid": "42d3ae2b_76d0cf36",
       "revId": "44a387324e9c3ec8dbbcbfd809e08f5f84d0558d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "770ef7e5_952ffdbf",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-25T11:03:02Z",
+      "side": 1,
+      "message": "I remember there are some issues with `ninja -t clean`.  Especially [iOS builds don\u0027t recommend it](https://source.chromium.org/chromium/chromium/src/+/main:build/config/ios/ios_sdk.gni;l\u003d62-65;drc\u003d21d5b32a9a00ebb0401f16c7479d7810e3ebc9b7).\nAlso, there are some files under out dir that Ninja doesn\u0027t know. e.g. *.runtime_deps, *.pyc etc \nThose files will be left after `ninja -t clean`, IIRC.\n\nThat\u0027s said, there is no issue with supporting `ninja -t clean` itself.",
+      "parentUuid": "1ff56edb_da5a935c",
+      "revId": "44a387324e9c3ec8dbbcbfd809e08f5f84d0558d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

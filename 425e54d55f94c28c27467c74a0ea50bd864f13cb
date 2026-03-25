@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8e51997a_a282618b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 13
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-25T09:34:12Z",
+      "side": 1,
+      "message": "Sorry, I accidentally pushed a new patchset that included a change that should have gone into its separate commit, which removed the +1 votes from this one :( Could you PTAL?",
+      "revId": "425e54d55f94c28c27467c74a0ea50bd864f13cb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

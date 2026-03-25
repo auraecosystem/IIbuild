@@ -16,6 +16,24 @@
       "message": "Do you have any example errors reported? It should be possible to test without submitting this CL, right?",
       "revId": "e35b02019b663673184dac4e0955898172999b6c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "91400f1a_79fc7cbe",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T02:47:20Z",
+      "side": 1,
+      "message": "https://pantheon.corp.google.com/errors/detail/CL-YgueS6IWX4QE;service\u003d;version\u003d;locations\u003dglobal?project\u003drbe-chrome-untrusted\n(not actual error, though)",
+      "parentUuid": "0a5ccc2b_0dd0c1f2",
+      "revId": "e35b02019b663673184dac4e0955898172999b6c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

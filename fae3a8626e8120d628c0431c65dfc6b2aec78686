@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "81399138_02e70a3b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-25T10:14:52Z",
+      "side": 1,
+      "message": "For context: This race was detected by `go test -race` in the follow-up commit, because that was the first time we could actually test this code that existed in Siso for a while, but was essentially unused.\n\nTesting the file_parser requires both fixes to the file_parser (previous and this commit) and the chunk_parser (the next commit), otherwise you\u0027ll get a panic in either one. Just as an explanation, why we can\u0027t add a test here in this CL.",
+      "revId": "fae3a8626e8120d628c0431c65dfc6b2aec78686",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

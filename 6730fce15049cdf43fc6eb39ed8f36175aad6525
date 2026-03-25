@@ -72,6 +72,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "7dd6a1a6_9edcbe14",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-25T06:44:09Z",
+      "side": 1,
+      "message": "My understanding is that this CL doesn\u0027t really fix b/455446876, it fixes a more generic bug which just happened to be surfaced by b/455446876 as a symptom, that said, I think the CL itself makes sense to me, but linking it to b/455446876 does seem a little bit confusing.",
+      "parentUuid": "8fa5bc9f_c05aabac",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 18,
+        "endChar": 16
+      },
+      "revId": "6730fce15049cdf43fc6eb39ed8f36175aad6525",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "13e3f0e1_16733079",
@@ -85,6 +109,29 @@
       "writtenOn": "2026-03-25T01:56:09Z",
       "side": 1,
       "message": "ping",
+      "revId": "6730fce15049cdf43fc6eb39ed8f36175aad6525",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dc59d7b6_8a69c41c",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1482,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-25T06:44:09Z",
+      "side": 1,
+      "message": "nit: I think this comment can be a little bit more descriptive to clarify that this is intentionally in a second loop to get up-to-date metadata and hashes after invalidating negative caches in the first loop.",
+      "range": {
+        "startLine": 1482,
+        "startChar": 4,
+        "endLine": 1482,
+        "endChar": 33
+      },
       "revId": "6730fce15049cdf43fc6eb39ed8f36175aad6525",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

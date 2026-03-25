@@ -54,6 +54,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1aed5895_deba4140",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-25T06:10:31Z",
+      "side": 1,
+      "message": "Error is shown like below if `c.err` is set in `init`.\n```\n$ ~/go/bin/siso ninja -enable_cloud_logging\u003dfalse --project rbe-chrome-untrusted -strict_remote -d keepdepfile -d keeprsp -C out/Default base\nninja: Entering directory `out/Default\u0027\nuse RBE instance \"projects/rbe-chrome-untrusted/instances/default_instance\"\nE0325 15:08:49.035823 2193239 ninja.go:461] close datasource: rpc error: code \u003d Canceled desc \u003d grpc: the client connection is closing (and 24 other errors)\n\n 2.83s Error: failed to get capabilities: rpc error: code \u003d Unauthenticated desc \u003d transport: per-RPC creds failed due to error: credential initialization failed\n```",
+      "parentUuid": "b01c1d75_500a6500",
+      "revId": "6c613d56d8d2ca7f78d4804b352784ec800d7320",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b8fd9d74_7fd1a762",

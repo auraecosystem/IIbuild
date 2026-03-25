@@ -122,6 +122,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "46ce6268_427f3fb8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-25T07:48:48Z",
+      "side": 1,
+      "message": "Yeah, http://b/455446876 is about the non-determinism due to the scandep\u0027s over-collected headers rather than taking stats on a non-existing file.\n\ne.g.\n```\n#if BUILDFLAG(IS_CHROMEOS)\n#include \"chrome/browser/ash/accessibility/accessibility_manager.h\"\n#endif\n```\n\nRemoving the bug from this CL makes sense to me.",
+      "parentUuid": "74a5b868_d4656d75",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 18,
+        "endChar": 16
+      },
+      "revId": "6730fce15049cdf43fc6eb39ed8f36175aad6525",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "13e3f0e1_16733079",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 3

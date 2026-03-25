@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae239033_c7c4e88f",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 457,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-25T08:58:54Z",
+      "side": 1,
+      "message": "Typo: datasource",
+      "range": {
+        "startLine": 457,
+        "startChar": 29,
+        "endLine": 457,
+        "endChar": 40
+      },
+      "revId": "38a10230b9ba79b48e3d52311a2bcc3d894a6340",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

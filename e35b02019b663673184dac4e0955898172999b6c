@@ -99,6 +99,24 @@
       "parentUuid": "91400f1a_79fc7cbe",
       "revId": "e35b02019b663673184dac4e0955898172999b6c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "453012ed_f4ee0078",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T04:09:14Z",
+      "side": 1,
+      "message": "noticed otel path didn\u0027t work, and fixed.\n\nhttps://pantheon.corp.google.com/errors/detail/CPCJut3W79vBTw;time\u003dP30D;locations\u003dglobal?project\u003dgoma-foundry-experiments",
+      "parentUuid": "37544c09_2b54a773",
+      "revId": "e35b02019b663673184dac4e0955898172999b6c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

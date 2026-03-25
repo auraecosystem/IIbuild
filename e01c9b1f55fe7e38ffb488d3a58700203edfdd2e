@@ -16,6 +16,24 @@
       "message": "I feel ninja\u0027s behavior is not good...",
       "revId": "e01c9b1f55fe7e38ffb488d3a58700203edfdd2e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a005430c_74346475",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-25T08:36:34Z",
+      "side": 1,
+      "message": "For comparison, here\u0027s what Bazel does:\n\n```\n❯ bazel build\nWARNING: Usage: bazel build \u003coptions\u003e \u003ctargets\u003e.\nInvoke `bazel help build` for full description of usage and options.\nYour request is correct, but requested an empty set of targets. Nothing will be built.\nINFO: Found 0 targets...\nINFO: Elapsed time: 0.076s, Critical Path: 0.00s\nINFO: 1 process: 1 internal.\nINFO: Build completed successfully, 1 total action\n\n❯ echo $status\n0\n```\n\nAre you more concerned about the exit code, or that it\u0027s difficult to understand for users? In the latter case, printing a warning like Bazel does if no targets are specified and no default targets exist would be fine?\n\nJust for some fun historic context: Adding that warning was actually a highly debated change. Initially it didn\u0027t print a warning, just silently succeeded with \"0 targets built\". The explicit \"hey, you need to specify a target if you want to build one\" warning was only added after some users got confused about the behavior a bit too often and complained.\n\nSome links from that time (I think most of the heated discussion happened internally, though):\n- https://github.com/bazelbuild/bazel/issues/6811\n- https://bazel-review.googlesource.com/c/bazel/+/89510\n\nI personally think that building a list of empty targets is fine and can think of a couple of valid use cases, for example to check that everything works fine (parsing, connecting to RBE, etc.) right up to the point where we would really start to build something. It would also be helpful for benchmarking the startup phase without having an explicit \"nothing\" target in the Ninja files, but of course having such a target is also not too difficult.\n\nMaybe we can talk about it later. I currently see this more as a \"nice to have\", there\u0027s no need to rush it.",
+      "parentUuid": "a38a224f_103c30d0",
+      "revId": "e01c9b1f55fe7e38ffb488d3a58700203edfdd2e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

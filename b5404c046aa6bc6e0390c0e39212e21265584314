@@ -16,6 +16,24 @@
       "message": "it makes fail for non cycle case?\ne.g. build.ninja subninja a.ninja and b.ninja and both includes c.ninja",
       "revId": "b5404c046aa6bc6e0390c0e39212e21265584314",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c3056d62_a052f9bc",
+        "filename": "siso/toolsupport/ninjautil/chunk_parser.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 375,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-25T08:23:17Z",
+      "side": 1,
+      "message": "Thanks! That was indeed a bug. I fixed it and added unit tests for this case. :)",
+      "parentUuid": "7ca5a70e_ef8a198a",
+      "revId": "b5404c046aa6bc6e0390c0e39212e21265584314",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

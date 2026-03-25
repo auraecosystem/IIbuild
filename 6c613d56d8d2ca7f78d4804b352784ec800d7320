@@ -128,6 +128,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "12609922_ad2d5031",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-25T07:36:34Z",
+      "side": 1,
+      "message": "\u003e where \"credential initialization failed\" comes from?\n\nI set `c.err \u003d fmt.Errorf(\"credential initialization failed\")` at the top of `init` to confirm behavior.\n\nOther than that, users get the same error before this CL.\n\n\u003e better to show just cred\u0027s error (if any) when GetCapabilities failed with Unauthenticated or so?\n\nDo you mean unwrap error from\nhttps://github.com/grpc/grpc-go/blob/45a3304f6c1bfa250e50f97530e584e5af83da68/internal/transport/http2_client.go#L681\nin GetCapabilities?",
+      "parentUuid": "59a3ab1c_c7e89de2",
+      "revId": "6c613d56d8d2ca7f78d4804b352784ec800d7320",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b8fd9d74_7fd1a762",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 5

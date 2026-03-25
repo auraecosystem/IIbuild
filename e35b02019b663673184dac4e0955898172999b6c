@@ -237,6 +237,24 @@
       "parentUuid": "11ca6361_901a2201",
       "revId": "e35b02019b663673184dac4e0955898172999b6c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "51acbfe0_519609fc",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-25T05:52:41Z",
+      "side": 1,
+      "message": "Just to confirm the purpose of using ErrorReporting for local fallback errors:\n- Is it to track each individual local fallback by output name?\n- If not, grouping all of them may not be convenient to track specific local fallback errors.\n- or is it unclear how to use ErrorReporting for local fallback?",
+      "parentUuid": "524da8fb_415b704f",
+      "revId": "e35b02019b663673184dac4e0955898172999b6c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

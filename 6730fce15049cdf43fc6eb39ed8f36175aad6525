@@ -98,6 +98,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "74a5b868_d4656d75",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T06:55:09Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7dd6a1a6_9edcbe14",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 18,
+        "endChar": 16
+      },
+      "revId": "6730fce15049cdf43fc6eb39ed8f36175aad6525",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "13e3f0e1_16733079",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 3
@@ -126,6 +150,30 @@
       "writtenOn": "2026-03-25T06:44:09Z",
       "side": 1,
       "message": "nit: I think this comment can be a little bit more descriptive to clarify that this is intentionally in a second loop to get up-to-date metadata and hashes after invalidating negative caches in the first loop.",
+      "range": {
+        "startLine": 1482,
+        "startChar": 4,
+        "endLine": 1482,
+        "endChar": 33
+      },
+      "revId": "6730fce15049cdf43fc6eb39ed8f36175aad6525",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8ae3cb81_71282afd",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1482,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T06:55:09Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dc59d7b6_8a69c41c",
       "range": {
         "startLine": 1482,
         "startChar": 4,

@@ -72,6 +72,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "869a236f_b43598ed",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T05:37:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "de66d2f7_a250fee8",
+      "range": {
+        "startLine": 13,
+        "startChar": 0,
+        "endLine": 16,
+        "endChar": 23
+      },
+      "revId": "e35b02019b663673184dac4e0955898172999b6c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0a5ccc2b_0dd0c1f2",
@@ -193,6 +217,24 @@
       "side": 1,
       "message": "Hmm, it doesn\u0027t sound possible to control how errors are grouped. So, it\u0027s not useful to track each local fallback.\n\nCloud logging\u0027s log based metrics feature might be better at tracking occurencies?\nhttps://docs.cloud.google.com/logging/docs/logs-based-metrics",
       "parentUuid": "0ca4565e_cdd9f690",
+      "revId": "e35b02019b663673184dac4e0955898172999b6c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "524da8fb_415b704f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T05:37:14Z",
+      "side": 1,
+      "message": "we can use different stack?",
+      "parentUuid": "11ca6361_901a2201",
       "revId": "e35b02019b663673184dac4e0955898172999b6c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

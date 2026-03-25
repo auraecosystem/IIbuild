@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b01c1d75_500a6500",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T05:37:49Z",
+      "side": 1,
+      "message": "how it will be reported to user?",
+      "parentUuid": "bb3d44bb_241f0eaa",
+      "revId": "6c613d56d8d2ca7f78d4804b352784ec800d7320",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b8fd9d74_7fd1a762",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 5

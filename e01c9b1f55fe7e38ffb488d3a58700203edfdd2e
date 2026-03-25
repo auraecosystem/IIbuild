@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a38a224f_103c30d0",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T07:29:33Z",
+      "side": 1,
+      "message": "I feel ninja\u0027s behavior is not good...",
+      "revId": "e01c9b1f55fe7e38ffb488d3a58700203edfdd2e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

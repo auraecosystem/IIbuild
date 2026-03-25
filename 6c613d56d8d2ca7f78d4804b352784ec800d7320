@@ -74,6 +74,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "815fd836_0cde5871",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T06:15:42Z",
+      "side": 1,
+      "message": "where \"credential initialization failed\" comes from?\n\nwhat error do user get\n- use luci-auth, but not logged in\n- use gcloud, but not logged in\n- use credhelper, but not gcert yet\n- etc",
+      "parentUuid": "1aed5895_deba4140",
+      "revId": "6c613d56d8d2ca7f78d4804b352784ec800d7320",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b8fd9d74_7fd1a762",
         "filename": "siso/subcmd/ninja/ninja.go",
         "patchSetId": 5

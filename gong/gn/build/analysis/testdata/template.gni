@@ -35,3 +35,31 @@ assert_failure("Incorrect arguments.", "This function requires a single string a
 assert_failure("This function call requires a block.") {
   my_template("foo")
 }
+
+# Test overriding builtin target (no infinite recursion)
+template("mock_target") {
+  mock_target(target_name) {
+    mock_magic_value = true
+  }
+}
+
+# "my_mock" will invoke the template, which invokes the builtin mock_target.
+# The builtin mock_target expects mock_magic_value to be true.
+mock_target("my_mock") {
+}
+
+# Test lexical variable closure (variables are snapshotted on definition)
+snapshot_var = 1
+template("snapshot") {
+  assert(snapshot_var == 1)
+  assert_failure("Undefined identifier.") {
+    _ = not_snapshotted
+  }
+}
+
+snapshot_var = 2
+not_snapshotted = 3
+
+snapshot("foo") {
+}
+

@@ -20,6 +20,13 @@ func (v *BooleanValue) valueType() ValueType {
 	return ValueTypeBoolean
 }
 
+// NewOriginlessBooleanValue creates a new originless BooleanValue.
+func NewOriginlessBooleanValue(value bool) *BooleanValue {
+	return &BooleanValue{
+		value: value,
+	}
+}
+
 // Value returns the boolean value.
 func (v *BooleanValue) Value() bool {
 	return v.value

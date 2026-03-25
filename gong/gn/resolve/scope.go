@@ -60,8 +60,10 @@ type Scope struct {
 	execContext    ExecContext
 	skipBaseConfig bool
 	parent         *Scope
-	// functions is a map from names to GN functions and/or GN templates.
+	// functions is a map from names to GN templates.
 	functions map[string]FunctionInfo
+	// fallbackFunctions is a map from names to GN built-in functions.
+	fallbackFunctions map[string]FunctionInfo
 
 	values map[string]record
 }
@@ -163,11 +165,12 @@ func (s *Scope) isolate() {
 }
 
 // NewScope creates a top-level scope.
-func NewScope(c ExecContext, functions map[string]FunctionInfo) *Scope {
+func NewScope(c ExecContext, fallbackFunctions map[string]FunctionInfo) *Scope {
 	return &Scope{
-		execContext: c,
-		functions:   functions,
-		values:      make(map[string]record),
+		execContext:       c,
+		functions:         make(map[string]FunctionInfo),
+		fallbackFunctions: fallbackFunctions,
+		values:            make(map[string]record),
 	}
 }
 
@@ -253,8 +256,8 @@ func (s *Scope) valueInCurrentScope(ident string, markAsUsed bool) Value {
 }
 
 // Function gets the Function with the ident in the current scope if found,
-// otherwise recursively searches containing scopes until a match is found
-// or there are no more containing scopes.
+// otherwise recursively searches containing scopes until a match is found.
+// As a last resort, it checks the base config and fallbackFunctions.
 func (s *Scope) Function(name string) (FunctionInfo, bool) {
 	if f, found := s.functions[name]; found {
 		return f, true
@@ -267,7 +270,14 @@ func (s *Scope) Function(name string) (FunctionInfo, bool) {
 
 	// If there is no containing scope, search the base config.
 	if !s.skipBaseConfig && s.execContext != nil && s.execContext.BaseConfig() != s {
-		return s.execContext.BaseConfig().Function(name)
+		if f, ok := s.execContext.BaseConfig().Function(name); ok {
+			return f, ok
+		}
+	}
+
+	// Finally, search the fallback functions.
+	if f, found := s.fallbackFunctions[name]; found {
+		return f, true
 	}
 
 	return nil, false
@@ -385,5 +395,56 @@ func (s *Scope) NonRecursiveMergeTo(dest *Scope, options ScopeMergeOptions) erro
 		}
 	}
 
+	// Templates.
+	for currentName, f := range s.functions {
+		if options.SkipPrivateVars && isPrivateVar(currentName) {
+			continue // Skip this private function.
+		}
+		if _, ok := options.ExcludedValues[currentName]; ok {
+			continue // Skip this excluded value.
+		}
+
+		if !options.DestinationClobber {
+			if _, found := dest.functions[currentName]; found {
+				// We don't verify function equality during template collision in gong,
+				// so just fail.
+				return &ScopeMergeError{
+					mergeOptions:  options,
+					existingIdent: currentName,
+				}
+			}
+		}
+
+		dest.SetFunction(currentName, f)
+	}
+
 	return nil
+}
+
+// MakeClosure constructs a scope that is a copy of the current one.
+// Nested scopes will be collapsed until we reach a const containing scope (BaseConfig).
+// Private values will be included. The resulting closure will reference the
+// executable context and fallback functions of the given scope.
+func (s *Scope) MakeClosure() *Scope {
+	result := NewScope(s.execContext, s.fallbackFunctions)
+	result.isolate()
+	result.skipBaseConfig = false // we still want to be able to read base config.
+
+	var scopes []*Scope
+	curr := s
+	for curr != nil {
+		scopes = append(scopes, curr)
+		curr = curr.parent
+	}
+
+	// Merge scopes from top to bottom.
+	for i := len(scopes) - 1; i >= 0; i-- {
+		// Use DestinationClobber because we intentionally flatten shadowed variables.
+		_ = scopes[i].NonRecursiveMergeTo(result, ScopeMergeOptions{
+			DestinationClobber: true,
+			SkipPrivateVars:    false, // Flattening creates an exact local snapshot.
+		})
+	}
+
+	return result
 }

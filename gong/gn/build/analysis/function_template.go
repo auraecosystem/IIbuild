@@ -181,16 +181,7 @@ func (templateFunction) Run(scope *resolve.Scope, call *parse.FunctionCallNode, 
 	}
 	name := nameValue.RawGNString()
 
-	// TODO: differentiate between duplicate template definition (not allowed)
-	// and overriding inbuilt targets (allowed).
-	if _, found := scope.Function(name); found {
-		return nil, NotImplementedError{
-			OriginFunction: resolve.OriginFunction{Call: call},
-			what:           "overriding existing functions",
-		}
-	}
-
-	scope.SetFunction(name, &template{closure: scope, definition: call})
+	scope.SetFunction(name, &template{closure: scope.MakeClosure(), definition: call})
 
 	return nil, nil
 }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0a5ccc2b_0dd0c1f2",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-25T02:45:50Z",
+      "side": 1,
+      "message": "Do you have any example errors reported? It should be possible to test without submitting this CL, right?",
+      "revId": "e35b02019b663673184dac4e0955898172999b6c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

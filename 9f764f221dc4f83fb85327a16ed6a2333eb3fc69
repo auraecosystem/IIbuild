@@ -37,6 +37,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8e52ad92_ff573b81",
+        "filename": "siso/build/ninjabuild/dyndep.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-25T08:15:01Z",
+      "side": 1,
+      "message": "dyndep may contain other output\u0027s dependencies?\nhttps://ninja-build.org/manual.html#_fortran_modules",
+      "revId": "9f764f221dc4f83fb85327a16ed6a2333eb3fc69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "bace0e4f_1ab2910f",
         "filename": "siso/build/ninjabuild/dyndep_test.go",
         "patchSetId": 9

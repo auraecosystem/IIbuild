@@ -16,6 +16,24 @@
       "message": "do we set deadline when calling cred.New?",
       "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "808c682a_f106af54",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-26T09:03:10Z",
+      "side": 1,
+      "message": "I don\u0027t see such code for now, but want to propagate deadline when it is set.",
+      "parentUuid": "17b4bbf0_c8549f1d",
+      "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

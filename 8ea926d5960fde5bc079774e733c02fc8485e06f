@@ -16,6 +16,24 @@
       "message": "btw, why it need to rename?\n\nbetter to rename package local type?",
       "revId": "8ea926d5960fde5bc079774e733c02fc8485e06f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "feeb1dc9_6c99ce01",
+        "filename": "siso/reapi/reapitest/reapitest.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-26T06:09:21Z",
+      "side": 1,
+      "message": "Renamed local type from server to testServer.",
+      "parentUuid": "6f7a2d16_d06eaee2",
+      "revId": "8ea926d5960fde5bc079774e733c02fc8485e06f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

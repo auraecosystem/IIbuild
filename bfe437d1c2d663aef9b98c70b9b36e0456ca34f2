@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7571348a_f7199322",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 292,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-26T03:48:45Z",
+      "side": 1,
+      "message": "Maybe it\u0027s go, but can\u0027t we instead compile all lines in an array and just loop through them instead? We will be ok with just one err quit, and the result in the same.",
+      "range": {
+        "startLine": 269,
+        "startChar": 2,
+        "endLine": 292,
+        "endChar": 3
+      },
+      "revId": "bfe437d1c2d663aef9b98c70b9b36e0456ca34f2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a0484835_c132d5e3",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-26T07:02:36Z",
+      "side": 1,
+      "message": "Doesn\u0027t logging already have resource labels?\n\nhttps://docs.cloud.google.com/error-reporting/docs/formatting-error-messages",
+      "range": {
+        "startLine": 7,
+        "startChar": 10,
+        "endLine": 7,
+        "endChar": 23
+      },
+      "revId": "ec212b2b5e88e0ccbbc525d2f05baf3d5823cd75",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

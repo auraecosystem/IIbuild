@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5dd0e25c_d728d38d",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 950,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-26T02:58:54Z",
+      "side": 1,
+      "message": "I wonder how we end up having dir \u003d / and name \u003d /. Any idea?",
+      "revId": "4d74ed702e3d03b30d561c57030868d2a5c44ad2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

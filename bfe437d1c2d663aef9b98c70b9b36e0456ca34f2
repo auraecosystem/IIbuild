@@ -70,6 +70,30 @@
       },
       "revId": "bfe437d1c2d663aef9b98c70b9b36e0456ca34f2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a4e02ef_6c47593f",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 292,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-26T06:08:42Z",
+      "side": 1,
+      "message": "Fine by me",
+      "parentUuid": "ed16cb0f_3c752e05",
+      "range": {
+        "startLine": 269,
+        "startChar": 2,
+        "endLine": 292,
+        "endChar": 3
+      },
+      "revId": "bfe437d1c2d663aef9b98c70b9b36e0456ca34f2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

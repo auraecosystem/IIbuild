@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a421057_7d8a14e3",
+        "filename": "siso/toolsupport/ninjautil/chunk_parser.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 386,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-26T09:35:37Z",
+      "side": 1,
+      "message": "Thanks for spotting that! Yes, and not checking that caused actually another unrelated bug in the existing code.\n\nFirst, I confirmed that Ninja allows \"include\" statements in Ninja files with absolute paths, which is the case. I think for Siso it\u0027s fine to make a decision whether we want to allow or reject that, but our existing handling was broken: Assume that a Ninja file would contain an `include \"/foo/bar.ninja\"` statement. In Go, `filepath.Join(\"/base\", \"/foo/bar.ninja\")` results in \"/base/foo/bar.ninja\" (https://go.dev/play/p/t_bnZo6lYlz), which doesn\u0027t make any sense. I introduced `resolveIncludePath` which correctly handles absolute paths now.\n\nThen, you\u0027re also right that we wouldn\u0027t have correctly detected different paths resolving to the same file, so the cycle detection might not have worked in these cases. Symlinks are actually another case we need to consider here, so I introduced `canonicalPath(path string) string` to transform paths of included Ninja files into a canonical representation that we use as the key in the includeAncestors map.",
+      "parentUuid": "99a12daf_522f4a20",
+      "range": {
+        "startLine": 386,
+        "startChar": 39,
+        "endLine": 386,
+        "endChar": 46
+      },
+      "revId": "09a5b857e5de53003f349fda8530f33fc4ee5b4f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9d006446_ac05c6d5",

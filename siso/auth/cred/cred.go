@@ -184,7 +184,18 @@ func New(ctx context.Context, uri string, opts Options) (Cred, error) {
 		uri:  uri,
 		ctx:  context.WithoutCancel(ctx),
 	}
-	lc.wg.Go(lc.init)
+
+	lc.wg.Go(func() {
+		// If ctx has a deadline, use it for lc.ctx.
+		// This is to prevent the credential initialization from taking too long.
+		deadline, ok := ctx.Deadline()
+		if ok {
+			var cancel context.CancelFunc
+			lc.ctx, cancel = context.WithDeadline(lc.ctx, deadline)
+			defer cancel()
+		}
+		lc.init()
+	})
 
 	return Cred{
 		Type:              opts.Type,

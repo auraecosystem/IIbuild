@@ -22,6 +22,30 @@
       },
       "revId": "bfe437d1c2d663aef9b98c70b9b36e0456ca34f2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "24693f1c_314e9eb1",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 292,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-03-26T03:50:05Z",
+      "side": 1,
+      "message": "Or you can compile all strings here, then move the writing to the file in another function.",
+      "parentUuid": "7571348a_f7199322",
+      "range": {
+        "startLine": 269,
+        "startChar": 2,
+        "endLine": 292,
+        "endChar": 3
+      },
+      "revId": "bfe437d1c2d663aef9b98c70b9b36e0456ca34f2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -46,6 +46,30 @@
       },
       "revId": "bfe437d1c2d663aef9b98c70b9b36e0456ca34f2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ed16cb0f_3c752e05",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 292,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-26T06:07:24Z",
+      "side": 1,
+      "message": "The idea of taking an io.Writer is to be generic for both files and strings, e.g. strings.Builder implements io.Writer too\n\nI don\u0027t fully understand the performance characteristics but I\u0027ve assumed this naive approach would work for now, and any kind of optimizations could be left for later - you can see above in the file we\u0027re doing the exact same thing, but yeah the boilerplate repeated err checking really isn\u0027t great and I don\u0027t like it\n\nOne problem of bigger format strings is that we still have some ifs and for loops interspersed here :/\n\ne.g. if I wanted to collapse the `action.Args` part into a giant format string it\u0027d have to be something like\n\n```go\nargsCombined :\u003d \"\"\nif len(action.Args) \u003e 0 {\n  argsCombined :\u003d \" \"\n  for _, arg :\u003d range action.Args {\n    argsCombined +\u003d ...\n  }\n}\n_, err \u003d fmt.Fprintf(w, `rule %s\n  command \u003d %s %s%s\n  description \u003d ACTION %s\n...\n...\n...`,\n    ruleName,\n    escapeStringNinja(...)\n    argsCombined,\n    targetLabel)\n```\n\nThat does look a bit cleaner but creating the args is also not pretty :/\n\nWould you be okay with keeping the usage of io.Writer as-is in this CL for consistency, and add a TODO to look into refactoring?",
+      "parentUuid": "24693f1c_314e9eb1",
+      "range": {
+        "startLine": 269,
+        "startChar": 2,
+        "endLine": 292,
+        "endChar": 3
+      },
+      "revId": "bfe437d1c2d663aef9b98c70b9b36e0456ca34f2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

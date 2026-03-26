@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b2a725b4_62fea8d3",
+        "filename": "siso/reapi/reapitest/reapitest.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-26T05:22:39Z",
+      "side": 1,
+      "message": "don\u0027t use camelCase for package name",
+      "revId": "0d69b1de5173a16ea2b870c43980c457eca0f671",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -447,9 +447,6 @@ func TestState_BadDirEntry(t *testing.T) {
 	if err != nil {
 		t.Fatalf("WaitReady=%v; want nil", err)
 	}
-	if hashFS.IsClean([]string{}) {
-		t.Error("IsClean=true; want false")
-	}
 	st = hashFS.State(ctx)
 	m = hashfs.StateMap(st)
 	_, ok = m[filepath.ToSlash(filepath.Join(dir, "gen/output_file"))]

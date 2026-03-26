@@ -721,14 +721,6 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 		ctx = clog.NewContext(ctx, clog.FromContext(ctx).WithWriter(logw))
 	}
 
-	if state.BuildTargets != nil {
-		hfs.buildTargets = make([]string, len(state.BuildTargets.Targets))
-		copy(hfs.buildTargets, state.BuildTargets.Targets)
-		clog.Infof(ctx, "build targets=%q", hfs.buildTargets)
-	} else {
-		hfs.buildTargets = nil
-		clog.Infof(ctx, "no build targets")
-	}
 	var fsm FileInfoer = osfsInfoer{}
 	if hfs.opt.FSMonitor != nil && state.LastChecked != "" {
 		f, err := hfs.opt.FSMonitor.Scan(ctx, state.LastChecked)
@@ -1052,18 +1044,13 @@ func (hfs *HashFS) State(ctx context.Context) *pb.State {
 			state.LastChecked = token
 		}
 	}
-	if hfs.buildTargets != nil {
-		state.BuildTargets = &pb.BuildTargets{
-			Targets: hfs.buildTargets,
-		}
-	}
 	hfs.missingOutputs.Range(func(key, value any) bool {
 		if fname, ok := key.(string); ok {
 			state.MissingOutputs = append(state.MissingOutputs, fname)
 		}
 		return true
 	})
-	clog.Infof(ctx, "state %d entries token:%q buildTargets:%v: missingOutputs:%d missingDigests:%d %s", len(state.Entries), state.LastChecked, state.BuildTargets, len(state.MissingOutputs), len(state.MissingDigests), time.Since(started))
+	clog.Infof(ctx, "state %d entries token:%q missingOutputs:%d missingDigests:%d %s", len(state.Entries), state.LastChecked, len(state.MissingOutputs), len(state.MissingDigests), time.Since(started))
 	return state
 }
 

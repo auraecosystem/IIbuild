@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5caf68e_ce88c339",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-26T03:25:32Z",
+      "side": 1,
+      "message": "btw, auth errored \"siso collector\" keeps running?",
+      "revId": "e2e070cd8fb1d7e5fac852e9b8d9fee67091b59e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b94d85b8_334c7619",

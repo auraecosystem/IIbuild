@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "669d4fe4_d03996f2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-26T04:54:22Z",
+      "side": 1,
+      "message": "Seems not.\nhttps://source.chromium.org/chromium/build/+/main:siso/subcmd/collector/collector.go;l\u003d65;drc\u003d6f8a57a9955ee5ded6dfd7ff9169052899d1c8f4",
+      "parentUuid": "a5caf68e_ce88c339",
+      "revId": "e2e070cd8fb1d7e5fac852e9b8d9fee67091b59e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b94d85b8_334c7619",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-03-26T03:23:34Z",
       "side": 1,
       "message": "failed to initialize credentials:\n?",
+      "revId": "e2e070cd8fb1d7e5fac852e9b8d9fee67091b59e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "72ffd005_36d3626d",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 498,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-26T04:54:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b94d85b8_334c7619",
       "revId": "e2e070cd8fb1d7e5fac852e9b8d9fee67091b59e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

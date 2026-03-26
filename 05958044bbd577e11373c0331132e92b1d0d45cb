@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3be7e06e_c93eb96d",
+        "filename": "siso/subcmd/collector/config.yaml",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-26T06:03:16Z",
+      "side": 1,
+      "message": "ah, no need copyright header here?",
+      "revId": "05958044bbd577e11373c0331132e92b1d0d45cb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

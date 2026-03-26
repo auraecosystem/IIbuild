@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6f7a2d16_d06eaee2",
+        "filename": "siso/reapi/reapitest/reapitest.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-26T06:02:26Z",
+      "side": 1,
+      "message": "btw, why it need to rename?\n\nbetter to rename package local type?",
+      "revId": "8ea926d5960fde5bc079774e733c02fc8485e06f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

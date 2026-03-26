@@ -1,3 +1,5 @@
+# This is collector config for siso.
+# See https://opentelemetry.io/docs/collector/configuration/ for more details.
 receivers:
   otlp:
     protocols:

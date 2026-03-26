@@ -341,7 +341,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	clog.Infof(ctx, "build id: %q", c.buildID)
 	clog.Infof(ctx, "project id: %q", projectID)
 	clog.Infof(ctx, "commandline %q", os.Args)
-	clog.Infof(ctx, "is_terminal=%t fast_nop=%t fast_local=%t fast_last_failure=%t fast_exit=%t", ui.IsTerminal(), c.fastNop, c.fastLocal, c.fastLastFailure, c.fastExit)
+	clog.Infof(ctx, "is_terminal=%t fast_local=%t fast_last_failure=%t fast_exit=%t", ui.IsTerminal(), c.fastLocal, c.fastLastFailure, c.fastExit)
 
 	spin := ui.Default.NewSpinner()
 	if c.enableCloudProfiler {
@@ -479,16 +479,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	}
 
 	lastFailed := hasLastFailedTargets(c.stateDir)
-	isClean := hashFS.IsClean(targets)
-	clog.Infof(ctx, "hashfs loaderr: %v clean: %t (%q) last failed: %t", hashFSErr, isClean, targets, lastFailed)
-	// In prepare mode for ide_query, it won't record .siso_failed_targets
-	// and won't match with .siso_fs_state.
-	// in this case, don't shortcut noop build, but better to check
-	// build graph again.
-	if !c.clobber && c.fastNop && !c.dryRun && !c.debugMode.Explain && c.subtool != "cleandead" && c.subtool != "clean" && !c.prepare && hashFSErr == nil && isClean && !lastFailed {
-		// TODO: better to check digest of .siso_fs_state?
-		return stats, errNothingToDo
-	}
+	clog.Infof(ctx, "hashfs loaderr: %v (%q) last failed: %t", hashFSErr, targets, lastFailed)
 
 	if c.enableResultstore {
 		cleanup, err := c.setupResultStore(ctx, projectID, buildPath, properties, credential, hashFS)
@@ -795,8 +786,6 @@ func (c *Command) setupHashFS(ctx context.Context, buildPath *build.Path, ds bui
 		return nil, nil, err
 	}
 	close := func(targets []string, err error) {
-		shouldSetTargets := !c.dryRun && c.subtool == "" && !c.prepare && err == nil
-		hashFS.SetBuildTargets(ctx, targets, shouldSetTargets)
 		cerr := hashFS.Close(ctx)
 		if cerr != nil {
 			clog.Errorf(ctx, "close hashfs: %v", cerr)

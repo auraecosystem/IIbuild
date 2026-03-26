@@ -22,6 +22,30 @@
       },
       "revId": "ec212b2b5e88e0ccbbc525d2f05baf3d5823cd75",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "22fa06c9_6bdde3a0",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-26T07:06:23Z",
+      "side": 1,
+      "message": "logging contains monitoredResource labels, like\nhttps://screenshot.googleplex.com/4XYLAvVM9Axvgai\n\nbut it is not shown in error reporting page\nhttps://screenshot.googleplex.com/odnou96PTSuFkBS\n(need to go to \"View Logs\" link)",
+      "parentUuid": "a0484835_c132d5e3",
+      "range": {
+        "startLine": 7,
+        "startChar": 10,
+        "endLine": 7,
+        "endChar": 23
+      },
+      "revId": "ec212b2b5e88e0ccbbc525d2f05baf3d5823cd75",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

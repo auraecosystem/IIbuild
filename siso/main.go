@@ -111,6 +111,10 @@ Use "siso flags" to display all flags.
 
 	var printVersion bool
 	flag.BoolVar(&printVersion, "version", false, "print version")
+
+	if err := flag.Set("stderrthreshold", "FATAL"); err != nil {
+		log.Exitf("failed to set --stderrthreshold=FATAL: %v\n", err)
+	}
 	flag.Parse()
 
 	ctx := context.Background()

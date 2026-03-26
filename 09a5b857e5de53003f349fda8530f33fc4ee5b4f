@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "99a12daf_522f4a20",
+        "filename": "siso/toolsupport/ninjautil/chunk_parser.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 386,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-26T03:16:28Z",
+      "side": 1,
+      "message": "could this be an absolute path? Should we check if it is absolute before joining?",
+      "range": {
+        "startLine": 386,
+        "startChar": 39,
+        "endLine": 386,
+        "endChar": 46
+      },
+      "revId": "09a5b857e5de53003f349fda8530f33fc4ee5b4f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9d006446_ac05c6d5",
+        "filename": "siso/toolsupport/ninjautil/chunk_parser.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 402,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-26T03:16:28Z",
+      "side": 1,
+      "message": "My understanding is that the child parser will track the file too? Could they result in duplication? One relative and one absolute, but pointing to the same thing?",
+      "range": {
+        "startLine": 402,
+        "startChar": 3,
+        "endLine": 402,
+        "endChar": 32
+      },
+      "revId": "09a5b857e5de53003f349fda8530f33fc4ee5b4f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

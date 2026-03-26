@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "392fb4f9_2e210d49",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-26T08:45:41Z",
+      "side": 1,
+      "message": "is it finished in some amount of time?",
+      "revId": "9db13d6a177ba4770857c99aaf7ea76f65de03b3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

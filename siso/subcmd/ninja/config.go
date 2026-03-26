@@ -49,7 +49,7 @@ func (f *batchFlag) String() string {
 		return "false"
 	}
 	// Accessing fields through the embedded struct
-	return strconv.FormatBool(!f.c.fastNop && !f.c.fastLocal && !f.c.fastLastFailure && !f.c.fastExit)
+	return strconv.FormatBool(!f.c.fastLocal && !f.c.fastLastFailure && !f.c.fastExit)
 }
 
 // Set parses the string value `v` and sets the batch flag's state accordingly.
@@ -62,7 +62,6 @@ func (f *batchFlag) Set(v string) error {
 		return err
 	}
 	// Accessing fields through the embedded struct
-	f.c.fastNop = !b
 	f.c.fastLocal = !b
 	f.c.fastLastFailure = !b
 	f.c.fastExit = !b
@@ -79,7 +78,6 @@ type NinjaFlags struct {
 	jobID   string
 
 	offline         bool
-	fastNop         bool
 	fastLocal       bool
 	fastLastFailure bool
 	fastExit        bool
@@ -184,12 +182,11 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 
 	isTerminal := term.IsTerminal(int(os.Stdout.Fd()))
 
-	flagSet.BoolVar(&c.fastNop, "fast_nop", isTerminal, "enable fast nop check")
 	flagSet.BoolVar(&c.fastLocal, "fast_local", isTerminal, "enable fast local")
 	flagSet.BoolVar(&c.fastLastFailure, "fast_last_failure", isTerminal, "enable fast last failure check")
 	flagSet.BoolVar(&c.fastExit, "fast_exit", isTerminal, "enable fast exit")
 	batch := &batchFlag{c: c}
-	flagSet.Var(batch, "batch", "batch mode. prefer thoughput over low latency for build failures. disable -fast_nop, -fast_local -fast_last_failure -fast_exit")
+	flagSet.Var(batch, "batch", "batch mode. prefer thoughput over low latency for build failures. disable -fast_local -fast_last_failure -fast_exit")
 
 	flagSet.BoolVar(&c.quiet, "quiet", false, "don't show progress status, just command output")
 	flagSet.DurationVar(&c.heartbeatPeriod, "heartbeat_period", 0, "print a heartbeat with this frequency on the console when --quiet is set and this value is non zero.")

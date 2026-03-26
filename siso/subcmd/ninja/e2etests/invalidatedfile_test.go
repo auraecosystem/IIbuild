@@ -122,11 +122,7 @@ func TestBuild_InvalidatedBuildNinja(t *testing.T) {
 			StateFile: ".siso_fs_state",
 		})
 		defer cleanup()
-		stats, err := ninjabuild.Run(ctx, graph, opt, []string{"out"}, ninjabuild.RunNinjaOpts{})
-		if err == nil {
-			opt.HashFS.SetBuildTargets(ctx, []string{"out"}, true)
-		}
-		return stats, err
+		return ninjabuild.Run(ctx, graph, opt, []string{"out"}, ninjabuild.RunNinjaOpts{})
 	}
 
 	setupFiles(t, dir, t.Name(), nil)
@@ -157,42 +153,6 @@ func TestBuild_InvalidatedBuildNinja(t *testing.T) {
 		)
 	})
 
-	t.Logf("-- check hashfs is not clean")
-	func() {
-		var hashfsSetStateLog syncBuffer
-		hfs, err := hashfs.New(ctx, hashfs.Option{
-			SetStateLogger: &hashfsSetStateLog,
-		})
-		if err != nil {
-			t.Fatalf("hashfs.New %v", err)
-		}
-		defer func() {
-			err := hfs.Close(ctx)
-			if err != nil {
-				t.Fatalf("hfs.Close %v", err)
-			}
-			if s := hashfsSetStateLog.buf.String(); s != "" {
-				t.Log(s)
-			}
-		}()
-		st, err := hashfs.Load(ctx, hashfs.Option{
-			StateFile: filepath.Join(dir, "out/siso/.siso_fs_state"),
-		})
-		if err != nil {
-			t.Fatalf("hashfs.Load %v", err)
-		}
-		err = hfs.SetState(ctx, st)
-		if err != nil {
-			t.Fatalf("hfs.SetState %v", err)
-		}
-		err = hfs.WaitReady(ctx)
-		if err != nil {
-			t.Fatalf("hfs.WaitReady %v", err)
-		}
-		if hfs.IsClean([]string{"out"}) {
-			t.Errorf("hfs.IsClean=true; want false")
-		}
-	}()
 	t.Logf("-- third build")
 	stats, err = runNinjaTest(t)
 	if err != nil {

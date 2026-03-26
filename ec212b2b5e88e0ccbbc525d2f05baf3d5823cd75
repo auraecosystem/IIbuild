@@ -70,6 +70,30 @@
       },
       "revId": "ec212b2b5e88e0ccbbc525d2f05baf3d5823cd75",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "09882f3b_000f91e8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-03-26T07:30:31Z",
+      "side": 1,
+      "message": "\u003e but it is not shown in error reporting page\n\u003e https://screenshot.googleplex.com/odnou96PTSuFkBS\n\nAck.",
+      "parentUuid": "1333fae7_fefa4f9a",
+      "range": {
+        "startLine": 7,
+        "startChar": 10,
+        "endLine": 7,
+        "endChar": 23
+      },
+      "revId": "ec212b2b5e88e0ccbbc525d2f05baf3d5823cd75",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

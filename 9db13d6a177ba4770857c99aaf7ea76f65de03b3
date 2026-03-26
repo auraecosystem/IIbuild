@@ -16,6 +16,24 @@
       "message": "is it finished in some amount of time?",
       "revId": "9db13d6a177ba4770857c99aaf7ea76f65de03b3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "03256dd9_4d68e716",
+        "filename": "siso/subcmd/collector/collector.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-26T09:01:09Z",
+      "side": 1,
+      "message": "I think that is not guaranteed as we don\u0027t set any timeout/deadline for ctx passed to `cred.New()`.\n\nBut I made https://crrev.com/c/7703368 to propagate deadline in context for credential initialization.",
+      "parentUuid": "392fb4f9_2e210d49",
+      "revId": "9db13d6a177ba4770857c99aaf7ea76f65de03b3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

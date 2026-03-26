@@ -29,6 +29,7 @@ import (
 	"go.chromium.org/build/kajiya/digest"
 	"go.chromium.org/build/kajiya/execution"
 	"go.chromium.org/build/kajiya/execution/model"
+	kajiyaServer "go.chromium.org/build/kajiya/server"
 
 	"go.chromium.org/build/siso/reapi"
 )
@@ -78,7 +79,11 @@ func newServer(ctx context.Context, t *testing.T, fake *Fake) *server {
 
 	dir := t.TempDir()
 	serv := grpc.NewServer()
-	capabilities.Register(serv)
+	cfg := kajiyaServer.Config{
+		MaxBatchTotalSizeBytes: 4 * 1024 * 1024,
+		MaxRecvMsgSize:         16 * 1024 * 1024,
+	}
+	capabilities.Register(serv, cfg)
 
 	casDir := filepath.Join(dir, "cas")
 	cas, err := blobstore.New(ctx, casDir)
@@ -87,11 +92,7 @@ func newServer(ctx context.Context, t *testing.T, fake *Fake) *server {
 	}
 	fake.CAS = cas
 
-	uploadDir := filepath.Join(casDir, "tmp")
-	err = blobstore.Register(serv, cas, uploadDir)
-	if err != nil {
-		t.Fatal(err)
-	}
+	blobstore.Register(serv, cas, cfg)
 	acDir := filepath.Join(dir, "ac")
 	ac, err := actioncache.New(ctx, acDir, cas)
 	if err != nil {

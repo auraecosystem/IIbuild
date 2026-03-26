@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b94d85b8_334c7619",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 498,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-26T03:23:34Z",
+      "side": 1,
+      "message": "failed to initialize credentials:\n?",
+      "revId": "e2e070cd8fb1d7e5fac852e9b8d9fee67091b59e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dbcecb42_126c3211",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-27T02:14:07Z",
+      "side": 1,
+      "message": "ctx \u003d\n\nif original ctx is no longer used in this scope?\n\nbtw, why we need to use without cancel here?",
+      "revId": "3ed7c745ee245d6388d0a322417c00b38a16c989",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

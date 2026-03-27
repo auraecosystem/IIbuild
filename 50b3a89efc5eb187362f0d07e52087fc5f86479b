@@ -51,6 +51,24 @@
       "parentUuid": "38233d0a_93fe3df9",
       "revId": "50b3a89efc5eb187362f0d07e52087fc5f86479b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0fa0b33c_4281eeb3",
+        "filename": "siso/main.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-27T05:31:54Z",
+      "side": 1,
+      "message": "I see, could you write a comment explaining that then?",
+      "parentUuid": "5fb4186c_3f3efedd",
+      "revId": "50b3a89efc5eb187362f0d07e52087fc5f86479b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

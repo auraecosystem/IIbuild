@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cba11fdf_86fa9fd7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-27T06:02:54Z",
+      "side": 1,
+      "message": "あ",
+      "revId": "b42155187a809ef6bd8db87bd49b11d1aace9595",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ecf4f1ec_4cff70b3",
@@ -67,6 +84,24 @@
       "writtenOn": "2026-03-27T05:58:50Z",
       "side": 1,
       "message": "or do we still need to check ctx.Err() here?",
+      "parentUuid": "7e6024e6_991be0c2",
+      "revId": "b42155187a809ef6bd8db87bd49b11d1aace9595",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2469acf7_9bf8ae4b",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 288,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-27T06:02:54Z",
+      "side": 1,
+      "message": "I still don\u0027t understand what you meant.\n\nHow should I use ctx.Err here instead of setting to c.err?",
       "parentUuid": "7e6024e6_991be0c2",
       "revId": "b42155187a809ef6bd8db87bd49b11d1aace9595",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"

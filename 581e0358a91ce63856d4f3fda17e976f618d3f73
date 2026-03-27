@@ -140,6 +140,24 @@
       "parentUuid": "415a5a59_b7596c3d",
       "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d885aa2a_42985ead",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-27T05:50:32Z",
+      "side": 1,
+      "message": "OK, I made https://crrev.com/c/7704676 for that.",
+      "parentUuid": "5572a771_e94db22f",
+      "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -33,6 +33,24 @@
       "message": "Better to set this only when this is not given by command line?",
       "revId": "50b3a89efc5eb187362f0d07e52087fc5f86479b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5fb4186c_3f3efedd",
+        "filename": "siso/main.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 115,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-27T05:27:19Z",
+      "side": 1,
+      "message": "It is before flag.Parse so if it is given on command line, command line will be used?",
+      "parentUuid": "38233d0a_93fe3df9",
+      "revId": "50b3a89efc5eb187362f0d07e52087fc5f86479b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

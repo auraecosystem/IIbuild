@@ -123,6 +123,24 @@
       "parentUuid": "2469acf7_9bf8ae4b",
       "revId": "b42155187a809ef6bd8db87bd49b11d1aace9595",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c077d7f6_46f11d2d",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 288,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-27T06:06:36Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "db9c99b4_07977d72",
+      "revId": "b42155187a809ef6bd8db87bd49b11d1aace9595",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

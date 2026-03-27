@@ -16,6 +16,24 @@
       "message": "better to use ctx.Err() ?",
       "revId": "b42155187a809ef6bd8db87bd49b11d1aace9595",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "17748116_ec28f431",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 288,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-27T05:53:29Z",
+      "side": 1,
+      "message": "What do you mean? This already sets ctx.Err().",
+      "parentUuid": "ecf4f1ec_4cff70b3",
+      "revId": "b42155187a809ef6bd8db87bd49b11d1aace9595",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

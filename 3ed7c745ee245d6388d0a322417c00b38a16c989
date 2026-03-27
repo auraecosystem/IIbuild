@@ -52,6 +52,24 @@
       "parentUuid": "78142261_d57ac402",
       "revId": "3ed7c745ee245d6388d0a322417c00b38a16c989",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "91ed5123_b7e31a2a",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-27T02:37:17Z",
+      "side": 1,
+      "message": "Do you prefer to pass context keeping cancel? I don\u0027t have strong opinion, but I thought removing cancel is less confusing when caller sets cancel for other functions.",
+      "parentUuid": "a91bcec0_74440e6d",
+      "revId": "3ed7c745ee245d6388d0a322417c00b38a16c989",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

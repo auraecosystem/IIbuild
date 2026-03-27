@@ -105,6 +105,24 @@
       "parentUuid": "7e6024e6_991be0c2",
       "revId": "b42155187a809ef6bd8db87bd49b11d1aace9595",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db9c99b4_07977d72",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 288,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-27T06:04:09Z",
+      "side": 1,
+      "message": "it used to set err not ctx.Err() here.\n\nbtw, we already check ctx.Done() above, so no need to check ctx.Err() here now?",
+      "parentUuid": "2469acf7_9bf8ae4b",
+      "revId": "b42155187a809ef6bd8db87bd49b11d1aace9595",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

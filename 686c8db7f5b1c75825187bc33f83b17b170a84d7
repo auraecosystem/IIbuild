@@ -22,6 +22,30 @@
       },
       "revId": "686c8db7f5b1c75825187bc33f83b17b170a84d7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f6aec666_cfaa5d67",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-27T05:46:29Z",
+      "side": 1,
+      "message": "unnecessary.\nfallbackReport only once report error event.\nif it is already reported, ignore later.",
+      "parentUuid": "ffa43c9b_7dae42bc",
+      "range": {
+        "startLine": 162,
+        "startChar": 0,
+        "endLine": 165,
+        "endChar": 37
+      },
+      "revId": "686c8db7f5b1c75825187bc33f83b17b170a84d7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

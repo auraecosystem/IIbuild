@@ -34,6 +34,40 @@
       "parentUuid": "17b4bbf0_c8549f1d",
       "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bfaa1b8b_1a04ee5d",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-27T01:00:10Z",
+      "side": 1,
+      "message": "better to comment how ctx is used.\nIt seems unusual way of ctx usage?",
+      "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "033d54f0_29f13352",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-27T01:00:10Z",
+      "side": 1,
+      "message": "why it needs to put ctx in *lazyCredWrapper?\ncan\u0027t we pass it to lc.init(ctx) ?",
+      "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

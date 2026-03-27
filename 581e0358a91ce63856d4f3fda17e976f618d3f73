@@ -53,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b9dfd3a5_50290147",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 173,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-27T02:10:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bfaa1b8b_1a04ee5d",
+      "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "033d54f0_29f13352",
@@ -84,6 +102,24 @@
       "side": 1,
       "message": "btw, init doesn\u0027t use ctx for cancellation (for Token) ?",
       "parentUuid": "033d54f0_29f13352",
+      "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "415a5a59_b7596c3d",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-27T02:10:03Z",
+      "side": 1,
+      "message": "I made https://crrev.com/c/7707332 for this.\n\n\u003e btw, init doesn\u0027t use ctx for cancellation (for Token) ?\n\nWe need to wait for https://github.com/golang/oauth2/issues/262 ?",
+      "parentUuid": "1567344b_6f6346c4",
       "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

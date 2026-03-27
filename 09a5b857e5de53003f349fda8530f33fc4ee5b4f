@@ -93,6 +93,30 @@
       },
       "revId": "09a5b857e5de53003f349fda8530f33fc4ee5b4f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6ab6aaf4_e12400c5",
+        "filename": "siso/toolsupport/ninjautil/chunk_parser.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 402,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-03-27T01:31:15Z",
+      "side": 1,
+      "message": "Thanks for digging this through and the explanation!",
+      "parentUuid": "a356251e_cccfac3c",
+      "range": {
+        "startLine": 402,
+        "startChar": 3,
+        "endLine": 402,
+        "endChar": 32
+      },
+      "revId": "09a5b857e5de53003f349fda8530f33fc4ee5b4f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

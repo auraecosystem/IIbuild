@@ -171,6 +171,8 @@ func (o Options) Logout(ctx context.Context) error {
 
 // New creates a Cred using LUCI auth's default options.
 // It ensures that the user is logged in and returns an error otherwise.
+// The provided ctx is used to limit the background credential initialization
+// time if it has a deadline, but its cancellation is ignored.
 func New(ctx context.Context, uri string, opts Options) (Cred, error) {
 	if opts.Type == "" {
 		return Cred{}, fmt.Errorf(`empty credential helper. need to set credential helper path, "luci-auth", "gcloud" or "google-application-default" in SISO_CREDENTIAL_HELPER`)
@@ -184,7 +186,18 @@ func New(ctx context.Context, uri string, opts Options) (Cred, error) {
 		uri:  uri,
 		ctx:  context.WithoutCancel(ctx),
 	}
-	lc.wg.Go(lc.init)
+
+	lc.wg.Go(func() {
+		// If ctx has a deadline, use it for lc.ctx.
+		// This is to prevent the credential initialization from taking too long.
+		deadline, ok := ctx.Deadline()
+		if ok {
+			var cancel context.CancelFunc
+			lc.ctx, cancel = context.WithDeadline(lc.ctx, deadline)
+			defer cancel()
+		}
+		lc.init()
+	})
 
 	return Cred{
 		Type:              opts.Type,

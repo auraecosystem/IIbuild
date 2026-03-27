@@ -16,6 +16,24 @@
       "message": "ctx \u003d\n\nif original ctx is no longer used in this scope?\n\nbtw, why we need to use without cancel here?",
       "revId": "3ed7c745ee245d6388d0a322417c00b38a16c989",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "78142261_d57ac402",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 186,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-03-27T02:29:10Z",
+      "side": 1,
+      "message": "I think caller can set cancel in the scope of New for other functions, but go routine needs to run when the context is cancelled in caller.",
+      "parentUuid": "dbcecb42_126c3211",
+      "revId": "3ed7c745ee245d6388d0a322417c00b38a16c989",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

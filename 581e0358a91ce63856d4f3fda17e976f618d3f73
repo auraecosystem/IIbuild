@@ -122,6 +122,24 @@
       "parentUuid": "1567344b_6f6346c4",
       "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5572a771_e94db22f",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-03-27T05:15:46Z",
+      "side": 1,
+      "message": "run Token in goroutine and init fail with err if it is not finished by ctx.Done?",
+      "parentUuid": "415a5a59_b7596c3d",
+      "revId": "581e0358a91ce63856d4f3fda17e976f618d3f73",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

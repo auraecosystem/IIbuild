@@ -62,9 +62,8 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		return nil, fmt.Errorf("failed to create image repository: %w", err)
 	}
 
-	// Create the base directory for sandboxes.
-	sandboxBase := filepath.Join(baseDir, "tmp")
 	// Remove any existing sandboxes that might have been left over from a previous run.
+	sandboxBase := filepath.Join(baseDir, "tmp")
 	if dirs, err := os.ReadDir(sandboxBase); err == nil || errors.Is(err, fs.ErrNotExist) {
 		for _, d := range dirs {
 			deleteSandbox(filepath.Join(sandboxBase, d.Name()))
@@ -75,6 +74,8 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 	} else {
 		return nil, fmt.Errorf("failed to read sandbox base directory: %w", err)
 	}
+
+	// Create the base directory for sandboxes.
 	if err := os.Mkdir(sandboxBase, 0755); err != nil && !errors.Is(err, fs.ErrExist) {
 		return nil, fmt.Errorf("failed to create sandbox base %q: %w", sandboxBase, err)
 	}

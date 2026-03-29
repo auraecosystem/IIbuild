@@ -268,7 +268,7 @@ func treeToTrie(cas *blobstore.ContentAddressableStorage, rootDigest *repb.Diges
 	var missingBlobs []digest.Digest
 
 	// Iteratively add directories to the trie.
-	dirQueue = append(dirQueue, &repb.DirectoryNode{Digest: rootDigest, Name: "./"})
+	dirQueue = append(dirQueue, &repb.DirectoryNode{Digest: rootDigest, Name: "."})
 	for len(dirQueue) > 0 {
 		dirNode := dirQueue[0]
 		dirQueue = dirQueue[1:]

@@ -114,7 +114,7 @@ func TestFuseOverlayWritePermission(t *testing.T) {
 	// --- register sandbox ------------------------------------------------
 	trie := buildTestTrie(t, cas)
 	sandboxID := "test-sandbox"
-	lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint)
+	lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint, nil)
 	if err != nil {
 		t.Fatalf("RegisterSandbox: %v", err)
 	}
@@ -269,7 +269,7 @@ func TestFuseSandboxDirLayout(t *testing.T) {
 
 	trie := buildTestTrie(t, cas)
 	sandboxID := "layout-test"
-	lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint)
+	lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint, nil)
 	if err != nil {
 		t.Fatalf("RegisterSandbox: %v", err)
 	}
@@ -380,7 +380,7 @@ func TestFuseOutputInodeLeak(t *testing.T) {
 
 	// Register sandbox A. This populates the dirInodes cache for sharedDigest
 	// and calls createOutputInodes, which creates "gen_a/" under the shared inode.
-	lowerA, err := root.RegisterSandbox("sandbox-a", trieA, cas, fuseMountpoint)
+	lowerA, err := root.RegisterSandbox("sandbox-a", trieA, cas, fuseMountpoint, nil)
 	if err != nil {
 		t.Fatalf("RegisterSandbox(a): %v", err)
 	}
@@ -388,7 +388,7 @@ func TestFuseOutputInodeLeak(t *testing.T) {
 
 	// Register sandbox B. This hits the dirInodes cache and calls
 	// createOutputInodes on the SAME shared inode, creating "gen_b/".
-	lowerB, err := root.RegisterSandbox("sandbox-b", trieB, cas, fuseMountpoint)
+	lowerB, err := root.RegisterSandbox("sandbox-b", trieB, cas, fuseMountpoint, nil)
 	if err != nil {
 		t.Fatalf("RegisterSandbox(b): %v", err)
 	}
@@ -465,7 +465,7 @@ func TestFuseConcurrentRegisterSandbox(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			sandboxID := fmt.Sprintf("concurrent-%d", i)
-			lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint)
+			lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint, nil)
 			if err != nil {
 				errs[i] = fmt.Errorf("RegisterSandbox(%s): %v", sandboxID, err)
 				return
@@ -498,4 +498,70 @@ func TestFuseConcurrentRegisterSandbox(t *testing.T) {
 		}()
 	}
 	wg.Wait()
+}
+
+// TestFuseTracedSandbox verifies that file opens are recorded when a
+// sandbox is registered with an AccessRecorder, and that non-traced
+// sandboxes are unaffected.
+func TestFuseTracedSandbox(t *testing.T) {
+	if _, err := exec.LookPath("fusermount3"); err != nil {
+		t.Skip("fusermount3 not found in PATH")
+	}
+
+	ctx := context.Background()
+	casDir := t.TempDir()
+	cas, err := blobstore.New(ctx, casDir, false)
+	if err != nil {
+		t.Fatalf("blobstore.New: %v", err)
+	}
+
+	fuseMountpoint := t.TempDir()
+	root, server, err := MountCASFS(fuseMountpoint)
+	if err != nil {
+		t.Fatalf("MountCASFS: %v", err)
+	}
+	t.Cleanup(func() {
+		root.Close()
+		server.Unmount()
+	})
+
+	trie := buildTestTrie(t, cas)
+
+	// Register a traced sandbox.
+	recorder := NewAccessRecorder()
+	lowerDir, err := root.RegisterSandbox("traced", trie, cas, fuseMountpoint, recorder)
+	if err != nil {
+		t.Fatalf("RegisterSandbox(traced): %v", err)
+	}
+	t.Cleanup(func() { root.UnregisterSandbox("traced") })
+
+	// Register a non-traced sandbox (nil recorder).
+	lowerDirUntraced, err := root.RegisterSandbox("untraced", trie, cas, fuseMountpoint, nil)
+	if err != nil {
+		t.Fatalf("RegisterSandbox(untraced): %v", err)
+	}
+	t.Cleanup(func() { root.UnregisterSandbox("untraced") })
+
+	// Read a file through the traced sandbox.
+	data, err := os.ReadFile(filepath.Join(lowerDir, "src", "hello.cc"))
+	if err != nil {
+		t.Fatalf("ReadFile(traced): %v", err)
+	}
+	if got, want := string(data), "int main() { return 0; }\n"; got != want {
+		t.Fatalf("content = %q, want %q", got, want)
+	}
+
+	// Read through the untraced sandbox — should not affect the recorder.
+	if _, err := os.ReadFile(filepath.Join(lowerDirUntraced, "src", "hello.cc")); err != nil {
+		t.Fatalf("ReadFile(untraced): %v", err)
+	}
+
+	// Verify the recorder captured exactly the one file we opened.
+	inputs := recorder.ObservedInputs()
+	if got, want := len(inputs), 1; got != want {
+		t.Fatalf("ObservedInputs() returned %d entries, want %d: %v", got, want, inputs)
+	}
+	if got, want := inputs[0], "src/hello.cc"; got != want {
+		t.Errorf("ObservedInputs()[0] = %q, want %q", got, want)
+	}
 }

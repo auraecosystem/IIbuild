@@ -36,6 +36,7 @@ type Executor struct {
 	sandboxBase     string
 	sandboxStrategy SandboxStrategy
 	trees           *TreeRepository
+	traceInputs    bool
 
 	// FuseFS-specific fields. Only set when sandboxStrategy == FuseFS.
 	fuseRoot       *CASRoot
@@ -47,7 +48,7 @@ type Executor struct {
 // baseDir is a directory used to store temporary files required during execution, such as
 // sandbox directories.
 // cas is the ContentAddressableStorage to use for fetching and uploading blobs.
-func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStrategy) (*Executor, error) {
+func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStrategy, traceInputs bool) (*Executor, error) {
 	if baseDir == "" {
 		return nil, fmt.Errorf("baseDir must be set")
 	}
@@ -133,12 +134,18 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		}
 	}
 
+	if traceInputs && sb != FuseFS {
+		slog.Warn("--trace_inputs is only supported with the FuseFS sandbox strategy; ignoring")
+		traceInputs = false
+	}
+
 	return &Executor{
 		cas:             cas,
 		images:          images,
 		nsjailPath:      nsjailPath,
 		sandboxBase:     sandboxBase,
 		sandboxStrategy: sb,
+		traceInputs:    traceInputs,
 		trees:           trees,
 		fuseRoot:        fuseRoot,
 		fuseServer:      fuseServer,
@@ -174,6 +181,11 @@ func (e *Executor) Execute(action *model.Action) (*repb.ActionResult, error) {
 		deleteSandbox(sandboxDir)
 	}()
 
+	var recorder *AccessRecorder
+	if e.traceInputs {
+		recorder = NewAccessRecorder()
+	}
+
 	sb := &Sandbox{
 		cas:            e.cas,
 		trees:          e.trees,
@@ -181,6 +193,7 @@ func (e *Executor) Execute(action *model.Action) (*repb.ActionResult, error) {
 		strategy:       e.sandboxStrategy,
 		fuseRoot:       e.fuseRoot,
 		fuseMountpoint: e.fuseMountpoint,
+		recorder:       recorder,
 	}
 
 	// Stage the input files and directories into the sandbox.
@@ -202,6 +215,13 @@ func (e *Executor) Execute(action *model.Action) (*repb.ActionResult, error) {
 	// Go through all output files and directories and upload them to the CAS.
 	if err := sb.UploadOutputs(action, actionResult); err != nil {
 		return nil, fmt.Errorf("failed to upload outputs: %w", err)
+	}
+
+	// Attach observed input paths to the action result as auxiliary metadata.
+	if recorder != nil {
+		if err := attachObservedInputs(actionResult, recorder); err != nil {
+			return nil, fmt.Errorf("failed to attach observed inputs: %w", err)
+		}
 	}
 
 	return actionResult, nil

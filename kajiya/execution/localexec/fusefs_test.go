@@ -316,6 +316,119 @@ func TestFuseSandboxDirLayout(t *testing.T) {
 	t.Logf("source file digest: %s/%d", wantDigest.Hash, wantDigest.Size)
 }
 
+// TestFuseOutputInodeLeak verifies that output directory inodes from one
+// sandbox do not leak into another sandbox that shares the same input
+// directory (same digest). This is a regression test for the bug where
+// createOutputInodes was called on a shared cached directory inode,
+// accumulating output directories from all sandboxes that reuse it.
+func TestFuseOutputInodeLeak(t *testing.T) {
+	if _, err := exec.LookPath("fusermount3"); err != nil {
+		t.Skip("fusermount3 not found in PATH")
+	}
+
+	ctx := context.Background()
+	casDir := t.TempDir()
+	cas, err := blobstore.New(ctx, casDir, false)
+	if err != nil {
+		t.Fatalf("blobstore.New: %v", err)
+	}
+
+	fuseMountpoint := t.TempDir()
+	root, server, err := MountCASFS(fuseMountpoint)
+	if err != nil {
+		t.Fatalf("MountCASFS: %v", err)
+	}
+	t.Cleanup(func() {
+		root.Close()
+		server.Unmount()
+	})
+
+	// Put a fake source file into CAS so the shared directory has content.
+	srcDigest, err := cas.Put([]byte("source"))
+	if err != nil {
+		t.Fatalf("cas.Put: %v", err)
+	}
+
+	// sharedDigest is the REAPI digest of the shared input directory.
+	// Both tries reference the same digest, so the second sandbox will
+	// hit the dirInodes cache.
+	sharedDigest := digest.Digest{Hash: "shared-dir-digest-for-test", Size: 42}
+
+	// buildTrie creates a trie with a "shared/" directory (using sharedDigest)
+	// that declares a single output under outputSubdir (e.g. "gen_a/result.o").
+	buildTrie := func(outputSubdir string) *model.DirectoryTrie {
+		txn := iradix.New[*model.KajiyaDirectory]().Txn()
+		txn.Insert([]byte("./"), &model.KajiyaDirectory{
+			Dirs:     []string{"shared"},
+			UnixMode: 0755,
+		})
+		txn.Insert([]byte("shared/"), &model.KajiyaDirectory{
+			Digest: sharedDigest,
+			Files: []model.KajiyaFile{
+				{Name: "input.cc", Digest: srcDigest, UnixMode: 0644},
+			},
+			Outputs: []model.KajiyaOutput{
+				{Name: outputSubdir + "/result.o", Type: model.File},
+			},
+			UnixMode: 0755,
+		})
+		return txn.Commit()
+	}
+
+	trieA := buildTrie("gen_a")
+	trieB := buildTrie("gen_b")
+
+	// Register sandbox A. This populates the dirInodes cache for sharedDigest
+	// and calls createOutputInodes, which creates "gen_a/" under the shared inode.
+	lowerA, err := root.RegisterSandbox("sandbox-a", trieA, cas, fuseMountpoint)
+	if err != nil {
+		t.Fatalf("RegisterSandbox(a): %v", err)
+	}
+	t.Cleanup(func() { root.UnregisterSandbox("sandbox-a") })
+
+	// Register sandbox B. This hits the dirInodes cache and calls
+	// createOutputInodes on the SAME shared inode, creating "gen_b/".
+	lowerB, err := root.RegisterSandbox("sandbox-b", trieB, cas, fuseMountpoint)
+	if err != nil {
+		t.Fatalf("RegisterSandbox(b): %v", err)
+	}
+	t.Cleanup(func() { root.UnregisterSandbox("sandbox-b") })
+
+	// Output directories should NOT exist in the FUSE layer at all. They
+	// belong in the overlayfs upper layer, which is created by the sandbox
+	// setup code, not by RegisterSandbox.
+	for _, tc := range []struct {
+		name    string
+		lower   string
+		subdir  string
+	}{
+		{"sandbox A / gen_a", lowerA, "gen_a"},
+		{"sandbox A / gen_b", lowerA, "gen_b"},
+		{"sandbox B / gen_a", lowerB, "gen_a"},
+		{"sandbox B / gen_b", lowerB, "gen_b"},
+	} {
+		if _, err := os.Stat(filepath.Join(tc.lower, "shared", tc.subdir)); err == nil {
+			t.Errorf("%s: output dir %s/ should not exist in FUSE layer", tc.name, tc.subdir)
+		}
+	}
+
+	// Input files should still be accessible in both sandboxes.
+	for _, tc := range []struct {
+		name  string
+		lower string
+	}{
+		{"sandbox A", lowerA},
+		{"sandbox B", lowerB},
+	} {
+		data, err := os.ReadFile(filepath.Join(tc.lower, "shared", "input.cc"))
+		if err != nil {
+			t.Errorf("%s: reading input file: %v", tc.name, err)
+		} else if got, want := string(data), "source"; got != want {
+			t.Errorf("%s: input content = %q, want %q", tc.name, got, want)
+		}
+	}
+}
+
 // TestFuseConcurrentRegisterSandbox verifies that registering and
 // unregistering multiple sandboxes concurrently is safe and correct.
 func TestFuseConcurrentRegisterSandbox(t *testing.T) {

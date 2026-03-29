@@ -128,6 +128,27 @@ func (sb *Sandbox) Prepare(action *model.Action) (err error) {
 			return fmt.Errorf("failed to register sandbox with FUSE: %w", err)
 		}
 
+		// Create output parent directories in the overlayfs upper layer.
+		// The FUSE lower layer only serves immutable CAS content; output
+		// directory structure is per-action and belongs in the upper layer.
+		action.InputTrie.Root().Walk(func(k []byte, dir *model.KajiyaDirectory) bool {
+			if len(dir.Outputs) == 0 {
+				return false
+			}
+			dirPath := filepath.Join(sb.overlayUpperDir, string(k))
+			if err = os.MkdirAll(dirPath, 0755); err != nil {
+				err = fmt.Errorf("failed to create output parent in upper layer: %w", err)
+				return true
+			}
+			if err = CreateOutputDirectories(dirPath, dir); err != nil {
+				return true
+			}
+			return false
+		})
+		if err != nil {
+			return err
+		}
+
 	}
 
 	// FuseFS handles the entire input tree via FUSE inodes, so we skip

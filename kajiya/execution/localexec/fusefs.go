@@ -72,9 +72,12 @@ func (p *fdPool) acquire(casPath string) (int, error) {
 	if err != nil {
 		return -1, err
 	}
-	// Store the master fd. If another goroutine raced us, keep ours
-	// (the other will also work fine via dup).
-	p.fds.Store(casPath, masterFd)
+	// Use LoadOrStore to avoid leaking the fd if another goroutine
+	// raced us and stored its own master fd first.
+	if actual, loaded := p.fds.LoadOrStore(casPath, masterFd); loaded {
+		syscall.Close(masterFd)
+		masterFd = actual.(int)
+	}
 	// Dup for the caller; the master stays in the pool.
 	dupFd, err := syscall.Dup(masterFd)
 	if err != nil {
@@ -132,8 +135,7 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 		// Check if we already have a cached inode subtree for this directory
 		// digest. If so, reuse it: all files, symlinks, and subdirectories
 		// are already children of the cached inode, so we only need to wire
-		// up the inodes map for the trie walk and add any per-action output
-		// directories.
+		// up the inodes map for the trie walk.
 		digestKey := dir.Digest.Hash
 		if digestKey != "" && dirInode != sandboxInode {
 			if cached, ok := r.dirInodes.Load(digestKey); ok {
@@ -162,12 +164,6 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 					}
 				}
 
-				// Still create output inodes (per-action, but harmless to
-				// accumulate on a shared dir since the FUSE layer is read-only).
-				if err := createOutputInodes(ctx, dirInode, dir); err != nil {
-					walkErr = err
-					return true
-				}
 				return false
 			}
 		}
@@ -183,24 +179,23 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 		// passthrough backing ID are shared across actions.
 		for _, f := range dir.Files {
 			casPath := cas.Path(f.Digest)
-			var fileInode *fs.Inode
-			if existing, ok := r.fileInodes.Load(casPath); ok {
-				fileInode = existing.(*fs.Inode)
-			} else {
-				fileInode = dirInode.NewPersistentInode(ctx, &casFile{
-					pool:    &r.fdPool,
-					casPath: casPath,
-					attr: fuse.Attr{
-						Mode:      uint32(f.UnixMode),
-						Size:      uint64(f.Digest.Size),
-						Owner:     fuseOwner,
-						Mtime:     uint64(f.Mtime.Unix()),
-						Mtimensec: uint32(f.Mtime.Nanosecond()),
-					},
-				}, fs.StableAttr{Mode: syscall.S_IFREG})
-				r.fileInodes.Store(casPath, fileInode)
-			}
-			dirInode.AddChild(f.Name, fileInode, true)
+			newInode := dirInode.NewPersistentInode(ctx, &casFile{
+				pool:    &r.fdPool,
+				casPath: casPath,
+				attr: fuse.Attr{
+					Mode:      uint32(f.UnixMode),
+					Size:      uint64(f.Digest.Size),
+					Owner:     fuseOwner,
+					Mtime:     uint64(f.Mtime.Unix()),
+					Mtimensec: uint32(f.Mtime.Nanosecond()),
+				},
+			}, fs.StableAttr{Mode: syscall.S_IFREG})
+			// Use LoadOrStore to avoid a TOCTOU race: if another
+			// goroutine already cached an inode for this CAS path,
+			// reuse it so the kernel shares page cache and passthrough
+			// backing ID across sandboxes.
+			actual, _ := r.fileInodes.LoadOrStore(casPath, newInode)
+			dirInode.AddChild(f.Name, actual.(*fs.Inode), true)
 		}
 
 		// Add symlinks.
@@ -215,8 +210,7 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 		// the trie walk visits them (parent directories are always visited
 		// before children due to lexicographic ordering with trailing slashes).
 		// Child keys must match trie key construction: filepath.Join(parent, name) + "/".
-		// Reuse existing children that may have been created by createOutputInodes
-		// from an ancestor entry, to avoid destroying output parent directory chains.
+		// Reuse existing children from shared inodes (via dirInodes cache).
 		parentName := strings.TrimSuffix(path, "/")
 		for _, sd := range dir.Dirs {
 			childKey := filepath.Join(parentName, sd) + "/"
@@ -227,13 +221,6 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 				dirInode.AddChild(sd, childInode, true)
 				inodes[childKey] = childInode
 			}
-		}
-
-		// Create output parent directories so overlayfs can redirect writes
-		// to them. This mirrors the CreateOutputDirectories logic in merkle.go.
-		if err := createOutputInodes(ctx, dirInode, dir); err != nil {
-			walkErr = err
-			return true
 		}
 
 		// Cache this directory subtree for reuse by future sandboxes.
@@ -283,43 +270,6 @@ func (r *CASRoot) Close() {
 	r.fdPool.close()
 }
 
-
-// createOutputInodes creates parent directory inodes for all outputs declared
-// in the given KajiyaDirectory. This mirrors CreateOutputDirectories in merkle.go
-// but creates persistent FUSE inodes instead of real directories.
-func createOutputInodes(ctx context.Context, dirInode *fs.Inode, dir *model.KajiyaDirectory) error {
-	seen := map[string]bool{".": true}
-	for _, output := range dir.Outputs {
-		outputDir := filepath.Dir(output.Name)
-		if _, ok := seen[outputDir]; ok {
-			continue
-		}
-		parts := strings.Split(outputDir, "/")
-		current := dirInode
-		dirName := ""
-		for _, part := range parts {
-			dirName = filepath.Join(dirName, part)
-			if _, ok := seen[dirName]; ok {
-				if child := current.GetChild(part); child != nil {
-					current = child
-				}
-				continue
-			}
-			// Reuse existing child if it was already created (e.g. as an input dir).
-			if child := current.GetChild(part); child != nil {
-				current = child
-			} else {
-				childInode := current.NewPersistentInode(ctx, &casDir{
-					attr: fuse.Attr{Mode: 0755, Owner: fuseOwner},
-				}, fs.StableAttr{Mode: syscall.S_IFDIR})
-				current.AddChild(part, childInode, true)
-				current = childInode
-			}
-			seen[dirName] = true
-		}
-	}
-	return nil
-}
 
 func dirAttr(dir *model.KajiyaDirectory) fuse.Attr {
 	// Always include write permission for all users. The FUSE filesystem
@@ -420,6 +370,7 @@ func (s *casSymlink) Readlink(ctx context.Context) ([]byte, syscall.Errno) {
 
 func (s *casSymlink) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrOut) syscall.Errno {
 	out.Attr.Mode = 0777
+	out.Attr.Owner = fuseOwner
 	return 0
 }
 

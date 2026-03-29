@@ -9,6 +9,7 @@ import (
 	"fmt"
 	"log/slog"
 	"os"
+	"path"
 	"path/filepath"
 	"strings"
 	"sync"
@@ -106,7 +107,7 @@ func (r *CASRoot) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrO
 // for the given InputTrie. File contents are served directly from CAS on
 // demand. Returns the on-disk path within the FUSE mount to use as the
 // overlayfs lower directory.
-func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, cas *blobstore.ContentAddressableStorage, fuseMountpoint string) (string, error) {
+func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, cas *blobstore.ContentAddressableStorage, fuseMountpoint string, recorder *AccessRecorder) (string, error) {
 	ctx := context.Background()
 
 	// Map from trie path to inode for building the tree.
@@ -116,19 +117,20 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 	var walkErr error
 
 	trie.Root().Walk(func(k []byte, dir *model.KajiyaDirectory) bool {
-		path := string(k) // e.g. ".//" or "./src/"
+		triePath := string(k) // e.g. "" for root, "src/" for a child.
+		trieDir := strings.TrimSuffix(triePath, "/")
 
 		if sandboxInode == nil {
 			// The sandbox root is always per-sandbox (unique sandbox ID).
 			sandboxInode = r.EmbeddedInode().NewPersistentInode(ctx, &casDir{
 				attr: dirAttr(dir),
 			}, fs.StableAttr{Mode: syscall.S_IFDIR})
-			inodes[path] = sandboxInode
+			inodes[triePath] = sandboxInode
 		}
 
-		dirInode, ok := inodes[path]
+		dirInode, ok := inodes[triePath]
 		if !ok {
-			walkErr = fmt.Errorf("parent inode not found for path %q", path)
+			walkErr = fmt.Errorf("parent inode not found for path %q", triePath)
 			return true
 		}
 
@@ -136,8 +138,11 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 		// digest. If so, reuse it: all files, symlinks, and subdirectories
 		// are already children of the cached inode, so we only need to wire
 		// up the inodes map for the trie walk.
+		// When tracing is enabled, skip the cache: cached subtrees contain
+		// shared file inodes without recorders, so we must build fresh
+		// per-sandbox inodes to capture file opens.
 		digestKey := dir.Digest.Hash
-		if digestKey != "" && dirInode != sandboxInode {
+		if recorder == nil && digestKey != "" && dirInode != sandboxInode {
 			if cached, ok := r.dirInodes.Load(digestKey); ok {
 				cachedInode := cached.(*fs.Inode)
 
@@ -145,20 +150,29 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 				// during the parent's subdir loop. Replace it with the
 				// cached inode. The path is "parent/name/" so we derive
 				// the child name from the last path component.
-				trimmed := strings.TrimSuffix(path, "/")
-				childName := filepath.Base(trimmed)
-				parentPath := filepath.Dir(trimmed) + "/"
-				if parentInode, ok := inodes[parentPath]; ok {
-					parentInode.AddChild(childName, cachedInode, true)
+				childName := path.Base(trieDir)
+				parentKey := path.Dir(trieDir)
+				if parentKey == "." {
+					// The parent of a root child such as "src/" is the
+					// empty root key, not path.Dir's "." sentinel.
+					parentKey = ""
+				} else {
+					parentKey += "/"
 				}
+				parentInode, ok := inodes[parentKey]
+				if !ok {
+					walkErr = fmt.Errorf("parent inode not found for cached path %q (parent %q)", triePath, parentKey)
+					return true
+				}
+				parentInode.AddChild(childName, cachedInode, true)
 
-				inodes[path] = cachedInode
+				inodes[triePath] = cachedInode
 				dirInode = cachedInode
 
 				// Wire up subdirectory entries in the inodes map so the
 				// trie walk can find children when it visits them next.
 				for _, sd := range dir.Dirs {
-					childKey := filepath.Join(trimmed, sd) + "/"
+					childKey := path.Join(trieDir, sd) + "/"
 					if child := dirInode.GetChild(sd); child != nil {
 						inodes[childKey] = child
 					}
@@ -174,28 +188,46 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 			dirOps.attr = dirAttr(dir)
 		}
 
-		// Add files. Reuse existing inodes for CAS files that are already
-		// known from other sandboxes, so the kernel's page cache and
-		// passthrough backing ID are shared across actions.
+		// Add files. When tracing is disabled, reuse shared inodes so the
+		// kernel's page cache and passthrough backing ID are shared across
+		// actions. When tracing is enabled, create per-sandbox inodes so
+		// each carries the recorder and input-root-relative path.
 		for _, f := range dir.Files {
 			casPath := cas.Path(f.Digest)
-			newInode := dirInode.NewPersistentInode(ctx, &casFile{
-				pool:    &r.fdPool,
-				casPath: casPath,
-				attr: fuse.Attr{
-					Mode:      uint32(f.UnixMode),
-					Size:      uint64(f.Digest.Size),
-					Owner:     fuseOwner,
-					Mtime:     uint64(f.Mtime.Unix()),
-					Mtimensec: uint32(f.Mtime.Nanosecond()),
-				},
-			}, fs.StableAttr{Mode: syscall.S_IFREG})
-			// Use LoadOrStore to avoid a TOCTOU race: if another
-			// goroutine already cached an inode for this CAS path,
-			// reuse it so the kernel shares page cache and passthrough
-			// backing ID across sandboxes.
-			actual, _ := r.fileInodes.LoadOrStore(casPath, newInode)
-			dirInode.AddChild(f.Name, actual.(*fs.Inode), true)
+			if recorder != nil {
+				fileInode := dirInode.NewPersistentInode(ctx, &casFile{
+					pool:      &r.fdPool,
+					casPath:   casPath,
+					recorder:  recorder,
+					inputPath: path.Join(trieDir, f.Name),
+					attr: fuse.Attr{
+						Mode:      uint32(f.UnixMode),
+						Size:      uint64(f.Digest.Size),
+						Owner:     fuseOwner,
+						Mtime:     uint64(f.Mtime.Unix()),
+						Mtimensec: uint32(f.Mtime.Nanosecond()),
+					},
+				}, fs.StableAttr{Mode: syscall.S_IFREG})
+				dirInode.AddChild(f.Name, fileInode, true)
+			} else {
+				newInode := dirInode.NewPersistentInode(ctx, &casFile{
+					pool:    &r.fdPool,
+					casPath: casPath,
+					attr: fuse.Attr{
+						Mode:      uint32(f.UnixMode),
+						Size:      uint64(f.Digest.Size),
+						Owner:     fuseOwner,
+						Mtime:     uint64(f.Mtime.Unix()),
+						Mtimensec: uint32(f.Mtime.Nanosecond()),
+					},
+				}, fs.StableAttr{Mode: syscall.S_IFREG})
+				// Use LoadOrStore to avoid a TOCTOU race: if another
+				// goroutine already cached an inode for this CAS path,
+				// reuse it so the kernel shares page cache and passthrough
+				// backing ID across sandboxes.
+				actual, _ := r.fileInodes.LoadOrStore(casPath, newInode)
+				dirInode.AddChild(f.Name, actual.(*fs.Inode), true)
+			}
 		}
 
 		// Add symlinks.
@@ -209,11 +241,9 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 		// Create subdirectory inodes. Their attributes will be updated when
 		// the trie walk visits them (parent directories are always visited
 		// before children due to lexicographic ordering with trailing slashes).
-		// Child keys must match trie key construction: filepath.Join(parent, name) + "/".
 		// Reuse existing children from shared inodes (via dirInodes cache).
-		parentName := strings.TrimSuffix(path, "/")
 		for _, sd := range dir.Dirs {
-			childKey := filepath.Join(parentName, sd) + "/"
+			childKey := path.Join(trieDir, sd) + "/"
 			if existing := dirInode.GetChild(sd); existing != nil {
 				inodes[childKey] = existing
 			} else {
@@ -224,7 +254,9 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 		}
 
 		// Cache this directory subtree for reuse by future sandboxes.
-		if digestKey != "" && dirInode != sandboxInode {
+		// When tracing, don't cache: the subtree contains per-sandbox
+		// file inodes with recorders that must not be reused.
+		if recorder == nil && digestKey != "" && dirInode != sandboxInode {
 			r.dirInodes.Store(digestKey, dirInode)
 		}
 
@@ -306,6 +338,9 @@ type casFile struct {
 	pool    *fdPool
 	casPath string
 	attr    fuse.Attr
+	// When non-nil, Open calls are recorded for input tracing.
+	recorder  *AccessRecorder
+	inputPath string // path relative to input root, e.g. "src/hello.cc"
 }
 
 var _ = (fs.NodeGetattrer)((*casFile)(nil))
@@ -317,6 +352,9 @@ func (f *casFile) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrO
 }
 
 func (f *casFile) Open(ctx context.Context, flags uint32) (fs.FileHandle, uint32, syscall.Errno) {
+	if f.recorder != nil {
+		f.recorder.Record(f.inputPath)
+	}
 	fd, err := f.pool.acquire(f.casPath)
 	if err != nil {
 		return nil, 0, fs.ToErrno(err)

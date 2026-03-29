@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"sync"
 	"syscall"
 	"testing"
 
@@ -36,13 +37,13 @@ func buildTestTrie(t *testing.T, cas *blobstore.ContentAddressableStorage) *mode
 		t.Fatalf("cas.Put: %v", err)
 	}
 
-	// Build the trie.  Keys match treeToTrie conventions: root is ".//"
-	// (dirNode.Name "./" + trailing "/"), children are "name/" without "./" prefix
-	// because filepath.Join("./", "name") cleans to just "name".
+	// Build the trie.  Keys match treeToTrie conventions: root is "./"
+	// (dirNode.Name "." + trailing "/"), children are "name/" without "./" prefix
+	// because filepath.Join(".", "name") cleans to just "name".
 	txn := iradix.New[*model.KajiyaDirectory]().Txn()
 
 	// Root directory: lists subdirs "src" and "out", declares no outputs.
-	txn.Insert([]byte(".//"), &model.KajiyaDirectory{
+	txn.Insert([]byte("./"), &model.KajiyaDirectory{
 		Dirs:     []string{"src", "out"},
 		UnixMode: 0755,
 	})
@@ -313,4 +314,75 @@ func TestFuseSandboxDirLayout(t *testing.T) {
 	// Verify the file's digest matches what we stored.
 	wantDigest := digest.FromBlob(data)
 	t.Logf("source file digest: %s/%d", wantDigest.Hash, wantDigest.Size)
+}
+
+// TestFuseConcurrentRegisterSandbox verifies that registering and
+// unregistering multiple sandboxes concurrently is safe and correct.
+func TestFuseConcurrentRegisterSandbox(t *testing.T) {
+	if _, err := exec.LookPath("fusermount3"); err != nil {
+		t.Skip("fusermount3 not found in PATH")
+	}
+
+	ctx := context.Background()
+	casDir := t.TempDir()
+	cas, err := blobstore.New(ctx, casDir, false)
+	if err != nil {
+		t.Fatalf("blobstore.New: %v", err)
+	}
+
+	fuseMountpoint := t.TempDir()
+	root, server, err := MountCASFS(fuseMountpoint)
+	if err != nil {
+		t.Fatalf("MountCASFS: %v", err)
+	}
+	t.Cleanup(func() {
+		root.Close()
+		server.Unmount()
+	})
+
+	trie := buildTestTrie(t, cas)
+
+	const numSandboxes = 20
+	var wg sync.WaitGroup
+	errs := make([]error, numSandboxes)
+
+	// Register all sandboxes concurrently.
+	for i := range numSandboxes {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			sandboxID := fmt.Sprintf("concurrent-%d", i)
+			lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint)
+			if err != nil {
+				errs[i] = fmt.Errorf("RegisterSandbox(%s): %v", sandboxID, err)
+				return
+			}
+			// Verify the sandbox's files are accessible.
+			data, err := os.ReadFile(filepath.Join(lowerDir, "src", "hello.cc"))
+			if err != nil {
+				errs[i] = fmt.Errorf("ReadFile(%s): %v", sandboxID, err)
+				return
+			}
+			if got, want := string(data), "int main() { return 0; }\n"; got != want {
+				errs[i] = fmt.Errorf("sandbox %s: content = %q, want %q", sandboxID, got, want)
+			}
+		}()
+	}
+	wg.Wait()
+
+	for _, err := range errs {
+		if err != nil {
+			t.Error(err)
+		}
+	}
+
+	// Unregister all sandboxes concurrently.
+	for i := range numSandboxes {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			root.UnregisterSandbox(fmt.Sprintf("concurrent-%d", i))
+		}()
+	}
+	wg.Wait()
 }

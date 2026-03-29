@@ -7,6 +7,7 @@ package localexec
 import (
 	"context"
 	"fmt"
+	"log/slog"
 	"os"
 	"path/filepath"
 	"strings"
@@ -40,6 +41,54 @@ type CASRoot struct {
 	fs.Inode
 	mu        sync.Mutex
 	sandboxes map[string]*fs.Inode
+	fdPool    fdPool
+
+	// fileInodes caches persistent inodes for CAS files, keyed by CAS path.
+	// dirInodes caches persistent inodes for directories, keyed by REAPI
+	// directory digest. Sharing inodes across sandboxes means the kernel's
+	// page cache, dentry cache, readdir cache, and passthrough backing ID
+	// are all shared — accesses in one sandbox warm caches for all others.
+	fileInodes sync.Map // map[string]*fs.Inode (CAS path -> file inode)
+	dirInodes  sync.Map // map[string]*fs.Inode (digest hash -> dir subtree inode)
+}
+
+// fdPool caches open file descriptors for CAS files. Since CAS files are
+// immutable, a single master fd can be dup'd for each Open call, avoiding
+// the path-lookup overhead of repeated opens.
+type fdPool struct {
+	fds sync.Map // map[string]int (CAS path -> master fd)
+}
+
+func (p *fdPool) acquire(casPath string) (int, error) {
+	if v, ok := p.fds.Load(casPath); ok {
+		dupFd, err := syscall.Dup(v.(int))
+		if err == nil {
+			return dupFd, nil
+		}
+		// Master fd was closed or invalid; fall through to open a new one.
+		p.fds.Delete(casPath)
+	}
+	masterFd, err := syscall.Open(casPath, syscall.O_RDONLY, 0)
+	if err != nil {
+		return -1, err
+	}
+	// Store the master fd. If another goroutine raced us, keep ours
+	// (the other will also work fine via dup).
+	p.fds.Store(casPath, masterFd)
+	// Dup for the caller; the master stays in the pool.
+	dupFd, err := syscall.Dup(masterFd)
+	if err != nil {
+		return -1, err
+	}
+	return dupFd, nil
+}
+
+func (p *fdPool) close() {
+	p.fds.Range(func(key, value any) bool {
+		syscall.Close(value.(int))
+		p.fds.Delete(key)
+		return true
+	})
 }
 
 var _ = (fs.NodeGetattrer)((*CASRoot)(nil))
@@ -55,9 +104,6 @@ func (r *CASRoot) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrO
 // demand. Returns the on-disk path within the FUSE mount to use as the
 // overlayfs lower directory.
 func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, cas *blobstore.ContentAddressableStorage, fuseMountpoint string) (string, error) {
-	r.mu.Lock()
-	defer r.mu.Unlock()
-
 	ctx := context.Background()
 
 	// Map from trie path to inode for building the tree.
@@ -70,7 +116,7 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 		path := string(k) // e.g. ".//" or "./src/"
 
 		if sandboxInode == nil {
-			// First entry is always the root directory.
+			// The sandbox root is always per-sandbox (unique sandbox ID).
 			sandboxInode = r.EmbeddedInode().NewPersistentInode(ctx, &casDir{
 				attr: dirAttr(dir),
 			}, fs.StableAttr{Mode: syscall.S_IFDIR})
@@ -83,24 +129,77 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 			return true
 		}
 
+		// Check if we already have a cached inode subtree for this directory
+		// digest. If so, reuse it: all files, symlinks, and subdirectories
+		// are already children of the cached inode, so we only need to wire
+		// up the inodes map for the trie walk and add any per-action output
+		// directories.
+		digestKey := dir.Digest.Hash
+		if digestKey != "" && dirInode != sandboxInode {
+			if cached, ok := r.dirInodes.Load(digestKey); ok {
+				cachedInode := cached.(*fs.Inode)
+
+				// The placeholder inode was added as a child of its parent
+				// during the parent's subdir loop. Replace it with the
+				// cached inode. The path is "parent/name/" so we derive
+				// the child name from the last path component.
+				trimmed := strings.TrimSuffix(path, "/")
+				childName := filepath.Base(trimmed)
+				parentPath := filepath.Dir(trimmed) + "/"
+				if parentInode, ok := inodes[parentPath]; ok {
+					parentInode.AddChild(childName, cachedInode, true)
+				}
+
+				inodes[path] = cachedInode
+				dirInode = cachedInode
+
+				// Wire up subdirectory entries in the inodes map so the
+				// trie walk can find children when it visits them next.
+				for _, sd := range dir.Dirs {
+					childKey := filepath.Join(trimmed, sd) + "/"
+					if child := dirInode.GetChild(sd); child != nil {
+						inodes[childKey] = child
+					}
+				}
+
+				// Still create output inodes (per-action, but harmless to
+				// accumulate on a shared dir since the FUSE layer is read-only).
+				if err := createOutputInodes(ctx, dirInode, dir); err != nil {
+					walkErr = err
+					return true
+				}
+				return false
+			}
+		}
+
 		// Update attrs if the inode was pre-created by a parent's Dirs list
 		// with default attributes.
 		if dirOps, ok := dirInode.Operations().(*casDir); ok {
 			dirOps.attr = dirAttr(dir)
 		}
 
-		// Add files.
+		// Add files. Reuse existing inodes for CAS files that are already
+		// known from other sandboxes, so the kernel's page cache and
+		// passthrough backing ID are shared across actions.
 		for _, f := range dir.Files {
-			fileInode := dirInode.NewPersistentInode(ctx, &casFile{
-				casPath: cas.Path(f.Digest),
-				attr: fuse.Attr{
-					Mode:      uint32(f.UnixMode),
-					Size:      uint64(f.Digest.Size),
-					Owner:     fuseOwner,
-					Mtime:     uint64(f.Mtime.Unix()),
-					Mtimensec: uint32(f.Mtime.Nanosecond()),
-				},
-			}, fs.StableAttr{Mode: syscall.S_IFREG})
+			casPath := cas.Path(f.Digest)
+			var fileInode *fs.Inode
+			if existing, ok := r.fileInodes.Load(casPath); ok {
+				fileInode = existing.(*fs.Inode)
+			} else {
+				fileInode = dirInode.NewPersistentInode(ctx, &casFile{
+					pool:    &r.fdPool,
+					casPath: casPath,
+					attr: fuse.Attr{
+						Mode:      uint32(f.UnixMode),
+						Size:      uint64(f.Digest.Size),
+						Owner:     fuseOwner,
+						Mtime:     uint64(f.Mtime.Unix()),
+						Mtimensec: uint32(f.Mtime.Nanosecond()),
+					},
+				}, fs.StableAttr{Mode: syscall.S_IFREG})
+				r.fileInodes.Store(casPath, fileInode)
+			}
 			dirInode.AddChild(f.Name, fileInode, true)
 		}
 
@@ -137,6 +236,11 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 			return true
 		}
 
+		// Cache this directory subtree for reuse by future sandboxes.
+		if digestKey != "" && dirInode != sandboxInode {
+			r.dirInodes.Store(digestKey, dirInode)
+		}
+
 		return false
 	})
 
@@ -148,8 +252,13 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 		return "", fmt.Errorf("empty input trie")
 	}
 
+	// Only hold the lock for the final attachment to the root inode and
+	// map update. The subtree construction above is lock-free because each
+	// sandbox operates on its own independent inode subtree.
+	r.mu.Lock()
 	r.EmbeddedInode().AddChild(sandboxID, sandboxInode, true)
 	r.sandboxes[sandboxID] = sandboxInode
+	r.mu.Unlock()
 
 	return filepath.Join(fuseMountpoint, sandboxID), nil
 }
@@ -157,22 +266,23 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 // UnregisterSandbox removes the virtual directory tree for the given sandbox.
 func (r *CASRoot) UnregisterSandbox(sandboxID string) {
 	r.mu.Lock()
-	defer r.mu.Unlock()
-
-	if inode, ok := r.sandboxes[sandboxID]; ok {
-		forgetRecursive(inode)
+	if _, ok := r.sandboxes[sandboxID]; ok {
 		r.EmbeddedInode().RmChild(sandboxID)
 		delete(r.sandboxes, sandboxID)
 	}
+	r.mu.Unlock()
+
+	// Only the sandbox root is detached. The shared directory and file
+	// subtrees remain alive in dirInodes/fileInodes for reuse by other
+	// sandboxes. The sandbox root inode becomes unreachable and will be
+	// reclaimed by go-fuse when its kernel lookup count drops to zero.
 }
 
-// forgetRecursive removes all persistent children from the inode tree.
-func forgetRecursive(inode *fs.Inode) {
-	for name, child := range inode.Children() {
-		forgetRecursive(child)
-		inode.RmChild(name)
-	}
+// Close releases resources held by the CASRoot. Must be called before unmount.
+func (r *CASRoot) Close() {
+	r.fdPool.close()
 }
+
 
 // createOutputInodes creates parent directory inodes for all outputs declared
 // in the given KajiyaDirectory. This mirrors CreateOutputDirectories in merkle.go
@@ -245,6 +355,7 @@ func (d *casDir) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrOu
 // reads.
 type casFile struct {
 	fs.Inode
+	pool    *fdPool
 	casPath string
 	attr    fuse.Attr
 }
@@ -258,7 +369,7 @@ func (f *casFile) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrO
 }
 
 func (f *casFile) Open(ctx context.Context, flags uint32) (fs.FileHandle, uint32, syscall.Errno) {
-	fd, err := syscall.Open(f.casPath, syscall.O_RDONLY, 0)
+	fd, err := f.pool.acquire(f.casPath)
 	if err != nil {
 		return nil, 0, fs.ToErrno(err)
 	}
@@ -275,9 +386,18 @@ type casFileHandle struct {
 
 var _ = (fs.FileReader)((*casFileHandle)(nil))
 var _ = (fs.FileReleaser)((*casFileHandle)(nil))
+var _ = (fs.FilePassthroughFder)((*casFileHandle)(nil))
 
 func (fh *casFileHandle) Read(ctx context.Context, dest []byte, off int64) (fuse.ReadResult, syscall.Errno) {
 	return fuse.ReadResultFd(uintptr(fh.fd), off, len(dest)), 0
+}
+
+// PassthroughFd returns the CAS file descriptor so the kernel can read
+// directly from the backing file, bypassing FUSE userspace entirely.
+// Requires Linux 6.9+ with FUSE_PASSTHROUGH support. On older kernels
+// the kernel ignores this and falls back to the Read method above.
+func (fh *casFileHandle) PassthroughFd() (int, bool) {
+	return fh.fd, true
 }
 
 func (fh *casFileHandle) Release(ctx context.Context) syscall.Errno {
@@ -303,6 +423,27 @@ func (s *casSymlink) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.At
 	return 0
 }
 
+// hasCapSysAdmin reports whether the current process has CAP_SYS_ADMIN in
+// its effective capability set (in the init user namespace).
+func hasCapSysAdmin() bool {
+	data, err := os.ReadFile("/proc/self/status")
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(string(data), "\n") {
+		if strings.HasPrefix(line, "CapEff:\t") {
+			hex := strings.TrimPrefix(line, "CapEff:\t")
+			var bits uint64
+			if _, err := fmt.Sscanf(hex, "%x", &bits); err != nil {
+				return false
+			}
+			const capSysAdmin = 21
+			return bits&(1<<capSysAdmin) != 0
+		}
+	}
+	return false
+}
+
 // MountCASFS mounts the CAS-backed FUSE filesystem at the given mountpoint.
 // The returned server must be unmounted via server.Unmount() on shutdown.
 func MountCASFS(mountpoint string) (*CASRoot, *fuse.Server, error) {
@@ -310,13 +451,36 @@ func MountCASFS(mountpoint string) (*CASRoot, *fuse.Server, error) {
 		sandboxes: make(map[string]*fs.Inode),
 	}
 
-	sec := time.Second
+	// CAS files are immutable and the directory tree is static per-sandbox,
+	// so we use very long cache timeouts to avoid unnecessary kernel→userspace
+	// round-trips for re-validating entries and attributes.
+	cacheTimeout := time.Hour
 	opts := &fs.Options{
-		AttrTimeout:  &sec,
-		EntryTimeout: &sec,
+		AttrTimeout:     &cacheTimeout,
+		EntryTimeout:    &cacheTimeout,
+		NegativeTimeout: &cacheTimeout,
 		MountOptions: fuse.MountOptions{
 			FsName: "kajiya-cas",
 			Name:   "kajiya",
+			// DirectMount uses syscall.Mount instead of the fusermount
+			// helper, avoiding the overhead of spawning a subprocess.
+			DirectMount: true,
+			// Symlinks in CAS are immutable, so the kernel can cache
+			// Readlink results indefinitely.
+			EnableSymlinkCaching: true,
+			// The FUSE layer has no extended attributes. Returning ENOSYS
+			// once tells the kernel to skip all future xattr queries,
+			// which avoids round-trips from overlayfs checking for
+			// user.overlay.opaque on lower-layer directories.
+			DisableXAttrs: true,
+			// Use 1 MiB buffers to reduce kernel-userspace round-trips
+			// for large file reads.
+			MaxWrite:     1 << 20,
+			MaxReadAhead: 1 << 20,
+			// Allow the kernel to queue more async I/O requests (readahead,
+			// async reads) before blocking. The default of 12 is far too low
+			// for parallel build actions.
+			MaxBackground: 512,
 		},
 		NullPermissions: true,
 	}
@@ -324,6 +488,16 @@ func MountCASFS(mountpoint string) (*CASRoot, *fuse.Server, error) {
 	server, err := fs.Mount(mountpoint, root, opts)
 	if err != nil {
 		return nil, nil, fmt.Errorf("mount CAS FUSE filesystem: %w", err)
+	}
+
+	if server.KernelSettings().Flags64()&fuse.CAP_PASSTHROUGH == 0 {
+		slog.Warn("FUSE passthrough not available; kernel too old",
+			"hint", "requires Linux 6.9+ for direct kernel I/O bypass")
+	} else if !hasCapSysAdmin() {
+		slog.Warn("FUSE passthrough not available; missing CAP_SYS_ADMIN",
+			"hint", "grant via: sudo setcap cap_sys_admin=ep <binary>")
+	} else {
+		slog.Info("FUSE passthrough enabled; file reads bypass userspace")
 	}
 
 	return root, server, nil

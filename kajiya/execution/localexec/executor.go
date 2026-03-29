@@ -149,6 +149,7 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 // Close cleans up resources held by the Executor. Must be called on shutdown.
 func (e *Executor) Close() error {
 	if e.fuseServer != nil {
+		e.fuseRoot.Close()
 		if err := e.fuseServer.Unmount(); err != nil {
 			return fmt.Errorf("failed to unmount CAS FUSE filesystem: %w", err)
 		}
@@ -310,10 +311,14 @@ func (e *Executor) executeCommand(sb *Sandbox, action *model.Action) (*repb.Acti
 	var args []string
 
 	if e.nsjailPath != "" {
-		// Prepare the container image for the action.
-		imageDir, err := e.images.FetchImage(action.ContainerImage)
-		if err != nil {
-			return nil, fmt.Errorf("failed to fetch container image: %w", err)
+		// Prepare the container image for the action, if one is specified.
+		var imageDir string
+		if action.ContainerImage != "" {
+			var err error
+			imageDir, err = e.images.FetchImage(action.ContainerImage)
+			if err != nil {
+				return nil, fmt.Errorf("failed to fetch container image: %w", err)
+			}
 		}
 
 		// If nsjail is available, we use it to sandbox the command.

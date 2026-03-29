@@ -127,6 +127,7 @@ func (sb *Sandbox) Prepare(action *model.Action) (err error) {
 		if err != nil {
 			return fmt.Errorf("failed to register sandbox with FUSE: %w", err)
 		}
+
 	}
 
 	// FuseFS handles the entire input tree via FUSE inodes, so we skip
@@ -285,8 +286,11 @@ func (sb *Sandbox) UploadOutputs(action *model.Action, actionResult *repb.Action
 			lfi, err = os.Lstat(fullPath)
 			if err != nil {
 				if errors.Is(err, fs.ErrNotExist) {
-					// Ignore non-existing output files.
-					slog.Warn("ignoring missing output", "path", fullPath)
+					// Ignore non-existing output files. Suppress the log for
+					// clang-crashreports, which is almost never present.
+					if filepath.Base(outputPath.Name) != "clang-crashreports" {
+						slog.Warn("ignoring missing output", "path", fullPath)
+					}
 					err = nil
 					continue
 				}

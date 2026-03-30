@@ -995,6 +995,66 @@ func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []string)
 	return availables
 }
 
+// resolveSymlinkChain follows a symlink chain that escapes root,
+// resolving through external targets (e.g. ../.cipd/pkgs/..),
+// and returns a merkletree.Entry with the final resolved data.
+func (hfs *HashFS) resolveSymlinkChain(ctx context.Context, root, fname string, e *entry, d digest.Digest) (merkletree.Entry, error) {
+	data := digest.NewData(e.src, d)
+	isExecutable := e.mode&0111 != 0
+	target := e.target
+	if target != "" {
+		name := filepath.Join(root, fname)
+		elink := e
+		for range maxSymlinks {
+			tname := makeFullpath(filepath.Dir(name), elink.target)
+			if log.V(1) {
+				clog.Infof(ctx, "symlink %s -> %s", name, tname)
+			}
+			if strings.HasPrefix(tname, root+"/") {
+				break
+			}
+			// symlink to out of exec root (e.g. ../.cipd/pkgs/..)
+			name = tname
+			var ok bool
+			elink, _, _, ok = hfs.directory.lookup(ctx, name)
+			if ok {
+				if log.V(2) {
+					clog.Infof(ctx, "tree cache hit %s", name)
+				}
+			} else {
+				elink = newLocalEntry()
+				elink.init(ctx, name, hfs.executables, hfs.OS)
+				if log.V(1) {
+					clog.Infof(ctx, "tree new entry %s", name)
+				}
+				var err error
+				elink, err = hfs.directory.store(ctx, name, elink)
+				if err != nil {
+					return merkletree.Entry{}, err
+				}
+				hfs.digester.lazyCompute(ctx, name, elink)
+			}
+			if elink.err != nil || !elink.isSymlink() {
+				break
+			}
+		}
+		if e != elink {
+			clog.Infof(ctx, "resolve symlink %s to %s", fname, name)
+			target = elink.target
+			hfs.digester.compute(ctx, name, elink)
+			d := elink.digest()
+			data = digest.NewData(elink.src, d)
+			isExecutable = elink.mode&0111 != 0
+		}
+	}
+	return merkletree.Entry{
+		Name:         fname,
+		Data:         data,
+		IsExecutable: isExecutable,
+		Target:       target,
+	}, nil
+}
+
 // Entries gets merkletree entries for inputs at root.
 // it won't return entries symlink escaped from root.
 // root can be an empty string "" when inputs are absolute paths.
@@ -1067,62 +1127,11 @@ func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([
 			}
 			continue
 		}
-		data := digest.NewData(e.src, d)
-		isExecutable := e.mode&0111 != 0
-		target := e.target
-		if target != "" {
-			var tname string
-			name := filepath.Join(root, fname)
-			elink := e
-			for range maxSymlinks {
-				tname = makeFullpath(filepath.Dir(name), elink.target)
-				if log.V(1) {
-					clog.Infof(ctx, "symlink %s -> %s", name, tname)
-				}
-				if strings.HasPrefix(tname, root+"/") {
-					break
-				}
-				// symlink to out of exec root (e.g. ../.cipd/pkgs/..)
-				name = tname
-				tname = ""
-				var ok bool
-				elink, _, _, ok = hfs.directory.lookup(ctx, name)
-				if ok {
-					if log.V(2) {
-						clog.Infof(ctx, "tree cache hit %s", name)
-					}
-				} else {
-					elink = newLocalEntry()
-					elink.init(ctx, name, hfs.executables, hfs.OS)
-					if log.V(1) {
-						clog.Infof(ctx, "tree new entry %s", name)
-					}
-					var err error
-					elink, err = hfs.directory.store(ctx, name, elink)
-					if err != nil {
-						return nil, err
-					}
-					hfs.digester.lazyCompute(ctx, name, elink)
-				}
-				if elink.err != nil || !elink.isSymlink() {
-					break
-				}
-			}
-			if e != elink {
-				clog.Infof(ctx, "resolve symlink %s to %s", fname, name)
-				target = elink.target
-				hfs.digester.compute(ctx, name, elink)
-				d := elink.digest()
-				data = digest.NewData(elink.src, d)
-				isExecutable = elink.mode&0111 != 0
-			}
+		me, err := hfs.resolveSymlinkChain(ctx, root, fname, e, d)
+		if err != nil {
+			return nil, err
 		}
-		entries = append(entries, merkletree.Entry{
-			Name:         fname,
-			Data:         data,
-			IsExecutable: isExecutable,
-			Target:       target,
-		})
+		entries = append(entries, me)
 	}
 	return entries, nil
 }

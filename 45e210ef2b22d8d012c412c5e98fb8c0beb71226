@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9a2db51e_ecbdeb38",
+        "filename": "siso/toolsupport/ninjautil/chunk_parser.go",
+        "patchSetId": 18
+      },
+      "lineNbr": 396,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-03-31T04:45:02Z",
+      "side": 1,
+      "message": "alternatively maps.Clone\nhttps://pkg.go.dev/maps#Clone",
+      "revId": "45e210ef2b22d8d012c412c5e98fb8c0beb71226",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

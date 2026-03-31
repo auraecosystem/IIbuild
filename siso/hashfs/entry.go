@@ -326,6 +326,27 @@ func (e *entry) getDir() *directory {
 	return e.directory
 }
 
+// applyUpdateMetadata sets the metadata fields from an UpdateEntry.
+// Does not set e.mode. Callers that reuse an existing entry should
+// set it explicitly; callers that reinit from disk get it from init().
+func (e *entry) applyUpdateMetadata(ent UpdateEntry) {
+	e.mu.Lock()
+	defer e.mu.Unlock()
+	e.mtime = ent.ModTime
+	e.cmdhash = ent.CmdHash
+	e.edgehash = ent.EdgeHash
+	e.action = ent.Action
+	e.local = ent.IsLocal
+	e.updatedTime = ent.UpdatedTime
+	e.isChanged = ent.IsChanged
+	e.entryErrLogged.Store(false)
+}
+
+// isDirectory returns whether the entry is a directory.
+func (e *entry) isDirectory() bool {
+	return e.directory != nil
+}
+
 // isSymlink returns whether the entry is a symlink.
 func (e *entry) isSymlink() bool {
 	return e.target != ""
@@ -353,7 +374,7 @@ func (e *entry) flush(ctx context.Context, fname string, osfs *osfs.OSFS, timeou
 	switch {
 	case errors.Is(err, fs.ErrNotExist):
 		return e.flushRemove(ctx, fname, osfs)
-	case e.directory != nil:
+	case e.isDirectory():
 		return e.flushDir(ctx, fname, osfs)
 	case e.isSymlink():
 		return e.flushSymlink(ctx, fname, osfs)

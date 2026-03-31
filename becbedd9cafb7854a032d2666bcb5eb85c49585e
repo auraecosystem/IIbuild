@@ -22,6 +22,30 @@
       },
       "revId": "becbedd9cafb7854a032d2666bcb5eb85c49585e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d42360e1_90821172",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 298,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-03-31T08:42:39Z",
+      "side": 1,
+      "message": "Nope, if you do that then `part` is only recognized as the interface and not actual concrete type instead unfortunately",
+      "parentUuid": "2c1acc72_4897640b",
+      "range": {
+        "startLine": 298,
+        "startChar": 11,
+        "endLine": 298,
+        "endChar": 23
+      },
+      "revId": "becbedd9cafb7854a032d2666bcb5eb85c49585e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

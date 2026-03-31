@@ -16,6 +16,24 @@
       "message": "alternatively maps.Clone\nhttps://pkg.go.dev/maps#Clone",
       "revId": "45e210ef2b22d8d012c412c5e98fb8c0beb71226",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "63dc33d4_1cec6cee",
+        "filename": "siso/toolsupport/ninjautil/chunk_parser.go",
+        "patchSetId": 18
+      },
+      "lineNbr": 396,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-03-31T05:37:34Z",
+      "side": 1,
+      "message": "Thanks, good idea!",
+      "parentUuid": "9a2db51e_ecbdeb38",
+      "revId": "45e210ef2b22d8d012c412c5e98fb8c0beb71226",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

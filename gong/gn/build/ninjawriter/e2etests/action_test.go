@@ -110,3 +110,36 @@ build phony/multi_output: phony obj/gen/output1.txt obj/gen/output2.txt
 		},
 	)
 }
+
+func TestAction_Substitutions(t *testing.T) {
+	runTest(t, map[string]string{
+		"build/BUILDCONFIG.gn": `
+set_default_toolchain("//:tc")`,
+		"BUILD.gn": `
+toolchain("tc") {
+  tool("stamp") { command = "touch {{output}}" }
+}
+
+action("my_action") {
+  script = "foo.py"
+  sources = [ "input.txt" ]
+  args = [ "--in={{source}}", "--out={{target_output_name}}" ]
+  outputs = [ "gen/foo.out" ]
+}
+`,
+		"input.txt": "",
+	}, map[string]string{
+		"toolchain.ninja": `
+rule stamp
+  command = touch ${out}
+
+rule ___my_action____tc__rule
+  command = /path/to/my/python ../../foo.py --in=${in} --out=${target_output_name}
+  description = ACTION //:my_action(//:tc)
+  restat = 1
+
+build obj/gen/foo.out: ___my_action____tc__rule | ../../foo.py ../../input.txt
+build phony/my_action: phony obj/gen/foo.out
+`,
+	})
+}

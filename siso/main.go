@@ -22,6 +22,7 @@ import (
 
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/hashfs/osfs"
+	"go.chromium.org/build/siso/rcfile"
 	"go.chromium.org/build/siso/subcmd/auth"
 	"go.chromium.org/build/siso/subcmd/collector"
 	"go.chromium.org/build/siso/subcmd/fetch"
@@ -111,6 +112,30 @@ Use "siso flags" to display all flags.
 
 	var printVersion bool
 	flag.BoolVar(&printVersion, "version", false, "print version")
+
+	// RC file control flags. Registered so flag.Parse() accepts them;
+	// actual values are extracted by rcfile.PreScan before flag.Parse().
+	flag.String("sisorc", "", "path to .sisorc file (can be specified multiple times)")
+	flag.Bool("nosystem_rc", false, "skip system RC file (/etc/sisorc)")
+	flag.Bool("nouser_rc", false, "skip user RC file (~/.sisorc)")
+	flag.Bool("noproject_rc", false, "skip project RC file (<exec_root>/.sisorc)")
+
+	// Pre-scan args for RC control flags before flag.Parse().
+	preScan := rcfile.PreScan(os.Args[1:], flag.CommandLine)
+
+	// Load RC files and inject startup args into os.Args.
+	rcConfig, err := rcfile.Load(preScan)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error loading .sisorc: %v\n", err)
+		os.Exit(1)
+	}
+	if startupArgs := rcConfig.StartupArgs(); len(startupArgs) > 0 {
+		newArgs := make([]string, 0, 1+len(startupArgs)+len(os.Args)-1)
+		newArgs = append(newArgs, os.Args[0])
+		newArgs = append(newArgs, startupArgs...)
+		newArgs = append(newArgs, os.Args[1:]...)
+		os.Args = newArgs
+	}
 
 	// set stderrthreshold to FATAL by default
 	// but could be overridden by command line by flag.Parse later.
@@ -278,5 +303,50 @@ Use "siso flags" to display all flags.
 	subcommands.Register(subcommands.HelpCommand(), "command-help")
 	subcommands.Register(version.Cmd(versionStr), "command-help")
 
-	return int(subcommands.Execute(ctx))
+	return int(executeWithRC(ctx, rcConfig))
+}
+
+// executeWithRC replicates the behavior of subcommands.Execute but injects
+// RC file arguments between flag registration (SetFlags) and parsing (Parse).
+// This allows .sisorc entries to be overridden by command-line flags.
+func executeWithRC(ctx context.Context, rcConfig *rcfile.Config) subcommands.ExitStatus {
+	if flag.NArg() < 1 {
+		flag.Usage()
+		return subcommands.ExitUsageError
+	}
+
+	name := flag.Arg(0)
+
+	var found subcommands.Command
+	subcommands.DefaultCommander.VisitCommands(func(_ *subcommands.CommandGroup, cmd subcommands.Command) {
+		if cmd.Name() == name {
+			found = cmd
+		}
+	})
+	if found == nil {
+		flag.Usage()
+		return subcommands.ExitUsageError
+	}
+
+	f := flag.NewFlagSet(name, flag.ContinueOnError)
+	f.Usage = func() {
+		subcommands.DefaultCommander.ExplainCommand(os.Stderr, found)
+	}
+	found.SetFlags(f)
+
+	// Prepend RC file args before CLI args so CLI flags override via last-wins.
+	rcArgs, err := rcConfig.CommandArgs(name, f)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "error in .sisorc: %v\n", err)
+		return subcommands.ExitUsageError
+	}
+	cliArgs := flag.Args()[1:]
+	allArgs := make([]string, 0, len(rcArgs)+len(cliArgs))
+	allArgs = append(allArgs, rcArgs...)
+	allArgs = append(allArgs, cliArgs...)
+
+	if f.Parse(allArgs) != nil {
+		return subcommands.ExitUsageError
+	}
+	return found.Execute(ctx, f)
 }

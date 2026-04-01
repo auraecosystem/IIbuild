@@ -5,6 +5,7 @@
 package ninja
 
 import (
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"errors"
@@ -20,6 +21,7 @@ import (
 	"time"
 
 	log "github.com/golang/glog"
+	"github.com/klauspost/compress/zstd"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 
@@ -157,8 +159,20 @@ func (c *Command) glogFilename() string {
 	return filepath.Join(c.logDir, logFilename)
 }
 
-func rotateFiles(ctx context.Context, fname string) {
+// fileExtension returns the file extension of fname, treating compound
+// extensions like ".json.zst" as a single extension.
+func fileExtension(fname string) string {
 	ext := filepath.Ext(fname)
+	if ext == ".zst" || ext == ".gz" {
+		if inner := filepath.Ext(strings.TrimSuffix(fname, ext)); inner != "" {
+			return inner + ext
+		}
+	}
+	return ext
+}
+
+func rotateFiles(ctx context.Context, fname string) {
+	ext := fileExtension(fname)
 	fnameBase := strings.TrimSuffix(fname, ext)
 
 	oldestFilename := fmt.Sprintf("%s.9%s", fnameBase, ext)
@@ -242,6 +256,42 @@ func (c *Command) logWriter(ctx context.Context, fname string) (io.Writer, func(
 	f, err := os.Create(fname)
 	if err != nil {
 		return nil, func(*error) {}, err
+	}
+	if strings.HasSuffix(fname, ".zst") {
+		zw, err := zstd.NewWriter(f)
+		if err != nil {
+			_ = f.Close()
+			return nil, func(*error) {}, fmt.Errorf("zstd writer for %s: %w", fname, err)
+		}
+		return zw, func(errp *error) {
+			clog.Infof(ctx, "close %s", fname)
+			cerr := zw.Close()
+			if *errp == nil {
+				*errp = cerr
+			}
+			cerr = f.Close()
+			if *errp == nil {
+				*errp = cerr
+			}
+		}, nil
+	}
+	if strings.HasSuffix(fname, ".gz") {
+		gw, err := gzip.NewWriterLevel(f, 3)
+		if err != nil {
+			_ = f.Close()
+			return nil, func(*error) {}, fmt.Errorf("gzip writer for %s: %w", fname, err)
+		}
+		return gw, func(errp *error) {
+			clog.Infof(ctx, "close %s", fname)
+			cerr := gw.Close()
+			if *errp == nil {
+				*errp = cerr
+			}
+			cerr = f.Close()
+			if *errp == nil {
+				*errp = cerr
+			}
+		}, nil
 	}
 	return f, func(errp *error) {
 		clog.Infof(ctx, "close %s", fname)

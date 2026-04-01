@@ -137,7 +137,7 @@ var (
 			return t.Format(time.RFC3339)
 		},
 	}
-	sisoMetricsRe = regexp.MustCompile(`siso_metrics.(\d+).json`)
+	sisoMetricsRe = regexp.MustCompile(`siso_metrics\.(\d+)\.json(?:\.zst|\.gz)?`)
 	sortParamRe   = regexp.MustCompile(`^(?P<sortBy>[a-z]+?)(?P<order>Asc|Dsc)$`)
 )
 

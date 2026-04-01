@@ -6,6 +6,7 @@ package webui
 
 import (
 	"cmp"
+	"compress/gzip"
 	"encoding/json"
 	"errors"
 	"fmt"
@@ -19,6 +20,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/klauspost/compress/zstd"
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
@@ -76,14 +79,83 @@ type aggregateMetric struct {
 	TotalWeightedDuration build.IntervalMetric
 }
 
+// openMaybeCompressed opens a file and wraps it with a decompressor if the
+// filename ends in ".zst" or ".gz". The returned ReadCloser closes both the
+// decompressor and the underlying file.
+func openMaybeCompressed(path string) (io.ReadCloser, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, err
+	}
+	if strings.HasSuffix(path, ".zst") {
+		zr, err := zstd.NewReader(f)
+		if err != nil {
+			f.Close()
+			return nil, fmt.Errorf("zstd reader for %s: %w", path, err)
+		}
+		return &compressedReader{Reader: zr.IOReadCloser(), closers: []io.Closer{zr.IOReadCloser(), f}}, nil
+	}
+	if strings.HasSuffix(path, ".gz") {
+		gr, err := gzip.NewReader(f)
+		if err != nil {
+			f.Close()
+			return nil, fmt.Errorf("gzip reader for %s: %w", path, err)
+		}
+		return &compressedReader{Reader: gr, closers: []io.Closer{gr, f}}, nil
+	}
+	return f, nil
+}
+
+type compressedReader struct {
+	io.Reader
+	closers []io.Closer
+}
+
+func (c *compressedReader) Close() error {
+	var errs []error
+	for _, cl := range c.closers {
+		if err := cl.Close(); err != nil {
+			errs = append(errs, err)
+		}
+	}
+	return errors.Join(errs...)
+}
+
+// findFile looks for path on disk. If not found, it tries toggling
+// compression suffixes (".zst", ".gz") for backward compatibility.
+func findFile(path string) string {
+	if _, err := os.Stat(path); err == nil {
+		return path
+	}
+	// Strip any known compression extension to get the base path.
+	base := path
+	for _, ext := range []string{".zst", ".gz"} {
+		if b, ok := strings.CutSuffix(path, ext); ok {
+			base = b
+			break
+		}
+	}
+	// Try alternatives: uncompressed and each compression variant.
+	for _, alt := range []string{base, base + ".zst", base + ".gz"} {
+		if alt == path {
+			continue
+		}
+		if _, err := os.Stat(alt); err == nil {
+			return alt
+		}
+	}
+	return path
+}
+
 func loadBuildMetrics(metricsPath string) (*buildMetrics, error) {
-	f, err := os.Open(metricsPath)
+	metricsPath = findFile(metricsPath)
+	rc, err := openMaybeCompressed(metricsPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read metrics: %w", err)
 	}
-	defer f.Close()
+	defer rc.Close()
 
-	stat, err := f.Stat()
+	stat, err := os.Stat(metricsPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to stat metrics: %w", err)
 	}
@@ -98,7 +170,7 @@ func loadBuildMetrics(metricsPath string) (*buildMetrics, error) {
 		actionCounts: []fieldAggregate{},
 	}
 
-	d := json.NewDecoder(f)
+	d := json.NewDecoder(rc)
 	for {
 		var m build.StepMetric
 		err := d.Decode(&m)
@@ -204,7 +276,7 @@ func loadOutdirInfo(execRoot, outdirPath, manifestPath string) (*outdirInfo, err
 	// Attempt to load latest metrics first.
 	// Only silently ignore if it doesn't exist, otherwise always return error.
 	// TODO(b/349287453): consider tolerate fail, so frontend can show error?
-	latestMetricsPath := filepath.Join(outdirPath, "siso_metrics.json")
+	latestMetricsPath := findFile(filepath.Join(outdirPath, "siso_metrics.json.zst"))
 	_, err = os.Stat(latestMetricsPath)
 	if err == nil {
 		latestMetrics, err := loadBuildMetrics(latestMetricsPath)
@@ -220,9 +292,14 @@ func loadOutdirInfo(execRoot, outdirPath, manifestPath string) (*outdirInfo, err
 	// Then load revisions if available.
 	// Always return error if loading any fails.
 	// TODO(b/349287453): consider tolerate fail, so frontend can show error?
-	revPaths, err := filepath.Glob(filepath.Join(outdirPath, "siso_metrics.*.json"))
-	if err != nil {
-		return nil, fmt.Errorf("failed to glob revs: %w", err)
+	// Glob both compressed (.json.zst) and uncompressed (.json) revisions.
+	var revPaths []string
+	for _, pattern := range []string{"siso_metrics.*.json.zst", "siso_metrics.*.json.gz", "siso_metrics.*.json"} {
+		paths, err := filepath.Glob(filepath.Join(outdirPath, pattern))
+		if err != nil {
+			return nil, fmt.Errorf("failed to glob revs: %w", err)
+		}
+		revPaths = append(revPaths, paths...)
 	}
 	for _, revPath := range revPaths {
 		baseName := filepath.Base(revPath)
@@ -309,17 +386,24 @@ func (s *WebuiServer) handleOutdirViewLog(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	allowedFilesMap := map[string]string{
-		".siso_config":     ".siso_config%.0s",
-		".siso_filegroups": ".siso_filegroups%.0s",
-		"siso_localexec":   "siso_localexec.%s",
-		"siso_output":      "siso_output.%s",
-		"siso_trace.json":  "siso_trace.%s.json",
+	// allowedFilesMap maps user-facing file names (used in URLs) to format
+	// strings for constructing revision-specific filenames on disk.
+	// Each entry lists an uncompressed and a zstd-compressed variant.
+	type logFileVariant struct {
+		base      string // filename for the latest build
+		formatter string // format string with %s for the revision suffix
+	}
+	allowedFilesMap := map[string][]logFileVariant{
+		".siso_config":     {{".siso_config", ".siso_config%.0s"}},
+		".siso_filegroups": {{".siso_filegroups", ".siso_filegroups%.0s"}},
+		"siso_localexec":   {{"siso_localexec.zst", "siso_localexec.%s.zst"}, {"siso_localexec.gz", "siso_localexec.%s.gz"}, {"siso_localexec", "siso_localexec.%s"}},
+		"siso_output":      {{"siso_output.zst", "siso_output.%s.zst"}, {"siso_output.gz", "siso_output.%s.gz"}, {"siso_output", "siso_output.%s"}},
+		"siso_trace.json":  {{"siso_trace.json.gz", "siso_trace.%s.json.gz"}, {"siso_trace.json.zst", "siso_trace.%s.json.zst"}, {"siso_trace.json", "siso_trace.%s.json"}},
 	}
 
 	// Make sure this file is allowed.
 	requestedFile := r.PathValue("file")
-	revFileFormatter, ok := allowedFilesMap[requestedFile]
+	variants, ok := allowedFilesMap[requestedFile]
 	if !ok {
 		s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("unknown file: %s", requestedFile), w, r)
 		return
@@ -331,30 +415,34 @@ func (s *WebuiServer) handleOutdirViewLog(w http.ResponseWriter, r *http.Request
 	// Do this every page load because we don't know if another build has happened since past reload.
 	// If this has happened, then the suffix would have changed.
 	// (The alternative is either store all files in-memory, or refactor Webui to watch for files changing.)
-	matches, err := filepath.Glob(filepath.Join(outdirInfo.path, "siso_metrics*.json"))
-	if err != nil {
-		s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to glob siso_metrics*.json: %v", err), w, r)
-		return
+	var matches []string
+	for _, pattern := range []string{"siso_metrics*.json.zst", "siso_metrics*.json.gz", "siso_metrics*.json"} {
+		paths, err := filepath.Glob(filepath.Join(outdirInfo.path, pattern))
+		if err != nil {
+			s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to glob %s: %v", pattern, err), w, r)
+			return
+		}
+		matches = append(matches, paths...)
 	}
 	buildSuffix := "unknown"
-	// The loop to try reading every siso_metrics.json.
-	// Use a buffer with small cap because these files are huge.
+	// The loop to try reading every siso_metrics file.
 	// We only use the first build ID in the file which should be in the first few lines.
 	buffer := make([]byte, 4096)
 	for _, match := range matches {
-		file, err := os.Open(match)
+		rc, err := openMaybeCompressed(match)
 		if err != nil {
 			continue
 		}
-		defer file.Close() // OK to ignore error, because we're just reading.
-		n, err := file.Read(buffer)
+		n, err := rc.Read(buffer)
+		rc.Close()
 		if err != nil && !errors.Is(err, io.EOF) {
-			// TODO: log?
 			continue
 		}
-		// Use n returned from file.Read so that we don't read more than the actual file.
 		if strings.Contains(string(buffer[:n]), revID) {
-			withoutExt := strings.TrimSuffix(filepath.Base(match), ".json")
+			baseName := filepath.Base(match)
+			// Strip compression extension first, then .json.
+			withoutExt := strings.TrimSuffix(strings.TrimSuffix(baseName, ".zst"), ".gz")
+			withoutExt = strings.TrimSuffix(withoutExt, ".json")
 			if withoutExt == "siso_metrics" {
 				buildSuffix = ""
 				break
@@ -364,23 +452,38 @@ func (s *WebuiServer) handleOutdirViewLog(w http.ResponseWriter, r *http.Request
 		}
 	}
 	if buildSuffix == "unknown" {
-		if err != nil {
-			s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to read siso_metrics*.json: %v", err), w, r)
-			return
-		}
 		s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("couldn't find siso_metrics identifying build %s", revID), w, r)
 		return
 	}
 
-	// Now that correct suffix is known then can get the right file.
-	actualFile := requestedFile
-	if buildSuffix != "" {
-		actualFile = fmt.Sprintf(revFileFormatter, buildSuffix)
+	// Now that correct suffix is known, find the right file on disk.
+	// Try each variant (compressed first, then uncompressed) until one exists.
+	var actualPath string
+	for _, v := range variants {
+		candidate := v.base
+		if buildSuffix != "" {
+			candidate = fmt.Sprintf(v.formatter, buildSuffix)
+		}
+		p := filepath.Join(s.defaultOutdir, candidate)
+		if _, err := os.Stat(p); err == nil {
+			actualPath = p
+			break
+		}
+	}
+	if actualPath == "" {
+		s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to find file for %s", requestedFile), w, r)
+		return
 	}
 
-	fileContents, err := os.ReadFile(filepath.Join(s.defaultOutdir, actualFile))
+	reader, err := openMaybeCompressed(actualPath)
 	if err != nil {
 		s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to open file: %v", err), w, r)
+		return
+	}
+	fileContents, err := io.ReadAll(reader)
+	reader.Close()
+	if err != nil {
+		s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to read file: %v", err), w, r)
 		return
 	}
 

@@ -6,6 +6,7 @@ package build
 
 import (
 	"bufio"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"fmt"
@@ -101,13 +102,30 @@ func (te *traceEvents) loop(ctx context.Context) {
 			clog.Warningf(ctx, "Failed to create %s: %v", te.fname, err)
 			return
 		}
-		bw := bufio.NewWriterSize(f, 256*1024)
+		var bw *bufio.Writer
+		var gw *gzip.Writer
+		if strings.HasSuffix(te.fname, ".gz") {
+			gw, err = gzip.NewWriterLevel(f, 3)
+			if err != nil {
+				clog.Warningf(ctx, "Failed to create gzip writer for %s: %v", te.fname, err)
+				return
+			}
+			bw = bufio.NewWriterSize(gw, 256*1024)
+		} else {
+			bw = bufio.NewWriterSize(f, 256*1024)
+		}
 		w = bw
 		defer func() {
 			te.writeTraceFooter(ctx, bw)
 			err := bw.Flush()
 			if err != nil {
 				clog.Warningf(ctx, "Failed to flush %s: %v", te.fname, err)
+			}
+			if gw != nil {
+				err = gw.Close()
+				if err != nil {
+					clog.Warningf(ctx, "Failed to close gzip writer for %s: %v", te.fname, err)
+				}
 			}
 			err = f.Close()
 			if err != nil {

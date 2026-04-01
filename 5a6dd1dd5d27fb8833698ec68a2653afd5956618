@@ -16,6 +16,29 @@
       "message": "(FYI @ovsienko@google.com since the data pipeline he is working on http://b/486034616 loads the log files.)",
       "revId": "5a6dd1dd5d27fb8833698ec68a2653afd5956618",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "63e4eb4e_4b54a80f",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 233,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-01T15:25:05Z",
+      "side": 1,
+      "message": "I prefer to use `cat/less` rather than remembering how to decompress zstd or gz files to see these files when it is necessary.\nWhy do you want to compress these files?",
+      "range": {
+        "startLine": 228,
+        "startChar": 0,
+        "endLine": 233,
+        "endChar": 114
+      },
+      "revId": "5a6dd1dd5d27fb8833698ec68a2653afd5956618",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

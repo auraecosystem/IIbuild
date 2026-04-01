@@ -22,6 +22,30 @@
       },
       "revId": "fa6c0a613677bea0f1c31c953151f9f15529b583",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6fadaadd_550d619d",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 141,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-01T05:59:55Z",
+      "side": 1,
+      "message": "Good point! I updated it.",
+      "parentUuid": "73314f11_2bbc7cba",
+      "range": {
+        "startLine": 140,
+        "startChar": 52,
+        "endLine": 141,
+        "endChar": 43
+      },
+      "revId": "fa6c0a613677bea0f1c31c953151f9f15529b583",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

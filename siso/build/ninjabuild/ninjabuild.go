@@ -488,9 +488,15 @@ func (g *globals) targetPath(node *ninjautil.Node) string {
 	if p != "" {
 		return p
 	}
-	p = node.Path()
+	raw := node.Path()
+	p = raw
 	if !filepath.IsAbs(p) {
 		p = filepath.ToSlash(filepath.Join(g.path.Dir, p))
+	}
+	// Preserve trailing slash for directory targets.
+	// filepath.Join strips it, so re-append if the original path had it.
+	if strings.HasSuffix(raw, "/") && !strings.HasSuffix(p, "/") {
+		p += "/"
 	}
 	g.targetPaths[node.ID()] = p
 	return p

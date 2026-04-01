@@ -10,6 +10,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"io/fs"
 	"time"
 
 	log "github.com/golang/glog"
@@ -190,7 +191,8 @@ func outputMtime(ctx context.Context, b *Builder, outputs []string, restat bool)
 	var edgehash []byte
 	out0 := ""
 	for i, outPath := range outputs {
-		fi, err := b.hashFS.Stat(ctx, b.path.ExecRoot, outPath)
+		statPath := DirTargetPath(outPath)
+		fi, err := b.hashFS.Stat(ctx, b.path.ExecRoot, statPath)
 		if err != nil {
 			if oerr == nil {
 				out0 = outPath
@@ -216,6 +218,14 @@ func outputMtime(ctx context.Context, b *Builder, outputs []string, restat bool)
 			t = fi.UpdatedTime()
 		} else {
 			t = fi.ModTime()
+		}
+		if IsDirTarget(outPath) {
+			effectiveMtime, walkErr := dirEffectiveMtime(b.hashFS.FileSystem(ctx, b.path.ExecRoot), statPath)
+			if walkErr != nil {
+				clog.Warningf(ctx, "walk dir output %s: %v", outPath, walkErr)
+			} else if effectiveMtime.After(t) {
+				t = effectiveMtime
+			}
 		}
 		if outmtime.IsZero() {
 			outmtime = t
@@ -249,6 +259,8 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 	appendSeq(ins, depsIter)(func(in string) bool {
 		var mtime time.Time
 		var changed bool
+		isDir := IsDirTarget(in)
+		lookupPath := DirTargetPath(in)
 		v, ok := b.targets.Load(in)
 		if ok {
 			// seen/phony target
@@ -265,7 +277,7 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 			changed = ts.changed
 		} else {
 			fsys := b.hashFS.FileSystem(ctx, b.path.ExecRoot)
-			fi, err := fsys.Stat(in)
+			fi, err := fsys.Stat(lookupPath)
 			if log.V(1) {
 				clog.Infof(ctx, "input %q -> %v", in, err)
 			}
@@ -293,6 +305,14 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 				retErr = fmt.Errorf("input %s: %w", in, err)
 				return false
 			}
+			if isDir {
+				effectiveMtime, walkErr := dirEffectiveMtime(fsys, lookupPath)
+				if walkErr != nil {
+					clog.Warningf(ctx, "walk dir input %s: %v", in, walkErr)
+				} else if effectiveMtime.After(mtime) {
+					mtime = effectiveMtime
+				}
+			}
 			b.targets.Store(in, targetState{
 				mtime:   mtime,
 				changed: changed,
@@ -312,6 +332,29 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 		return "", inmtime, retErr
 	}
 	return lastIn, inmtime, nil
+}
+
+// dirEffectiveMtime walks a directory recursively and returns the maximum
+// modification time across all files and subdirectories.
+func dirEffectiveMtime(fsys fs.FS, dir string) (time.Time, error) {
+	var maxMtime time.Time
+	err := fs.WalkDir(fsys, dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		if info.ModTime().After(maxMtime) {
+			maxMtime = info.ModTime()
+		}
+		return nil
+	})
+	if err != nil {
+		return time.Time{}, fmt.Errorf("walk dir %s: %w", dir, err)
+	}
+	return maxMtime, nil
 }
 
 func appendSeq(ins []string, iter func(func(string) bool)) func(yield func(string) bool) {

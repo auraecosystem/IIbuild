@@ -328,7 +328,7 @@ func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 
 	defOutputs := step.def.Outputs(ctx)
 
-	for _, out := range step.cmd.Outputs {
+	for _, out := range step.cmd.AllOutputs() {
 		_, err := step.cmd.HashFS.Stat(ctx, step.cmd.ExecRoot, out)
 		if err != nil {
 			required := slices.Contains(defOutputs, out)

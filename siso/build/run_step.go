@@ -150,8 +150,8 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 	} else if exited {
 		// store handler generated outputs to local disk.
 		// better to upload to CAS, or store in fs_state?
-		clog.Infof(ctx, "outputs[handler] %d", len(step.cmd.Outputs))
-		err = b.hashFS.Flush(ctx, step.cmd.ExecRoot, step.cmd.Outputs)
+		clog.Infof(ctx, "outputs[handler] %d", len(step.cmd.Outputs)+len(step.cmd.OutputDirs))
+		err = b.hashFS.Flush(ctx, step.cmd.ExecRoot, step.cmd.AllOutputs())
 		if err == nil {
 			b.plan.completeStep(ctx, step)
 			return nil

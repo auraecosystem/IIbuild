@@ -135,6 +135,11 @@ type Cmd struct {
 	// Outputs are output files of the cmd, relative to ExecRoot.
 	Outputs []string
 
+	// OutputDirs are output directories of the cmd, relative to ExecRoot.
+	// These are directories that the command produces as outputs
+	// (e.g., an untar step producing a directory tree).
+	OutputDirs []string
+
 	// ReconcileOutputdirs are output directories where the cmd would
 	// modify files/dirs, invisible to build graph.
 	ReconcileOutputdirs []string
@@ -274,9 +279,14 @@ func (c *Cmd) String() string {
 // InitOutputs initializes outputs for the cmd.
 // c.Outputs will be recorded as outputs of the command in hashfs
 // in RecordOutputs or RecordOutputsFromLocal.
+// Trailing slashes (directory target markers) are stripped for hashfs
+// paths since hashfs uses clean paths without trailing slashes.
 func (c *Cmd) InitOutputs() {
 	c.outfiles = make(map[string]bool)
 	for _, out := range c.Outputs {
+		c.outfiles[out] = true
+	}
+	for _, out := range c.OutputDirs {
 		c.outfiles[out] = true
 	}
 }
@@ -292,14 +302,21 @@ func (c *Cmd) AllInputs() []string {
 	return inputs
 }
 
-// AllOutputs returns all outputs of the cmd.
+// AllOutputs returns all outputs of the cmd (files, directories and depfile).
 func (c *Cmd) AllOutputs() []string {
-	if c.Depfile == "" {
+	n := len(c.Outputs) + len(c.OutputDirs)
+	if c.Depfile != "" {
+		n++
+	}
+	if n == len(c.Outputs) {
 		return c.Outputs
 	}
-	outputs := make([]string, len(c.Outputs)+1)
-	copy(outputs, c.Outputs)
-	outputs[len(outputs)-1] = c.Depfile
+	outputs := make([]string, 0, n)
+	outputs = append(outputs, c.Outputs...)
+	outputs = append(outputs, c.OutputDirs...)
+	if c.Depfile != "" {
+		outputs = append(outputs, c.Depfile)
+	}
 	return outputs
 }
 
@@ -751,11 +768,14 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 	}
 
 	outFiles = make([]string, 0, len(c.Outputs)+1+len(c.AuxiliaryLogOutputFiles))
-	outFiles = process(outFiles, c.AllOutputs()...)
+	outFiles = process(outFiles, c.Outputs...)
+	if c.Depfile != "" {
+		outFiles = process(outFiles, c.Depfile)
+	}
 	outFiles = process(outFiles, c.AuxiliaryLogOutputFiles...)
 	sort.Strings(outFiles)
 
-	outDirs = make([]string, 0, len(c.AuxiliaryLogOutputDirs))
+	outDirs = process(outDirs, c.OutputDirs...)
 	outDirs = process(outDirs, c.AuxiliaryLogOutputDirs...)
 	sort.Strings(outDirs)
 	args, err := c.remoteArgsWithWrapper()
@@ -848,6 +868,29 @@ func (c *Cmd) IsAuxiliary(name string) bool {
 	return false
 }
 
+// isOutputFile reports whether fname is a declared output or is
+// under a declared output directory. It walks up the parent path
+// components checking c.outfiles, which already contains both
+// c.Outputs and c.OutputDirs from InitOutputs.
+//
+// This is O(path-depth) per call. If output paths become very deep
+// while OutputDirs stays small, a prefix scan over OutputDirs would
+// be cheaper.
+func (c *Cmd) isOutputFile(fname string) bool {
+	if c.outfiles[fname] {
+		return true
+	}
+	for dir := filepath.Dir(fname); dir != "." && dir != ""; dir = filepath.Dir(dir) {
+		if c.outfiles[dir] {
+			return true
+		}
+		if dir == filepath.Dir(dir) {
+			break // reached filesystem root, avoid infinite loop
+		}
+	}
+	return false
+}
+
 // entriesFromResult returns output file entries and additional entries for the cmd and result.
 // output file entries will be recorded with cmdhash.
 // additional output file entries will be recorded without cmdhash.
@@ -879,7 +922,7 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			UpdatedTime: updatedTime,
 			IsChanged:   true,
 		}
-		if !c.outfiles[fname] {
+		if !c.isOutputFile(fname) {
 			// don't set cmdhash
 			additionalEntries = append(additionalEntries, ent)
 			continue
@@ -1100,7 +1143,7 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	if c.ExecRootInJailDir != "" {
 		// TODO: reconcile output dirs?
-		outputs := slices.Clone(c.Outputs)
+		outputs := c.AllOutputs()
 		if c.Depfile != "" && !c.outfiles[c.Depfile] {
 			outputs = append(outputs, c.Depfile)
 		}
@@ -1124,7 +1167,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	if c.Depfile != "" && !c.outfiles[c.Depfile] {
 		additionalFiles = append(additionalFiles, c.Depfile)
 	}
-	for _, out := range c.Outputs {
+	for _, out := range c.AllOutputs() {
 		if !c.outfiles[out] {
 			additionalFiles = append(additionalFiles, out)
 		}

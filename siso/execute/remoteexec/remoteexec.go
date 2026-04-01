@@ -196,6 +196,9 @@ func (re *RemoteExec) processResult(ctx context.Context, cmd *execute.Cmd, resul
 		dfiles, dsymlinks, ddirs := merkletree.Traverse(ctx, d.GetPath(), outdir, ds)
 		files = append(files, dfiles...)
 		symlinks = append(symlinks, dsymlinks...)
+		// Keep the root directory entry so entriesFromResult
+		// creates a proper hashfs entry for it.
+		dirs = append(dirs, d)
 		dirs = append(dirs, ddirs...)
 	}
 	result.OutputFiles = files

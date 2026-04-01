@@ -945,10 +945,14 @@ func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
 	}
 
 	// Remove prefixed working directory path from Outputs.
-	outputs := make([]string, 0, len(s.cmd.Outputs))
+	outputs := make([]string, 0, len(s.cmd.Outputs)+len(s.cmd.OutputDirs))
 	buildDir := s.cmd.Dir + "/"
 	for _, output := range s.cmd.Outputs {
 		outputs = append(outputs, strings.TrimPrefix(output, buildDir))
+	}
+	for _, output := range s.cmd.OutputDirs {
+		// Re-append trailing "/" to match ninja's target name convention.
+		outputs = append(outputs, strings.TrimPrefix(output, buildDir)+"/")
 	}
 	ninjautil.WriteNinjaLogEntries(ctx, b.ninjaLogWriter, start, end, s.endTime, outputs, s.cmd.Args)
 }
@@ -1175,10 +1179,77 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			changed: fi.IsChanged(),
 		})
 	}
+	// Process directory outputs. Store with trailing "/" key so
+	// downstream inputMtime can match them via b.targets.
+	for _, dir := range step.cmd.OutputDirs {
+		targetKey := dir + "/"
+		fi, err := b.hashFS.Stat(ctx, step.cmd.ExecRoot, dir)
+		if err != nil {
+			b.targets.Store(targetKey, targetState{
+				dirtyErr: err,
+			})
+			clog.Warningf(ctx, "missing dir output %s: %v", dir, err)
+			continue
+		}
+		mtime := fi.ModTime()
+		fsys := b.hashFS.FileSystem(ctx, step.cmd.ExecRoot)
+		effectiveMtime, walkErr := dirEffectiveMtime(fsys, dir)
+		if walkErr != nil {
+			clog.Warningf(ctx, "walk dir output %s: %v", dir, walkErr)
+		} else if effectiveMtime.After(mtime) {
+			mtime = effectiveMtime
+		}
+		b.targets.Store(targetKey, targetState{
+			mtime:   mtime,
+			changed: fi.IsChanged(),
+		})
+		// Flush directory contents to disk when OutputLocal is set
+		// or when the directory already exists on disk.
+		local := b.outputLocal != nil && b.outputLocal(ctx, dir)
+		if !local {
+			fullDir := filepath.Join(step.cmd.ExecRoot, dir)
+			_, lerr := b.hashFS.OS.Lstat(ctx, fullDir)
+			local = lerr == nil
+		}
+		if local {
+			localOutputs = append(localOutputs, dir)
+			err = fs.WalkDir(fsys, dir, func(path string, d fs.DirEntry, err error) error {
+				if err != nil {
+					return err
+				}
+				if !d.IsDir() {
+					localOutputs = append(localOutputs, path)
+				}
+				return nil
+			})
+			if err != nil {
+				clog.Warningf(ctx, "walk dir for flush %s: %v", dir, err)
+			}
+		}
+	}
 	if len(localOutputs) > 0 {
 		err := b.hashFS.Flush(ctx, step.cmd.ExecRoot, localOutputs)
 		if err != nil {
 			return fmt.Errorf("%w: %w", errFlushOutput, err)
+		}
+		// After flushing files into directories, the OS updates
+		// directory mtimes. Re-stat all directories under output
+		// dirs so hashfs records the actual disk mtimes, avoiding
+		// invalidation on reload.
+		for _, dir := range step.cmd.OutputDirs {
+			fsys := b.hashFS.FileSystem(ctx, step.cmd.ExecRoot)
+			walkErr := fs.WalkDir(fsys, dir, func(path string, d fs.DirEntry, err error) error {
+				if err != nil {
+					return err
+				}
+				if d.IsDir() {
+					b.hashFS.Stat(ctx, step.cmd.ExecRoot, path)
+				}
+				return nil
+			})
+			if walkErr != nil {
+				clog.Warningf(ctx, "re-stat dir after flush %s: %v", dir, walkErr)
+			}
 		}
 	}
 	return nil

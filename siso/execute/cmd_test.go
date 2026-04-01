@@ -6,6 +6,7 @@ package execute
 
 import (
 	"context"
+	"io/fs"
 	"testing"
 	"time"
 
@@ -223,6 +224,110 @@ func TestEntriesFromResult_Auxiliary(t *testing.T) {
 		t.Errorf("additionalEntries: got %q, want empty", additionalEntries)
 	}
 
+}
+
+// TestEntriesFromResult_DirOutput verifies that when OutputDirectories
+// contains the root directory entry (as preserved by remoteexec after
+// tree expansion), entriesFromResult produces both:
+// - a directory entry with CmdHash for the root directory itself
+// - file entries with CmdHash for files under the directory output
+func TestEntriesFromResult_DirOutput(t *testing.T) {
+	ctx := t.Context()
+	now := time.Now()
+
+	d1 := digest.Digest{Hash: "hash1", SizeBytes: 5}
+	treeDg := digest.Digest{Hash: "tree1", SizeBytes: 10}
+
+	cmd := &Cmd{
+		Dir: "out/Default",
+		OutputDirs: []string{
+			"out/Default/gendir",
+		},
+		outfiles: map[string]bool{
+			"out/Default/gendir": true,
+		},
+		CmdHash: []byte("test-cmd-hash"),
+		actionResult: &rpb.ActionResult{
+			// After remoteexec expansion, OutputFiles contains
+			// the flattened files from the tree.
+			OutputFiles: []*rpb.OutputFile{
+				{Path: "gendir/hello.txt", Digest: d1.Proto()},
+			},
+			// The root directory entry is kept by remoteexec
+			// so entriesFromResult creates a hashfs dir entry.
+			OutputDirectories: []*rpb.OutputDirectory{
+				{Path: "gendir", TreeDigest: treeDg.Proto()},
+			},
+		},
+	}
+
+	ds := mockDataSource{}
+	entries, additionalEntries := cmd.entriesFromResult(ctx, ds, now)
+
+	// gendir/hello.txt should be in entries (with CmdHash) because
+	// isOutputFile walks up to "out/Default/gendir" which is in outfiles.
+	wantEntries := []hashfs.UpdateEntry{
+		{
+			Name: "out/Default/gendir/hello.txt",
+			Entry: &merkletree.Entry{
+				Name: "out/Default/gendir/hello.txt",
+				Data: digest.NewData(ds.Source(ctx, d1, "out/Default/gendir/hello.txt"), d1),
+			},
+			UpdatedTime: now,
+			ModTime:     now,
+			IsChanged:   true,
+			Mode:        0644,
+			CmdHash:     []byte("test-cmd-hash"),
+		},
+		{
+			Name: "out/Default/gendir",
+			Entry: &merkletree.Entry{
+				Name: "out/Default/gendir",
+			},
+			UpdatedTime: now,
+			ModTime:     now,
+			IsChanged:   true,
+			Mode:        fs.FileMode(0755) | fs.ModeDir,
+			CmdHash:     []byte("test-cmd-hash"),
+		},
+	}
+	if diff := cmp.Diff(entries, wantEntries, cmpopts.IgnoreUnexported(hashfs.UpdateEntry{}, merkletree.Entry{}, digest.Data{}), cmpopts.IgnoreFields(hashfs.UpdateEntry{}, "Action")); diff != "" {
+		t.Errorf("entries mismatch (-got +want):\n%s", diff)
+	}
+	if len(additionalEntries) != 0 {
+		t.Errorf("additionalEntries: got %d, want 0", len(additionalEntries))
+	}
+}
+
+func TestIsOutputFile(t *testing.T) {
+	cmd := &Cmd{
+		outfiles: map[string]bool{
+			"out/Default/main.o":  true,
+			"out/Default/gendir": true,
+		},
+	}
+	for _, tc := range []struct {
+		name string
+		path string
+		want bool
+	}{
+		{name: "exact match", path: "out/Default/main.o", want: true},
+		{name: "dir match", path: "out/Default/gendir", want: true},
+		{name: "file under dir", path: "out/Default/gendir/foo.txt", want: true},
+		{name: "nested under dir", path: "out/Default/gendir/sub/bar.txt", want: true},
+		{name: "unrelated file", path: "out/Default/other.o", want: false},
+		{name: "partial prefix", path: "out/Default/gendir_extra/foo.txt", want: false},
+		{name: "absolute path no match", path: "/usr/local/bin/tool", want: false},
+		{name: "root path", path: "/", want: false},
+		{name: "empty path", path: "", want: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := cmd.isOutputFile(tc.path)
+			if got != tc.want {
+				t.Errorf("isOutputFile(%q) = %v; want %v", tc.path, got, tc.want)
+			}
+		})
+	}
 }
 
 type mockDataSource struct{}

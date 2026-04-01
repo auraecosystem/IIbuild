@@ -502,7 +502,8 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		Dir:                     b.path.Dir,
 		Inputs:                  stepInputs(ctx, stepDef),
 		ToolInputs:              stepDef.ToolInputs(ctx),
-		Outputs:                 stepManifest.outputs,
+		Outputs:                 stepFileOutputs(stepManifest.outputs),
+		OutputDirs:              stepDirOutputs(stepManifest.outputs),
 		EdgeHash:                stepManifest.edgeHash,
 		UseSystemInput:          stepDef.Binding("use_system_input") != "",
 		Deps:                    stepDef.Binding("deps"),
@@ -615,6 +616,28 @@ func stepInputs(ctx context.Context, stepDef StepDef) []string {
 		return true
 	})
 	return inputs
+}
+
+// stepFileOutputs returns file outputs (non-directory) with paths as-is.
+func stepFileOutputs(outputs []string) []string {
+	var files []string
+	for _, out := range outputs {
+		if !IsDirTarget(out) {
+			files = append(files, out)
+		}
+	}
+	return files
+}
+
+// stepDirOutputs returns directory outputs with trailing slash stripped.
+func stepDirOutputs(outputs []string) []string {
+	var dirs []string
+	for _, out := range outputs {
+		if IsDirTarget(out) {
+			dirs = append(dirs, DirTargetPath(out))
+		}
+	}
+	return dirs
 }
 
 func stepDescription(stepDef StepDef) string {

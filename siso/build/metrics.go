@@ -178,7 +178,7 @@ func (m *StepMetric) init(ctx context.Context, b *Builder, step *Step, stepStart
 func (m *StepMetric) done(ctx context.Context, step *Step, buildStart time.Time) {
 	m.WeightedDuration = IntervalMetric(step.getWeightedDuration())
 	m.Inputs = len(step.cmd.Inputs)
-	m.Outputs = len(step.cmd.Outputs)
+	m.Outputs = len(step.cmd.Outputs) + len(step.cmd.OutputDirs)
 
 	m.CmdHash = base64.StdEncoding.EncodeToString(step.cmd.CmdHash)
 	m.Digest = step.cmd.ActionDigest().String()

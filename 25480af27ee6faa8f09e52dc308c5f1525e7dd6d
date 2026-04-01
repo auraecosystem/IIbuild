@@ -52,6 +52,24 @@
       "parentUuid": "84d70f12_61ea939d",
       "revId": "25480af27ee6faa8f09e52dc308c5f1525e7dd6d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "279b6e92_d267d3c9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 9
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-01T04:45:57Z",
+      "side": 1,
+      "message": "Ah, lol, posted the comment on the wrong CL. For this one, I\u0027ll move it into a separate chain and mark it as WIP. I\u0027m fine with not supporting this until we find a good reason (e.g. required for CMake compatibility and we have a user we want to support that uses CMake).",
+      "parentUuid": "e9494933_24d174af",
+      "revId": "25480af27ee6faa8f09e52dc308c5f1525e7dd6d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

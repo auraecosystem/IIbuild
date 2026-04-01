@@ -16,6 +16,24 @@
       "message": "I think it\u0027s bad build.ninja, so should fail with missing depfile.",
       "revId": "98a7551789f2fe5f4104b71b6fdca99fff57d4e9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "435fa610_1039ec74",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 11
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-01T05:06:24Z",
+      "side": 1,
+      "message": "I thought about this, I agree with you that having a stricter behavior here in Siso is good. I can\u0027t think of a real world use case that would rely on depfiles sometimes not getting generated, without that being a bug or an error somewhere.\n\nI will abandon this CL and instead mark t0103 as skipped and will fix t0102 to work with Siso\u0027s behavior.",
+      "parentUuid": "1743c268_0633dc57",
+      "revId": "98a7551789f2fe5f4104b71b6fdca99fff57d4e9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

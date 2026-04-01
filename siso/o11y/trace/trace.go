@@ -6,12 +6,14 @@ package trace
 
 import (
 	"bufio"
+	"compress/gzip"
 	"context"
 	"encoding/json"
 	"fmt"
 	"io"
 	"os"
 	"runtime/metrics"
+	"strings"
 	"sync"
 	"time"
 
@@ -30,6 +32,7 @@ type Tracer struct {
 
 	wmu sync.Mutex
 	w   io.Writer
+	gw  *gzip.Writer
 	f   io.Closer
 
 	// number of traces written.
@@ -115,8 +118,18 @@ func NewTracer(ctx context.Context, fname string) (*Tracer, error) {
 			clog.Warningf(ctx, "Failed to create %s: %v", te.fname, err)
 			return nil, err
 		}
-		te.w = bufio.NewWriterSize(f, 256*1024)
 		te.f = f
+		if strings.HasSuffix(te.fname, ".gz") {
+			te.gw, err = gzip.NewWriterLevel(f, 3)
+			if err != nil {
+				f.Close()
+				clog.Warningf(ctx, "Failed to create gzip writer for %s: %v", te.fname, err)
+				return nil, err
+			}
+			te.w = bufio.NewWriterSize(te.gw, 256*1024)
+		} else {
+			te.w = bufio.NewWriterSize(f, 256*1024)
+		}
 	}
 	fmt.Fprintf(te.w, "{\"traceEvents\":[\n")
 	te.sysPid = te.Process(ctx, "sys")
@@ -560,6 +573,11 @@ func (te *Tracer) Close(ctx context.Context) {
 	if b, ok := te.w.(*bufio.Writer); ok {
 		if err := b.Flush(); err != nil {
 			clog.Warningf(ctx, "Failed to flush: %v", err)
+		}
+	}
+	if te.gw != nil {
+		if err := te.gw.Close(); err != nil {
+			clog.Warningf(ctx, "Failed to close gzip writer for %s: %v", te.fname, err)
 		}
 	}
 	if te.f != nil {

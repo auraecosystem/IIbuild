@@ -34,6 +34,24 @@
       "parentUuid": "a38a224f_103c30d0",
       "revId": "e01c9b1f55fe7e38ffb488d3a58700203edfdd2e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "816cf9b8_f63dd530",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-01T04:46:13Z",
+      "side": 1,
+      "message": "I also compared the behavior of Siso vs. make, cmake, bazel, ninja, meson, cargo, go build, gradle, maven and buck2. Except make and cargo, all of them are fine with an empty manifest and return exit code 0. Some of them print a warning, some don\u0027t. I think the current output is OK, but if someone feels strongly, I\u0027m happy to review a CL adding a nice warning.",
+      "parentUuid": "a005430c_74346475",
+      "revId": "e01c9b1f55fe7e38ffb488d3a58700203edfdd2e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

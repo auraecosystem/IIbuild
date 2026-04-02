@@ -39,6 +39,30 @@
       },
       "revId": "5a6dd1dd5d27fb8833698ec68a2653afd5956618",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b588375d_218383b8",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 233,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-02T03:01:55Z",
+      "side": 1,
+      "message": "I also prefer that, but in Android\u0027s case these logs are hundreds of MBs or even multiple GBs large. Zstd compresses them very well to less than 10% of the original due to all the duplication in the text (mostly paths), without needing much CPU.\n\nI will instead change this CL to keep the default behavior to write uncompressed logs, and add a mechanism to compress them by default only for Android.",
+      "parentUuid": "63e4eb4e_4b54a80f",
+      "range": {
+        "startLine": 228,
+        "startChar": 0,
+        "endLine": 233,
+        "endChar": 114
+      },
+      "revId": "5a6dd1dd5d27fb8833698ec68a2653afd5956618",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

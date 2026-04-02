@@ -39,6 +39,7 @@ import (
 	"go.chromium.org/build/siso/toolsupport/cogutil"
 	"go.chromium.org/build/siso/toolsupport/soongutil"
 	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/siso/workspace"
 )
 
 const ninjaUsage = `build the requested targets as ninja.
@@ -66,8 +67,8 @@ type Command struct {
 	NinjaFlags
 	localCacheOptions
 
-	sisoInfoLog string // abs or relative to logDir
-	startDir    string
+	sisoInfoLog   string // abs or relative to logDir
+	workspaceDirs workspace.Dirs
 }
 
 func (*Command) Name() string {
@@ -623,15 +624,15 @@ func (c *Command) postRun(ctx context.Context, stats build.Stats, runErr error) 
 				msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
 			}
 			ui.Default.Errorf("\n%6s %s: %d done, %d failed, %d remaining - %.02f/s\n %v\n", dur, msgPrefix, stats.Done-stats.Skipped, stats.Fail, stats.Total-stats.Done, sps, errBuild.Err)
-			suggest := fmt.Sprintf("see %s for full command line and output", c.logFilename(c.outputLogFile, c.startDir))
+			suggest := fmt.Sprintf("see %s for full command line and output", c.logFilename(c.outputLogFile, c.workspaceDirs.StartDir))
 			if c.sisoInfoLog != "" {
-				suggest += fmt.Sprintf("\n or %s", c.logFilename(c.sisoInfoLog, c.startDir))
+				suggest += fmt.Sprintf("\n or %s", c.logFilename(c.sisoInfoLog, c.workspaceDirs.StartDir))
 			}
 			failedCommandsFile := c.logFilename(c.failedCommandsFile, "")
 			if failedCommandsFile != "" {
 				_, err := os.Stat(failedCommandsFile)
 				if err == nil {
-					suggest += fmt.Sprintf("\nuse %s to re-run failed commands", c.logFilename(c.failedCommandsFile, c.startDir))
+					suggest += fmt.Sprintf("\nuse %s to re-run failed commands", c.logFilename(c.failedCommandsFile, c.workspaceDirs.StartDir))
 				}
 			}
 			if ui.IsTerminal() {

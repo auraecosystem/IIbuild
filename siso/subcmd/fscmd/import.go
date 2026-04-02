@@ -15,9 +15,9 @@ import (
 	"github.com/google/subcommands"
 	"google.golang.org/protobuf/encoding/prototext"
 
-	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	pb "go.chromium.org/build/siso/hashfs/proto"
+	"go.chromium.org/build/siso/workspace"
 )
 
 func (*importCommand) Name() string {
@@ -33,19 +33,16 @@ func (*importCommand) Usage() string {
 }
 
 type importCommand struct {
-	outDir ninjabuild.DirFlag
 	format string
 }
 
 func (c *importCommand) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	flagSet.StringVar(&c.format, "format", "json", "input format. json or prototext")
 }
 
 func (c *importCommand) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) subcommands.ExitStatus {
-	_, _, _, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		fmt.Fprintf(os.Stderr, "failed to init dir %s: %v\n", c.outDir, err)
+	if _, ok := workspace.FromContext(ctx); !ok {
+		fmt.Fprintf(os.Stderr, "failed to find workspace; is this a siso project?\n")
 		return 1
 	}
 

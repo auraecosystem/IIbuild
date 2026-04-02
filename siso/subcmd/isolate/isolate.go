@@ -27,7 +27,6 @@ import (
 	"google.golang.org/grpc/grpclog"
 
 	"go.chromium.org/build/siso/auth/cred"
-	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/reapi"
@@ -35,6 +34,7 @@ import (
 	"go.chromium.org/build/siso/reapi/merkletree"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/siso/workspace"
 )
 
 const usage = `isolate uploads and computes tree digest for each targets.
@@ -74,8 +74,6 @@ type Command struct {
 	reopt     *reapi.Option
 	casopt    *reapi.Option
 
-	outDir ninjabuild.DirFlag
-
 	fsopt *hashfs.Option
 
 	dumpJSON string
@@ -92,8 +90,6 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	c.casopt = new(reapi.Option)
 	c.casopt.Prefix = "cas"
 	c.casopt.RegisterFlags(flagSet, reapi.Envs("DEST_CASS"))
-
-	c.outDir.RegisterFlags(flagSet)
 
 	c.fsopt = new(hashfs.Option)
 	c.fsopt.StateFile = ".siso_fs_state"
@@ -268,13 +264,13 @@ func (c *Command) run(ctx context.Context) error {
 }
 
 func (c *Command) initWorkdirs(ctx context.Context) (string, string, error) {
-	_, workspaceRoot, outDir, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return "", "", err
+	d, ok := workspace.FromContext(ctx)
+	if !ok {
+		return "", "", fmt.Errorf("failed to find workspace; is this a siso project?")
 	}
-	clog.Infof(ctx, "workspace root: %s", workspaceRoot)
-	clog.Infof(ctx, "output directory in workspace: %s", outDir)
-	return workspaceRoot, outDir, err
+	clog.Infof(ctx, "workspace root: %s", d.WorkspaceRoot)
+	clog.Infof(ctx, "output directory in workspace: %s", d.OutDir)
+	return d.WorkspaceRoot, d.OutDir, nil
 }
 
 func (c *Command) casCred(ctx context.Context) (cred.Cred, error) {

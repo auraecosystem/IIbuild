@@ -40,6 +40,7 @@ import (
 	"go.chromium.org/build/siso/subcmd/version"
 	"go.chromium.org/build/siso/subcmd/webui"
 	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/siso/workspace"
 
 	_ "net/http/pprof" // import to let pprof register its HTTP handlers
 )
@@ -278,5 +279,52 @@ Use "siso flags" to display all flags.
 	subcommands.Register(subcommands.HelpCommand(), "command-help")
 	subcommands.Register(version.Cmd(versionStr), "command-help")
 
-	return int(subcommands.Execute(ctx))
+	return int(executeSubcommand(ctx))
+}
+
+// executeSubcommand replicates the behavior of subcommands.Execute but
+// registers -C and -config_repo_dir flags on every subcommand's FlagSet
+// and resolves the exec root centrally.
+func executeSubcommand(ctx context.Context) subcommands.ExitStatus {
+	if flag.NArg() < 1 {
+		flag.Usage()
+		return subcommands.ExitUsageError
+	}
+
+	name := flag.Arg(0)
+
+	var subCmd subcommands.Command
+	subcommands.DefaultCommander.VisitCommands(func(_ *subcommands.CommandGroup, cmd subcommands.Command) {
+		if cmd.Name() == name {
+			subCmd = cmd
+		}
+	})
+	if subCmd == nil {
+		flag.Usage()
+		return subcommands.ExitUsageError
+	}
+
+	flagSet := flag.NewFlagSet(name, flag.ContinueOnError)
+	flagSet.Usage = func() {
+		subcommands.DefaultCommander.ExplainCommand(os.Stderr, subCmd)
+	}
+
+	// Register -C and -config_repo_dir so flag.Parse accepts them
+	// without erroring on unknown flags. The values are unused here;
+	// workspace resolution already happened in sisoMain via InitDir.
+	var dirFlag workspace.DirFlag
+	dirFlag.RegisterFlags(flagSet)
+	subCmd.SetFlags(flagSet)
+
+	if flagSet.Parse(flag.Args()[1:]) != nil {
+		return subcommands.ExitUsageError
+	}
+
+	// Resolve the exec root and working directory. This is non-fatal
+	// because some subcommands (auth, version, etc.) don't need it.
+	if d, err := workspace.InitDir(ctx, dirFlag); err == nil {
+		ctx = workspace.NewContext(ctx, d)
+	}
+
+	return subCmd.Execute(ctx, flagSet)
 }

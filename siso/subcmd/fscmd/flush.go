@@ -20,7 +20,6 @@ import (
 	"golang.org/x/sync/errgroup"
 
 	"go.chromium.org/build/siso/auth/cred"
-	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	pb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/reapi"
@@ -28,6 +27,7 @@ import (
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/sync/semaphore"
+	"go.chromium.org/build/siso/workspace"
 )
 
 const flushUsage = `flush recorded files to the disk.
@@ -53,7 +53,6 @@ func (*flushCommand) Usage() string {
 type flushCommand struct {
 	Flags        *flag.FlagSet
 	authOpts     cred.Options
-	outDir       ninjabuild.DirFlag
 	stateFile    string
 	projectID    string
 	reopt        *reapi.Option
@@ -66,7 +65,6 @@ type flushCommand struct {
 }
 
 func (c *flushCommand) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	flagSet.StringVar(&c.stateFile, "fs_state", stateFile, "fs_state filename")
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
 	c.reopt = new(reapi.Option)
@@ -136,11 +134,11 @@ func (c *flushCommand) run(ctx context.Context) error {
 	defer client.Close()
 	cacheStore := client.CacheStore()
 
-	_, workspaceRoot, dir, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return fmt.Errorf("failed to init dir %s: %w", c.outDir, err)
+	d, ok := workspace.FromContext(ctx)
+	if !ok {
+		return fmt.Errorf("failed to find workspace; is this a siso project?")
 	}
-	wd := filepath.Join(workspaceRoot, dir)
+	wd := filepath.Join(d.WorkspaceRoot, d.OutDir)
 	st, err := hashfs.Load(ctx, hashfs.Option{StateFile: c.stateFile})
 	if err != nil {
 		return fmt.Errorf("failed to load %s: %w", c.stateFile, err)

@@ -33,6 +33,7 @@ import (
 	"go.chromium.org/build/siso/sync/lockfile"
 	"go.chromium.org/build/siso/toolsupport/watchmanutil"
 	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/siso/workspace"
 )
 
 // batchFlag implements flag.Value and flag.BoolFlag for the -batch flag.
@@ -70,7 +71,6 @@ func (f *batchFlag) Set(v string) error {
 
 // NinjaFlags holds all configuration flags for the ninja command.
 type NinjaFlags struct {
-	outDir     ninjabuild.DirFlag
 	configName string
 	projectID  string
 
@@ -159,7 +159,6 @@ type NinjaFlags struct {
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	flagSet.StringVar(&c.configName, "config", "", "config name passed to starlark")
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can set by $SISO_PROJECT")
 
@@ -302,7 +301,15 @@ func (c *Command) initConfig(ctx context.Context, workspaceRoot string, targets 
 	if c.configFilename == "" {
 		return buildconfig.NewDefault(flags), nil
 	}
-	configRepoDir := filepath.Join(workspaceRoot, c.outDir.ConfigRepoDir)
+	d, ok := workspace.FromContext(ctx)
+	if !ok {
+		return nil, fmt.Errorf("workspace not available")
+	}
+	if d.ConfigRepoDir == "" {
+		clog.Infof(ctx, "no config repo dir configured, using default config")
+		return buildconfig.NewDefault(flags), nil
+	}
+	configRepoDir := filepath.Join(workspaceRoot, d.ConfigRepoDir)
 	if _, err := os.Stat(configRepoDir); errors.Is(err, fs.ErrNotExist) {
 		clog.Infof(ctx, "no config repo dir %s, using default config", configRepoDir)
 		return buildconfig.NewDefault(flags), nil
@@ -333,28 +340,27 @@ func (c *Command) initConfig(ctx context.Context, workspaceRoot string, targets 
 // execution root, and updates path configurations to be relative to the root.
 // It returns build path (workspace and ninja dir).
 func (c *Command) changeToWorkdir(ctx context.Context) (*build.Path, error) {
+	d, ok := workspace.FromContext(ctx)
+	if !ok {
+		return nil, fmt.Errorf("failed to find workspace")
+	}
+	c.workspaceDirs = d
+
 	// The formatting of this string, complete with funny quotes, is
 	// so Emacs can properly identify that the cwd has changed for
 	// subsequent commands.
 	// Don't print this if a tool is being used, so that tool output
 	// can be piped into a file without this string showing up.
-	if c.subtool == "" && c.outDir.Dir != "." {
-		ui.Default.PrintLines(fmt.Sprintf("ninja: Entering directory `%s'\n\n", c.outDir.Dir))
+	buildDir := filepath.Join(d.WorkspaceRoot, d.OutDir)
+	if relDir, err := filepath.Rel(d.StartDir, buildDir); err == nil && c.subtool == "" && relDir != "." {
+		ui.Default.PrintLines(fmt.Sprintf("ninja: Entering directory `%s'\n\n", relDir))
 	}
-	startDir, workspaceRoot, dir, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return nil, err
+
+	if _, err := os.Stat(c.fname); errors.Is(err, fs.ErrNotExist) {
+		return nil, fmt.Errorf("%s not found in %s. need `-C <dir>`?", c.fname, filepath.Join(d.WorkspaceRoot, d.OutDir))
 	}
-	c.startDir = startDir
-	clog.Infof(ctx, "working directory in workspace: %s", dir)
-	if c.startDir != workspaceRoot {
-		ui.Default.Printf("workspace=%s dir=%s\n", workspaceRoot, dir)
-	}
-	_, err = os.Stat(c.fname)
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil, fmt.Errorf("%s not found in %s. need `-C <dir>`?", c.fname, filepath.Join(workspaceRoot, dir))
-	}
-	return build.NewPath(workspaceRoot, dir), err
+
+	return build.NewPath(d.WorkspaceRoot, d.OutDir), nil
 }
 
 // resolveFlags validates and adjusts flag values after they have been parsed.

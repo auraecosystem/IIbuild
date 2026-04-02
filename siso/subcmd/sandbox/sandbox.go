@@ -16,12 +16,12 @@ import (
 	"github.com/google/subcommands"
 	"google.golang.org/protobuf/encoding/prototext"
 
-	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/execute/localexec"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/toolsupport/nsjailutil"
+	"go.chromium.org/build/siso/workspace"
 )
 
 const usage = `run in sandbox
@@ -51,7 +51,6 @@ func (*Command) Usage() string {
 
 // Command implements sandbox subcommand.
 type Command struct {
-	outDir              ninjabuild.DirFlag
 	fsopt               *hashfs.Option
 	nsjailReqJSONString string
 	cleanup             bool
@@ -59,7 +58,6 @@ type Command struct {
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	c.fsopt = new(hashfs.Option)
 	c.fsopt.StateFile = ".siso_fs_state"
 	c.fsopt.RegisterFlags(flagSet)
@@ -84,9 +82,9 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 }
 
 func (c *Command) run(ctx context.Context) error {
-	_, workspaceRoot, outDir, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return err
+	d, ok := workspace.FromContext(ctx)
+	if !ok {
+		return fmt.Errorf("failed to find workspace; is this a siso project?")
 	}
 	hashFS, err := hashfs.New(ctx, hashfs.Option{})
 	if err != nil {
@@ -110,8 +108,8 @@ func (c *Command) run(ctx context.Context) error {
 	if err != nil {
 		return err
 	}
-	req.WorkspaceRoot = workspaceRoot
-	req.WorkDir = outDir
+	req.WorkspaceRoot = d.WorkspaceRoot
+	req.WorkDir = d.OutDir
 	clog.Infof(ctx, "req: %#v", req)
 	fsys := hashFS.FileSystem(ctx, "/")
 	jail, err := nsjailutil.New(ctx, fsys, req)
@@ -123,8 +121,8 @@ func (c *Command) run(ctx context.Context) error {
 	}
 
 	cmd := &execute.Cmd{
-		WorkspaceRoot:     workspaceRoot,
-		WorkDir:           outDir,
+		WorkspaceRoot:     d.WorkspaceRoot,
+		WorkDir:           d.OutDir,
 		Inputs:            req.Inputs,
 		Outputs:           req.Outputs,
 		HashFS:            hashFS,

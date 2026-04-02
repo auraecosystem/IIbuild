@@ -13,8 +13,8 @@ import (
 
 	"github.com/google/subcommands"
 
-	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/workspace"
 )
 
 func (*statusCommand) Name() string {
@@ -34,13 +34,10 @@ func (*statusCommand) Usage() string {
 }
 
 type statusCommand struct {
-	outDir ninjabuild.DirFlag
-
 	stateFile string
 }
 
 func (c *statusCommand) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	flagSet.StringVar(&c.stateFile, "fs_state", stateFile, "fs_state filename")
 }
 
@@ -54,9 +51,8 @@ func (c *statusCommand) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ..
 }
 
 func (c *statusCommand) run(ctx context.Context) error {
-	_, _, _, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return fmt.Errorf("failed to init dir %s: %w", c.outDir, err)
+	if _, ok := workspace.FromContext(ctx); !ok {
+		return fmt.Errorf("failed to find workspace; is this a siso project?")
 	}
 
 	hfs, err := hashfs.New(ctx, hashfs.Option{

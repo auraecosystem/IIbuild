@@ -236,5 +236,9 @@ func (b *Builder) runRemoteStep(ctx context.Context, step *Step, cacheCheck bool
 	if !b.reExecEnable {
 		return errRemoteExecDisabled
 	}
+	if !b.reapiclient.ExecEnabled() {
+		clog.Warningf(ctx, "no remote available (remote server not suppport exec)")
+		return errRemoteExecDisabled
+	}
 	return b.execRemote(ctx, step)
 }

@@ -236,5 +236,8 @@ func (b *Builder) runRemoteStep(ctx context.Context, step *Step, cacheCheck bool
 	if !b.reExecEnable {
 		return errRemoteExecDisabled
 	}
+	if !b.reapiclient.ExecEnabled() {
+		return errRemoteExecDisabled
+	}
 	return b.execRemote(ctx, step)
 }

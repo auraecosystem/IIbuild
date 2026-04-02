@@ -604,6 +604,13 @@ func (c *Client) APIVersion() *semverpb.SemVer {
 	return c.capabilities.GetHighApiVersion()
 }
 
+func (c *Client) ExecEnabled() bool {
+	if c.capabilities.ExecutionCapabilities == nil {
+		return false
+	}
+	return c.capabilities.ExecutionCapabilities.GetExecEnabled()
+}
+
 // Instance returns the instance name.
 func (c *Client) Instance() string {
 	if c == nil {

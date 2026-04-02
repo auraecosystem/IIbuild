@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f26b228f_42c164b1",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 241,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-02T07:42:53Z",
+      "side": 1,
+      "message": "IIRC, this will end up with local fallback.\nhttps://source.chromium.org/chromium/build/+/main:siso/build/run_remote.go;l\u003d113;drc\u003dbd583cd5ff16bebfa7d9e3f7d49ab2f75213df7f\n\nSee my comment https://crbug.com/498749616#comment7. It indicates `-re_exec_enable\u003dtrue`, which means the user \"wants\" remote execution. But the server doesn\u0027t have a capability. I think the correct fix is to let the build fail.",
+      "revId": "b79e5803dffab31defc41a493f27df5b24839430",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

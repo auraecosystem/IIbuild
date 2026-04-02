@@ -145,6 +145,30 @@
       },
       "revId": "5a6dd1dd5d27fb8833698ec68a2653afd5956618",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9a8f4a08_b6d835f6",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 233,
+      "author": {
+        "id": 4311822
+      },
+      "writtenOn": "2026-04-02T04:38:50Z",
+      "side": 1,
+      "message": "+1, I suspect we are either logging things we don\u0027t need to, or are logging things because of bugs we should fix rather than ignore. Or maybe our logs aren\u0027t structured well?",
+      "parentUuid": "b337f5b9_2240ca50",
+      "range": {
+        "startLine": 228,
+        "startChar": 0,
+        "endLine": 233,
+        "endChar": 114
+      },
+      "revId": "5a6dd1dd5d27fb8833698ec68a2653afd5956618",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

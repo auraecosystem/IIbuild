@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "053c9abc_73f777bc",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-02T04:41:24Z",
+      "side": 1,
+      "message": "What are the possible return values that server.Serve will return a) when it cleanly shuts down upon GracefulStop(), and b) when it shuts down due to hard Stop() in the timeout case?\n\nContext is that in the Execute function in subcmd/proxy/proxy.go, we return ExitFailure upon any kind of error, so I wonder if `siso proxy` exits correctly with 0 or 1.",
+      "range": {
+        "startLine": 69,
+        "startChar": 2,
+        "endLine": 69,
+        "endChar": 28
+      },
+      "revId": "903f9c6bfdbc5dac2b70e3e4e684a4d2c2538e95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

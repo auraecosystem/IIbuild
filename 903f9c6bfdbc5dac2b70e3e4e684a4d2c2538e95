@@ -22,6 +22,30 @@
       },
       "revId": "903f9c6bfdbc5dac2b70e3e4e684a4d2c2538e95",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6969758c_fb745480",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-02T05:15:20Z",
+      "side": 1,
+      "message": "As discussed offline. `Serve` returns `nil` except if we call `Close` before.",
+      "parentUuid": "053c9abc_73f777bc",
+      "range": {
+        "startLine": 69,
+        "startChar": 2,
+        "endLine": 69,
+        "endChar": 28
+      },
+      "revId": "903f9c6bfdbc5dac2b70e3e4e684a4d2c2538e95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

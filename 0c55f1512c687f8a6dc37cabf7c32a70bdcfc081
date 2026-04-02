@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7b6a2f5a_faced75c",
+        "filename": "siso/build/trace.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-02T02:53:10Z",
+      "side": 1,
+      "message": "io.Discard seems to be already of type io.Writer, so this explicit type conversion is not necessary?",
+      "range": {
+        "startLine": 97,
+        "startChar": 6,
+        "endLine": 97,
+        "endChar": 27
+      },
+      "revId": "0c55f1512c687f8a6dc37cabf7c32a70bdcfc081",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

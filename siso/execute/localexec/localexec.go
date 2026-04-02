@@ -3,7 +3,7 @@
 // found in the LICENSE file.
 
 // Package localexec implements local command execution.
-package localexec
+package localexec 
 
 import (
 	"context"
@@ -223,8 +223,8 @@ func exitCode(err error) int32 {
 	if err == nil {
 		return 0
 	}
-	var eerr *exec.ExitError
-	if !errors.As(err, &eerr) {
+	eerr, ok := errors.AsType[*exec.ExitError](err)
+	if !ok {
 		return -1
 	}
 	return int32(eerr.ExitCode())

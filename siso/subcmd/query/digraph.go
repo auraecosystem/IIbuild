@@ -14,8 +14,8 @@ import (
 
 	"github.com/google/subcommands"
 
-	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
+	"go.chromium.org/build/siso/workspace"
 )
 
 const digraphUsage = `show digraph
@@ -47,14 +47,12 @@ func (*digraphCommand) Usage() string {
 }
 
 type digraphCommand struct {
-	outDir ninjabuild.DirFlag
-	fname  string
+	fname string
 
 	orderOnly bool
 }
 
 func (c *digraphCommand) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	flagSet.StringVar(&c.fname, "f", "build.ninja", "input build filename (relative to -C)")
 	flagSet.BoolVar(&c.orderOnly, "order_only", true, "includes order_only deps")
 }
@@ -77,11 +75,10 @@ func (c *digraphCommand) Execute(ctx context.Context, flagSet *flag.FlagSet, _ .
 func (c *digraphCommand) run(ctx context.Context, args []string) error {
 	state := ninjautil.NewState()
 	p := ninjautil.NewManifestParser(state)
-	_, _, _, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return err
+	if _, ok := workspace.FromContext(ctx); !ok {
+		return fmt.Errorf("failed to find workspace; is this a siso project?")
 	}
-	err = p.Load(ctx, c.fname)
+	err := p.Load(ctx, c.fname)
 	if err != nil {
 		return err
 	}

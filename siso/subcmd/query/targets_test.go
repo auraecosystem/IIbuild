@@ -11,6 +11,8 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+
+	"go.chromium.org/build/siso/workspace"
 )
 
 // https://googleplex-android.googlesource.com/platform/external/n2/+/refs/heads/main/tests/e2e/tools/targets_test.rs
@@ -151,12 +153,18 @@ in3
 			var buf bytes.Buffer
 			c := &targetsCommand{w: &buf}
 			flagSet := flag.NewFlagSet("targets", flag.ContinueOnError)
+			var dirFlag workspace.DirFlag
+			dirFlag.RegisterFlags(flagSet)
 			c.SetFlags(flagSet)
 			err = flagSet.Parse(tc.args)
 			if err != nil {
 				t.Fatal(err)
 			}
-			err = c.run(t.Context())
+			ctx := t.Context()
+			if d, err := workspace.InitDir(ctx, dirFlag.OutDir, dirFlag.ConfigRepoDir); err == nil {
+				ctx = workspace.NewContext(ctx, d)
+			}
+			err = c.run(ctx)
 			if err != nil {
 				t.Fatal(err)
 			}

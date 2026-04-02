@@ -24,7 +24,6 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/siso/build"
-	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	fspb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/o11y/clog"
@@ -35,12 +34,12 @@ import (
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 	"go.chromium.org/build/siso/toolsupport/shutil"
 	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/siso/workspace"
 )
 
 // go/reqs-for-peep
 
 type ideAnalysisCommand struct {
-	outDir   ninjabuild.DirFlag
 	stateDir string
 	fname    string
 	fsopt    *hashfs.Option
@@ -68,7 +67,6 @@ func (*ideAnalysisCommand) Usage() string {
 	return ideAnalysisUsage
 }
 func (c *ideAnalysisCommand) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	flagSet.StringVar(&c.stateDir, "state_dir", ".", "state directory (relative to -C)")
 	flagSet.StringVar(&c.fname, "f", "build.ninja", "input build filename (relative to -C)")
 	c.fsopt = new(hashfs.Option)
@@ -105,11 +103,11 @@ func (c *ideAnalysisCommand) run(ctx context.Context, args []string) error {
 	if c.fsopt.StateFile != "" {
 		c.fsopt.StateFile = filepath.Join(c.stateDir, c.fsopt.StateFile)
 	}
-	_, workspaceRoot, dir, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return err
+	d, ok := workspace.FromContext(ctx)
+	if !ok {
+		return fmt.Errorf("failed to find workspace; is this a siso project?")
 	}
-	analysis, err := c.analyze(ctx, build.NewPath(workspaceRoot, dir), args)
+	analysis, err := c.analyze(ctx, build.NewPath(d.WorkspaceRoot, d.OutDir), args)
 	if err != nil {
 		analysis.Error = &pb.AnalysisError{
 			ErrorMessage: err.Error(),

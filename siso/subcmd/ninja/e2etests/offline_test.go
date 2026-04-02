@@ -11,6 +11,7 @@ import (
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/subcmd/ninja"
 	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/siso/workspace"
 )
 
 func TestBuild_offline(t *testing.T) {
@@ -52,6 +53,8 @@ func TestBuild_offline(t *testing.T) {
 			t.Chdir(dir)
 			runNinjaTest := ninja.Command{}
 			flagSet := flag.NewFlagSet("ninja", flag.ContinueOnError)
+			var dirFlag workspace.DirFlag
+			dirFlag.RegisterFlags(flagSet)
 			runNinjaTest.SetFlags(flagSet)
 			runNinjaTest.Flags = flagSet
 			args := []string{"-C", "out/siso", "--offline"}
@@ -59,6 +62,9 @@ func TestBuild_offline(t *testing.T) {
 			err := flagSet.Parse(args)
 			if err != nil {
 				t.Fatal(err)
+			}
+			if d, err := workspace.InitDir(ctx, dirFlag.OutDir, dirFlag.ConfigRepoDir); err == nil {
+				ctx = workspace.NewContext(ctx, d)
 			}
 			stats, err := runNinjaTest.Run(ctx)
 			if err != nil {

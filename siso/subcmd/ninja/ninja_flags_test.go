@@ -9,6 +9,8 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+
+	"go.chromium.org/build/siso/workspace"
 )
 
 func TestParseFlagsFully(t *testing.T) {
@@ -40,6 +42,8 @@ func TestParseFlagsFully(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			c := &Command{}
 			flagSet := flag.NewFlagSet("ninja", flag.ContinueOnError)
+			var dirFlag workspace.DirFlag
+			dirFlag.RegisterFlags(flagSet)
 			c.SetFlags(flagSet)
 			err := flagSet.Parse(tc.args)
 			if err != nil {

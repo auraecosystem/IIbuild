@@ -20,12 +20,12 @@ import (
 
 	"github.com/google/subcommands"
 
-	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/ui"
+	"go.chromium.org/build/siso/workspace"
 )
 
 const usage = `report siso logs
@@ -53,12 +53,10 @@ func (*Command) Usage() string {
 
 // Command implements report subcommand.
 type Command struct {
-	outDir  ninjabuild.DirFlag
 	osfsopt osfs.Option
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	c.osfsopt.RegisterFlags(flagSet)
 }
 
@@ -81,15 +79,15 @@ func (c *Command) run(ctx context.Context) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer signals.HandleInterrupt(ctx, cancel)()
 
-	_, _, dir, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return err
+	d, ok := workspace.FromContext(ctx)
+	if !ok {
+		return fmt.Errorf("failed to find workspace; is this a siso project?")
 	}
-	if dir == "." && c.outDir.ConfigRepoDir != "build/config/siso" {
-		dir = ninjabuild.AndroidOutDir()
+	dir := d.OutDir
+	if dir == "." && d.Project == workspace.Android {
+		dir = workspace.AndroidOutDir()
 		ui.Default.Infof("collecting logs in %s\n", dir)
-		err = os.Chdir(dir)
-		if err != nil {
+		if err := os.Chdir(dir); err != nil {
 			return err
 		}
 	}

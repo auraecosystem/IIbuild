@@ -11,6 +11,8 @@ import (
 	"testing"
 
 	"github.com/google/subcommands"
+
+	"go.chromium.org/build/siso/workspace"
 )
 
 func TestCmd_Execute(t *testing.T) {
@@ -97,6 +99,8 @@ build obj/foo.o: cxx foo.cc
 
 			c := &Command{}
 			flagSet := flag.NewFlagSet("test", flag.ContinueOnError)
+			var dirFlag workspace.DirFlag
+			dirFlag.RegisterFlags(flagSet)
 			c.SetFlags(flagSet)
 
 			if err := flagSet.Set("C", "out/siso"); err != nil {
@@ -106,7 +110,12 @@ build obj/foo.o: cxx foo.cc
 				t.Fatalf("Failed to parse arguments: %v", err)
 			}
 
-			got := c.Execute(t.Context(), flagSet)
+			ctx := t.Context()
+			if d, err := workspace.InitDir(ctx, dirFlag.OutDir, dirFlag.ConfigRepoDir); err == nil {
+				ctx = workspace.NewContext(ctx, d)
+			}
+
+			got := c.Execute(ctx, flagSet)
 
 			if got != tc.want {
 				t.Errorf("Cmd.Execute() returned exit code %v, want %v", got, tc.want)

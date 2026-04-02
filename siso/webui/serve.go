@@ -26,8 +26,8 @@ import (
 	"time"
 
 	"go.chromium.org/build/siso/build"
-	"go.chromium.org/build/siso/build/ninjabuild"
 	mwc "go.chromium.org/build/siso/third_party/material_web_components"
+	"go.chromium.org/build/siso/workspace"
 )
 
 //go:embed templates/*.html css/*.css js/*.js
@@ -165,7 +165,7 @@ type runningStepInfo struct {
 	started  time.Time
 }
 
-// ErrWorkspaceNotExist represents error when workspace was not found.
+// ErrWorkspaceNotExist represents error when the workspace was not found.
 type ErrWorkspaceNotExist struct {
 	err error
 }
@@ -313,23 +313,22 @@ type ServerConfig struct {
 	Version          string
 	LocalDevelopment bool
 	Port             int
-	OutDir           ninjabuild.DirFlag
 	ManifestPath     string
 }
 
 // NewServer inits a webui server.
 func NewServer(ctx context.Context, cfg ServerConfig) (*WebuiServer, error) {
-	_, workspaceRoot, outDir, err := ninjabuild.InitDir(ctx, cfg.OutDir)
-	if err != nil {
-		return nil, &ErrWorkspaceNotExist{err}
+	d, ok := workspace.FromContext(ctx)
+	if !ok {
+		return nil, &ErrWorkspaceNotExist{fmt.Errorf("failed to find workspace")}
 	}
 	s := WebuiServer{
 		sisoVersion:      cfg.Version,
 		localDevelopment: cfg.LocalDevelopment,
 		staticFS:         fs.FS(content),
 		sseServer:        newSseServer(),
-		workspaceRoot:    workspaceRoot,
-		defaultOutdir:    outDir,
+		workspaceRoot:    d.WorkspaceRoot,
+		defaultOutdir:    d.OutDir,
 		outdirMetrics:    make(map[string]*outdirInfo),
 		port:             cfg.Port,
 	}
@@ -339,11 +338,11 @@ func NewServer(ctx context.Context, cfg ServerConfig) (*WebuiServer, error) {
 	}
 
 	// Preload default outdir.
-	defaultOutdirInfo, err := loadOutdirInfo(workspaceRoot, outDir, cfg.ManifestPath)
+	defaultOutdirInfo, err := loadOutdirInfo(d.WorkspaceRoot, d.OutDir, cfg.ManifestPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to preload outdir: %w", err)
 	}
-	s.outdirMetrics[outDir] = defaultOutdirInfo
+	s.outdirMetrics[d.OutDir] = defaultOutdirInfo
 	s.defaultOutdirRoot = defaultOutdirInfo.outRoot
 	s.defaultOutdirSub = defaultOutdirInfo.outSub
 

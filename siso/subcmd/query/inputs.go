@@ -18,6 +18,7 @@ import (
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
+	"go.chromium.org/build/siso/workspace"
 )
 
 const inputsUsage = `list all inputs required to rebuild given targets
@@ -40,7 +41,6 @@ func (*inputsCommand) Usage() string {
 }
 
 type inputsCommand struct {
-	outDir   ninjabuild.DirFlag
 	stateDir string
 	fname    string
 
@@ -49,7 +49,6 @@ type inputsCommand struct {
 }
 
 func (c *inputsCommand) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	flagSet.StringVar(&c.stateDir, "state_dir", ".", "state directory (relative to -C)")
 	flagSet.StringVar(&c.fname, "f", "build.ninja", "input build filename (relative to -C)")
 	flagSet.BoolVar(&c.includeDeps, "include_deps", false, "include inputs recorded in deps log file")
@@ -74,11 +73,10 @@ func (c *inputsCommand) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ..
 func (c *inputsCommand) run(ctx context.Context, args []string) error {
 	state := ninjautil.NewState()
 	p := ninjautil.NewManifestParser(state)
-	_, _, _, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return err
+	if _, ok := workspace.FromContext(ctx); !ok {
+		return fmt.Errorf("failed to find workspace; is this a siso project?")
 	}
-	err = p.Load(ctx, c.fname)
+	err := p.Load(ctx, c.fname)
 	if err != nil {
 		return err
 	}

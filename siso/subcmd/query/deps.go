@@ -27,6 +27,7 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
+	"go.chromium.org/build/siso/workspace"
 )
 
 const depsUsage = `show dependencies stored in the deps log or depfile
@@ -65,7 +66,6 @@ func (*depsCommand) Usage() string {
 }
 
 type depsCommand struct {
-	outDir      ninjabuild.DirFlag
 	stateDir    string
 	fname       string
 	fsopt       *hashfs.Option
@@ -115,7 +115,6 @@ func (m textMarshaller) Marshal(dep dependencies) error {
 }
 
 func (c *depsCommand) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	flagSet.StringVar(&c.stateDir, "state_dir", ".", "state directory (relative to -C)")
 	flagSet.StringVar(&c.fname, "f", "build.ninja", "input build filename (relative to -C)")
 	c.fsopt = new(hashfs.Option)
@@ -143,9 +142,9 @@ func (c *depsCommand) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...a
 }
 
 func (c *depsCommand) run(ctx context.Context, args []string) error {
-	_, workspaceRoot, outDir, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return err
+	d, ok := workspace.FromContext(ctx)
+	if !ok {
+		return fmt.Errorf("failed to find workspace; is this a siso project?")
 	}
 	if c.fsopt.StateFile != "" {
 		c.fsopt.StateFile = filepath.Join(c.stateDir, c.fsopt.StateFile)
@@ -193,7 +192,7 @@ func (c *depsCommand) run(ctx context.Context, args []string) error {
 		state = nil
 	}
 
-	bpath := build.NewPath(workspaceRoot, outDir)
+	bpath := build.NewPath(d.WorkspaceRoot, d.OutDir)
 
 	var m marshaller
 	w := bufio.NewWriter(os.Stdout)

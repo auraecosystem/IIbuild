@@ -16,7 +16,7 @@ import (
 	"github.com/google/subcommands"
 
 	"go.chromium.org/build/siso/build"
-	"go.chromium.org/build/siso/build/ninjabuild"
+	"go.chromium.org/build/siso/workspace"
 )
 
 const cmpUsage = `compare siso_metrics.json.
@@ -54,7 +54,6 @@ func (*cmpCommand) Usage() string {
 }
 
 type cmpCommand struct {
-	outDir         ninjabuild.DirFlag
 	inputA, inputB string
 	format         string
 }
@@ -74,7 +73,6 @@ var formatKeys = func() []string {
 }()
 
 func (c *cmpCommand) SetFlags(flagSet *flag.FlagSet) {
-	c.outDir.RegisterFlags(flagSet)
 	flagSet.StringVar(&c.inputA, "input_a", "siso_metrics.json", "target siso_metrics.json")
 	flagSet.StringVar(&c.inputB, "input_b", "siso_metrics.json.0", "base siso_metrics.json")
 
@@ -102,9 +100,8 @@ func (c *cmpCommand) run(ctx context.Context) error {
 		return fmt.Errorf("unknown format %q: known formats %q: %w", c.format, formatKeys, flag.ErrHelp)
 	}
 
-	_, _, _, err := ninjabuild.InitDir(ctx, c.outDir)
-	if err != nil {
-		return err
+	if _, ok := workspace.FromContext(ctx); !ok {
+		return fmt.Errorf("failed to find workspace; is this a siso project?")
 	}
 	x, err := loadMetrics(c.inputA)
 	if err != nil {

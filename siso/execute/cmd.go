@@ -126,11 +126,6 @@ type Cmd struct {
 	// TreeInputs are precomputed subtree inputs of the cmd.
 	TreeInputs []merkletree.TreeEntry
 
-	// If UseSystemInputs is true, inputs may include system includes,
-	// but it won't be included in remote exec request and expect such
-	// files exist in platform container image.
-	UseSystemInput bool
-
 	// Outputs are output files of the cmd, relative to WorkspaceRoot.
 	Outputs []string
 
@@ -510,17 +505,6 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 			}
 			clog.Infof(ctx, "external inputs %d -> %d", len(rootInputs), len(rootEnts))
 		}
-		inputs = newInputs
-
-	case c.UseSystemInput:
-		var newInputs []string
-		for _, input := range inputs {
-			if !filepath.IsLocal(input) {
-				continue
-			}
-			newInputs = append(newInputs, input)
-		}
-		clog.Infof(ctx, "drop %d system inputs -> %d", len(inputs)-len(newInputs), len(newInputs))
 		inputs = newInputs
 	}
 

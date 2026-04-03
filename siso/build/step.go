@@ -504,7 +504,6 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		ToolInputs:              stepDef.ToolInputs(ctx),
 		Outputs:                 stepManifest.outputs,
 		EdgeHash:                stepManifest.edgeHash,
-		UseSystemInput:          stepDef.Binding("use_system_input") != "",
 		Deps:                    stepDef.Binding("deps"),
 		Depfile:                 stepDef.Depfile(ctx),
 		AuxiliaryLogOutputFiles: stepDef.AuxiliaryLogOutputFiles(ctx),

@@ -115,9 +115,6 @@ type StepRule struct {
 	// true, false or not-set(when nil), and treated as true when not set.
 	CanonicalizeDir *bool `json:"canonicalize_dir,omitempty"`
 
-	// UseSystemInput indicates to allow extra inputs outside of workspace.
-	UseSystemInput bool `json:"use_system_input,omitempty"`
-
 	// UseRemoteExecWrapper indicates the command uses remote exec wrapper
 	// (e.g. gomacc, rewrapper), so
 	// - no need to run `clang -M`

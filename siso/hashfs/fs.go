@@ -1058,36 +1058,35 @@ func (hfs *HashFS) resolveSymlinkChain(ctx context.Context, root, fname string, 
 func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([]merkletree.Entry, error) {
 	ctx, span := trace.NewSpan(ctx, "fs-entries")
 	defer span.Close(nil)
-	var nwait int
-	var wg sync.WaitGroup
+
+	ents, fnames, err := hfs.resolveInputEntries(ctx, root, inputs)
+	if err != nil {
+		return nil, err
+	}
+	hfs.computeDigests(ctx, fnames, ents)
+	return hfs.buildMerkletreeEntries(ctx, root, inputs, ents)
+}
+
+// resolveInputEntries looks up or creates entries for each input,
+// returning the entries and their resolved full paths.
+func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs []string) ([]*entry, []string, error) {
 	ents := make([]*entry, 0, len(inputs))
-	for _, fname := range inputs {
-		fname := makeFullpath(root, fname)
+	fnames := make([]string, 0, len(inputs))
+	for _, input := range inputs {
+		fname := makeFullpath(root, input)
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
 		if ok {
 			if log.V(2) {
 				clog.Infof(ctx, "tree cache hit %s", fname)
 			}
 			ents = append(ents, e)
-			if e.mode.IsRegular() {
-				e.mu.RLock()
-				ready := !e.d.IsZero()
-				e.mu.RUnlock()
-				if !ready {
-					wg.Add(1)
-					nwait++
-					go func() {
-						defer wg.Done()
-						hfs.digester.compute(ctx, fname, e)
-					}()
-				}
-			}
+			fnames = append(fnames, fname)
 			continue
 		}
 		e = newLocalEntry()
 		e.init(ctx, fname, hfs.executables, hfs.OS)
 		if errors.Is(e.err, context.Canceled) {
-			return nil, e.err
+			return nil, nil, e.err
 		}
 		if log.V(1) {
 			clog.Infof(ctx, "tree new entry %s", fname)
@@ -1097,10 +1096,32 @@ func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([
 			// store may fail for missing dir. b/468142748
 			clog.Warningf(ctx, "entry %s %v: %v", fname, e.err, err)
 			ents = append(ents, e)
+			fnames = append(fnames, fname)
 			continue
 		}
-		e = ee
-		ents = append(ents, e)
+		ents = append(ents, ee)
+		fnames = append(fnames, fname)
+	}
+	return ents, fnames, nil
+}
+
+// computeDigests triggers concurrent digest computation for all
+// regular file entries that don't have a digest yet, and waits
+// for all computations to finish.
+func (hfs *HashFS) computeDigests(ctx context.Context, fnames []string, ents []*entry) {
+	var nwait int
+	var wg sync.WaitGroup
+	for i, e := range ents {
+		if !e.mode.IsRegular() {
+			continue
+		}
+		e.mu.RLock()
+		ready := !e.d.IsZero()
+		e.mu.RUnlock()
+		if ready {
+			continue
+		}
+		fname := fnames[i]
 		wg.Add(1)
 		nwait++
 		go func() {
@@ -1108,14 +1129,19 @@ func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([
 			hfs.digester.compute(ctx, fname, e)
 		}()
 	}
-	// wait ensures all entries have computed the digests.
 	_, wspan := trace.NewSpan(ctx, "fs-entries-wait")
 	wg.Wait()
 	wspan.SetAttr("waits", nwait)
 	wspan.Close(nil)
+}
+
+// buildMerkletreeEntries converts resolved entries to merkletree format,
+// filtering entries with errors and resolving symlink chains.
+// inputs are the original relative paths (used for merkletree entry names).
+func (hfs *HashFS) buildMerkletreeEntries(ctx context.Context, root string, inputs []string, ents []*entry) ([]merkletree.Entry, error) {
 	entries := make([]merkletree.Entry, 0, len(inputs))
-	for i, fname := range inputs {
-		e := ents[i]
+	for i, e := range ents {
+		fname := inputs[i]
 		d := e.digest()
 		if e.err != nil || (d.IsZero() && !e.isSymlink() && !e.isDirectory()) {
 			// TODO(b/435555841): hard fail instead

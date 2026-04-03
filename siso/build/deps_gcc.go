@@ -219,7 +219,7 @@ func (depsGCC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string, 
 			// no-fallback has longer timeout for scandeps
 			timeout = 2 * timeout
 		}
-		req, workspaceRoot, err := CreateScanDepsRequestGCC(ctx, b.path, params, step.cmd.Platform, step.cmd.UseSystemInput, timeout)
+		req, workspaceRoot, err := CreateScanDepsRequestGCC(ctx, b.path, params, step.cmd.Platform, timeout)
 		if err != nil {
 			return err
 		}
@@ -298,7 +298,7 @@ func (depsGCC) expandSymlinkDirs(ctx context.Context, b *Builder, inpath string)
 	return fsys.ExpandSymlinks(inpath)
 }
 
-func CreateScanDepsRequestGCC(ctx context.Context, p *Path, params scandepsparams.ScanDepsParams, platform map[string]string, allowExternals bool, timeout time.Duration) (scandeps.Request, string, error) {
+func CreateScanDepsRequestGCC(ctx context.Context, p *Path, params scandepsparams.ScanDepsParams, platform map[string]string, timeout time.Duration) (scandeps.Request, string, error) {
 	// externals stores non local paths.
 	// usually error, but can be used for scandeps for cros chroot case.
 	var externals []string
@@ -332,27 +332,20 @@ func CreateScanDepsRequestGCC(ctx context.Context, p *Path, params scandepsparam
 	}
 
 	workspaceRoot := p.WorkspaceRoot
-	if len(externals) > 0 && !allowExternals {
-		// If allowExternals is true, use workspaceRoot as is.
-		// If checkRemoteChroot is true (e.g. gcc) and it is remote chroot (container image),
-		// use "/" as workspaceRoot and convert paths to be relative to "/".
-		// Otherwise, return error.
-		isRemoteChroot := false
-		if _, ok := platform["dockerChrootPath"]; ok {
-			isRemoteChroot = true
-		}
-
-		if !isRemoteChroot {
-			v := externals[:min(len(externals), 5)]
-			return scandeps.Request{}, "", fmt.Errorf("%w %d %q...: platform=%q", errNotInsideWorkspace, len(externals), v, platform)
-		}
-		// Convert paths from relative to workspace to relative to /
+	if len(externals) > 0 {
+		// Convert paths from relative to workspace to relative to / when using
+		// dockerChrootPath.
+		//
 		// e.g.
 		//  workspaceRoot: /path/to/chromium/src
 		//     path:  ../../../../usr/include
 		// ->
 		//  workspaceRoot: /
 		//     path:  usr/include
+		if _, hasDockerChrootPath := platform["dockerChrootPath"]; !hasDockerChrootPath {
+			v := externals[:min(len(externals), 5)]
+			return scandeps.Request{}, "", fmt.Errorf("%w %d %q...: platform=%q", errNotInsideWorkspace, len(externals), v, platform)
+		}
 		workspaceRoot = "/"
 		rebaseToSystemRoot := func(s string) string {
 			return filepath.Join(p.WorkspaceRoot, s)[1:]

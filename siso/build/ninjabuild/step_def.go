@@ -291,11 +291,6 @@ func (s *StepDef) Binding(name string) string {
 			return "true"
 		}
 		return ""
-	case "use_system_input":
-		if s.rule.UseSystemInput {
-			return "true"
-		}
-		return ""
 	case "ignore_extra_input_pattern":
 		return s.rule.IgnoreExtraInputPattern
 	case "ignore_extra_output_pattern":

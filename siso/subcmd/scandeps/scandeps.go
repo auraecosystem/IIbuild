@@ -134,7 +134,7 @@ func (c *Command) createRequestFromCmdLine(ctx context.Context, buildPath *build
 		if err != nil {
 			return scandeps.Request{}, fmt.Errorf("failed to extract msvc scandeps params for cmdline %q: %w", c.cmdline, err)
 		}
-		req, err := build.CreateScanDepsRequestMSVC(ctx, buildPath, params, nil, false, 2*time.Minute)
+		req, err := build.CreateScanDepsRequestMSVC(ctx, buildPath, params, nil, 2*time.Minute)
 		return req, err
 	}
 
@@ -142,7 +142,7 @@ func (c *Command) createRequestFromCmdLine(ctx context.Context, buildPath *build
 	if err != nil {
 		return scandeps.Request{}, fmt.Errorf("failed to extract gcc scandeps params for cmdline %q: %w", c.cmdline, err)
 	}
-	req, _, err := build.CreateScanDepsRequestGCC(ctx, buildPath, params, nil, false, 2*time.Minute)
+	req, _, err := build.CreateScanDepsRequestGCC(ctx, buildPath, params, nil, 2*time.Minute)
 	return req, err
 }
 
@@ -202,14 +202,14 @@ func (c *Command) createRequestFromTarget(ctx context.Context, buildPath *build.
 		if err != nil {
 			return scandeps.Request{}, fmt.Errorf("failed to extract msvc scandeps params for target %q: %w", c.targetName, err)
 		}
-		req, err := build.CreateScanDepsRequestMSVC(ctx, buildPath, params, rule.Platform, rule.UseSystemInput, timeout)
+		req, err := build.CreateScanDepsRequestMSVC(ctx, buildPath, params, rule.Platform, timeout)
 		return req, err
 	case "gcc":
 		params, err := gccutil.ExtractScanDepsParams(ctx, cmdLine, nil, fsys)
 		if err != nil {
 			return scandeps.Request{}, fmt.Errorf("failed to extract gcc scandeps params for target %q: %w", c.targetName, err)
 		}
-		req, _, err := build.CreateScanDepsRequestGCC(ctx, buildPath, params, rule.Platform, rule.UseSystemInput, timeout)
+		req, _, err := build.CreateScanDepsRequestGCC(ctx, buildPath, params, rule.Platform, timeout)
 		return req, err
 	default:
 		return scandeps.Request{}, fmt.Errorf("unsupported deps %q for target %q", edge.Binding("deps"), c.targetName)

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "32aa9a52_c817cfa4",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 25
+      },
+      "lineNbr": 803,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-03T03:25:35Z",
+      "side": 1,
+      "message": "IIUC, active is an integer? does this even work?\n\nI still don\u0027t fully understand the details, but my understanding is that the above main loop will only break when there are no active steps, if that\u0027s correct, do we need this?",
+      "range": {
+        "startLine": 803,
+        "startChar": 12,
+        "endLine": 803,
+        "endChar": 18
+      },
+      "revId": "297f7d6a429210579468eca92ded77b40d5091aa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e2630351_668d1f61",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 25
+      },
+      "lineNbr": 812,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-03T03:25:35Z",
+      "side": 1,
+      "message": "this change seems orthogonal to the scheduling/metaphors, maybe mention it in the commit messages?",
+      "range": {
+        "startLine": 810,
+        "startChar": 0,
+        "endLine": 812,
+        "endChar": 33
+      },
+      "revId": "297f7d6a429210579468eca92ded77b40d5091aa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

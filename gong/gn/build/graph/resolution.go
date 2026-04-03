@@ -17,8 +17,10 @@ import (
 type ResolverContext struct {
 	// ConfigValues returns the config values for this target.
 	ConfigValues ConfigValues
+	// NewExpansions creates a new Expansions object.
+	NewExpansions func(expansions map[string]string) *Expansions
 	// DeclareTool declares a tool call.
-	DeclareTool func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions map[string]string) (fs.OutputPath, error)
+	DeclareTool func(tool string, source fs.SourceFile, inputs []fs.SourceFile, outputName string, expansions *Expansions) (fs.OutputPath, error)
 	// DeclareScript declares a script call.
 	DeclareScript func(script fs.SourceFile, args, outputNames []string, inputs []fs.SourceFile, depfile string, rspfileContent []string) ([]fs.OutputPath, error)
 	// LabelKeyedStringMapFor returns the map of labels to strings for the variable, if it accepts
@@ -60,13 +62,27 @@ type Action interface {
 	Ins() []fs.SourceFile
 }
 
+// Expansions represents expansions to a GN tool call.
+// Pointers to the same Expansions object are subject to potential
+// deduplication optimizations in the output.
+type Expansions struct {
+	ExpansionMap map[string]string
+	// NOTE: At this time, only a simple map[string]string is stored.
+	// Wrapping this map in an named struct is intended to set explicit expectations
+	// around what will be done when expansions are shared across multiple tool calls,
+	// rather than relying on the happy accident that Go maps are passed by reference.
+	// Furthermore, expansions can be quite long, e.g. carrying long lists of compile flags.
+	// It may be worthwhile investigating whether alternatives to a simple map[string]string
+	// would allow for meaningful optimizations with larger scale repos.
+}
+
 // A RunToolAction represents a call to a tool inside the current toolchain.
 type RunToolAction struct {
 	Tool       string
 	Source     fs.SourceFile
 	Inputs     []fs.SourceFile
 	Output     fs.OutputPath
-	Expansions map[string]string
+	Expansions *Expansions
 }
 
 func (r RunToolAction) Ins() []fs.SourceFile { return r.Inputs }

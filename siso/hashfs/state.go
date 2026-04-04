@@ -9,6 +9,7 @@ import (
 	"compress/gzip"
 	"context"
 	"encoding/base64"
+	"encoding/binary"
 	"encoding/json"
 	"errors"
 	"flag"
@@ -24,7 +25,6 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/biogo/hts/bgzf"
 	log "github.com/golang/glog"
 	"github.com/klauspost/compress/zstd"
 	"golang.org/x/sync/errgroup"
@@ -42,9 +42,9 @@ import (
 const defaultStateFile = ".siso_fs_state"
 
 // defaultCompressThreads is the default number of threads to use for data
-// compression. Using more than 8 threads is unlikely to provide any benefit
-// due to coordination overhead and contention
-var defaultCompressThreads = min(8, runtime.GOMAXPROCS(0))
+// compression. Each thread compresses an independent chunk via zstd EncodeAll,
+// so parallelism scales well up to the number of available cores.
+var defaultCompressThreads = min(32, runtime.GOMAXPROCS(0))
 
 // OutputLocalFunc returns true if given fname needs to be on local disk.
 type OutputLocalFunc func(context.Context, string) bool
@@ -55,10 +55,9 @@ type IgnoreFunc func(context.Context, string) bool
 // Option is an option for HashFS.
 type Option struct {
 	StateFile       string // filename that HashFS saves its state to
-	GzipUsesBgzf    bool   // use bgzf for gzip compression
-	CompressZstd    bool   // compress fs state using zstd instead of gzip
 	CompressLevel   int    // compression level (0 = uncompressed, 1 = fastest, 10 = best)
 	CompressThreads int    // number of threads to use for data compression
+	UseMmap         bool   // use mmap for reading/writing state files
 
 	KeepTainted bool // keep manually modified generated file
 
@@ -82,10 +81,9 @@ type Option struct {
 // RegisterFlags registers flags for the option.
 func (o *Option) RegisterFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&o.StateFile, "fs_state", defaultStateFile, "fs state filename")
-	flagSet.BoolVar(&o.GzipUsesBgzf, "fs_state_use_bgzf", true, "use bgzf for gzip compression")
-	flagSet.BoolVar(&o.CompressZstd, "fs_state_use_zstd", false, "compress fs state using zstd instead of gzip")
-	flagSet.IntVar(&o.CompressLevel, "fs_state_compression_level", 3, "fs state compression level (0 = uncompressed, 1 = fastest, 10 = best)")
+	flagSet.IntVar(&o.CompressLevel, "fs_state_compression_level", 1, "fs state compression level (1 = fastest, 10 = best)")
 	flagSet.IntVar(&o.CompressThreads, "fs_state_compression_threads", defaultCompressThreads, "number of threads to use for data compression")
+	flagSet.BoolVar(&o.UseMmap, "fs_state_mmap", true, "use memory-mapped I/O for state file reads/writes")
 	flagSet.BoolVar(&o.KeepTainted, "fs_keep_tainted", false, "keep manually modified generated file")
 	flagSet.BoolVar(&o.DeferDigest, "fs_defer_digest", false, "defer digest calculation")
 	flagSet.DurationVar(&o.MinFlushTimeout, "fs_min_flush_timeout", 10*time.Second, "minimum timeout for flush. ignored if it is shorter than 10s")
@@ -97,91 +95,194 @@ type DataSource interface {
 	Source(context.Context, digest.Digest, string) digest.Source
 }
 
+const (
+	// gzipMagic is the 2-byte, little endian magic number at the start of every gzip-compressed data.
+	gzipMagic = 0x8B1F
+
+	// zstdMagic is the 4-byte, little endian magic number at the start of every zstd frame.
+	zstdMagic = 0xFD2FB528
+
+	// zstdSkippableMagic is the 4-byte, little endian magic number used to identify our indexed, zstd-compressed file
+	// format. It falls within the range of 0x184D2A50 to 0x184D2A5F, which are recognized by zstd as skippable frames,
+	// ensuring that zstd decoders automatically ignore our index metadata. This makes our indexed file format backwards
+	// and forwards compatible with Siso versions that attempt to decompress it as plain zstd-compressed data.
+	zstdSkippableMagic = 0x184D2A50
+
+	// zstdIndexVersion is the 4-byte, little endian magic number used to identify our current index format version.
+	zstdIndexVersion = 0x51500001
+)
+
 func isGzip(b []byte) bool {
-	// Files compressed with gzip always start with the magic bytes 0x1f 0x8b.
-	return bytes.HasPrefix(b, []byte{0x1f, 0x8b})
+	return len(b) >= 2 && binary.LittleEndian.Uint16(b) == gzipMagic
 }
 
 func isZstd(b []byte) bool {
-	// Files compressed with zstd always start with the magic bytes 0x28 0xb5 0x2f 0xfd.
-	return bytes.HasPrefix(b, []byte{0x28, 0xb5, 0x2f, 0xfd})
+	return len(b) >= 4 && binary.LittleEndian.Uint32(b) == zstdMagic || isZstdSkippable(b)
+}
+
+func isZstdSkippable(b []byte) bool {
+	// Zstd skippable frames use magic 0x184D2A50 through 0x184D2A5F.
+	return len(b) >= 4 && binary.LittleEndian.Uint32(b)&0xFFFFFFF0 == zstdSkippableMagic
+}
+
+// loadZstdParallel decompresses a multi-frame zstd file using the
+// embedded frame index for parallel decoding. The file format is:
+//
+//	[skippable frame: Magic_Number(4) + Frame_Size(4) +
+//	  Index_Version(4) + N * (Compressed_Size(4) + Uncompressed_Size(4))]
+//	[zstd frame 0]
+//	[zstd frame 1]
+//	...
+func loadZstdParallel(ctx context.Context, buf []byte, threads int) ([]byte, error) {
+	// Parse header and index data.
+	if len(buf) < 12 {
+		return nil, fmt.Errorf("buffer too short (%d bytes)", len(buf))
+	}
+	i := 0
+
+	if magicNumber := binary.LittleEndian.Uint32(buf[i : i+4]); magicNumber != zstdSkippableMagic {
+		return nil, fmt.Errorf("wrong zstd magic %x", magicNumber)
+	}
+	i += 4
+
+	frameSize := int(binary.LittleEndian.Uint32(buf[i : i+4]))
+	if frameSize < 4 || (frameSize-4)%8 != 0 {
+		return nil, fmt.Errorf("invalid frame size %d", frameSize)
+	}
+	if len(buf) < 8+frameSize {
+		return nil, fmt.Errorf("buffer too short for frame (%d bytes, need %d)", len(buf), 8+frameSize)
+	}
+	i += 4
+
+	if indexVersion := binary.LittleEndian.Uint32(buf[i : i+4]); indexVersion != zstdIndexVersion {
+		return nil, fmt.Errorf("wrong index version %x", indexVersion)
+	}
+	i += 4
+
+	framesMetadata := buf[i : i+frameSize-4]
+	numFrames := len(framesMetadata) / 8
+	i += len(framesMetadata)
+
+	framesData := buf[i:]
+
+	// Build frame slices and output offsets.
+	type frameInfo struct {
+		data   []byte
+		offset int
+		size   int
+	}
+	frames := make([]frameInfo, numFrames)
+	compOffset := 0
+	outOffset := 0
+	for i := range numFrames {
+		compSize := int(binary.LittleEndian.Uint32(framesMetadata[i*8 : i*8+4]))
+		outSize := int(binary.LittleEndian.Uint32(framesMetadata[i*8+4 : i*8+8]))
+		if compOffset+compSize > len(framesData) {
+			return nil, fmt.Errorf("frame %d extends beyond data (offset %d + size %d > %d)", i, compOffset, compSize, len(framesData))
+		}
+		frames[i] = frameInfo{
+			data:   framesData[compOffset : compOffset+compSize],
+			offset: outOffset,
+			size:   outSize,
+		}
+		compOffset += compSize
+		outOffset += outSize
+	}
+	totalUncompressed := outOffset
+
+	clog.Infof(ctx, "parallel decode of %d frames (%d bytes) using %d threads", numFrames, totalUncompressed, threads)
+
+	// Pre-allocate the output buffer.
+	out := make([]byte, totalUncompressed)
+
+	// DecodeAll is concurrency-safe: the decoder manages an internal pool
+	// of block decoders sized by WithDecoderConcurrency.
+	dec, err := zstd.NewReader(nil, zstd.WithDecoderConcurrency(threads))
+	if err != nil {
+		return nil, err
+	}
+	defer dec.Close()
+
+	// Decode each frame in parallel, directly into its slice of out.
+	var eg errgroup.Group
+	eg.SetLimit(threads)
+	for i := range frames {
+		eg.Go(func() error {
+			f := &frames[i]
+			dst := out[f.offset : f.offset : f.offset+f.size]
+			result, err := dec.DecodeAll(f.data, dst)
+			if err != nil {
+				return err
+			}
+			if len(result) != f.size {
+				return fmt.Errorf("frame decoded %d bytes, expected %d", len(result), f.size)
+			}
+			return nil
+		})
+	}
+	if err := eg.Wait(); err != nil {
+		return nil, err
+	}
+
+	return out, nil
 }
 
 func loadFile(ctx context.Context, opts Option) ([]byte, error) {
-	f, err := os.Open(opts.StateFile)
-	if err != nil {
-		return nil, err
-	}
-	defer func() {
-		if err := f.Close(); err != nil {
-			clog.Warningf(ctx, "Failed to close %s: %v", opts.StateFile, err)
-		}
-	}()
-
-	fi, err := f.Stat()
-	if err != nil {
-		return nil, err
-	}
-
-	// The first 4 bytes of the file are enough to determine the compression format.
-	magicBytes := make([]byte, 4)
-	if _, err := io.ReadFull(f, magicBytes); err != nil {
-		return nil, err
-	}
-	if _, err := f.Seek(0, io.SeekStart); err != nil {
-		return nil, err
-	}
-
-	var r io.ReadCloser
-	if isZstd(magicBytes) {
-		clog.Infof(ctx, "fs_state is zstd compressed")
-		var zd *zstd.Decoder
-		zd, err = zstd.NewReader(f)
+	var compressed []byte
+	if opts.UseMmap {
+		// Use mmap to read the compressed file. The data is backed by the
+		// OS page cache rather than the Go heap, avoiding a large allocation.
+		data, err := mmapReadFile(opts.StateFile)
 		if err != nil {
 			return nil, err
 		}
-		r = zd.IOReadCloser()
-	} else if isGzip(magicBytes) {
-		clog.Infof(ctx, "fs_state is gzip compressed")
-		if opts.GzipUsesBgzf {
-			r, err = bgzf.NewReader(f, 0)
-			if err == nil {
-				clog.Infof(ctx, "using bgzf for faster gzip decompression")
-			} else if errors.Is(err, bgzf.ErrNoBlockSize) {
-				// bgzf refuses to decompress regular gzip files, so we need to
-				// check for this case and retry with a regular gzip reader.
-				clog.Infof(ctx, "not bgzf, retrying as regular gzip")
-				if _, err := f.Seek(0, io.SeekStart); err != nil {
-					return nil, err
-				}
-				r, err = gzip.NewReader(f)
-			}
-		} else {
-			r, err = gzip.NewReader(f)
-		}
-		if err != nil {
-			return nil, err
-		}
+		defer munmapFile(data)
+		compressed = data
 	} else {
-		return nil, errors.New("unknown compression format, neither gzip nor zstd?")
+		data, err := os.ReadFile(opts.StateFile)
+		if err != nil {
+			return nil, err
+		}
+		compressed = data
 	}
 
-	// Unfortunately, neither zstd nor gzip are able to provide the uncompressed size
-	// of the data. However, it's a safe assumption that the uncompressed size is at
-	// least as large as the compressed size (and even if not we're only wasting a
-	// few bytes of memory).
-	b := bytes.NewBuffer(make([]byte, 0, fi.Size()))
-
-	if _, err = io.Copy(b, r); err != nil {
-		_ = r.Close()
-		return nil, err
+	if len(compressed) < 4 {
+		return nil, errors.New("state file too short to determine compression format")
 	}
 
-	if err = r.Close(); err != nil {
-		return nil, err
+	compressThreads := opts.CompressThreads
+	if compressThreads == 0 {
+		compressThreads = defaultCompressThreads
 	}
 
-	return b.Bytes(), nil
+	// Detect format by magic bytes.
+	if isZstdSkippable(compressed) {
+		clog.Infof(ctx, "fs_state is indexed zstd (%d bytes)", len(compressed))
+		return loadZstdParallel(ctx, compressed, compressThreads)
+	}
+	if isZstd(compressed) {
+		// Old single-frame zstd format (no index): sequential decode.
+		clog.Infof(ctx, "fs_state is zstd compressed, no index (%d bytes)", len(compressed))
+		dec, err := zstd.NewReader(nil)
+		if err != nil {
+			return nil, err
+		}
+		defer dec.Close()
+		return dec.DecodeAll(compressed, nil)
+	}
+	if isGzip(compressed) {
+		// Backward compatibility: decompress old gzip/bgzf state files.
+		// Go's gzip.Reader handles both plain gzip and bgzf (concatenated gzip members).
+		clog.Infof(ctx, "fs_state is gzip compressed (legacy format, %d bytes)", len(compressed))
+		r, err := gzip.NewReader(bytes.NewReader(compressed))
+		if err != nil {
+			return nil, err
+		}
+		defer r.Close()
+		return io.ReadAll(r)
+	}
+
+	return nil, errors.New("unknown compression format, neither gzip nor zstd")
 }
 
 // Load loads a HashFS's state.
@@ -799,11 +900,156 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 	return nil
 }
 
+// compressZstdParallel compresses data by splitting it into N chunks,
+// compressing each in parallel with EncodeAll, and prepending a zstd
+// skippable frame containing the frame index. The output is a valid
+// multi-frame zstd stream that standard decoders can read sequentially.
+//
+// zstdCompressor handles parallel zstd compression of data into multiple
+// independent frames. It pre-computes the worst-case output size so the
+// caller can allocate the output buffer (e.g. via mmap) before compressing.
+type zstdCompressor struct {
+	enc       *zstd.Encoder
+	threads   int
+	dataLen   int
+	chunkSize int
+	numFrames int
+}
+
+// newZstdCompressor creates a compressor for the given data length.
+// Call Close when done.
+func newZstdCompressor(dataLen int, level zstd.EncoderLevel, threads int) (*zstdCompressor, error) {
+	enc, err := zstd.NewWriter(nil,
+		zstd.WithEncoderLevel(level),
+		zstd.WithEncoderConcurrency(threads),
+		zstd.WithEncoderCRC(true),
+	)
+	if err != nil {
+		return nil, err
+	}
+	chunkSize := max(1, (dataLen+threads-1)/threads)
+	numFrames := (dataLen + chunkSize - 1) / chunkSize
+	return &zstdCompressor{
+		enc:       enc,
+		threads:   threads,
+		dataLen:   dataLen,
+		chunkSize: chunkSize,
+		numFrames: numFrames,
+	}, nil
+}
+
+func (c *zstdCompressor) Close() { c.enc.Close() }
+
+// MaxCompressedSize returns the worst-case total output size (header +
+// index + all frames). Use this to size the output buffer.
+func (c *zstdCompressor) MaxCompressedSize() int {
+	indexPayload := 4 + c.numFrames*8
+	total := 8 + indexPayload
+	for i := range c.numFrames {
+		start := i * c.chunkSize
+		end := min(start+c.chunkSize, c.dataLen)
+		total += c.enc.MaxEncodedSize(end - start)
+	}
+	return total
+}
+
+// Compress compresses data into out and returns the number of bytes
+// written. out must be at least MaxCompressedSize() bytes.
+//
+// The output file format is:
+//
+//	[skippable frame: Magic_Number(4) + Frame_Size(4) +
+//	  Index_Version(4) + N * (Compressed_Size(4) + Uncompressed_Size(4))]
+//	[zstd frame 0]
+//	[zstd frame 1]
+//	...
+func (c *zstdCompressor) Compress(out, data []byte) (int, error) {
+	// Assign worst-case offsets within out for each frame.
+	indexPayload := 4 + c.numFrames*8
+	headerSize := 8 + indexPayload
+	type frameSlot struct {
+		dataStart  int // offset in out where compressed data begins
+		maxSize    int // worst-case compressed size for this frame
+		compSize   int // actual compressed size (filled after compression)
+		uncompSize int // uncompressed size of the input chunk
+	}
+	slots := make([]frameSlot, c.numFrames)
+	offset := headerSize
+	for i := range c.numFrames {
+		start := i * c.chunkSize
+		end := min(start+c.chunkSize, len(data))
+		uncompSize := end - start
+		maxSize := c.enc.MaxEncodedSize(uncompSize)
+		slots[i] = frameSlot{
+			dataStart:  offset,
+			maxSize:    maxSize,
+			uncompSize: uncompSize,
+		}
+		offset += maxSize
+	}
+
+	// Compress each chunk in parallel, directly into its reserved slot.
+	var eg errgroup.Group
+	eg.SetLimit(c.threads)
+	for i := range c.numFrames {
+		start := i * c.chunkSize
+		end := min(start+c.chunkSize, len(data))
+		chunk := data[start:end]
+		eg.Go(func() error {
+			slot := &slots[i]
+			dst := out[slot.dataStart : slot.dataStart : slot.dataStart+slot.maxSize]
+			result := c.enc.EncodeAll(chunk, dst)
+			slot.compSize = len(result)
+			return nil
+		})
+	}
+	if err := eg.Wait(); err != nil {
+		return 0, err
+	}
+
+	// Compact: move each frame's actual data to be contiguous (removing
+	// the gaps from worst-case over-estimation).
+	writePos := headerSize
+	for i := range slots {
+		s := &slots[i]
+		if writePos != s.dataStart {
+			copy(out[writePos:], out[s.dataStart:s.dataStart+s.compSize])
+		}
+		writePos += s.compSize
+	}
+
+	// Write the skippable frame header + index at the beginning.
+	pos := 0
+	binary.LittleEndian.PutUint32(out[pos:], zstdSkippableMagic)
+	pos += 4
+	binary.LittleEndian.PutUint32(out[pos:], uint32(indexPayload))
+	pos += 4
+	binary.LittleEndian.PutUint32(out[pos:], zstdIndexVersion)
+	pos += 4
+	for _, s := range slots {
+		binary.LittleEndian.PutUint32(out[pos:], uint32(s.compSize))
+		pos += 4
+		binary.LittleEndian.PutUint32(out[pos:], uint32(s.uncompSize))
+		pos += 4
+	}
+
+	return writePos, nil
+}
+
 func saveFile(ctx context.Context, data []byte, opts Option) (retErr error) {
 	compressThreads := opts.CompressThreads
 	if compressThreads == 0 {
 		compressThreads = defaultCompressThreads
 	}
+
+	level := zstd.EncoderLevelFromZstd(opts.CompressLevel)
+	clog.Infof(ctx, "compressing fs_state with zstd (level %d, %d threads, %d bytes)", opts.CompressLevel, compressThreads, len(data))
+
+	comp, err := newZstdCompressor(len(data), level, compressThreads)
+	if err != nil {
+		return err
+	}
+	defer comp.Close()
 
 	f, err := os.CreateTemp(filepath.Dir(opts.StateFile), filepath.Base(opts.StateFile)+".*")
 	if err != nil {
@@ -814,43 +1060,48 @@ func saveFile(ctx context.Context, data []byte, opts Option) (retErr error) {
 			_ = os.Remove(f.Name())
 		}
 	}()
-	clog.Infof(ctx, "save fs_state in temp %s", f.Name())
-	var w io.WriteCloser
-	if opts.CompressZstd {
-		clog.Infof(ctx, "using zstd compression (level %d)", opts.CompressLevel)
-		opts := []zstd.EOption{
-			zstd.WithEncoderCRC(true),
-			zstd.WithEncoderConcurrency(compressThreads),
-			zstd.WithEncoderLevel(zstd.EncoderLevelFromZstd(opts.CompressLevel)),
-			zstd.WithZeroFrames(true),
+
+	if opts.UseMmap {
+		// Mmap the temp file at worst-case size and compress directly
+		// into the mmap'd region, avoiding a heap-allocated output buffer.
+		out, closer, err := mmapWriteFile(f, comp.MaxCompressedSize())
+		if err != nil {
+			_ = os.Remove(f.Name())
+			return err
 		}
-		w, err = zstd.NewWriter(f, opts...)
+
+		actualSize, err := comp.Compress(out, data)
+		if err != nil {
+			closer()
+			return err
+		}
+		clog.Infof(ctx, "compressed %d -> %d bytes (%.1fx)", len(data), actualSize, float64(len(data))/float64(actualSize))
+
+		if err := closer(); err != nil {
+			return err
+		}
+
+		// Truncate from worst-case to actual compressed size.
+		if err := os.Truncate(f.Name(), int64(actualSize)); err != nil {
+			return err
+		}
 	} else {
-		clog.Infof(ctx, "using gzip compression (level %d)", opts.CompressLevel)
-		if opts.GzipUsesBgzf {
-			clog.Infof(ctx, "using bgzf for faster gzip compression (threads=%d)", compressThreads)
-			w, err = bgzf.NewWriterLevel(f, opts.CompressLevel, compressThreads)
-		} else {
-			w, err = gzip.NewWriterLevel(f, opts.CompressLevel)
+		out := make([]byte, comp.MaxCompressedSize())
+		actualSize, err := comp.Compress(out, data)
+		if err != nil {
+			return err
+		}
+		clog.Infof(ctx, "compressed %d -> %d bytes (%.1fx)", len(data), actualSize, float64(len(data))/float64(actualSize))
+
+		if _, err := f.Write(out[:actualSize]); err != nil {
+			f.Close()
+			return err
+		}
+		if err := f.Close(); err != nil {
+			return err
 		}
 	}
-	if err != nil {
-		f.Close()
-		return err
-	}
-	if _, err := w.Write(data); err != nil {
-		f.Close()
-		return err
-	}
-	err = w.Close()
-	if err != nil {
-		f.Close()
-		return err
-	}
-	err = f.Close()
-	if err != nil {
-		return err
-	}
+
 	// save old state in *.0
 	ofname := opts.StateFile + ".0"
 	if err := os.Remove(ofname); err != nil && !errors.Is(err, fs.ErrNotExist) {

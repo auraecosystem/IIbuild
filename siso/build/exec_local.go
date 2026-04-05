@@ -9,6 +9,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"time"
 
@@ -65,6 +67,26 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 			err := nsjailExecutor.Close()
 			if err != nil {
 				retErr = fmt.Errorf("failed to cleanup nsjail: %w", err)
+			}
+		}()
+		step.metrics.Sandbox = true
+
+	case "fuse":
+		stateMessagePrefix = "fuse-sandbox "
+		fuseExecutor, err := newFuseSandboxExecutor(ctx, b, executor, sandboxOption)
+		if err != nil {
+			return fmt.Errorf("unable to perform fuse sandbox: %w", err)
+		}
+		executor = fuseExecutor
+		logLocalExec = fuseExecutor.logLocalExec
+		defer func() {
+			if retErr != nil {
+				clog.Warningf(ctx, "failed to run fuse sandbox: %v", retErr)
+				return
+			}
+			err := fuseExecutor.Close()
+			if err != nil {
+				retErr = fmt.Errorf("failed to cleanup fuse sandbox: %w", err)
 			}
 		}()
 		step.metrics.Sandbox = true
@@ -151,6 +173,17 @@ func selectSandbox(ctx context.Context, step *Step) (string, map[string]string) 
 	sandbox := step.def.Sandbox()
 	if sandbox["backend"] != "" {
 		return sandbox["backend"], sandbox
+	}
+	if experiments.Enabled("fuse-sandbox", "enable fuse sandbox") {
+		impure := step.def.Binding("impure") == "true"
+		if impure {
+			clog.Warningf(ctx, "disable fuse-sandbox by impure")
+			return "", nil
+		}
+		return "fuse", map[string]string{
+			"nsjail_path":  "nsjail",
+			"fuse_workdir": filepath.Join(os.TempDir(), "siso-fuse"),
+		}
 	}
 	enableTrace := experiments.Enabled("file-access-trace", "enable file access-trace")
 	if !enableTrace {

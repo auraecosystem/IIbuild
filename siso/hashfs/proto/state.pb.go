@@ -130,11 +130,14 @@ type Entry struct {
 	// target is symlink target.
 	Target string `protobuf:"bytes,5,opt,name=target,proto3" json:"target,omitempty"`
 	// action, cmd, edge (inputs/outputs paths) that generated this file.
-	CmdHash       []byte  `protobuf:"bytes,6,opt,name=cmd_hash,json=cmdHash,proto3" json:"cmd_hash,omitempty"`
-	EdgeHash      []byte  `protobuf:"bytes,9,opt,name=edge_hash,json=edgeHash,proto3" json:"edge_hash,omitempty"`
-	Action        *Digest `protobuf:"bytes,7,opt,name=action,proto3" json:"action,omitempty"`
-	UpdatedTime   int64   `protobuf:"varint,8,opt,name=updated_time,json=updatedTime,proto3" json:"updated_time,omitempty"` // unix nano sec.
-	Local         bool    `protobuf:"varint,10,opt,name=local,proto3" json:"local,omitempty"`                               // local generated. not in RBE-CAS.
+	CmdHash     []byte  `protobuf:"bytes,6,opt,name=cmd_hash,json=cmdHash,proto3" json:"cmd_hash,omitempty"`
+	EdgeHash    []byte  `protobuf:"bytes,9,opt,name=edge_hash,json=edgeHash,proto3" json:"edge_hash,omitempty"`
+	Action      *Digest `protobuf:"bytes,7,opt,name=action,proto3" json:"action,omitempty"`
+	UpdatedTime int64   `protobuf:"varint,8,opt,name=updated_time,json=updatedTime,proto3" json:"updated_time,omitempty"` // unix nano sec.
+	Local       bool    `protobuf:"varint,10,opt,name=local,proto3" json:"local,omitempty"`                               // local generated. not in RBE-CAS.
+	// Input digests when this output was last successfully produced.
+	// Used by hash-invalidation to detect whether inputs actually changed.
+	InputRecords  []*InputRecord `protobuf:"bytes,11,rep,name=input_records,json=inputRecords,proto3" json:"input_records,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -239,6 +242,65 @@ func (x *Entry) GetLocal() bool {
 	return false
 }
 
+func (x *Entry) GetInputRecords() []*InputRecord {
+	if x != nil {
+		return x.InputRecords
+	}
+	return nil
+}
+
+type InputRecord struct {
+	state         protoimpl.MessageState `protogen:"open.v1"`
+	Path          string                 `protobuf:"bytes,1,opt,name=path,proto3" json:"path,omitempty"`
+	Digest        *Digest                `protobuf:"bytes,2,opt,name=digest,proto3" json:"digest,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
+}
+
+func (x *InputRecord) Reset() {
+	*x = InputRecord{}
+	mi := &file_state_proto_msgTypes[3]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *InputRecord) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*InputRecord) ProtoMessage() {}
+
+func (x *InputRecord) ProtoReflect() protoreflect.Message {
+	mi := &file_state_proto_msgTypes[3]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use InputRecord.ProtoReflect.Descriptor instead.
+func (*InputRecord) Descriptor() ([]byte, []int) {
+	return file_state_proto_rawDescGZIP(), []int{3}
+}
+
+func (x *InputRecord) GetPath() string {
+	if x != nil {
+		return x.Path
+	}
+	return ""
+}
+
+func (x *InputRecord) GetDigest() *Digest {
+	if x != nil {
+		return x.Digest
+	}
+	return nil
+}
+
 type BuildTargets struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Targets       []string               `protobuf:"bytes,1,rep,name=targets,proto3" json:"targets,omitempty"`
@@ -248,7 +310,7 @@ type BuildTargets struct {
 
 func (x *BuildTargets) Reset() {
 	*x = BuildTargets{}
-	mi := &file_state_proto_msgTypes[3]
+	mi := &file_state_proto_msgTypes[4]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -260,7 +322,7 @@ func (x *BuildTargets) String() string {
 func (*BuildTargets) ProtoMessage() {}
 
 func (x *BuildTargets) ProtoReflect() protoreflect.Message {
-	mi := &file_state_proto_msgTypes[3]
+	mi := &file_state_proto_msgTypes[4]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -273,7 +335,7 @@ func (x *BuildTargets) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use BuildTargets.ProtoReflect.Descriptor instead.
 func (*BuildTargets) Descriptor() ([]byte, []int) {
-	return file_state_proto_rawDescGZIP(), []int{3}
+	return file_state_proto_rawDescGZIP(), []int{4}
 }
 
 func (x *BuildTargets) GetTargets() []string {
@@ -304,7 +366,7 @@ type State struct {
 
 func (x *State) Reset() {
 	*x = State{}
-	mi := &file_state_proto_msgTypes[4]
+	mi := &file_state_proto_msgTypes[5]
 	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 	ms.StoreMessageInfo(mi)
 }
@@ -316,7 +378,7 @@ func (x *State) String() string {
 func (*State) ProtoMessage() {}
 
 func (x *State) ProtoReflect() protoreflect.Message {
-	mi := &file_state_proto_msgTypes[4]
+	mi := &file_state_proto_msgTypes[5]
 	if x != nil {
 		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
 		if ms.LoadMessageInfo() == nil {
@@ -329,7 +391,7 @@ func (x *State) ProtoReflect() protoreflect.Message {
 
 // Deprecated: Use State.ProtoReflect.Descriptor instead.
 func (*State) Descriptor() ([]byte, []int) {
-	return file_state_proto_rawDescGZIP(), []int{4}
+	return file_state_proto_rawDescGZIP(), []int{5}
 }
 
 func (x *State) GetEntries() []*Entry {
@@ -377,7 +439,7 @@ const file_state_proto_rawDesc = "" +
 	"\x06Digest\x12\x12\n" +
 	"\x04hash\x18\x01 \x01(\tR\x04hash\x12\x1d\n" +
 	"\n" +
-	"size_bytes\x18\x02 \x01(\x03R\tsizeBytes\"\xc8\x02\n" +
+	"size_bytes\x18\x02 \x01(\x03R\tsizeBytes\"\x87\x03\n" +
 	"\x05Entry\x12#\n" +
 	"\x02id\x18\x01 \x01(\v2\x13.siso.hashfs.FileIDR\x02id\x12\x12\n" +
 	"\x04name\x18\x02 \x01(\tR\x04name\x12+\n" +
@@ -389,7 +451,11 @@ const file_state_proto_rawDesc = "" +
 	"\x06action\x18\a \x01(\v2\x13.siso.hashfs.DigestR\x06action\x12!\n" +
 	"\fupdated_time\x18\b \x01(\x03R\vupdatedTime\x12\x14\n" +
 	"\x05local\x18\n" +
-	" \x01(\bR\x05local\"(\n" +
+	" \x01(\bR\x05local\x12=\n" +
+	"\rinput_records\x18\v \x03(\v2\x18.siso.hashfs.InputRecordR\finputRecords\"N\n" +
+	"\vInputRecord\x12\x12\n" +
+	"\x04path\x18\x01 \x01(\tR\x04path\x12+\n" +
+	"\x06digest\x18\x02 \x01(\v2\x13.siso.hashfs.DigestR\x06digest\"(\n" +
 	"\fBuildTargets\x12\x18\n" +
 	"\atargets\x18\x01 \x03(\tR\atargets\"\xea\x01\n" +
 	"\x05State\x12,\n" +
@@ -411,25 +477,28 @@ func file_state_proto_rawDescGZIP() []byte {
 	return file_state_proto_rawDescData
 }
 
-var file_state_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_state_proto_msgTypes = make([]protoimpl.MessageInfo, 6)
 var file_state_proto_goTypes = []any{
 	(*FileID)(nil),       // 0: siso.hashfs.FileID
 	(*Digest)(nil),       // 1: siso.hashfs.Digest
 	(*Entry)(nil),        // 2: siso.hashfs.Entry
-	(*BuildTargets)(nil), // 3: siso.hashfs.BuildTargets
-	(*State)(nil),        // 4: siso.hashfs.State
+	(*InputRecord)(nil),  // 3: siso.hashfs.InputRecord
+	(*BuildTargets)(nil), // 4: siso.hashfs.BuildTargets
+	(*State)(nil),        // 5: siso.hashfs.State
 }
 var file_state_proto_depIdxs = []int32{
 	0, // 0: siso.hashfs.Entry.id:type_name -> siso.hashfs.FileID
 	1, // 1: siso.hashfs.Entry.digest:type_name -> siso.hashfs.Digest
 	1, // 2: siso.hashfs.Entry.action:type_name -> siso.hashfs.Digest
-	2, // 3: siso.hashfs.State.entries:type_name -> siso.hashfs.Entry
-	3, // 4: siso.hashfs.State.build_targets:type_name -> siso.hashfs.BuildTargets
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	3, // 3: siso.hashfs.Entry.input_records:type_name -> siso.hashfs.InputRecord
+	1, // 4: siso.hashfs.InputRecord.digest:type_name -> siso.hashfs.Digest
+	2, // 5: siso.hashfs.State.entries:type_name -> siso.hashfs.Entry
+	4, // 6: siso.hashfs.State.build_targets:type_name -> siso.hashfs.BuildTargets
+	7, // [7:7] is the sub-list for method output_type
+	7, // [7:7] is the sub-list for method input_type
+	7, // [7:7] is the sub-list for extension type_name
+	7, // [7:7] is the sub-list for extension extendee
+	0, // [0:7] is the sub-list for field type_name
 }
 
 func init() { file_state_proto_init() }
@@ -443,7 +512,7 @@ func file_state_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_state_proto_rawDesc), len(file_state_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   6,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

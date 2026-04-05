@@ -957,6 +957,103 @@ func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
 	ninjautil.WriteNinjaLogEntries(ctx, b.ninjaLogWriter, start, end, s.endTime, outputs, s.cmd.Args)
 }
 
+func (b *Builder) recordStepDigests(ctx context.Context, s *Step) {
+	if !experiments.Enabled("hash-invalidation", "") {
+		return
+	}
+	outputs := s.def.Outputs(ctx)
+	if len(outputs) == 0 {
+		return
+	}
+	output := outputs[0]
+	// Collect both trigger inputs and dep inputs (from depfile/depslog).
+	// Dedup is needed because TriggerInputs and DepInputs can overlap
+	// (e.g. a header both declared and discovered via depfile). Without
+	// dedup the recorded list would have duplicates, causing the count
+	// check in stepDigestCheck to falsely trigger a rebuild.
+	triggerInputs := s.def.TriggerInputs(ctx)
+	seen := make(map[string]bool, len(triggerInputs))
+	dirInputs := make(map[string]bool)
+	inputPaths := make([]string, 0, len(triggerInputs))
+	for _, in := range triggerInputs {
+		p := DirTargetPath(in)
+		if !seen[p] {
+			seen[p] = true
+			inputPaths = append(inputPaths, p)
+			if IsDirTarget(in) {
+				dirInputs[p] = true
+			}
+		}
+	}
+	if s.freshDeps != nil {
+		// Use deps discovered during THIS execution, not the
+		// cached (potentially stale) DepInputs from before the
+		// step ran.
+		for _, in := range s.freshDeps {
+			p := DirTargetPath(in)
+			if !seen[p] {
+				seen[p] = true
+				inputPaths = append(inputPaths, p)
+				if IsDirTarget(in) {
+					dirInputs[p] = true
+				}
+			}
+		}
+	} else {
+		// Handler path or no depfile: fall back to cached DepInputs.
+		depsIter, err := s.def.DepInputs(ctx)
+		if err == nil {
+			depsIter(func(in string) bool {
+				p := DirTargetPath(in)
+				if !seen[p] {
+					seen[p] = true
+					inputPaths = append(inputPaths, p)
+					if IsDirTarget(in) {
+						dirInputs[p] = true
+					}
+				}
+				return true
+			})
+		}
+	}
+	if len(inputPaths) == 0 {
+		return
+	}
+	ents, err := b.hashFS.Entries(ctx, b.path.ExecRoot, inputPaths)
+	if err != nil {
+		clog.Warningf(ctx, "recordStepDigests: failed to get entries for %s: %v", output, err)
+		return
+	}
+	// Entries() returns names as passed in (relative to root).
+	entDigests := make(map[string]digest.Digest, len(ents))
+	for _, ent := range ents {
+		entDigests[ent.Name] = ent.Data.Digest()
+	}
+	paths := make([]string, 0, len(inputPaths))
+	digests := make([]digest.Digest, 0, len(inputPaths))
+	for _, p := range inputPaths {
+		if dirInputs[p] {
+			// Directory input: DigestFromDisk computes a tree
+			// digest (Entries returns zero for directories).
+			d, err := b.hashFS.DigestFromDisk(ctx, b.path.ExecRoot, p)
+			if err != nil {
+				clog.Warningf(ctx, "recordStepDigests: digest for %s: %v", p, err)
+				continue
+			}
+			paths = append(paths, p)
+			digests = append(digests, d)
+			continue
+		}
+		d, ok := entDigests[p]
+		if !ok {
+			continue
+		}
+		paths = append(paths, p)
+		digests = append(digests, d)
+	}
+	b.hashFS.SetInputDigests(ctx, b.path.ExecRoot, output, paths, digests)
+}
+
 // stepLogEntry logs step in parent access log of the step.
 func stepLogEntry(ctx context.Context, logger *clog.Logger, step *Step, duration time.Duration, err error) {
 	httpStatus := http.StatusOK
@@ -1328,6 +1425,7 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 	for _, dep := range deps {
 		canonicalizedDeps = append(canonicalizedDeps, b.path.MaybeFromWD(ctx, dep))
 	}
+	step.freshDeps = canonicalizedDeps
 	depsFixCmd(ctx, b, step, canonicalizedDeps)
 	return nil
 }

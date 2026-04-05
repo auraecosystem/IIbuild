@@ -8,7 +8,9 @@ package hashfs
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -988,6 +990,151 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 	return availables
 }
 
+// SetInputDigests records the input digests on an output file's entry.
+// Used by hash-invalidation to record what inputs produced this output.
+func (hfs *HashFS) SetInputDigests(ctx context.Context, root, fname string, inputPaths []string, inputDigests []digest.Digest) {
+	fullname := makeFullpath(root, fname)
+	e, _, _, ok := hfs.directory.lookup(ctx, fullname)
+	if !ok {
+		return
+	}
+	records := make([]inputRecord, len(inputPaths))
+	for i := range inputPaths {
+		records[i] = inputRecord{path: inputPaths[i], digest: inputDigests[i]}
+	}
+	e.mu.Lock()
+	e.inputRecords = records
+	e.mu.Unlock()
+}
+
+// DigestFromDisk computes the content digest of a file by reading it
+// from disk, bypassing any cached digest in hashfs. This is needed by
+// hash-invalidation to compare the actual current content against a
+// previously recorded digest. The computed digest is also written back
+// to the hashfs entry so it doesn't need to be recomputed later.
+func (hfs *HashFS) DigestFromDisk(ctx context.Context, root, fname string) (digest.Digest, error) {
+	fullname := makeFullpath(root, fname)
+	fi, err := hfs.OS.Lstat(ctx, fullname)
+	if err != nil {
+		return digest.Digest{}, err
+	}
+	if fi.IsDir() {
+		return hfs.dirTreeDigest(ctx, root, fname)
+	}
+	if fi.Mode()&fs.ModeSymlink != 0 {
+		target, err := hfs.OS.Readlink(ctx, fullname)
+		if err != nil {
+			return digest.Digest{}, err
+		}
+		d := digest.FromBytes(fname, []byte(target))
+		return d.Digest(), nil
+	}
+	src := hfs.OS.FileSource(fullname, fi.Size())
+	data, err := localDigest(ctx, src, fname)
+	if err != nil {
+		return digest.Digest{}, err
+	}
+	d := data.Digest()
+	// Update the hashfs entry so subsequent lookups and state
+	// saving use the fresh digest.
+	if e, _, _, ok := hfs.directory.lookup(ctx, fullname); ok {
+		e.mu.Lock()
+		e.d = d
+		e.mu.Unlock()
+	}
+	return d, nil
+}
+
+// dirTreeDigest computes a deterministic digest for a directory by
+// walking all files and combining their paths, content digests, and
+// modes. This enables hash-based invalidation for directory inputs.
+func (hfs *HashFS) dirTreeDigest(ctx context.Context, root, dir string) (digest.Digest, error) {
+	fsys := hfs.FileSystem(ctx, root)
+	// Collect entries first, then sort by path. We cannot rely on
+	// fs.WalkDir's lexical order guarantee because FileSystem.ReadDir
+	// does not return sorted entries.
+	type fileEntry struct {
+		relPath string
+		path    string
+		info    fs.FileInfo
+	}
+	var entries []fileEntry
+	dirPrefix := dir + "/"
+	err := fs.WalkDir(fsys, dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			return nil
+		}
+		info, ierr := d.Info()
+		if ierr != nil {
+			return ierr
+		}
+		if !info.Mode().IsRegular() && info.Mode().Type() != fs.ModeSymlink {
+			return nil
+		}
+		entries = append(entries, fileEntry{
+			relPath: strings.TrimPrefix(path, dirPrefix),
+			path:    path,
+			info:    info,
+		})
+		return nil
+	})
+	if err != nil {
+		return digest.Digest{}, fmt.Errorf("tree digest %s: %w", dir, err)
+	}
+	sort.Slice(entries, func(i, j int) bool {
+		return entries[i].relPath < entries[j].relPath
+	})
+	h := sha256.New()
+	var totalSize int64
+	for _, fe := range entries {
+		// For symlinks, hash both the target path and the
+		// resolved content. This detects both symlink retargeting
+		// (link -> a.txt changed to link -> b.txt) and content
+		// changes through symlinks (target unchanged, content changed).
+		if fe.info.Mode().Type() == fs.ModeSymlink {
+			target, lerr := hfs.OS.Readlink(ctx, filepath.Join(root, fe.path))
+			if lerr != nil {
+				return digest.Digest{}, fmt.Errorf("tree digest %s: readlink %s: %w", dir, fe.path, lerr)
+			}
+			fullpath := filepath.Join(root, fe.path)
+			resolved, everr := filepath.EvalSymlinks(fullpath)
+			if everr != nil {
+				// Dangling symlink — just hash the target path.
+				fmt.Fprintf(h, "l\x00%s\x00%s\n", fe.relPath, target)
+				continue
+			}
+			rp, rerr := filepath.Rel(root, resolved)
+			if rerr != nil {
+				fmt.Fprintf(h, "l\x00%s\x00%s\n", fe.relPath, target)
+				continue
+			}
+			fd, ferr := hfs.DigestFromDisk(ctx, root, rp)
+			if ferr != nil {
+				fmt.Fprintf(h, "l\x00%s\x00%s\n", fe.relPath, target)
+				continue
+			}
+			fmt.Fprintf(h, "l\x00%s\x00%s\x00%s\n", fe.relPath, target, fd.Hash)
+			totalSize += fd.SizeBytes
+			continue
+		}
+		fd, ferr := hfs.DigestFromDisk(ctx, root, fe.path)
+		if ferr != nil {
+			return digest.Digest{}, fmt.Errorf("tree digest %s: %w", dir, ferr)
+		}
+		mode := fe.info.Mode() & 0111
+		fmt.Fprintf(h, "f\x00%s\x00%s\x00%o\n", fe.relPath, fd.Hash, mode)
+		totalSize += fe.info.Size()
+	}
+	sum := h.Sum(nil)
+	return digest.Digest{
+		Hash:      hex.EncodeToString(sum),
+		SizeBytes: totalSize,
+	}, nil
+}
+
 // Availables returns valid inputs (i.e. exist in hashfs).
 func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []string) []string {
 	availables := make([]string, 0, len(inputs))
@@ -1652,6 +1799,16 @@ type entry struct {
 	d         digest.Digest
 	dch       chan struct{} // wait for digest computation
 	directory *directory
+
+	// inputRecords records the input paths and digests when this
+	// output was last successfully produced. Used by hash-invalidation.
+	inputRecords []inputRecord
+}
+
+// inputRecord stores a single input path and its content digest.
+type inputRecord struct {
+	path   string
+	digest digest.Digest
 }
 
 func newLocalEntry() *entry {
@@ -2705,6 +2862,29 @@ func (fi FileInfo) Sys() any {
 		IsExecutable: fi.e.mode&0111 != 0,
 		Target:       fi.e.target,
 	}
+}
+
+// Digest returns the content digest of the file.
+// Returns zero if the digest has not been computed yet.
+func (fi FileInfo) Digest() digest.Digest {
+	return fi.e.digest()
+}
+
+// InputDigests returns the recorded input paths and digests from when
+// this output was last successfully produced. Returns nil, nil if not set.
+func (fi FileInfo) InputDigests() ([]string, []digest.Digest) {
+	fi.e.mu.RLock()
+	defer fi.e.mu.RUnlock()
+	if len(fi.e.inputRecords) == 0 {
+		return nil, nil
+	}
+	paths := make([]string, len(fi.e.inputRecords))
+	digests := make([]digest.Digest, len(fi.e.inputRecords))
+	for i, r := range fi.e.inputRecords {
+		paths[i] = r.path
+		digests[i] = r.digest
+	}
+	return paths, digests
 }
 
 // CmdHash returns a cmdhash that created the file.

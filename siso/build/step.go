@@ -152,6 +152,12 @@ type Step struct {
 
 	cmd *execute.Cmd
 
+	// freshDeps holds exec-root relative dep paths discovered during
+	// this build's execution. Set by updateDeps, used by
+	// recordStepDigests instead of the potentially stale DepInputs()
+	// cache. Nil when updateDeps was not called (handler path).
+	freshDeps []string
+
 	readyTime     time.Time
 	prevStepID    string
 	prevStepOut   Target

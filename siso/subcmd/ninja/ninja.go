@@ -763,6 +763,7 @@ func (c *Command) setupHashFS(ctx context.Context, buildPath *build.Path, ds bui
 	}
 
 	c.fsopt.FSMonitor = initFSMonitor(ctx, buildPath.ExecRoot)
+	c.fsopt.HashInvalidation = build.ExperimentEnabled("hash-invalidation", "")
 
 	spin := ui.Default.NewSpinner()
 	spin.Start("loading fs state")

@@ -1,0 +1,15 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+rule first_line
+  command = python3 ../../tools/first_line.py ${in} ${out}
+
+rule copy
+  command = cp ${in} ${out}
+
+build intermediate: first_line ../../base/input
+build final: copy intermediate
+build all: phony final
+
+build build.ninja: phony

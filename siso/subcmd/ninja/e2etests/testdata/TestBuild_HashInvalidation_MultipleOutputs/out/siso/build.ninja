@@ -1,0 +1,16 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+rule split
+  command = cp ${in} gen/out1 && cp ${in} gen/out2
+
+rule copy
+  command = cp ${in} ${out}
+
+build gen/out1 gen/out2: split ../../base/input
+build gen/final: copy gen/out2
+
+build all: phony gen/final
+
+build build.ninja: phony

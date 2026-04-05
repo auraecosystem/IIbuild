@@ -153,6 +153,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 		clog.Infof(ctx, "outputs[handler] %d", len(step.cmd.Outputs)+len(step.cmd.OutputDirs))
 		err = b.hashFS.Flush(ctx, step.cmd.ExecRoot, step.cmd.AllOutputs())
 		if err == nil {
+			b.recordStepDigests(ctx, step)
 			b.plan.completeStep(ctx, step)
 			return nil
 		}
@@ -220,6 +221,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 			ui.Default.PrintLines(fmt.Sprintf(ui.SGR(ui.Green, "last failed target fixed: %s\n\n"), out))
 		}
 	}
+	b.recordStepDigests(ctx, step)
 	b.plan.completeStep(ctx, step)
 	return nil
 }

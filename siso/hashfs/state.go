@@ -62,6 +62,14 @@ type Option struct {
 
 	KeepTainted bool // keep manually modified generated file
 
+	// HashInvalidation enables content-hash-based build invalidation.
+	// When enabled, files with changed mtimes are checked by content
+	// hash before declaring the build dirty. Also enables Phase 1
+	// source file reconciliation: source files with changed mtime
+	// but matching content digest keep the old state mtime so
+	// inputMtime doesn't see a dirty input.
+	HashInvalidation bool
+
 	DeferDigest bool // defer digest calculation to speed up nop build.
 
 	MinFlushTimeout time.Duration // minimum timeout to flush operation (>= 10s)
@@ -276,7 +284,8 @@ type initialEntryStates struct {
 	dataSource  DataSource
 	osfs        *osfs.OSFS
 
-	keepTainted bool
+	keepTainted      bool
+	hashInvalidation bool // for Phase 1 source file reconciliation in initFile
 
 	// counters
 	neq         atomic.Int64
@@ -488,6 +497,13 @@ func (ies *initialEntryStates) initStateEntry(ctx context.Context, es *entryStat
 	es.e.edgehash = es.ent.EdgeHash
 	es.e.action = toDigest(es.ent.Action)
 	es.e.local = es.ent.Local
+	es.e.inputPaths = es.ent.InputPaths
+	if len(es.ent.InputDigests) > 0 {
+		es.e.inputDigests = make([]digest.Digest, len(es.ent.InputDigests))
+		for i, d := range es.ent.InputDigests {
+			es.e.inputDigests[i] = toDigest(d)
+		}
+	}
 
 	es.prevGenerated = len(es.e.cmdhash) > 0
 }
@@ -538,17 +554,25 @@ func (ies *initialEntryStates) initSymlink(ctx context.Context, es *entryState) 
 
 // initFile initializes as a file.
 func (ies *initialEntryStates) initFile(ctx context.Context, es *entryState, fi fs.FileInfo) bool {
-	if es.prevGenerated && es.et != entryEqLocal && !ies.dirty.Load() {
-		// mtime differ for generated file?
+	reconcile := es.prevGenerated || ies.hashInvalidation
+	if reconcile && es.et != entryEqLocal && !ies.dirty.Load() {
+		// mtime differ for file?
 		// check digest is the same and fix mtime if it matches.
-		// don't reconcile for source (non-generated file),
-		// as user may want to trigger build by touch.
+		// For generated files, always reconcile.
+		// For source files, only reconcile when hash-invalidation
+		// is enabled (otherwise user may want to trigger build by touch).
 		src := ies.osfs.FileSource(es.ent.Name, fi.Size())
 		data, err := localDigest(ctx, src, es.ent.Name)
 		if err == nil && data.Digest() == es.e.d {
 			es.et = entryEqLocal
-			err = ies.osfs.Chtimes(ctx, es.ent.Name, time.Now(), es.e.mtime)
-			clog.Infof(ctx, "reconcile mtime %q %v -> %v: %v", es.ent.Name, fi.ModTime(), es.e.mtime, err)
+			if !es.prevGenerated {
+				// Source file: update state mtime to match disk.
+				es.e.mtime = fi.ModTime()
+				clog.Infof(ctx, "reconcile content %q unchanged, updating state mtime to %v", es.ent.Name, fi.ModTime())
+			} else {
+				err = ies.osfs.Chtimes(ctx, es.ent.Name, time.Now(), es.e.mtime)
+				clog.Infof(ctx, "reconcile mtime %q %v -> %v: %v", es.ent.Name, fi.ModTime(), es.e.mtime, err)
+			}
 		} else {
 			clog.Warningf(ctx, "failed to reconcile mtime %q digest %s(stat) != %s(local) err: %v", es.ent.Name, es.e.d, data.Digest(), err)
 		}
@@ -749,6 +773,7 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 	initial.dataSource = hfs.opt.DataSource
 	initial.osfs = hfs.OS
 	initial.keepTainted = hfs.opt.KeepTainted
+	initial.hashInvalidation = hfs.opt.HashInvalidation
 
 	initial.prepare(ctx, state)
 
@@ -1021,7 +1046,15 @@ func (hfs *HashFS) State(ctx context.Context) *pb.State {
 					Action:       fromDigest(e.action),
 					Local:        e.local,
 					UpdatedTime:  e.updatedTime.UnixNano(),
+					InputPaths:   e.inputPaths,
 				})
+				if len(e.inputDigests) > 0 {
+					ent := state.Entries[len(state.Entries)-1]
+					ent.InputDigests = make([]*pb.Digest, len(e.inputDigests))
+					for i, d := range e.inputDigests {
+						ent.InputDigests[i] = fromDigest(d)
+					}
+				}
 				e.mu.RUnlock()
 			} else if e.directory != nil && len(e.cmdhash) > 0 {
 				// preserve dir for cmdhash

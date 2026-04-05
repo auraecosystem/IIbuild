@@ -280,6 +280,10 @@ func setupBuild(ctx context.Context, t *testing.T, dir string, fsopt hashfs.Opti
 		t.Fatal(err)
 	}
 
+	// Mirror production wiring in ninja.go.
+	if build.ExperimentEnabled("hash-invalidation", "") {
+		fsopt.HashInvalidation = true
+	}
 	var hashfsSetStateLog syncBuffer
 	fsopt.SetStateLogger = &hashfsSetStateLog
 	hashFS, err := hashfs.New(ctx, fsopt)

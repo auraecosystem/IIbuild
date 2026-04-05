@@ -34,6 +34,11 @@ message Entry {
   int64 updated_time = 8; // unix nano sec.
 
   bool local = 10; // local generated. not in RBE-CAS.
+
+  // Input digests when this output was last successfully produced.
+  // Used by hash-invalidation to detect whether inputs actually changed.
+  repeated string input_paths = 11;
+  repeated Digest input_digests = 12;
 }
 
 message BuildTargets {

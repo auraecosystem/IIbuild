@@ -27,6 +27,12 @@ var knownExperiments = map[string]string{
 	"fast-deps":                   "",
 	"file-access-trace":           "",
 	"gvisor":                      "",
+	// hash-invalidation uses content hash instead of mtime for build invalidation.
+	// When an input's mtime changes, the content hash is checked before declaring
+	// the step dirty. If the hash matches the recorded hash, the rebuild is
+	// suppressed (the file was touched but not modified).
+	"hash-invalidation": "",
+
 	"ignore-missing-local-inputs": "",
 
 	// TODO(b/430486641): remove this once bad *.d is fixed
@@ -59,6 +65,11 @@ type Experiments struct {
 }
 
 var experiments Experiments
+
+// ExperimentEnabled returns true if experimental feature k is enabled.
+func ExperimentEnabled(k, format string, args ...any) bool {
+	return experiments.Enabled(k, format, args...)
+}
 
 // SetExperimentForTest sets experiments for testing.
 func SetExperimentForTest(v string) {

@@ -17,6 +17,7 @@ import (
 
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/reapi/digest"
 )
 
 type targetState struct {
@@ -65,6 +66,14 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 
 	outname := b.path.MaybeToWD(ctx, out0)
 	lastInName := b.path.MaybeToWD(ctx, lastIn)
+
+	// Hash-invalidation can only skip a rebuild when the step's
+	// command and edge (input/output list) are unchanged. If either
+	// changed, the step must run regardless of input content.
+	hashInvalidationOK := experiments.Enabled("hash-invalidation", "") &&
+		(generator || bytes.Equal(cmdhash, stepManifest.cmdHash)) &&
+		bytes.Equal(edgehash, stepManifest.edgeHash)
+
 	if err != nil {
 		clog.Infof(ctx, "need %v", err)
 		reason := "missing-inputs"
@@ -75,6 +84,16 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 			reason = "stale-deps"
 		case errors.Is(err, errDirty):
 			reason = "dirty"
+			// hash-invalidation: if dirty only because of mtime
+			// change (IsChanged from intra-session write), check
+			// if content actually changed. Only when output exists
+			// (first build must always run).
+			if !outmtime.IsZero() && hashInvalidationOK && b.stepDigestCheck(ctx, stepDef) {
+				clog.Infof(ctx, "hash-invalidation: all inputs content unchanged, skip rebuild")
+				span.SetAttr("run-reason", "hash-clean")
+				fmt.Fprintf(b.explainWriter, "hash-invalidation: %s inputs content unchanged\n", outname)
+				return true
+			}
 		}
 		span.SetAttr("run-reason", reason)
 		fmt.Fprintf(b.explainWriter, "deps for %s %s: %v\n", outname, reason, err)
@@ -87,6 +106,13 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 		return false
 	}
 	if inmtime.After(outmtime) {
+		// hash-invalidation: mtime changed but content may be the same.
+		if hashInvalidationOK && b.stepDigestCheck(ctx, stepDef) {
+			clog.Infof(ctx, "hash-invalidation: all inputs content unchanged despite mtime, skip rebuild")
+			span.SetAttr("run-reason", "hash-clean")
+			fmt.Fprintf(b.explainWriter, "hash-invalidation: %s inputs content unchanged\n", outname)
+			return true
+		}
 		clog.Infof(ctx, "need: in:%s > out:%s %s: in:%s out:%s", lastIn, out0, inmtime.Sub(outmtime), inmtime, outmtime)
 		span.SetAttr("run-reason", "dirty")
 		fmt.Fprintf(b.explainWriter, "output %s older than most recent input %s: out:%s in:+%s\n", outname, lastInName, outmtime.Format(time.RFC3339), inmtime.Sub(outmtime))
@@ -290,12 +316,15 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 				}
 				if len(fi.CmdHash()) > 0 {
 					// generated file.
-					// we don't resolve symlink.
 					// android platform uses dangling
 					// symlink for output, so ignore
 					// Stat error.
 					err = nil
-					break
+					if fi.Mode()&fs.ModeSymlink == 0 {
+						break
+					}
+					// For symlinks, continue to check
+					// the target file's mtime/content.
 				}
 			}
 			if err != nil {
@@ -332,6 +361,104 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 		return "", inmtime, retErr
 	}
 	return lastIn, inmtime, nil
+}
+
+// stepDigestCheck compares current input digests against the recorded
+// digests from the previous build. Returns true if all inputs match
+// (content unchanged despite mtime change). Returns false if any input
+// genuinely changed or if no previous record exists.
+//
+// TODO: Once hash-invalidation is rolled out and stable, consider
+// replacing per-input digest storage with a single combined fingerprint
+// (hash of all input digests). This would reduce state file size and
+// make comparison O(1) instead of O(N). We currently keep individual
+// digests to aid debugging during rollout.
+func (b *Builder) stepDigestCheck(ctx context.Context, stepDef StepDef) bool {
+	outputs := stepDef.Outputs(ctx)
+	if len(outputs) == 0 {
+		return false
+	}
+	// Get the recorded input digests from the output's hashfs entry.
+	fi, err := b.hashFS.Stat(ctx, b.path.ExecRoot, outputs[0])
+	if err != nil {
+		return false
+	}
+	recordedPaths, recordedDigests := fi.InputDigests()
+	if recordedPaths == nil {
+		// No previous record (first build).
+		return false
+	}
+
+	// Build a map of recorded digests by path.
+	recorded := make(map[string]digest.Digest, len(recordedPaths))
+	for i, p := range recordedPaths {
+		recorded[p] = recordedDigests[i]
+	}
+
+	// Check both trigger inputs and dep inputs against recorded.
+	// Also count checked inputs to detect removed inputs.
+	// Use seen map to deduplicate — TriggerInputs and DepInputs
+	// may overlap, and double-counting would break the removed
+	// input detection (checked > len(recorded) → false rebuild).
+	checked := 0
+	seen := make(map[string]bool)
+	checkInput := func(in string) bool {
+		lookupPath := DirTargetPath(in)
+		if seen[lookupPath] {
+			return true
+		}
+		seen[lookupPath] = true
+		prev, ok := recorded[lookupPath]
+		if !ok {
+			// Input not in previous record (new input added).
+			return false
+		}
+		if prev.IsZero() {
+			return false
+		}
+		// Try cached digest first (reliable after Phase 1
+		// reconciliation). For directories, e.d is always zero
+		// so we fall back to computing from disk.
+		inputFI, err := b.hashFS.Stat(ctx, b.path.ExecRoot, lookupPath)
+		if err != nil {
+			return false
+		}
+		current := inputFI.Digest()
+		if current.IsZero() {
+			current, err = b.hashFS.DigestFromDisk(ctx, b.path.ExecRoot, lookupPath)
+			if err != nil || current.IsZero() {
+				return false
+			}
+		}
+		checked++
+		return current == prev
+	}
+
+	for _, in := range stepDef.TriggerInputs(ctx) {
+		if !checkInput(in) {
+			return false
+		}
+	}
+	depsIter, err := stepDef.DepInputs(ctx)
+	if err == nil {
+		allClean := true
+		depsIter(func(in string) bool {
+			if !checkInput(in) {
+				allClean = false
+				return false
+			}
+			return true
+		})
+		if !allClean {
+			return false
+		}
+	}
+	// If inputs were removed since last recording, the recorded
+	// set has more entries than we checked. Force rebuild.
+	if checked != len(recorded) {
+		return false
+	}
+	return true
 }
 
 // dirEffectiveMtime walks a directory recursively and returns the maximum

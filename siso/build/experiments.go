@@ -26,6 +26,7 @@ var knownExperiments = map[string]string{
 	"fallback-on-exec-error":      "",
 	"fast-deps":                   "",
 	"file-access-trace":           "",
+	"fuse-sandbox":                "check siso_localexec",
 	"gvisor":                      "",
 	"ignore-missing-local-inputs": "",
 

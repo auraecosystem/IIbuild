@@ -253,6 +253,11 @@ type Builder struct {
 	rebuildManifest string
 
 	lastFailureTargets map[string]struct{}
+
+	// FUSE sandbox: lazily initialized, shared across actions.
+	fuseSandboxOnce sync.Once
+	fuseSandboxMgr  *fuseSandboxManager
+	fuseSandboxErr  error
 }
 
 // New creates new builder.
@@ -431,6 +436,11 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 
 // Close cleans up the builder.
 func (b *Builder) Close() error {
+	if b.fuseSandboxMgr != nil {
+		if err := b.fuseSandboxMgr.Close(); err != nil {
+			log.Warningf("failed to close FUSE sandbox: %v", err)
+		}
+	}
 	if b.reproxyExec == nil {
 		return nil
 	}

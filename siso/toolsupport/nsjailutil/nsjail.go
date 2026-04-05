@@ -49,6 +49,35 @@ type Request struct {
 
 	// relative to workspace, or absolute path
 	Outputs []string `json:"outputs"`
+
+	// ExecRoot overrides the exec root path inside the sandbox.
+	// When empty, defaults to "/src". When set (e.g., to the real
+	// workspace root path), uses that path inside the jail so the
+	// action sees its real workspace path.
+	ExecRoot string `json:"exec_root,omitempty"`
+
+	// SrcDir is the host path to bind-mount as the exec root.
+	// When empty, a fresh directory under the jail dir is used.
+	// When set (e.g., to a FUSE sandbox path), that path is
+	// bind-mounted as the exec root.
+	SrcDir string `json:"src_dir,omitempty"`
+
+	// OverlayMounts specifies additional overlayfs mounts to
+	// create inside the jail.
+	OverlayMounts []OverlayMount `json:"overlay_mounts,omitempty"`
+
+	// SkipInputMounts when true skips individual input file
+	// bind-mounts. Used with FUSE sandbox where all inputs are
+	// served through the FUSE passthrough mount.
+	SkipInputMounts bool `json:"skip_input_mounts,omitempty"`
+}
+
+// OverlayMount specifies an overlayfs mount inside the jail.
+type OverlayMount struct {
+	LowerDir string // host path for overlay lower dir
+	UpperDir string // host path for overlay upper dir
+	WorkDir  string // host path for overlay work dir
+	Target   string // mount point inside the jail
 }
 
 const (
@@ -82,22 +111,36 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 	if filepath.IsAbs(req.WorkDir) {
 		return nil, fmt.Errorf("ninja dir is not relative path: %q", req.WorkDir)
 	}
-	fsys, err = fs.Sub(fsys, strings.TrimPrefix(req.WorkspaceRoot, "/"))
-	if err != nil {
-		return nil, err
+
+	// Determine the exec root path inside the sandbox.
+	execRoot := execRootInSandbox
+	if req.ExecRoot != "" {
+		execRoot = req.ExecRoot
+	}
+
+	if !req.SkipInputMounts {
+		fsys, err = fs.Sub(fsys, strings.TrimPrefix(req.WorkspaceRoot, "/"))
+		if err != nil {
+			return nil, err
+		}
 	}
 	jail.dir, err = os.MkdirTemp(req.JailRootDir, "nsjail.*")
 	if err != nil {
 		return nil, err
 	}
-	for _, output := range req.Outputs {
-		if filepath.IsAbs(output) {
-			return nil, fmt.Errorf("output is absolute path: %q", output)
-		}
-		outputPathInSandbox := filepath.Join(execRootInSandbox, output)
-		err := os.MkdirAll(filepath.Dir(filepath.Join(jail.dir, outputPathInSandbox)), 0755)
-		if err != nil {
-			return nil, err
+	// Pre-create output directories only for the default /src mode
+	// where outputs live under the jail dir. For FUSE sandbox mode
+	// (with overlay), outputs go to the overlay upper dir.
+	if req.ExecRoot == "" {
+		for _, output := range req.Outputs {
+			if filepath.IsAbs(output) {
+				return nil, fmt.Errorf("output is absolute path: %q", output)
+			}
+			outputPathInSandbox := filepath.Join(execRoot, output)
+			err := os.MkdirAll(filepath.Dir(filepath.Join(jail.dir, outputPathInSandbox)), 0755)
+			if err != nil {
+				return nil, err
+			}
 		}
 	}
 	// equivalent to -q, for quiet execution
@@ -107,7 +150,7 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 	// nsjail has a 10 minute time limit by default, disable it.
 	jail.config.TimeLimit = proto.Uint32(0)
 
-	jail.config.Cwd = proto.String(filepath.Join(execRootInSandbox, req.WorkDir))
+	jail.config.Cwd = proto.String(filepath.Join(execRoot, req.WorkDir))
 	// TODO: better environment variable sandboxing
 	jail.config.KeepEnv = proto.Bool(true)
 
@@ -156,75 +199,94 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 		Rw:     proto.Bool(true),
 	})
 
-	// Add the source directory. Normally this is not necessary,
-	// because the -R flags for the input files would cause nsjail
-	// to create it. But in cases where the action has no inputs
-	// or all the inputs are from an absolute out/ directory,
-	// it won't be created by nsjail automatically and the --cwd /src
-	// flag will fail.
-	srcDir := filepath.Join(jail.dir, execRootInSandbox)
-	err = os.MkdirAll(srcDir, 0755)
-	if err != nil {
-		return nil, err
-	}
-	jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-		Src:    proto.String(srcDir),
-		Dst:    proto.String(execRootInSandbox),
-		IsBind: proto.Bool(true),
-		IsDir:  proto.Bool(true),
-	})
-
-	// Add the out directory.
-	// We don't want to encode the absolute path into output files,
-	// so use /src/$OUT_DIR as output dir. b/479926946
-	if filepath.IsAbs(req.OutDir) {
-		return nil, fmt.Errorf("output dir is absolute path: %q", req.OutDir)
-	}
-	outDirInSandbox := filepath.Join(execRootInSandbox, req.OutDir)
-	absOutDir := filepath.Join(jail.dir, outDirInSandbox)
-	err = os.MkdirAll(absOutDir, 0755)
-	if err != nil {
-		return nil, err
-	}
-	jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-		Src:    proto.String(absOutDir),
-		Dst:    proto.String(outDirInSandbox),
-		IsBind: proto.Bool(true),
-		IsDir:  proto.Bool(true),
-		Rw:     proto.Bool(true),
-	})
-
-	for _, input := range req.Inputs {
-		absInputPath := filepath.Join(req.WorkspaceRoot, input)
-		inputPathInSandbox := filepath.Join(execRootInSandbox, input)
-		fi, err := fs.Lstat(fsys, input)
+	// Add the source directory.
+	if req.SrcDir != "" {
+		// FUSE sandbox mode: bind-mount the provided source dir
+		// (e.g., a FUSE passthrough path) at the exec root.
+		jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
+			Src:    proto.String(req.SrcDir),
+			Dst:    proto.String(execRoot),
+			IsBind: proto.Bool(true),
+			IsDir:  proto.Bool(true),
+		})
+	} else {
+		// Traditional mode: create a fresh directory in the jail
+		// and bind-mount it at /src.
+		srcDir := filepath.Join(jail.dir, execRootInSandbox)
+		err = os.MkdirAll(srcDir, 0755)
 		if err != nil {
 			return nil, err
 		}
-		switch {
-		case fi.Mode()&fs.ModeType == fs.ModeSymlink:
-			// need to use symlink as symlink.
-			// android uses dangling symlink, and
-			// bind such dangling symlink will fail.
-			target, err := fs.ReadLink(fsys, input)
+		jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
+			Src:    proto.String(srcDir),
+			Dst:    proto.String(execRoot),
+			IsBind: proto.Bool(true),
+			IsDir:  proto.Bool(true),
+		})
+
+		// Add the out directory for traditional mode.
+		if filepath.IsAbs(req.OutDir) {
+			return nil, fmt.Errorf("output dir is absolute path: %q", req.OutDir)
+		}
+		outDirInSandbox := filepath.Join(execRoot, req.OutDir)
+		absOutDir := filepath.Join(jail.dir, outDirInSandbox)
+		err = os.MkdirAll(absOutDir, 0755)
+		if err != nil {
+			return nil, err
+		}
+		jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
+			Src:    proto.String(absOutDir),
+			Dst:    proto.String(outDirInSandbox),
+			IsBind: proto.Bool(true),
+			IsDir:  proto.Bool(true),
+			Rw:     proto.Bool(true),
+		})
+	}
+
+	// Add overlay mounts (used by FUSE sandbox for the out dir).
+	for _, om := range req.OverlayMounts {
+		jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
+			Dst:     proto.String(om.Target),
+			Fstype:  proto.String("overlay"),
+			Options: proto.String(fmt.Sprintf("lowerdir=%s,upperdir=%s,workdir=%s,userxattr,index=off,xino=off,volatile", om.LowerDir, om.UpperDir, om.WorkDir)),
+			IsDir:   proto.Bool(true),
+			Rw:      proto.Bool(true),
+		})
+	}
+
+	if !req.SkipInputMounts {
+		for _, input := range req.Inputs {
+			absInputPath := filepath.Join(req.WorkspaceRoot, input)
+			inputPathInSandbox := filepath.Join(execRoot, input)
+			fi, err := fs.Lstat(fsys, input)
 			if err != nil {
 				return nil, err
 			}
-			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-				Src:       proto.String(target),
-				Dst:       proto.String(inputPathInSandbox),
-				IsSymlink: proto.Bool(true),
-				IsDir:     proto.Bool(false),
-			})
-		case fi.Mode().IsRegular():
-			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
-				Src:    proto.String(absInputPath),
-				Dst:    proto.String(inputPathInSandbox),
-				IsBind: proto.Bool(true),
-				IsDir:  proto.Bool(false),
-			})
-		default:
-			return nil, fmt.Errorf("unsupported input file type %q: %v", input, fi.Mode())
+			switch {
+			case fi.Mode()&fs.ModeType == fs.ModeSymlink:
+				// need to use symlink as symlink.
+				// android uses dangling symlink, and
+				// bind such dangling symlink will fail.
+				target, err := fs.ReadLink(fsys, input)
+				if err != nil {
+					return nil, err
+				}
+				jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
+					Src:       proto.String(target),
+					Dst:       proto.String(inputPathInSandbox),
+					IsSymlink: proto.Bool(true),
+					IsDir:     proto.Bool(false),
+				})
+			case fi.Mode().IsRegular():
+				jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
+					Src:    proto.String(absInputPath),
+					Dst:    proto.String(inputPathInSandbox),
+					IsBind: proto.Bool(true),
+					IsDir:  proto.Bool(false),
+				})
+			default:
+				return nil, fmt.Errorf("unsupported input file type %q: %v", input, fi.Mode())
+			}
 		}
 	}
 	return jail, nil
@@ -235,9 +297,17 @@ func (j *NSJail) Dir() string {
 	return j.dir
 }
 
-// ExecRoot returns exec root dir in jail.
+// ExecRoot returns the exec root dir in the jail directory.
+// This is used by the traditional nsjail sandbox to locate outputs
+// written under /src in the jail. The FUSE sandbox does not use
+// this method — it captures outputs via overlayfs instead.
 func (j *NSJail) ExecRoot() string {
 	return filepath.Join(j.dir, execRootInSandbox)
+}
+
+// JailDir returns the jail temporary directory.
+func (j *NSJail) JailDir() string {
+	return j.dir
 }
 
 // Args creates nsjail config to run args and returns command line to run args under nsjail.

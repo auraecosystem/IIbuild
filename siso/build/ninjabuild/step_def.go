@@ -383,6 +383,13 @@ func (s *StepDef) Inputs(ctx context.Context) []string {
 		}
 		seen[p] = true
 		targets = append(targets, p)
+		// Also resolve phony edges to their constituent files so
+		// that tool inputs (e.g. sysroot, compiler binaries
+		// declared via GN tool("cxx") { inputs }) are included
+		// in the step's declared inputs.
+		if inEdge, ok := in.InEdge(); ok && inEdge.IsPhony() {
+			targets = replacePhony(ctx, globals, seen, p, inEdge, s.rule.Debug, targets)
+		}
 	}
 	for p := range edgeSolibs(s.edge) {
 		if s.rule.Debug {

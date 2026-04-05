@@ -9,6 +9,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"os"
+	"path/filepath"
 	"slices"
 	"time"
 
@@ -58,13 +60,33 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 		executor = nsjailExecutor
 		logLocalExec = nsjailExecutor.logLocalExec
 		defer func() {
+			closeErr := nsjailExecutor.Close()
 			if retErr != nil {
 				clog.Warningf(ctx, "failed to run nsjail: %v", retErr)
 				return
 			}
-			err := nsjailExecutor.Close()
-			if err != nil {
-				retErr = fmt.Errorf("failed to cleanup nsjail: %w", err)
+			if closeErr != nil {
+				retErr = fmt.Errorf("failed to cleanup nsjail: %w", closeErr)
+			}
+		}()
+		step.metrics.Sandbox = true
+
+	case "fuse":
+		stateMessagePrefix = "fuse-sandbox "
+		fuseExecutor, err := newFuseSandboxExecutor(ctx, b, sandboxOption)
+		if err != nil {
+			return fmt.Errorf("unable to perform fuse sandbox: %w", err)
+		}
+		executor = fuseExecutor
+		logLocalExec = fuseExecutor.logLocalExec
+		defer func() {
+			closeErr := fuseExecutor.Close()
+			if retErr != nil {
+				clog.Warningf(ctx, "failed to run fuse sandbox: %v", retErr)
+				return
+			}
+			if closeErr != nil {
+				retErr = fmt.Errorf("failed to cleanup fuse sandbox: %w", closeErr)
 			}
 		}()
 		step.metrics.Sandbox = true
@@ -164,25 +186,28 @@ func selectSandbox(ctx context.Context, step *Step) (string, map[string]string) 
 	if sandbox["backend"] != "" {
 		return sandbox["backend"], sandbox
 	}
-	enableTrace := experiments.Enabled("file-access-trace", "enable file access-trace")
-	if !enableTrace {
-		if log.V(1) {
-			clog.Warningf(ctx, "unable to use file-access-trace")
-		}
+	sandboxAll := experiments.Enabled("fuse-sandbox-all", "fuse-sandbox-all enabled")
+	if !sandboxAll && !experiments.Enabled("fuse-sandbox", "fuse-sandbox enabled") {
 		return "", nil
 	}
-	// check impure explicitly set in config,
-	// rather than step.cmd.Pure.
-	// step.cmd.Pure may be false when config is not set
-	// for the step too, but we want to disable
-	// file-access-trace only for the step with impure=true.
-	// http://b/261655377 errorprone_plugin_tests: too slow under strace?
 	impure := step.def.Binding("impure") == "true"
 	if impure {
-		clog.Warningf(ctx, "disable file-access-trace by impure")
+		clog.Warningf(ctx, "disable fuse-sandbox by impure")
 		return "", nil
 	}
-	return "file-access-trace", nil
+	// By default, only sandbox actions that are both pure and
+	// remote-capable (have platform properties) — those have
+	// well-declared inputs validated by remote execution.
+	// Pure-but-local-only actions may have undeclared inputs
+	// that are acceptable for local execution.
+	// fuse-sandbox-all sandboxes all actions unconditionally.
+	if !sandboxAll && (!step.cmd.Pure || len(step.cmd.Platform) == 0) {
+		return "", nil
+	}
+	return "fuse", map[string]string{
+		"nsjail_path":  "nsjail",
+		"fuse_workdir": filepath.Join(os.TempDir(), "siso-fuse"),
+	}
 }
 
 // Uploads and sets local execution result in RE if builder is trusted

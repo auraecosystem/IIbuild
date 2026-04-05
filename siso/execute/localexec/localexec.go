@@ -43,8 +43,30 @@ func Run(ctx context.Context, cmd *execute.Cmd) error {
 	return LocalExec{}.Run(ctx, cmd)
 }
 
-// Run runs a cmd.
-func (LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
+// Exec runs the command locally and sets its ActionResult, but does
+// not record outputs in hashFS. Use this when the caller needs to
+// post-process outputs before recording (e.g. the FUSE sandbox copies
+// outputs from an overlay before recording).
+func Exec(ctx context.Context, cmd *execute.Cmd) error {
+	return LocalExec{}.Exec(ctx, cmd)
+}
+
+// Run runs a cmd and records its outputs in hashFS.
+func (l LocalExec) Run(ctx context.Context, cmd *execute.Cmd) error {
+	if err := l.Exec(ctx, cmd); err != nil {
+		return err
+	}
+	if cmd.HashFS == nil {
+		return nil
+	}
+	// TODO(b/254158307): calculate action digest if cmd is pure?
+	now := time.Now()
+	return cmd.RecordOutputsFromLocal(ctx, now)
+}
+
+// Exec runs the command locally and sets its ActionResult, but does
+// not record outputs in hashFS.
+func (LocalExec) Exec(ctx context.Context, cmd *execute.Cmd) (err error) {
 	res, err := run(ctx, cmd)
 	if err != nil {
 		return err
@@ -57,12 +79,7 @@ func (LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
 	if res.ExitCode != 0 {
 		return execute.ExitError{ExitCode: int(res.ExitCode)}
 	}
-	if cmd.HashFS == nil {
-		return nil
-	}
-	// TODO(b/254158307): calculate action digest if cmd is pure?
-	now := time.Now()
-	return cmd.RecordOutputsFromLocal(ctx, now)
+	return nil
 }
 
 // fix for http://b/278658064 windows: fork/exec: Not enough memory resources are available to process this command.

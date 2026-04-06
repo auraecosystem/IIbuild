@@ -1,0 +1,61 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f5fc3a38_0361fd74",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-06T07:52:43Z",
+      "side": 1,
+      "message": "Seems to me this is the real `ExecRoot`, but `WorkDir` is fine, might prevent misunderstandings with the prior `ExecRoot`.",
+      "revId": "acf402f6b8dc3016284147ee0c8269178520b4cc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae046342_6a993302",
+        "filename": "siso/build/path.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-06T07:52:43Z",
+      "side": 1,
+      "message": "I don\u0027t know the code well but `cwd` sounds like `workspaceRoot` to me.",
+      "range": {
+        "startLine": 51,
+        "startChar": 35,
+        "endLine": 51,
+        "endChar": 44
+      },
+      "revId": "acf402f6b8dc3016284147ee0c8269178520b4cc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4a542e62_32855248",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 261,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-06T07:52:43Z",
+      "side": 1,
+      "message": "data[\"viewingUploaded\"] has camel-case. So maybe here camel-case for consistency?",
+      "revId": "acf402f6b8dc3016284147ee0c8269178520b4cc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

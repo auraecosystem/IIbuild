@@ -487,13 +487,28 @@ func (e *entry) flushRegularFile(ctx context.Context, fname string, osfs *osfs.O
 		return fmt.Errorf("failed to create directory for %s: %w", fname, err)
 	}
 
-	if e.d.IsZero() {
-		return fmt.Errorf("no data: retrieve %s: ", fname)
+	d := e.digest()
+	removeBeforeWrite := func() {
+		if removeReason != "" {
+			osfs.Remove(ctx, fname)
+			clog.Infof(ctx, "flush %s: remove %s", fname, removeReason)
+		}
 	}
-	if e.isSourceFile(osfs, fname) {
+	switch {
+	case d.SizeBytes == 0:
+		removeBeforeWrite()
+		clog.Infof(ctx, "flush %s: empty file", fname)
+		err = osfs.WriteFile(ctx, fname, nil, 0644)
+	case len(e.buf) > 0:
+		removeBeforeWrite()
+		clog.Infof(ctx, "flush %s from embedded buf", fname)
+		err = osfs.WriteFile(ctx, fname, e.buf, e.mode)
+	case e.d.IsZero():
+		return fmt.Errorf("no data: retrieve %s: ", fname)
+	case e.isSourceFile(osfs, fname):
 		// Source is the target, just fix permissions.
 		err = osfs.Chmod(ctx, fname, e.mode)
-	} else {
+	default:
 		err = e.flushWrite(ctx, fname, osfs, started, timeout, removeReason)
 	}
 	if err != nil {

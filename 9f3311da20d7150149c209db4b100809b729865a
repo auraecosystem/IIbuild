@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3aa49bd9_d2e9623c",
+        "filename": "siso/hashfs/mmap_unix.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-06T04:53:05Z",
+      "side": 1,
+      "message": "Better to have separated CL for mmap support?\nhttp://go/small-cls",
+      "revId": "9f3311da20d7150149c209db4b100809b729865a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

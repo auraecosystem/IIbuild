@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8fc42216_246d60a4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-06T12:47:09Z",
+      "side": 1,
+      "message": "I guess the name comes from reclient\u0027s exec_root. \nhttps://github.com/bazelbuild/reclient/blob/dbabdc03691e4a293f0b8b6656cdc27f892c4e54/docs/cmd-line-flags.md?plain\u003d1#L277\n\n@ukai@google.com can confirm it anyway.",
+      "revId": "40c1e74900471b1de4918f2732b61bdd79c15009",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6808ce80_10848b72",

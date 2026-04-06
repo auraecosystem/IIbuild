@@ -365,32 +365,54 @@ func makeFullpath(root, fname string) string {
 	return filepath.ToSlash(filepath.Join(root, fname))
 }
 
-func (hfs *HashFS) dirLookup(ctx context.Context, root, fname string) (*entry, string, *directory, bool) {
+// lookupResult holds the result of looking up an entry in the directory tree.
+type lookupResult struct {
+	entry     *entry
+	fname     string     // resolved path (after symlink resolution)
+	parentDir *directory // parent directory for efficient store on cache miss
+	found     bool
+}
+
+// lookupEntry looks up an entry by root-relative or absolute path.
+func (hfs *HashFS) lookupEntry(ctx context.Context, root, fname string) lookupResult {
 	if filepath.IsAbs(fname) {
-		return hfs.directory.lookup(ctx, filepath.ToSlash(fname))
+		e, f, dir, ok := hfs.directory.lookup(ctx, filepath.ToSlash(fname))
+		return lookupResult{entry: e, fname: f, parentDir: dir, found: ok}
 	}
 	if needPathClean(root, fname) {
-		return hfs.directory.lookup(ctx, filepath.ToSlash(filepath.Join(root, fname)))
+		e, f, dir, ok := hfs.directory.lookup(ctx, filepath.ToSlash(filepath.Join(root, fname)))
+		return lookupResult{entry: e, fname: f, parentDir: dir, found: ok}
 	}
 	e, _, _, ok := hfs.directory.lookup(ctx, root)
-	if !ok {
-		return nil, fname, nil, false
-	}
-	if !e.isDirectory() {
-		return nil, fname, nil, false
+	if !ok || !e.isDirectory() {
+		return lookupResult{fname: fname}
 	}
 	e, dir, resolved, ok := e.directory.lookupEntry(ctx, fname)
 	if ok {
-		return e, fname, dir, true
+		return lookupResult{entry: e, fname: fname, parentDir: dir, found: true}
 	}
 	if resolved != "" {
 		resolvedName := resolved
 		if !filepath.IsAbs(resolved) {
 			resolvedName = filepath.ToSlash(filepath.Join(root, resolved))
 		}
-		return hfs.directory.lookup(ctx, resolvedName)
+		e, f, dir, ok := hfs.directory.lookup(ctx, resolvedName)
+		return lookupResult{entry: e, fname: f, parentDir: dir, found: ok}
 	}
-	return nil, fname, nil, false
+	return lookupResult{fname: fname}
+}
+
+// storeNewEntry stores a newly created entry, using parentDir from
+// a previous lookup to avoid re-traversing the directory tree.
+// Falls back to root-level store if parentDir is nil or returns errRootSymlink.
+func (hfs *HashFS) storeNewEntry(ctx context.Context, fullname string, e *entry, parentDir *directory) (*entry, error) {
+	if parentDir != nil {
+		ee, err := parentDir.store(ctx, filepath.Base(fullname), e)
+		if !errors.Is(err, errRootSymlink) {
+			return ee, err
+		}
+	}
+	return hfs.directory.store(ctx, fullname, e)
 }
 
 // commitEntry persists a mutation: stores the entry in the directory
@@ -446,11 +468,14 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	if log.V(1) {
 		clog.Infof(ctx, "stat @%s %s", root, fname)
 	}
-	e, fname, dir, ok := hfs.dirLookup(ctx, root, fname)
+	res := hfs.lookupEntry(ctx, root, fname)
+	fname = res.fname
 	if log.V(1) {
 		clog.Infof(ctx, "stat @%s -> %s", root, fname)
 	}
-	if ok {
+	var e *entry
+	if res.found {
+		e = res.entry
 		e.mu.Lock()
 		err := e.err
 		e.mu.Unlock()
@@ -491,35 +516,28 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 				e.mu.Unlock()
 			}
 		}
-		return FileInfo{root: root, fname: fname, e: e}, nil
-	}
-	fullname := makeFullpath(root, fname)
-	e = newLocalEntry()
-	e.init(ctx, fullname, hfs.executables, hfs.OS)
-	if log.V(1) {
-		clog.Infof(ctx, "stat new entry %s %s", fullname, e)
-	}
-	if errors.Is(e.err, context.Canceled) {
-		return FileInfo{}, e.err
-	}
-	var err error
-	if dir != nil {
-		e, err = dir.store(ctx, filepath.Base(fullname), e)
-		if errors.Is(err, errRootSymlink) {
-			e, err = hfs.directory.store(ctx, fullname, e)
-		}
 	} else {
-		e, err = hfs.directory.store(ctx, fullname, e)
-	}
-	if err != nil {
-		clog.Warningf(ctx, "failed to store %s %s in %s: %v", fullname, e, dir, err)
-		return FileInfo{}, err
-	}
-	if e.err != nil {
-		return FileInfo{}, e.err
-	}
-	if needCompute {
-		hfs.digester.lazyCompute(ctx, fullname, e)
+		fullname := makeFullpath(root, fname)
+		e = newLocalEntry()
+		e.init(ctx, fullname, hfs.executables, hfs.OS)
+		if log.V(1) {
+			clog.Infof(ctx, "stat new entry %s %s", fullname, e)
+		}
+		if errors.Is(e.err, context.Canceled) {
+			return FileInfo{}, e.err
+		}
+		var err error
+		e, err = hfs.storeNewEntry(ctx, fullname, e, res.parentDir)
+		if err != nil {
+			clog.Warningf(ctx, "failed to store %s %s: %v", fullname, e, err)
+			return FileInfo{}, err
+		}
+		if e.err != nil {
+			return FileInfo{}, e.err
+		}
+		if needCompute {
+			hfs.digester.lazyCompute(ctx, fullname, e)
+		}
 	}
 	return FileInfo{root: root, fname: fname, e: e}, nil
 }
@@ -1334,11 +1352,12 @@ func (hfs *HashFS) resolveUpdateEntry(ctx context.Context, execRoot, fname strin
 	}
 	// Entry was captured by RetrieveUpdateEntriesFromLocal —
 	// look up the existing entry.
-	e, _, _, ok := hfs.dirLookup(ctx, execRoot, ent.Name)
-	if !ok {
+	res := hfs.lookupEntry(ctx, execRoot, ent.Name)
+	if !res.found {
 		clog.Warningf(ctx, "failed to update: no entry %s", ent.Name)
 		return nil, nil
 	}
+	e := res.entry
 	if e.getMtime().Equal(ent.ModTime) || e.getDir() != nil {
 		// Mtime unchanged or directory — reuse existing entry,
 		// including mode from the update.

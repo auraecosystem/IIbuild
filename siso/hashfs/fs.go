@@ -415,6 +415,38 @@ func (hfs *HashFS) storeNewEntry(ctx context.Context, fullname string, e *entry,
 	return hfs.directory.store(ctx, fullname, e)
 }
 
+// ensureEntry looks up fname in the directory tree, creating and
+// storing a new local entry from disk if not found.
+// Returns the entry and the resolved fname (symlinks in intermediate
+// path components followed).
+func (hfs *HashFS) ensureEntry(ctx context.Context, fname string) (*entry, string, error) {
+	e, fname, dir, ok := hfs.directory.lookup(ctx, fname)
+	if ok {
+		e.mu.Lock()
+		err := e.err
+		e.mu.Unlock()
+		if err != nil {
+			return nil, fname, err
+		}
+		return e, fname, nil
+	}
+	e = newLocalEntry()
+	e.init(ctx, fname, hfs.executables, hfs.OS)
+	if errors.Is(e.err, context.Canceled) {
+		return nil, fname, e.err
+	}
+	e, err := hfs.storeNewEntry(ctx, fname, e, dir)
+	if err != nil {
+		clog.Warningf(ctx, "failed to store %s %s: %v", fname, e, err)
+		return nil, fname, err
+	}
+	if e.err != nil {
+		return nil, fname, e.err
+	}
+	clog.Infof(ctx, "stat new entry %s %s", fname, e)
+	return e, fname, nil
+}
+
 // commitEntry persists a mutation: stores the entry in the directory
 // tree, triggers digest computation, notifies observers, and journals.
 func (hfs *HashFS) commitEntry(ctx context.Context, fname string, e *entry) error {
@@ -430,43 +462,14 @@ func (hfs *HashFS) commitEntry(ctx context.Context, fname string, e *entry) erro
 	return nil
 }
 
-// getOrCreateEntry looks up fname in the directory tree, creating and
-// storing a new local entry from disk if not found.
-// Returns the entry and the resolved fname (symlinks in intermediate
-// path components followed).
-func (hfs *HashFS) getOrCreateEntry(ctx context.Context, fname string) (*entry, string, error) {
-	e, fname, _, ok := hfs.directory.lookup(ctx, fname)
-	if ok {
-		e.mu.Lock()
-		err := e.err
-		e.mu.Unlock()
-		if err != nil {
-			return nil, fname, err
-		}
-		return e, fname, nil
-	}
-	e = newLocalEntry()
-	e.init(ctx, fname, hfs.executables, hfs.OS)
-	if errors.Is(e.err, context.Canceled) {
-		return nil, fname, e.err
-	}
-	e, err := hfs.directory.store(ctx, fname, e)
-	if err != nil {
-		clog.Warningf(ctx, "failed to store %s %s: %v", fname, e, err)
-		return nil, fname, err
-	}
-	if e.err != nil {
-		return nil, fname, e.err
-	}
-	clog.Infof(ctx, "stat new entry %s %s", fname, e)
-	return e, fname, nil
-}
-
 // Stat returns a FileInfo at root/fname.
 func (hfs *HashFS) Stat(ctx context.Context, root, fname string) (FileInfo, error) {
 	return hfs.stat(ctx, root, fname, true)
 }
 
+// stat uses lookupEntry directly instead of ensureEntry to avoid
+// heap allocations on the cache-hit path. This is the hot path
+// during builds, since every input file is stat'd at least once.
 func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute bool) (FileInfo, error) {
 	if log.V(1) {
 		clog.Infof(ctx, "stat @%s %s", root, fname)
@@ -566,7 +569,7 @@ func (hfs *HashFS) ReadDir(ctx context.Context, root, name string) (dents []DirE
 		}()
 	}
 	dname := makeFullpath(root, name)
-	e, dname, err := hfs.getOrCreateEntry(ctx, dname)
+	e, dname, err := hfs.ensureEntry(ctx, dname)
 	if err != nil {
 		return nil, fmt.Errorf("read dir %s: %w", dname, err)
 	}
@@ -614,7 +617,7 @@ func (hfs *HashFS) ReadFile(ctx context.Context, root, fname string) ([]byte, er
 	}
 	fname = makeFullpath(root, fname)
 	span.SetAttr("fname", fname)
-	e, fname, err := hfs.getOrCreateEntry(ctx, fname)
+	e, fname, err := hfs.ensureEntry(ctx, fname)
 	if err != nil {
 		return nil, fmt.Errorf("read file %s: %w", fname, err)
 	}
@@ -736,7 +739,7 @@ func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.T
 	hfs.clean.Store(false)
 	srcfname := makeFullpath(root, src)
 	dstfname := makeFullpath(root, dst)
-	e, _, err := hfs.getOrCreateEntry(ctx, srcfname)
+	e, _, err := hfs.ensureEntry(ctx, srcfname)
 	if err != nil {
 		return err
 	}

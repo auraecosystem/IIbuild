@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "110c9d6b_a6b51c05",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-06T07:22:49Z",
+      "side": 1,
+      "message": "I will split it in move \u0026 refactor so it\u0027s easier to review.",
+      "revId": "1c003e06bad8c5b26bab988747272d3f43af9a45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

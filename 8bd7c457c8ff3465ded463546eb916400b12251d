@@ -22,6 +22,30 @@
       },
       "revId": "8bd7c457c8ff3465ded463546eb916400b12251d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ebf23321_d0c605f5",
+        "filename": "gong/gn/build/graph/schemas/binary_resolvers.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-06T09:57:53Z",
+      "side": 1,
+      "message": "Good catch. I expanded the expansions concept to allow for source file specific expansions in addition to shared expansions.",
+      "parentUuid": "a30acd0b_83193ac6",
+      "range": {
+        "startLine": 20,
+        "startChar": 0,
+        "endLine": 21,
+        "endChar": 25
+      },
+      "revId": "8bd7c457c8ff3465ded463546eb916400b12251d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

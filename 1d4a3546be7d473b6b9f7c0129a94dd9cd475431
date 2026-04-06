@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ed6f17cb_764ca0e8",
+        "filename": "gong/gn/build/ninjawriter/target_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-06T01:18:48Z",
+      "side": 1,
+      "message": "File?",
+      "range": {
+        "startLine": 41,
+        "startChar": 22,
+        "endLine": 41,
+        "endChar": 28
+      },
+      "revId": "1d4a3546be7d473b6b9f7c0129a94dd9cd475431",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6808ce80_10848b72",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-06T07:29:24Z",
+      "side": 1,
+      "message": "I don\u0027t know how bindings are used exactly but I thought they replace values in Ninja files. Maybe double check.",
+      "revId": "40c1e74900471b1de4918f2732b61bdd79c15009",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

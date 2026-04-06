@@ -46,6 +46,30 @@
       },
       "revId": "f558905d8435c2ccc8b0fd419ef40a4276a99642",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "47d68438_154cf6b9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-06T07:55:21Z",
+      "side": 1,
+      "message": "I would expect that `gn gen` is deterministic/reproducible. But even if not it seems like this would be the perfect job for the CI builder to upload after a run if necessary similar to what Android is doing.",
+      "parentUuid": "eafee1f8_7d278d20",
+      "range": {
+        "startLine": 10,
+        "startChar": 41,
+        "endLine": 10,
+        "endChar": 54
+      },
+      "revId": "f558905d8435c2ccc8b0fd419ef40a4276a99642",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

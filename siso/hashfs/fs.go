@@ -1625,6 +1625,7 @@ func (hfs *HashFS) Refresh(ctx context.Context) error {
 	return werr
 }
 
+
 // directory is per-directory entry map to reduce mutex contention.
 // TODO: use generics as DirMap<K,V>?
 type directory struct {

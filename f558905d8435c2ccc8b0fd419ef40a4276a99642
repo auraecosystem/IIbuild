@@ -70,6 +70,30 @@
       },
       "revId": "f558905d8435c2ccc8b0fd419ef40a4276a99642",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8f8c2a09_6e184309",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-06T08:19:45Z",
+      "side": 1,
+      "message": "Note: It is not easy to get the exact same build.ninja since `gn gen` depends on how it was checked out and running environment (e.g. via exec_script).\nespecially for the edge case we want to know the build graph...\n\nalso note that build died during the build, then we couldn\u0027t access build.ninja if we uploaded after the build. also, build.ninja are usually identical between several build, so RBE-CAS works fine to dedup, but GCS would not works well?",
+      "parentUuid": "47d68438_154cf6b9",
+      "range": {
+        "startLine": 10,
+        "startChar": 41,
+        "endLine": 10,
+        "endChar": 54
+      },
+      "revId": "f558905d8435c2ccc8b0fd419ef40a4276a99642",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

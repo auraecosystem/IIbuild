@@ -22,6 +22,30 @@
       },
       "revId": "f558905d8435c2ccc8b0fd419ef40a4276a99642",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eafee1f8_7d278d20",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-06T07:21:18Z",
+      "side": 1,
+      "message": "I haven\u0027t checked the stats, yet. But, it\u0027s like uploading an entire build graph \"for each build\" from both developers and bots, which doesn\u0027t sound reasonable to me in terms of the size. It would be more reasonable to re-produce Ninja files from GN args as needed.",
+      "parentUuid": "7f467f96_d01c680a",
+      "range": {
+        "startLine": 10,
+        "startChar": 41,
+        "endLine": 10,
+        "endChar": 54
+      },
+      "revId": "f558905d8435c2ccc8b0fd419ef40a4276a99642",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

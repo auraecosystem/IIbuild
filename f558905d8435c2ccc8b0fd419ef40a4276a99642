@@ -94,6 +94,30 @@
       },
       "revId": "f558905d8435c2ccc8b0fd419ef40a4276a99642",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f93ecd7a_3f6ff384",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-07T00:41:41Z",
+      "side": 1,
+      "message": "Ok, I understand that `gn gen` is not always deterministic. On the other hand, I haven\u0027t had a situation where I had to fetch the Ninja files. Also I don\u0027t know how to fetch and use it for investigation.\n\n\u003e build.ninja are usually identical between several build, so RBE-CAS works fine to dedup\n\nHmm, I may have seen logs about canceling Ninja file uploads. That\u0027s why I thought it affects performance... I didn\u0027t check stats. So, I may be wrong.",
+      "parentUuid": "8f8c2a09_6e184309",
+      "range": {
+        "startLine": 10,
+        "startChar": 41,
+        "endLine": 10,
+        "endChar": 54
+      },
+      "revId": "f558905d8435c2ccc8b0fd419ef40a4276a99642",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

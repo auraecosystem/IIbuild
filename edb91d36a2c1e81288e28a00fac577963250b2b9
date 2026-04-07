@@ -75,6 +75,24 @@
       "parentUuid": "d9657f85_502f488f",
       "revId": "edb91d36a2c1e81288e28a00fac577963250b2b9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5a853a22_499e1f04",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 715,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-07T07:31:59Z",
+      "side": 1,
+      "message": "No.\n\nCan you please concentrate on finding actual issues in the code, instead of iterating on nit-picks? It is really frustrating and costs me a huge amounts of time and energy to respond to each of these, without adding real value to the result.\n\nWhat kind of comment would you expect here? \"Hey, if you ever need to test at a different compression level, you can just add it here to this array!\"? That\u0027s what the code already says!\n\nI\u0027m sorry, I really don\u0027t understand it, and this is going too far. I already spent the whole day splitting up the initial CL as you requested, even though the initial CL was totally fine. Splitting it probably introduced more subtle bugs in the process than it prevented, and even in the ideal case, we end up with the exact same end result - that all of the CLs are merged and no one ever caring about the intermediate steps.",
+      "parentUuid": "38d2564a_63424969",
+      "revId": "edb91d36a2c1e81288e28a00fac577963250b2b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5b29e4ed_19b6a29b",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1287,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:45:23Z",
+      "side": 0,
+      "message": "From this comment we can learn that calling Chtimes on a symlink is bad.",
+      "range": {
+        "startLine": 1284,
+        "startChar": 0,
+        "endLine": 1287,
+        "endChar": 51
+      },
+      "revId": "083c3a24cbf3fbaaed8ac69213f4a9925ed604ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4a316b12_db0003cd",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1331,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:45:23Z",
+      "side": 0,
+      "message": "In the old code, Chtimes is only called when ent refers to a regular file:\n- case !ent.Entry.Data.IsZero() // \u003c-- regular file that has data\n- ent.IsLocal \u0026\u0026 e.isChanged",
+      "range": {
+        "startLine": 1331,
+        "startChar": 0,
+        "endLine": 1331,
+        "endChar": 63
+      },
+      "revId": "083c3a24cbf3fbaaed8ac69213f4a9925ed604ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

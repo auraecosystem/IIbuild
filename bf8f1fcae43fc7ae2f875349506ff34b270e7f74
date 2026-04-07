@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f8dfbac6_b1f5314c",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1351,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:45:23Z",
+      "side": 1,
+      "message": "In the new code, Chtimes is called when ent refers to a regular file or a symlink:\n- e.directory !\u003d nil // \u003c-- not a directory \u003d\u003d could be a regular file or a symlink\n- ent.IsLocal \u0026\u0026 e.isChanged // unchanged logic",
+      "range": {
+        "startLine": 1351,
+        "startChar": 0,
+        "endLine": 1351,
+        "endChar": 62
+      },
+      "revId": "bf8f1fcae43fc7ae2f875349506ff34b270e7f74",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

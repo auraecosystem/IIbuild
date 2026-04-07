@@ -22,6 +22,30 @@
       },
       "revId": "6e10911ca362bce81c8e634e84b1c7e2bf5094d1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce6357ca_8c58c72f",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 194,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-07T08:11:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7390c865_c8af8dc7",
+      "range": {
+        "startLine": 193,
+        "startChar": 0,
+        "endLine": 194,
+        "endChar": 27
+      },
+      "revId": "6e10911ca362bce81c8e634e84b1c7e2bf5094d1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

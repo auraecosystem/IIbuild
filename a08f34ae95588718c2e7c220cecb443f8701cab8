@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a82aee5d_8b95edcd",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 333,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-07T05:17:31Z",
+      "side": 1,
+      "message": "I could pull the lock out and have the caller lock since one caller doesn\u0027t need to lock.",
+      "revId": "a08f34ae95588718c2e7c220cecb443f8701cab8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

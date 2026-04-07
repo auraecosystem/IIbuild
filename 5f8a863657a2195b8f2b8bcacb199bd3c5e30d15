@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "888e7f2d_04e04320",
+        "filename": "siso/hashfs/mmap_windows.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T01:30:41Z",
+      "side": 1,
+      "message": "Better to check error?",
+      "range": {
+        "startLine": 49,
+        "startChar": 9,
+        "endLine": 49,
+        "endChar": 20
+      },
+      "revId": "5f8a863657a2195b8f2b8bcacb199bd3c5e30d15",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6a0317ff_4455e71e",
+        "filename": "siso/hashfs/mmap_windows.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T01:30:41Z",
+      "side": 1,
+      "message": "Better to check error?",
+      "range": {
+        "startLine": 103,
+        "startChar": 2,
+        "endLine": 103,
+        "endChar": 24
+      },
+      "revId": "5f8a863657a2195b8f2b8bcacb199bd3c5e30d15",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

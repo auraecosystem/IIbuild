@@ -57,6 +57,24 @@
       "parentUuid": "52ea155c_03456507",
       "revId": "edb91d36a2c1e81288e28a00fac577963250b2b9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38d2564a_63424969",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 715,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T06:55:24Z",
+      "side": 1,
+      "message": "Could you add comment for that then?",
+      "parentUuid": "d9657f85_502f488f",
+      "revId": "edb91d36a2c1e81288e28a00fac577963250b2b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

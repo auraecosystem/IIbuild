@@ -19,6 +19,7 @@ import (
 	"sync"
 	"time"
 
+	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	log "github.com/golang/glog"
 	"github.com/google/subcommands"
 	"go.opentelemetry.io/otel"
@@ -428,7 +429,8 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 				return err
 			}
 			if c.reExecEnable {
-				err := reapiClient.CheckWritable(ctx)
+				wctx := reapi.NewContext(ctx, &rpb.RequestMetadata{})
+				err := reapiClient.CheckWritable(wctx)
 				if err != nil {
 					return err
 				}

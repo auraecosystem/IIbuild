@@ -16,6 +16,23 @@
       "message": "I want to check if I can also put `hfs.clean.Store(false)` here because it\u0027s always called on changes to hashfs.",
       "revId": "a85a302d721917eeca5736909e4af653ec814963",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5d2268d2_6fc16aec",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 715,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-07T05:27:31Z",
+      "side": 1,
+      "message": "Does it make sense to set it to `false` if we error early?",
+      "revId": "a85a302d721917eeca5736909e4af653ec814963",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

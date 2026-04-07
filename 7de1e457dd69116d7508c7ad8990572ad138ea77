@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "812ae160_3dc37eb8",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 329,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-07T05:14:21Z",
+      "side": 1,
+      "message": "needs comment and commment accidentally dropped.",
+      "revId": "7de1e457dd69116d7508c7ad8990572ad138ea77",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

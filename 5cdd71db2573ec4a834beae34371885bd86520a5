@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9a75cfb5_8eb576f2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 10
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-07T07:39:38Z",
+      "side": 1,
+      "message": "I confirmed that after the splitting and addressing of code review comments the benchmark numbers are still the same as in the original CL.",
+      "revId": "5cdd71db2573ec4a834beae34371885bd86520a5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

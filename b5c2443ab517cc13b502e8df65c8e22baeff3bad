@@ -88,6 +88,24 @@
       "parentUuid": "18d1218e_44cfac5b",
       "revId": "b5c2443ab517cc13b502e8df65c8e22baeff3bad",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "92c134b5_4c434adb",
+        "filename": "siso/subcmd/auth/auth_check.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-07T04:47:59Z",
+      "side": 1,
+      "message": "Hmm, yeah. That might be easier to maintain than remembering `reapi.NewContext(ctx, nil)` everywhere.",
+      "parentUuid": "18d1218e_44cfac5b",
+      "revId": "b5c2443ab517cc13b502e8df65c8e22baeff3bad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

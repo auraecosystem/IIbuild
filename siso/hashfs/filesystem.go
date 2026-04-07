@@ -11,6 +11,7 @@ import (
 	"io"
 	"io/fs"
 	"path/filepath"
+	"sort"
 	"strings"
 	"syscall"
 
@@ -192,6 +193,9 @@ func (fsys FileSystem) ReadDir(name string) ([]fs.DirEntry, error) {
 		for _, e := range ents {
 			dirents = append(dirents, e)
 		}
+		sort.Slice(dirents, func(i, j int) bool {
+			return dirents[i].Name() < dirents[j].Name()
+		})
 		return dirents, nil
 	}
 	return nil, &fs.PathError{

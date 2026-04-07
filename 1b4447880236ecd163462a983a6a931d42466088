@@ -1,0 +1,160 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "35e84517_3760578c",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T05:31:27Z",
+      "side": 1,
+      "message": "frameSize%8 !\u003d 4 is bit simpler?",
+      "range": {
+        "startLine": 155,
+        "startChar": 21,
+        "endLine": 155,
+        "endChar": 41
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "58a47397_514e2fdf",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "siso/hashfs/state.go",
+              "range": {
+                "startLine": 155,
+                "startChar": 0,
+                "endLine": 156,
+                "endChar": 0
+              },
+              "replacement": "\tif frameSize \u003c 4 || frameSize%8 !\u003d 4 {\n"
+            }
+          ]
+        }
+      ],
+      "revId": "1b4447880236ecd163462a983a6a931d42466088",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db4eb48c_92863464",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 215,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T05:31:27Z",
+      "side": 1,
+      "message": "It is fine to use `for _, frame :\u003d range frames {`?",
+      "range": {
+        "startLine": 215,
+        "startChar": 0,
+        "endLine": 215,
+        "endChar": 24
+      },
+      "revId": "1b4447880236ecd163462a983a6a931d42466088",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "89831ed1_286d027d",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 910,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T05:31:27Z",
+      "side": 1,
+      "message": "There is no symbol for this?",
+      "range": {
+        "startLine": 910,
+        "startChar": 3,
+        "endLine": 910,
+        "endChar": 23
+      },
+      "revId": "1b4447880236ecd163462a983a6a931d42466088",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "887cb70d_eb2fb6f2",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1004,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T05:31:27Z",
+      "side": 1,
+      "message": "We can have this part in parallel execution part too.",
+      "range": {
+        "startLine": 1002,
+        "startChar": 0,
+        "endLine": 1004,
+        "endChar": 26
+      },
+      "revId": "1b4447880236ecd163462a983a6a931d42466088",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "693b4d7c_1c929ef2",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1010,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T05:31:27Z",
+      "side": 1,
+      "message": "If this doesn\u0027t return an error, it is fine to use sync.WaitGroup?",
+      "range": {
+        "startLine": 1010,
+        "startChar": 3,
+        "endLine": 1010,
+        "endChar": 9
+      },
+      "revId": "1b4447880236ecd163462a983a6a931d42466088",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5aec1896_9546dce0",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1070,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T05:31:27Z",
+      "side": 1,
+      "message": "Better to check error?",
+      "range": {
+        "startLine": 1070,
+        "startChar": 13,
+        "endLine": 1070,
+        "endChar": 18
+      },
+      "revId": "1b4447880236ecd163462a983a6a931d42466088",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

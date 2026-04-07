@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cc74484a_026503b4",
+        "filename": "siso/hashfs/mmap_windows.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:12:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "888e7f2d_04e04320",
+      "range": {
+        "startLine": 49,
+        "startChar": 9,
+        "endLine": 49,
+        "endChar": 20
+      },
+      "revId": "5f8a863657a2195b8f2b8bcacb199bd3c5e30d15",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6a0317ff_4455e71e",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-04-07T01:30:41Z",
       "side": 1,
       "message": "Better to check error?",
+      "range": {
+        "startLine": 103,
+        "startChar": 2,
+        "endLine": 103,
+        "endChar": 24
+      },
+      "revId": "5f8a863657a2195b8f2b8bcacb199bd3c5e30d15",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "52d2ca6a_24251ad4",
+        "filename": "siso/hashfs/mmap_windows.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:12:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6a0317ff_4455e71e",
       "range": {
         "startLine": 103,
         "startChar": 2,

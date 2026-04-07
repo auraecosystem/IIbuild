@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8e350583_57fbb623",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T01:46:54Z",
+      "side": 1,
+      "message": "The commit message indicates that parallel chunked compression will be implemented in a follow-up commit, and the current code below still uses the streaming `zstd.NewWriter`. It seems this part of the comment (referencing `zstd EncodeAll` and independent chunks) was accidentally included from the planned follow-up commit.",
+      "range": {
+        "startLine": 45,
+        "startChar": 0,
+        "endLine": 45,
+        "endChar": 0
+      },
+      "revId": "a876b15802e228ac4cbace1746b36dfd11ffd200",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a3915069_f082bfd5",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 76,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T01:46:54Z",
+      "side": 1,
+      "message": "Since `CompressZstd` is a boolean, removing it leaves it with its zero value of `false`. Because `RegisterFlags` is not called when initializing this struct, this test will actually continue to use `gzip` compression (now at level 1). If the intent was to update these tests to use the new default `zstd` compression, you should explicitly set `CompressZstd: true` here. This also applies to the other test cases in this file where `CompressZstd: false` was removed.",
+      "range": {
+        "startLine": 76,
+        "startChar": 0,
+        "endLine": 76,
+        "endChar": 0
+      },
+      "revId": "a876b15802e228ac4cbace1746b36dfd11ffd200",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dc262608_b6bd55fb",
+        "filename": "siso/subcmd/query/ide_analysis_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 619,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T01:46:54Z",
+      "side": 1,
+      "message": "Similar to `state_test.go`, removing `CompressZstd: false` here means `CompressZstd` defaults to `false`. If this test should run with the new default `zstd` compression, you need to explicitly set `CompressZstd: true`.",
+      "range": {
+        "startLine": 619,
+        "startChar": 0,
+        "endLine": 619,
+        "endChar": 0
+      },
+      "revId": "a876b15802e228ac4cbace1746b36dfd11ffd200",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

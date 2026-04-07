@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b1747ef0_05da1283",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 1055,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T05:12:24Z",
+      "side": 1,
+      "message": "Better to check error?",
+      "range": {
+        "startLine": 1055,
+        "startChar": 12,
+        "endLine": 1055,
+        "endChar": 17
+      },
+      "revId": "edb91d36a2c1e81288e28a00fac577963250b2b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52ea155c_03456507",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 715,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T05:12:24Z",
+      "side": 1,
+      "message": "You don\u0027t need to use array if this has only one element?",
+      "revId": "edb91d36a2c1e81288e28a00fac577963250b2b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

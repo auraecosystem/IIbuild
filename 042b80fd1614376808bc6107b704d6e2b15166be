@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4dc9b436_9d8d8d1c",
+        "filename": "siso/main.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 313,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-07T08:19:32Z",
+      "side": 1,
+      "message": "this seems incorrect, they\u0027re used below to init dir from workspace.",
+      "range": {
+        "startLine": 313,
+        "startChar": 39,
+        "endLine": 313,
+        "endChar": 65
+      },
+      "revId": "042b80fd1614376808bc6107b704d6e2b15166be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8cd0422a_f467aa42",
+        "filename": "siso/main.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 325,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-07T08:19:32Z",
+      "side": 1,
+      "message": "based on the definition in workspace.go: InitDir(ctx context.Context, outDir string, configRepoDir string), we should pass the OutDir and ConfigRepoDir explicitly here?",
+      "range": {
+        "startLine": 325,
+        "startChar": 37,
+        "endLine": 325,
+        "endChar": 44
+      },
+      "revId": "042b80fd1614376808bc6107b704d6e2b15166be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "71992ff8_29316033",
+        "filename": "siso/workspace/workspace.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-07T08:19:32Z",
+      "side": 1,
+      "message": "2026?",
+      "range": {
+        "startLine": 1,
+        "startChar": 13,
+        "endLine": 1,
+        "endChar": 17
+      },
+      "revId": "042b80fd1614376808bc6107b704d6e2b15166be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9c068eea_b48c8067",
+        "filename": "siso/workspace/workspace.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 116,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-07T08:19:32Z",
+      "side": 1,
+      "message": "This seems to have been left behind, please update the comments.",
+      "range": {
+        "startLine": 109,
+        "startChar": 0,
+        "endLine": 116,
+        "endChar": 40
+      },
+      "revId": "042b80fd1614376808bc6107b704d6e2b15166be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4dc92b9e_baaac836",
+        "filename": "siso/workspace/workspace_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-07T08:19:32Z",
+      "side": 1,
+      "message": "2026?",
+      "range": {
+        "startLine": 1,
+        "startChar": 13,
+        "endLine": 1,
+        "endChar": 17
+      },
+      "revId": "042b80fd1614376808bc6107b704d6e2b15166be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6e395faf_e00037c8",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 498,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:54:53Z",
+      "side": 0,
+      "message": "Here and in ReadFile the `dname` / `fname` returned by `hfs.directory.lookup` overrides the earlier assigned value in the line above, but in the `Copy` function, the value returned by `lookup` is returned.\n\nIn the new `getOrCreateEntry` function, it\u0027s ignored in all three cases. I think this matters in case `dname` / `fname` refers to a directory or file through a symlink, in which case we would use the name of the symlink for the rest of the function, instead of the resolved path of it.",
+      "range": {
+        "startLine": 498,
+        "startChar": 4,
+        "endLine": 498,
+        "endChar": 9
+      },
+      "revId": "bf8f1fcae43fc7ae2f875349506ff34b270e7f74",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "feec5f53_9763b215",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 576,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:54:53Z",
+      "side": 0,
+      "message": "This and the other two clog.Infof messages are gone in the new code. Maybe intended and maybe fine, because too much log noise anyway?\n\nNot sure, just wanted to point it out in case it was unintentional.",
+      "range": {
+        "startLine": 576,
+        "startChar": 2,
+        "endLine": 576,
+        "endChar": 51
+      },
+      "revId": "bf8f1fcae43fc7ae2f875349506ff34b270e7f74",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

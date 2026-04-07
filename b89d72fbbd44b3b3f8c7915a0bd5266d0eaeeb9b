@@ -52,6 +52,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "92c26d6f_4b2b5b24",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 707,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:12:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c2100bff_7c28f1d2",
+      "range": {
+        "startLine": 707,
+        "startChar": 5,
+        "endLine": 707,
+        "endChar": 25
+      },
+      "revId": "b89d72fbbd44b3b3f8c7915a0bd5266d0eaeeb9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e659f023_c759aa09",
@@ -65,6 +89,30 @@
       "writtenOn": "2026-04-07T01:37:20Z",
       "side": 1,
       "message": "This is not necessary if you use b.Loop?\nhttps://pkg.go.dev/testing#B.Loop",
+      "range": {
+        "startLine": 751,
+        "startChar": 0,
+        "endLine": 751,
+        "endChar": 18
+      },
+      "revId": "b89d72fbbd44b3b3f8c7915a0bd5266d0eaeeb9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad8d2610_17f7a2ae",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 751,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:12:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e659f023_c759aa09",
       "range": {
         "startLine": 751,
         "startChar": 0,
@@ -98,6 +146,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "07c43c42_ade9417d",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 757,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:12:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2791565c_7a210f0a",
+      "range": {
+        "startLine": 757,
+        "startChar": 6,
+        "endLine": 757,
+        "endChar": 15
+      },
+      "revId": "b89d72fbbd44b3b3f8c7915a0bd5266d0eaeeb9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "58b53a55_5e07162f",
@@ -111,6 +183,30 @@
       "writtenOn": "2026-04-07T01:37:20Z",
       "side": 1,
       "message": "ditto",
+      "range": {
+        "startLine": 778,
+        "startChar": 6,
+        "endLine": 778,
+        "endChar": 16
+      },
+      "revId": "b89d72fbbd44b3b3f8c7915a0bd5266d0eaeeb9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e2c027b_cb29af7d",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 778,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-07T04:12:52Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "58b53a55_5e07162f",
       "range": {
         "startLine": 778,
         "startChar": 6,

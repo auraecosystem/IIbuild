@@ -500,6 +500,7 @@ func (c *Client) Init(ctx context.Context) error {
 
 	cc := rpb.NewCapabilitiesClient(c.conn)
 	var capa *rpb.ServerCapabilities
+	ctx = NewContext(ctx, &rpb.RequestMetadata{})
 	// TODO(b/328332495): grpc should retry by service config?
 	err := retry.Do(ctx, func() error {
 		var err error

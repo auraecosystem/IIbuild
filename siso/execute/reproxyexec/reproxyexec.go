@@ -31,7 +31,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi/digest"
-	"go.chromium.org/build/siso/reapi/native"
+	"go.chromium.org/build/siso/version"
 )
 
 const (
@@ -223,14 +223,14 @@ func createRequest(ctx context.Context, cmd *execute.Cmd, execTimeout, reclientT
 		cmd.REProxyConfig.CanonicalizeWorkingDir = false
 	}
 	reqID := &cpb.Identifiers{
-		CommandId: cmd.ID,
+		CommandId:               cmd.ID,
+		InvocationId:            cmd.InvocationID,
+		CorrelatedInvocationsId: cmd.CorrelatedInvocationsID,
 	}
-	rmd, ok := native.MetadataFromOutgoingContext(ctx)
-	if ok {
-		reqID.InvocationId = rmd.ToolInvocationId
-		reqID.CorrelatedInvocationsId = rmd.CorrelatedInvocationsId
-		reqID.ToolName = rmd.GetToolDetails().GetToolName()
-		reqID.ToolVersion = rmd.GetToolDetails().GetToolVersion()
+	ver, err := version.Current()
+	if err == nil {
+		reqID.ToolName = ver.ToolName()
+		reqID.ToolVersion = ver.ToolVersion()
 	}
 
 	c := &cpb.Command{

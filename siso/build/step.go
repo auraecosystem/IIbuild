@@ -493,6 +493,8 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 	cmd := &execute.Cmd{
 		ID:                      stepDef.String(),
 		Desc:                    stepDescription(stepDef),
+		InvocationID:            b.id,
+		CorrelatedInvocationsID: b.jobID,
 		ActionName:              stepDef.ActionName(),
 		Args:                    b.argTab.InternSlice(stepDef.Args(ctx)),
 		RSPFile:                 stepDef.Rspfile(ctx),
@@ -517,7 +519,7 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 
 		HashFS: b.hashFS,
 
-		REAPIVersion:  b.reapiClient.APIVersion(),
+		REAPIVersion:  b.reapiAPIVersion(),
 		Platform:      stepDef.Platform(),
 		RemoteWrapper: stepDef.Binding("remote_wrapper"),
 		RemoteCommand: stepDef.Binding("remote_command"),

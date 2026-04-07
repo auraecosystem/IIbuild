@@ -14,6 +14,7 @@ import (
 
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/reapi/native"
+	"go.chromium.org/build/siso/reapi/reapiopts"
 )
 
 // CheckCmd creates new CheckCommand.
@@ -40,7 +41,7 @@ func (*CheckCommand) Usage() string {
 type CheckCommand struct {
 	authOpts   cred.Options
 	projectID  string
-	reopt      *native.Option
+	reopt      *reapiopts.Option
 	checkREAPI bool
 	readOnly   bool
 }
@@ -48,8 +49,8 @@ type CheckCommand struct {
 func (c *CheckCommand) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can set by $SISO_PROJECT")
 
-	c.reopt = new(native.Option)
-	c.reopt.RegisterFlags(flagSet, native.Envs("REAPI"))
+	c.reopt = new(reapiopts.Option)
+	c.reopt.RegisterFlags(flagSet, reapiopts.Envs("REAPI"))
 	flagSet.BoolVar(&c.checkREAPI, "check_reapi", true, "check reapi call")
 	flagSet.BoolVar(&c.readOnly, "read_only", false, "check for read only access")
 }

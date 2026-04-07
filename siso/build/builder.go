@@ -32,6 +32,7 @@ import (
 
 	"cloud.google.com/go/logging"
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
+	semverpb "github.com/bazelbuild/remote-apis/build/bazel/semver"
 	log "github.com/golang/glog"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -49,6 +50,7 @@ import (
 	sisopprof "go.chromium.org/build/siso/o11y/pprof"
 	"go.chromium.org/build/siso/o11y/resultstore"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 	"go.chromium.org/build/siso/reapi/native"
@@ -84,7 +86,7 @@ type Options struct {
 	ProjectID          string
 	Path               *Path
 	HashFS             *hashfs.HashFS
-	REAPIClient        *native.Client
+	REAPIClient        reapi.Client
 	REExecEnable       bool
 	RECacheEnableRead  bool
 	RECacheEnableWrite bool
@@ -202,7 +204,7 @@ type Builder struct {
 	reExecEnable       bool
 	reCacheEnableRead  bool
 	reCacheEnableWrite bool
-	reapiClient        *native.Client
+	reapiClient        reapi.Client
 
 	reproxySema *semaphore.Prioritized
 	reproxyExec *reproxyexec.REProxyExec
@@ -420,6 +422,22 @@ func (b *Builder) Close() error {
 		return nil
 	}
 	return b.reproxyExec.Close()
+}
+
+// reapiAPIVersion returns the REAPI version, or nil if no REAPI client is configured.
+func (b *Builder) reapiAPIVersion() *semverpb.SemVer {
+	if b.reapiClient == nil {
+		return nil
+	}
+	return b.reapiClient.APIVersion()
+}
+
+// reapiInstance returns the REAPI instance name, or "" if no REAPI client is configured.
+func (b *Builder) reapiInstance() string {
+	if b.reapiClient == nil {
+		return ""
+	}
+	return b.reapiClient.Instance()
 }
 
 // Stats returns stats of the builder.
@@ -657,11 +675,15 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 		msvcutil.Semaphore,
 		remoteexec.Semaphore,
 	}
-	b.tracer.Start(ctx, semas, []*iometrics.IOMetrics{
+	// TODO: cache iometrics?
+	ioMetrics := []*iometrics.IOMetrics{
 		b.hashFS.OS.IOMetrics,
-		b.reapiClient.IOMetrics(),
-		// TODO: cache iometrics?
-	})
+	}
+	if b.reapiClient != nil {
+		ioMetrics = append(ioMetrics, b.reapiClient.IOMetrics())
+	}
+
+	b.tracer.Start(ctx, semas, ioMetrics)
 	b.tracePidPreproc = b.tracer.Process(ctx, "preproc")
 	b.tracePidLocal = b.tracer.Process(ctx, "local-exec")
 	b.tracePidRemote = b.tracer.Process(ctx, "remote-exec")

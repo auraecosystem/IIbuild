@@ -81,6 +81,12 @@ type Cmd struct {
 	// Example: "CXX hello.o"
 	Desc string
 
+	// InvocationID is the tool invocation ID for this build session.
+	InvocationID string
+
+	// CorrelatedInvocationsID is the correlated invocations ID (job ID).
+	CorrelatedInvocationsID string
+
 	// ActionName is the name of the rule that generated this action.
 	// Example: "cxx" or "link"
 	ActionName string

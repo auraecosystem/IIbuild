@@ -20,7 +20,7 @@ import (
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/execute/reproxyexec/reproxytest"
 	"go.chromium.org/build/siso/hashfs"
-	"go.chromium.org/build/siso/reapi/native"
+	"go.chromium.org/build/siso/reapi/reapitest"
 )
 
 func TestBuild_DepsMSVC(t *testing.T) {
@@ -268,7 +268,7 @@ func TestBuild_DepsMSVC_fastlocal(t *testing.T) {
 		setupFiles(t, dir, t.Name(), nil)
 		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{})
 		defer cleanup()
-		opt.REAPIClient = &native.Client{}
+		opt.REAPIClient = &reapitest.FakeClient{}
 		opt.Limits = testLimits
 
 		b, err := build.New(ctx, graph, opt)
@@ -310,7 +310,7 @@ func TestBuild_DepsMSVC_fastlocal(t *testing.T) {
 		setupFiles(t, dir, t.Name()+"_second", []string{"base/other.h"})
 		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{})
 		defer cleanup()
-		opt.REAPIClient = &native.Client{}
+		opt.REAPIClient = &reapitest.FakeClient{}
 		opt.Limits = testLimits
 
 		b, err := build.New(ctx, graph, opt)

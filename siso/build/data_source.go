@@ -15,11 +15,11 @@ import (
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/build/cachestore"
 	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
-	"go.chromium.org/build/siso/reapi/native"
 )
 
-func NewDataSource(ctx context.Context, credential cred.Cred, localCacheEnable bool, cacheDir string, reapiClient *native.Client) DataSource {
+func NewDataSource(ctx context.Context, credential cred.Cred, localCacheEnable bool, cacheDir string, reapiClient reapi.Client) DataSource {
 	layeredCache := NewLayeredCache()
 	if localCacheEnable {
 		cache, err := NewLocalCache(cacheDir)
@@ -42,7 +42,7 @@ func NewDataSource(ctx context.Context, credential cred.Cred, localCacheEnable b
 // DataSource provides access to build data, potentially from a local cache or a remote reapi client.
 type DataSource struct {
 	Cache  cachestore.CacheStore
-	Client *native.Client
+	Client reapi.Client
 }
 
 // Close closes the underlying reapi client, if it exists.

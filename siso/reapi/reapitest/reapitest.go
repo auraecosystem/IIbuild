@@ -32,7 +32,10 @@ import (
 	"go.chromium.org/build/kajiya/server"
 
 	"go.chromium.org/build/siso/auth/cred"
+	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/native"
+	"go.chromium.org/build/siso/reapi/reapiopts"
+	"go.chromium.org/build/siso/reapi/sdkclient"
 )
 
 // Fake is fake reapi server.
@@ -124,12 +127,12 @@ func (s *testServer) Close() {
 }
 
 // New starts new fake reapi grpc server and returns reapi client.
-func New(ctx context.Context, t *testing.T, fake *Fake) *native.Client {
-	return NewWithOption(ctx, t, fake, native.Option{})
+func New(ctx context.Context, t *testing.T, fake *Fake) reapi.Client {
+	return NewWithOption(ctx, t, fake, reapiopts.Option{})
 }
 
 // NewWithOption starts new fake reapi grpc server with reapi option and returns reapi client.
-func NewWithOption(ctx context.Context, t *testing.T, fake *Fake, opt native.Option) *native.Client {
+func NewWithOption(ctx context.Context, t *testing.T, fake *Fake, opt reapiopts.Option) reapi.Client {
 	t.Helper()
 	s := newServer(ctx, t, fake)
 	t.Cleanup(s.Close)
@@ -142,6 +145,31 @@ func NewWithOption(ctx context.Context, t *testing.T, fake *Fake, opt native.Opt
 		t.Fatal(err)
 	}
 	client, err := native.NewFromConn(ctx, opt, cred.Cred{}, conn, conn)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return client
+}
+
+// NewServerAddr starts a new fake reapi grpc server and returns its address.
+func NewServerAddr(ctx context.Context, t *testing.T, fake *Fake) string {
+	t.Helper()
+	s := newServer(ctx, t, fake)
+	t.Cleanup(s.Close)
+	return s.addr
+}
+
+// NewSDKClient starts a new fake reapi grpc server and returns an SDK-based reapi client.
+func NewSDKClient(ctx context.Context, t *testing.T, fake *Fake, opt reapiopts.Option) *sdkclient.Client {
+	t.Helper()
+	s := newServer(ctx, t, fake)
+	t.Cleanup(s.Close)
+	opt.Address = s.addr
+	opt.Insecure = true
+	if opt.Instance == "" {
+		opt.Instance = "projects/siso-test/instances/default_instance"
+	}
+	client, err := sdkclient.New(ctx, cred.Cred{}, opt)
 	if err != nil {
 		t.Fatal(err)
 	}

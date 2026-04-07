@@ -120,6 +120,12 @@ type Source interface {
 	String() string
 }
 
+// PathSource is a Source backed by a local file that can expose its path.
+type PathSource interface {
+	Source
+	Path() string
+}
+
 // Data is a data instance that consists of Digest and Source.
 // TODO(b/268407930): it may be possible to be merged with Source.
 type Data struct {

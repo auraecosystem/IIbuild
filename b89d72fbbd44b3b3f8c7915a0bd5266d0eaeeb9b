@@ -1,0 +1,124 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c2100bff_7c28f1d2",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 707,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T01:37:20Z",
+      "side": 1,
+      "message": "Call b.helper()?\nOr inline this function if this is used only one place?",
+      "range": {
+        "startLine": 707,
+        "startChar": 5,
+        "endLine": 707,
+        "endChar": 25
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "588d44d2_13613793",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "siso/hashfs/state_test.go",
+              "range": {
+                "startLine": 707,
+                "startChar": 0,
+                "endLine": 708,
+                "endChar": 0
+              },
+              "replacement": "func BenchmarkCompression(b *testing.B) {\n\tst :\u003d createLargeBenchmarkState(b, 375_000)\n"
+            },
+            {
+              "path": "siso/hashfs/state_test.go",
+              "range": {
+                "startLine": 792,
+                "startChar": 0,
+                "endLine": 796,
+                "endChar": 0
+              },
+              "replacement": ""
+            }
+          ]
+        }
+      ],
+      "revId": "b89d72fbbd44b3b3f8c7915a0bd5266d0eaeeb9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e659f023_c759aa09",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 751,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T01:37:20Z",
+      "side": 1,
+      "message": "This is not necessary if you use b.Loop?\nhttps://pkg.go.dev/testing#B.Loop",
+      "range": {
+        "startLine": 751,
+        "startChar": 0,
+        "endLine": 751,
+        "endChar": 18
+      },
+      "revId": "b89d72fbbd44b3b3f8c7915a0bd5266d0eaeeb9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2791565c_7a210f0a",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 757,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T01:37:20Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 757,
+        "startChar": 6,
+        "endLine": 757,
+        "endChar": 15
+      },
+      "revId": "b89d72fbbd44b3b3f8c7915a0bd5266d0eaeeb9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "58b53a55_5e07162f",
+        "filename": "siso/hashfs/state_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 778,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T01:37:20Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 778,
+        "startChar": 6,
+        "endLine": 778,
+        "endChar": 16
+      },
+      "revId": "b89d72fbbd44b3b3f8c7915a0bd5266d0eaeeb9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

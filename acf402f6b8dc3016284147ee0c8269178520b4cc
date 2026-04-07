@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce1a1bd7_097e92df",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-07T07:55:46Z",
+      "side": 1,
+      "message": "It\u0027s a bit weird, this would actually be something like a WorkDir inside the ExecRoot, except that Bazel doesn\u0027t support that, so this whole concept doesn\u0027t really fit.\n\nIn the future, I want to re-introduce an ExecRoot into Siso, but at the moment when we still build inside the workspace, I think WorkDir fits better.",
+      "parentUuid": "f5fc3a38_0361fd74",
+      "revId": "acf402f6b8dc3016284147ee0c8269178520b4cc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ae046342_6a993302",
@@ -41,6 +59,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "378f732e_30ca2c40",
+        "filename": "siso/build/path.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-07T07:55:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ae046342_6a993302",
+      "range": {
+        "startLine": 51,
+        "startChar": 35,
+        "endLine": 51,
+        "endChar": 44
+      },
+      "revId": "acf402f6b8dc3016284147ee0c8269178520b4cc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4a542e62_32855248",
@@ -54,6 +96,24 @@
       "writtenOn": "2026-04-06T07:52:43Z",
       "side": 1,
       "message": "data[\"viewingUploaded\"] has camel-case. So maybe here camel-case for consistency?",
+      "revId": "acf402f6b8dc3016284147ee0c8269178520b4cc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3a917389_1f60e591",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 261,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-07T07:55:46Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "4a542e62_32855248",
       "revId": "acf402f6b8dc3016284147ee0c8269178520b4cc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

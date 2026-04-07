@@ -32,7 +32,7 @@ import (
 	"go.chromium.org/build/kajiya/server"
 
 	"go.chromium.org/build/siso/auth/cred"
-	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/native"
 )
 
 // Fake is fake reapi server.
@@ -124,12 +124,12 @@ func (s *testServer) Close() {
 }
 
 // New starts new fake reapi grpc server and returns reapi client.
-func New(ctx context.Context, t *testing.T, fake *Fake) *reapi.Client {
-	return NewWithOption(ctx, t, fake, reapi.Option{})
+func New(ctx context.Context, t *testing.T, fake *Fake) *native.Client {
+	return NewWithOption(ctx, t, fake, native.Option{})
 }
 
 // NewWithOption starts new fake reapi grpc server with reapi option and returns reapi client.
-func NewWithOption(ctx context.Context, t *testing.T, fake *Fake, opt reapi.Option) *reapi.Client {
+func NewWithOption(ctx context.Context, t *testing.T, fake *Fake, opt native.Option) *native.Client {
 	t.Helper()
 	s := newServer(ctx, t, fake)
 	t.Cleanup(s.Close)
@@ -141,7 +141,7 @@ func NewWithOption(ctx context.Context, t *testing.T, fake *Fake, opt reapi.Opti
 	if err != nil {
 		t.Fatal(err)
 	}
-	client, err := reapi.NewFromConn(ctx, opt, cred.Cred{}, conn, conn)
+	client, err := native.NewFromConn(ctx, opt, cred.Cred{}, conn, conn)
 	if err != nil {
 		t.Fatal(err)
 	}

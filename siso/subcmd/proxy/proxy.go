@@ -17,7 +17,7 @@ import (
 	"github.com/google/subcommands"
 
 	"go.chromium.org/build/siso/auth/cred"
-	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/native"
 )
 
 const usage = `proxy RE API service.
@@ -51,14 +51,14 @@ func (*Command) Usage() string {
 type Command struct {
 	authOpts  cred.Options
 	projectID string
-	reopt     *reapi.Option
+	reopt     *native.Option
 	addr      string
 }
 
 func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
-	c.reopt = new(reapi.Option)
-	c.reopt.RegisterFlags(flagSet, reapi.Envs("REAPI"))
+	c.reopt = new(native.Option)
+	c.reopt.RegisterFlags(flagSet, native.Envs("REAPI"))
 	flagSet.StringVar(&c.addr, "addr", "", "address to listen on")
 }
 
@@ -93,8 +93,8 @@ func (c *Command) run(ctx context.Context) error {
 			return err
 		}
 	}
-	ctx = reapi.NewContext(ctx, nil)
-	client, err := reapi.New(ctx, credential, *c.reopt)
+	ctx = native.NewContext(ctx, nil)
+	client, err := native.New(ctx, credential, *c.reopt)
 	if err == nil {
 		err = client.Init(ctx)
 	}
@@ -103,7 +103,7 @@ func (c *Command) run(ctx context.Context) error {
 	}
 	defer client.Close()
 
-	proxy := reapi.NewProxy(client, c.addr)
+	proxy := native.NewProxy(client, c.addr)
 	fmt.Printf("listening on %s\n", c.addr)
 	return proxy.Serve(ctx)
 }

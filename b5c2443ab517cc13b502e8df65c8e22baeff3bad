@@ -70,6 +70,24 @@
       "parentUuid": "a8383f0f_f173e4de",
       "revId": "b5c2443ab517cc13b502e8df65c8e22baeff3bad",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6bb7033f_209706f0",
+        "filename": "siso/subcmd/auth/auth_check.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-07T04:46:38Z",
+      "side": 1,
+      "message": "returning context.Context from reapi.New would not be better than this, as `:\u003d` assignment may confuse with variable shadowing...",
+      "parentUuid": "18d1218e_44cfac5b",
+      "revId": "b5c2443ab517cc13b502e8df65c8e22baeff3bad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

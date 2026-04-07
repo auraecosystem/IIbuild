@@ -49,6 +49,11 @@ var knownExperiments = map[string]string{
 	"prepare-header-only":          "",
 	"racing":                       "",
 	"simulate-remote-cache-misses": "",
+
+	// strict-deps validates that all files discovered by scandeps or
+	// listed in depfiles (.d) are already declared as inputs in the
+	// ninja build graph. Undeclared dependencies cause build errors.
+	"strict-deps": "",
 }
 
 type experimentFeature struct {

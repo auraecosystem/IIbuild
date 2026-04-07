@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1c7e57e3_da67dd71",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 183,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-07T01:56:51Z",
+      "side": 1,
+      "message": "This loop variable `i` shadows the `i` used for the buffer offset above. Consider using `frameIdx` to avoid confusion.",
+      "range": {
+        "startLine": 183,
+        "startChar": 0,
+        "endLine": 183,
+        "endChar": 0
+      },
+      "revId": "85c7d995be3d42310b7c1e63568d61ebb646b25c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

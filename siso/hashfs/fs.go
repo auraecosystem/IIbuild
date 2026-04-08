@@ -2220,6 +2220,12 @@ func (d *directory) lookup(ctx context.Context, fname string) (*entry, string, *
 
 var missingEntry = &entry{err: fs.ErrNotExist}
 
+func init() {
+	lready := make(chan bool, 1)
+	close(lready)
+	missingEntry.lready = lready
+}
+
 func (d *directory) lookupEntry(ctx context.Context, fname string) (*entry, *directory, string, bool) {
 	pe := pathElements{
 		origFname: fname,

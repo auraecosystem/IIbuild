@@ -16,6 +16,29 @@
       "message": "some step has too many outputs (e.g. webidl generator?)\nnot exceed log entry limit?",
       "revId": "d852f869aecaefbc5aa7f40e6ce195683f2962e8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f659ae0c_981460fa",
+        "filename": "siso/o11y/clog/clog_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-08T05:00:34Z",
+      "side": 1,
+      "message": "Can\u0027t we test for an actualy list of more than 1 element?",
+      "range": {
+        "startLine": 108,
+        "startChar": 3,
+        "endLine": 110,
+        "endChar": 97
+      },
+      "revId": "d852f869aecaefbc5aa7f40e6ce195683f2962e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

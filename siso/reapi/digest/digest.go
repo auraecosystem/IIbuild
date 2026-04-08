@@ -150,6 +150,23 @@ func (d Data) Open(ctx context.Context) (io.ReadCloser, error) {
 	return d.source.Open(ctx)
 }
 
+// Bytes returns the in-memory content and true if the source holds raw bytes.
+// Returns nil, false for non-byte sources (files, remote, etc).
+func (d Data) Bytes() ([]byte, bool) {
+	type byteHolder interface {
+		Bytes() ([]byte, bool)
+	}
+	if bh, ok := d.source.(byteHolder); ok {
+		return bh.Bytes()
+	}
+	return nil, false
+}
+
+// Unwrap returns the underlying Source.
+func (d Data) Unwrap() Source {
+	return d.source
+}
+
 // String returns the digest and the source in string format.
 func (d Data) String() string {
 	return fmt.Sprintf("%v %v", d.digest, d.source)
@@ -202,6 +219,10 @@ type byteSource struct {
 
 func (b byteSource) Open(ctx context.Context) (io.ReadCloser, error) {
 	return io.NopCloser(bytes.NewReader(b.b)), nil
+}
+
+func (b byteSource) Bytes() ([]byte, bool) {
+	return b.b, true
 }
 
 func (b byteSource) String() string {

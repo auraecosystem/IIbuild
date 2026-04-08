@@ -38,8 +38,7 @@ func benchFlush(b *testing.B, size int) {
 	src := digest.FromBytes("bench", data)
 
 	// Simulate the entry that HashFS.WriteFile creates:
-	// src is a digest.Data wrapping byteSource, buf holds the raw bytes,
-	// d is the digest.
+	// src is a digest.Data wrapping byteSource, d is the digest.
 	b.Run("flush-bytesource", func(b *testing.B) {
 		fname := filepath.Join(dir, "bytesource")
 		lready := make(chan bool, 1)
@@ -51,7 +50,6 @@ func benchFlush(b *testing.B, size int) {
 			mode:   0644,
 			src:    src,
 			d:      src.Digest(),
-			buf:    data,
 		}
 		b.ReportAllocs()
 		for b.Loop() {
@@ -62,7 +60,9 @@ func benchFlush(b *testing.B, size int) {
 		}
 	})
 
-	// Simulate a file-backed source (e.g. from Copy or remote action).
+	// Simulate a file-backed source (e.g. from init or Copy).
+	// Uses raw FileSource, matching entries initialized from disk
+	// where e.src = osfs.FileSource(fname, fi.Size()).
 	b.Run("flush-filesource", func(b *testing.B) {
 		srcpath := filepath.Join(dir, "srcfile")
 		if err := ofs.WriteFile(ctx, srcpath, data, 0644); err != nil {

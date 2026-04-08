@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "be962424_d77097fe",
+        "filename": "siso/o11y/trace/trace.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 98,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-08T11:02:58Z",
+      "side": 1,
+      "message": "already used?\n\nhttps://pkg.go.dev/go.chromium.org/build/siso@v1.5.8/o11y/trace#New",
+      "parentUuid": "d8d59059_580b530d",
+      "range": {
+        "startLine": 98,
+        "startChar": 5,
+        "endLine": 98,
+        "endChar": 14
+      },
+      "revId": "c02470a6941ebc60dab4a4d3ff065382142893ee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5ef81f21_2a3e73ef",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-04-08T08:46:46Z",
       "side": 1,
       "message": "Siso panics here on fast-nop case, because in siso/subcmd/ninja/ninja.go, initTracer is called at line ~313 before fast-nop check, then if build is up-to-date, fast-nop returns at line ~492 before ninjabuild.Run -\u003e b.tracer.Start() is called. The deferred tracer.Close(ctx) there then ends up here, trying to close a nil chan, which panics.",
+      "range": {
+        "startLine": 455,
+        "startChar": 0,
+        "endLine": 455,
+        "endChar": 15
+      },
+      "revId": "c02470a6941ebc60dab4a4d3ff065382142893ee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8acd4601_0afd550a",
+        "filename": "siso/o11y/trace/trace.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 455,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-08T11:02:58Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5ef81f21_2a3e73ef",
       "range": {
         "startLine": 455,
         "startChar": 0,

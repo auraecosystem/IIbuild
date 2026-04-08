@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e42cb006_6f26627f",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-08T08:48:09Z",
+      "side": 1,
+      "message": "Found by Review Agent:\n\nJust a minor correction on the byte breakdown in this comment!\n\nBased on RFC 8878, `0x20` (`00100000` in binary) has bit 5 set, which means `Single_Segment_Flag \u003d true` (not false). \nWhen `Single_Segment_Flag` is true, the `Window_Descriptor` byte is skipped, and the `Frame_Content_Size` field is forced to be present (1 byte since bits 6-7 are `00`).\nTherefore, the `0x00` byte following `0x20` is actually the `Frame_Content_Size` (0 bytes), not the window descriptor.\n\nIt could be updated to:\n```go\n//\t28b52ffd 20 00 01 00 00\n//\t│        │  │  └─── empty block (last block flag set, raw block type, size 0)\n//\t│        │  └────── frame content size (0 bytes)\n//\t│        └───────── frame header descriptor (no dict, no content checksum, single segment \u003d true)\n//\t└────────┴───────── zstd magic number (0xFD2FB528, little endian)\n```",
+      "range": {
+        "startLine": 126,
+        "startChar": 0,
+        "endLine": 126,
+        "endChar": 0
+      },
+      "revId": "320622ef7ab193822e040c49147bda3f9222a3dd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

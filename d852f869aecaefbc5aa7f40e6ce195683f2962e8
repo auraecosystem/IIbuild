@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ac2af1f6_c3a77182",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-08T07:01:27Z",
+      "side": 1,
+      "message": "This is to be able to query build metrics by output names. Currently, we can query only by outputs[0].",
+      "parentUuid": "b4432231_d70465cd",
+      "revId": "d852f869aecaefbc5aa7f40e6ce195683f2962e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ec0fb847_458f91c4",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 8

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "07f3a55a_c4953560",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-08T12:27:44Z",
+      "side": 1,
+      "message": "Defines should be passed without -D https://gn.googlesource.com/gn/+/main/docs/reference.md#var_defines, and will have -D prefixed to them when writing https://source.chromium.org/gn/gn/+/main:src/gn/ninja_target_command_util.h;l\u003d20-30;drc\u003dd92aee2294ac1eb1f3143d9016688f0164d0addd",
+      "parentUuid": "8502cddb_b25b2546",
+      "range": {
+        "startLine": 114,
+        "startChar": 8,
+        "endLine": 114,
+        "endChar": 9
+      },
+      "revId": "67fd598a80faccf6d211c4b426873f461e87cfe1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8fbe1b71_ab4c17b7",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-04-08T11:48:12Z",
       "side": 1,
       "message": "this would override the key if there are more than one common expansions that define the same thing, is this practically a concern? Should we at least handle it explicitly or log something?",
+      "range": {
+        "startLine": 214,
+        "startChar": 3,
+        "endLine": 214,
+        "endChar": 47
+      },
+      "revId": "67fd598a80faccf6d211c4b426873f461e87cfe1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b6da0f6d_3377cf01",
+        "filename": "gong/gn/build/ninjawriter/target.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 214,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-08T12:27:44Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8fbe1b71_ab4c17b7",
       "range": {
         "startLine": 214,
         "startChar": 3,

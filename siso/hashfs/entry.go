@@ -22,7 +22,6 @@ import (
 	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/reapi/digest"
-	"go.chromium.org/build/siso/reapi/retry"
 )
 
 // entry represents a file, directory, or symlink in hashfs.
@@ -63,7 +62,6 @@ type entry struct {
 	target string // symlink.
 
 	src digest.Source
-	buf []byte // from WriteFile.
 
 	mu sync.RWMutex
 	// mtime of entry in hashfs.
@@ -454,7 +452,6 @@ func (e *entry) flushSymlink(ctx context.Context, fname string, osfs *osfs.OSFS)
 // flushRegularFile writes a regular file to disk from its data source,
 // handling hardlinks, clonefile optimization, and mtime updates.
 func (e *entry) flushRegularFile(ctx context.Context, fname string, osfs *osfs.OSFS, timeout time.Duration) error {
-	started := time.Now()
 	mtime := e.getMtime()
 
 	var removeReason string
@@ -493,33 +490,30 @@ func (e *entry) flushRegularFile(ctx context.Context, fname string, osfs *osfs.O
 		return fmt.Errorf("failed to create directory for %s: %w", fname, err)
 	}
 
-	d := e.digest()
-	removeBeforeWrite := func() {
-		if removeReason != "" {
+	if e.digest().IsZero() {
+		return fmt.Errorf("no data: retrieve %s: ", fname)
+	}
+	isSource := e.isSourceFile(osfs, fname)
+	if removeReason == "" && isSource {
+		// Source is the target and the file is a regular file (not a hard
+		// link), so just fix permissions.
+		err = osfs.Chmod(ctx, fname, e.mode)
+	} else {
+		// Only remove when source does not read from target.
+		// When source IS the target (e.g. hardlinked file), WriteDigestData's
+		// stream path handles it via tmp+rename without needing removal.
+		if removeReason != "" && !isSource {
 			if err := osfs.Remove(ctx, fname); err != nil {
 				clog.Warningf(ctx, "flush %s: remove %s: %v", fname, removeReason, err)
 			} else {
 				clog.Infof(ctx, "flush %s: remove %s", fname, removeReason)
 			}
 		}
-	}
-	switch {
-	case d.SizeBytes == 0:
-		removeBeforeWrite()
-		clog.Infof(ctx, "flush %s: empty file", fname)
-		err = osfs.WriteFile(ctx, fname, nil, e.mode)
-	case len(e.buf) > 0:
-		removeBeforeWrite()
-		clog.Infof(ctx, "flush %s from embedded buf", fname)
-		err = osfs.WriteFile(ctx, fname, e.buf, e.mode)
-	case d.IsZero():
-		return fmt.Errorf("no data: retrieve %s: ", fname)
-	case removeReason == "" && e.isSourceFile(osfs, fname):
-		// Source is the target and the file is a regular file (not a hard
-		// link), so just fix permissions.
-		err = osfs.Chmod(ctx, fname, e.mode)
-	default:
-		err = e.flushWrite(ctx, fname, osfs, started, timeout, removeReason)
+		clog.Infof(ctx, "flush %s %s", fname, e.d)
+		err = osfs.WriteDigestData(ctx, fname, e.src, e.mode, timeout)
+		if err != nil {
+			return fmt.Errorf("flush %s size=%d: %w", fname, e.d.SizeBytes, err)
+		}
 	}
 	if err != nil {
 		return err
@@ -586,59 +580,4 @@ func flushRemoveReason(fi os.FileInfo) string {
 func (e *entry) isSourceFile(osfs *osfs.OSFS, fname string) bool {
 	lsrc, ok := osfs.AsFileSource(e.src)
 	return ok && lsrc.Fname == fname
-}
-
-// flushWrite writes file data to fname, trying clone first if supported,
-// falling back to tmp+rename.
-func (e *entry) flushWrite(ctx context.Context, fname string, osfs *osfs.OSFS, started time.Time, timeout time.Duration, removeReason string) error {
-	d := e.digest()
-	lsrc, ok := osfs.AsFileSource(e.src)
-
-	// Try clone if the OS supports it and the source is a local file.
-	// Skip when source == target: Clonefile requires distinct paths, and
-	// the tmp+rename path below correctly breaks any hardlink by writing
-	// tmp before removing fname.
-	type clonefiler interface {
-		Clonefile(context.Context, string, string) error
-	}
-	if osfsc, cok := (any)(osfs).(clonefiler); ok && cok && lsrc.Fname != fname {
-		if removeReason != "" {
-			if err := osfs.Remove(ctx, fname); err != nil {
-				clog.Warningf(ctx, "flush %s: remove %s: %v", fname, removeReason, err)
-			} else {
-				clog.Infof(ctx, "flush %s: remove %s", fname, removeReason)
-			}
-		}
-		clog.Infof(ctx, "flush %s %s clone from source %s", fname, d, lsrc.Fname)
-		err := osfsc.Clonefile(ctx, lsrc.Fname, fname)
-		if err == nil {
-			return osfs.Chmod(ctx, fname, e.mode)
-		}
-		clog.Warningf(ctx, "clonefile failed: %v", err)
-	}
-
-	// Copy via tmp file and rename.
-	// Write tmp before removing, since e.src may read from fname.
-	var srcname string
-	if ok {
-		srcname = lsrc.Fname
-	}
-	tmpname := filepath.Join(filepath.Dir(fname), "."+filepath.Base(fname)+".tmp")
-	ctx, cancel := digest.ContextWithTimeout(ctx, e.d)
-	defer cancel()
-	err := retry.Do(ctx, func() error {
-		return osfs.WriteDigestData(ctx, tmpname, e.src, e.mode, timeout)
-	})
-	if err != nil {
-		return fmt.Errorf("flush tmp %s size=%d %s: %w", tmpname, d.SizeBytes, time.Since(started), err)
-	}
-	if removeReason != "" {
-		if err := osfs.Remove(ctx, fname); err != nil {
-			clog.Warningf(ctx, "flush %s: remove %s: %v", fname, removeReason, err)
-		} else {
-			clog.Infof(ctx, "flush %s: remove %s", fname, removeReason)
-		}
-	}
-	clog.Infof(ctx, "flush %s %s from source %s", fname, d, srcname)
-	return osfs.Rename(ctx, tmpname, fname)
 }

@@ -80,16 +80,17 @@ type Options struct {
 	ID        string
 	StartTime time.Time
 
-	Metadata           metadata.Metadata
-	ProjectID          string
-	Path               *Path
-	HashFS             *hashfs.HashFS
-	REAPIClient        *reapi.Client
-	REExecEnable       bool
-	RECacheEnableRead  bool
-	RECacheEnableWrite bool
-	ReproxyAddr        string
-	ActionSalt         []byte
+	Metadata            metadata.Metadata
+	ProjectID           string
+	Path                *Path
+	HashFS              *hashfs.HashFS
+	REAPIClient         *reapi.Client
+	REExecEnable        bool
+	RECacheEnableRead   bool
+	RECacheSimulateMiss bool
+	RECacheEnableWrite  bool
+	ReproxyAddr         string
+	ActionSalt          []byte
 
 	OutputLocal          OutputLocalFunc
 	Cache                *Cache
@@ -197,12 +198,13 @@ type Builder struct {
 	fastLocalSema     *semaphore.Semaphore
 	startLocalCounter atomic.Int32
 
-	remoteSema         *semaphore.Prioritized
-	remoteExec         *remoteexec.RemoteExec
-	reExecEnable       bool
-	reCacheEnableRead  bool
-	reCacheEnableWrite bool
-	reapiclient        *reapi.Client
+	remoteSema          *semaphore.Prioritized
+	remoteExec          *remoteexec.RemoteExec
+	reExecEnable        bool
+	reCacheEnableRead   bool
+	reCacheSimulateMiss bool
+	reCacheEnableWrite  bool
+	reapiclient         *reapi.Client
 
 	reproxySema *semaphore.Prioritized
 	reproxyExec *reproxyexec.REProxyExec
@@ -354,19 +356,20 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 			InputsRequiringClangScandeps: graph.InputsRequiringClangScandeps(ctx),
 			ClangMode:                    graph.ClangScandeps(ctx),
 		}),
-		localSema:          semaphore.NewPrioritized("localexec", opts.Limits.Local),
-		localExec:          le,
-		rewrapSema:         semaphore.NewPrioritized("rewrap", opts.Limits.REWrap),
-		fastLocalSema:      fastLocalSema,
-		remoteSema:         semaphore.NewPrioritized("remoteexec", opts.Limits.Remote),
-		remoteExec:         re,
-		reExecEnable:       opts.REExecEnable,
-		reCacheEnableRead:  opts.RECacheEnableRead,
-		reCacheEnableWrite: opts.RECacheEnableWrite,
-		reproxyExec:        pe,
-		reproxySema:        semaphore.NewPrioritized("reproxyexec", opts.Limits.Remote),
-		actionSalt:         opts.ActionSalt,
-		reapiclient:        opts.REAPIClient,
+		localSema:           semaphore.NewPrioritized("localexec", opts.Limits.Local),
+		localExec:           le,
+		rewrapSema:          semaphore.NewPrioritized("rewrap", opts.Limits.REWrap),
+		fastLocalSema:       fastLocalSema,
+		remoteSema:          semaphore.NewPrioritized("remoteexec", opts.Limits.Remote),
+		remoteExec:          re,
+		reExecEnable:        opts.REExecEnable,
+		reCacheEnableRead:   opts.RECacheEnableRead,
+		reCacheSimulateMiss: opts.RECacheSimulateMiss,
+		reCacheEnableWrite:  opts.RECacheEnableWrite,
+		reproxyExec:         pe,
+		reproxySema:         semaphore.NewPrioritized("reproxyexec", opts.Limits.Remote),
+		actionSalt:          opts.ActionSalt,
+		reapiclient:         opts.REAPIClient,
 
 		outputLocal:           opts.OutputLocal,
 		cacheSema:             semaphore.New("cache", opts.Limits.Cache),

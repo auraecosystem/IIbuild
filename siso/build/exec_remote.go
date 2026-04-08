@@ -79,6 +79,25 @@ func (b *Builder) execRemote(ctx context.Context, step *Step) error {
 			if cached {
 				step.metrics.Cached = true
 			}
+			// Simulates cache miss by sleeping for the remote execution time.
+			// This is to match the total execution time with the actual remote execution
+			// even when it hits the cache in RBE.
+			if cached && b.reCacheSimulateMiss {
+				md := result.GetExecutionMetadata()
+				if md != nil {
+					execDur := md.GetExecutionCompletedTimestamp().AsTime().Sub(md.GetExecutionStartTimestamp().AsTime())
+					runDur := time.Since(reExecStarted)
+					sleepDur := execDur - runDur
+					if sleepDur > 0 {
+						clog.Infof(ctx, "simulate cache miss in execRemote: sleep %s", sleepDur)
+						select {
+						case <-ctx.Done():
+							return context.Cause(ctx)
+						case <-time.After(sleepDur):
+						}
+					}
+				}
+			}
 			step.metrics.RunTime = IntervalMetric(time.Since(reExecStarted))
 			step.metrics.done(ctx, step, b.start)
 			return err

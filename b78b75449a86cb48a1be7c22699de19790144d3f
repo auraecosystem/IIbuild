@@ -72,6 +72,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a50317b4_bccc564d",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-08T10:58:07Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d9f2cea6_01ce74ca",
+      "range": {
+        "startLine": 114,
+        "startChar": 29,
+        "endLine": 114,
+        "endChar": 35
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b00f9846_f695ac98",

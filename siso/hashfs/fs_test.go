@@ -2205,6 +2205,28 @@ func TestWriteEmptyFlush(t *testing.T) {
 	}
 }
 
+func TestWriteEmptyExecutableFlush(t *testing.T) {
+	ctx := t.Context()
+	hashFS, dir := setupForFlush(t)
+	now := time.Now()
+	name := "subdir/empty-exec"
+	err := hashFS.WriteFile(ctx, dir, name, nil, true, now, []byte("cmdhash"), nil)
+	if err != nil {
+		t.Fatalf("WriteFile(ctx, dir, %q, nil, true, now, cmdhash)=%v; want nil err", name, err)
+	}
+	err = hashFS.Flush(ctx, dir, []string{name})
+	if err != nil {
+		t.Fatalf("Flush(ctx, dir, {%q})=%v; want nil err", name, err)
+	}
+	lfi, err := os.Lstat(filepath.Join(dir, name))
+	if err != nil {
+		t.Fatalf("Lstat(%q)=%v, %v; want nil err", name, lfi, err)
+	}
+	if lfi.Mode().Perm()&0111 == 0 {
+		t.Errorf("mode=%s; want executable", lfi.Mode())
+	}
+}
+
 func TestWriteDataFlush(t *testing.T) {
 	ctx := t.Context()
 

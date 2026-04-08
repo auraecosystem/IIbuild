@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b1e8df2_c90cf622",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-08T08:28:19Z",
+      "side": 1,
+      "message": "it sets already-retrieved capabilities in the proxy and called once during the initialization, but cp.resps may be updated by GetCapabilities call (if different instance is used)",
+      "parentUuid": "5cc37ca2_c7ca1043",
+      "range": {
+        "startLine": 114,
+        "startChar": 29,
+        "endLine": 114,
+        "endChar": 35
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b00f9846_f695ac98",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-04-08T07:59:06Z",
       "side": 1,
       "message": "Why are we initializing this map again here, when we already do it in preset (and why don\u0027t we just initialize it during startup in Serve?)",
+      "range": {
+        "startLine": 128,
+        "startChar": 0,
+        "endLine": 130,
+        "endChar": 2
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "96a25862_35e525b9",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-08T08:28:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b00f9846_f695ac98",
       "range": {
         "startLine": 128,
         "startChar": 0,
@@ -70,6 +118,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c16b1deb_3832e386",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-08T08:28:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f1a497ac_017bc7af",
+      "range": {
+        "startLine": 165,
+        "startChar": 1,
+        "endLine": 165,
+        "endChar": 10
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8ab8ce6f_da2a15c5",
@@ -83,6 +155,30 @@
       "writtenOn": "2026-04-08T07:59:06Z",
       "side": 1,
       "message": "can we use the package-level var digest.Empty instead of computing and storing it ourselves?",
+      "range": {
+        "startLine": 166,
+        "startChar": 0,
+        "endLine": 166,
+        "endChar": 26
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0315b936_7c9f7986",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 166,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-08T08:28:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8ab8ce6f_da2a15c5",
       "range": {
         "startLine": 166,
         "startChar": 0,
@@ -116,6 +212,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "67b08036_1d6942e3",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-08T08:28:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ebd80180_4291e797",
+      "range": {
+        "startLine": 177,
+        "startChar": 0,
+        "endLine": 179,
+        "endChar": 2
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0e62fd46_fc0f9222",
@@ -129,6 +249,30 @@
       "writtenOn": "2026-04-08T07:59:06Z",
       "side": 1,
       "message": "If checkWritable fails, cp.emptyDigest will still be the zero value, so wouldn\u0027t this check allow a write request with a nil digest (which should be rejected as invalid)?",
+      "range": {
+        "startLine": 192,
+        "startChar": 0,
+        "endLine": 192,
+        "endChar": 134
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b6891a52_5520e980",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 192,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-08T08:28:19Z",
+      "side": 1,
+      "message": "use digest.Empty",
+      "parentUuid": "0e62fd46_fc0f9222",
       "range": {
         "startLine": 192,
         "startChar": 0,

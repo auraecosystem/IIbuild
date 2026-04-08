@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "387e2f31_fe3a0951",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 2221,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-08T11:26:37Z",
+      "side": 1,
+      "message": "Can we make this self-contained to improve readability? Something like:\n\nvar missingEntry \u003d func() *entry {\n\tlready :\u003d make(chan bool, 1)\n\tclose(lready)\n\treturn \u0026entry{\n\t\terr:    fs.ErrNotExist,\n\t\tlready: lready,\n\t}\n}()",
+      "range": {
+        "startLine": 2221,
+        "startChar": 0,
+        "endLine": 2221,
+        "endChar": 46
+      },
+      "revId": "0ee16af1dee6d62bac881e03d9c9501dff669f9d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

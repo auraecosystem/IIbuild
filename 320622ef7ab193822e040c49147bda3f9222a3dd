@@ -22,6 +22,30 @@
       },
       "revId": "320622ef7ab193822e040c49147bda3f9222a3dd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "de838324_2ba3ea3e",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-08T08:51:30Z",
+      "side": 1,
+      "message": "The finding turned out to be correct. I fixed the comment. 😊",
+      "parentUuid": "e42cb006_6f26627f",
+      "range": {
+        "startLine": 126,
+        "startChar": 0,
+        "endLine": 126,
+        "endChar": 0
+      },
+      "revId": "320622ef7ab193822e040c49147bda3f9222a3dd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

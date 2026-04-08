@@ -956,7 +956,14 @@ func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
 // stepLogEntry logs step in parent access log of the step.
 func stepLogEntry(ctx context.Context, logger *clog.Logger, step *Step, duration time.Duration, err error) {
 	httpStatus := http.StatusOK
-	logEntry := logger.Entry(logging.Info, fmt.Sprintf("%s -> %v", stepDescription(step.def), err))
+	payload := map[string]any{
+		"message": stepDescription(step.def),
+		"outputs": step.def.Outputs(ctx),
+	}
+	if err != nil {
+		payload["error"] = err.Error()
+	}
+	logEntry := logger.Entry(logging.Info, payload)
 	if isCanceled(ctx, err) {
 		logEntry.Severity = logging.Warning
 		// https://cloud.google.com/apis/design/errors#handling_errors

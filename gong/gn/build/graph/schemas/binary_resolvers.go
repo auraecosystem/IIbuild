@@ -7,6 +7,7 @@ package schemas
 import (
 	"fmt"
 	"path"
+	"slices"
 
 	"go.chromium.org/build/gong/gn/build/fs"
 	"go.chromium.org/build/gong/gn/build/graph"
@@ -51,9 +52,13 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 		linkInputs = append(linkInputs, linkInput)
 	}
 
+	libs := slices.Clone(ctx.ConfigValues.Libs)
 	for dep, err := range ctx.ResolvedTargetsFor("deps") {
 		if err != nil {
 			return nil, err
+		}
+		if ccInfo, ok := dep.Metadata.(CcInfo); ok {
+			libs = append(libs, ccInfo.Libs...)
 		}
 		for _, depOutput := range dep.Metadata.Outputs() {
 			switch path.Ext(depOutput.Path()) {
@@ -80,7 +85,7 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 		&graph.SimpleExpansions{Elems: map[string][]string{
 			// TODO: fill these out.
 			"ldflags":      ctx.ConfigValues.Ldflags,
-			"libs":         nil,
+			"libs":         formatLibExpansions(libs),
 			"frameworks":   nil,
 			"swiftmodules": nil,
 		}},

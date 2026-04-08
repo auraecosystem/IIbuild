@@ -1,0 +1,142 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5cc37ca2_c7ca1043",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-08T07:59:06Z",
+      "side": 1,
+      "message": "Mhm, I don\u0027t understand the name or what this function does. It\u0027s also only called once during initialization, so why do we need to lock the mutex and test for nil, when we already know that it\u0027s nil, because we haven\u0027t initialized it?",
+      "range": {
+        "startLine": 114,
+        "startChar": 29,
+        "endLine": 114,
+        "endChar": 35
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b00f9846_f695ac98",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-08T07:59:06Z",
+      "side": 1,
+      "message": "Why are we initializing this map again here, when we already do it in preset (and why don\u0027t we just initialize it during startup in Serve?)",
+      "range": {
+        "startLine": 128,
+        "startChar": 0,
+        "endLine": 130,
+        "endChar": 2
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f1a497ac_017bc7af",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-08T07:59:06Z",
+      "side": 1,
+      "message": "maybe \"writableInstances\"?",
+      "range": {
+        "startLine": 165,
+        "startChar": 1,
+        "endLine": 165,
+        "endChar": 10
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8ab8ce6f_da2a15c5",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 166,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-08T07:59:06Z",
+      "side": 1,
+      "message": "can we use the package-level var digest.Empty instead of computing and storing it ourselves?",
+      "range": {
+        "startLine": 166,
+        "startChar": 0,
+        "endLine": 166,
+        "endChar": 26
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ebd80180_4291e797",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-08T07:59:06Z",
+      "side": 1,
+      "message": "why not initialize this when we create \"cp\"?",
+      "range": {
+        "startLine": 177,
+        "startChar": 0,
+        "endLine": 179,
+        "endChar": 2
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0e62fd46_fc0f9222",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 192,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-08T07:59:06Z",
+      "side": 1,
+      "message": "If checkWritable fails, cp.emptyDigest will still be the zero value, so wouldn\u0027t this check allow a write request with a nil digest (which should be rejected as invalid)?",
+      "range": {
+        "startLine": 192,
+        "startChar": 0,
+        "endLine": 192,
+        "endChar": 134
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

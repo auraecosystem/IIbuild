@@ -18,7 +18,8 @@ import (
 var executableOnce = sync.OnceValues(os.Executable)
 
 func writeFile(name string, data []byte, perm os.FileMode) error {
-	if perm&0100 == 0 {
+	if perm&0100 == 0 || len(data) == 0 {
+		// No ETXTBSY risk for non-executable or empty files.
 		return os.WriteFile(name, data, perm)
 	}
 	// workaround for https://github.com/golang/go/issues/22315

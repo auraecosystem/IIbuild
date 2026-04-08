@@ -501,7 +501,7 @@ func (e *entry) flushRegularFile(ctx context.Context, fname string, osfs *osfs.O
 	case d.SizeBytes == 0:
 		removeBeforeWrite()
 		clog.Infof(ctx, "flush %s: empty file", fname)
-		err = osfs.WriteFile(ctx, fname, nil, 0644)
+		err = osfs.WriteFile(ctx, fname, nil, e.mode)
 	case len(e.buf) > 0:
 		removeBeforeWrite()
 		clog.Infof(ctx, "flush %s from embedded buf", fname)

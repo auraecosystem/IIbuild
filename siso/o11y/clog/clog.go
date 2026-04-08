@@ -417,9 +417,30 @@ func toOtelValue(v any) otelog.Value {
 			})
 		}
 		return otelog.MapValue(kvs...)
-
-		// TODO: bool, float64, int64, []byte, slice
+	case []string:
+		var vals []otelog.Value
+		for _, s := range val {
+			vals = append(vals, otelog.StringValue(s))
+		}
+		return otelog.SliceValue(vals...)
+	case []any:
+		var vals []otelog.Value
+		for _, e := range val {
+			vals = append(vals, toOtelValue(e))
+		}
+		return otelog.SliceValue(vals...)
+	case bool:
+		return otelog.BoolValue(val)
+	case float64:
+		return otelog.Float64Value(val)
+	case int64:
+		return otelog.Int64Value(val)
+	case int:
+		return otelog.Int64Value(int64(val))
+	case []byte:
+		return otelog.BytesValue(val)
 	default:
+		// TODO: Support other slices. e.g. []int, []float64 etc.
 		return otelog.StringValue(fmt.Sprintf("%v", val))
 	}
 }

@@ -14,6 +14,7 @@ import (
 	"io"
 	"io/fs"
 	"os"
+	"path/filepath"
 	"runtime"
 	"sync"
 	"time"
@@ -25,6 +26,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/iometrics"
 	"go.chromium.org/build/siso/reapi/digest"
+	"go.chromium.org/build/siso/reapi/retry"
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/sync/semaphore"
 )
@@ -105,11 +107,20 @@ func (ofs *OSFS) Chtimes(ctx context.Context, name string, atime, mtime time.Tim
 	return err
 }
 
-// AsFileSource asserts digest.Source value holds FileSource type,
-// and return bool whether it holds or not.
+// AsFileSource returns the FileSource if ds holds one, unwrapping
+// digest.Data if necessary.
 func (*OSFS) AsFileSource(ds digest.Source) (FileSource, bool) {
-	s, ok := ds.(FileSource)
-	return s, ok
+	if s, ok := ds.(FileSource); ok {
+		return s, true
+	}
+	type unwrapper interface {
+		Unwrap() digest.Source
+	}
+	if u, ok := ds.(unwrapper); ok {
+		s, ok := u.Unwrap().(FileSource)
+		return s, ok
+	}
+	return FileSource{}, false
 }
 
 // FileSource creates new FileSource for name.
@@ -275,8 +286,67 @@ func (w *measuringWriter) bytesPerSec() float64 {
 	return float64(w.bytes) / w.dur.Seconds()
 }
 
-// WriteDigestData writes digest source into the named file.
+// WriteDigestData writes digest source data to the named file.
+// It picks the best strategy based on the source type:
+//   - zero bytes or in-memory bytes: direct WriteFile (no tmp/watchdog)
+//   - local file: clonefile (darwin), falling back to stream
+//   - stream: write to tmp file + watchdog + retry, then rename
 func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.Source, perm fs.FileMode, timeout time.Duration) error {
+	// In-memory bytes: write directly.
+	type byteHolder interface {
+		Bytes() ([]byte, bool)
+	}
+	if bh, ok := src.(byteHolder); ok {
+		if b, ok := bh.Bytes(); ok {
+			return ofs.WriteFile(ctx, name, b, perm)
+		}
+	}
+
+	// Zero-byte source with known digest: write empty file directly.
+	// Common for stamp/marker files in Chromium builds.
+	type digestHolder interface {
+		Digest() digest.Digest
+	}
+	if d, ok := src.(digestHolder); ok && d.Digest().SizeBytes == 0 {
+		return ofs.WriteFile(ctx, name, nil, perm)
+	}
+
+	// Local file: try clonefile (darwin only).
+	type clonefiler interface {
+		Clonefile(context.Context, string, string) error
+	}
+	if lsrc, ok := ofs.AsFileSource(src); ok && lsrc.Fname != name {
+		if osfsc, cok := (any)(ofs).(clonefiler); cok {
+			os.Remove(name) // clonefile needs target absent.
+			err := osfsc.Clonefile(ctx, lsrc.Fname, name)
+			if err == nil {
+				return ofs.Chmod(ctx, name, perm)
+			}
+			clog.Warningf(ctx, "clonefile %s -> %s failed: %v", lsrc.Fname, name, err)
+		}
+	}
+
+	// Stream: write to tmp, then rename to final path.
+	// Uses tmp because src may read from name (e.g. same-inode hardlink).
+	// Retries on transient errors (e.g. gRPC streaming failures).
+	// Apply a size-proportional timeout if the digest is known.
+	if d, ok := src.(digestHolder); ok {
+		var cancel context.CancelFunc
+		ctx, cancel = digest.ContextWithTimeout(ctx, d.Digest())
+		defer cancel()
+	}
+	tmpname := filepath.Join(filepath.Dir(name), "."+filepath.Base(name)+".tmp")
+	err := retry.Do(ctx, func() error {
+		return ofs.streamToFile(ctx, tmpname, src, perm, timeout)
+	})
+	if err != nil {
+		return err
+	}
+	return ofs.Rename(ctx, tmpname, name)
+}
+
+// streamToFile streams src to name with a watchdog for stalled I/O.
+func (ofs *OSFS) streamToFile(ctx context.Context, name string, src digest.Source, perm fs.FileMode, timeout time.Duration) error {
 	started := time.Now()
 	var n int64
 	var rd measuringReader

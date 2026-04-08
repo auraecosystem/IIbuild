@@ -149,6 +149,12 @@ type scanResult struct {
 	err error
 }
 
+func (sr *scanResult) String() string {
+	sr.mu.Lock()
+	defer sr.mu.Unlock()
+	return fmt.Sprintf("scanResult{done: %t, includes: %q, defines: %q, symlinkTargets: %q, err: %v", sr.done, sr.includes, sr.defines, sr.symlinkTargets, sr.err)
+}
+
 func (fsys *filesystem) scanner(ctx context.Context, workspaceRoot string, inputDeps map[string][]string, precomputedTrees []string) *scanner {
 	s := scannerPool.Get().(*scanner)
 	s.reset(fsys, workspaceRoot, inputDeps, precomputedTrees)

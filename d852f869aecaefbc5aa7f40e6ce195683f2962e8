@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ae977fdb_8e576c8d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-08T04:58:25Z",
+      "side": 1,
+      "message": "some step has too many outputs (e.g. webidl generator?)\nnot exceed log entry limit?",
+      "revId": "d852f869aecaefbc5aa7f40e6ce195683f2962e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

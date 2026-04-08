@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d9f2cea6_01ce74ca",
+        "filename": "siso/reapi/proxy.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-08T09:10:39Z",
+      "side": 1,
+      "message": "Could we simplify the capabilitiesProxy initialization? The init method is only called from Serve, and at that point:\n\n- The mutex doesn\u0027t need to be held because cp hasn\u0027t been registered with the gRPC server yet - no concurrent access is possible.\n- cp.resps is always nil since we just created the struct without initializing it.\n- client.capabilities is always non-nil because Client.Init returns an error if it can\u0027t fetch capabilities, and the caller in subcmd/proxy/proxy.go checks that error before calling NewProxy.\n\nI think we could drop the init method entirely and inline this as:\n\n```go\ncp :\u003d \u0026capabilitiesProxy{\n    client: rpb.NewCapabilitiesClient(p.client.conn),\n    resps: map[string]*rpb.ServerCapabilities{\n        p.client.opt.Instance: p.client.capabilities,\n    },\n}\n```\n\nThe mutex is still needed in GetCapabilities for concurrent gRPC requests, of course - just not during construction.",
+      "parentUuid": "1b1e8df2_c90cf622",
+      "range": {
+        "startLine": 114,
+        "startChar": 29,
+        "endLine": 114,
+        "endChar": 35
+      },
+      "revId": "b78b75449a86cb48a1be7c22699de19790144d3f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b00f9846_f695ac98",
         "filename": "siso/reapi/proxy.go",
         "patchSetId": 1

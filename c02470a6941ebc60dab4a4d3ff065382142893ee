@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d8d59059_580b530d",
+        "filename": "siso/o11y/trace/trace.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 98,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-08T08:46:45Z",
+      "side": 1,
+      "message": "nit: `New` would be sufficient.",
+      "range": {
+        "startLine": 98,
+        "startChar": 5,
+        "endLine": 98,
+        "endChar": 14
+      },
+      "revId": "c02470a6941ebc60dab4a4d3ff065382142893ee",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

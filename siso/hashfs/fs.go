@@ -621,8 +621,13 @@ func (hfs *HashFS) ReadFile(ctx context.Context, root, fname string) ([]byte, er
 	if err != nil {
 		return nil, fmt.Errorf("read file %s: %w", fname, err)
 	}
-	if len(e.buf) > 0 {
-		return e.buf, nil
+	type byteHolder interface {
+		Bytes() ([]byte, bool)
+	}
+	if bh, ok := e.src.(byteHolder); ok {
+		if b, ok := bh.Bytes(); ok {
+			return b, nil
+		}
 	}
 	e.mu.RLock()
 	ed := e.d
@@ -695,7 +700,6 @@ func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, 
 		mode:        mode,
 		src:         data,
 		d:           data.Digest(),
-		buf:         b,
 		cmdhash:     cmdhash,
 		edgehash:    edgehash,
 		updatedTime: time.Now(),
@@ -770,7 +774,6 @@ func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.T
 		// use the same data source as src if any.
 		src:         e.src,
 		d:           e.d,
-		buf:         e.buf,
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}

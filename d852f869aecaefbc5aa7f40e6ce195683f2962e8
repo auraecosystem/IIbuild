@@ -20,6 +20,41 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a7f6a2fd_ebc300ca",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 8
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-08T06:33:55Z",
+      "side": 1,
+      "message": "Good point. I confirmed that the logs for the following steps exceed the limit of `LogEntry` size (about 256KiB).\nhttps://docs.cloud.google.com/logging/quotas#log-limits\n\n- `ACTION //third_party/blink/renderer/bindings:generate_bindings_all(//build/toolchain/linux:clang_x64)`\n- `ACTION //third_party/webgpu-cts:compile_src(//build/toolchain/linux:clang_x64)`\n- `ACTION //third_party/dawn/third_party/gn/webgpu-cts:compile_src(//build/toolchain/linux:clang_x64)`\n\nAs there are only a few steps, is it reasonable to truncate the outputs of those steps? \nAnother approach is to have duplicated LogEntry to split output lists...?\n\nThe both approaches are not great, though.",
+      "parentUuid": "ae977fdb_8e576c8d",
+      "revId": "d852f869aecaefbc5aa7f40e6ce195683f2962e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ec0fb847_458f91c4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-08T06:33:55Z",
+      "side": 1,
+      "message": "I observed that clog becomes unstable.\n\n1) Invalid UTF-8\n\n```\nW0408 06:23:52.809590 1573547 clog.go:231] logger: rpc error: code \u003d Internal desc \u003d grpc: error while marshaling: string field contains invalid UTF-8\n```\n\nI guess some test files include a special characters in their file paths.\n\n2) Keeps having warnings for `bundler reached buffered byte limit`\n\n```\nW0408 06:24:09.475746 1573547 clog.go:231] logger: bundler reached buffered byte limit\nW0408 06:24:09.476428 1573547 clog.go:231] logger: bundler reached buffered byte limit\nW0408 06:24:09.476822 1573547 clog.go:231] logger: bundler reached buffered byte limit\nW0408 06:24:09.477711 1573547 clog.go:231] logger: bundler reached buffered byte limit\nW0408 06:24:09.478301 1573547 clog.go:231] logger: bundler reached buffered byte limit\nW0408 06:24:09.478724 1573547 clog.go:231] logger: bundler reached buffered byte limit\n...\n```",
+      "revId": "d852f869aecaefbc5aa7f40e6ce195683f2962e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f659ae0c_981460fa",
         "filename": "siso/o11y/clog/clog_test.go",
         "patchSetId": 8

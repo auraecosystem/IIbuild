@@ -16,6 +16,24 @@
       "message": "better to pass compressed[len(zstdEmptyFrame):] \nso no need to change in loadZstdParallel ?",
       "revId": "862e212ee07f0c1f465b226441cfd26369726233",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "88ca1d2a_a2d88bfe",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 287,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-08T08:39:44Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e14500a1_27a58f2b",
+      "revId": "862e212ee07f0c1f465b226441cfd26369726233",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

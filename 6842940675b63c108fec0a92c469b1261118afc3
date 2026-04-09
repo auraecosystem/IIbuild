@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "25c77704_e284127c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-09T05:59:27Z",
+      "side": 1,
+      "message": "I think siso doesn\u0027t have concept of outdir?",
+      "parentUuid": "b69197e0_e4cc7023",
+      "revId": "6842940675b63c108fec0a92c469b1261118afc3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a131271a_f9dfa86b",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-04-09T05:55:25Z",
       "side": 1,
       "message": "work dir?",
+      "range": {
+        "startLine": 41,
+        "startChar": 21,
+        "endLine": 41,
+        "endChar": 27
+      },
+      "revId": "6842940675b63c108fec0a92c469b1261118afc3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ead3159a_c856c3d6",
+        "filename": "siso/build/path.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-09T05:59:27Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a131271a_f9dfa86b",
       "range": {
         "startLine": 41,
         "startChar": 21,

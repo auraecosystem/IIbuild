@@ -49,7 +49,7 @@ var ForgetMissingsSemaphore = semaphore.New("fs-forget", runtimex.NumCPU()*2)
 var FlushSemaphore = semaphore.New("fs-flush", runtimex.NumCPU()*8)
 
 func isExecutable(fi fs.FileInfo, fname string, m map[string]bool) bool {
-	if fi.Mode()&0111 != 0 {
+	if fi.Mode()&0o111 != 0 {
 		return true
 	}
 	return m[fname]
@@ -218,7 +218,7 @@ func (hfs *HashFS) SetExecutables(ctx context.Context, m map[string]bool) {
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
 		if ok {
 			clog.Infof(ctx, "set executable bit on %q", fname)
-			e.mode |= 0111
+			e.mode |= 0o111
 		}
 	}
 }
@@ -660,9 +660,9 @@ func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, 
 	span.SetAttr("fname", fname)
 	lready := make(chan bool, 1)
 	lready <- true
-	mode := fs.FileMode(0644)
+	mode := fs.FileMode(0o644)
 	if isExecutable {
-		mode |= 0111
+		mode |= 0o111
 	}
 	e := &entry{
 		lready:      lready,
@@ -698,7 +698,7 @@ func (hfs *HashFS) Symlink(ctx context.Context, root, target, linkpath string, m
 	e := &entry{
 		lready:      lready,
 		mtime:       mtime,
-		mode:        0644 | fs.ModeSymlink,
+		mode:        0o644 | fs.ModeSymlink,
 		cmdhash:     cmdhash,
 		edgehash:    edgehash,
 		target:      target,
@@ -782,7 +782,7 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 			clog.Warningf(ctx, "failed to set dir mtime %s: %v: %v", dirname, mtime, err)
 		}
 	} else {
-		err := hfs.OS.MkdirAll(ctx, dirname, 0755)
+		err := hfs.OS.MkdirAll(ctx, dirname, 0o755)
 		if err != nil {
 			return err
 		}
@@ -800,7 +800,7 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 	e := &entry{
 		lready:      lready,
 		mtime:       mtime,
-		mode:        0644 | fs.ModeDir,
+		mode:        0o644 | fs.ModeDir,
 		cmdhash:     cmdhash,
 		edgehash:    edgehash,
 		directory:   &directory{},
@@ -1002,7 +1002,7 @@ func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []string)
 // and returns a merkletree.Entry with the final resolved data.
 func (hfs *HashFS) resolveSymlinkChain(ctx context.Context, root, fname string, e *entry, d digest.Digest) (merkletree.Entry, error) {
 	data := digest.NewData(e.src, d)
-	isExecutable := e.mode&0111 != 0
+	isExecutable := e.mode&0o111 != 0
 	target := e.target
 	if target != "" {
 		name := filepath.Join(root, fname)
@@ -1046,7 +1046,7 @@ func (hfs *HashFS) resolveSymlinkChain(ctx context.Context, root, fname string, 
 			hfs.digester.compute(ctx, name, elink)
 			d := elink.digest()
 			data = digest.NewData(elink.src, d)
-			isExecutable = elink.mode&0111 != 0
+			isExecutable = elink.mode&0o111 != 0
 		}
 	}
 	return merkletree.Entry{
@@ -1208,7 +1208,7 @@ func newEntryFromUpdate(ent UpdateEntry) *entry {
 	switch {
 	case !ent.Entry.Data.IsZero():
 		if ent.Entry.IsExecutable {
-			e.mode |= 0111
+			e.mode |= 0o111
 		}
 		e.size = ent.Entry.Data.Digest().SizeBytes
 		e.local = ent.IsLocal
@@ -1242,125 +1242,128 @@ func (hfs *HashFS) Update(ctx context.Context, workspaceRoot string, entries []U
 		return entries[i].Name < entries[j].Name
 	})
 
-	if hfs.opt.CogFS != nil || hfs.opt.ArtFS != nil {
-		// TODO: pass UpdateEntry so artfs can set mtime?
-		var updates []merkletree.Entry
-		var updateIdx []int
-		var nFromLocals, nNonFiles int
-		for i, ent := range entries {
-			if ent.Entry == nil {
-				// UpdateEntry was captured by RetrieveUpdateEntriesFromLocal
-				// so file already exist on local disk
-				nFromLocals++
-				continue
-			}
-			if ent.Entry.Data.IsZero() {
-				// symlink or dir. handled in usual way.
-				nNonFiles++
-				continue
-			}
-			updateIdx = append(updateIdx, i)
-			updates = append(updates, *ent.Entry)
-		}
-		if len(updates) > 0 {
-			err := hfs.opt.ArtFS.ArtfsInsert(ctx, workspaceRoot, updates)
-			if err != nil {
-				clog.Warningf(ctx, "artfs insert %d under %s: %v", len(updates), workspaceRoot, err)
-			} else {
-				clog.Infof(ctx, "artfs insert %d under %s", len(updates), workspaceRoot)
-				// artfsfs inserted the update, so we can assume
-				// these files exist locally.
-				for _, i := range updateIdx {
-					entries[i].IsLocal = true
-				}
-			}
-		} else {
-			clog.Warningf(ctx, "artfs insert 0 from_local=%d not_file=%d", nFromLocals, nNonFiles)
-		}
-	}
+	hfs.artfsInsertIfAvailable(ctx, workspaceRoot, entries)
 
 	for _, ent := range entries {
 		clog.Infof(ctx, "update %v", ent)
-		fname := filepath.Join(workspaceRoot, ent.Name)
-		fname = filepath.ToSlash(fname)
-		if ent.Entry == nil {
-			// UpdateEntry was captured by RetrieveUpdateEntriesFromLocal
-			// so the entry should exists in hfs.directory.
-			e, _, _, ok := hfs.dirLookup(ctx, workspaceRoot, ent.Name)
-			if !ok {
-				clog.Warningf(ctx, "failed to update: no entry %s", ent.Name)
-				continue
-			}
-			if e.getMtime().Equal(ent.ModTime) || e.getDir() != nil {
-				e.mu.Lock()
-				e.mtime = ent.ModTime
-				e.mode = ent.Mode
-				e.cmdhash = ent.CmdHash
-				e.edgehash = ent.EdgeHash
-				e.action = ent.Action
-				e.local = ent.IsLocal
-				e.updatedTime = ent.UpdatedTime
-				e.isChanged = ent.IsChanged
-				e.entryErrLogged.Store(false)
-				e.mu.Unlock()
-			} else {
-				e = newLocalEntry()
-				e.init(ctx, fname, hfs.executables, hfs.OS)
-				e.mtime = ent.ModTime
-				e.cmdhash = ent.CmdHash
-				e.edgehash = ent.EdgeHash
-				e.action = ent.Action
-				e.local = ent.IsLocal
-				e.updatedTime = ent.UpdatedTime
-				e.isChanged = ent.IsChanged
-			}
-			if errors.Is(e.err, context.Canceled) {
-				return e.err
-			}
-			// notify this output to scandeps.
-			err := hfs.dirStoreAndNotify(ctx, fname, e)
+		fname := filepath.ToSlash(filepath.Join(workspaceRoot, ent.Name))
+		e, err := hfs.resolveUpdateEntry(ctx, workspaceRoot, fname, ent)
+		if e == nil {
 			if err != nil {
 				return err
 			}
-			hfs.journalEntry(ctx, fname, e)
-			if ent.IsLocal && e.isChanged && !e.isSymlink() {
-				// Update mtime for the local entry if it has changed.
-				// Don't update mtime for symlink,
-				// since os.Chtimes updates the mtime of target
-				// and it makes the target invalidated
-				// in .siso_fs_state since mtime doesn't match.
-				err := hfs.OS.Chtimes(ctx, fname, time.Time{}, e.getMtime())
-				if errors.Is(err, fs.ErrNotExist) {
-					clog.Warningf(ctx, "failed to update mtime of %s: %v", fname, err)
-					continue
-				}
-				if err != nil {
-					return fmt.Errorf("failed to update mtime of %s: %w", fname, err)
-				}
-			}
-			continue
+			continue // warning already logged
 		}
-		e := newEntryFromUpdate(ent)
-		err := hfs.dirStoreAndNotify(ctx, fname, e)
+		err = hfs.dirStoreAndNotify(ctx, fname, e)
 		if err != nil {
 			return err
 		}
 		hfs.journalEntry(ctx, fname, e)
-		if e.isDirectory() {
-			err = hfs.OS.Chtimes(ctx, fname, time.Time{}, ent.ModTime)
-			if err != nil {
-				clog.Warningf(ctx, "failed to update dir mtime %s: %v", fname, err)
-			}
-		} else if ent.IsLocal && e.isChanged && !e.isSymlink() {
-			err = hfs.OS.Chtimes(ctx, fname, time.Time{}, e.getMtime())
-			if errors.Is(err, fs.ErrNotExist) {
-				clog.Warningf(ctx, "failed to update mtime of %s: %v", fname, err)
-				continue
-			}
-			if err != nil {
-				return fmt.Errorf("failed to update mtime of %s: %w", fname, err)
+		if err := hfs.updateMtimeIfNeeded(ctx, fname, e, ent); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// artfsInsertIfAvailable inserts file entries into ArtFS/CogFS if available,
+// marking successfully inserted entries as local.
+func (hfs *HashFS) artfsInsertIfAvailable(ctx context.Context, workspaceRoot string, entries []UpdateEntry) {
+	if hfs.opt.CogFS == nil && hfs.opt.ArtFS == nil {
+		return
+	}
+	// TODO: pass UpdateEntry so artfs can set mtime?
+	var updates []merkletree.Entry
+	var updateIdx []int
+	var nFromLocals, nNonFiles int
+	for i, ent := range entries {
+		if ent.Entry == nil {
+			// UpdateEntry was captured by RetrieveUpdateEntriesFromLocal
+			// so file already exist on local disk
+			nFromLocals++
+			continue
+		}
+		if ent.Entry.Data.IsZero() {
+			// symlink or dir. handled in usual way.
+			nNonFiles++
+			continue
+		}
+		updateIdx = append(updateIdx, i)
+		updates = append(updates, *ent.Entry)
+	}
+	if len(updates) > 0 {
+		err := hfs.opt.ArtFS.ArtfsInsert(ctx, workspaceRoot, updates)
+		if err != nil {
+			clog.Warningf(ctx, "artfs insert %d under %s: %v", len(updates), workspaceRoot, err)
+		} else {
+			clog.Infof(ctx, "artfs insert %d under %s", len(updates), workspaceRoot)
+			// artfsfs inserted the update, so we can assume
+			// these files exist locally.
+			for _, i := range updateIdx {
+				entries[i].IsLocal = true
 			}
 		}
+	} else {
+		clog.Warningf(ctx, "artfs insert 0 from_local=%d not_file=%d", nFromLocals, nNonFiles)
+	}
+}
+
+// resolveUpdateEntry returns the entry to store for an UpdateEntry.
+// Returns (nil, nil) if the entry was not found (warning already logged).
+// Returns (nil, err) on fatal errors like context cancellation.
+func (hfs *HashFS) resolveUpdateEntry(ctx context.Context, workspaceRoot, fname string, ent UpdateEntry) (*entry, error) {
+	if ent.Entry != nil {
+		return newEntryFromUpdate(ent), nil
+	}
+	// Entry was captured by RetrieveUpdateEntriesFromLocal,
+	// so look up the existing entry.
+	e, _, _, ok := hfs.dirLookup(ctx, workspaceRoot, ent.Name)
+	if !ok {
+		clog.Warningf(ctx, "failed to update: no entry %s", ent.Name)
+		return nil, nil
+	}
+	if e.getMtime().Equal(ent.ModTime) || e.getDir() != nil {
+		// Mtime unchanged or directory. Reuse existing entry,
+		// including mode from the update.
+		e.applyUpdateMetadata(ent)
+		e.mu.Lock()
+		e.mode = ent.Mode
+		e.mu.Unlock()
+	} else {
+		// Mtime changed on a non-directory, re-init from disk.
+		// Mode comes from init(), not the update.
+		e = newLocalEntry()
+		e.init(ctx, fname, hfs.executables, hfs.OS)
+		e.applyUpdateMetadata(ent)
+	}
+	if errors.Is(e.err, context.Canceled) {
+		return nil, e.err
+	}
+	return e, nil
+}
+
+// updateMtimeIfNeeded updates the mtime on disk after storing an entry.
+// Directories always get mtime updated. Regular local changed files
+// get mtime updated. Symlinks are skipped since os.Chtimes would update
+// the target's mtime, invalidating it in .siso_fs_state.
+func (hfs *HashFS) updateMtimeIfNeeded(ctx context.Context, fname string, e *entry, ent UpdateEntry) error {
+	if e.isDirectory() {
+		err := hfs.OS.Chtimes(ctx, fname, time.Time{}, ent.ModTime)
+		if err != nil {
+			clog.Warningf(ctx, "failed to update dir mtime %s: %v", fname, err)
+		}
+		return nil
+	}
+	if !ent.IsLocal || !e.isChanged || e.isSymlink() {
+		return nil
+	}
+	err := hfs.OS.Chtimes(ctx, fname, time.Time{}, e.getMtime())
+	if errors.Is(err, fs.ErrNotExist) {
+		clog.Warningf(ctx, "failed to update mtime of %s: %v", fname, err)
+		return nil
+	}
+	if err != nil {
+		return fmt.Errorf("failed to update mtime of %s: %w", fname, err)
 	}
 	return nil
 }
@@ -1655,7 +1658,7 @@ func (fi FileInfo) Sys() any {
 	return merkletree.Entry{
 		Name:         fi.Path(),
 		Data:         digest.NewData(fi.e.src, d),
-		IsExecutable: fi.e.mode&0111 != 0,
+		IsExecutable: fi.e.mode&0o111 != 0,
 		Target:       fi.e.target,
 	}
 }

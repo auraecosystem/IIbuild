@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b8b5c6a6_805930f4",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 398,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-09T02:47:18Z",
+      "side": 1,
+      "message": "No.",
+      "parentUuid": "4d4caa86_ffe866f7",
+      "revId": "a85a302d721917eeca5736909e4af653ec814963",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5d2268d2_6fc16aec",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9d6eeb8b_7d28312c",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 715,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-09T02:47:18Z",
+      "side": 1,
+      "message": "Probably we want to set it dirty no matter what happens if we got here.",
+      "parentUuid": "5d2268d2_6fc16aec",
+      "revId": "a85a302d721917eeca5736909e4af653ec814963",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "91ce823a_2d0cfa6f",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-04-07T05:29:29Z",
       "side": 1,
       "message": "I need to investigate this more.",
+      "revId": "a85a302d721917eeca5736909e4af653ec814963",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1321cf4b_768197b7",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 820,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-09T02:47:18Z",
+      "side": 1,
+      "message": "When is cmdhash 0? When we copy things. Why? It seems we use it in cleandead. @philwo said we don\u0027t actually use cleandead.",
+      "parentUuid": "91ce823a_2d0cfa6f",
       "revId": "a85a302d721917eeca5736909e4af653ec814963",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

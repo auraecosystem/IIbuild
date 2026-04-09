@@ -90,7 +90,7 @@ func (tm *threadMap) get(name string) int {
 	if ok {
 		return tid
 	}
-	tid = len(tm.m) + sisoTid
+	tid = len(tm.m) + sisoTid + 1
 	tm.m[name] = tid
 	return tid
 }
@@ -226,7 +226,7 @@ func (te *Tracer) Process(ctx context.Context, name string) int64 {
 }
 
 // Thread returns tid for thread name in pid.
-func (te *Tracer) Thread(pid int64, name string) int {
+func (te *Tracer) Thread(ctx context.Context, pid int64, name string) int {
 	if te == nil {
 		return sisoTid
 	}
@@ -237,7 +237,19 @@ func (te *Tracer) Thread(pid int64, name string) int {
 		m = te.threads[i]
 	}
 	te.mu.Unlock()
-	return m.get(name)
+	tid := m.get(name)
+	if tid != sisoTid {
+		te.write(ctx, Event{
+			Name: "thread_name",
+			Ph:   "M",
+			Pid:  pid,
+			Tid:  int64(tid),
+			Args: map[string]any{
+				"name": name,
+			},
+		})
+	}
+	return tid
 }
 
 const (
@@ -249,7 +261,7 @@ const (
 // see https://docs.google.com/document/d/1CvAClvFfyA5R-PhYUmn5OOQtYMH4h6I0nSsKchNAySU/preview
 type Event struct {
 	// The name of the event, as displayed in trace viewer.
-	Name string `json:"name"`
+	Name string `json:"name,omitempty"`
 
 	// The event categories.
 	// This is comma separated list of categories for the event.
@@ -435,6 +447,86 @@ func (te *Tracer) write(ctx context.Context, obj Event) {
 	}
 	te.num++
 	te.w.Write(buf)
+}
+
+type Region struct {
+	ctx context.Context
+	te  *Tracer
+	pid int64
+	tid int
+}
+
+func TracerContext(ctx context.Context, te *Tracer) context.Context {
+	return context.WithValue(ctx, tracerKey, te)
+}
+
+func NewThread(ctx context.Context, pid int64, name string) context.Context {
+	te, ok := ctx.Value(tracerKey).(*Tracer)
+	if !ok {
+		return ctx
+	}
+	if pid == 0 {
+		pid = te.mainPid
+	}
+	tid := te.Thread(ctx, pid, name)
+	return context.WithValue(ctx, tracerTidKey, tid)
+}
+
+func Begin(ctx context.Context, pid int64, tid int, name string) *Region {
+	te, ok := ctx.Value(tracerKey).(*Tracer)
+	if !ok {
+		return nil
+	}
+	return te.Begin(ctx, pid, tid, name)
+}
+
+func (te *Tracer) Begin(ctx context.Context, pid int64, tid int, name string) *Region {
+	if pid == 0 {
+		pid = te.mainPid
+	}
+	if tid == 0 {
+		tid = sisoTid
+		if v, ok := ctx.Value(tracerTidKey).(int); ok {
+			tid = v
+		} else if span := CurSpan(ctx); span != nil {
+			// semaphore.WaitAcquire sets tid in span.
+			span.mu.Lock()
+			for _, a := range span.attrs {
+				if a.key == "tid" {
+					if v, ok := a.value.(int); ok {
+						tid = v
+					}
+				}
+			}
+			span.mu.Unlock()
+		}
+	}
+	r := &Region{
+		ctx: ctx,
+		te:  te,
+		pid: pid,
+		tid: tid,
+	}
+	te.write(ctx, Event{
+		Name: name,
+		Ph:   "B",
+		T:    time.Since(startTime).Microseconds(),
+		Pid:  pid,
+		Tid:  int64(tid),
+	})
+	return r
+}
+
+func (r *Region) End() {
+	if r == nil {
+		return
+	}
+	r.te.write(r.ctx, Event{
+		Ph:  "E",
+		T:   time.Since(startTime).Microseconds(),
+		Pid: r.pid,
+		Tid: int64(r.tid),
+	})
 }
 
 // Record records events.

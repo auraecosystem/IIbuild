@@ -180,6 +180,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b103fb13_4d83597c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-09T23:44:38Z",
+      "side": 1,
+      "message": "see android\u0027 build.ninja. ninja target is always relative to working dir, not out dir, and build.Path is used to convert from/to them, so we should use WorkDir in build.Path.\n\nthere is no such concept like out dir in ninja. close one would be builddir, which is not set in chromium (i.e. same as work dir), or builddir\u003d\"out\" in android (i.e. same as OUT_DIR).  anyway, it is not used in build.Path, so should not use OutDir in build.Path.\n\nMake sense?",
+      "parentUuid": "efb549da_fc0f9680",
+      "revId": "6842940675b63c108fec0a92c469b1261118afc3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a131271a_f9dfa86b",

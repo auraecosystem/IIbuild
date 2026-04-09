@@ -16,6 +16,23 @@
       "message": "New patchset needs CR+1 again.",
       "revId": "1adab0961d6b34cdab8993b59c69d4e5e3df0d5c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "74c33ad5_91483f51",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-09T08:21:43Z",
+      "side": 1,
+      "message": "need to proceed to execRemote?\nwhy not sleep here (or in execRemoteCache)?",
+      "revId": "1adab0961d6b34cdab8993b59c69d4e5e3df0d5c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

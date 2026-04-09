@@ -22,6 +22,23 @@
       },
       "revId": "5488a25800708fb2892f9e92b611ed1799ea5a34",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c05ae7d4_f0addbd5",
+        "filename": "siso/build/experiments.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-09T07:02:03Z",
+      "side": 1,
+      "message": "might want to set reCacheEnableRead\u003dtrue when this experiments is enabled?\n\nor any case that want to keep reCacheEnableRead\u003dfalse with this siso experiments?",
+      "revId": "5488a25800708fb2892f9e92b611ed1799ea5a34",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

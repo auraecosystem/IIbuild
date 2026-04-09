@@ -39,6 +39,48 @@
       "message": "might want to set reCacheEnableRead\u003dtrue when this experiments is enabled?\n\nor any case that want to keep reCacheEnableRead\u003dfalse with this siso experiments?",
       "revId": "5488a25800708fb2892f9e92b611ed1799ea5a34",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7c6dd531_faa7985a",
+        "filename": "siso/build/experiments.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-09T07:06:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "43cfbb9d_b9d88c58",
+      "range": {
+        "startLine": 46,
+        "startChar": 2,
+        "endLine": 46,
+        "endChar": 24
+      },
+      "revId": "5488a25800708fb2892f9e92b611ed1799ea5a34",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "15720f8d_c8e5410a",
+        "filename": "siso/build/experiments.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-09T07:06:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c05ae7d4_f0addbd5",
+      "revId": "5488a25800708fb2892f9e92b611ed1799ea5a34",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

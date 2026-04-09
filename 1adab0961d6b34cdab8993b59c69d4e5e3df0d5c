@@ -69,6 +69,24 @@
       "parentUuid": "2608141b_ab7e7ca4",
       "revId": "1adab0961d6b34cdab8993b59c69d4e5e3df0d5c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c4976148_81cdfe29",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 231,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-09T08:37:27Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dad36fae_fb087cae",
+      "revId": "1adab0961d6b34cdab8993b59c69d4e5e3df0d5c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

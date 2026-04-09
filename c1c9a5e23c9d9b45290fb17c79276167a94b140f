@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b171d049_4a1f2a7f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-09T05:48:30Z",
+      "side": 1,
+      "message": "I feel it would be SISO_EXPERIMENTS as it won\u0027t be used by typical use cases.",
+      "revId": "c1c9a5e23c9d9b45290fb17c79276167a94b140f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2d29590a_cb74692a",
         "filename": "siso/build/exec_remote.go",
         "patchSetId": 4
@@ -20,6 +37,23 @@
         "endLine": 88,
         "endChar": 106
       },
+      "revId": "c1c9a5e23c9d9b45290fb17c79276167a94b140f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c2409bd9_0d8a25af",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-09T05:48:30Z",
+      "side": 1,
+      "message": "use worker time to simulate remote execution?",
       "revId": "c1c9a5e23c9d9b45290fb17c79276167a94b140f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

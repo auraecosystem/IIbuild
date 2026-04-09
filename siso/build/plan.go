@@ -908,7 +908,7 @@ func (p *plan) dump(ctx context.Context, graph Graph) {
 }
 
 func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...string) []string {
-	rel, err := filepath.Rel(filepath.Join(sched.path.WorkspaceRoot, sched.path.OutDir), sched.path.WorkspaceRoot)
+	rel, err := filepath.Rel(filepath.Join(sched.path.WorkspaceRoot, sched.path.WorkDir), sched.path.WorkspaceRoot)
 	if err != nil {
 		clog.Warningf(ctx, "failed to get rel to workspace: %v", err)
 		return nil
@@ -922,7 +922,7 @@ func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...
 			continue
 		}
 		target := strings.TrimSuffix(arg, "^")
-		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, filepath.Join(sched.path.OutDir, target))
+		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, filepath.Join(sched.path.WorkDir, target))
 		if err == nil {
 			// just missing ^?
 			target := filepath.ToSlash(target) + "^"

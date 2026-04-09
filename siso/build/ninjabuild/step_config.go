@@ -347,7 +347,7 @@ func fromConfigPath(ctx context.Context, p *build.Path, path string) string {
 
 func toConfigPath(p *build.Path, path string) string {
 	path = filepath.ToSlash(path)
-	if after, ok := strings.CutPrefix(path, p.OutDir+"/"); ok {
+	if after, ok := strings.CutPrefix(path, p.WorkDir+"/"); ok {
 		return "./" + after
 	}
 	return path

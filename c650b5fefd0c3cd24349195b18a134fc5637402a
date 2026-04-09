@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "83369f3f_2307f21e",
+        "filename": "siso/build/rsp.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-09T12:07:15Z",
+      "side": 1,
+      "message": "I feel like this error should be visible to user as they specify `-d keeprsp` explicitly.",
+      "range": {
+        "startLine": 64,
+        "startChar": 0,
+        "endLine": 64,
+        "endChar": 58
+      },
+      "revId": "c650b5fefd0c3cd24349195b18a134fc5637402a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

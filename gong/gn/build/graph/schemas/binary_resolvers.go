@@ -53,12 +53,32 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 	}
 
 	libs := slices.Clone(ctx.ConfigValues.Libs)
+	// TODO: can we just make linkInputs a map[fs.SourceFile]struct{} instead?
+	// the problem with doing so is that map keys are unordered, and forcing a sort
+	// at the end breaks the e2etests.
+	// For a followup, look into how important the order of linking is.
+	seenLinkInputs := make(map[string]bool)
+	for _, in := range linkInputs {
+		seenLinkInputs[in.Filename()] = true
+	}
+
 	for dep, err := range ctx.ResolvedTargetsFor("deps") {
 		if err != nil {
 			return nil, err
 		}
 		if ccInfo, ok := dep.Metadata.(CcInfo); ok {
 			libs = append(libs, ccInfo.Libs...)
+			// TODO: see above comment regarding refactoring linkInputs.
+			for _, lib := range ccInfo.Libraries {
+				libSrc, err := lib.AsSourceFile()
+				if err != nil {
+					return nil, err
+				}
+				if !seenLinkInputs[libSrc.Filename()] {
+					linkInputs = append(linkInputs, libSrc)
+					seenLinkInputs[libSrc.Filename()] = true
+				}
+			}
 		}
 		for _, depOutput := range dep.Metadata.Outputs() {
 			switch path.Ext(depOutput.Path()) {
@@ -67,7 +87,11 @@ func cExecutableResolver(name string, cInputs []fs.SourceFile, ctx graph.Resolve
 				if err != nil {
 					return nil, err
 				}
-				linkInputs = append(linkInputs, linkInput)
+				// TODO: see above comment regarding refactoring linkInputs.
+				if !seenLinkInputs[linkInput.Filename()] {
+					linkInputs = append(linkInputs, linkInput)
+					seenLinkInputs[linkInput.Filename()] = true
+				}
 			default:
 				// TODO: check for other dep input types.
 				return nil, NotImplementedError{
@@ -139,6 +163,9 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 
 	var externs []string
 	var transitiveRlibs []fs.SourceFile
+	rustflags := slices.Clone(ctx.ConfigValues.Rustflags)
+	var cLibs []fs.SourceFile
+
 	for dep, err := range ctx.ResolvedTargetsFor("deps") {
 		if err != nil {
 			return nil, err
@@ -157,9 +184,22 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 			// TODO: maybe it's not filename? see test files for why this seems wrong.
 			externs = append(externs, "--extern", fmt.Sprintf("%s=%s", depCrateName, rustLib.OutputRlib.Path()))
 		}
+		if ccInfo, ok := dep.Metadata.(CcInfo); ok {
+			for _, lib := range ccInfo.Libraries {
+				libSrc, err := lib.AsSourceFile()
+				if err != nil {
+					return nil, err
+				}
+				cLibs = append(cLibs, libSrc)
+			}
+			for _, lib := range ccInfo.Libs {
+				rustflags = append(rustflags, fmt.Sprintf("-Clink-arg=-l%s", lib))
+			}
+		}
 	}
 
 	allInputs := append(rsInputs, transitiveRlibs...)
+	allInputs = append(allInputs, cLibs...)
 	tool := "rust_bin"
 	crateType := "bin"
 	outputName := crateName
@@ -177,7 +217,7 @@ func rustBinaryResolver(name string, isLibrary bool, rsInputs []fs.SourceFile, c
 			"crate_name": {crateName},
 			"crate_type": {crateType},
 			"externs":    externs,
-			"rustflags":  ctx.ConfigValues.Rustflags,
+			"rustflags":  rustflags,
 			"rustdeps":   nil,
 		}},
 	)

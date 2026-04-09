@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "43cfbb9d_b9d88c58",
+        "filename": "siso/build/experiments.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-09T06:57:21Z",
+      "side": 1,
+      "message": "nit: `simulate-remote-cache-misses` to be consistent with other experiment names.",
+      "range": {
+        "startLine": 46,
+        "startChar": 2,
+        "endLine": 46,
+        "endChar": 24
+      },
+      "revId": "5488a25800708fb2892f9e92b611ed1799ea5a34",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

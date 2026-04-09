@@ -128,13 +128,6 @@ func (p *fileParser) readFile(ctx context.Context, fname string) ([]byte, error)
 		eg.Go(func() error {
 			p.sema <- struct{}{}
 			defer func() { <-p.sema }()
-			f, err := os.Open(fname)
-			if err != nil {
-				return err
-			}
-			defer func() {
-				_ = f.Close()
-			}()
 			for len(chunkBuf) > 0 {
 				n, err := f.ReadAt(chunkBuf, pos)
 				if err != nil {

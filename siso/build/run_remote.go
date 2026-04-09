@@ -226,7 +226,9 @@ func (b *Builder) runRemoteStep(ctx context.Context, step *Step, cacheCheck bool
 	if len(step.cmd.Platform) == 0 {
 		return fmt.Errorf("no remote available (missing platform property)")
 	}
-	if cacheCheck {
+	// If re-cache-simulate-miss is enabled, we skip siso-side cache check
+	// and proceed to execRemote to simulate execution time.
+	if cacheCheck && !experiments.Enabled("re-cache-simulate-miss", "simulate cache miss") {
 		err := b.execRemoteCache(ctx, step)
 		if err == nil {
 			return nil

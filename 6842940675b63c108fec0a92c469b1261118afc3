@@ -144,6 +144,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b3a37873_66d4ad12",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-09T08:00:41Z",
+      "side": 1,
+      "message": "in android build, build.Path root is repo checkout dir, and dir is ., but OUT_DIR is out.",
+      "parentUuid": "3adf0a67_075d924c",
+      "revId": "6842940675b63c108fec0a92c469b1261118afc3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a131271a_f9dfa86b",

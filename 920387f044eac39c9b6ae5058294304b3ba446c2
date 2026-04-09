@@ -3,6 +3,52 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "15563512_09ba491f",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-09T06:56:26Z",
+      "side": 1,
+      "message": "Should we set this to `false` when the experiment is enabled to increase the realism of the simulation?",
+      "range": {
+        "startLine": 71,
+        "startChar": 4,
+        "endLine": 71,
+        "endChar": 30
+      },
+      "revId": "920387f044eac39c9b6ae5058294304b3ba446c2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fd35bbc2_249117e2",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 78,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-09T06:56:26Z",
+      "side": 1,
+      "message": "If `md` is nil, we won\u0027t sleep - if it only happens to a small number of actions due to some bug, it might not be obvious and cause the user to draw wrong conclusions. Maybe it would be useful to log a warning for this action in that case?",
+      "range": {
+        "startLine": 78,
+        "startChar": 0,
+        "endLine": 78,
+        "endChar": 18
+      },
+      "revId": "920387f044eac39c9b6ae5058294304b3ba446c2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e4557a58_ea96694b",
         "filename": "siso/build/run_remote.go",
         "patchSetId": 6

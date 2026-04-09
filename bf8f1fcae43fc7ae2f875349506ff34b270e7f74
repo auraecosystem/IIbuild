@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "08517dd2_3ec676b0",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 498,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-09T02:10:00Z",
+      "side": 0,
+      "message": "Done",
+      "parentUuid": "6e395faf_e00037c8",
+      "range": {
+        "startLine": 498,
+        "startChar": 4,
+        "endLine": 498,
+        "endChar": 9
+      },
+      "revId": "bf8f1fcae43fc7ae2f875349506ff34b270e7f74",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "feec5f53_9763b215",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-04-07T04:54:53Z",
       "side": 0,
       "message": "This and the other two clog.Infof messages are gone in the new code. Maybe intended and maybe fine, because too much log noise anyway?\n\nNot sure, just wanted to point it out in case it was unintentional.",
+      "range": {
+        "startLine": 576,
+        "startChar": 2,
+        "endLine": 576,
+        "endChar": 51
+      },
+      "revId": "bf8f1fcae43fc7ae2f875349506ff34b270e7f74",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "17d907f2_4e3f5b06",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 576,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-09T02:10:00Z",
+      "side": 0,
+      "message": "Done",
+      "parentUuid": "feec5f53_9763b215",
       "range": {
         "startLine": 576,
         "startChar": 2,

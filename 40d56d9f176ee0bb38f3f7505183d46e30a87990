@@ -16,6 +16,24 @@
       "message": "I need to think through this once more if this is really correct.",
       "revId": "40d56d9f176ee0bb38f3f7505183d46e30a87990",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7551cedf_284a54ea",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 450,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-09T03:05:04Z",
+      "side": 1,
+      "message": "It\u0027s correct because `flushSkipMatchingDigest` skips hardlinks and non-regular files. But I refactored this again in a follow up to make it easier to understand.",
+      "parentUuid": "a97bb9d1_9bf682fe",
+      "revId": "40d56d9f176ee0bb38f3f7505183d46e30a87990",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

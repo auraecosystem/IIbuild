@@ -29,6 +29,7 @@ require (
 	github.com/open-telemetry/opentelemetry-collector-contrib/extension/healthcheckv2extension v0.146.0
 	github.com/pkg/xattr v0.4.12
 	go.chromium.org/build/kajiya v0.0.0-20260326045640-c768048404de
+	go.opencensus.io v0.24.0
 	go.opentelemetry.io/collector/component v1.52.0
 	go.opentelemetry.io/collector/config/configoptional v1.52.0
 	go.opentelemetry.io/collector/confmap v1.52.0

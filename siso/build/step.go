@@ -499,7 +499,7 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		RSPFileContent:          []byte(stepDef.Binding("rspfile_content")),
 		CmdHash:                 stepManifest.cmdHash,
 		WorkspaceRoot:           b.path.WorkspaceRoot, // use step binding?
-		WorkDir:                 b.path.OutDir,
+		WorkDir:                 b.path.WorkDir,
 		Inputs:                  stepInputs(ctx, stepDef),
 		ToolInputs:              stepDef.ToolInputs(ctx),
 		Outputs:                 stepManifest.outputs,

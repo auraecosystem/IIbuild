@@ -144,8 +144,8 @@ func (c *ideAnalysisCommand) run(ctx context.Context, args []string) error {
 
 func (c *ideAnalysisCommand) analyze(ctx context.Context, buildPath *build.Path, args []string) (*pb.IdeAnalysis, error) {
 	analysis := &pb.IdeAnalysis{
-		BuildOutDir: buildPath.OutDir,
-		WorkingDir:  buildPath.OutDir,
+		BuildOutDir: buildPath.WorkDir,
+		WorkingDir:  buildPath.WorkDir,
 	}
 	if len(args) == 0 {
 		return analysis, errors.New("no target given")
@@ -257,7 +257,7 @@ func (a *ideAnalyzer) analyzeTarget(ctx context.Context, target string) (*pb.Ana
 		// for cxx, we don't compile *.o with
 		// `SISO_EXPERIMENTS=prepare-header-only`, so *.o may not exist.
 		var ok bool
-		nodeEnt, ok = a.fsm[filepath.ToSlash(filepath.Join(a.path.WorkspaceRoot, a.path.OutDir, node.Path()))]
+		nodeEnt, ok = a.fsm[filepath.ToSlash(filepath.Join(a.path.WorkspaceRoot, a.path.WorkDir, node.Path()))]
 		if !ok {
 			result.Status = &pb.AnalysisResult_Status{
 				Code:          pb.AnalysisResult_Status_CODE_BUILD_FAILED,
@@ -288,7 +288,7 @@ func (a *ideAnalyzer) analyzeTarget(ctx context.Context, target string) (*pb.Ana
 			// TODO: check phony's inputs?
 			continue
 		}
-		ent, ok := a.fsm[filepath.ToSlash(filepath.Join(a.path.WorkspaceRoot, a.path.OutDir, input.Path()))]
+		ent, ok := a.fsm[filepath.ToSlash(filepath.Join(a.path.WorkspaceRoot, a.path.WorkDir, input.Path()))]
 		if !ok {
 			result.Status = &pb.AnalysisResult_Status{
 				Code:          pb.AnalysisResult_Status_CODE_BUILD_FAILED,
@@ -398,7 +398,7 @@ func (a *ideAnalyzer) analyzeCPP(ctx context.Context, edge *ninjautil.Edge, resu
 		return result, nil
 	}
 	// scandeps
-	params, err := gccutil.ExtractScanDepsParams(ctx, cmdArgs, nil, a.hashFS.FileSystem(ctx, filepath.Join(a.path.WorkspaceRoot, a.path.OutDir)))
+	params, err := gccutil.ExtractScanDepsParams(ctx, cmdArgs, nil, a.hashFS.FileSystem(ctx, filepath.Join(a.path.WorkspaceRoot, a.path.WorkDir)))
 	if err != nil {
 		result.Status = &pb.AnalysisResult_Status{
 			Code:          pb.AnalysisResult_Status_CODE_BUILD_FAILED,
@@ -561,7 +561,7 @@ func (a *ideAnalyzer) invalidation(ctx context.Context) *pb.Invalidation {
 			},
 		},
 	}
-	buf, err := a.hashFS.ReadFile(ctx, a.path.WorkspaceRoot, filepath.Join(a.path.OutDir, "build.ninja.d"))
+	buf, err := a.hashFS.ReadFile(ctx, a.path.WorkspaceRoot, filepath.Join(a.path.WorkDir, "build.ninja.d"))
 	if err != nil {
 		clog.Warningf(ctx, "failed to read build.ninja.d: %v", err)
 		return inv
@@ -581,7 +581,7 @@ func (a *ideAnalyzer) invalidation(ctx context.Context) *pb.Invalidation {
 		if filepath.IsLocal(d) {
 			continue
 		}
-		inv.FilePaths = append(inv.FilePaths, filepath.ToSlash(filepath.Join(a.path.OutDir, d)))
+		inv.FilePaths = append(inv.FilePaths, filepath.ToSlash(filepath.Join(a.path.WorkDir, d)))
 	}
 	return inv
 }

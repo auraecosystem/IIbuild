@@ -39,6 +39,30 @@
       },
       "revId": "1b7504e4cfa0f23319a363839c1ec2fcf84e0c79",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffe5f7d4_f1367877",
+        "filename": "siso/go.mod",
+        "patchSetId": 7
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-09T08:04:16Z",
+      "side": 1,
+      "message": "hmm, accidentally added by `go mod tidy`?",
+      "parentUuid": "46ebc7e4_27947f34",
+      "range": {
+        "startLine": 32,
+        "startChar": 0,
+        "endLine": 32,
+        "endChar": 25
+      },
+      "revId": "1b7504e4cfa0f23319a363839c1ec2fcf84e0c79",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

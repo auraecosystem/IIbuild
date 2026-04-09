@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bbf0fadf_b61a3ab7",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 469,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-09T06:42:31Z",
+      "side": 1,
+      "message": "This reads `e.d` under an RLock:\n\n```\nfunc (e *entry) digest() digest.Digest {\n\te.mu.RLock()\n\tdefer e.mu.RUnlock()\n\treturn e.d\n}\n```",
+      "range": {
+        "startLine": 469,
+        "startChar": 1,
+        "endLine": 469,
+        "endChar": 16
+      },
+      "revId": "179ce0810c913db16617265921891449194fbb32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a5cada1c_08dee7ab",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 472,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-09T06:42:31Z",
+      "side": 1,
+      "message": "If this fails, do we want to log the error like in the old code? (Note: I don\u0027t like Siso\u0027s code logging \": nil\" to mean \"success\", so maybe if err \u003d\u003d nil then clog.Infof with the current message, but if err !\u003d nil then turn it into a Warnf that also prints the error?)",
+      "range": {
+        "startLine": 472,
+        "startChar": 3,
+        "endLine": 472,
+        "endChar": 26
+      },
+      "revId": "179ce0810c913db16617265921891449194fbb32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2d1eb63c_dbb2ed62",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 477,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-09T06:42:31Z",
+      "side": 1,
+      "message": "This correctly uses `d`, our locked snapshot of `e.d`.",
+      "range": {
+        "startLine": 477,
+        "startChar": 1,
+        "endLine": 477,
+        "endChar": 23
+      },
+      "revId": "179ce0810c913db16617265921891449194fbb32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a102859b_66785fa2",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 485,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-09T06:42:31Z",
+      "side": 1,
+      "message": "But this reads `e.d` without acquiring a lock, which I think can result in a data race. Can we just use `d` here?\n\nFWIW, the old code had the same bug 😅",
+      "range": {
+        "startLine": 485,
+        "startChar": 1,
+        "endLine": 485,
+        "endChar": 19
+      },
+      "revId": "179ce0810c913db16617265921891449194fbb32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "988b1f84_fc4feab5",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 489,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-09T06:42:31Z",
+      "side": 1,
+      "message": "The old code had some special handling for hardlinks here, do we need to preserve that?",
+      "range": {
+        "startLine": 488,
+        "startChar": 0,
+        "endLine": 489,
+        "endChar": 38
+      },
+      "revId": "179ce0810c913db16617265921891449194fbb32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

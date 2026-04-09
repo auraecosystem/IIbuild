@@ -16,7 +16,7 @@ import (
 // Path manages paths used by the build.
 type Path struct {
 	WorkspaceRoot string
-	OutDir        string // relative to WorkspaceRoot, use slashes
+	WorkDir       string // relative to WorkspaceRoot, use slashes
 
 	// Symbol table for seen paths.
 	intern symtab
@@ -25,10 +25,10 @@ type Path struct {
 }
 
 // NewPath returns new path for the build.
-func NewPath(workspaceRoot, outDir string) *Path {
+func NewPath(workspaceRoot, workDir string) *Path {
 	return &Path{
 		WorkspaceRoot: workspaceRoot,
-		OutDir:        filepath.ToSlash(outDir),
+		WorkDir:       filepath.ToSlash(workDir),
 	}
 }
 
@@ -37,8 +37,8 @@ func (p *Path) Check() error {
 	if !filepath.IsAbs(p.WorkspaceRoot) {
 		return fmt.Errorf("workspace root must be absolute path: %q", p.WorkspaceRoot)
 	}
-	if filepath.IsAbs(p.OutDir) {
-		return fmt.Errorf("output dir must be relative to workspace: %q", p.OutDir)
+	if filepath.IsAbs(p.WorkDir) {
+		return fmt.Errorf("output dir must be relative to workspace: %q", p.WorkDir)
 	}
 	return nil
 }
@@ -84,7 +84,7 @@ func (p *Path) FromWD(path string) (string, error) {
 		v, _ = p.m.LoadOrStore(path, rel)
 		return v.(string), nil
 	}
-	s := filepath.ToSlash(filepath.Join(p.OutDir, path))
+	s := filepath.ToSlash(filepath.Join(p.WorkDir, path))
 	s = p.intern.Intern(s)
 	v, _ = p.m.LoadOrStore(path, s)
 	return v.(string), nil
@@ -100,9 +100,9 @@ func (p *Path) MaybeToWD(ctx context.Context, path string) string {
 	if filepath.IsAbs(path) {
 		return path
 	}
-	rel, err := filepath.Rel(p.OutDir, path)
+	rel, err := filepath.Rel(p.WorkDir, path)
 	if err != nil {
-		clog.Warningf(ctx, "Failed to get rel %s, %s: %v", p.OutDir, path, err)
+		clog.Warningf(ctx, "Failed to get rel %s, %s: %v", p.WorkDir, path, err)
 		return path
 	}
 	rel = filepath.ToSlash(rel)
@@ -114,5 +114,5 @@ func (p *Path) AbsFromWD(path string) string {
 	if filepath.IsAbs(path) {
 		return path
 	}
-	return filepath.Join(p.WorkspaceRoot, p.OutDir, path)
+	return filepath.Join(p.WorkspaceRoot, p.WorkDir, path)
 }

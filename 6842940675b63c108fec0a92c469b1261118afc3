@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b69197e0_e4cc7023",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-09T05:55:25Z",
+      "side": 1,
+      "message": "The previous CL separated the ambiguous Dir into OutDir (for build outputs) and WorkDir (for command execution) to clarify their distinct conceptual roles, this CL renames path.OutDir to path.WorkDir, which seems to merge those concepts back to the same name, I think the motivation to avoid confusion with Android\u0027s out dir is clear, but this could re-introduce the previous ambiguity?",
+      "revId": "6842940675b63c108fec0a92c469b1261118afc3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a131271a_f9dfa86b",
+        "filename": "siso/build/path.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-09T05:55:25Z",
+      "side": 1,
+      "message": "work dir?",
+      "range": {
+        "startLine": 41,
+        "startChar": 21,
+        "endLine": 41,
+        "endChar": 27
+      },
+      "revId": "6842940675b63c108fec0a92c469b1261118afc3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "84cba853_975e515c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-09T06:07:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b171d049_4a1f2a7f",
+      "revId": "c1c9a5e23c9d9b45290fb17c79276167a94b140f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2d29590a_cb74692a",
@@ -54,6 +72,48 @@
       "writtenOn": "2026-04-09T05:48:30Z",
       "side": 1,
       "message": "use worker time to simulate remote execution?",
+      "revId": "c1c9a5e23c9d9b45290fb17c79276167a94b140f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "55ac66a8_e57b9825",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-09T06:07:31Z",
+      "side": 1,
+      "message": "Updated, but let me ignore queue time to reduce performance noise when we use this experiment.",
+      "parentUuid": "2d29590a_cb74692a",
+      "range": {
+        "startLine": 88,
+        "startChar": 0,
+        "endLine": 88,
+        "endChar": 106
+      },
+      "revId": "c1c9a5e23c9d9b45290fb17c79276167a94b140f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "70007cfe_a62c267a",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-09T06:07:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c2409bd9_0d8a25af",
       "revId": "c1c9a5e23c9d9b45290fb17c79276167a94b140f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

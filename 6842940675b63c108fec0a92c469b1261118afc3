@@ -74,6 +74,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "992d8eaa_268385b1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-09T07:49:23Z",
+      "side": 1,
+      "message": "\u003e I think siso doesn\u0027t have concept of outdir?\n\nYes, and that\u0027s a problem I would like to solve.\n\nI think fundamentally the only build system that gets this right is Bazel, because it distinguishes between several different kinds of directories that are involved in a build. I would like Siso to use the same layout. This is also what the Android people are considering moving to, so I think we will need to support it.\n\n- **workspace root** aka \"workspace\": The directory containing the sources. It must never be written to as part of a build.\n- **execution root** aka \"execroot\": The working directory of executed commands. It contains all necessary input files, for example as a symlink forest with each sub-directory linking back to the directory in the workspace (and on the top-level to individual files). There is only one exec root per workspace, but in the case of a per-action sandbox, each action gets its own temporary exec root, which only contains the inputs for that particular action. The build system can write into the exec root, but it should be read-only for actions.\n- **output directory** aka \"out dir\": The directory in which outputs are written by the actions and build tool. It must be located underneath the exec root. In the case of a per-action sandbox, each action gets its own temporary output directory, after the action finishes, the known outputs are moved into the per-workspace output directory and the rest is deleted.\n- **work directory:** There is not really a \"work dir\" in a build. Only processes have a working directory, but it is not a concept of the build itself, so our naming should not align with what `os.exec.*Cmd` uses. Of course, when we represent a process / command / spawn in Siso\u0027s code, we should correctly call the working directory of that child process a \"WorkDir\", which I hope I got right with my last CL. We **should** set the WorkDir of unsandboxed action\u0027s os.exec.*Cmd to the path of the exec root, and to the path of the sandbox\u0027s exec root if we use an nsjail sandbox. Currently we set the WorkDir of actions to the output directory, which is wrong (but that doesn\u0027t mean that we should rename OutDir to WorkDir, it means we need to fix that we currently spawn processes in the wrong directory!).\n\nThe correct working directory of an action / command is the exec root. The working directory of an action / command must not be the output directory, like it is currently handled in Android or Chromium, because then you cannot move the output directory outside of the workspace, as you can no longer do `../` upward references to reference source files.\n\nExample of a good directory layout for a build:\n- **workspace root:** /home/philwo/chromium/src\n- **execution root:** /home/philwo/.cache/siso/3cca9e4a82499529d3f43fe161630a80/execroot \u003c-- commands get started with this as their working directory\n- **output directory:** /home/philwo/.cache/siso/3cca9e4a82499529d3f43fe161630a80/execroot/out\n\nSo, we should check Siso\u0027s code again to use the correct names in all places.",
+      "parentUuid": "cc3c02c2_2177142c",
+      "revId": "6842940675b63c108fec0a92c469b1261118afc3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "a131271a_f9dfa86b",
         "filename": "siso/build/path.go",
         "patchSetId": 1

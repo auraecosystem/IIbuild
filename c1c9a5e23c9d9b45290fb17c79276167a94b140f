@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d29590a_cb74692a",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-09T05:48:04Z",
+      "side": 1,
+      "message": "Please use worker time (and queue time?) to simulate the e2e time.\n\nhttps://github.com/bazelbuild/remote-apis/blob/main/build/bazel/remote/execution/v2/remote_execution.proto#L1125-L1133",
+      "range": {
+        "startLine": 88,
+        "startChar": 0,
+        "endLine": 88,
+        "endChar": 106
+      },
+      "revId": "c1c9a5e23c9d9b45290fb17c79276167a94b140f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

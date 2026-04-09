@@ -162,6 +162,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "efb549da_fc0f9680",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-09T08:31:09Z",
+      "side": 1,
+      "message": "consider that build.Path converts from/to WD, so dir should be WorkDir, not OutDir.\nhttps://pkg.go.dev/go.chromium.org/build/siso/build#Path",
+      "parentUuid": "b3a37873_66d4ad12",
+      "revId": "6842940675b63c108fec0a92c469b1261118afc3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a131271a_f9dfa86b",

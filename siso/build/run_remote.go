@@ -228,10 +228,14 @@ func (b *Builder) runRemoteStep(ctx context.Context, step *Step, cacheCheck bool
 	}
 	if cacheCheck {
 		err := b.execRemoteCache(ctx, step)
-		if err == nil {
+		// If re-cache-simulate-miss is enabled, we proceed to execRemote
+		// even if we hit the cache in execRemoteCache.
+		if err == nil && !experiments.Enabled("re-cache-simulate-miss", "simulate cache miss") {
 			return nil
 		}
-		clog.Infof(ctx, "cmd cache miss: %v", err)
+		if err != nil {
+			clog.Infof(ctx, "cmd cache miss: %v", err)
+		}
 	}
 	if !b.reExecEnable {
 		return errRemoteExecDisabled

@@ -32,6 +32,8 @@ type CcInfo struct {
 	DefaultMetadata
 	// Libs specifies libraries to link against (without -l).
 	Libs []string
+	// Libraries specifies compiled libraries for linking.
+	Libraries []fs.OutputPath
 }
 
 type sourceFileType int
@@ -399,6 +401,7 @@ var (
 			return CcInfo{
 				DefaultMetadata: DefaultMetadata{[]fs.OutputPath{out}},
 				Libs:            libs,
+				Libraries:       []fs.OutputPath{out},
 			}, nil
 		},
 	}

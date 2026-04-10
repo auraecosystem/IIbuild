@@ -16,6 +16,24 @@
       "message": "not yet rebased well?\n\nthere was check for noExistEntry etc",
       "revId": "4d43bd2c47a98f8367734e35e1f0e1bb488fd282",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "131566ea_dadadf67",
+        "filename": "siso/hashfs/directory.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 471,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-10T12:08:23Z",
+      "side": 1,
+      "message": "You saved me. It wasn\u0027t an rebase issue. I think I had an old fs.go from a worktree open when I copied it to the new file.. so I lose these changes. I know went and did a line by line comparison with main. I think it\u0027s all there now. I also asked AI to compare against main just to make sure.",
+      "parentUuid": "2b7c2517_b5af15b9",
+      "revId": "4d43bd2c47a98f8367734e35e1f0e1bb488fd282",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

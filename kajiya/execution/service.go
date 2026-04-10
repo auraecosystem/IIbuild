@@ -48,11 +48,12 @@ type Service struct {
 	repb.UnimplementedExecutionServer
 	longrunningpb.UnimplementedOperationsServer
 
-	executor    ExecutorInterface
-	actionCache *actioncache.ActionCache
-	cas         *blobstore.ContentAddressableStorage
-	vp          *blobstore.VirtualPresence
-	sem         *semaphore.Weighted
+	executor              ExecutorInterface
+	actionCache           *actioncache.ActionCache
+	cas                   *blobstore.ContentAddressableStorage
+	vp                    *blobstore.VirtualPresence
+	sem                   *semaphore.Weighted
+	simulateExecutionTime bool
 
 	// actionDigestDeduper merges multiple parallel requests for the same action.
 	actionDigestDeduper singleflight.Group
@@ -89,7 +90,10 @@ type ExecutorInterface interface {
 // close an Execute stream and reconnect via WaitExecution, and the action
 // must keep running across the gap. Cancelling ctx at server shutdown
 // signals all in-flight work goroutines to abort their semaphore waits.
-func Register(ctx context.Context, s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage, vp *blobstore.VirtualPresence) error {
+//
+// If simulateExecutionTime is true, cache hits will be delayed by the recorded
+// execution duration to simulate realistic timing for benchmarks.
+func Register(ctx context.Context, s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage, vp *blobstore.VirtualPresence, simulateExecutionTime bool) error {
 	if ctx == nil {
 		return fmt.Errorf("ctx must be set")
 	}
@@ -109,12 +113,13 @@ func Register(ctx context.Context, s *grpc.Server, executor ExecutorInterface, a
 		parallelism = 1 << 20
 	}
 	service := &Service{
-		executor:    executor,
-		actionCache: ac,
-		cas:         cas,
-		vp:          vp,
-		sem:         semaphore.NewWeighted(int64(parallelism)),
-		workRoot:    ctx,
+		executor:              executor,
+		actionCache:           ac,
+		cas:                   cas,
+		vp:                    vp,
+		sem:                   semaphore.NewWeighted(int64(parallelism)),
+		simulateExecutionTime: simulateExecutionTime,
+		workRoot:              ctx,
 	}
 	slog.Info("execution service parallelism", "max", parallelism)
 
@@ -294,7 +299,15 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 		}
 		if ar != nil {
 			s.markProduced(reqMD, ar)
-			doneOp, err := executionComplete(request.ActionDigest, opName, ar, true)
+			cached := true
+			if s.simulateExecutionTime {
+				if err := s.simulateCacheHit(s.workRoot, ar); err != nil {
+					finalize(nil, err)
+					return
+				}
+				cached = false
+			}
+			doneOp, err := executionComplete(request.ActionDigest, opName, ar, cached)
 			if err != nil {
 				finalize(nil, err)
 				return
@@ -511,6 +524,37 @@ func executionTimedOut(actionDigest *repb.Digest, opName uuid.UUID, toErr *model
 		Response: resp,
 	}
 	return op, nil
+}
+
+// simulateCacheHit blocks for the cached action's recorded worker duration so
+// benchmarks see realistic timing on cache hits. It acquires the execution
+// semaphore so simulated cache hits compete for worker slots the same way a
+// real execution would.
+func (s *Service) simulateCacheHit(ctx context.Context, ar *repb.ActionResult) error {
+	md := ar.GetExecutionMetadata()
+	if md == nil || md.WorkerStartTimestamp == nil || md.WorkerCompletedTimestamp == nil {
+		slog.Warn("simulate_execution_time: cached result has no timing metadata, returning immediately")
+		return nil
+	}
+
+	workerDuration := md.WorkerCompletedTimestamp.AsTime().Sub(md.WorkerStartTimestamp.AsTime())
+	if workerDuration <= 0 {
+		slog.Warn("simulate_execution_time: cached result has non-positive worker duration, returning immediately",
+			"duration", workerDuration)
+		return nil
+	}
+
+	if err := s.sem.Acquire(ctx, 1); err != nil {
+		return err
+	}
+	defer s.sem.Release(1)
+
+	select {
+	case <-ctx.Done():
+		return context.Cause(ctx)
+	case <-time.After(workerDuration):
+		return nil
+	}
 }
 
 // WaitExecution attaches to an in-flight or recently-completed operation and

@@ -74,6 +74,7 @@ var (
 	defaultActionTimeout      = flag.Duration("default_action_timeout", 15*time.Minute, "wall-clock timeout applied to actions that don't set Action.timeout (local execution only)")
 	simulateEmptyCAS          = flag.Bool("simulate_empty_cas", false, "BENCHMARK MODE: pretend the CAS is empty per tool_invocation_id; accept uploads of already-present blobs without re-writing them. Useful for benchmarking client upload paths against a pre-populated server.")
 	simulateActionCacheMisses = flag.Bool("simulate_action_cache_misses", false, "BENCHMARK MODE: make GetActionResult always return NotFound so the client builds and sends a full Execute request; the Execute path still serves cached results internally so actions don't actually run. Useful for exercising the client's execute-request build path against a fully-cached server.")
+	simulateExecutionTime     = flag.Bool("simulate_execution_time", false, "BENCHMARK MODE: on cache hits, sleep for the recorded execution duration to simulate realistic timing.")
 	strictClientDedupe        = flag.Bool("strict_client_dedupe", false, "DIAGNOSTIC: log an error if the same client repeats a FindMissingBlobs query or an upload (BatchUpdateBlobs / ByteStream Write) for the same digest within one tool_invocation_id. Useful for verifying that a client's own dedupe layer is working.")
 
 	sb localexec.SandboxStrategy
@@ -450,7 +451,7 @@ func createServer(ctx context.Context, dataDir string) (*grpc.Server, func(), er
 			}
 		}
 
-		err = execution.Register(ctx, s, executor, ac, cas, vp)
+		err = execution.Register(ctx, s, executor, ac, cas, vp, *simulateExecutionTime)
 		if err != nil {
 			return nil, cleanup, err
 		}

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "58e5924b_e8e3d9c2",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1628,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-10T07:03:56Z",
+      "side": 1,
+      "message": "need this change?",
+      "revId": "25677ea8ed7af32b2a875a90d15face031a71555",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

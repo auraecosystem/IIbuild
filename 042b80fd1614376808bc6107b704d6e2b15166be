@@ -95,6 +95,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7f813ad7_13d8b6c4",
+        "filename": "siso/workspace/workspace.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-10T01:34:19Z",
+      "side": 1,
+      "message": "don\u0027t confuse outdir and workdir.\n\nchdir changes to workdir, not to outdir.",
+      "revId": "042b80fd1614376808bc6107b704d6e2b15166be",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4dc92b9e_baaac836",
         "filename": "siso/workspace/workspace_test.go",
         "patchSetId": 3

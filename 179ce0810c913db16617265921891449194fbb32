@@ -49,6 +49,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "dd87a36b_1ab355c3",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 472,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-10T01:08:28Z",
+      "side": 1,
+      "message": "Nice idea.",
+      "parentUuid": "a5cada1c_08dee7ab",
+      "range": {
+        "startLine": 472,
+        "startChar": 3,
+        "endLine": 472,
+        "endChar": 26
+      },
+      "revId": "179ce0810c913db16617265921891449194fbb32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "2d1eb63c_dbb2ed62",
         "filename": "siso/hashfs/entry.go",
         "patchSetId": 6
@@ -93,6 +117,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9fbc69c7_9c5e5229",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 485,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-10T01:08:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a102859b_66785fa2",
+      "range": {
+        "startLine": 485,
+        "startChar": 1,
+        "endLine": 485,
+        "endChar": 19
+      },
+      "revId": "179ce0810c913db16617265921891449194fbb32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "988b1f84_fc4feab5",
@@ -106,6 +154,30 @@
       "writtenOn": "2026-04-09T06:42:31Z",
       "side": 1,
       "message": "The old code had some special handling for hardlinks here, do we need to preserve that?",
+      "range": {
+        "startLine": 488,
+        "startChar": 0,
+        "endLine": 489,
+        "endChar": 38
+      },
+      "revId": "179ce0810c913db16617265921891449194fbb32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "810ae41c_8e492a74",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 489,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-10T01:08:28Z",
+      "side": 1,
+      "message": "I did NOT realize this after looking at it for quite some time.. thanks. It turns out the code I looked at is probably a bug. See resolved \u0027bug?\u0027 comment above. The clonefile code does not remove hardlinks if `name \u003d\u003d fname`\nI added a test for this case specifically.",
+      "parentUuid": "988b1f84_fc4feab5",
       "range": {
         "startLine": 488,
         "startChar": 0,

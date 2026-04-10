@@ -151,9 +151,24 @@ type Options struct {
 	LastFailureTargets []string
 }
 
+// NinjaTraceEvent is a Chrome tracing event for ninja log entries.
+type NinjaTraceEvent struct {
+	Name string                 `json:"name"`
+	Cat  string                 `json:"cat"`
+	Ph   string                 `json:"ph"`
+	Ts   int64                  `json:"ts"`
+	Dur  int64                  `json:"dur"`
+	Pid  int                    `json:"pid"`
+	Tid  int                    `json:"tid"`
+	Args map[string]interface{} `json:"args,omitempty"`
+}
+
 // Builder is a builder.
 type Builder struct {
 	jobID string // correlated invocations id.
+
+	ninjaTraceMu     sync.Mutex
+	ninjaTraceEvents []NinjaTraceEvent
 	// build session id, tool invocation id.
 	id        string
 	projectID string
@@ -486,6 +501,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 	started := time.Now()
 	b.statusReporter.BuildStarted()
 	defer b.statusReporter.BuildFinished()
+	defer b.exportNinjaTrace(ctx)
 
 	// pctx is parent context, that is used to check
 	// original context is canceled or not.
@@ -957,6 +973,88 @@ func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
 		outputs = append(outputs, strings.TrimPrefix(output, outDir))
 	}
 	ninjautil.WriteNinjaLogEntries(ctx, b.ninjaLogWriter, start, end, s.endTime, outputs, s.cmd.Args)
+
+	// Collect trace event for Chrome tracing.
+	// We use microseconds for timestamps as required by the format.
+	ts := time.Duration(s.metrics.ActionStartTime).Microseconds()
+	dur := time.Duration(s.metrics.ActionEndTime).Microseconds() - ts
+	// Ensure duration is at least 1 microsecond to be visible in trace viewers
+	// that do not handle 0 duration steps well.
+	if dur <= 0 {
+		dur = 1
+	}
+	// Use all outputs joined by comma as the event name.
+	name := strings.Join(outputs, ",")
+	event := NinjaTraceEvent{
+		Name: name,
+		Cat:  "build",
+		Ph:   "X", // Complete event
+		Ts:   ts,
+		Dur:  dur,
+		Pid:  1, // Use a single PID for all build steps
+	}
+	b.ninjaTraceMu.Lock()
+	b.ninjaTraceEvents = append(b.ninjaTraceEvents, event)
+	b.ninjaTraceMu.Unlock()
+}
+
+func (b *Builder) exportNinjaTrace(ctx context.Context) {
+	if len(b.ninjaTraceEvents) == 0 {
+		return
+	}
+
+	// 1. Sort by end time in descending order.
+	// This emulates ninjatracing.py behavior to pack events from the end.
+	sort.Slice(b.ninjaTraceEvents, func(i, j int) bool {
+		endI := b.ninjaTraceEvents[i].Ts + b.ninjaTraceEvents[i].Dur
+		endJ := b.ninjaTraceEvents[j].Ts + b.ninjaTraceEvents[j].Dur
+		return endI > endJ
+	})
+
+	// 2. Pack events into virtual threads (TIDs) from the end.
+	var threadStarts []int64 // Start time of the earliest event in each thread
+	for i := range b.ninjaTraceEvents {
+		event := &b.ninjaTraceEvents[i]
+		assigned := false
+		eventEnd := event.Ts + event.Dur
+		for tid, start := range threadStarts {
+			// If the event ends before or at the start of the earliest event
+			// in this thread, we can pack it here.
+			if eventEnd <= start {
+				event.Tid = tid + 1
+				threadStarts[tid] = event.Ts
+				assigned = true
+				break
+			}
+		}
+		// If no thread can accommodate this event, create a new one.
+		if !assigned {
+			threadStarts = append(threadStarts, event.Ts)
+			event.Tid = len(threadStarts)
+		}
+	}
+
+	// JSON serialization
+	traceData := struct {
+		TraceEvents []NinjaTraceEvent `json:"traceEvents"`
+	}{
+		TraceEvents: b.ninjaTraceEvents,
+	}
+
+	buf, err := json.Marshal(traceData)
+	if err != nil {
+		clog.Warningf(ctx, "failed to marshal ninja trace: %v", err)
+		return
+	}
+
+	// Write to file
+	filename := filepath.Join(b.path.WorkspaceRoot, b.path.OutDir, "siso_ninja_trace.json")
+	err = os.WriteFile(filename, buf, 0644)
+	if err != nil {
+		clog.Warningf(ctx, "failed to write ninja trace to %s: %v", filename, err)
+		return
+	}
+	clog.Infof(ctx, "wrote ninja trace to %s", filename)
 }
 
 // stepLogEntry logs step in parent access log of the step.

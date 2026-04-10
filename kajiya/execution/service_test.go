@@ -362,7 +362,7 @@ func startTestConn(t *testing.T, exec *controlledExecutor) (*grpc.ClientConn, *b
 
 	lis := bufconn.Listen(testBufSize)
 	srv := grpc.NewServer()
-	if err := Register(ctx, srv, exec, nil, cas, nil); err != nil {
+	if err := Register(ctx, srv, exec, nil, cas, nil, false); err != nil {
 		t.Fatalf("register service: %v", err)
 	}
 	go func() { _ = srv.Serve(lis) }()

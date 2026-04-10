@@ -17,12 +17,14 @@ import (
 
 	"cloud.google.com/go/longrunning/autogen/longrunningpb"
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
+	"golang.org/x/sync/semaphore"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 	"google.golang.org/protobuf/proto"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"go.chromium.org/build/kajiya/blobstore"
 	"go.chromium.org/build/kajiya/digest"
@@ -503,4 +505,109 @@ func unwrapResponse(t *testing.T, op *longrunningpb.Operation) *repb.ExecuteResp
 		t.Fatalf("ExecuteResponse missing Result")
 	}
 	return &resp
+}
+
+func TestSimulateCacheHit_SleepsForWorkerDuration(t *testing.T) {
+	s := &Service{
+		sem: semaphore.NewWeighted(1),
+	}
+	now := time.Now()
+	ar := &repb.ActionResult{
+		ExecutionMetadata: &repb.ExecutedActionMetadata{
+			WorkerStartTimestamp:     timestamppb.New(now),
+			WorkerCompletedTimestamp: timestamppb.New(now.Add(50 * time.Millisecond)),
+		},
+	}
+
+	start := time.Now()
+	if err := s.simulateCacheHit(t.Context(), ar); err != nil {
+		t.Fatalf("simulateCacheHit() returned error: %v", err)
+	}
+	if got, want := time.Since(start), 50*time.Millisecond; got < want {
+		t.Errorf("simulateCacheHit() took %v, want at least %v", got, want)
+	}
+}
+
+func TestSimulateCacheHit_NilMetadata(t *testing.T) {
+	s := &Service{
+		sem: semaphore.NewWeighted(1),
+	}
+	ar := &repb.ActionResult{}
+
+	if err := s.simulateCacheHit(t.Context(), ar); err != nil {
+		t.Fatalf("simulateCacheHit() returned error: %v", err)
+	}
+}
+
+func TestSimulateCacheHit_MissingTimestamps(t *testing.T) {
+	s := &Service{
+		sem: semaphore.NewWeighted(1),
+	}
+	ar := &repb.ActionResult{
+		ExecutionMetadata: &repb.ExecutedActionMetadata{},
+	}
+
+	if err := s.simulateCacheHit(t.Context(), ar); err != nil {
+		t.Fatalf("simulateCacheHit() returned error: %v", err)
+	}
+}
+
+func TestSimulateCacheHit_NonPositiveDuration(t *testing.T) {
+	s := &Service{
+		sem: semaphore.NewWeighted(1),
+	}
+	now := time.Now()
+	ar := &repb.ActionResult{
+		ExecutionMetadata: &repb.ExecutedActionMetadata{
+			WorkerStartTimestamp:     timestamppb.New(now.Add(time.Second)),
+			WorkerCompletedTimestamp: timestamppb.New(now),
+		},
+	}
+
+	if err := s.simulateCacheHit(t.Context(), ar); err != nil {
+		t.Fatalf("simulateCacheHit() returned error: %v", err)
+	}
+}
+
+func TestSimulateCacheHit_ContextCancelled(t *testing.T) {
+	s := &Service{
+		sem: semaphore.NewWeighted(1),
+	}
+	now := time.Now()
+	ar := &repb.ActionResult{
+		ExecutionMetadata: &repb.ExecutedActionMetadata{
+			WorkerStartTimestamp:     timestamppb.New(now),
+			WorkerCompletedTimestamp: timestamppb.New(now.Add(10 * time.Second)),
+		},
+	}
+
+	ctx, cancel := context.WithCancel(t.Context())
+	cancel()
+
+	if err := s.simulateCacheHit(ctx, ar); err == nil {
+		t.Fatal("simulateCacheHit() returned nil error for cancelled context, want error")
+	}
+}
+
+func TestSimulateCacheHit_AcquiresSemaphore(t *testing.T) {
+	s := &Service{
+		sem: semaphore.NewWeighted(1),
+	}
+	now := time.Now()
+	ar := &repb.ActionResult{
+		ExecutionMetadata: &repb.ExecutedActionMetadata{
+			WorkerStartTimestamp:     timestamppb.New(now),
+			WorkerCompletedTimestamp: timestamppb.New(now.Add(200 * time.Millisecond)),
+		},
+	}
+
+	// Pre-acquire the semaphore so simulateCacheHit blocks.
+	s.sem.Acquire(t.Context(), 1)
+
+	ctx, cancel := context.WithTimeout(t.Context(), 50*time.Millisecond)
+	defer cancel()
+
+	if err := s.simulateCacheHit(ctx, ar); err == nil {
+		t.Fatal("simulateCacheHit() returned nil error when semaphore is exhausted, want context deadline exceeded")
+	}
 }

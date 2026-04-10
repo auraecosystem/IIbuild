@@ -16,6 +16,24 @@
       "message": "better to rename func?\nit won\u0027t fix inputs by deps.",
       "revId": "99a27d7c65a0fd068bbb285a52e70e890d35992e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5a3a5d9a_98b377db",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-10T07:32:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "039c8f9f_a0d2b33c",
+      "revId": "99a27d7c65a0fd068bbb285a52e70e890d35992e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

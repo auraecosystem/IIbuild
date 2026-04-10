@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2b7c2517_b5af15b9",
+        "filename": "siso/hashfs/directory.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 471,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-10T08:49:49Z",
+      "side": 1,
+      "message": "not yet rebased well?\n\nthere was check for noExistEntry etc",
+      "revId": "4d43bd2c47a98f8367734e35e1f0e1bb488fd282",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -74,7 +74,6 @@ func (b *Builder) execRemote(ctx context.Context, step *Step) error {
 			// This is to match the total execution time with the actual remote execution
 			// even when it hits the cache in RBE.
 			if cached && experiments.Enabled("simulate-remote-cache-misses", "simulate cache miss") {
-				step.metrics.Cached = false
 				md := result.GetExecutionMetadata()
 				if md != nil {
 					execDur := md.GetWorkerCompletedTimestamp().AsTime().Sub(md.GetWorkerStartTimestamp().AsTime())

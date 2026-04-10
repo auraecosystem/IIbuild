@@ -163,6 +163,19 @@ func (te *Tracer) Start(ctx context.Context, semas []Semaphore, ioms []*iometric
 	return true
 }
 
+func (te *Tracer) Stop() {
+	if te == nil {
+		return
+	}
+	if te.quit != nil {
+		close(te.quit)
+		<-te.done
+		te.quit = nil
+		te.done = nil
+		te.q = nil
+	}
+}
+
 func (te *Tracer) loop(ctx context.Context) {
 	clog.Infof(ctx, "trace loop start")
 	defer close(te.done)
@@ -548,13 +561,7 @@ func (te *Tracer) Record(events []Event) {
 
 // Close closes tracer.
 func (te *Tracer) Close(ctx context.Context) {
-	if te == nil {
-		return
-	}
-	if te.quit != nil {
-		close(te.quit)
-		<-te.done
-	}
+	te.Stop()
 	clog.Infof(ctx, "trace finalize")
 	te.writeTraceFooter(ctx)
 	if b, ok := te.w.(*bufio.Writer); ok {

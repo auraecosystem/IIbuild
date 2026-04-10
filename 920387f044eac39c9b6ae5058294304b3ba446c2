@@ -72,6 +72,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0d6a38d9_589634a8",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-10T11:32:27Z",
+      "side": 1,
+      "message": "OK, I made https://crrev.com/c/7748004. I think RBE cost dashboard doesn\u0027t need to know how much time the client takes processing request with this experiment for now.",
+      "parentUuid": "812777e9_7f378933",
+      "range": {
+        "startLine": 71,
+        "startChar": 4,
+        "endLine": 71,
+        "endChar": 30
+      },
+      "revId": "920387f044eac39c9b6ae5058294304b3ba446c2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fd35bbc2_249117e2",

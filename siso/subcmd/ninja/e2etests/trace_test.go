@@ -361,3 +361,91 @@ func TestBuild_Trace_reproxy(t *testing.T) {
 		t.Logf("trace json:\n%s", buf)
 	}
 }
+
+func TestBuild_NinjaTrace(t *testing.T) {
+	if !runInSubProcess(t) {
+		return
+	}
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	setupFiles(t, dir, "TestBuild_Trace_remote", nil)
+
+	// Generate files manually
+	err := os.MkdirAll(filepath.Join(dir, "out/siso"), 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = os.WriteFile(filepath.Join(dir, "build.ninja"), []byte(`
+rule cxx
+  command = echo "compile" > $out
+build foo.out: cxx foo.in
+`), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = os.WriteFile(filepath.Join(dir, "foo.in"), []byte("input"), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	runNinjaTest := func(t *testing.T) (build.Stats, error) {
+		t.Helper()
+		var ds build.DataSource
+		defer func() {
+			err := ds.Close(ctx)
+			if err != nil {
+				t.Error(err)
+			}
+		}()
+
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{
+			StateFile:  ".siso_fs_state",
+			DataSource: ds,
+		})
+		defer cleanup()
+		return ninjabuild.Run(ctx, graph, opt, nil, ninjabuild.RunNinjaOpts{})
+	}
+
+	stats, err := runNinjaTest(t)
+	if err != nil {
+		t.Fatalf("ninja %v: want nil err", err)
+	}
+	if stats.Done == 0 {
+		t.Errorf("done=%d; want > 0", stats.Done)
+	}
+
+	// Verify siso_ninja_trace.json
+	buf, err := os.ReadFile(filepath.Join(dir, "out/siso/siso_ninja_trace.json"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var traceData struct {
+		TraceEvents []map[string]any `json:"traceEvents"`
+	}
+	err = json.Unmarshal(buf, &traceData)
+	if err != nil {
+		t.Fatalf("unmarshal siso_ninja_trace.json: %v", err)
+	}
+	if len(traceData.TraceEvents) == 0 {
+		t.Errorf("no trace events found")
+	}
+
+	// Verify events
+	found := false
+	for _, ev := range traceData.TraceEvents {
+		if ev["name"] == "gen/remote/foo.out" {
+			found = true
+			if ev["ph"] != "X" {
+				t.Errorf("ph=%v; want X", ev["ph"])
+			}
+			if ev["tid"] == nil {
+				t.Errorf("tid is nil")
+			}
+			break
+		}
+	}
+	if !found {
+		t.Errorf("event for gen/remote/foo.out not found in %s", buf)
+	}
+}

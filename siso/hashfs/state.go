@@ -671,7 +671,7 @@ func (ies *initialEntryStates) initSymlink(ctx context.Context, es *entryState) 
 
 // initFile initializes as a file.
 func (ies *initialEntryStates) initFile(ctx context.Context, es *entryState, fi fs.FileInfo) bool {
-	if es.prevGenerated && es.et != entryEqLocal && !ies.dirty.Load() {
+	if es.prevGenerated && es.et != entryEqLocal && !ies.dirty.Load() && es.e.d != digest.Empty {
 		// mtime differ for generated file?
 		// check digest is the same and fix mtime if it matches.
 		// don't reconcile for source (non-generated file),

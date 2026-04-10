@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34053f4b_d6ec73a4",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 611,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-10T08:34:05Z",
+      "side": 1,
+      "message": "When removeReason !\u003d \"\", and the OS supports clonefile (macOS), and then the clonefile call fails due to EXDEV or the underlying filesystem not actually supporting clonefile, then this produces a spurious clog.Warningf like \"flush foo: remove hardlink: remove foo: file does not exist\":\n\n1. Line 574: OS supports clonefile, so entering this branch\n2. Line 576: removeReason !\u003d \"\", so the file is removed before the clone attempt.\n3. Line 583: Clonefile is attempted and fails due to some reason.\n4. Execution falls through to the tmp+rename path.\n5. Line 605-610: The file is removed again - but it\u0027s already gone.\n\nMaybe an easy fix would be to clear removeReason after the call to osfs.Remove in line 576?",
+      "range": {
+        "startLine": 605,
+        "startChar": 0,
+        "endLine": 611,
+        "endChar": 2
+      },
+      "revId": "ac7cd54a4f9d7d5f864a97e6ec5f866dd2d28e30",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

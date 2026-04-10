@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bd7f3df0_d203cca6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-10T02:15:18Z",
+      "side": 1,
+      "message": "I think we don\u0027t need to be careful about naming of trace events so much, as siso_trace.json is mainly used as single shot, not for aggregation in long term.",
+      "parentUuid": "ba338552_fdb3eb71",
+      "revId": "1b7504e4cfa0f23319a363839c1ec2fcf84e0c79",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "46ebc7e4_27947f34",

@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "812777e9_7f378933",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-10T01:13:21Z",
+      "side": 1,
+      "message": "It ends up with populating remote execution stats. e.g. ExecTime, WorkerTime etc\nhttps://source.chromium.org/chromium/build/+/main:siso/build/metrics.go;l\u003d192-198;drc\u003d2a4a8d7e7de7e0769108d817337a9cf4701b61a2\nThis might confuse RBE cost analysis dashboard, which sums up worker time/exec time.\n\nI\u0027m not fully against populating those simulated data, since it might be useful in other analysis like future critical path analysis.\n\nSo, I\u0027m wondering if we can distinguish the simulated execution and real execution easily. For example, can the metrics have \"exec simulated\" flag or something? If you have a better idea, please let me know.",
+      "parentUuid": "366cb0df_46afc438",
+      "range": {
+        "startLine": 71,
+        "startChar": 4,
+        "endLine": 71,
+        "endChar": 30
+      },
+      "revId": "920387f044eac39c9b6ae5058294304b3ba446c2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "fd35bbc2_249117e2",
         "filename": "siso/build/exec_remote.go",
         "patchSetId": 6

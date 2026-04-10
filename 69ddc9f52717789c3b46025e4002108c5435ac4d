@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c5021c90_c35d82b7",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 1127,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-10T13:27:18Z",
+      "side": 1,
+      "message": "I will put this back into the function in a follow up commit.",
+      "revId": "69ddc9f52717789c3b46025e4002108c5435ac4d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

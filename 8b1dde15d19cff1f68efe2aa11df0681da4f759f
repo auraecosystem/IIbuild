@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34cb7f4b_b729341f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-10T12:08:27Z",
+      "side": 1,
+      "message": "I think this is the wrong approach. If you are using this feature, then I believe your goal is to test a \"100% uncached build\" with Siso without actually paying the resource cost for that. That\u0027s great, but then you need to take care that you actually make the simulation as realistic as possible, otherwise you, your tools, or any AI helpers will draw completely wrong conclusions from your siso_metrics.json, your traces, the siso.INFO log file, because it is very strange and unlikely that cache hits would take so long.\n\nIn addition, I think that builds using this feature should not upload any metrics at all. These are not real builds, they will poison our metrics gathered by telemetry, whether we set the \"Cached\" field to true or to false.",
+      "revId": "8b1dde15d19cff1f68efe2aa11df0681da4f759f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

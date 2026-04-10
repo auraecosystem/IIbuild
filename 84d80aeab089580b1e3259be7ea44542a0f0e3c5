@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e4b07433_474b06d3",
+        "filename": "siso/hashfs/directory.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-10T06:36:19Z",
+      "side": 1,
+      "message": "2026",
+      "revId": "84d80aeab089580b1e3259be7ea44542a0f0e3c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "be54dfa7_d60c6d96",
+        "filename": "siso/hashfs/directory.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-10T06:36:19Z",
+      "side": 1,
+      "message": "need https://crrev.com/c/7738263",
+      "revId": "84d80aeab089580b1e3259be7ea44542a0f0e3c5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

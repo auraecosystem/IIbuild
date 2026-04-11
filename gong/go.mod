@@ -9,4 +9,4 @@ require (
 	go.starlark.net v0.0.0-20260326113308-fadfc96def35
 )
 
-require golang.org/x/sys v0.43.0 // indirect
+require golang.org/x/sys v0.44.0 // indirect

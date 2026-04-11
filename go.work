@@ -1,0 +1,10 @@
+go 1.26.3
+
+use (
+	./bench
+	./gong
+	./kajiya
+	./kzipinfo
+	./runmc
+	./siso
+)

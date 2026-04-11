@@ -84,7 +84,7 @@ func newServer(ctx context.Context, t *testing.T, fake *Fake) *testServer {
 	capabilities.Register(serv, cfg)
 
 	casDir := filepath.Join(dir, "cas")
-	cas, err := blobstore.New(ctx, casDir)
+	cas, err := blobstore.New(ctx, casDir, false)
 	if err != nil {
 		t.Fatal(err)
 	}

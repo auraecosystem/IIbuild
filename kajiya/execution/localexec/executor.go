@@ -16,6 +16,7 @@ import (
 	"runtime"
 	"strings"
 
+	"github.com/hanwen/go-fuse/v2/fuse"
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -36,6 +37,11 @@ type Executor struct {
 	sandboxStrategy SandboxStrategy
 	trees           *TreeRepository
 	allowHostFS     bool
+
+	// FuseFS-specific fields. Only set when sandboxStrategy == FuseFS.
+	fuseRoot       *CASRoot
+	fuseServer     *fuse.Server
+	fuseMountpoint string
 }
 
 // New creates a new Executor.
@@ -63,9 +69,8 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		return nil, fmt.Errorf("failed to create image repository: %w", err)
 	}
 
-	// Create the base directory for sandboxes.
-	sandboxBase := filepath.Join(baseDir, "tmp")
 	// Remove any existing sandboxes that might have been left over from a previous run.
+	sandboxBase := filepath.Join(baseDir, "tmp")
 	if dirs, err := os.ReadDir(sandboxBase); err == nil || errors.Is(err, fs.ErrNotExist) {
 		for _, d := range dirs {
 			deleteSandbox(filepath.Join(sandboxBase, d.Name()))
@@ -76,6 +81,8 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 	} else {
 		return nil, fmt.Errorf("failed to read sandbox base directory: %w", err)
 	}
+
+	// Create the base directory for sandboxes.
 	if err := os.Mkdir(sandboxBase, 0755); err != nil && !errors.Is(err, fs.ErrExist) {
 		return nil, fmt.Errorf("failed to create sandbox base %q: %w", sandboxBase, err)
 	}
@@ -91,6 +98,30 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 	} else {
 		if err := os.RemoveAll(treeRoot); err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return nil, fmt.Errorf("failed to remove tree repository: %w", err)
+		}
+	}
+
+	// Mount the CAS-backed FUSE filesystem. It's only used for the FuseFS strategy.
+	var fuseRoot *CASRoot
+	var fuseServer *fuse.Server
+	fuseMountpoint := filepath.Join(baseDir, "fuse")
+	if sb == FuseFS {
+		if err := os.Mkdir(fuseMountpoint, 0755); err != nil && !errors.Is(err, fs.ErrExist) {
+			return nil, fmt.Errorf("failed to create FUSE mountpoint: %w", err)
+		}
+		// Try to unmount a stale FUSE mount from a previous run that may have
+		// crashed without cleaning up.
+		_ = exec.Command("fusermount3", "-u", fuseMountpoint).Run()
+		fuseRoot, fuseServer, err = MountCASFS(fuseMountpoint)
+		if err != nil {
+			return nil, fmt.Errorf("failed to mount CAS FUSE filesystem: %w", err)
+		}
+		slog.Info("CAS FUSE filesystem mounted", "mountpoint", fuseMountpoint)
+	} else {
+		// Try to unmount and clean up the FUSE mountpoint if it exists.
+		_ = exec.Command("fusermount3", "-u", fuseMountpoint).Run()
+		if err := os.Remove(fuseMountpoint); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			slog.Warn("failed to remove FUSE mountpoint", "error", err)
 		}
 	}
 
@@ -111,7 +142,22 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		sandboxStrategy: sb,
 		trees:           trees,
 		allowHostFS:     allowHostFS,
+		fuseRoot:        fuseRoot,
+		fuseServer:      fuseServer,
+		fuseMountpoint:  fuseMountpoint,
 	}, nil
+}
+
+// Close cleans up resources held by the Executor. Must be called on shutdown.
+func (e *Executor) Close() error {
+	if e.fuseServer != nil {
+		e.fuseRoot.Close()
+		if err := e.fuseServer.Unmount(); err != nil {
+			return fmt.Errorf("failed to unmount CAS FUSE filesystem: %w", err)
+		}
+		slog.Info("CAS FUSE filesystem unmounted")
+	}
+	return nil
 }
 
 // Execute executes the given action and returns the result.
@@ -121,13 +167,22 @@ func (e *Executor) Execute(action *model.Action) (*repb.ActionResult, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to create sandbox directory: %w", err)
 	}
-	defer deleteSandbox(sandboxDir)
+	defer func() {
+		// Deregister the FUSE sandbox before deleting the sandbox directory,
+		// so the kernel doesn't try to access inodes that are being removed.
+		if e.sandboxStrategy == FuseFS {
+			e.fuseRoot.UnregisterSandbox(filepath.Base(sandboxDir))
+		}
+		deleteSandbox(sandboxDir)
+	}()
 
 	sb := &Sandbox{
-		cas:        e.cas,
-		trees:      e.trees,
-		sandboxDir: sandboxDir,
-		strategy:   e.sandboxStrategy,
+		cas:            e.cas,
+		trees:          e.trees,
+		sandboxDir:     sandboxDir,
+		strategy:       e.sandboxStrategy,
+		fuseRoot:       e.fuseRoot,
+		fuseMountpoint: e.fuseMountpoint,
 	}
 
 	// Stage the input files and directories into the sandbox.

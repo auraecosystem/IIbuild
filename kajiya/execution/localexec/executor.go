@@ -35,13 +35,14 @@ type Executor struct {
 	sandboxBase     string
 	sandboxStrategy SandboxStrategy
 	trees           *TreeRepository
+	allowHostFS     bool
 }
 
 // New creates a new Executor.
 // baseDir is a directory used to store temporary files required during execution, such as
 // sandbox directories.
 // cas is the ContentAddressableStorage to use for fetching and uploading blobs.
-func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStrategy) (*Executor, error) {
+func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStrategy, allowHostFS bool) (*Executor, error) {
 	if baseDir == "" {
 		return nil, fmt.Errorf("baseDir must be set")
 	}
@@ -109,6 +110,7 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		sandboxBase:     sandboxBase,
 		sandboxStrategy: sb,
 		trees:           trees,
+		allowHostFS:     allowHostFS,
 	}, nil
 }
 
@@ -256,10 +258,16 @@ func (e *Executor) executeCommand(sb *Sandbox, action *model.Action) (*repb.Acti
 	var args []string
 
 	if e.nsjailPath != "" {
-		// Prepare the container image for the action.
-		imageDir, err := e.images.FetchImage(action.ContainerImage)
-		if err != nil {
-			return nil, fmt.Errorf("failed to fetch container image: %w", err)
+		// Prepare the container image for the action, if one is specified.
+		var imageDir string
+		if action.ContainerImage != "" {
+			var err error
+			imageDir, err = e.images.FetchImage(action.ContainerImage)
+			if err != nil {
+				return nil, fmt.Errorf("failed to fetch container image: %w", err)
+			}
+		} else if !e.allowHostFS {
+			return nil, fmt.Errorf("action has no container image and --allow_host_fs is not set; refusing to expose host filesystem")
 		}
 
 		// If nsjail is available, we use it to sandbox the command.

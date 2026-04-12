@@ -56,10 +56,15 @@ retryLoop:
 		err = func() error {
 			var stream responseStream
 			var err error
+			// streamCancel is the stream-scoped cancel used to preempt
+			// the drain below on timeout. Nil in the KeepExecStream
+			// branch because the stream is bound to the caller's ctx,
+			// which we must not cancel; drainStream then falls back to
+			// "return on timeout, leave goroutine running".
+			var streamCancel context.CancelFunc
 			if !c.opt.KeepExecStream {
-				var cancel context.CancelFunc
-				ctx, cancel = context.WithTimeout(pctx, 1*time.Minute)
-				defer cancel()
+				ctx, streamCancel = context.WithTimeout(pctx, 1*time.Minute)
+				defer streamCancel()
 				if waitReq != nil {
 					stream, err = execClient.WaitExecution(ctx, waitReq, opts...)
 				} else {
@@ -106,6 +111,31 @@ retryLoop:
 				}
 				clog.Infof(ctx, "operation done: %s", opName)
 				waitReq = nil
+				// Drain the stream so grpc observes the server's
+				// trailing metadata and EOF, producing a clean
+				// close instead of Canceled when the caller's
+				// context is eventually cancelled. Done before
+				// unmarshal so a bad response proto does not
+				// leave the server side looking canceled. Bounded
+				// so a wedged server that never sends EOF cannot
+				// stall us for the full stream context.
+				//
+				// No further operations are expected after
+				// op.Done; any extra message is a protocol
+				// violation. We warn rather than error because
+				// the valid final op is already in hand.
+				drainStream(defaultStreamDrainTimeout, streamCancel, func() {
+					extra := 0
+					for {
+						if _, err := stream.Recv(); err != nil {
+							break
+						}
+						extra++
+					}
+					if extra > 0 {
+						clog.Warningf(ctx, "server sent %d extra operations after op %s done", extra, opName)
+					}
+				})
 				err = op.GetResponse().UnmarshalTo(resp)
 				if err != nil {
 					err = status.Errorf(codes.Internal, "op %s response bad type %T: %v", op.GetName(), op.GetResponse(), err)

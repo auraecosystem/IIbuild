@@ -89,6 +89,7 @@ func (c CacheStore) Source(_ context.Context, d digest.Digest, fname string) dig
 type digestSourceReader struct {
 	r      io.ReadCloser
 	n      int
+	err    error
 	c      *Client
 	cancel context.CancelFunc
 }
@@ -96,16 +97,27 @@ type digestSourceReader struct {
 func (r *digestSourceReader) Read(buf []byte) (int, error) {
 	n, err := r.r.Read(buf)
 	r.n += n
+	if err != nil && err != io.EOF {
+		r.err = err
+	}
 	return n, err
 }
 
 func (r *digestSourceReader) Close() error {
-	err := r.r.Close()
-	r.c.m.ReadDone(r.n, err)
+	defer r.r.Close()
+	// Drain any remaining data and EOF from the underlying ByteStream
+	// before cancel so grpc observes a clean close instead of
+	// Canceled. Bounded by defaultStreamDrainTimeout so a wedged
+	// server cannot stall the caller; on timeout, cancel preempts
+	// the drain goroutine so the deferred rd.Close above is safe.
+	drainStream(defaultStreamDrainTimeout, r.cancel, func() {
+		io.Copy(io.Discard, r.r)
+	})
+	r.c.m.ReadDone(r.n, r.err)
 	if r.cancel != nil {
 		r.cancel()
 	}
-	return err
+	return nil
 }
 
 type digestSource struct {

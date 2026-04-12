@@ -112,6 +112,15 @@ retryLoop:
 					clog.Warningf(ctx, "action digest: %s failed %v", req.ActionDigest, err)
 					return err
 				}
+				// Drain the stream so grpc observes the server's
+				// trailing metadata and EOF, producing a clean
+				// close instead of Canceled when the caller's
+				// context is eventually cancelled.
+				for {
+					if _, err := stream.Recv(); err != nil {
+						break
+					}
+				}
 				return erespErr(ctx, resp)
 			}
 		}()

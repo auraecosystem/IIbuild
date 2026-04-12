@@ -100,6 +100,8 @@ func (r *digestSourceReader) Read(buf []byte) (int, error) {
 }
 
 func (r *digestSourceReader) Close() error {
+	// Drain to EOF before r.cancel below so grpc sees a clean close instead of Canceled.
+	io.Copy(io.Discard, r.r)
 	err := r.r.Close()
 	r.c.m.ReadDone(r.n, err)
 	if r.cancel != nil {

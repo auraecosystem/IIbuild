@@ -245,6 +245,10 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 		if err != nil {
 			return err
 		}
+		// Drain any remaining data + EOF from the stream so grpc
+		// sees a clean close instead of Canceled when the
+		// caller's context is eventually cancelled.
+		io.Copy(io.Discard, rd)
 		return nil
 	})
 	if err != nil {

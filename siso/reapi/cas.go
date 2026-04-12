@@ -239,12 +239,40 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 			c.m.ReadDone(0, err)
 			return err
 		}
-		defer rd.Close()
+		rdClosed := false
+		defer func() {
+			if !rdClosed {
+				rd.Close()
+			}
+		}()
 		n, err := io.ReadFull(rd, buf)
 		c.m.ReadDone(n, err)
 		if err != nil {
 			return err
 		}
+		// Drain any remaining data + EOF from the stream so grpc
+		// sees a clean close instead of Canceled when the
+		// caller's context is eventually cancelled. Bounded so a
+		// wedged server that never sends EOF cannot stall us for
+		// the full per-digest stream context.
+		//
+		// Hand ownership of rd to the drain goroutine so a timed
+		// out drain does not race rd.Close (pooled decoder Reset)
+		// with the still-running io.Copy.
+		//
+		// The ByteStream.Read server should send exactly
+		// d.SizeBytes; any extra bytes are a protocol violation.
+		// We warn rather than error: io.ReadFull already delivered
+		// the correct bytes to the caller, so failing now would
+		// only cause a spurious retry.
+		rdClosed = true
+		drainStream(defaultStreamDrainTimeout, func() {
+			extra, _ := io.Copy(io.Discard, rd)
+			if extra > 0 {
+				clog.Warningf(ctx, "server sent %d extra bytes after %d-byte digest %s", extra, d.SizeBytes, d)
+			}
+			rd.Close()
+		})
 		return nil
 	})
 	if err != nil {

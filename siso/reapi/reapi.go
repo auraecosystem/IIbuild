@@ -74,10 +74,15 @@ type Option struct {
 	// forcibly disabled.
 	EnableGRPCCompression bool
 
-	// Keep Execute stream open as lone as possible.
-	// If false, siso closes Execute stream every 1 minute and retries
-	// with WaitExecution to mitigate grpc/network issue.
+	// Keep Execute stream open as long as possible.
+	// If false, siso closes Execute stream every ExecStreamTimeout
+	// and retries with WaitExecution to mitigate grpc/network issue.
 	KeepExecStream bool
+
+	// ExecStreamTimeout is the per-attempt deadline for the
+	// Execute/WaitExecution stream when KeepExecStream is false.
+	// Zero means 1 minute.
+	ExecStreamTimeout time.Duration
 
 	ConnPool        int
 	KeepAliveParams keepalive.ClientParameters
@@ -143,6 +148,7 @@ func (o *Option) RegisterFlags(fs *flag.FlagSet, envs map[string]string) {
 	fs.BoolVar(&o.EnableGRPCCompression, o.Prefix+"_enable_grpc_compression", false, "enable grpc compression.  if enabled, blob-level compression will be forcibly disabled."+purpose)
 
 	fs.BoolVar(&o.KeepExecStream, o.Prefix+"_keep_exec_stream", false, "keep Execute stream open as long as possible")
+	fs.DurationVar(&o.ExecStreamTimeout, o.Prefix+"_exec_stream_timeout", 0, "per-attempt deadline for the Execute/WaitExecution stream when keep_exec_stream is false. Zero means 1 minute.")
 
 	fs.IntVar(&o.ConnPool, o.Prefix+"_grpc_conn_pool", 25, "grpc connection pool")
 

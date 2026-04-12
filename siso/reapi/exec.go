@@ -58,7 +58,11 @@ retryLoop:
 			var err error
 			if !c.opt.KeepExecStream {
 				var cancel context.CancelFunc
-				ctx, cancel = context.WithTimeout(pctx, 1*time.Minute)
+				timeout := c.opt.ExecStreamTimeout
+				if timeout <= 0 {
+					timeout = 1 * time.Minute
+				}
+				ctx, cancel = context.WithTimeout(pctx, timeout)
 				defer cancel()
 				if waitReq != nil {
 					stream, err = execClient.WaitExecution(ctx, waitReq, opts...)

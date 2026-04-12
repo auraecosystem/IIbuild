@@ -151,16 +151,18 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 		}
 		// keep digest in tree in st.ds
 		ds := digest.NewStore()
-		mt := merkletree.New(ds)
+		mt := merkletree.NewPooled(ds)
 		for _, ent := range ents {
 			err := mt.Set(ent)
 			if err != nil {
+				mt.Release()
 				clog.Warningf(ctx, "failed to set %v: %v", ent, err)
 				st.err = err
 				return
 			}
 		}
 		st.d, err = mt.Build(ctx)
+		mt.Release()
 		if err != nil {
 			clog.Warningf(ctx, "failed to build subtree %s: %v", dir, err)
 			st.err = err

@@ -90,6 +90,7 @@ func (c CacheStore) Source(_ context.Context, d digest.Digest, fname string) dig
 type digestSourceReader struct {
 	r      io.ReadCloser
 	n      int
+	size   int64
 	c      *Client
 	cancel context.CancelFunc
 }
@@ -101,7 +102,18 @@ func (r *digestSourceReader) Read(buf []byte) (int, error) {
 }
 
 func (r *digestSourceReader) Close() error {
+	// A blob read to completion must leave the stream at EOF: verifying that
+	// confirms the server sent exactly the declared size and lets grpc see a
+	// clean close instead of Canceled. On a partial read the consumer gave up
+	// early, so cancel directly instead of draining a possibly large residual.
+	var eofErr error
+	if int64(r.n) == r.size {
+		eofErr = expectEOF(r.r)
+	}
 	err := r.r.Close()
+	if err == nil {
+		err = eofErr
+	}
 	r.c.m.ReadDone(r.n, err)
 	if r.cancel != nil {
 		r.cancel()
@@ -133,7 +145,7 @@ func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}
-	return &digestSourceReader{r: rd, c: s.c, cancel: cancel}, err
+	return &digestSourceReader{r: rd, size: s.d.SizeBytes, c: s.c, cancel: cancel}, err
 }
 
 func (s digestSource) String() string {

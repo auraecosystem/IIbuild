@@ -52,6 +52,24 @@
       "parentUuid": "0e035382_be9feca5",
       "revId": "bddf4e5fadf4ade9a809d0d5a5452d2ee39f2fe7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "50ca9862_8953f302",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-13T09:27:52Z",
+      "side": 1,
+      "message": "I made a query to count the number of fallbacks per build.\nhttp://screen/3CGJ35o4sG8QK8E\n\n- total builds: 611704\n- \\# of builds with local fallback: 73997\n- Local fallback count percentiles:\n - P90: 1\n - P95: 2\n - P99: 16\n \n\nIt looks like 12% of bot builds have local fallback. We can limit the number of fallbacks gradually something like 16 -\u003e 8 -\u003e 4 -\u003e 2 -\u003e 1 -\u003e 0, resolving the surfaced infra issues.",
+      "parentUuid": "761d53b3_4c37ed5b",
+      "revId": "bddf4e5fadf4ade9a809d0d5a5452d2ee39f2fe7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

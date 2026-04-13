@@ -1616,93 +1616,156 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []stri
 		pending = append(pending, pendingFlush{fname: fname, e: e})
 	}
 
-	// Phase 2: batch-fetch content for pending entries.
-	if hfs.opt.BatchFetcher != nil && len(pending) > 1 {
-		hfs.batchFetchForFlush(ctx, pending)
-	}
-
-	// Phase 3: write all pending entries to disk.
+	// Phase 2+3: batch-fetch and write, pipelined.
+	// Each sub-batch is fetched via BatchReadBlobs, then its entries
+	// are immediately written to disk. The next sub-batch fetches
+	// while the previous writes, overlapping network and disk I/O.
 	eg, ctx := errgroup.WithContext(ctx)
-	for _, p := range pending {
-		ctx, done, err := FlushSemaphore.WaitAcquire(ctx)
-		if err != nil {
-			// flush failed, so may need to flush again.
-			select {
-			case p.e.lready <- true:
-			default:
-			}
-			return fmt.Errorf("flush semaphore %s: %w", p.fname, err)
+	if hfs.opt.BatchFetcher != nil && len(pending) > 1 {
+		hfs.pipelinedBatchFlush(ctx, eg, pending)
+	} else {
+		for _, p := range pending {
+			hfs.spawnFlush(ctx, eg, p)
 		}
-		eg.Go(func() (err error) {
-			defer func() { done(err) }()
-			err = p.e.flush(ctx, p.fname, hfs.OS, max(p.e.d.FetchTimeout(), hfs.opt.MinFlushTimeout))
-			// flush should not fail with cas not found error.
-			// but if it failed, current recorded digest should
-			// be wrong, so should delete from the hashfs.
-			if code := status.Code(err); code == codes.NotFound {
-				clog.Warningf(ctx, "flush failed. delete %s from hashfs: %v", p.fname, err)
-				hfs.directory.delete(ctx, p.fname)
-			}
-			return err
-		})
 	}
 	return eg.Wait()
 }
 
-// batchFetchForFlush pre-populates entry buf fields by batch-downloading
-// content from CAS. Entries whose content cannot be fetched (too large,
-// errors) are left with buf=nil and will fall back to per-file download
-// in the flush goroutine.
-func (hfs *HashFS) batchFetchForFlush(ctx context.Context, pending []pendingFlush) {
+// spawnFlush acquires FlushSemaphore and spawns a flush goroutine for p.
+func (hfs *HashFS) spawnFlush(ctx context.Context, eg *errgroup.Group, p pendingFlush) {
+	ctx, done, err := FlushSemaphore.WaitAcquire(ctx)
+	if err != nil {
+		// flush failed, so may need to flush again.
+		select {
+		case p.e.lready <- true:
+		default:
+		}
+		// Record the error in the errgroup by spawning a failed goroutine.
+		eg.Go(func() error {
+			return fmt.Errorf("flush semaphore %s: %w", p.fname, err)
+		})
+		return
+	}
+	eg.Go(func() (err error) {
+		defer func() { done(err) }()
+		err = p.e.flush(ctx, p.fname, hfs.OS, max(p.e.d.FetchTimeout(), hfs.opt.MinFlushTimeout))
+		// flush should not fail with cas not found error.
+		// but if it failed, current recorded digest should
+		// be wrong, so should delete from the hashfs.
+		if code := status.Code(err); code == codes.NotFound {
+			clog.Warningf(ctx, "flush failed. delete %s from hashfs: %v", p.fname, err)
+			hfs.directory.delete(ctx, p.fname)
+		}
+		return err
+	})
+}
+
+// pipelinedBatchFlush groups pending entries into sub-batches by digest,
+// then fetches and writes each sub-batch concurrently. This pipelines
+// network I/O (batch fetch) with disk I/O (file write), and keeps peak
+// memory to one sub-batch (~10MB) instead of all outputs at once.
+//
+// Entries with zero/empty digests or digests too large for batching
+// are written immediately without batch fetch (per-file fallback).
+func (hfs *HashFS) pipelinedBatchFlush(ctx context.Context, eg *errgroup.Group, pending []pendingFlush) {
 	ctx, span := trace.NewSpan(ctx, "flush-batch-fetch")
 	defer span.Close(nil)
 
-	// Collect unique digests. Multiple files can share a digest.
-	digestToEntries := make(map[digest.Digest][]*entry)
-	var digests []digest.Digest
-	var totalSize int64
+	// Group entries by digest for dedup and sub-batch assignment.
+	// Each sub-batch targets ~10MB of response data (one BatchReadBlobs RPC).
+	const subBatchBytes int64 = 10 * 1024 * 1024
+
+	type subBatch struct {
+		digests []digest.Digest
+		entries []pendingFlush // entries in this sub-batch
+	}
+
+	digestToEntries := make(map[digest.Digest][]pendingFlush)
+	var batchableDigests []digest.Digest
+	var batchableSize int64
+	var unbatched []pendingFlush
+
 	for _, p := range pending {
 		d := p.e.digest()
 		if d.IsZero() || d.SizeBytes == 0 {
+			unbatched = append(unbatched, p)
 			continue
 		}
 		if _, seen := digestToEntries[d]; !seen {
-			digests = append(digests, d)
-			totalSize += d.SizeBytes
+			batchableDigests = append(batchableDigests, d)
+			batchableSize += d.SizeBytes
 		}
-		digestToEntries[d] = append(digestToEntries[d], p.e)
+		digestToEntries[d] = append(digestToEntries[d], p)
 	}
-	if len(digests) == 0 {
+
+	span.SetAttr("total_digests", len(batchableDigests))
+	span.SetAttr("total_bytes", batchableSize)
+	span.SetAttr("unbatched", len(unbatched))
+
+	// Spawn writes for unbatched entries immediately (no batch fetch).
+	for _, p := range unbatched {
+		hfs.spawnFlush(ctx, eg, p)
+	}
+
+	if len(batchableDigests) == 0 {
 		return
 	}
 
-	// Safety: skip batch fetch if total would be very large.
-	const maxBatchTotalSize = 256 * 1024 * 1024 // 256 MB
-	if totalSize > maxBatchTotalSize {
-		clog.Infof(ctx, "flush batch-fetch: skipping, total size %d exceeds limit", totalSize)
-		return
-	}
-
-	span.SetAttr("digests", len(digests))
-	span.SetAttr("total_bytes", totalSize)
-
-	contents, err := hfs.opt.BatchFetcher.GetMulti(ctx, digests)
-	if err != nil {
-		clog.Warningf(ctx, "flush batch-fetch failed: %v", err)
-		return // fall back to per-file
-	}
-	populated := 0
-	for d, data := range contents {
-		for _, e := range digestToEntries[d] {
-			e.mu.Lock()
-			e.buf = data
-			e.mu.Unlock()
+	// Split digests into sub-batches by cumulative size.
+	var batches []subBatch
+	var cur subBatch
+	var curSize int64
+	for _, d := range batchableDigests {
+		if curSize+d.SizeBytes > subBatchBytes && len(cur.digests) > 0 {
+			batches = append(batches, cur)
+			cur = subBatch{}
+			curSize = 0
 		}
-		populated++
+		cur.digests = append(cur.digests, d)
+		cur.entries = append(cur.entries, digestToEntries[d]...)
+		curSize += d.SizeBytes
 	}
-	clog.Infof(ctx, "flush batch-fetch: %d/%d digests fetched, %d entries populated",
-		populated, len(digests), len(pending))
-	span.SetAttr("fetched", populated)
+	if len(cur.digests) > 0 {
+		batches = append(batches, cur)
+	}
+
+	clog.Infof(ctx, "flush batch-fetch: %d digests in %d sub-batches, %d unbatched",
+		len(batchableDigests), len(batches), len(unbatched))
+	span.SetAttr("sub_batches", len(batches))
+
+	// Process sub-batches concurrently: fetch then write.
+	// Each sub-batch goroutine fetches ~10MB, sets e.buf, spawns writes.
+	var batchWg sync.WaitGroup
+	for _, batch := range batches {
+		batchWg.Add(1)
+		go func(batch subBatch) {
+			defer batchWg.Done()
+
+			contents, err := hfs.opt.BatchFetcher.GetMulti(ctx, batch.digests)
+			if err != nil {
+				clog.Warningf(ctx, "flush batch-fetch failed (%d digests): %v", len(batch.digests), err)
+				// Fall through: entries without e.buf use per-file download.
+			}
+
+			// Set e.buf for successfully fetched entries.
+			if contents != nil {
+				for _, p := range batch.entries {
+					d := p.e.digest()
+					if data, ok := contents[d]; ok {
+						p.e.mu.Lock()
+						p.e.buf = data
+						p.e.mu.Unlock()
+					}
+				}
+			}
+
+			// Spawn write goroutines immediately.
+			for _, p := range batch.entries {
+				hfs.spawnFlush(ctx, eg, p)
+			}
+		}(batch)
+	}
+	batchWg.Wait()
 }
 
 // Refresh refreshes cached file entries.

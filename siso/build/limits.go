@@ -172,6 +172,12 @@ func limitForRemote(numCPU int) int {
 	if runtime.GOOS == "darwin" && runtime.GOARCH == "amd64" {
 		return min(1000, limit)
 	}
+
+	if runtime.GOOS == "darwin" && runtime.GOARCH == "arm64" {
+		// Apple Silicon has better scalability than Intel.
+		limit *= 2
+	}
+
 	// reclient_helper.py sets the RBE_server_address
 	// https://chromium.googlesource.com/chromium/tools/depot_tools.git/+/e13840bd9a04f464e3bef22afac1976fc15a96a0/reclient_helper.py#138
 	if v := os.Getenv("RBE_server_address"); v != "" {

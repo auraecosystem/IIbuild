@@ -718,6 +718,9 @@ func (c *Command) saveFailedTargetsAndCommand(ctx context.Context, err error, ta
 func (c *Command) setupHashFS(ctx context.Context, buildPath *build.Path, ds build.DataSource) (*hashfs.HashFS, func([]string, error), error) {
 	defer trace.Begin(ctx, "setupHashFS").End()
 	c.fsopt.DataSource = ds
+	if ds.Client != nil {
+		c.fsopt.BatchFetcher = ds.Client
+	}
 	var err error
 	c.fsopt.OutputLocal, err = initOutputLocal(c.outputLocalStrategy)
 	if err != nil {

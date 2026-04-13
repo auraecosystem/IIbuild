@@ -73,8 +73,9 @@ type Option struct {
 
 	FSMonitor FSMonitor
 
-	DataSource  DataSource
-	OutputLocal OutputLocalFunc
+	DataSource   DataSource
+	BatchFetcher BatchFetcher // optional; enables batch download in Flush
+	OutputLocal  OutputLocalFunc
 	Ignore      IgnoreFunc
 	CogFS       *cogutil.Client
 	ArtFS       *artfsutil.Client
@@ -97,6 +98,12 @@ func (o *Option) RegisterFlags(flagSet *flag.FlagSet) {
 // DataSource is an interface to get digest source for digest and its name.
 type DataSource interface {
 	Source(context.Context, digest.Digest, string) digest.Source
+}
+
+// BatchFetcher fetches multiple blobs by digest in batched RPCs.
+// Used by Flush to batch-download output files instead of one RPC per file.
+type BatchFetcher interface {
+	GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, error)
 }
 
 const (

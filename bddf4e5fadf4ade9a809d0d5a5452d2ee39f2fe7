@@ -16,6 +16,24 @@
       "message": "It is NOT acceptable infra failure to have local fallback. We don\u0027t need this flag, because the only valid value for this flag would be zero.",
       "revId": "bddf4e5fadf4ade9a809d0d5a5452d2ee39f2fe7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0e035382_be9feca5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-13T08:50:16Z",
+      "side": 1,
+      "message": "I guess we would get many build failures if it is 0...\n@jwata@chromium.org ?",
+      "parentUuid": "d2b90d52_03aa255a",
+      "revId": "bddf4e5fadf4ade9a809d0d5a5452d2ee39f2fe7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

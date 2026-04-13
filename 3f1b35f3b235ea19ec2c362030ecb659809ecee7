@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b23b6821_c3fa447c",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 675,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-13T03:04:09Z",
+      "side": 1,
+      "message": "pass the variable to make a copy to the go function to avoid racing?",
+      "range": {
+        "startLine": 675,
+        "startChar": 9,
+        "endLine": 675,
+        "endChar": 13
+      },
+      "revId": "3f1b35f3b235ea19ec2c362030ecb659809ecee7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aa61489f_8cf38c85",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 685,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-13T03:04:09Z",
+      "side": 1,
+      "message": "Add?",
+      "range": {
+        "startLine": 685,
+        "startChar": 6,
+        "endLine": 685,
+        "endChar": 8
+      },
+      "revId": "3f1b35f3b235ea19ec2c362030ecb659809ecee7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d831373f_4fef5d85",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 728,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-13T03:04:09Z",
+      "side": 1,
+      "message": "the logic in these few functions are quite complex with lots of math calculations and slice boundaries handling, it\u0027s very hard to ensure correctness without testing, can we have some unit tests? Especially for the corner cases?",
+      "range": {
+        "startLine": 728,
+        "startChar": 5,
+        "endLine": 728,
+        "endChar": 35
+      },
+      "revId": "3f1b35f3b235ea19ec2c362030ecb659809ecee7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de70861f_ee2f0170",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 749,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-13T03:04:09Z",
+      "side": 1,
+      "message": "hmm, I don\u0027t understand this fallthrough, so when len(reqs) \u003d\u003d batchBlobUploadLimit, it would unconditionally execute the code block that is meant for \"byteLimit \u003e 0 \u0026\u0026 nextSize \u003e byteLimit\"? Why? And it ends up creating a request with len(reqs) - 1, which throws away the last element?",
+      "range": {
+        "startLine": 738,
+        "startChar": 0,
+        "endLine": 749,
+        "endChar": 54
+      },
+      "revId": "3f1b35f3b235ea19ec2c362030ecb659809ecee7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

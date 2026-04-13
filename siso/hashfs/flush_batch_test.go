@@ -49,24 +49,25 @@ func (f *fakeBatchFetcher) GetMulti(ctx context.Context, digests []digest.Digest
 	return result, nil
 }
 
-func TestFlush_BatchFetch(t *testing.T) {
+// flushTestHelper creates a HashFS in a temp dir and returns it with cleanup.
+func flushTestHelper(t *testing.T, fetcher hashfs.BatchFetcher) (*hashfs.HashFS, string) {
+	t.Helper()
 	ctx := t.Context()
-	fetcher := newFakeBatchFetcher()
-
 	dir := t.TempDir()
 	dir, _ = filepath.EvalSymlinks(dir)
-	err := os.MkdirAll(filepath.Join(dir, "gen"), 0755)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	hashFS, err := hashfs.New(ctx, hashfs.Option{
-		BatchFetcher: fetcher,
-	})
+	_ = os.MkdirAll(filepath.Join(dir, "gen"), 0755)
+	hashFS, err := hashfs.New(ctx, hashfs.Option{BatchFetcher: fetcher})
 	if err != nil {
 		t.Fatal(err)
 	}
 	t.Cleanup(func() { hashFS.Close(ctx) })
+	return hashFS, dir
+}
+
+func TestFlush_BatchFetch(t *testing.T) {
+	ctx := t.Context()
+	fetcher := newFakeBatchFetcher()
+	hashFS, dir := flushTestHelper(t, fetcher)
 
 	// Create entries with remote content (simulating RecordOutputs from a cache hit).
 	now := time.Now()
@@ -75,38 +76,24 @@ func TestFlush_BatchFetch(t *testing.T) {
 		name := fmt.Sprintf("gen/file_%d.h", i)
 		content := fmt.Sprintf("// generated file %d\n", i)
 		d := fetcher.put([]byte(content))
-		err := hashFS.Update(ctx, dir, []hashfs.UpdateEntry{
-			{
-				Name: name,
-				Entry: &merkletree.Entry{
-					Name: name,
-					Data: digest.NewData(nil, d),
-				},
-				Mode:        0644,
-				ModTime:     now,
-				CmdHash:     []byte("test-cmd"),
-				UpdatedTime: now,
-				IsChanged:   true,
-			},
-		})
+		err := hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
+			Name:  name,
+			Entry: &merkletree.Entry{Name: name, Data: digest.NewData(nil, d)},
+			Mode:  0644, ModTime: now, CmdHash: []byte("test-cmd"), UpdatedTime: now, IsChanged: true,
+		}})
 		if err != nil {
 			t.Fatalf("Update(%s): %v", name, err)
 		}
 		names = append(names, name)
 	}
 
-	// Flush should use the batch fetcher.
-	err = hashFS.Flush(ctx, dir, names)
-	if err != nil {
+	if err := hashFS.Flush(ctx, dir, names); err != nil {
 		t.Fatalf("Flush: %v", err)
 	}
 
-	// Verify batch fetcher was called.
 	if fetcher.calls.Load() == 0 {
 		t.Error("BatchFetcher.GetMulti was never called")
 	}
-
-	// Verify files are on disk with correct content.
 	for i, name := range names {
 		want := fmt.Sprintf("// generated file %d\n", i)
 		got, err := os.ReadFile(filepath.Join(dir, name))
@@ -122,60 +109,22 @@ func TestFlush_BatchFetch(t *testing.T) {
 
 func TestFlush_BatchFetchFallback(t *testing.T) {
 	ctx := t.Context()
+	// Fetcher with no blobs (simulates total failure).
+	fetcher := newFakeBatchFetcher()
+	hashFS, dir := flushTestHelper(t, fetcher)
 
-	// Fetcher that always returns empty (simulates total failure).
-	fetcher := &fakeBatchFetcher{
-		blobs: make(map[digest.Digest][]byte),
-	}
-
-	dir := t.TempDir()
-	dir, _ = filepath.EvalSymlinks(dir)
-	err := os.MkdirAll(filepath.Join(dir, "gen"), 0755)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	hashFS, err := hashfs.New(ctx, hashfs.Option{
-		BatchFetcher: fetcher,
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { hashFS.Close(ctx) })
-
-	// Create an entry. The batch fetcher won't have the content,
-	// so Flush should fall back to the entry's source.
 	content := []byte("fallback content")
 	name := "gen/fallback.h"
-	err = hashFS.Update(ctx, dir, []hashfs.UpdateEntry{
-		{
-			Name: name,
-			Entry: &merkletree.Entry{
-				Name: name,
-				Data: digest.FromBytes(name, content),
-			},
-			Mode:        0644,
-			ModTime:     time.Now(),
-			CmdHash:     []byte("test"),
-			UpdatedTime: time.Now(),
-			IsChanged:   true,
-		},
-	})
-	if err != nil {
-		t.Fatal(err)
-	}
+	_ = hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
+		Name:  name,
+		Entry: &merkletree.Entry{Name: name, Data: digest.FromBytes(name, content)},
+		Mode:  0644, ModTime: time.Now(), CmdHash: []byte("test"), UpdatedTime: time.Now(), IsChanged: true,
+	}})
 
-	// Flush: batch fetch returns nothing, but the entry has a BytesSource
-	// so the per-file fallback should work.
-	err = hashFS.Flush(ctx, dir, []string{name})
-	if err != nil {
+	if err := hashFS.Flush(ctx, dir, []string{name}); err != nil {
 		t.Fatalf("Flush: %v", err)
 	}
-
-	got, err := os.ReadFile(filepath.Join(dir, name))
-	if err != nil {
-		t.Fatalf("ReadFile: %v", err)
-	}
+	got, _ := os.ReadFile(filepath.Join(dir, name))
 	if string(got) != string(content) {
 		t.Errorf("ReadFile = %q, want %q", got, content)
 	}
@@ -183,51 +132,137 @@ func TestFlush_BatchFetchFallback(t *testing.T) {
 
 func TestFlush_NoBatchFetcher(t *testing.T) {
 	ctx := t.Context()
-
-	dir := t.TempDir()
-	dir, _ = filepath.EvalSymlinks(dir)
-	err := os.MkdirAll(filepath.Join(dir, "gen"), 0755)
-	if err != nil {
-		t.Fatal(err)
-	}
-
-	// No BatchFetcher set. Flush should work via per-file source.
-	hashFS, err := hashfs.New(ctx, hashfs.Option{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { hashFS.Close(ctx) })
+	hashFS, dir := flushTestHelper(t, nil)
 
 	content := []byte("no batch fetcher")
 	name := "gen/nobatch.h"
-	err = hashFS.Update(ctx, dir, []hashfs.UpdateEntry{
+	_ = hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
+		Name:  name,
+		Entry: &merkletree.Entry{Name: name, Data: digest.FromBytes(name, content)},
+		Mode:  0644, ModTime: time.Now(), CmdHash: []byte("test"), UpdatedTime: time.Now(), IsChanged: true,
+	}})
+
+	if err := hashFS.Flush(ctx, dir, []string{name}); err != nil {
+		t.Fatalf("Flush: %v", err)
+	}
+	got, _ := os.ReadFile(filepath.Join(dir, name))
+	if string(got) != string(content) {
+		t.Errorf("ReadFile = %q, want %q", got, content)
+	}
+}
+
+func TestFlush_BatchFetchPartialFailure(t *testing.T) {
+	ctx := t.Context()
+	fetcher := newFakeBatchFetcher()
+	hashFS, dir := flushTestHelper(t, fetcher)
+	now := time.Now()
+
+	// File 1: content in batch fetcher (will be batch-fetched).
+	batchContent := []byte("batch fetched content")
+	batchDigest := fetcher.put(batchContent)
+	// File 2: content NOT in batch fetcher, has FromBytes source (per-file fallback).
+	fallbackContent := []byte("fallback per-file content")
+
+	names := []string{"gen/batched.h", "gen/fallback.h"}
+	for _, e := range []hashfs.UpdateEntry{
 		{
-			Name: name,
-			Entry: &merkletree.Entry{
-				Name: name,
-				Data: digest.FromBytes(name, content),
-			},
-			Mode:        0644,
-			ModTime:     time.Now(),
-			CmdHash:     []byte("test"),
-			UpdatedTime: time.Now(),
-			IsChanged:   true,
+			Name:  names[0],
+			Entry: &merkletree.Entry{Name: names[0], Data: digest.NewData(nil, batchDigest)},
+			Mode:  0644, ModTime: now, CmdHash: []byte("test"), UpdatedTime: now, IsChanged: true,
 		},
-	})
-	if err != nil {
-		t.Fatal(err)
+		{
+			Name:  names[1],
+			Entry: &merkletree.Entry{Name: names[1], Data: digest.FromBytes(names[1], fallbackContent)},
+			Mode:  0644, ModTime: now, CmdHash: []byte("test"), UpdatedTime: now, IsChanged: true,
+		},
+	} {
+		if err := hashFS.Update(ctx, dir, []hashfs.UpdateEntry{e}); err != nil {
+			t.Fatal(err)
+		}
 	}
 
-	err = hashFS.Flush(ctx, dir, []string{name})
-	if err != nil {
+	if err := hashFS.Flush(ctx, dir, names); err != nil {
 		t.Fatalf("Flush: %v", err)
 	}
 
-	got, err := os.ReadFile(filepath.Join(dir, name))
-	if err != nil {
-		t.Fatalf("ReadFile: %v", err)
+	if got, _ := os.ReadFile(filepath.Join(dir, names[0])); string(got) != string(batchContent) {
+		t.Errorf("batched file: got %q, want %q", got, batchContent)
 	}
-	if string(got) != string(content) {
-		t.Errorf("ReadFile = %q, want %q", got, content)
+	if got, _ := os.ReadFile(filepath.Join(dir, names[1])); string(got) != string(fallbackContent) {
+		t.Errorf("fallback file: got %q, want %q", got, fallbackContent)
+	}
+}
+
+func TestFlush_BatchFetchManyFiles(t *testing.T) {
+	ctx := t.Context()
+	fetcher := newFakeBatchFetcher()
+	hashFS, dir := flushTestHelper(t, fetcher)
+	now := time.Now()
+
+	var names []string
+	contents := make(map[string]string)
+	for i := range 500 {
+		name := fmt.Sprintf("gen/file_%04d.h", i)
+		content := fmt.Sprintf("// file %d padding %0200d\n", i, i)
+		d := fetcher.put([]byte(content))
+		_ = hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
+			Name:  name,
+			Entry: &merkletree.Entry{Name: name, Data: digest.NewData(nil, d)},
+			Mode:  0644, ModTime: now, CmdHash: []byte("test"), UpdatedTime: now, IsChanged: true,
+		}})
+		names = append(names, name)
+		contents[name] = content
+	}
+
+	if err := hashFS.Flush(ctx, dir, names); err != nil {
+		t.Fatalf("Flush: %v", err)
+	}
+
+	if fetcher.calls.Load() == 0 {
+		t.Error("BatchFetcher.GetMulti was never called")
+	}
+	for _, name := range names {
+		got, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			t.Errorf("ReadFile(%s): %v", name, err)
+			continue
+		}
+		if string(got) != contents[name] {
+			t.Errorf("ReadFile(%s) content mismatch", name)
+		}
+	}
+}
+
+func TestFlush_BatchFetchSharedDigest(t *testing.T) {
+	ctx := t.Context()
+	fetcher := newFakeBatchFetcher()
+	hashFS, dir := flushTestHelper(t, fetcher)
+	now := time.Now()
+
+	// Two files with the same content (same digest).
+	content := []byte("shared content between files")
+	d := fetcher.put(content)
+
+	names := []string{"gen/copy_a.h", "gen/copy_b.h"}
+	for _, name := range names {
+		_ = hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
+			Name:  name,
+			Entry: &merkletree.Entry{Name: name, Data: digest.NewData(nil, d)},
+			Mode:  0644, ModTime: now, CmdHash: []byte("test"), UpdatedTime: now, IsChanged: true,
+		}})
+	}
+
+	if err := hashFS.Flush(ctx, dir, names); err != nil {
+		t.Fatalf("Flush: %v", err)
+	}
+
+	for _, name := range names {
+		got, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil {
+			t.Fatalf("ReadFile(%s): %v", name, err)
+		}
+		if string(got) != string(content) {
+			t.Errorf("ReadFile(%s) = %q, want %q", name, got, content)
+		}
 	}
 }

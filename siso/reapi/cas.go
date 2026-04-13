@@ -26,6 +26,7 @@ import (
 	"github.com/klauspost/compress/zstd"
 	xsemaphore "golang.org/x/sync/semaphore"
 	bpb "google.golang.org/genproto/googleapis/bytestream"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
@@ -216,6 +217,117 @@ func (c *Client) getWithBatchReadBlobs(ctx context.Context, d digest.Digest, nam
 		return nil, fmt.Errorf("failed to read blobs %s for %s in %s: size mismatch got=%d", d, name, time.Since(started), len(resp.Responses[0].Data))
 	}
 	return resp.Responses[0].Data, nil
+}
+
+// GetMulti fetches multiple blobs in batched BatchReadBlobs RPCs.
+// Blobs too large for batch (>= byteLimit) are silently skipped; the
+// caller should fall back to per-file download for those.
+// Returns partial results on per-blob or per-batch errors.
+func (c *Client) GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, error) {
+	if c == nil {
+		return nil, fmt.Errorf("reapi is not configured")
+	}
+	ctx, span := trace.NewSpan(ctx, "reapi-get-multi")
+	defer span.Close(nil)
+	span.SetAttr("digests", len(digests))
+
+	byteLimit := int64(defaultBatchUpdateByteLimit)
+	if max := c.capabilities.GetCacheCapabilities().GetMaxBatchTotalSizeBytes(); max > 0 {
+		byteLimit = max
+	}
+
+	// Only batch small blobs. Large ones are left for the caller to handle.
+	smalls, _ := separateBlobs(c.opt.Instance, digests, byteLimit)
+	if len(smalls) == 0 {
+		return nil, nil
+	}
+
+	// Use server's max_batch_total_size_bytes as the response size limit.
+	// This is safe because we also set MaxCallRecvMsgSize on the RPC.
+	responseLimit := byteLimit
+	if responseLimit < int64(defaultBatchUpdateByteLimit) {
+		responseLimit = int64(defaultBatchUpdateByteLimit)
+	}
+	batches := createBatchReadBlobsRequests(c.opt.Instance, smalls, responseLimit)
+
+	clog.Infof(ctx, "GetMulti: %d digests -> %d small -> %d batches (byteLimit=%d)", len(digests), len(smalls), len(batches), byteLimit)
+	// Allow gRPC responses up to the server's batch limit + overhead.
+	maxRecv := grpc.MaxCallRecvMsgSize(int(byteLimit) + 1024*1024)
+
+	result := make(map[digest.Digest][]byte, len(smalls))
+	var mu sync.Mutex
+	casClient := rpb.NewContentAddressableStorageClient(c.casConn)
+
+	// Fetch batches in parallel.
+	var wg sync.WaitGroup
+	for i, batch := range batches {
+		wg.Add(1)
+		go func(i int, batch *rpb.BatchReadBlobsRequest) {
+			defer wg.Done()
+			batchStart := time.Now()
+			var resp *rpb.BatchReadBlobsResponse
+			err := retry.Do(ctx, func() error {
+				var err error
+				resp, err = casClient.BatchReadBlobs(ctx, batch, maxRecv)
+				return err
+			})
+			if err != nil {
+				clog.Warningf(ctx, "GetMulti batch %d/%d failed (%d digests, %s): %v", i+1, len(batches), len(batch.Digests), time.Since(batchStart), err)
+				return
+			}
+			clog.Infof(ctx, "GetMulti batch %d/%d: %d digests in %s", i+1, len(batches), len(batch.Digests), time.Since(batchStart))
+			for _, r := range resp.Responses {
+				d := digest.FromProto(r.Digest)
+				st := status.FromProto(r.GetStatus())
+				if st.Code() != codes.OK {
+					clog.Warningf(ctx, "GetMulti blob %s: %v", d, st.Err())
+					continue
+				}
+				if int64(len(r.Data)) != d.SizeBytes {
+					clog.Warningf(ctx, "GetMulti blob %s: size mismatch got=%d", d, len(r.Data))
+					continue
+				}
+				mu.Lock()
+				result[d] = r.Data
+				mu.Unlock()
+				c.m.ReadDone(len(r.Data), nil)
+			}
+		}(i, batch)
+	}
+	wg.Wait()
+	span.SetAttr("fetched", len(result))
+	return result, nil
+}
+
+// createBatchReadBlobsRequests splits digests into BatchReadBlobs sub-requests.
+// The response contains the actual blob data, so we limit by estimated
+// response size (sum of SizeBytes) to stay within gRPC max receive message
+// size (4MB default).
+func createBatchReadBlobsRequests(instance string, digests []digest.Digest, responseLimit int64) []*rpb.BatchReadBlobsRequest {
+	var batches []*rpb.BatchReadBlobsRequest
+
+	var currentDigests []*rpb.Digest
+	var currentResponseSize int64
+
+	for _, d := range digests {
+		if len(currentDigests) >= batchBlobUploadLimit || (currentResponseSize+d.SizeBytes > responseLimit && len(currentDigests) > 0) {
+			batches = append(batches, &rpb.BatchReadBlobsRequest{
+				InstanceName: instance,
+				Digests:      currentDigests,
+			})
+			currentDigests = nil
+			currentResponseSize = 0
+		}
+		currentDigests = append(currentDigests, d.Proto())
+		currentResponseSize += d.SizeBytes
+	}
+	if len(currentDigests) > 0 {
+		batches = append(batches, &rpb.BatchReadBlobsRequest{
+			InstanceName: instance,
+			Digests:      currentDigests,
+		})
+	}
+	return batches
 }
 
 // getWithByteStream fetches the content of blob using the ByteStream API

@@ -512,6 +512,7 @@ func (e *entry) flushRegularFile(ctx context.Context, fname string, osfs *osfs.O
 		removeBeforeWrite()
 		clog.Infof(ctx, "flush %s from embedded buf", fname)
 		err = osfs.WriteFile(ctx, fname, e.buf, e.mode)
+		e.buf = nil // release memory after write
 	case d.IsZero():
 		return fmt.Errorf("no data: retrieve %s: ", fname)
 	case removeReason == "" && e.isSourceFile(osfs, fname):

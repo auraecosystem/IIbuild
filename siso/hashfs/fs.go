@@ -1552,12 +1552,20 @@ func (hfs *HashFS) NeedFlush(ctx context.Context, workspaceRoot, fname string) b
 }
 
 // Flush flushes cached information for files under workspaceRoot to local disk.
+type pendingFlush struct {
+	fname string
+	e     *entry
+}
+
 func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []string) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	ctx, span := trace.NewSpan(ctx, "flush")
 	defer span.Close(nil)
-	eg, ctx := errgroup.WithContext(ctx)
+
+	// Phase 1: collect entries that need downloading.
+	// Handle already-local entries inline (same as before).
+	var pending []pendingFlush
 	for _, file := range files {
 		fname := makeFullpath(workspaceRoot, file)
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
@@ -1605,29 +1613,96 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []stri
 			return fmt.Errorf("flush wait local-ready %s: %w", fname, context.Cause(ctx))
 		}
 		hfs.digester.compute(ctx, fname, e)
+		pending = append(pending, pendingFlush{fname: fname, e: e})
+	}
+
+	// Phase 2: batch-fetch content for pending entries.
+	if hfs.opt.BatchFetcher != nil && len(pending) > 1 {
+		hfs.batchFetchForFlush(ctx, pending)
+	}
+
+	// Phase 3: write all pending entries to disk.
+	eg, ctx := errgroup.WithContext(ctx)
+	for _, p := range pending {
 		ctx, done, err := FlushSemaphore.WaitAcquire(ctx)
 		if err != nil {
 			// flush failed, so may need to flush again.
 			select {
-			case e.lready <- true:
+			case p.e.lready <- true:
 			default:
 			}
-			return fmt.Errorf("flush semaphore %s: %w", fname, err)
+			return fmt.Errorf("flush semaphore %s: %w", p.fname, err)
 		}
 		eg.Go(func() (err error) {
 			defer func() { done(err) }()
-			err = e.flush(ctx, fname, hfs.OS, max(e.d.FetchTimeout(), hfs.opt.MinFlushTimeout))
+			err = p.e.flush(ctx, p.fname, hfs.OS, max(p.e.d.FetchTimeout(), hfs.opt.MinFlushTimeout))
 			// flush should not fail with cas not found error.
 			// but if it failed, current recorded digest should
 			// be wrong, so should delete from the hashfs.
 			if code := status.Code(err); code == codes.NotFound {
-				clog.Warningf(ctx, "flush failed. delete %s from hashfs: %v", fname, err)
-				hfs.directory.delete(ctx, fname)
+				clog.Warningf(ctx, "flush failed. delete %s from hashfs: %v", p.fname, err)
+				hfs.directory.delete(ctx, p.fname)
 			}
 			return err
 		})
 	}
 	return eg.Wait()
+}
+
+// batchFetchForFlush pre-populates entry buf fields by batch-downloading
+// content from CAS. Entries whose content cannot be fetched (too large,
+// errors) are left with buf=nil and will fall back to per-file download
+// in the flush goroutine.
+func (hfs *HashFS) batchFetchForFlush(ctx context.Context, pending []pendingFlush) {
+	ctx, span := trace.NewSpan(ctx, "flush-batch-fetch")
+	defer span.Close(nil)
+
+	// Collect unique digests. Multiple files can share a digest.
+	digestToEntries := make(map[digest.Digest][]*entry)
+	var digests []digest.Digest
+	var totalSize int64
+	for _, p := range pending {
+		d := p.e.digest()
+		if d.IsZero() || d.SizeBytes == 0 {
+			continue
+		}
+		if _, seen := digestToEntries[d]; !seen {
+			digests = append(digests, d)
+			totalSize += d.SizeBytes
+		}
+		digestToEntries[d] = append(digestToEntries[d], p.e)
+	}
+	if len(digests) == 0 {
+		return
+	}
+
+	// Safety: skip batch fetch if total would be very large.
+	const maxBatchTotalSize = 256 * 1024 * 1024 // 256 MB
+	if totalSize > maxBatchTotalSize {
+		clog.Infof(ctx, "flush batch-fetch: skipping, total size %d exceeds limit", totalSize)
+		return
+	}
+
+	span.SetAttr("digests", len(digests))
+	span.SetAttr("total_bytes", totalSize)
+
+	contents, err := hfs.opt.BatchFetcher.GetMulti(ctx, digests)
+	if err != nil {
+		clog.Warningf(ctx, "flush batch-fetch failed: %v", err)
+		return // fall back to per-file
+	}
+	populated := 0
+	for d, data := range contents {
+		for _, e := range digestToEntries[d] {
+			e.mu.Lock()
+			e.buf = data
+			e.mu.Unlock()
+		}
+		populated++
+	}
+	clog.Infof(ctx, "flush batch-fetch: %d/%d digests fetched, %d entries populated",
+		populated, len(digests), len(pending))
+	span.SetAttr("fetched", populated)
 }
 
 // Refresh refreshes cached file entries.

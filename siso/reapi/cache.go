@@ -11,6 +11,8 @@ import (
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	bpb "google.golang.org/genproto/googleapis/bytestream"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/reapi/bytestreamio"
@@ -88,6 +90,7 @@ func (c CacheStore) Source(_ context.Context, d digest.Digest, fname string) dig
 
 type digestSourceReader struct {
 	r      io.ReadCloser
+	ctx    context.Context
 	n      int
 	err    error
 	c      *Client
@@ -98,6 +101,15 @@ func (r *digestSourceReader) Read(buf []byte) (int, error) {
 	n, err := r.r.Read(buf)
 	r.n += n
 	if err != nil && err != io.EOF {
+		// The inactivity watchdog cancels with codes.Aborted as the
+		// cause; grpc surfaces the resulting context cancellation as
+		// codes.Canceled. Translate so retry.Do sees a retryable
+		// Aborted stall instead of a non-retryable Canceled that
+		// would abort the caller mid-read.
+		if cause := context.Cause(r.ctx); cause != nil && status.Code(cause) == codes.Aborted {
+			r.err = cause
+			return n, cause
+		}
 		r.err = err
 	}
 	return n, err
@@ -131,20 +143,33 @@ func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
 	// We need to cancel this context to close the stream when we are done reading
 	// or if an error occurs during setup, otherwise we leak the stream until the
 	// parent context (step context) is canceled.
-	ctx, cancel := context.WithCancel(ctx)
+	//
+	// Use cancelCause so the inactivity watchdog (started below) can set
+	// a distinct Aborted cause. Without it, the gRPC error surfaces as
+	// Canceled and retry.Do cannot tell a deliberate watchdog abort from
+	// an ordinary caller cancellation.
+	ctx, cancelCause := context.WithCancelCause(ctx)
+	cancel := func() { cancelCause(nil) }
 	r, err := bytestreamio.Open(ctx, bpb.NewByteStreamClient(s.c.casConn), s.c.resourceName(s.d))
 	if err != nil {
-		cancel()
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}
-	rd, err := s.c.newDecoder(r, s.d)
+	pr := s.c.startReadWatchdog(ctx, cancelCause, r, s.d, firstByteTimeout, stallTimeout)
+	rd, err := s.c.newDecoder(pr, s.d)
 	if err != nil {
 		cancel()
+		// If the watchdog tripped, surface the Aborted cause so retry
+		// logic upstream (if any) can distinguish it from a plain
+		// context cancellation.
+		if cause := context.Cause(ctx); cause != nil && status.Code(cause) == codes.Aborted {
+			s.c.m.ReadDone(0, cause)
+			return nil, cause
+		}
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}
-	return &digestSourceReader{r: rd, c: s.c, cancel: cancel}, err
+	return &digestSourceReader{r: rd, ctx: ctx, c: s.c, cancel: cancel}, err
 }
 
 func (s digestSource) String() string {

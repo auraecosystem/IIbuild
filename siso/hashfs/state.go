@@ -73,11 +73,12 @@ type Option struct {
 
 	FSMonitor FSMonitor
 
-	DataSource  DataSource
-	OutputLocal OutputLocalFunc
-	Ignore      IgnoreFunc
-	CogFS       *cogutil.Client
-	ArtFS       *artfsutil.Client
+	DataSource   DataSource
+	BatchFetcher BatchFetcher // optional; enables batch download in Flush
+	OutputLocal  OutputLocalFunc
+	Ignore       IgnoreFunc
+	CogFS        *cogutil.Client
+	ArtFS        *artfsutil.Client
 
 	SetStateLogger io.Writer // capture SetState log for test
 }
@@ -97,6 +98,12 @@ func (o *Option) RegisterFlags(flagSet *flag.FlagSet) {
 // DataSource is an interface to get digest source for digest and its name.
 type DataSource interface {
 	Source(context.Context, digest.Digest, string) digest.Source
+}
+
+// BatchFetcher fetches multiple blobs by digest in batched RPCs.
+// Used by Flush to batch-download output files instead of one RPC per file.
+type BatchFetcher interface {
+	GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, error)
 }
 
 const (
@@ -559,22 +566,22 @@ func (ies *initialEntryStates) initErr(ctx context.Context, es *entryState, err 
 // initStateEntry initializes es.{et,ftype,e} with ftime.
 // if ftime is zero, it doesn't exist on local disk.
 func (ies *initialEntryStates) initStateEntry(ctx context.Context, es *entryState, ftime time.Time) {
-	lready := make(chan bool, 1)
+	// Set downloadState at the end of the switch: non-nil for entries
+	// whose content is not on local disk yet (virtual), nil otherwise.
+	var virtual bool
 	entTime := time.Unix(0, es.ent.Id.ModTime)
 	switch {
 	case ftime.IsZero():
 		// local doesn't exist
 		es.et = entryNoLocal
-		lready <- true
+		virtual = true
 	case entTime.Before(ftime):
 		es.et = entryBeforeLocal
-		close(lready)
 	case entTime.Equal(ftime):
 		es.et = entryEqLocal
-		close(lready)
 	case entTime.After(ftime):
 		es.et = entryAfterLocal
-		lready <- true
+		virtual = true
 	}
 	mode := fs.FileMode(0644)
 	if es.ent.IsExecutable {
@@ -607,7 +614,14 @@ func (ies *initialEntryStates) initStateEntry(ctx context.Context, es *entryStat
 	if updatedTime.Before(entTime) {
 		updatedTime = entTime
 	}
-	es.e.lready = lready
+	if virtual {
+		es.e.lready = newVirtualLready()
+	} else {
+		// already local: closed chan so waiters fall through immediately
+		ch := make(chan bool)
+		close(ch)
+		es.e.lready = ch
+	}
 	es.e.size = entDigest.SizeBytes
 	es.e.mtime = entTime
 	es.e.mode = mode

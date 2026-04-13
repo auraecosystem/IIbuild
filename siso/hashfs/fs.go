@@ -668,14 +668,11 @@ func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, 
 	data := digest.FromBytes(fname, b)
 	fname = makeFullpath(root, fname)
 	span.SetAttr("fname", fname)
-	lready := make(chan bool, 1)
-	lready <- true
 	mode := fs.FileMode(0644)
 	if isExecutable {
 		mode |= 0111
 	}
 	e := &entry{
-		lready:      lready,
 		size:        data.Digest().SizeBytes,
 		mtime:       mtime,
 		mode:        mode,
@@ -687,6 +684,7 @@ func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, 
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
+	e.lready = newVirtualLready()
 	err := hfs.commitEntry(ctx, fname, e)
 	clog.Infof(ctx, "writefile %s x:%t mtime:%s: %v", fname, isExecutable, mtime, err)
 	return err
@@ -699,10 +697,7 @@ func (hfs *HashFS) Symlink(ctx context.Context, root, target, linkpath string, m
 	}
 	hfs.clean.Store(false)
 	linkfname := makeFullpath(root, linkpath)
-	lready := make(chan bool, 1)
-	lready <- true
 	e := &entry{
-		lready:      lready,
 		mtime:       mtime,
 		mode:        0644 | fs.ModeSymlink,
 		cmdhash:     cmdhash,
@@ -711,6 +706,7 @@ func (hfs *HashFS) Symlink(ctx context.Context, root, target, linkpath string, m
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
+	e.lready = newVirtualLready()
 	err := hfs.commitEntry(ctx, linkfname, e)
 	clog.Infof(ctx, "symlink @%s %s -> %s: %v", root, linkpath, target, err)
 	return err
@@ -743,10 +739,7 @@ func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.T
 	if !e.isSymlink() {
 		hfs.digester.compute(ctx, srcfname, e)
 	}
-	lready := make(chan bool, 1)
-	lready <- true
 	newEnt := &entry{
-		lready:   lready,
 		size:     e.size,
 		mtime:    mtime,
 		mode:     e.mode,
@@ -760,6 +753,7 @@ func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.T
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
+	newEnt.lready = newVirtualLready()
 	err = hfs.commitEntry(ctx, dstfname, newEnt)
 	clog.Infof(ctx, "copy %s to %s: %v", srcfname, dstfname, err)
 	return err
@@ -792,11 +786,7 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 			mtime = fi.ModTime()
 		}
 	}
-	lready := make(chan bool, 1)
-	lready <- true
-
 	e := &entry{
-		lready:      lready,
 		mtime:       mtime,
 		mode:        0644 | fs.ModeDir,
 		cmdhash:     cmdhash,
@@ -805,6 +795,7 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
+	e.lready = newVirtualLready()
 	ee, err := hfs.directory.store(ctx, dirname, e)
 	if err == nil {
 		hfs.digester.lazyCompute(ctx, dirname, ee)
@@ -838,12 +829,10 @@ func (hfs *HashFS) Remove(ctx context.Context, root, fname string) error {
 	}
 	hfs.clean.Store(false)
 	fname = makeFullpath(root, fname)
-	lready := make(chan bool, 1)
-	lready <- true
 	e := &entry{
-		lready: lready,
-		err:    fs.ErrNotExist,
+		err: fs.ErrNotExist,
 	}
+	e.lready = newVirtualLready()
 	_, err := hfs.directory.store(ctx, fname, e)
 	clog.Infof(ctx, "remove %s: %v", fname, err)
 	return err
@@ -861,12 +850,10 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 	if err == nil {
 		err = fs.ErrNotExist
 	}
-	lready := make(chan bool, 1)
-	lready <- true
 	e := &entry{
-		lready: lready,
-		err:    err,
+		err: err,
 	}
+	e.lready = newVirtualLready()
 	_, err = hfs.directory.store(ctx, name, e)
 	e.mu.Lock()
 	eErr := e.err
@@ -1228,14 +1215,7 @@ func (e UpdateEntry) String() string {
 // newEntryFromUpdate creates an entry from an UpdateEntry that has
 // a non-nil Entry (i.e. from remote execution, not local disk).
 func newEntryFromUpdate(ent UpdateEntry) *entry {
-	lready := make(chan bool, 1)
-	if ent.IsLocal {
-		close(lready)
-	} else {
-		lready <- true
-	}
 	e := &entry{
-		lready:      lready,
 		mtime:       ent.ModTime,
 		mode:        ent.Mode,
 		cmdhash:     ent.CmdHash,
@@ -1243,6 +1223,9 @@ func newEntryFromUpdate(ent UpdateEntry) *entry {
 		action:      ent.Action,
 		updatedTime: ent.UpdatedTime,
 		isChanged:   ent.IsChanged,
+	}
+	if !ent.IsLocal {
+		e.lready = newVirtualLready()
 	}
 	switch {
 	case !ent.Entry.Data.IsZero():
@@ -1553,12 +1536,34 @@ func (hfs *HashFS) NeedFlush(ctx context.Context, workspaceRoot, fname string) b
 }
 
 // Flush flushes cached information for files under workspaceRoot to local disk.
+type pendingFlush struct {
+	fname string
+	e     *entry
+}
+
 func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []string) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	ctx, span := trace.NewSpan(ctx, "flush")
 	defer span.Close(nil)
-	eg, ctx := errgroup.WithContext(ctx)
+
+	// Phase 1 is non-blocking: for each file either (a) the entry is
+	// already local -> handle mtime sync inline and move on, (b) this
+	// caller wins the CAS and becomes the downloader -> add to
+	// pending, or (c) another caller is already downloading -> record
+	// as a waiter to wait on LATER (after our own downloads finish).
+	//
+	// The key property: in case (c), we do NOT block. Blocking here
+	// would hold our own Phase-1 claims while waiting for a peer's
+	// close, which can cycle if the peer is symmetrically waiting on
+	// one of our claims (deadlock observed on concurrent Flushes that
+	// share virtual entries visited in different orders).
+	type waiter struct {
+		fname string
+		e     *entry
+	}
+	var pending []pendingFlush
+	var waiters []waiter
 	for _, file := range files {
 		fname := makeFullpath(workspaceRoot, file)
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
@@ -1566,69 +1571,238 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []stri
 			// If it doesn't exist in memory, just use local disk as is.
 			continue
 		}
+		// Non-blocking claim via lready chan.
+		//   - already-local (closed chan): receive returns ok=false → handleLocalReady
+		//   - virtual, token available: receive gets `true` → we're the downloader
+		//   - virtual, token consumed: select picks default → defer to waiters
+		// Crucially we never BLOCK here holding anything. That was the
+		// Phase-1 deadlock pre-sort/dedupe era: two Flushes visiting the
+		// same pair of entries in opposite orders could each hold a
+		// consumed-but-not-closed token the other was waiting on.
 		select {
-		case need := <-e.lready:
-			if !need {
-				// need=false means file is already downloaded,
-				// or entry was constructed from local disk.
-				if log.V(1) {
-					clog.Infof(ctx, "flush %s local ready", fname)
-				}
-				e.mu.Lock()
-				if e.mtimeUpdated && !e.isSymlink() {
-					// mtime was updated after entry sets mtime from the local disk.
-					// Don't update mtime for symlink,
-					// since os.Chtimes updates the mtime of target
-					// and it makes the target invalidated
-					// in .siso_fs_state since mtime doesn't match.
-					err := hfs.OS.Chtimes(ctx, fname, time.Time{}, e.mtime)
-					if errors.Is(err, fs.ErrNotExist) {
-						e.mu.Unlock()
-						return fmt.Errorf("flush %s local-ready: %w", fname, err)
-					}
-					clog.Infof(ctx, "flush %s local ready mtime update: %v", fname, err)
-					if err == nil {
-						e.mtimeUpdated = false
-					}
-				}
-				err := e.err
-				e.mu.Unlock()
-				if errors.Is(err, fs.ErrNotExist) || errors.Is(err, errNotRegular) {
-					clog.Warningf(ctx, "flush %s local-ready: %v", fname, err)
-					continue
-				}
-				if err != nil {
-					return fmt.Errorf("flush %s local-ready: %w", fname, err)
+		case need, ok := <-e.lready:
+			if !ok {
+				// chan closed: already-local (or a peer finished).
+				// handleLocalReady reads e.err and translates errors.
+				if err := hfs.handleLocalReady(ctx, fname, e); err != nil {
+					return err
 				}
 				continue
 			}
-		case <-ctx.Done():
-			return fmt.Errorf("flush wait local-ready %s: %w", fname, context.Cause(ctx))
+			if !need {
+				continue
+			}
+			// We got the token: we're the downloader.
+			hfs.digester.compute(ctx, fname, e)
+			pending = append(pending, pendingFlush{fname: fname, e: e})
+		default:
+			// Token consumed by a peer; defer waiting to Phase 4.
+			waiters = append(waiters, waiter{fname: fname, e: e})
 		}
-		hfs.digester.compute(ctx, fname, e)
-		ctx, done, err := FlushSemaphore.WaitAcquire(ctx)
-		if err != nil {
-			// flush failed, so may need to flush again.
+	}
+
+	eg, egCtx := errgroup.WithContext(ctx)
+	if hfs.opt.BatchFetcher != nil && len(pending) > 1 {
+		hfs.pipelinedBatchFlush(egCtx, eg, pending)
+	} else {
+		for _, p := range pending {
+			hfs.spawnFlush(egCtx, eg, p)
+		}
+	}
+
+	// Phase 4 interleaved: spawn peer-waits into the same errgroup so
+	// they run concurrent with own fetches+writes. No retry-via-waiter:
+	// if a peer's download fails, the waiter reads e.err and propagates.
+	for _, w := range waiters {
+		w := w
+		eg.Go(func() error {
 			select {
-			case e.lready <- true:
-			default:
+			case <-w.e.lready:
+				// handleLocalReady reads e.err; peer sets e.err on fail.
+				return hfs.handleLocalReady(egCtx, w.fname, w.e)
+			case <-egCtx.Done():
+				return context.Cause(egCtx)
 			}
-			return fmt.Errorf("flush semaphore %s: %w", fname, err)
-		}
-		eg.Go(func() (err error) {
-			defer func() { done(err) }()
-			err = e.flush(ctx, fname, hfs.OS, max(e.d.FetchTimeout(), hfs.opt.MinFlushTimeout))
-			// flush should not fail with cas not found error.
-			// but if it failed, current recorded digest should
-			// be wrong, so should delete from the hashfs.
-			if code := status.Code(err); code == codes.NotFound {
-				clog.Warningf(ctx, "flush failed. delete %s from hashfs: %v", fname, err)
-				hfs.directory.delete(ctx, fname)
-			}
-			return err
 		})
 	}
+
 	return eg.Wait()
+}
+
+// handleLocalReady runs the already-local handling: syncs mtime to
+// disk if needed and translates entry errors. Called from Phase 1
+// when the entry has no downloadState (never virtual or completed),
+// and from Phase 4 after a peer's download completes.
+func (hfs *HashFS) handleLocalReady(ctx context.Context, fname string, e *entry) error {
+	if log.V(1) {
+		clog.Infof(ctx, "flush %s local ready", fname)
+	}
+	e.mu.Lock()
+	if e.mtimeUpdated && !e.isSymlink() {
+		// mtime was updated after entry sets mtime from the local disk.
+		// Don't update mtime for symlink, since os.Chtimes updates the
+		// mtime of target and it makes the target invalidated in
+		// .siso_fs_state since mtime doesn't match.
+		cerr := hfs.OS.Chtimes(ctx, fname, time.Time{}, e.mtime)
+		if errors.Is(cerr, fs.ErrNotExist) {
+			e.mu.Unlock()
+			return fmt.Errorf("flush %s local-ready: %w", fname, cerr)
+		}
+		clog.Infof(ctx, "flush %s local ready mtime update: %v", fname, cerr)
+		if cerr == nil {
+			e.mtimeUpdated = false
+		}
+	}
+	eerr := e.err
+	e.mu.Unlock()
+	if errors.Is(eerr, fs.ErrNotExist) || errors.Is(eerr, errNotRegular) {
+		clog.Warningf(ctx, "flush %s local-ready: %v", fname, eerr)
+		return nil
+	}
+	if eerr != nil {
+		return fmt.Errorf("flush %s local-ready: %w", fname, eerr)
+	}
+	return nil
+}
+
+// spawnFlush acquires FlushSemaphore and spawns a flush goroutine for p.
+func (hfs *HashFS) spawnFlush(ctx context.Context, eg *errgroup.Group, p pendingFlush) {
+	ctx, done, err := FlushSemaphore.WaitAcquire(ctx)
+	if err != nil {
+		// Semaphore acquire failed before we could run the download.
+		// Record the error on the entry and close lready so any
+		// waiters wake and propagate the error.
+		p.e.mu.Lock()
+		if p.e.err == nil {
+			p.e.err = err
+		}
+		p.e.mu.Unlock()
+		close(p.e.lready)
+		eg.Go(func() error {
+			return fmt.Errorf("flush semaphore %s: %w", p.fname, err)
+		})
+		return
+	}
+	eg.Go(func() (err error) {
+		defer func() { done(err) }()
+		err = p.e.flush(ctx, p.fname, hfs.OS, max(p.e.d.FetchTimeout(), hfs.opt.MinFlushTimeout))
+		// flush should not fail with cas not found error.
+		// but if it failed, current recorded digest should
+		// be wrong, so should delete from the hashfs.
+		if code := status.Code(err); code == codes.NotFound {
+			clog.Warningf(ctx, "flush failed. delete %s from hashfs: %v", p.fname, err)
+			hfs.directory.delete(ctx, p.fname)
+		}
+		return err
+	})
+}
+
+// pipelinedBatchFlush groups pending entries into sub-batches by digest,
+// then fetches and writes each sub-batch concurrently. This pipelines
+// network I/O (batch fetch) with disk I/O (file write), and keeps peak
+// memory to one sub-batch (~10MB) instead of all outputs at once.
+//
+// Entries with zero/empty digests or digests too large for batching
+// are written immediately without batch fetch (per-file fallback).
+func (hfs *HashFS) pipelinedBatchFlush(ctx context.Context, eg *errgroup.Group, pending []pendingFlush) {
+	ctx, span := trace.NewSpan(ctx, "flush-batch-fetch")
+	defer span.Close(nil)
+
+	// Group entries by digest for dedup and sub-batch assignment.
+	// Each sub-batch targets ~10MB of response data (one BatchReadBlobs RPC).
+	const subBatchBytes int64 = 10 * 1024 * 1024
+
+	type subBatch struct {
+		digests []digest.Digest
+		entries []pendingFlush // entries in this sub-batch
+	}
+
+	digestToEntries := make(map[digest.Digest][]pendingFlush)
+	var batchableDigests []digest.Digest
+	var batchableSize int64
+	var unbatched []pendingFlush
+
+	for _, p := range pending {
+		d := p.e.digest()
+		if d.IsZero() || d.SizeBytes == 0 {
+			unbatched = append(unbatched, p)
+			continue
+		}
+		if _, seen := digestToEntries[d]; !seen {
+			batchableDigests = append(batchableDigests, d)
+			batchableSize += d.SizeBytes
+		}
+		digestToEntries[d] = append(digestToEntries[d], p)
+	}
+
+	span.SetAttr("total_digests", len(batchableDigests))
+	span.SetAttr("total_bytes", batchableSize)
+	span.SetAttr("unbatched", len(unbatched))
+
+	// Spawn writes for unbatched entries immediately (no batch fetch).
+	for _, p := range unbatched {
+		hfs.spawnFlush(ctx, eg, p)
+	}
+
+	if len(batchableDigests) == 0 {
+		return
+	}
+
+	// Split digests into sub-batches by cumulative size.
+	var batches []subBatch
+	var cur subBatch
+	var curSize int64
+	for _, d := range batchableDigests {
+		if curSize+d.SizeBytes > subBatchBytes && len(cur.digests) > 0 {
+			batches = append(batches, cur)
+			cur = subBatch{}
+			curSize = 0
+		}
+		cur.digests = append(cur.digests, d)
+		cur.entries = append(cur.entries, digestToEntries[d]...)
+		curSize += d.SizeBytes
+	}
+	if len(cur.digests) > 0 {
+		batches = append(batches, cur)
+	}
+
+	clog.Infof(ctx, "flush batch-fetch: %d digests in %d sub-batches, %d unbatched",
+		len(batchableDigests), len(batches), len(unbatched))
+	span.SetAttr("sub_batches", len(batches))
+
+	// Process sub-batches concurrently: fetch then write.
+	// Each sub-batch goroutine fetches ~10MB, sets e.buf, spawns writes.
+	var batchWg sync.WaitGroup
+	for _, batch := range batches {
+		batchWg.Add(1)
+		go func(batch subBatch) {
+			defer batchWg.Done()
+
+			contents, err := hfs.opt.BatchFetcher.GetMulti(ctx, batch.digests)
+			if err != nil {
+				clog.Warningf(ctx, "flush batch-fetch failed (%d digests): %v", len(batch.digests), err)
+				// Fall through: entries without e.buf use per-file download.
+			}
+
+			// Set e.buf for successfully fetched entries.
+			if contents != nil {
+				for _, p := range batch.entries {
+					d := p.e.digest()
+					if data, ok := contents[d]; ok {
+						p.e.mu.Lock()
+						p.e.buf = data
+						p.e.mu.Unlock()
+					}
+				}
+			}
+
+			// Spawn write goroutines immediately.
+			for _, p := range batch.entries {
+				hfs.spawnFlush(ctx, eg, p)
+			}
+		}(batch)
+	}
+	batchWg.Wait()
 }
 
 // Refresh refreshes cached file entries.

@@ -18,6 +18,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
@@ -26,6 +27,7 @@ import (
 	"github.com/klauspost/compress/zstd"
 	xsemaphore "golang.org/x/sync/semaphore"
 	bpb "google.golang.org/genproto/googleapis/bytestream"
+	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
@@ -218,6 +220,213 @@ func (c *Client) getWithBatchReadBlobs(ctx context.Context, d digest.Digest, nam
 	return resp.Responses[0].Data, nil
 }
 
+// GetMulti fetches multiple blobs in batched BatchReadBlobs RPCs.
+// Blobs too large for batch (>= byteLimit) are silently skipped; the
+// caller should fall back to per-file download for those.
+// Returns partial results on per-blob or per-batch errors.
+func (c *Client) GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, error) {
+	if c == nil {
+		return nil, fmt.Errorf("reapi is not configured")
+	}
+	ctx, span := trace.NewSpan(ctx, "reapi-get-multi")
+	defer span.Close(nil)
+	span.SetAttr("digests", len(digests))
+
+	byteLimit := int64(defaultBatchUpdateByteLimit)
+	if max := c.capabilities.GetCacheCapabilities().GetMaxBatchTotalSizeBytes(); max > 0 {
+		byteLimit = max
+	}
+
+	// Only batch small blobs. Large ones are left for the caller to handle.
+	smalls, _ := separateBlobs(c.opt.Instance, digests, byteLimit)
+	if len(smalls) == 0 {
+		return nil, nil
+	}
+
+	// Use server's max_batch_total_size_bytes as the response size limit.
+	// This is safe because we also set MaxCallRecvMsgSize on the RPC.
+	responseLimit := byteLimit
+	if responseLimit < int64(defaultBatchUpdateByteLimit) {
+		responseLimit = int64(defaultBatchUpdateByteLimit)
+	}
+	batches := createBatchReadBlobsRequests(c.opt.Instance, smalls, responseLimit)
+
+	clog.Infof(ctx, "GetMulti: %d digests -> %d small -> %d batches (byteLimit=%d)", len(digests), len(smalls), len(batches), byteLimit)
+	// Allow gRPC responses up to the server's batch limit + overhead.
+	maxRecv := grpc.MaxCallRecvMsgSize(int(byteLimit) + 1024*1024)
+
+	result := make(map[digest.Digest][]byte, len(smalls))
+	var mu sync.Mutex
+	casClient := rpb.NewContentAddressableStorageClient(c.casConn)
+
+	// Fetch batches in parallel.
+	var wg sync.WaitGroup
+	for i, batch := range batches {
+		wg.Add(1)
+		go func(i int, batch *rpb.BatchReadBlobsRequest) {
+			defer wg.Done()
+			batchStart := time.Now()
+			var resp *rpb.BatchReadBlobsResponse
+			err := retry.Do(ctx, func() error {
+				var err error
+				resp, err = casClient.BatchReadBlobs(ctx, batch, maxRecv)
+				return err
+			})
+			if err != nil {
+				clog.Warningf(ctx, "GetMulti batch %d/%d failed (%d digests, %s): %v", i+1, len(batches), len(batch.Digests), time.Since(batchStart), err)
+				return
+			}
+			clog.Infof(ctx, "GetMulti batch %d/%d: %d digests in %s", i+1, len(batches), len(batch.Digests), time.Since(batchStart))
+			for _, r := range resp.Responses {
+				d := digest.FromProto(r.Digest)
+				st := status.FromProto(r.GetStatus())
+				if st.Code() != codes.OK {
+					clog.Warningf(ctx, "GetMulti blob %s: %v", d, st.Err())
+					continue
+				}
+				if int64(len(r.Data)) != d.SizeBytes {
+					clog.Warningf(ctx, "GetMulti blob %s: size mismatch got=%d", d, len(r.Data))
+					continue
+				}
+				mu.Lock()
+				result[d] = r.Data
+				mu.Unlock()
+				c.m.ReadDone(len(r.Data), nil)
+			}
+		}(i, batch)
+	}
+	wg.Wait()
+	span.SetAttr("fetched", len(result))
+	return result, nil
+}
+
+// createBatchReadBlobsRequests splits digests into BatchReadBlobs sub-requests.
+// The response contains the actual blob data, so we limit by estimated
+// response size (sum of SizeBytes) to stay within gRPC max receive message
+// size (4MB default).
+func createBatchReadBlobsRequests(instance string, digests []digest.Digest, responseLimit int64) []*rpb.BatchReadBlobsRequest {
+	var batches []*rpb.BatchReadBlobsRequest
+
+	var currentDigests []*rpb.Digest
+	var currentResponseSize int64
+
+	for _, d := range digests {
+		if len(currentDigests) >= batchBlobUploadLimit || (currentResponseSize+d.SizeBytes > responseLimit && len(currentDigests) > 0) {
+			batches = append(batches, &rpb.BatchReadBlobsRequest{
+				InstanceName: instance,
+				Digests:      currentDigests,
+			})
+			currentDigests = nil
+			currentResponseSize = 0
+		}
+		currentDigests = append(currentDigests, d.Proto())
+		currentResponseSize += d.SizeBytes
+	}
+	if len(currentDigests) > 0 {
+		batches = append(batches, &rpb.BatchReadBlobsRequest{
+			InstanceName: instance,
+			Digests:      currentDigests,
+		})
+	}
+	return batches
+}
+
+// Watchdog budgets for a single ByteStream.Read attempt. If no bytes
+// are observed on the reader within the applicable budget, the
+// attempt's context is cancelled with codes.Aborted so retry.Do opens
+// a new stream, typically on a different subchannel. Without this, a
+// wedged stream can hold up the build for the full 10-minute per-blob
+// caller deadline (digest.ContextWithTimeout).
+//
+// The two budgets cover different failure modes:
+//
+//   - firstByteTimeout: time from arm to the first byte. A healthy
+//     GFE returns the first byte well under a second; 5s is
+//     conservative for a build where starting a download is on the
+//     critical path.
+//   - stallTimeout: inter-byte gap once the stream is flowing. Larger
+//     than firstByteTimeout because legitimate pauses (congestion,
+//     peer GC) can exceed a few seconds on a live stream.
+//
+// Observed on chrome cache-warm: ~0.02% of ByteStream.Reads stall past
+// 120s on a single-IP DNS moment, stopping pipeline progress.
+const (
+	firstByteTimeout = 5 * time.Second
+	stallTimeout     = 15 * time.Second
+)
+
+// progressReader counts bytes read through it. atomic.Int64 is enough;
+// the watchdog only compares snapshots, not individual Read results.
+type progressReader struct {
+	r     io.Reader
+	bytes atomic.Int64
+}
+
+func (pr *progressReader) Read(p []byte) (int, error) {
+	n, err := pr.r.Read(p)
+	if n > 0 {
+		pr.bytes.Add(int64(n))
+	}
+	return n, err
+}
+
+// startReadWatchdog wraps r with an inactivity watchdog that arms
+// immediately. It covers two failure modes with distinct budgets:
+//
+//  1. Pre-first-byte: if no byte is observed within firstByteBudget,
+//     fire. One tick is enough because the baseline is unambiguous
+//     (bytes = 0).
+//  2. Mid-stream: once at least one byte has flowed, fire when two
+//     consecutive polls spaced by stallBudget see the same byte
+//     count.
+//
+// On fire, the attempt's ctx is cancelled with codes.Aborted, which
+// retriableError treats as retryable. If the StatsHandler exposes
+// AddEvent, the event is counted.
+//
+// firstByteBudget and stallBudget are parameters (not the package
+// constants) so tests can run the watchdog in sub-second time without
+// touching shared state. Production callers pass firstByteTimeout and
+// stallTimeout.
+//
+// Returns the wrapped reader; the caller must ensure the watchdog
+// goroutine can exit by cancelling ctx after Read completes.
+func (c *Client) startReadWatchdog(ctx context.Context, cancelCause context.CancelCauseFunc, r io.Reader, d digest.Digest, firstByteBudget, stallBudget time.Duration) *progressReader {
+	pr := &progressReader{r: r}
+	go func() {
+		var prevBytes int64
+		for {
+			// While we have not seen any bytes yet, use the tighter
+			// first-byte budget; once bytes have started flowing, fall
+			// back to the larger stall budget for inter-byte gaps.
+			wait := stallBudget
+			if prevBytes == 0 {
+				wait = firstByteBudget
+			}
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(wait):
+			}
+			b := pr.bytes.Load()
+			if b == prevBytes {
+				var msg string
+				if b == 0 {
+					msg = fmt.Sprintf("ByteStream.Read %s stalled: no first byte in %s",
+						d, firstByteBudget)
+				} else {
+					msg = fmt.Sprintf("ByteStream.Read %s stalled: no bytes in %s (bytes=%d of %d)",
+						d, stallBudget, b, d.SizeBytes)
+				}
+				cancelCause(status.Error(codes.Aborted, msg))
+				return
+			}
+			prevBytes = b
+		}
+	}()
+	return pr
+}
+
 // getWithByteStream fetches the content of blob using the ByteStream API
 func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name string) ([]byte, error) {
 	started := time.Now()
@@ -227,14 +436,23 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 	}
 	buf := make([]byte, d.SizeBytes)
 	err := retry.Do(ctx, func() error {
+		// Per-blob caller timeout (10 min minimum, scaled by size).
 		ctx, cancel := digest.ContextWithTimeout(ctx, d)
 		defer cancel()
+		// Layer an inactivity watchdog on top. When the watchdog fires
+		// it cancels with codes.Aborted; retriableError treats Aborted
+		// as retryable, so retry.Do opens a fresh stream.
+		ctx, cancelCause := context.WithCancelCause(ctx)
+		defer cancelCause(nil)
+
 		r, err := bytestreamio.Open(ctx, bpb.NewByteStreamClient(c.casConn), resourceName)
 		if err != nil {
 			c.m.ReadDone(0, err)
 			return err
 		}
-		rd, err := c.newDecoder(r, d)
+		pr := c.startReadWatchdog(ctx, cancelCause, r, d, firstByteTimeout, stallTimeout)
+
+		rd, err := c.newDecoder(pr, d)
 		if err != nil {
 			c.m.ReadDone(0, err)
 			return err
@@ -243,6 +461,12 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 		n, err := io.ReadFull(rd, buf)
 		c.m.ReadDone(n, err)
 		if err != nil {
+			// If the watchdog tripped, the gRPC error surfaces as
+			// Canceled but the real cause is the Aborted we set.
+			// Replace so retry.Do sees Aborted and retries.
+			if cause := context.Cause(ctx); cause != nil && status.Code(cause) == codes.Aborted {
+				return cause
+			}
 			return err
 		}
 		// Drain any remaining data + EOF from the stream so grpc

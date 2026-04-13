@@ -33,10 +33,25 @@ import (
 //   - file: directory is nil and target is "". d may be zero
 //     (if digest has not been calculated yet).
 type entry struct {
-	// lready represents whether it is ready to use local file.
-	// true - need to download contents.
-	// block - download is in progress.
-	// closed/false - file is already downloaded.
+	// lready coordinates concurrent Flush callers racing to download
+	// the bytes of a virtual entry.
+	//
+	//   - For already-local entries (never virtual): lready is a closed
+	//     channel. Any receive returns immediately with ok=false.
+	//   - For virtual entries: lready is a buffered chan with one `true`
+	//     value sent at creation time. The first Flush to `<-e.lready`
+	//     consumes the token and becomes the downloader. Losers find
+	//     the chan empty (no value, not closed) and can detect this with
+	//     a non-blocking `select { case <-e.lready: ... default: ... }`
+	//     to avoid Phase-1 deadlock on entries visited in different
+	//     orders by concurrent Flush callers. Losers defer waiting to
+	//     Phase 4 and block on a plain `<-e.lready`.
+	//   - On download success: downloader closes lready. Waiters see
+	//     ok=false and proceed to handleLocalReady.
+	//   - On download failure: downloader sets e.err (under e.mu) and
+	//     closes lready. Waiters see ok=false, check e.err, propagate.
+	//     No retry-via-waiter: transient errors are handled by retry.Do
+	//     inside flushRegularFile; permanent errors are propagated.
 	lready chan bool
 
 	err  error
@@ -82,12 +97,21 @@ type entry struct {
 	directory *directory
 }
 
+// newLocalEntry returns an entry representing a file that is already
+// on local disk. Its lready is a closed channel so any `<-e.lready`
+// returns immediately with ok=false, signalling "ready to use local".
 func newLocalEntry() *entry {
 	lready := make(chan bool)
 	close(lready)
-	return &entry{
-		lready: lready,
-	}
+	return &entry{lready: lready}
+}
+
+// newVirtualLready returns a buffered chan that Flush's Phase 1 uses
+// to claim download responsibility via a non-blocking receive.
+func newVirtualLready() chan bool {
+	ch := make(chan bool, 1)
+	ch <- true
+	return ch
 }
 
 func (e *entry) String() string {
@@ -361,16 +385,21 @@ func (e *entry) isSymlink() bool {
 func (e *entry) flush(ctx context.Context, fname string, osfs *osfs.OSFS, timeout time.Duration) (retErr error) {
 	defer func() {
 		if retErr != nil {
-			// flush failed, so may need to flush again.
+			// Flush failed. retry.Do inside flushRegularFile already
+			// handled transient errors; by the time we're here the
+			// error is permanent for this build session. Record it
+			// on the entry so any waiter reads it.
 			clog.Warningf(ctx, "failed to flush %s: %v", fname, retErr)
-			select {
-			case e.lready <- true:
-			default:
+			e.mu.Lock()
+			if e.err == nil {
+				e.err = retErr
 			}
-			return
+			e.mu.Unlock()
 		}
-		// flush successfully completed.
-		// no need to flush again.
+		// Close lready whether success or failure. Waiters interpret
+		// closed chan + e.err to decide propagate-vs-proceed. Phase 1's
+		// non-blocking receive guarantees only one caller becomes the
+		// downloader per virtual-entry lifecycle, so close() is safe.
 		close(e.lready)
 	}()
 
@@ -512,6 +541,7 @@ func (e *entry) flushRegularFile(ctx context.Context, fname string, osfs *osfs.O
 		removeBeforeWrite()
 		clog.Infof(ctx, "flush %s from embedded buf", fname)
 		err = osfs.WriteFile(ctx, fname, e.buf, e.mode)
+		e.buf = nil // release memory after write
 	case d.IsZero():
 		return fmt.Errorf("no data: retrieve %s: ", fname)
 	case removeReason == "" && e.isSourceFile(osfs, fname):

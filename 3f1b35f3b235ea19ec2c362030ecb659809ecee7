@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cef0a7bf_65776a14",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 675,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-13T06:46:56Z",
+      "side": 1,
+      "message": "https://go.dev/blog/loopvar-preview ?",
+      "parentUuid": "b23b6821_c3fa447c",
+      "range": {
+        "startLine": 675,
+        "startChar": 9,
+        "endLine": 675,
+        "endChar": 13
+      },
+      "revId": "3f1b35f3b235ea19ec2c362030ecb659809ecee7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "aa61489f_8cf38c85",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-04-13T03:04:09Z",
       "side": 1,
       "message": "Add?",
+      "range": {
+        "startLine": 685,
+        "startChar": 6,
+        "endLine": 685,
+        "endChar": 8
+      },
+      "revId": "3f1b35f3b235ea19ec2c362030ecb659809ecee7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9fa1c156_a57f7665",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 685,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-13T06:46:56Z",
+      "side": 1,
+      "message": "https://pkg.go.dev/sync#WaitGroup.Go",
+      "parentUuid": "aa61489f_8cf38c85",
       "range": {
         "startLine": 685,
         "startChar": 6,
@@ -72,6 +120,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "9db934c0_dc52ba34",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 728,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-13T06:46:56Z",
+      "side": 1,
+      "message": "could you give corner cases to be tested?",
+      "parentUuid": "d831373f_4fef5d85",
+      "range": {
+        "startLine": 728,
+        "startChar": 5,
+        "endLine": 728,
+        "endChar": 35
+      },
+      "revId": "3f1b35f3b235ea19ec2c362030ecb659809ecee7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "de70861f_ee2f0170",
         "filename": "siso/reapi/cas.go",
         "patchSetId": 1
@@ -83,6 +155,30 @@
       "writtenOn": "2026-04-13T03:04:09Z",
       "side": 1,
       "message": "hmm, I don\u0027t understand this fallthrough, so when len(reqs) \u003d\u003d batchBlobUploadLimit, it would unconditionally execute the code block that is meant for \"byteLimit \u003e 0 \u0026\u0026 nextSize \u003e byteLimit\"? Why? And it ends up creating a request with len(reqs) - 1, which throws away the last element?",
+      "range": {
+        "startLine": 738,
+        "startChar": 0,
+        "endLine": 749,
+        "endChar": 54
+      },
+      "revId": "3f1b35f3b235ea19ec2c362030ecb659809ecee7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "931577af_f16572c9",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 749,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-13T06:46:56Z",
+      "side": 1,
+      "message": "it sends request when\n - number of blobs exceeds batchBlobUploadLimit\nor\n - sizes of reqeust exceeds byteLimit.",
+      "parentUuid": "de70861f_ee2f0170",
       "range": {
         "startLine": 738,
         "startChar": 0,

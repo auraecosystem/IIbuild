@@ -1,0 +1,84 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bf53a6b2_525c4b92",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-13T02:43:00Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Spellchecker: \"intialization\" is a possible misspelling of \"initialization\".\n\nTo bypass Spellc...\n\n\"intialization\" is a possible misspelling of \"initialization\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER",
+      "range": {
+        "startLine": 9,
+        "startChar": 45,
+        "endLine": 9,
+        "endChar": 58
+      },
+      "revId": "3b5fcbe3e8b83b3d9310fc61f1202802202e6f55",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2eed5419_fcda952a",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-13T02:43:00Z",
+      "side": 1,
+      "message": "`CheckManifest` seems to be only called by `rebuildManifest`, which catches `ErrNoTarget` internally (at line ~184-187), logs it, and returns nil.\n\nCan `errors.Is(err, build.ErrNoTarget)` in `CheckManifest` ever be true then?",
+      "revId": "3b5fcbe3e8b83b3d9310fc61f1202802202e6f55",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bf8c9420_14ed8819",
+        "filename": "siso/o11y/trace/trace.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 143,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-13T02:43:00Z",
+      "side": 1,
+      "message": "`Start()`, `Stop()`, and `Record()` all read/write `te.q`, `te.quit`, `te.done` without locking.\n\nFor example, the double-call of `Stop()` (once from `defer b.tracer.Stop()` in builder.go, once from `Close()`) is safe only because the second call sees `te.quit \u003d\u003d nil`. But if `Start()` or `Record()` ever run concurrently with `Stop()`, there\u0027s a data race.\n\n`Stop()` is only called from `defer` in `Builder.Build()` and then again from `Close()`. `Record()` is called during build step execution. Since `Stop()` runs after `Build()` returns, and build steps should be done by then, the race is unlikely in practice. It\u0027s more of a latent API-level fragility than an active bug.\n\nDon\u0027t know if you want to fix it or think it\u0027s acceptable risk.",
+      "revId": "3b5fcbe3e8b83b3d9310fc61f1202802202e6f55",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bc6caa93_03b17b0e",
+        "filename": "siso/o11y/trace/trace.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 560,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-13T02:43:00Z",
+      "side": 1,
+      "message": "`Record()` sends unconditionally to `te.q`.\n\nThe new `Stop()` method sets `te.q \u003d nil` after draining. If any goroutine calls `Record` after `Stop()` fires, this panics with a send-on-nil-channel. Previously `Stop` was only called as part of `Close()` at the very end; the new split widens the window.\n\nYou could add a nil guard at the top of Record:\n\n```go\nfunc (te *Tracer) Record(events []Event) {\n    if te \u003d\u003d nil || te.q \u003d\u003d nil {\n        return\n    }\n    ...\n}\n```\n\nBut even with this, I think there\u0027s a TOCTOU race between checking `te.q` and sending to it - maybe a mutex or atomic would be needed for full safety?",
+      "range": {
+        "startLine": 558,
+        "startChar": 0,
+        "endLine": 560,
+        "endChar": 2
+      },
+      "revId": "3b5fcbe3e8b83b3d9310fc61f1202802202e6f55",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

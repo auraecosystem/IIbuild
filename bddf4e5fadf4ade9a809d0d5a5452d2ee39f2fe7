@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d2b90d52_03aa255a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-13T08:45:38Z",
+      "side": 1,
+      "message": "It is NOT acceptable infra failure to have local fallback. We don\u0027t need this flag, because the only valid value for this flag would be zero.",
+      "revId": "bddf4e5fadf4ade9a809d0d5a5452d2ee39f2fe7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -70,6 +70,23 @@
       "parentUuid": "761d53b3_4c37ed5b",
       "revId": "bddf4e5fadf4ade9a809d0d5a5452d2ee39f2fe7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5598c182_49f71909",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-13T11:40:32Z",
+      "side": 1,
+      "message": "As discussed, if you think that this is the best way to get local fallbacks removed, I trust you and will leave it in your responsibility.\n\nI will personally remove this flag and any code related to local fallback on June 30, 2026, no matter who or what then still relies on this.",
+      "revId": "bddf4e5fadf4ade9a809d0d5a5452d2ee39f2fe7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -16,6 +16,23 @@
       "message": "go.work should not be committed\n\nhttps://go.dev/ref/mod#workspaces\n\u003e It is generally inadvisable to commit go.work files into version control systems",
       "revId": "875d77d78ccba8ee092a1ddf095239f0ae17416f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c038a903_c6965616",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-13T03:27:22Z",
+      "side": 1,
+      "message": "I don\u0027t have strong objection, but better to explain why the reasons of promblem in \nhttps://go.dev/ref/mod#go-work-file\nare not applied to this repository?",
+      "revId": "875d77d78ccba8ee092a1ddf095239f0ae17416f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

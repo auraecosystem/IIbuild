@@ -52,6 +52,24 @@
       "parentUuid": "4e35b843_86dfa5b1",
       "revId": "8b1dde15d19cff1f68efe2aa11df0681da4f759f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f037dfe7_1bb353fd",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-13T06:39:43Z",
+      "side": 1,
+      "message": "If there is `exec simulated` flag or something, the data consumer can decided what to do with the data.",
+      "parentUuid": "c10616c6_eeafe798",
+      "revId": "8b1dde15d19cff1f68efe2aa11df0681da4f759f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

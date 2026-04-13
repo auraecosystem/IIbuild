@@ -34,6 +34,24 @@
       "parentUuid": "d2b90d52_03aa255a",
       "revId": "bddf4e5fadf4ade9a809d0d5a5452d2ee39f2fe7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "761d53b3_4c37ed5b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-13T09:02:06Z",
+      "side": 1,
+      "message": "I agree that we should disable local fallback. We chatted offline last week that this approach will allow us to gradually reduce the local fallback gradually (and make it zero eventually).\n\nI will query how often local fallbacks are happening at this moment to understand the situation.",
+      "parentUuid": "0e035382_be9feca5",
+      "revId": "bddf4e5fadf4ade9a809d0d5a5452d2ee39f2fe7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

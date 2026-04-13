@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5574c73f_fe5fd096",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 272,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-13T11:08:03Z",
+      "side": 1,
+      "message": "Wrap the error to provide context since this is called in multiple places?",
+      "range": {
+        "startLine": 272,
+        "startChar": 17,
+        "endLine": 272,
+        "endChar": 20
+      },
+      "revId": "cf9054cc28b75bdf07ee1a990067ab53377b3a93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5dbc1023_1d927242",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 277,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-13T11:08:03Z",
+      "side": 1,
+      "message": "And also I noticed that this code is repeated at least 3 times, does it make sense to extract it to a helper function? Like collectDepLibs?",
+      "range": {
+        "startLine": 269,
+        "startChar": 0,
+        "endLine": 277,
+        "endChar": 4
+      },
+      "revId": "cf9054cc28b75bdf07ee1a990067ab53377b3a93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4f72209a_fc592430",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 380,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-13T11:08:03Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 380,
+        "startChar": 17,
+        "endLine": 380,
+        "endChar": 20
+      },
+      "revId": "cf9054cc28b75bdf07ee1a990067ab53377b3a93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -116,6 +116,8 @@ func run(ctx context.Context) error {
 		for _, p := range props {
 			args = append(args, "-p", p)
 		}
+	} else {
+		return fmt.Errorf("unknown machine type is specified. %q", *machineTypeFlag)
 	}
 	for _, p := range properties.v {
 		args = append(args, "-p", p)

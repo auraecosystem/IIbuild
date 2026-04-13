@@ -91,12 +91,13 @@ type NinjaFlags struct {
 	verbose         bool
 	verboseFailures bool
 
-	dryRun          bool
-	clobber         bool
-	prepare         bool
-	strictRemote    bool
-	failuresAllowed int
-	actionSalt      string
+	dryRun             bool
+	clobber            bool
+	prepare            bool
+	strictRemote       bool
+	failuresAllowed    int
+	maxFallbackAllowed int
+	actionSalt         string
 
 	ninjaJobs      int
 	ninjaLoadLimit int
@@ -200,6 +201,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.BoolVar(&c.prepare, "prepare", false, "build inputs of targets, but not build target itself.")
 	flagSet.BoolVar(&c.strictRemote, "strict_remote", false, "don't use local for remote step. i.e. no fastlocal, no local fallback")
 	flagSet.IntVar(&c.failuresAllowed, "k", 1, "keep going until N jobs fail (0 means inifinity)")
+	flagSet.IntVar(&c.maxFallbackAllowed, "max_fallback_alloed", 0, "local fallback allowed until N jobs failed remotely.")
 	flagSet.StringVar(&c.actionSalt, "action_salt", "", "action salt")
 
 	flagSet.IntVar(&c.ninjaJobs, "j", -1, "not supported. use -remote_jobs and -local_jobs instead")
@@ -379,6 +381,9 @@ func (c *Command) resolveFlags() error {
 	if c.failuresAllowed <= 0 {
 		c.failuresAllowed = math.MaxInt
 	}
+	if c.maxFallbackAllowed <= 0 {
+		c.maxFallbackAllowed = math.MaxInt
+	}
 	if c.adjustWarn != "" {
 		ui.Default.Warningf("-w is specified. but not supported. b/288807840\n")
 	}
@@ -479,6 +484,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		DryRun:                c.dryRun,
 		StrictRemote:          c.strictRemote,
 		FailuresAllowed:       c.failuresAllowed,
+		MaxFallbackAllowed:    c.maxFallbackAllowed,
 		KeepRSP:               c.debugMode.Keeprsp,
 		KeepDepfile:           c.debugMode.Keepdepfile,
 		Limits:                limits,

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7e2aed1c_425eeda2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-13T03:04:35Z",
+      "side": 1,
+      "message": "We talked about this a long time ago when I first worked on zstd pooling. I found another place that cancelled. Both should be fixed with accompanying tests so we don\u0027t accidentally regress.",
+      "revId": "043a78f66a890e7f6dfabfc33eb76c7a23ca05f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

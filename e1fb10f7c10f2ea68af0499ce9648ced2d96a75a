@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f0ed2220_e963a6a2",
+        "filename": "runmc/main.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-13T08:49:21Z",
+      "side": 1,
+      "message": "only check if *machineTypeFlag !\u003d \"\" ?\n\nif *machineTypeFlag !\u003d \"\" {\n  m, ok :\u003d ..\n  ..\n  \n}\n?",
+      "revId": "e1fb10f7c10f2ea68af0499ce9648ced2d96a75a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8594743d_9abebf4b",
+        "filename": "runmc/main.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 119,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-13T08:49:21Z",
+      "side": 1,
+      "message": "prefer less indent for normal flow\n\nm, ok :\u003d ...\nif !ok {\n  return fmt.Errorf(...)\n}\nfmt.Printf(\"mimic machine_type: ..",
+      "revId": "e1fb10f7c10f2ea68af0499ce9648ced2d96a75a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

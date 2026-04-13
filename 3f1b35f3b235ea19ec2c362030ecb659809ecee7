@@ -144,6 +144,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3d9e8752_ef2b46f6",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 728,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-13T07:24:05Z",
+      "side": 1,
+      "message": "For example, in the code below, a corner case might be what happens if more than one condition is hit simultaneously, say batch size is 10, and byteLimit is 10MB, and we have already processed 9 files and they add up to 9.5MB, and now we process the 10th file whose size is 1MB, it hits the batch limit and meanwhile, the total size comes to 10.5MB, which exceeds the byteLimit, we should make sure this is handled correctly.",
+      "parentUuid": "9db934c0_dc52ba34",
+      "range": {
+        "startLine": 728,
+        "startChar": 5,
+        "endLine": 728,
+        "endChar": 35
+      },
+      "revId": "3f1b35f3b235ea19ec2c362030ecb659809ecee7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "de70861f_ee2f0170",
         "filename": "siso/reapi/cas.go",
         "patchSetId": 1

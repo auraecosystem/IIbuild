@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8305a656_394f0096",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 673,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-13T07:24:05Z",
+      "side": 1,
+      "message": "It seems that we only control the limit of preparing the blobs (reading them from disk) with the semaphore. But given that the channel still has len(blobs) size, and that the consumer is likely still very slow due to the network requests it performs, it sounds like this channel will still fill up to full size quickly, and if the channel fills up with all blobs, they will all be in memory at the same time Does this really help with reducing memory usage?",
+      "range": {
+        "startLine": 673,
+        "startChar": 2,
+        "endLine": 673,
+        "endChar": 47
+      },
+      "revId": "360c1b871e2d87cb1276fb2b35c9805b74f3cce8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

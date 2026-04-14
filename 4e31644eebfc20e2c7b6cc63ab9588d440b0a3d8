@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7bb41643_a856dd5e",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 973,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-14T04:15:12Z",
+      "side": 1,
+      "message": "Didn\u0027t we want to remove it entirely?",
+      "range": {
+        "startLine": 973,
+        "startChar": 2,
+        "endLine": 973,
+        "endChar": 41
+      },
+      "revId": "4e31644eebfc20e2c7b6cc63ab9588d440b0a3d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "062d5c58_5d9db3fd",
+        "filename": "siso/subcmd/metricscmd/summary.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-14T04:15:12Z",
+      "side": 1,
+      "message": "Ditto here, you get it",
+      "range": {
+        "startLine": 140,
+        "startChar": 3,
+        "endLine": 140,
+        "endChar": 24
+      },
+      "revId": "4e31644eebfc20e2c7b6cc63ab9588d440b0a3d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

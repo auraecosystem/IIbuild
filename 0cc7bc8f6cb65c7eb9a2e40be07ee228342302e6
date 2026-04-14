@@ -96,6 +96,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8d5ac4a2_8ac942cc",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-14T07:12:40Z",
+      "side": 1,
+      "message": "ack, you\u0027re right, it\u0027s always wrapped in siso.",
+      "parentUuid": "4d3d56e4_ec56ee73",
+      "range": {
+        "startLine": 107,
+        "startChar": 0,
+        "endLine": 112,
+        "endChar": 3
+      },
+      "revId": "0cc7bc8f6cb65c7eb9a2e40be07ee228342302e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b6c832ca_77652763",

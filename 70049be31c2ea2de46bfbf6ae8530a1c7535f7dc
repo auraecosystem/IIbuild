@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ec6e27a1_77e872ee",
+        "filename": "siso/build/cache.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-14T08:18:58Z",
+      "side": 1,
+      "message": "Is it better to return nil?",
+      "range": {
+        "startLine": 56,
+        "startChar": 9,
+        "endLine": 56,
+        "endChar": 14
+      },
+      "revId": "70049be31c2ea2de46bfbf6ae8530a1c7535f7dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "781a2011_4c5a5b42",
+        "filename": "siso/o11y/trace/trace.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 208,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-14T08:18:58Z",
+      "side": 1,
+      "message": "IIUC, this is to prevent racing from another caller sets it to nil in Stop, but why do we need to get a lock every single iteration? Sounds like it\u0027s safe to move this out of the for loop?",
+      "range": {
+        "startLine": 208,
+        "startChar": 2,
+        "endLine": 208,
+        "endChar": 18
+      },
+      "revId": "70049be31c2ea2de46bfbf6ae8530a1c7535f7dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "75889e99_677708d3",
+        "filename": "siso/o11y/trace/trace.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 577,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-14T08:18:58Z",
+      "side": 1,
+      "message": "Should we check if it\u0027s nil before sending?",
+      "range": {
+        "startLine": 577,
+        "startChar": 1,
+        "endLine": 577,
+        "endChar": 4
+      },
+      "revId": "70049be31c2ea2de46bfbf6ae8530a1c7535f7dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -563,7 +563,7 @@ func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs []string) []str
 		// TODO: per rule?
 		if filter := s.globals.stepConfig.Scandeps.stepInputsFilter; filter != nil {
 			seen := make(map[string]bool)
-			for _, in := range s.Inputs(ctx) {
+			for _, in := range s.ExpandedInputs(ctx) {
 				in = filepath.ToSlash(in)
 				if seen[in] {
 					continue

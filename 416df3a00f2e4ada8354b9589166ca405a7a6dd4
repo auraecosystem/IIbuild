@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2872ab49_c8c77be9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-14T00:01:26Z",
+      "side": 1,
+      "message": "what platform and args.gn?\n\nalso concern performance, memory consumption, memory stall on smaller machines (e.g. n2-standard-8, cloudtop small)",
+      "revId": "416df3a00f2e4ada8354b9589166ca405a7a6dd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

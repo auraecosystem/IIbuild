@@ -16,6 +16,23 @@
       "message": "but it requires lots of memory, so exceeds 100GB near the end of build....",
       "revId": "e9b699b3f93a68ad95993c1609dd2bec646090ef",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3c0676a6_f7c2a3f6",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 556,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-14T06:44:46Z",
+      "side": 1,
+      "message": "I think it needs test cases to represent what use cases should be supported by the scandeps\u0027s step input filter.",
+      "revId": "e9b699b3f93a68ad95993c1609dd2bec646090ef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

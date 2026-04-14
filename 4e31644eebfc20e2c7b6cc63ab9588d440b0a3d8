@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "6a8c57cd_f43703dc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-14T04:28:49Z",
+      "side": 1,
+      "message": "Referencing `step.metrics.Outputs[0]` everywhere exposes internal details of the struct in a way that doesn\u0027t feel safe\n\nCan Outputs ever be nil? Concerned about panic\n\nIs it fine to make backwards breaking changes eg affecting `siso metrics cmp`?\n\nWould it be better to encapsulate in eg `func (m StepMetric) FirstOutput() string` to make it more obvious when only first output is used",
+      "revId": "4e31644eebfc20e2c7b6cc63ab9588d440b0a3d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "7bb41643_a856dd5e",
         "filename": "siso/build/builder.go",
         "patchSetId": 4

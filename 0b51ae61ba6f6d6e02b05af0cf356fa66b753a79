@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0cc2ddc6_4fadbe7f",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-14T04:11:52Z",
+      "side": 1,
+      "message": "nit: This field name is also confusing. Should we rename it to `n_inputs` or something?",
+      "range": {
+        "startLine": 152,
+        "startChar": 0,
+        "endLine": 152,
+        "endChar": 62
+      },
+      "revId": "0b51ae61ba6f6d6e02b05af0cf356fa66b753a79",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

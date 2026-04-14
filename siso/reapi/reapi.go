@@ -353,11 +353,20 @@ func DialOptions(keepAliveParams keepalive.ClientParameters) []grpc.DialOption {
 	// https://github.com/grpc/grpc/blob/c16338581dba2b054bf52484266b79e6934bbc1c/doc/service_config.md
 	// https://github.com/grpc/proposal/blob/9f993b522267ed297fe54c9ee32cfc13699166c7/A6-client-retries.md
 	// timeout=300s may cause deadline exceeded to fetch large *.so file?
+	//
+	// Initial HTTP/2 flow-control windows: the gRPC defaults are
+	// 64 KB per stream and 1 MB per connection. For high-RTT clients
+	// (developer workstations far from the CAS region), a 10 MB
+	// BatchReadBlobs response can require dozens of WINDOW_UPDATE
+	// round-trips to drain. Bumping to 16 MB / 64 MB removes that
+	// ramp-up tax. On low-RTT in-region clients (CI), this is neutral.
 	dopts := append([]grpc.DialOption(nil),
 		grpc.WithKeepaliveParams(keepAliveParams),
 		grpc.WithDisableServiceConfig(),
 		// no retry for ActionCache
 		grpc.WithDefaultServiceConfig(serviceConfig),
+		grpc.WithInitialWindowSize(16*1024*1024),
+		grpc.WithInitialConnWindowSize(64*1024*1024),
 	)
 	return dopts
 }

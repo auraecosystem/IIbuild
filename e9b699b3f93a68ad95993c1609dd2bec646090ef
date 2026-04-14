@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "771464a1_887ce415",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-14T06:43:42Z",
+      "side": 1,
+      "message": "but it requires lots of memory, so exceeds 100GB near the end of build....",
+      "revId": "e9b699b3f93a68ad95993c1609dd2bec646090ef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

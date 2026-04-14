@@ -18,6 +18,23 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "062a5f47_1fc93748",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-14T04:32:28Z",
+      "side": 1,
+      "message": "Ok, no problems from me as long as we record outputs now.",
+      "revId": "4e31644eebfc20e2c7b6cc63ab9588d440b0a3d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7bb41643_a856dd5e",
@@ -65,6 +82,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cfbcf3bd_a35edf2f",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 973,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-14T04:32:28Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "a88e1a91_f0667880",
+      "range": {
+        "startLine": 973,
+        "startChar": 2,
+        "endLine": 973,
+        "endChar": 41
+      },
+      "revId": "4e31644eebfc20e2c7b6cc63ab9588d440b0a3d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "062d5c58_5d9db3fd",
@@ -102,6 +143,30 @@
       "side": 1,
       "message": "IIRC, this is a tool to print the summary of a build metrics. It\u0027s better to keep the single output name for this purpose.\n\ne.g.\n```\n❯ SISO_PATH\u003d~/src/chrome_build/siso/siso siso metrics summary -C out/default -input siso_metrics.0.json\ndepot_tools/siso.py: Using Siso binary from SISO_PATH: /usr/local/google/home/jwata/src/chrome_build/siso/siso.\n    Longest build steps:\n          3.0s weighted to build obj/chrome/browser/captive_portal/browser_tests/captive_portal_browsertest.o (28.1s elapsed time)\n          3.1s weighted to build obj/chrome/browser/trusted_vault/browser_tests/trusted_vault_encryption_keys_tab_helper_browsertest.o (28.3s elapsed time)\n          3.9s weighted to build interactive_ui_tests (25.4s elapsed time)\n          4.0s weighted to build browser_tests (24.3s elapsed time)\n          4.0s weighted to build obj/chrome/test/fuzzing/domato_html_fuzzer_grammar_proto_gen/domato_html_fuzzer_grammar.pb.o (46.5s elapsed time)\n          4.0s weighted to build unit_tests (26.8s elapsed time)\n          4.3s weighted to build gen/chrome/test/fuzzing/jsfuzzer.pb.h (103.8s elapsed time)\n          4.4s weighted to build obj/chrome/test/fuzzing/domato_html_fuzzer_grammar/domato_html_fuzzer_grammar.o (50.4s elapsed time)\n          4.8s weighted to build obj/chrome/test/fuzzing/jsfuzzer/jsfuzzer_sub10.o (40.2s elapsed time)\n          5.0s weighted to build obj/chrome/test/fuzzing/jsfuzzer_proto_gen/jsfuzzer_sub10.pb.o (41.5s elapsed time)\n    Time by build-step type:\n          1.2s weighted to generate 6 .xml files (66.5s elapsed time sum)\n          1.5s weighted to generate 3 .bin files (8.0s elapsed time sum)\n          1.8s weighted to generate 1559 .json files (288.8s elapsed time sum)\n          1.9s weighted to generate 232 .stamp files (281.4s elapsed time sum)\n          2.6s weighted to generate 352 .rlib files (108.1s elapsed time sum)\n          4.0s weighted to generate 811 .js files (537.9s elapsed time sum)\n          6.2s weighted to generate 251 .mjs files (1199.9s elapsed time sum)\n         11.0s weighted to generate 639 .so files (307.1s elapsed time sum)\n         13.5s weighted to generate 3929 .h files (1718.0s elapsed time sum)\n         50.0s weighted to generate 2038  files (1640.2s elapsed time sum)\n        150.6s weighted to generate 77911 .o files (80734.0s elapsed time sum)\n    252.9s weighted time (88594.1s elapsed time sum, 350.3x parallelism)\n    93266 build steps completed, average of 368.82/s\n```",
       "parentUuid": "062d5c58_5d9db3fd",
+      "range": {
+        "startLine": 140,
+        "startChar": 3,
+        "endLine": 140,
+        "endChar": 24
+      },
+      "revId": "4e31644eebfc20e2c7b6cc63ab9588d440b0a3d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5886967e_32b9e929",
+        "filename": "siso/subcmd/metricscmd/summary.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 140,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-14T04:32:28Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "d1b98b12_08ce3c8a",
       "range": {
         "startLine": 140,
         "startChar": 3,

@@ -130,6 +130,9 @@ type Options struct {
 	// allow failures at most FailuresAllowed.
 	FailuresAllowed int
 
+	// allow fallback at most MaxFallbackAllowed.
+	MaxFallbackAllowed int
+
 	// don't delete @response files on success
 	KeepRSP bool
 
@@ -246,6 +249,9 @@ type Builder struct {
 
 	failures failures
 
+	numFallback        atomic.Int64
+	maxFallbackAllowed int64
+
 	// ninja debug modes
 	keepRSP     bool
 	keepDepfile bool
@@ -285,7 +291,6 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	if mw == nil {
 		mw = io.Discard
 	}
-
 	if err := opts.Path.Check(); err != nil {
 		return nil, err
 	}
@@ -392,6 +397,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		dryRun:                opts.DryRun,
 		strictRemote:          opts.StrictRemote,
 		failures:              failures{allowed: opts.FailuresAllowed},
+		maxFallbackAllowed:    int64(opts.MaxFallbackAllowed),
 		keepRSP:               opts.KeepRSP,
 		keepDepfile:           opts.KeepDepfile,
 		rebuildManifest:       opts.RebuildManifest,

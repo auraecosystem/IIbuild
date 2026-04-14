@@ -10,6 +10,7 @@ import (
 	"errors"
 	"flag"
 	"io/fs"
+	"math"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -341,13 +342,14 @@ func setupBuild(ctx context.Context, t *testing.T, dir string, fsopt hashfs.Opti
 		}
 	})
 	opt := build.Options{
-		Path:            path,
-		HashFS:          hashFS,
-		REExecEnable:    true,
-		Cache:           cache,
-		FailuresAllowed: 1,
-		Limits:          build.UnitTestLimits(ctx),
-		ExplainWriter:   &explain,
+		Path:               path,
+		HashFS:             hashFS,
+		REExecEnable:       true,
+		Cache:              cache,
+		FailuresAllowed:    1,
+		MaxFallbackAllowed: math.MaxInt,
+		Limits:             build.UnitTestLimits(ctx),
+		ExplainWriter:      &explain,
 	}
 	return opt, graph, func() {
 		for i := len(cleanups) - 1; i >= 0; i-- {

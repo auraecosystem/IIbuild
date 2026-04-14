@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3c72ca22_82a54ccc",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-14T06:46:13Z",
+      "side": 1,
+      "message": "ah, ExpandedInputs includes order-only deps, but we don\u0027t need order-only deps here...",
+      "parentUuid": "771464a1_887ce415",
+      "revId": "e9b699b3f93a68ad95993c1609dd2bec646090ef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3c0676a6_f7c2a3f6",
         "filename": "siso/build/ninjabuild/step_def.go",
         "patchSetId": 1

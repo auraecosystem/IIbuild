@@ -22,6 +22,30 @@
       },
       "revId": "01b3e6ccbf8763b2e18c52c9645ff97c01682722",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b0530f38_597556b7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 6
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-14T05:35:37Z",
+      "side": 1,
+      "message": "Updated multiplier based on local benchmark.",
+      "parentUuid": "1d35249b_fac959ef",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 10,
+        "endChar": 71
+      },
+      "revId": "01b3e6ccbf8763b2e18c52c9645ff97c01682722",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

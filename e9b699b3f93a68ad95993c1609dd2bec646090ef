@@ -72,6 +72,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cf160d62_89ca39aa",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-14T07:43:19Z",
+      "side": 1,
+      "message": "hmm, need to use\n```\n  \"scandeps\": { \"step_inputs\": {\"includes\": [\"*.txt\"]}},\n```",
+      "parentUuid": "b8e852c2_98ff28e4",
+      "revId": "e9b699b3f93a68ad95993c1609dd2bec646090ef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3c0676a6_f7c2a3f6",

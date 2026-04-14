@@ -37,6 +37,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "705616b8_796f3517",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-14T04:44:07Z",
+      "side": 1,
+      "message": "I don\u0027t remember if it\u0027s possible to have targets without any output. \nI encapsulated them with `Output()` as you suggest! \n\n\u003e Is it fine to make backwards breaking changes eg affecting siso metrics cmp?\n\nI believe this isn\u0027t widely used. So, it should be fine to make it work for the newly created files.",
+      "parentUuid": "6a8c57cd_f43703dc",
+      "revId": "4e31644eebfc20e2c7b6cc63ab9588d440b0a3d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "7bb41643_a856dd5e",
         "filename": "siso/build/builder.go",
         "patchSetId": 4

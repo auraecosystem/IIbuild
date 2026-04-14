@@ -22,6 +22,30 @@
       },
       "revId": "0b51ae61ba6f6d6e02b05af0cf356fa66b753a79",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b1c6e2c7_8c8e6009",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 152,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-14T04:14:19Z",
+      "side": 1,
+      "message": "On my side I have this logic: `@SerializedName(\"inputs\") val inputsCount: Long? \u003d null,` -- I do think it\u0027s a good idea to rename it though!",
+      "parentUuid": "0cc2ddc6_4fadbe7f",
+      "range": {
+        "startLine": 152,
+        "startChar": 0,
+        "endLine": 152,
+        "endChar": 62
+      },
+      "revId": "0b51ae61ba6f6d6e02b05af0cf356fa66b753a79",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

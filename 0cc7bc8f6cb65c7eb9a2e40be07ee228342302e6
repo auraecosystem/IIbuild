@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c7389d65_60547a30",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-14T06:46:00Z",
+      "side": 1,
+      "message": "It seems that a DeadlineExceeded error would hit the default case first, and then it sets fallbackReported to true, and then, and then, when it hits the if statement for DeadlineExceeded below, it would do nothing by returning early, is that expected?",
+      "range": {
+        "startLine": 107,
+        "startChar": 0,
+        "endLine": 112,
+        "endChar": 3
+      },
+      "revId": "0cc7bc8f6cb65c7eb9a2e40be07ee228342302e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b6c832ca_77652763",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 137,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-14T06:46:00Z",
+      "side": 1,
+      "message": "When exit code is 137, it would report fallback-on-SIGKILL, and then, execute fallbackReport(fmt.Sprintf(\"fallback-on-exec-error-%d\", eerr.ExitCode)), of course it\u0027s a non-op, but it\u0027s not super clear, and could be confusing for anyone who doesn\u0027t already know this fallbackReported behavior assumption, can we make it more explicit which case reports what?",
+      "range": {
+        "startLine": 130,
+        "startChar": 0,
+        "endLine": 137,
+        "endChar": 74
+      },
+      "revId": "0cc7bc8f6cb65c7eb9a2e40be07ee228342302e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e06a09bb_0c0dbbc2",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-15T12:11:59Z",
+      "side": 1,
+      "message": "I think it\u0027s better to configure it globally rather than maintaining the configs for long time. Can you draft a plan to reduce the number of local fallbacks and eventually disable it?\n\nFor example, we can configure --max_fallback_allowed in the Siso recipe module directly to avoid specifying the flag in all builder configs.",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 20,
+        "endChar": 46
+      },
+      "revId": "56c8ab8090384421f37383b5b7b32d0388c13239",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

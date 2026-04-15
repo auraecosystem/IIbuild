@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -88,50 +89,6 @@ func (c CacheStore) Source(_ context.Context, d digest.Digest, fname string) dig
 	}
 }
 
-type digestSourceReader struct {
-	r      io.ReadCloser
-	ctx    context.Context
-	n      int
-	err    error
-	c      *Client
-	cancel context.CancelFunc
-}
-
-func (r *digestSourceReader) Read(buf []byte) (int, error) {
-	n, err := r.r.Read(buf)
-	r.n += n
-	if err != nil && err != io.EOF {
-		// The inactivity watchdog cancels with codes.Aborted as the
-		// cause; grpc surfaces the resulting context cancellation as
-		// codes.Canceled. Translate so retry.Do sees a retryable
-		// Aborted stall instead of a non-retryable Canceled that
-		// would abort the caller mid-read.
-		if cause := context.Cause(r.ctx); cause != nil && status.Code(cause) == codes.Aborted {
-			r.err = cause
-			return n, cause
-		}
-		r.err = err
-	}
-	return n, err
-}
-
-func (r *digestSourceReader) Close() error {
-	defer r.r.Close()
-	// Drain any remaining data and EOF from the underlying ByteStream
-	// before cancel so grpc observes a clean close instead of
-	// Canceled. Bounded by defaultStreamDrainTimeout so a wedged
-	// server cannot stall the caller; on timeout, cancel preempts
-	// the drain goroutine so the deferred rd.Close above is safe.
-	drainStream(defaultStreamDrainTimeout, r.cancel, func() {
-		io.Copy(io.Discard, r.r)
-	})
-	r.c.m.ReadDone(r.n, r.err)
-	if r.cancel != nil {
-		r.cancel()
-	}
-	return nil
-}
-
 type digestSource struct {
 	c     *Client
 	d     digest.Digest
@@ -139,11 +96,6 @@ type digestSource struct {
 }
 
 func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
-	// The context passed to bytestreamio.Open is used for the gRPC stream.
-	// We need to cancel this context to close the stream when we are done reading
-	// or if an error occurs during setup, otherwise we leak the stream until the
-	// parent context (step context) is canceled.
-	//
 	// Use cancelCause so the inactivity watchdog (started below) can set
 	// a distinct Aborted cause. Without it, the gRPC error surfaces as
 	// Canceled and retry.Do cannot tell a deliberate watchdog abort from
@@ -152,13 +104,14 @@ func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
 	cancel := func() { cancelCause(nil) }
 	r, err := bytestreamio.Open(ctx, bpb.NewByteStreamClient(s.c.casConn), s.c.resourceName(s.d))
 	if err != nil {
+		cancel()
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}
 	pr := s.c.startReadWatchdog(ctx, cancelCause, r, s.d, firstByteTimeout, stallTimeout)
-	rd, err := s.c.newDecoder(pr, s.d)
+	buf, err := s.c.readAndDecompress(pr, s.d, getDecompressedBuf(s.d.SizeBytes))
+	cancel()
 	if err != nil {
-		cancel()
 		// If the watchdog tripped, surface the Aborted cause so retry
 		// logic upstream (if any) can distinguish it from a plain
 		// context cancellation.
@@ -169,7 +122,19 @@ func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}
-	return &digestSourceReader{r: rd, ctx: ctx, c: s.c, cancel: cancel}, err
+	s.c.m.ReadDone(len(buf), nil)
+	return &pooledBufReader{Reader: bytes.NewReader(buf), buf: buf}, nil
+}
+
+type pooledBufReader struct {
+	*bytes.Reader
+	buf []byte
+}
+
+func (r *pooledBufReader) Close() error {
+	decompressedBufPool.Put(r.buf[:0])
+	r.buf = nil
+	return nil
 }
 
 func (s digestSource) String() string {

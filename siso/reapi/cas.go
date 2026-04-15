@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"compress/flate"
 	"context"
 	"errors"
@@ -132,40 +133,59 @@ func (c *Client) resourceName(d digest.Digest) string {
 	return path.Join(c.opt.Instance, "blobs", d.Hash, strconv.FormatInt(d.SizeBytes, 10))
 }
 
-// newDecoder returns a decoder to uncompress blob.
-// For uncompressed blob, it returns a nop closer.
-func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error) {
-	if c.useCompressedBlob(d) {
-		switch comp := c.getCompressor(); comp {
-		case rpb.Compressor_ZSTD:
-			dec := c.zstdDecoderPool.Get().(*pooledDecoder)
-			// Only errors if dec was closed.
-			if err := dec.Reset(r); err != nil {
-				return nil, err
-			}
-			return dec, nil
-		case rpb.Compressor_DEFLATE:
-			return flate.NewReader(r), nil
-		default:
-			return nil, fmt.Errorf("unsupported compressor %q", comp)
+// compressedBufPool pools bytes.Buffer instances used to read compressed
+// data from the ByteStream before passing it to DecodeAll.
+var compressedBufPool = sync.Pool{
+	New: func() any { return new(bytes.Buffer) },
+}
+
+// decompressedBufPool pools []byte slices used for DecodeAll output.
+// Buffers are returned to the pool when the caller closes the reader.
+var decompressedBufPool sync.Pool
+
+func getDecompressedBuf(size int64) []byte {
+	if v := decompressedBufPool.Get(); v != nil {
+		return v.([]byte)[:0]
+	}
+	return make([]byte, 0, size)
+}
+
+// readAndDecompress reads all data from r and decompresses if the blob
+// uses compressed transport. The caller provides dst for the output.
+func (c *Client) readAndDecompress(r io.Reader, d digest.Digest, dst []byte) ([]byte, error) {
+	if c.useCompressedBlob(d) && c.getCompressor() == rpb.Compressor_ZSTD {
+		cbuf := compressedBufPool.Get().(*bytes.Buffer)
+		cbuf.Reset()
+		cbuf.Grow(int(d.SizeBytes / 2))
+		_, err := cbuf.ReadFrom(r)
+		if err != nil {
+			compressedBufPool.Put(cbuf)
+			return nil, err
 		}
+		result, err := c.zstdDecoder.DecodeAll(cbuf.Bytes(), dst)
+		compressedBufPool.Put(cbuf)
+		return result, err
 	}
-	return io.NopCloser(r), nil
-}
-
-type pooledDecoder struct {
-	*zstd.Decoder
-	pool *sync.Pool
-}
-
-func (d *pooledDecoder) Close() error {
-	// Removes the reference on the io.Reader
-	if err := d.Reset(nil); err != nil {
-		d.Decoder.Close()
-		return err
+	// Uncompressed or non-zstd: read directly into dst.
+	if int64(cap(dst)) < d.SizeBytes {
+		dst = make([]byte, 0, d.SizeBytes)
 	}
-	d.pool.Put(d)
-	return nil
+	buf := dst[:d.SizeBytes]
+	_, err := io.ReadFull(r, buf)
+	if err != nil {
+		return buf, err
+	}
+	// Drain to EOF so grpc sees a clean stream close, not Canceled,
+	// when the caller's context is cancelled after return. REAPI
+	// ByteStream.Read sends exactly SizeBytes then EOF, so this is
+	// normally a single Read returning 0, io.EOF. Bounded by
+	// defaultStreamDrainTimeout; with nil cancel, a timed-out drain
+	// goroutine terminates when the caller's deferred stream-context
+	// cancel fires (guaranteed in every caller of readAndDecompress).
+	drainStream(defaultStreamDrainTimeout, nil, func() {
+		io.Copy(io.Discard, r)
+	})
+	return buf, nil
 }
 
 // Get fetches the content of blob from CAS by digest.
@@ -451,15 +471,8 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 			return err
 		}
 		pr := c.startReadWatchdog(ctx, cancelCause, r, d, firstByteTimeout, stallTimeout)
-
-		rd, err := c.newDecoder(pr, d)
-		if err != nil {
-			c.m.ReadDone(0, err)
-			return err
-		}
-		defer rd.Close()
-		n, err := io.ReadFull(rd, buf)
-		c.m.ReadDone(n, err)
+		buf, err = c.readAndDecompress(pr, d, make([]byte, 0, d.SizeBytes))
+		c.m.ReadDone(len(buf), err)
 		if err != nil {
 			// If the watchdog tripped, the gRPC error surfaces as
 			// Canceled but the real cause is the Aborted we set.
@@ -467,28 +480,8 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 			if cause := context.Cause(ctx); cause != nil && status.Code(cause) == codes.Aborted {
 				return cause
 			}
-			return err
 		}
-		// Drain any remaining data + EOF from the stream so grpc
-		// sees a clean close instead of Canceled when the
-		// caller's context is eventually cancelled. Bounded so a
-		// wedged server that never sends EOF cannot stall us for
-		// the full per-digest stream context; on timeout, cancel
-		// preempts the drain goroutine so defer rd.Close below is
-		// safe.
-		//
-		// The ByteStream.Read server should send exactly
-		// d.SizeBytes; any extra bytes are a protocol violation.
-		// We warn rather than error: io.ReadFull already delivered
-		// the correct bytes to the caller, so failing now would
-		// only cause a spurious retry.
-		drainStream(defaultStreamDrainTimeout, cancel, func() {
-			extra, _ := io.Copy(io.Discard, rd)
-			if extra > 0 {
-				clog.Warningf(ctx, "server sent %d extra bytes after %d-byte digest %s", extra, d.SizeBytes, d)
-			}
-		})
-		return nil
+		return err
 	})
 	if err != nil {
 		return buf, fmt.Errorf("failed to read stream %s for %s in %s: %w", d, name, time.Since(started), err)

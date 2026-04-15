@@ -20,6 +20,75 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "dd3407de_0eb44294",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 199,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-15T05:33:05Z",
+      "side": 1,
+      "message": "The name \u0027racing\u0027 could be confusing in a Go codebase since it usually implies data races. I noticed that Bazel has a similar feature and it\u0027s called dynamic execution (https://bazel.build/remote/dynamic). Should we consider borrowing that name instead?",
+      "range": {
+        "startLine": 199,
+        "startChar": 1,
+        "endLine": 199,
+        "endChar": 14
+      },
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "24db6464_b03edcb1",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-15T05:33:05Z",
+      "side": 1,
+      "message": "Clarify the behavior of updating hash also now differ depending on the mode?",
+      "range": {
+        "startLine": 21,
+        "startChar": 48,
+        "endLine": 21,
+        "endChar": 75
+      },
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "917de1d1_e62536f1",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-15T05:33:05Z",
+      "side": 1,
+      "message": "Use execCtx to be consistent with the other file?",
+      "range": {
+        "startLine": 30,
+        "startChar": 43,
+        "endLine": 30,
+        "endChar": 46
+      },
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "644da591_8d0ff8be",
         "filename": "siso/build/run_racing.go",
         "patchSetId": 3
@@ -37,6 +106,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2400e1e8_9b24a8f3",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-15T05:33:05Z",
+      "side": 1,
+      "message": "2026",
+      "range": {
+        "startLine": 1,
+        "startChar": 13,
+        "endLine": 1,
+        "endChar": 17
+      },
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "6a97ab53_cb7d3321",
         "filename": "siso/build/run_racing_test.go",
         "patchSetId": 3
@@ -48,6 +140,52 @@
       "writtenOn": "2026-04-15T05:23:12Z",
       "side": 1,
       "message": "2026",
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ad1cfe49_6c8e8252",
+        "filename": "siso/build/run_racing_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-15T05:33:05Z",
+      "side": 1,
+      "message": "2026",
+      "range": {
+        "startLine": 1,
+        "startChar": 13,
+        "endLine": 1,
+        "endChar": 17
+      },
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1028b088_247506c1",
+        "filename": "siso/build/run_racing_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-15T05:33:05Z",
+      "side": 1,
+      "message": "Can the main execution logic be unit tested too?",
+      "range": {
+        "startLine": 16,
+        "startChar": 5,
+        "endLine": 16,
+        "endChar": 29
+      },
       "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

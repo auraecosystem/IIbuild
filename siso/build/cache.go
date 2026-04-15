@@ -22,6 +22,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/iometrics"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/reapi/retry"
 	"go.chromium.org/build/siso/sync/semaphore"
 )
 
@@ -81,7 +82,16 @@ func (c *Cache) GetActionResult(ctx context.Context, cmd *execute.Cmd) error {
 		return err
 	}
 	rctx, getSpan := trace.NewSpan(ctx, "get-action-result")
-	result, err := c.store.GetActionResult(rctx, d)
+	var result *rpb.ActionResult
+	// DeadlineExceeded only: the gRPC method config already retries the other
+	// retriable codes inside GetActionResult, so retrying them here too would
+	// keep a step waiting through both layers of backoff during an outage
+	// instead of falling back to execution.
+	err = retry.Do(rctx, func() error {
+		var retryErr error
+		result, retryErr = c.store.GetActionResult(rctx, d)
+		return retryErr
+	}, retry.WithRetriableCodesOnly(codes.DeadlineExceeded))
 	getSpan.Close(nil)
 	if err != nil {
 		return err

@@ -794,6 +794,9 @@ func (c *Command) setupHashFS(ctx context.Context, buildPath *build.Path, ds bui
 		if cerr != nil {
 			clog.Errorf(ctx, "close hashfs: %v", cerr)
 		}
+		if derr := hashfs.DumpFlushStats("/tmp/siso_flush_stats.txt"); derr != nil {
+			clog.Errorf(ctx, "dump flush stats: %v", derr)
+		}
 	}
 	return hashFS, close, nil
 }

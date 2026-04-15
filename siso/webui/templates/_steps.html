@@ -25,6 +25,7 @@ found in the LICENSE file. */}}
         </a>
         <div class="rev-info">
           {{len $r.StepMetrics}} steps <relative-time datetime="{{timeRFC3339 .Mtime}}"></relative-time>
+          {{- if gt $r.RemoteStepCount 0}}, of which {{$r.RemoteStepCount}} ran remotely{{end}}
           {{if eq $r.Rev $currentRev}}
             <ul class="rev-sublinks">
               <li>

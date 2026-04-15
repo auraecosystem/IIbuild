@@ -18,6 +18,7 @@ import (
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"github.com/google/subcommands"
+	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/siso/auth/cred"
@@ -73,6 +74,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
   raw: raw content
   command: command message in text proto format
   action: action message in text proto format
+  result: action result message in text proto format
   dir: directory message in text proto format
   tree: tree message in text proto format
   dir-extract: directory message extract to <dir> (if <dir> is specified)
@@ -160,6 +162,13 @@ func (c *Command) run(ctx context.Context) error {
 		pmsg = &rpb.Command{}
 	case "action":
 		pmsg = &rpb.Action{}
+	case "result":
+		ar, err := client.GetActionResult(ctx, d)
+		if err != nil {
+			return err
+		}
+		fmt.Println(prototext.Format(ar))
+		return nil
 	case "dir":
 		pmsg = &rpb.Directory{}
 	case "tree":

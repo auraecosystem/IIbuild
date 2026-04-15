@@ -92,6 +92,7 @@ type Options struct {
 	ActionSalt         []byte
 
 	OutputLocal          OutputLocalFunc
+	LocallyNeeded        *LocallyNeededSet
 	Cache                *Cache
 	NinjaLogWriter       io.Writer
 	FailureSummaryWriter io.Writer
@@ -209,7 +210,8 @@ type Builder struct {
 
 	actionSalt []byte
 
-	outputLocal OutputLocalFunc
+	outputLocal   OutputLocalFunc
+	locallyNeeded *LocallyNeededSet
 
 	cacheSema *semaphore.Semaphore
 	cache     *Cache
@@ -369,6 +371,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		reapiclient:        opts.REAPIClient,
 
 		outputLocal:           opts.OutputLocal,
+		locallyNeeded:         opts.LocallyNeeded,
 		cacheSema:             semaphore.New("cache", opts.Limits.Cache),
 		cache:                 opts.Cache,
 		failureSummaryWriter:  opts.FailureSummaryWriter,
@@ -524,11 +527,12 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 		}
 	}
 	schedOpts := schedulerOption{
-		NumTargets:   b.graph.NumTargets(),
-		Path:         b.path,
-		HashFS:       b.hashFS,
-		Prepare:      b.prepare,
-		KnownWeights: knownTargetWeights,
+		NumTargets:    b.graph.NumTargets(),
+		Path:          b.path,
+		HashFS:        b.hashFS,
+		Prepare:       b.prepare,
+		KnownWeights:  knownTargetWeights,
+		LocallyNeeded: b.locallyNeeded,
 	}
 	sched := newScheduler(ctx, schedOpts)
 	err = schedule(ctx, sched, b.graph, args...)

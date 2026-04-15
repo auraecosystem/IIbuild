@@ -289,6 +289,11 @@ type schedulerOption struct {
 	Prepare      bool
 	EnableTrace  bool
 	KnownWeights map[Target]int
+
+	// LocallyNeeded, if non-nil, is populated at plan finalization
+	// with the set of output paths that any downstream local step
+	// will consume. It must not be frozen when passed in.
+	LocallyNeeded *LocallyNeededSet
 }
 
 // scheduler creates a plan.
@@ -299,6 +304,8 @@ type scheduler struct {
 	actionOutputDirs ensureActionOutputDirs
 
 	plan *plan
+
+	locallyNeeded *LocallyNeededSet
 
 	// number of steps scheduled.
 	total int
@@ -394,7 +401,7 @@ func schedule(ctx context.Context, sched *scheduler, graph Graph, args ...string
 			}
 		}
 	}
-	return sched.finish(ctx, started)
+	return sched.finish(ctx, started, graph)
 }
 
 // DependencyCycleError is error type for dependency cycle.
@@ -669,10 +676,108 @@ func newScheduler(ctx context.Context, opt schedulerOption) *scheduler {
 			targets:       targets,
 			targetsSorted: make([]Target, 0, opt.NumTargets),
 		},
+		locallyNeeded:     opt.LocallyNeeded,
 		prepare:           opt.Prepare,
 		prepareHeaderOnly: prepareHeaderOnly,
 		enableTrace:       opt.EnableTrace,
 	}
+}
+
+// classifyLocallyNeeded populates s.locallyNeeded (if non-nil) with
+// workspace-relative paths of remote-produced outputs that a
+// downstream locally-executing step will consume.
+//
+// Intended use: enables -output_local_strategy=graph, which transfers
+// the same byte subset as "minimum" but at producer completion time
+// rather than at consumer start time, spreading the fetch load over
+// the compile burst instead of concentrating it at the link tail.
+//
+// Algorithm (pessimistic POC):
+//
+//   - For each step in reverse topological order, compute
+//     reaches[step] = some output of this step has a consumer that
+//     is a local-running step, OR reaches[c] for some consumer step c.
+//   - Phony consumers are transparent: they do not directly imply
+//     local consumption, but their own outputs participate in the
+//     reaches computation (so a local consumer "through" a phony
+//     still propagates).
+//   - Leaf steps (no consumers at all on any output) are treated as
+//     user-requested artifacts and marked reaches=true.
+//   - For every remote-rule step with reaches=true, all of its edge
+//     outputs are marked locally-needed. Outputs travel together by
+//     virtue of originating from the same remote action.
+//
+// Simplifications accepted for the first cut:
+//
+//   - No special handling of Replace/Accumulate rules beyond whatever
+//     the scheduler has already folded into waits. If a splicing rule
+//     in starlark adds indirection, the pessimistic defaults (leaf
+//     marked needed; phony transparent) should keep correctness at
+//     the cost of extra downloads.
+//   - Handler-added outputs are not in the graph at schedule time and
+//     are not classified here; they fall back to the existing Lstat
+//     check in Builder.outputs.
+func (s *scheduler) classifyLocallyNeeded(ctx context.Context, graph Graph) {
+	set := s.locallyNeeded
+	if set == nil {
+		return
+	}
+	reaches := make(map[*Step]bool)
+	for i := len(s.plan.targetsSorted) - 1; i >= 0; i-- {
+		primary := s.plan.targetsSorted[i]
+		info := &s.plan.targets[primary]
+		step := info.step
+		if step == nil || info.edge == nil {
+			continue
+		}
+		reached := false
+		anyWaits := false
+		for _, o := range info.edge.Outputs {
+			for _, c := range s.plan.targets[o].waits {
+				anyWaits = true
+				if c == nil || c.def == nil {
+					continue
+				}
+				if !c.def.IsPhony() && !c.def.IsRemoteRule() {
+					reached = true
+					break
+				}
+				// Phony or remote consumer: propagate transitively.
+				if reaches[c] {
+					reached = true
+					break
+				}
+			}
+			if reached {
+				break
+			}
+		}
+		if !reached && !anyWaits {
+			// Leaf with no consumers: treat as user-visible output.
+			reached = true
+		}
+		reaches[step] = reached
+	}
+
+	remoteSteps := 0
+	for step, r := range reaches {
+		if !r {
+			continue
+		}
+		if step.def == nil || !step.def.IsRemoteRule() {
+			continue
+		}
+		remoteSteps++
+		for _, o := range step.outputs {
+			path, err := graph.TargetPath(ctx, o)
+			if err != nil {
+				continue
+			}
+			set.add(path)
+		}
+	}
+	set.Freeze()
+	clog.Infof(ctx, "schedule: locally-needed outputs %d (remote-producing steps marked %d of %d)", set.Size(), remoteSteps, len(reaches))
 }
 
 // mark marks target (workspace relative) as source file.
@@ -708,7 +813,7 @@ func (s *scheduler) progressReport(format string, args ...any) {
 }
 
 // finish finishes the scheduling.
-func (s *scheduler) finish(ctx context.Context, started time.Time) error {
+func (s *scheduler) finish(ctx context.Context, started time.Time, graph Graph) error {
 	s.plan.mu.Lock()
 	defer s.plan.mu.Unlock()
 
@@ -747,6 +852,9 @@ func (s *scheduler) finish(ctx context.Context, started time.Time) error {
 			s.plan.addReady(step)
 		}
 	}
+
+	// Classify locally-needed outputs before freeing targetsSorted.
+	s.classifyLocallyNeeded(ctx, graph)
 
 	// free up s.plan.targetsSorted since it's not necessary anymore.
 	s.plan.targetsSorted = nil

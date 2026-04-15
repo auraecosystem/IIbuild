@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf042bd0_4a636544",
+        "filename": "siso/subcmd/fetch/fetch.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-15T06:11:29Z",
+      "side": 1,
+      "message": "CAS or ActionCache?",
+      "revId": "293f0725bbc9324801a319647b9a5bbe49784a9f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "76d56839_4160bef4",
+        "filename": "siso/subcmd/fetch/fetch.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-15T06:11:29Z",
+      "side": 1,
+      "message": "use protoUnmarshal to detect unknown fields?",
+      "revId": "293f0725bbc9324801a319647b9a5bbe49784a9f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

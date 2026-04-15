@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -60,7 +61,7 @@ func TestFlush_LocalReadyDirInputNotFlushed(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := hfs.Flush(ctx, root, []string{"srcdir"}); err != nil {
+	if err := hfs.Flush(ctx, root, []path.Path{"srcdir"}); err != nil {
 		t.Fatalf("flush: %v", err)
 	}
 	got, err := os.ReadFile(src)
@@ -133,12 +134,12 @@ func TestFlush_PopulatedDirReplacesStaleNonDir(t *testing.T) {
 			}
 			for i := range nchild {
 				child := fmt.Sprintf("%s/child%02d", dir, i)
-				if err := hfs.WriteFile(ctx, root, child, []byte("c"), false, mtime, cmdhash, nil); err != nil {
+				if err := hfs.WriteFile(ctx, root, path.Path(child), []byte("c"), false, mtime, cmdhash, nil); err != nil {
 					t.Fatalf("writefile %s: %v", child, err)
 				}
 			}
 
-			if err := hfs.Flush(ctx, root, []string{dir + "/"}); err != nil {
+			if err := hfs.Flush(ctx, root, []path.Path{path.Path(dir + "/")}); err != nil {
 				t.Fatalf("Flush(populated dir over stale %s)=%v; want nil", disk, err)
 			}
 
@@ -215,14 +216,14 @@ func TestFlush_MemberListedBeforeDirTarget(t *testing.T) {
 	var files []string
 	for i := range nchild {
 		child := fmt.Sprintf("%s/child%02d", dir, i)
-		if err := hfs.WriteFile(ctx, root, child, []byte("c"), false, mtime, cmdhash, nil); err != nil {
+		if err := hfs.WriteFile(ctx, root, path.Path(child), []byte("c"), false, mtime, cmdhash, nil); err != nil {
 			t.Fatalf("writefile %s: %v", child, err)
 		}
 		files = append(files, child)
 	}
 	files = append(files, dir+"/")
 
-	if err := hfs.Flush(ctx, root, files); err != nil {
+	if err := hfs.Flush(ctx, root, path.Paths(files)); err != nil {
 		t.Fatalf("Flush(members before dir target)=%v; want nil", err)
 	}
 

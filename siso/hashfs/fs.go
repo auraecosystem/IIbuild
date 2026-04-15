@@ -1075,7 +1075,7 @@ func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []path.Pa
 // escapesRoot reports whether path lies outside the workspace rooted
 // at root.
 func escapesRoot(root string, p path.Path) bool {
-	return !strings.HasPrefix(string(p), root+"/")
+	return !p.HasPrefix(path.New(root))
 }
 
 // resolveEscapingSymlink follows a symlink chain that escapes root,

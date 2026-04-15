@@ -40,8 +40,8 @@ func (depsDepfile) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]
 	return depins, nil
 }
 
-func (depsDepfile) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (depsDepfile) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]path.Path, error) {
 	clog.Infof(ctx, "deps= depfile=%s. no pure, no remote", step.cmd.Depfile)
 	step.cmd.Pure = false
-	return path.Strings(step.cmd.Inputs), nil
+	return step.cmd.Inputs, nil
 }

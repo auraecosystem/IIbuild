@@ -91,14 +91,14 @@ type StepDef interface {
 
 	// RemoteInputs maps file used in remote to file exists on local.
 	// path in remote action -> local path
-	RemoteInputs() map[string]string
+	RemoteInputs() map[sisopath.Path]sisopath.Path
 
 	// REProxyConfig returns configuration options for using reproxy.
 	REProxyConfig() *execute.REProxyConfig
 
 	// CheckInputDeps checks dep can be found in its direct/indirect inputs.
 	// Returns true if it is unknown bad deps, false otherwise.
-	CheckInputDeps(context.Context, []string) (bool, error)
+	CheckInputDeps(context.Context, []sisopath.Path) (bool, error)
 
 	// Handle runs a handler for the cmd.
 	Handle(context.Context, *execute.Cmd) error
@@ -486,7 +486,7 @@ func (s *Step) init(ctx context.Context, b *Builder, stepManifest *stepManifest)
 	s.def.EnsureRule(ctx)
 	s.outputPaths = make([]string, 0, len(stepManifest.outputs))
 	for _, out := range stepManifest.outputs {
-		s.outputPaths = append(s.outputPaths, b.path.MaybeToRelative(ctx, out))
+		s.outputPaths = append(s.outputPaths, b.path.MaybeToRelative(ctx, string(out)))
 	}
 	s.cmd = newCmd(ctx, b, s.def, stepManifest)
 	if log.V(1) {
@@ -509,8 +509,8 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 	// so add it as output to make timestamp of build.ninja
 	// correctly managed by Siso.
 	// This workaround is needed to make second build as null build.
-	if stepDef.ActionName() == "gn" && len(stepManifest.outputs) == 1 && filepath.Base(stepManifest.outputs[0]) == "build.ninja.stamp" {
-		stepManifest.outputs = append(stepManifest.outputs, b.path.MaybeFromRelative(ctx, "build.ninja"))
+	if stepDef.ActionName() == "gn" && len(stepManifest.outputs) == 1 && filepath.Base(string(stepManifest.outputs[0])) == "build.ninja.stamp" {
+		stepManifest.outputs = append(stepManifest.outputs, sisopath.New(b.path.MaybeFromRelative(ctx, "build.ninja")))
 	}
 
 	cmd := &execute.Cmd{
@@ -525,7 +525,7 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		WorkDir:                 sisopath.Path(b.path.BaseDir),
 		Inputs:                  stepInputs(ctx, stepDef),
 		ToolInputs:              stepDef.ToolInputs(ctx),
-		Outputs:                 sisopath.Paths(stepManifest.outputs),
+		Outputs:                 stepManifest.outputs,
 		EdgeHash:                stepManifest.edgeHash,
 		UseSystemInput:          stepDef.Binding("use_system_input") != "",
 		Deps:                    stepDef.Binding("deps"),

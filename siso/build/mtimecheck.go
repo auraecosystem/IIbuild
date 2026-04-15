@@ -36,7 +36,7 @@ func (b *Builder) needToRun(ctx context.Context, stepDef StepDef, stepManifest *
 			dirtyErr = err
 		}
 		for _, outpath := range stepManifest.outputs {
-			b.targets.Store(outpath, targetState{
+			b.targets.Store(string(outpath), targetState{
 				dirtyErr: dirtyErr,
 				mtime:    mtime,
 			})
@@ -63,7 +63,7 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 
 	// TODO(b/288419130): make sure it covers all cases as ninja does.
 
-	outname := b.path.MaybeToRelative(ctx, out0)
+	outname := b.path.MaybeToRelative(ctx, string(out0))
 	lastInName := b.path.MaybeToRelative(ctx, lastIn)
 	if err != nil {
 		clog.Infof(ctx, "need %v", err)
@@ -141,16 +141,17 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 			numOuts++
 		}
 		localOutputs := make([]string, 0, numOuts)
-		seen := make(map[string]bool)
+		seen := make(map[path.Path]bool)
 		for _, outPath := range stepManifest.outputs {
 			if seen[outPath] {
 				continue
 			}
 			seen[outPath] = true
-			if !b.outputLocal(ctx, outPath) {
+			outs := string(outPath)
+			if !b.outputLocal(ctx, outs) {
 				continue
 			}
-			localOutputs = append(localOutputs, outPath)
+			localOutputs = append(localOutputs, outs)
 		}
 		if depFile != "" {
 			depFileStr := string(depFile)
@@ -185,14 +186,14 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 
 // outputMtime returns the oldest modified output, its timestamp and
 // command hash / edge hash that produced the outputs of the step.
-func outputMtime(ctx context.Context, b *Builder, outputs []string, restat bool) (string, time.Time, []byte, []byte) {
+func outputMtime(ctx context.Context, b *Builder, outputs []path.Path, restat bool) (path.Path, time.Time, []byte, []byte) {
 	var oerr error
 	var outmtime time.Time
 	var outcmdhash []byte
 	var edgehash []byte
-	out0 := ""
+	var out0 path.Path
 	for i, outPath := range outputs {
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(outPath))
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, outPath)
 		if err != nil {
 			if oerr == nil {
 				out0 = outPath

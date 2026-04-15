@@ -336,27 +336,28 @@ func (sc *StepConfig) UpdateFilegroups(ctx context.Context, filegroups map[strin
 	return nil
 }
 
-func fromConfigPath(ctx context.Context, p *build.Path, path string) string {
-	if strings.HasPrefix(path, "./") {
-		return p.MaybeFromRelative(ctx, path)
+func fromConfigPath(ctx context.Context, p *build.Path, s string) sisopath.Path {
+	if strings.HasPrefix(s, "./") {
+		return sisopath.New(p.MaybeFromRelative(ctx, s))
 	}
-	return path
+	return sisopath.FromClean(s)
 }
 
-func toConfigPath(p *build.Path, path string) string {
-	path = filepath.ToSlash(path)
-	if after, ok := strings.CutPrefix(path, p.BaseDir+"/"); ok {
+func toConfigPath(p *build.Path, pp sisopath.Path) string {
+	s := filepath.ToSlash(string(pp))
+	if after, ok := strings.CutPrefix(s, p.BaseDir+"/"); ok {
 		return "./" + after
 	}
-	return path
+	return s
 }
 
 // Lookup returns a step rule for the edge.
 func (sc StepConfig) Lookup(ctx context.Context, bpath *build.Path, edge *ninjautil.Edge) (StepRule, bool) {
-	var out, outConfig string
+	var outPath sisopath.Path
+	var outConfig string
 	if len(edge.Outputs()) > 0 {
-		out = bpath.MaybeFromRelative(ctx, edge.Outputs()[0].Path())
-		outConfig = toConfigPath(bpath, out)
+		outPath = sisopath.New(bpath.MaybeFromRelative(ctx, edge.Outputs()[0].Path()))
+		outConfig = toConfigPath(bpath, outPath)
 	}
 	actionName := edge.RuleName()
 	command := edge.RawBinding("command")
@@ -374,7 +375,7 @@ func (sc StepConfig) Lookup(ctx context.Context, bpath *build.Path, edge *ninjau
 		}
 	}
 	if log.V(1) {
-		clog.Infof(ctx, "lookup action:%s out:%s args0:%s", actionName, out, args0)
+		clog.Infof(ctx, "lookup action:%s out:%s args0:%s", actionName, outPath, args0)
 	}
 
 loop:
@@ -434,15 +435,13 @@ loop:
 		inputs = append(inputs, rule.Inputs...)
 		inputs = append(inputs, opt.Inputs...)
 		for i := range inputs {
-			inputs[i] = fromConfigPath(ctx, bpath, inputs[i])
+			inputs[i] = string(fromConfigPath(ctx, bpath, inputs[i]))
 		}
 		rule.Inputs = inputs
 		if len(rule.RemoteInputs) > 0 {
 			m := make(map[string]string)
 			for k, v := range rule.RemoteInputs {
-				k = fromConfigPath(ctx, bpath, k)
-				v = fromConfigPath(ctx, bpath, v)
-				m[k] = v
+				m[string(fromConfigPath(ctx, bpath, k))] = string(fromConfigPath(ctx, bpath, v))
 			}
 			rule.RemoteInputs = m
 		}
@@ -450,15 +449,15 @@ loop:
 		outputs = append(outputs, rule.Outputs...)
 		outputs = append(outputs, opt.Outputs...)
 		for i := range outputs {
-			outputs[i] = fromConfigPath(ctx, bpath, outputs[i])
+			outputs[i] = string(fromConfigPath(ctx, bpath, outputs[i]))
 		}
 		rule.Outputs = outputs
 
 		for i := range rule.AuxiliaryLogOutputFiles {
-			rule.AuxiliaryLogOutputFiles[i] = fromConfigPath(ctx, bpath, rule.AuxiliaryLogOutputFiles[i])
+			rule.AuxiliaryLogOutputFiles[i] = string(fromConfigPath(ctx, bpath, rule.AuxiliaryLogOutputFiles[i]))
 		}
 		for i := range rule.AuxiliaryLogOutputDirs {
-			rule.AuxiliaryLogOutputDirs[i] = fromConfigPath(ctx, bpath, rule.AuxiliaryLogOutputDirs[i])
+			rule.AuxiliaryLogOutputDirs[i] = string(fromConfigPath(ctx, bpath, rule.AuxiliaryLogOutputDirs[i]))
 		}
 
 		if len(opt.Platform) > 0 {
@@ -469,7 +468,7 @@ loop:
 		}
 		return rule, !c.Impure
 	}
-	clog.Infof(ctx, "miss actionName:%q out:%q args0:%q", actionName, out, args0)
+	clog.Infof(ctx, "miss actionName:%q out:%q args0:%q", actionName, outPath, args0)
 	return StepRule{}, false
 }
 
@@ -499,23 +498,22 @@ func (sc StepConfig) ExpandInputs(ctx context.Context, p *build.Path, hashFS *ha
 				expanded = append(expanded, pp)
 			}
 		}
-		configPath := toConfigPath(p, string(pp))
+		configPath := toConfigPath(p, pp)
 		deps, ok := sc.InputDeps[configPath]
 		if ok {
 			if log.V(1) {
 				clog.Infof(ctx, "input-deps expand %s", configPath)
 			}
 			for _, dep := range deps {
-				dep := fromConfigPath(ctx, p, dep)
-				if strings.Contains(dep, ":") {
-					paths = append(paths, sisopath.Path(dep))
+				depPath := fromConfigPath(ctx, p, dep)
+				if strings.Contains(string(depPath), ":") {
+					paths = append(paths, depPath)
 					continue
 				}
-				depPath := sisopath.Path(dep)
 				_, err := hashFS.Stat(ctx, p.WorkspaceRoot, depPath)
 				if err != nil {
 					if _, loaded := knownMissingInputs.LoadOrStore(depPathPair{dep, configPath}, true); !loaded {
-						clog.Warningf(ctx, "missing file in input-dep %s (from %s): %v", dep, configPath, err)
+						clog.Warningf(ctx, "missing file in input-dep %s (from %s): %v", depPath, configPath, err)
 					}
 					continue
 				}

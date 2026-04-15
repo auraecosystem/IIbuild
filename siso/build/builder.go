@@ -1112,15 +1112,14 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 
 	defLocalOutputs := step.def.LocalOutputs(ctx)
 	span.SetAttr("outputs-local", len(defLocalOutputs))
-	seen := make(map[string]bool)
-	var localOutputs []string
+	seen := make(map[sisopath.Path]bool)
+	var localOutputs []sisopath.Path
 	for _, o := range defLocalOutputs {
-		os := string(o)
-		if seen[os] {
+		if seen[o] {
 			continue
 		}
-		seen[os] = true
-		localOutputs = append(localOutputs, os)
+		seen[o] = true
+		localOutputs = append(localOutputs, o)
 	}
 
 	clog.Infof(ctx, "outputs %d->%d", len(outputs), len(localOutputs))
@@ -1128,18 +1127,18 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 	// need to check against step.cmd.Outputs, not step.def.Outputs, since
 	// handler may add to step.cmd.Outputs.
 	for _, out := range outputs {
-		outs := string(out)
-		if seen[outs] {
+		if seen[out] {
 			continue
 		}
-		seen[outs] = true
+		seen[out] = true
 		var local bool
-		fullOut := outs
+		fullOut := string(out)
 		if !filepath.IsAbs(fullOut) {
-			fullOut = filepath.Join(step.cmd.WorkspaceRoot, outs)
+			fullOut = filepath.Join(step.cmd.WorkspaceRoot, fullOut)
 		}
+		outs := string(out)
 		if b.outputLocal != nil && b.outputLocal(ctx, outs) {
-			localOutputs = append(localOutputs, outs)
+			localOutputs = append(localOutputs, out)
 			local = true
 		} else {
 			// check if it already exists on local.
@@ -1148,11 +1147,11 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			_, err := b.hashFS.OS.Lstat(ctx, fullOut)
 			if err == nil {
 				clog.Infof(ctx, "output_local=false but local exists: %q", out)
-				localOutputs = append(localOutputs, outs)
+				localOutputs = append(localOutputs, out)
 				local = true
 			}
 		}
-		fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, sisopath.New(outs))
+		fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, out)
 		if err != nil {
 			b.targets.Store(outs, targetState{
 				dirtyErr: err,
@@ -1182,7 +1181,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		})
 	}
 	if len(localOutputs) > 0 {
-		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, sisopath.Paths(localOutputs))
+		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, localOutputs)
 		if err != nil {
 			return fmt.Errorf("%w: %w", errFlushOutput, err)
 		}
@@ -1260,9 +1259,9 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 	clog.Infof(ctx, "update deps=%s: %s %s %d updated:%t pure:%t/%t->true", step.cmd.Deps, output, base64.StdEncoding.EncodeToString(step.cmd.CmdHash), len(deps), updated, step.cmd.Pure, step.cmd.Pure)
 	span.SetAttr("deps", len(deps))
 	span.SetAttr("updated", updated)
-	canonicalizedDeps := make([]string, 0, len(deps))
+	canonicalizedDeps := make([]sisopath.Path, 0, len(deps))
 	for _, dep := range deps {
-		canonicalizedDeps = append(canonicalizedDeps, b.path.MaybeFromRelative(ctx, dep))
+		canonicalizedDeps = append(canonicalizedDeps, sisopath.New(b.path.MaybeFromRelative(ctx, dep)))
 	}
 	depsFixCmd(ctx, b, step, canonicalizedDeps)
 	return nil

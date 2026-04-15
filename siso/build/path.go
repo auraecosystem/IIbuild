@@ -111,7 +111,7 @@ func (p *Path) MaybeToRelative(ctx context.Context, s string) string {
 		clog.Warningf(ctx, "Failed to get rel %s, %s: %v", p.BaseDir, s, err)
 		return s
 	}
-	return string(path.New(rel))
+	return string(rel)
 }
 
 // AbsFromRelative converts base directory relative to absolute path.

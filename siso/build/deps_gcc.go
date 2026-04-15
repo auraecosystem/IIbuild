@@ -161,7 +161,7 @@ func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []st
 	return deps, nil
 }
 
-func (gcc depsGCC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (gcc depsGCC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]path.Path, error) {
 	depsIns, err := gcc.depsInputs(ctx, b, step)
 	if err != nil {
 		return nil, err
@@ -177,7 +177,7 @@ func (gcc depsGCC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]strin
 		depsIns = append(depsIns, inputs...)
 	}
 	gcc.fixForSplitDwarf(ctx, step.cmd)
-	return depsIns, err
+	return path.Paths(depsIns), err
 }
 
 func (gcc depsGCC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]string, error) {

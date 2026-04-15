@@ -33,7 +33,7 @@ type depsProcessor interface {
 
 	// fix step.cmd and returns deps inputs.
 	// paths are workspace relative.
-	DepsCmd(context.Context, *Builder, *Step) ([]string, error)
+	DepsCmd(context.Context, *Builder, *Step) ([]path.Path, error)
 
 	// collects deps after cmd run.
 	// paths are relative to the out dir.
@@ -111,8 +111,8 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 }
 
 // depsFixCmd checks the purity of the command by checking step inputs and deps.
-func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps []string) {
-	depPaths := step.def.ExpandedCaseSensitives(ctx, path.Paths(deps))
+func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps []path.Path) {
+	depPaths := step.def.ExpandedCaseSensitives(ctx, deps)
 	err := checkDepsExist(ctx, b, depPaths)
 	if err != nil {
 		clog.Warningf(ctx, "check deps exist: %v", err)
@@ -133,7 +133,7 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 		start := time.Now()
 		baseInputs := step.def.DepsBaseInputs(ctx, step.cmd.ToolInputs)
 		depsIns, err := ds.DepsCmd(ctx, b, step)
-		depsInPaths := step.def.ExpandedCaseSensitives(ctx, path.Paths(depsIns))
+		depsInPaths := step.def.ExpandedCaseSensitives(ctx, depsIns)
 		inputs := uniquePathFiles(baseInputs, depsInPaths)
 		clog.Infof(ctx, "%s-deps %d %s: %v", step.cmd.Deps, len(inputs), time.Since(start), err)
 		if err != nil {
@@ -212,7 +212,7 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 	if len(step.cmd.Outputs) == 0 {
 		return fmt.Errorf("check deps: no cmd outputs")
 	}
-	var checkInputs []string
+	var checkInputs []path.Path
 
 	platform := step.cmd.Platform
 	if step.useReclient() && step.cmd.REProxyConfig != nil {
@@ -257,7 +257,7 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 			// build.ninja should have been updated at the beginning of the build.
 			continue
 		}
-		checkInputs = append(checkInputs, string(input))
+		checkInputs = append(checkInputs, input)
 	}
 	if experiments.Enabled("check-deps", "") || experiments.Enabled("fail-on-bad-deps", "") {
 		unknownBadDep, err := step.def.CheckInputDeps(ctx, checkInputs)

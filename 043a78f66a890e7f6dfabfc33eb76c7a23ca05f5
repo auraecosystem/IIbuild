@@ -43,6 +43,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5c0f7c21_b9703463",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 249,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-15T02:44:12Z",
+      "side": 1,
+      "message": "Good thought! Let me double check how this behaves when the underlying request is cancelled, etc.",
+      "parentUuid": "44b4b1d8_562cb554",
+      "range": {
+        "startLine": 249,
+        "startChar": 2,
+        "endLine": 249,
+        "endChar": 25
+      },
+      "revId": "043a78f66a890e7f6dfabfc33eb76c7a23ca05f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "b3710dcb_375b13c1",
         "filename": "siso/reapi/exec.go",
         "patchSetId": 1
@@ -77,6 +101,30 @@
       "writtenOn": "2026-04-15T02:40:09Z",
       "side": 1,
       "message": "Could there be a racing on this since multiple handleRPC can be called concurrently? Maybe use atomic?",
+      "range": {
+        "startLine": 267,
+        "startChar": 5,
+        "endLine": 267,
+        "endChar": 15
+      },
+      "revId": "043a78f66a890e7f6dfabfc33eb76c7a23ca05f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9376df13_39463319",
+        "filename": "siso/reapi/reapi_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 267,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-15T02:44:12Z",
+      "side": 1,
+      "message": "In the test this should be triggered once maybe, but good catch. Let me verify.",
+      "parentUuid": "f26cbc47_04f203c8",
       "range": {
         "startLine": 267,
         "startChar": 5,

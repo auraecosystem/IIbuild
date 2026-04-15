@@ -19,6 +19,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
@@ -345,6 +346,31 @@ func createBatchReadBlobsRequests(instance string, digests []digest.Digest, resp
 	return batches
 }
 
+// stallTimeout is the inactivity window for a single ByteStream.Read
+// attempt. If no bytes are observed on the reader for this long, the
+// attempt's context is cancelled with codes.Aborted so retry.Do opens a
+// new stream, typically on a different subchannel. Without this, a
+// wedged stream can hold up the build for the full 10-minute per-blob
+// caller deadline (digest.ContextWithTimeout). Observed on chrome
+// cache-warm: ~0.02% of ByteStream.Reads stall past 120s on a single-IP
+// DNS moment, stopping pipeline progress.
+const stallTimeout = 30 * time.Second
+
+// progressReader counts bytes read through it. atomic.Int64 is enough;
+// the watchdog only compares snapshots, not individual Read results.
+type progressReader struct {
+	r     io.Reader
+	bytes atomic.Int64
+}
+
+func (pr *progressReader) Read(p []byte) (int, error) {
+	n, err := pr.r.Read(p)
+	if n > 0 {
+		pr.bytes.Add(int64(n))
+	}
+	return n, err
+}
+
 // getWithByteStream fetches the content of blob using the ByteStream API
 func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name string) ([]byte, error) {
 	started := time.Now()
@@ -354,15 +380,53 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 	}
 	buf := make([]byte, d.SizeBytes)
 	err := retry.Do(ctx, func() error {
+		// Per-blob caller timeout (10 min minimum, scaled by size).
 		ctx, cancel := digest.ContextWithTimeout(ctx, d)
 		defer cancel()
+		// Layer an inactivity watchdog on top. When the watchdog fires
+		// it cancels with codes.Aborted; retriableError treats Aborted
+		// as retryable, so retry.Do opens a fresh stream.
+		ctx, cancelCause := context.WithCancelCause(ctx)
+		defer cancelCause(nil)
+
 		r, err := bytestreamio.Open(ctx, bpb.NewByteStreamClient(c.casConn), resourceName)
 		if err != nil {
 			c.m.ReadDone(0, err)
 			return err
 		}
-		buf, err = c.readAndDecompress(r, d, make([]byte, 0, d.SizeBytes))
+		pr := &progressReader{r: r}
+
+		// Watchdog: abort if no bytes received in stallTimeout. Same
+		// shape as osfs.WriteDigestData's reader watchdog.
+		go func() {
+			var prevBytes int64
+			for {
+				select {
+				case <-ctx.Done():
+					return
+				case <-time.After(stallTimeout):
+				}
+				b := pr.bytes.Load()
+				if b == prevBytes {
+					cancelCause(status.Errorf(codes.Aborted,
+						"ByteStream.Read %s stalled: no bytes in %s (bytes=%d of %d)",
+						d, stallTimeout, b, d.SizeBytes))
+					return
+				}
+				prevBytes = b
+			}
+		}()
+
+		buf, err = c.readAndDecompress(pr, d, make([]byte, 0, d.SizeBytes))
 		c.m.ReadDone(len(buf), err)
+		if err != nil {
+			// If the watchdog tripped, the gRPC error surfaces as
+			// Canceled but the real cause is the Aborted we set.
+			// Replace so retry.Do sees Aborted and retries.
+			if cause := context.Cause(ctx); cause != nil && status.Code(cause) == codes.Aborted {
+				return cause
+			}
+		}
 		return err
 	})
 	if err != nil {

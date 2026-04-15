@@ -354,19 +354,20 @@ var serviceConfig = `
         ]
 }`
 
+// DialOptions returns dial options for bulk-transfer (CAS / ByteStream)
+// connections with enlarged HTTP/2 flow-control windows.
+//
+// Initial windows: the gRPC defaults are 64 KB per stream and 1 MB per
+// connection. For high-RTT clients (developer workstations far from the
+// CAS region), a 10 MB BatchReadBlobs response can require dozens of
+// WINDOW_UPDATE round-trips to drain. Bumping to 16 MB / 64 MB removes
+// that ramp-up tax. On low-RTT in-region clients (CI), this is neutral.
 func DialOptions(keepAliveParams keepalive.ClientParameters) []grpc.DialOption {
 	// TODO(b/273639326): handle auth failures gracefully.
 
 	// https://github.com/grpc/grpc/blob/c16338581dba2b054bf52484266b79e6934bbc1c/doc/service_config.md
 	// https://github.com/grpc/proposal/blob/9f993b522267ed297fe54c9ee32cfc13699166c7/A6-client-retries.md
 	// timeout=300s may cause deadline exceeded to fetch large *.so file?
-	//
-	// Initial HTTP/2 flow-control windows: the gRPC defaults are
-	// 64 KB per stream and 1 MB per connection. For high-RTT clients
-	// (developer workstations far from the CAS region), a 10 MB
-	// BatchReadBlobs response can require dozens of WINDOW_UPDATE
-	// round-trips to drain. Bumping to 16 MB / 64 MB removes that
-	// ramp-up tax. On low-RTT in-region clients (CI), this is neutral.
 	dopts := append([]grpc.DialOption(nil),
 		grpc.WithKeepaliveParams(keepAliveParams),
 		grpc.WithDisableServiceConfig(),
@@ -374,6 +375,20 @@ func DialOptions(keepAliveParams keepalive.ClientParameters) []grpc.DialOption {
 		grpc.WithDefaultServiceConfig(serviceConfig),
 		grpc.WithInitialWindowSize(16*1024*1024),
 		grpc.WithInitialConnWindowSize(64*1024*1024),
+	)
+	return dopts
+}
+
+// DialOptionsControl returns dial options for control-plane connections
+// (Capabilities / Execute / ActionCache / FindMissingBlobs). Uses default
+// gRPC flow-control windows because control responses are small
+// (GetActionResult is ~1 KB), so the bulk-transfer window bump would only
+// reserve per-stream buffer memory the traffic cannot use.
+func DialOptionsControl(keepAliveParams keepalive.ClientParameters) []grpc.DialOption {
+	dopts := append([]grpc.DialOption(nil),
+		grpc.WithKeepaliveParams(keepAliveParams),
+		grpc.WithDisableServiceConfig(),
+		grpc.WithDefaultServiceConfig(serviceConfig),
 	)
 	return dopts
 }
@@ -388,23 +403,34 @@ func New(ctx context.Context, cred cred.Cred, opt Option) (*Client, error) {
 		return nil, errors.New("no reapi instance")
 	}
 	clog.Infof(ctx, "address: %q instance: %q", opt.Address, opt.Instance)
-	conn, err := newConn(ctx, opt.Address, cred, opt)
+	// Bulkhead: split the control plane (Capabilities / Execute /
+	// ActionCache / FindMissingBlobs) onto a dedicated ClientConn so small
+	// latency-sensitive calls never queue behind ByteStream.Read or
+	// BatchReadBlobs streams on the CAS conn. Control conn uses default
+	// gRPC flow-control windows; CAS conn uses the enlarged windows for
+	// bulk transfer.
+	conn, err := newConn(ctx, opt.Address, cred, opt, false)
 	if err != nil {
 		return nil, err
 	}
-	casConn := conn
+	casAddr := opt.Address
 	if opt.CASAddress != "" {
 		clog.Infof(ctx, "cas address: %q", opt.CASAddress)
-		casConn, err = newConn(ctx, opt.CASAddress, cred, opt)
-		if err != nil {
-			conn.Close()
-			return nil, err
-		}
+		casAddr = opt.CASAddress
+	}
+	casConn, err := newConn(ctx, casAddr, cred, opt, true)
+	if err != nil {
+		conn.Close()
+		return nil, err
 	}
 	return NewFromConn(ctx, opt, cred, conn, casConn)
 }
 
-func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpcClientConn, error) {
+// newConn dials a gRPC ClientConn to addr. When bulk is true the conn
+// is for CAS / ByteStream traffic and uses the enlarged HTTP/2 flow-
+// control windows; when false it is for control-plane traffic and uses
+// the gRPC defaults.
+func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option, bulk bool) (grpcClientConn, error) {
 	copts := []option.ClientOption{
 		option.WithEndpoint(addr),
 		option.WithGRPCConnectionPool(opt.ConnPool),
@@ -414,7 +440,12 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpc
 		// user should specify credential helper for the backend.
 		copts = append(copts, option.WithoutAuthentication())
 	}
-	dopts := DialOptions(opt.KeepAliveParams)
+	var dopts []grpc.DialOption
+	if bulk {
+		dopts = DialOptions(opt.KeepAliveParams)
+	} else {
+		dopts = DialOptionsControl(opt.KeepAliveParams)
+	}
 	if opt.StatsHandler != nil {
 		dopts = append(dopts, grpc.WithStatsHandler(opt.StatsHandler))
 	}
@@ -605,8 +636,13 @@ func (c *Client) Proto(ctx context.Context, d digest.Digest, p proto.Message) er
 }
 
 // GetActionResult gets the action result by the digest.
+//
+// Routed via the control-plane conn (c.conn) rather than the CAS conn:
+// GetActionResult is a small latency-sensitive call (~1 KB response) and
+// must not queue behind ByteStream.Read or BatchReadBlobs streams during
+// a compile burst. See bulkhead rationale in New.
 func (c *Client) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.ActionResult, error) {
-	client := rpb.NewActionCacheClient(c.casConn)
+	client := rpb.NewActionCacheClient(c.conn)
 	result, err := client.GetActionResult(ctx, &rpb.GetActionResultRequest{
 		InstanceName: c.opt.Instance,
 		ActionDigest: d.Proto(),
@@ -616,8 +652,9 @@ func (c *Client) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.Act
 }
 
 // UpdateActionResult updates the action result by the digest.
+// See GetActionResult for the conn routing rationale.
 func (c *Client) UpdateActionResult(ctx context.Context, d digest.Digest, result *rpb.ActionResult) error {
-	client := rpb.NewActionCacheClient(c.casConn)
+	client := rpb.NewActionCacheClient(c.conn)
 	_, err := client.UpdateActionResult(ctx, &rpb.UpdateActionResultRequest{
 		InstanceName: c.opt.Instance,
 		ActionDigest: d.Proto(),

@@ -65,6 +65,70 @@ func TestDo_RetriableError(t *testing.T) {
 	}
 }
 
+func TestDo_DeadlineExceeded(t *testing.T) {
+	ctx := t.Context()
+	// DeadlineExceeded is not retriable by default.
+	called := 0
+	err := retry.Do(ctx, func() error {
+		called++
+		return status.Error(codes.DeadlineExceeded, "context deadline exceeded")
+	})
+	if got, want := status.Code(err), codes.DeadlineExceeded; got != want {
+		t.Errorf("retry.Do code=%v; want %v", got, want)
+	}
+	if got, want := called, 1; got != want {
+		t.Errorf("called=%d; want %d", got, want)
+	}
+}
+
+func TestDo_WithRetriableCodesOnly_DeadlineExceeded(t *testing.T) {
+	ctx := t.Context()
+	// WithRetriableCodesOnly opts this call into retrying DeadlineExceeded.
+	called := 0
+	err := retry.Do(ctx, func() error {
+		called++
+		if called == 1 {
+			return status.Error(codes.DeadlineExceeded, "context deadline exceeded")
+		}
+		return nil
+	}, retry.WithRetriableCodesOnly(codes.DeadlineExceeded))
+	if err != nil {
+		t.Errorf("retry.Do=%v; want nil", err)
+	}
+	if got, want := called, 2; got != want {
+		t.Errorf("called=%d; want %d", got, want)
+	}
+}
+
+// TestDo_WithRetriableCodesOnly_ExcludesDefaults checks that the option
+// replaces the default retriable set rather than extending it. A caller that
+// only wants DeadlineExceeded must not stack a second retry loop on codes the
+// gRPC method config already retries.
+func TestDo_WithRetriableCodesOnly_ExcludesDefaults(t *testing.T) {
+	for _, code := range []codes.Code{
+		codes.Unavailable,
+		codes.Internal,
+		codes.ResourceExhausted,
+		codes.Aborted,
+		codes.Unknown,
+		codes.Unauthenticated,
+	} {
+		t.Run(code.String(), func(t *testing.T) {
+			called := 0
+			err := retry.Do(t.Context(), func() error {
+				called++
+				return status.Error(code, "failed")
+			}, retry.WithRetriableCodesOnly(codes.DeadlineExceeded))
+			if got, want := status.Code(err), code; got != want {
+				t.Errorf("retry.Do code=%v; want %v", got, want)
+			}
+			if got, want := called, 1; got != want {
+				t.Errorf("called=%d; want %d", got, want)
+			}
+		})
+	}
+}
+
 func TestDo_AuthError(t *testing.T) {
 	ctx := t.Context()
 	called := 0

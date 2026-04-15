@@ -274,6 +274,13 @@ func TestJoinRoot(t *testing.T) {
 		{"/root", "", "/root"},
 		// Absolute rel is returned as-is.
 		{"/root", "/absolute/path", "/absolute/path"},
+		// Dirty rel (e.g. double slash from a generator script with a
+		// trailing-slash bug in its template) must be cleaned so hashfs
+		// lookups match the normalized directory tree.
+		{"/root", "services/metrics/public/cpp//ukm_decode.h", "/root/services/metrics/public/cpp/ukm_decode.h"},
+		{"/root", "v8//third_party/foo.h", "/root/v8/third_party/foo.h"},
+		{"/root", "./foo.h", "/root/foo.h"},
+		{"/root/a/b", "../c", "/root/a/c"},
 	}
 	for _, tt := range tests {
 		got := JoinRoot(tt.root, tt.rel)

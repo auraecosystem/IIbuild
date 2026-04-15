@@ -266,3 +266,65 @@ func TestFlush_BatchFetchSharedDigest(t *testing.T) {
 		}
 	}
 }
+
+// TestFlush_ConcurrentReverseOrderNoDeadlock guards against a lock-order
+// cycle when two goroutines call Flush concurrently with input lists that
+// share virtual entries in reversed order. Pre-fix, each goroutine
+// consumed one shared entry's lready token then blocked on the other's,
+// deadlocking permanently. Post-fix (sort+dedupe at Flush entry), both
+// callers consume tokens in the same canonical order and can never cycle.
+//
+// Uses 200 shared entries so the Phase-1 loops overlap: with only 2
+// entries the scheduler tends to complete one goroutine's Flush before
+// the other starts, missing the interleaving window entirely.
+func TestFlush_ConcurrentReverseOrderNoDeadlock(t *testing.T) {
+	ctx := t.Context()
+	fetcher := newFakeBatchFetcher()
+	hashFS, dir := flushTestHelper(t, fetcher)
+
+	now := time.Now()
+	const n = 200
+	names := make([]string, n)
+	for i := range n {
+		name := fmt.Sprintf("gen/shared_%03d.h", i)
+		content := fmt.Appendf(nil, "content %d", i)
+		d := fetcher.put(content)
+		if err := hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
+			Name:  name,
+			Entry: &merkletree.Entry{Name: name, Data: digest.NewData(nil, d)},
+			Mode:  0644, ModTime: now, CmdHash: []byte("test"), UpdatedTime: now, IsChanged: true,
+		}}); err != nil {
+			t.Fatal(err)
+		}
+		names[i] = name
+	}
+
+	reversed := make([]string, n)
+	for i, name := range names {
+		reversed[n-1-i] = name
+	}
+
+	// Start-barrier so both goroutines enter Phase 1 in close proximity.
+	start := make(chan struct{})
+	errs := make(chan error, 2)
+	go func() {
+		<-start
+		errs <- hashFS.Flush(ctx, dir, names)
+	}()
+	go func() {
+		<-start
+		errs <- hashFS.Flush(ctx, dir, reversed)
+	}()
+	close(start)
+
+	for i := 0; i < 2; i++ {
+		select {
+		case err := <-errs:
+			if err != nil {
+				t.Errorf("Flush #%d: %v", i, err)
+			}
+		case <-time.After(10 * time.Second):
+			t.Fatalf("Flush #%d: timed out; likely Phase 1 lock-order cycle on shared virtual entries", i)
+		}
+	}
+}

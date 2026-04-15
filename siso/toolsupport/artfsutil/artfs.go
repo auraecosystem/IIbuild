@@ -69,7 +69,7 @@ func (c *Client) ArtfsInsert(ctx context.Context, dir string, entries []merkletr
 		return err
 	}
 	for _, ent := range entries {
-		fullpath := filepath.Join(dir, ent.Name)
+		fullpath := filepath.Join(dir, string(ent.Name))
 		relpath, err := filepath.Rel(c.dir, fullpath)
 		if err != nil {
 			clog.Warningf(ctx, "artfs: out of dir: %s", ent.Name)

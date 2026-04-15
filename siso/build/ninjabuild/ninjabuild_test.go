@@ -8,6 +8,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -15,7 +17,70 @@ import (
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/buildconfig"
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/path"
 )
+
+// TestMakeTargetPath verifies that ninja node paths are canonicalized
+// to forward-slash form. On Windows, ninja's node.Path() can contain
+// backslashes for both relative and absolute paths; the cached
+// path.Path must not retain them. The backslash subtests only run on
+// Windows because path.New's ToSlash conversion is gated on
+// runtime.GOOS to keep the Linux fast path allocation-free.
+func TestMakeTargetPath(t *testing.T) {
+	for _, tt := range []struct {
+		name       string
+		baseDir    string
+		np         string
+		want       path.Path
+		windowsOnly bool
+	}{
+		{
+			name:    "relative_forward",
+			baseDir: "out/Default",
+			np:      "obj/base/foo.o",
+			want:    "out/Default/obj/base/foo.o",
+		},
+		{
+			name:        "relative_backslash",
+			baseDir:     "out/Default",
+			np:          `obj\base\foo.o`,
+			want:        "out/Default/obj/base/foo.o",
+			windowsOnly: true,
+		},
+		{
+			name:    "absolute_forward",
+			baseDir: "out/Default",
+			np:      "/usr/bin/clang",
+			want:    "/usr/bin/clang",
+		},
+		{
+			name:        "absolute_backslash",
+			baseDir:     "out/Default",
+			np:          `/usr/bin\clang`,
+			want:        "/usr/bin/clang",
+			windowsOnly: true,
+		},
+		{
+			name:    "relative_dirty",
+			baseDir: "out/Default",
+			np:      "obj/./base/../base/foo.o",
+			want:    "out/Default/obj/base/foo.o",
+		},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			if tt.windowsOnly && runtime.GOOS != "windows" {
+				t.Skipf("backslash conversion only applies on Windows (path.New ToSlash is GOOS-gated)")
+			}
+			got := makeTargetPath(tt.baseDir, tt.np)
+			if got != tt.want {
+				t.Errorf("makeTargetPath(%q, %q) = %q, want %q", tt.baseDir, tt.np, got, tt.want)
+			}
+			if strings.Contains(string(got), `\`) {
+				t.Errorf("makeTargetPath(%q, %q) = %q contains a backslash; path.Path must be forward-slash", tt.baseDir, tt.np, got)
+			}
+		})
+	}
+}
 
 func TestTargets(t *testing.T) {
 	ctx := t.Context()

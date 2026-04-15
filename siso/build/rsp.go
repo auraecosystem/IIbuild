@@ -17,6 +17,7 @@ import (
 
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/ui"
 )
 
@@ -36,10 +37,10 @@ func (b *Builder) setupRSP(ctx context.Context, step *Step) error {
 		// to avoid chtimes error with "no such file or directory"
 		// when rsp was removed by some other action. b/479933778
 		_, herr := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, rsp)
-		_, lerr := b.hashFS.OS.Lstat(ctx, filepath.Join(step.cmd.WorkspaceRoot, rsp))
+		_, lerr := b.hashFS.OS.Lstat(ctx, filepath.Join(step.cmd.WorkspaceRoot, string(rsp)))
 		if herr == nil && errors.Is(lerr, fs.ErrNotExist) {
 			clog.Warningf(ctx, "unexpected rsp remove detected %q", rsp)
-			b.hashFS.Forget(ctx, step.cmd.WorkspaceRoot, []string{rsp})
+			b.hashFS.Forget(ctx, step.cmd.WorkspaceRoot, []path.Path{rsp})
 			_, herr := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, rsp)
 			if !errors.Is(herr, fs.ErrNotExist) {
 				clog.Warningf(ctx, "forget, but hashfs detect %q? %v", rsp, herr)
@@ -54,24 +55,21 @@ func (b *Builder) setupRSP(ctx context.Context, step *Step) error {
 }
 
 func (b *Builder) teardownRSP(ctx context.Context, step *Step) {
-	if b.keepRSP {
-		rsp := step.cmd.RSPFile
-		if rsp != "" {
-			// setupRSP creates rsp file in hashFS memory, but it might not be flushed to disk
-			// if the command was not executed locally (e.g. cache hit).
-			// So we need to explicitly flush it to disk here to keep it.
-			err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []string{rsp})
-			if err != nil {
-				clog.Warningf(ctx, "failed to flush %s: %v", rsp, err)
-				if !errors.Is(err, context.Canceled) {
-					ui.Default.Warningf("failed to flush %s: %v\n", rsp, err)
-				}
-			}
-		}
-		return
-	}
 	rsp := step.cmd.RSPFile
 	if rsp == "" {
+		return
+	}
+	if b.keepRSP {
+		// setupRSP creates rsp file in hashFS memory, but it might not be flushed to disk
+		// if the command was not executed locally (e.g. cache hit).
+		// So we need to explicitly flush it to disk here to keep it.
+		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []path.Path{rsp})
+		if err != nil {
+			clog.Warningf(ctx, "failed to flush %s: %v", rsp, err)
+			if !errors.Is(err, context.Canceled) {
+				ui.Default.Warningf("failed to flush %s: %v\n", rsp, err)
+			}
+		}
 		return
 	}
 	if log.V(1) {
@@ -82,7 +80,7 @@ func (b *Builder) teardownRSP(ctx context.Context, step *Step) {
 		clog.Warningf(ctx, "failed to remove %s: %v", rsp, err)
 	}
 	// remove local file if it is used on local?
-	err = os.Remove(filepath.Join(step.cmd.WorkspaceRoot, rsp))
+	err = os.Remove(filepath.Join(step.cmd.WorkspaceRoot, string(rsp)))
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		clog.Warningf(ctx, "failed to remove %s: %v", rsp, err)
 	}

@@ -31,6 +31,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/toolsupport/cmdutil"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
@@ -49,7 +50,7 @@ type StepDef struct {
 	pure      bool
 
 	// from depfile/depslog
-	deps   iter.Seq[string] // workspace relative
+	deps   iter.Seq[path.Path] // workspace relative
 	deperr error
 
 	envfile string // for ninja -t msvc -e <envfile> --
@@ -333,21 +334,21 @@ func (s *StepDef) Binding(name string) string {
 }
 
 // Depfile returns workspace relative depfile path or empty if not set.
-func (s *StepDef) Depfile(ctx context.Context) string {
+func (s *StepDef) Depfile(ctx context.Context) path.Path {
 	depfile := s.edge.UnescapedBinding("depfile")
 	if depfile == "" {
 		return ""
 	}
-	return s.globals.path.MaybeFromRelative(ctx, depfile)
+	return path.New(s.globals.path.MaybeFromRelative(ctx, depfile))
 }
 
 // Rspfile returns workspace relative rspfile path or empty if not set.
-func (s *StepDef) Rspfile(ctx context.Context) string {
+func (s *StepDef) Rspfile(ctx context.Context) path.Path {
 	rspfile := s.edge.UnescapedBinding("rspfile")
 	if rspfile == "" {
 		return ""
 	}
-	return s.globals.path.MaybeFromRelative(ctx, rspfile)
+	return path.New(s.globals.path.MaybeFromRelative(ctx, rspfile))
 }
 
 func edgeSolibs(edge *ninjautil.Edge) iter.Seq[string] {
@@ -369,12 +370,12 @@ func edgeSolibs(edge *ninjautil.Edge) iter.Seq[string] {
 }
 
 // Inputs returns inputs of the step.
-func (s *StepDef) Inputs(ctx context.Context) []string {
+func (s *StepDef) Inputs(ctx context.Context) []path.Path {
 	ctx, span := trace.NewSpan(ctx, "stepdef-inputs")
 	defer span.Close(nil)
 
-	seen := make(map[string]bool)
-	var targets []string
+	seen := make(map[path.Path]bool)
+	var targets []path.Path
 	globals := s.globals
 	for _, in := range s.edge.Inputs() {
 		p := globals.targetPath(in)
@@ -388,12 +389,12 @@ func (s *StepDef) Inputs(ctx context.Context) []string {
 		if s.rule.Debug {
 			clog.Infof(ctx, "solib %s", p)
 		}
-		p := globals.path.MaybeFromRelative(ctx, p)
-		if seen[p] {
+		pp := path.New(globals.path.MaybeFromRelative(ctx, p))
+		if seen[pp] {
 			continue
 		}
-		seen[p] = true
-		targets = append(targets, p)
+		seen[pp] = true
+		targets = append(targets, pp)
 	}
 	targets = fixInputs(ctx, s, targets, s.rule.ExcludeInputPatterns)
 	targets = append(targets, s.ToolInputs(ctx)...)
@@ -404,7 +405,7 @@ func (s *StepDef) Inputs(ctx context.Context) []string {
 }
 
 // TriggerInputs returns inputs of the step that would trigger the step's action.
-func (s *StepDef) TriggerInputs(ctx context.Context) []string {
+func (s *StepDef) TriggerInputs(ctx context.Context) []path.Path {
 	globals := s.globals
 	inputs := s.edge.TriggerInputs()
 	// map dedup is not fast enough here.
@@ -426,7 +427,7 @@ func (s *StepDef) TriggerInputs(ctx context.Context) []string {
 	slices.SortFunc(inIDs, func(a, b idxid) int {
 		return cmp.Compare(a.idx, b.idx)
 	})
-	targets := make([]string, 0, len(inIDs))
+	targets := make([]path.Path, 0, len(inIDs))
 	for _, i := range inIDs {
 		in := inputs[i.idx]
 		p := globals.targetPath(in)
@@ -436,7 +437,7 @@ func (s *StepDef) TriggerInputs(ctx context.Context) []string {
 }
 
 // DepInputs returns inputs stored in depfile / depslog.
-func (s *StepDef) DepInputs(ctx context.Context) (iter.Seq[string], error) {
+func (s *StepDef) DepInputs(ctx context.Context) (iter.Seq[path.Path], error) {
 	ctx, span := trace.NewSpan(ctx, "stepdef-dep-inputs")
 	defer span.Close(nil)
 	if s.deps == nil && s.deperr == nil {
@@ -447,11 +448,11 @@ func (s *StepDef) DepInputs(ctx context.Context) (iter.Seq[string], error) {
 
 type depsPath struct {
 	path      string
-	canonpath string
+	canonpath path.Path
 }
 
 // depInputs returns deps inputs of the step.
-func depInputs(ctx context.Context, s *StepDef) (iter.Seq[string], error) {
+func depInputs(ctx context.Context, s *StepDef) (iter.Seq[path.Path], error) {
 	var deps []string
 	var err error
 	switch s.edge.Binding("deps") {
@@ -480,7 +481,7 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[string], error) {
 		default:
 			return nil, fmt.Errorf("wrong deps log state for %q: state=%s %v", out, state, err)
 		}
-		return func(yield func(string) bool) {
+		return func(yield func(path.Path) bool) {
 			for _, depID := range depIDs {
 				if depID < 0 || depID >= len(s.globals.depsPaths) {
 					in, err := s.globals.depsLog.Path(depID)
@@ -488,8 +489,7 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[string], error) {
 						clog.Warningf(ctx, "unexpected dep id=%d for %q: %v", depID, out, err)
 						continue
 					}
-					in = s.globals.path.MaybeFromRelative(ctx, in)
-					if !yield(in) {
+					if !yield(path.New(s.globals.path.MaybeFromRelative(ctx, in))) {
 						return
 					}
 					continue
@@ -503,14 +503,13 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[string], error) {
 					}
 					dp = &depsPath{
 						path:      in,
-						canonpath: s.globals.path.MaybeFromRelative(ctx, in),
+						canonpath: path.New(s.globals.path.MaybeFromRelative(ctx, in)),
 					}
 					// dp should be the same for depID, so
 					// no need to use compareAndSwap.
 					s.globals.depsPaths[depID].Store(dp)
 				}
-				in := dp.canonpath
-				if !yield(in) {
+				if !yield(dp.canonpath) {
 					return
 				}
 			}
@@ -520,49 +519,48 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[string], error) {
 		// deps info is in depfile
 		depfile := s.edge.UnescapedBinding("depfile")
 		if depfile == "" {
-			return func(yield func(string) bool) {}, nil
+			return func(yield func(path.Path) bool) {}, nil
 		}
-		df := s.globals.path.MaybeFromRelative(ctx, depfile)
+		df := path.New(s.globals.path.MaybeFromRelative(ctx, depfile))
 		if s.edge.Binding("generator") != "" {
 			// e.g. rule gn.
 			// generator runs locally, so believe a local file
 			// rather than a file in hashfs.
-			s.globals.hashFS.Forget(ctx, s.globals.path.WorkspaceRoot, []string{df})
+			s.globals.hashFS.Forget(ctx, s.globals.path.WorkspaceRoot, []path.Path{df})
 		}
 		_, err := s.globals.hashFS.Stat(ctx, s.globals.path.WorkspaceRoot, df)
 		if err != nil {
 			return nil, fmt.Errorf("%w: no depfile %s: %w", build.ErrMissingDeps, depfile, err)
 		}
 		fsys := s.globals.hashFS.FileSystem(ctx, s.globals.path.WorkspaceRoot)
-		deps, err = makeutil.ParseDepsFile(ctx, fsys, df)
+		deps, err = makeutil.ParseDepsFile(ctx, fsys, string(df))
 		if err != nil {
 			return nil, fmt.Errorf("%w: failed to load depfile %s: %w", build.ErrMissingDeps, df, err)
 		}
 		if log.V(1) {
 			clog.Infof(ctx, "depfile %s: %d", depfile, len(deps))
 		}
-		return func(yield func(string) bool) {
+		return func(yield func(path.Path) bool) {
 			for _, in := range deps {
-				in = s.globals.path.MaybeFromRelative(ctx, in)
-				if !yield(in) {
+				if !yield(path.New(s.globals.path.MaybeFromRelative(ctx, in))) {
 					return
 				}
 			}
 		}, nil
 	}
-	return func(yield func(string) bool) {}, nil
+	return func(yield func(path.Path) bool) {}, nil
 }
 
 // DepsBaseInputs returns inputs of the step, which will be combined with scandeps results.
-func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs []string) []string {
-	var inputs []string
+func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs []path.Path) []path.Path {
+	var inputs []path.Path
 	switch s.Binding("deps") {
 	case "gcc", "msvc":
 		// always use toolInputs.
 		inputs = append(inputs, toolInputs...)
 		// TODO: per rule?
 		if filter := s.globals.stepConfig.Scandeps.stepInputsFilter; filter != nil {
-			seen := make(map[string]bool)
+			seen := make(map[path.Path]bool)
 			stepInputs := s.TriggerInputs(ctx)
 			// need to expand phony targets here
 			// but no need to include order-only deps as ExpandedInputs.
@@ -573,14 +571,13 @@ func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs []string) []str
 					stepInputs = replacePhony(ctx, s.globals, seen, p, inEdge, s.rule.Debug, stepInputs)
 				}
 			}
-			seen = make(map[string]bool)
+			seen = make(map[path.Path]bool)
 			for _, in := range stepInputs {
-				in = filepath.ToSlash(in)
 				if seen[in] {
 					continue
 				}
 				seen[in] = true
-				if !filter(ctx, in, s.rule.Debug) {
+				if !filter(ctx, string(in), s.rule.Debug) {
 					if s.rule.Debug {
 						clog.Infof(ctx, "deps base inputs ignored: %s", in)
 					}
@@ -599,24 +596,24 @@ func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs []string) []str
 }
 
 // ToolInputs returns tool inputs of the step.
-func (s *StepDef) ToolInputs(ctx context.Context) []string {
+func (s *StepDef) ToolInputs(ctx context.Context) []path.Path {
 	ctx, span := trace.NewSpan(ctx, "stepdef-tool-inputs")
 	defer span.Close(nil)
 
-	var inputs []string
+	inputs := make([]path.Path, 0, len(s.rule.Inputs))
 	for _, in := range s.rule.Inputs {
 		inputs = append(inputs, fromConfigPath(ctx, s.globals.path, in))
 	}
 	return s.globals.stepConfig.ExpandInputs(ctx, s.globals.path, s.globals.hashFS, inputs)
 }
 
-func fixInputs(ctx context.Context, stepDef *StepDef, inputs, excludes []string) []string {
+func fixInputs(ctx context.Context, stepDef *StepDef, inputs []path.Path, excludes []string) []path.Path {
 	if stepDef.rule.Debug {
 		clog.Infof(ctx, "fix inputs=%d excludes=%d", len(inputs), len(excludes))
 	}
-	newInputs := make([]string, 0, len(inputs))
+	newInputs := make([]path.Path, 0, len(inputs))
 	for _, in := range inputs {
-		if stepDef.globals.phony[in] {
+		if stepDef.globals.phony[string(in)] {
 			_, err := stepDef.globals.hashFS.Stat(ctx, stepDef.globals.path.WorkspaceRoot, in)
 			if err != nil {
 				if errors.Is(err, fs.ErrNotExist) {
@@ -636,7 +633,7 @@ func fixInputs(ctx context.Context, stepDef *StepDef, inputs, excludes []string)
 	if len(excludes) == 0 {
 		return inputs
 	}
-	rm := make(map[string]bool)
+	rm := make(map[path.Path]bool)
 	for _, e := range excludes {
 		var m func(in string) bool
 		if !strings.Contains(e, "/") {
@@ -665,7 +662,7 @@ func fixInputs(ctx context.Context, stepDef *StepDef, inputs, excludes []string)
 			}
 		}
 		for _, in := range inputs {
-			if m(in) {
+			if m(string(in)) {
 				rm[in] = true
 				if stepDef.rule.Debug {
 					clog.Infof(ctx, "fix exclude %s by %s", in, e)
@@ -676,7 +673,7 @@ func fixInputs(ctx context.Context, stepDef *StepDef, inputs, excludes []string)
 	if len(rm) == 0 {
 		return inputs
 	}
-	r := make([]string, 0, len(inputs)-len(rm))
+	r := make([]path.Path, 0, len(inputs)-len(rm))
 	for _, in := range inputs {
 		if rm[in] {
 			continue
@@ -690,7 +687,7 @@ func fixInputs(ctx context.Context, stepDef *StepDef, inputs, excludes []string)
 }
 
 // ExpandedCaseSensitives returns expanded filenames if platform is case-sensitive.
-func (s StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []string) []string {
+func (s StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []path.Path) []path.Path {
 	if s.Platform()["OSFamily"] == "Windows" {
 		// Nothing to do on case-insensitive platform.
 		return inputs
@@ -701,25 +698,24 @@ func (s StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []string) []
 		return inputs
 	}
 	oldLen := len(inputs)
-	m := make(map[string]bool)
-	var expanded []string
+	m := make(map[path.Path]bool)
+	var expanded []path.Path
 	for _, f := range inputs {
-		f = filepath.ToSlash(f)
 		if m[f] {
 			continue
 		}
 		expanded = append(expanded, f)
 		m[f] = true
-		csf, ok := s.globals.caseSensitives[strings.ToLower(f)]
+		csf, ok := s.globals.caseSensitives[strings.ToLower(string(f))]
 		if !ok {
 			continue
 		}
-		for _, f := range csf {
-			if m[f] {
+		for _, cf := range csf {
+			if m[cf] {
 				continue
 			}
-			expanded = append(expanded, f)
-			m[f] = true
+			expanded = append(expanded, cf)
+			m[cf] = true
 		}
 	}
 	newLen := len(expanded)
@@ -730,7 +726,7 @@ func (s StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []string) []
 }
 
 // expandLabels expands labels in given inputs.
-func (s *StepDef) expandLabels(ctx context.Context, inputs []string) []string {
+func (s *StepDef) expandLabels(ctx context.Context, inputs []path.Path) []path.Path {
 	ctx, span := trace.NewSpan(ctx, "stepdef-expand-labels")
 	defer span.Close(nil)
 
@@ -739,7 +735,7 @@ func (s *StepDef) expandLabels(ctx context.Context, inputs []string) []string {
 	}
 	var hasLabel bool
 	for _, input := range inputs {
-		if strings.Contains(input, ":") {
+		if strings.Contains(string(input), ":") {
 			hasLabel = true
 			break
 		}
@@ -748,19 +744,19 @@ func (s *StepDef) expandLabels(ctx context.Context, inputs []string) []string {
 		return uniqueFiles(inputs)
 	}
 	p := s.globals.path
-	seen := make(map[string]bool)
-	var expanded []string
+	seen := make(map[path.Path]bool)
+	var expanded []path.Path
 	for i := 0; i < len(inputs); i++ {
-		path := inputs[i]
-		if seen[path] {
+		pp := inputs[i]
+		if seen[pp] {
 			continue
 		}
-		seen[path] = true
-		if !strings.Contains(path, ":") {
-			expanded = append(expanded, path)
+		seen[pp] = true
+		if !strings.Contains(string(pp), ":") {
+			expanded = append(expanded, pp)
 			continue
 		}
-		cpath := toConfigPath(p, path)
+		cpath := toConfigPath(p, pp)
 		deps, ok := s.globals.stepConfig.InputDeps[cpath]
 		if !ok {
 			// TODO(b/266759797): make it hard error?
@@ -771,8 +767,7 @@ func (s *StepDef) expandLabels(ctx context.Context, inputs []string) []string {
 			clog.Infof(ctx, "expand %s", cpath)
 		}
 		for _, dep := range deps {
-			dep := fromConfigPath(ctx, p, dep)
-			inputs = append(inputs, dep)
+			inputs = append(inputs, fromConfigPath(ctx, p, dep))
 		}
 	}
 	return expanded
@@ -785,7 +780,7 @@ func (s *StepDef) expandLabels(ctx context.Context, inputs []string) []string {
 //   - Replace the inputs from replace steps.
 //   - Exclude by ExcludeInputPatterns.
 //     etc
-func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
+func (s *StepDef) ExpandedInputs(ctx context.Context) []path.Path {
 	ctx, span := trace.NewSpan(ctx, "stepdef-expanded-inputs")
 	defer span.Close(nil)
 
@@ -794,9 +789,9 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
 	}
 	// it takes too much memory in later build stages.
 	// keep Inputs as is, and expand them when calculating digest ?
-	seen := make(map[string]bool)
+	seen := make(map[path.Path]bool)
 	var phonyEdges []*ninjautil.Edge
-	var inputs []string
+	var inputs []path.Path
 	globals := s.globals
 	for _, in := range s.edge.Inputs() {
 		p := globals.targetPath(in)
@@ -817,8 +812,8 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
 		}
 		inputs = append(inputs, p)
 	}
-	for p := range edgeSolibs(s.edge) {
-		p = globals.path.MaybeFromRelative(ctx, p)
+	for sp := range edgeSolibs(s.edge) {
+		p := path.New(globals.path.MaybeFromRelative(ctx, sp))
 		if seen[p] {
 			continue
 		}
@@ -827,7 +822,8 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
 		}
 		inputs = append(inputs, p)
 	}
-	for _, p := range s.rule.Inputs {
+	for _, rp := range s.rule.Inputs {
+		p := path.FromClean(rp)
 		if seen[p] {
 			continue
 		}
@@ -843,7 +839,7 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
 		}
 		// need to use different seen, so that replaces/accumulates
 		// works even if indirect inputs see/ignore the inputs.
-		iseen := make(map[string]bool)
+		iseen := make(map[path.Path]bool)
 		maps.Copy(iseen, seen)
 		filter := s.rule.IndirectInputs.filter(ctx, "indirect_inputs")
 		for _, in := range s.edge.Inputs() {
@@ -863,10 +859,10 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
 	}
 
 	inputs = globals.stepConfig.ExpandInputs(ctx, globals.path, globals.hashFS, inputs)
-	var newInputs []string
+	var newInputs []path.Path
 	changed := false
 	for i := 0; i < len(inputs); i++ {
-		inpath := globals.path.MaybeToRelative(ctx, inputs[i])
+		inpath := globals.path.MaybeToRelative(ctx, string(inputs[i]))
 		innode, ok := globals.nstate.LookupNodeByPath(inpath)
 		if !ok {
 			newInputs = append(newInputs, inputs[i])
@@ -886,7 +882,7 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
 			}
 			clog.Infof(ctx, "check edgeRule for %s inputs=%d solibs=%d replace=%t accumulate=%t", inputs[i], len(er.edge.Inputs()), solibs, er.replace, er.accumulate)
 		}
-		var ins []string
+		var ins []path.Path
 		for _, in := range er.edge.Inputs() {
 			p := globals.targetPath(in)
 			if seen[p] {
@@ -908,14 +904,14 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
 			continue
 		}
 		newInputs = append(newInputs, inputs[i])
-		var solibsIns []string
+		var solibsIns []path.Path
 		for in := range edgeSolibs(er.edge) {
-			in = globals.path.MaybeFromRelative(ctx, in)
-			if seen[in] {
+			p := path.New(globals.path.MaybeFromRelative(ctx, in))
+			if seen[p] {
 				continue
 			}
-			seen[in] = true
-			solibsIns = append(solibsIns, in)
+			seen[p] = true
+			solibsIns = append(solibsIns, p)
 		}
 		if len(solibsIns) > 0 {
 			// solibsIns need to check recursively.
@@ -951,18 +947,19 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
 			changed = true
 		}
 	}
-	newInputs = fixInputs(ctx, s, newInputs, s.rule.ExcludeInputPatterns)
+	newInputsPaths := fixInputs(ctx, s, newInputs, s.rule.ExcludeInputPatterns)
 	if changed {
-		inputs = make([]string, len(newInputs))
-		copy(inputs, newInputs)
+		result := make([]path.Path, len(newInputsPaths))
+		copy(result, newInputsPaths)
+		return result
 	}
 	if s.rule.Debug {
-		clog.Infof(ctx, "expanded inputs -> %d", len(inputs))
+		clog.Infof(ctx, "expanded inputs -> %d", len(newInputsPaths))
 	}
-	return inputs
+	return newInputsPaths
 }
 
-func replacePhony(ctx context.Context, globals *globals, seen map[string]bool, target string, edge *ninjautil.Edge, debug bool, inputs []string) []string {
+func replacePhony(ctx context.Context, globals *globals, seen map[path.Path]bool, target path.Path, edge *ninjautil.Edge, debug bool, inputs []path.Path) []path.Path {
 	for _, in := range edge.Inputs() {
 		p := globals.targetPath(in)
 		if seen[p] {
@@ -982,7 +979,7 @@ func replacePhony(ctx context.Context, globals *globals, seen map[string]bool, t
 }
 
 // appendIndirectInputs appends indirect inputs edge into inputs that matches with filter function, and updates seen.
-func (s *StepDef) appendIndirectInputs(ctx context.Context, filter func(context.Context, string, bool) bool, edge *ninjautil.Edge, inputs []string, seen map[string]bool) []string {
+func (s *StepDef) appendIndirectInputs(ctx context.Context, filter func(context.Context, string, bool) bool, edge *ninjautil.Edge, inputs []path.Path, seen map[path.Path]bool) []path.Path {
 	edgeName := edge.RuleName()
 	globals := s.globals
 	if !edge.IsPhony() {
@@ -993,7 +990,7 @@ func (s *StepDef) appendIndirectInputs(ctx context.Context, filter func(context.
 				continue
 			}
 			seen[p] = true
-			if !filter(ctx, filepath.ToSlash(p), s.rule.Debug) {
+			if !filter(ctx, string(p), s.rule.Debug) {
 				if s.rule.Debug {
 					clog.Infof(ctx, "input from ninja indirect[output] ignored: %s: %s", edgeName, p)
 				}
@@ -1016,7 +1013,7 @@ func (s *StepDef) appendIndirectInputs(ctx context.Context, filter func(context.
 		if ok {
 			nextEdges = append(nextEdges, edge)
 		}
-		if !filter(ctx, filepath.ToSlash(p), s.rule.Debug) {
+		if !filter(ctx, string(p), s.rule.Debug) {
 			if s.rule.Debug {
 				clog.Infof(ctx, "input from ninja indirect[input] ignored: %s: %s", edgeName, p)
 			}
@@ -1034,18 +1031,25 @@ func (s *StepDef) appendIndirectInputs(ctx context.Context, filter func(context.
 }
 
 // RemoteInputs returns remote input mappings.
-func (s *StepDef) RemoteInputs() map[string]string {
-	return s.rule.RemoteInputs
+func (s *StepDef) RemoteInputs() map[path.Path]path.Path {
+	if len(s.rule.RemoteInputs) == 0 {
+		return nil
+	}
+	m := make(map[path.Path]path.Path, len(s.rule.RemoteInputs))
+	for k, v := range s.rule.RemoteInputs {
+		m[path.FromClean(k)] = path.FromClean(v)
+	}
+	return m
 }
 
 // CheckInputDeps checks dep can be found in its direct/indirect inputs.
 // Returns true if it is unknown bad deps, false otherwise.
-func (s *StepDef) CheckInputDeps(ctx context.Context, depInputs []string) (bool, error) {
-	deps := make(map[string]bool)
+func (s *StepDef) CheckInputDeps(ctx context.Context, depInputs []path.Path) (bool, error) {
+	deps := make(map[path.Path]bool)
 	for _, dep := range depInputs {
 		deps[dep] = true
 	}
-	seen := make(map[string]bool)
+	seen := make(map[path.Path]bool)
 	// check input deps from s.edge's inputs.
 	// it doesn't check output of s.edge.
 	edges := checkInputDep(s.globals, s.edge, false, deps, seen)
@@ -1066,25 +1070,25 @@ func (s *StepDef) CheckInputDeps(ctx context.Context, depInputs []string) (bool,
 	if len(deps) == 0 {
 		return false, nil
 	}
-	depInputs = depInputs[:0]
 	bpath := s.globals.path
+	var remaining []string
 	for in := range deps {
-		depInputs = append(depInputs, bpath.MaybeToRelative(ctx, in))
+		remaining = append(remaining, bpath.MaybeToRelative(ctx, string(in)))
 	}
-	sort.Strings(depInputs)
+	sort.Strings(remaining)
 	var outputPath string
 	if len(s.edge.Outputs()) > 0 {
-		out := bpath.MaybeFromRelative(ctx, s.edge.Outputs()[0].Path())
+		out := path.New(bpath.MaybeFromRelative(ctx, s.edge.Outputs()[0].Path()))
 		outputPath = toConfigPath(bpath, out)
 	}
 	v, ok := s.globals.stepConfig.BadDeps[outputPath]
 	if ok {
-		return false, fmt.Errorf("deps inputs have no dependencies from %q to %q - %s", outputPath, depInputs, v)
+		return false, fmt.Errorf("deps inputs have no dependencies from %q to %q - %s", outputPath, remaining, v)
 	}
-	return true, fmt.Errorf("deps inputs have no dependencies from %q to %q - unknown", outputPath, depInputs)
+	return true, fmt.Errorf("deps inputs have no dependencies from %q to %q - unknown", outputPath, remaining)
 }
 
-func checkInputDep(globals *globals, edge *ninjautil.Edge, checkOutputs bool, deps, seen map[string]bool) []*ninjautil.Edge {
+func checkInputDep(globals *globals, edge *ninjautil.Edge, checkOutputs bool, deps, seen map[path.Path]bool) []*ninjautil.Edge {
 	if len(deps) == 0 {
 		return nil
 	}
@@ -1137,7 +1141,7 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 		// if handler is not set, expand later by depsExpandInput in build/builder.go
 		inputs := s.ExpandedInputs(ctx)
 		clog.Infof(ctx, "cmd.expandedInputs %d", len(inputs))
-		return inputs
+		return path.Strings(inputs)
 	})
 	if err != nil {
 		return err
@@ -1150,9 +1154,9 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 	if runtime.GOOS == "windows" && cmd.REProxyConfig != nil {
 		var ok bool
 		for _, in := range cmd.Inputs {
-			_, ok = s.globals.executables[in]
+			_, ok = s.globals.executables[string(in)]
 			if ok {
-				cmd.REProxyConfig.ToolchainInputs = append(cmd.REProxyConfig.ToolchainInputs, in)
+				cmd.REProxyConfig.ToolchainInputs = append(cmd.REProxyConfig.ToolchainInputs, string(in))
 			}
 		}
 	}
@@ -1160,9 +1164,9 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 }
 
 // Outputs returns outputs of the step.
-func (s *StepDef) Outputs(ctx context.Context) []string {
-	seen := make(map[string]bool)
-	var targets []string
+func (s *StepDef) Outputs(ctx context.Context) []path.Path {
+	seen := make(map[path.Path]bool)
+	var targets []path.Path
 	globals := s.globals
 	for _, out := range s.edge.Outputs() {
 		p := globals.targetPath(out)
@@ -1172,12 +1176,12 @@ func (s *StepDef) Outputs(ctx context.Context) []string {
 		seen[p] = true
 		targets = append(targets, p)
 	}
-	targets = append(targets, s.rule.Outputs...)
+	targets = append(targets, path.PathsFromClean(s.rule.Outputs)...)
 	return uniqueFiles(targets)
 }
 
 // LocalOutputs returns outputs of the step that should be written to local disk.
-func (s *StepDef) LocalOutputs(ctx context.Context) []string {
+func (s *StepDef) LocalOutputs(ctx context.Context) []path.Path {
 	if s.rule.OutputLocal {
 		return s.Outputs(ctx)
 	}
@@ -1231,8 +1235,8 @@ func (s *StepDef) RuleFix(ctx context.Context, inadds, outadds []string) []byte 
 	rule := s.rule
 	rule.ActionName = s.ActionName()
 	var actionOut string
-	if len(s.Outputs(ctx)) > 0 {
-		actionOut = toConfigPath(s.globals.path, s.Outputs(ctx)[0])
+	if outs := s.Outputs(ctx); len(outs) > 0 {
+		actionOut = toConfigPath(s.globals.path, outs[0])
 	}
 	rule.ActionOuts = nil
 	rule.CommandPrefix = strings.Join(s.Args(ctx), " ")
@@ -1242,16 +1246,14 @@ func (s *StepDef) RuleFix(ctx context.Context, inadds, outadds []string) []byte 
 	rule.Inputs = nil
 	deps := rule.OutputsMap[actionOut]
 	for _, in := range inadds {
-		in = toConfigPath(s.globals.path, in)
-		deps.Inputs = append(deps.Inputs, in)
+		deps.Inputs = append(deps.Inputs, toConfigPath(s.globals.path, path.FromClean(in)))
 	}
-	deps.Inputs = uniqueFiles(deps.Inputs)
+	deps.Inputs = uniqueFileStrings(deps.Inputs)
 	sort.Strings(deps.Inputs)
 	for _, out := range outadds {
-		out = toConfigPath(s.globals.path, out)
-		deps.Outputs = append(deps.Outputs, out)
+		deps.Outputs = append(deps.Outputs, toConfigPath(s.globals.path, path.FromClean(out)))
 	}
-	deps.Outputs = uniqueFiles(deps.Outputs)
+	deps.Outputs = uniqueFileStrings(deps.Outputs)
 	sort.Strings(deps.Outputs)
 	rule.OutputsMap = map[string]StepDeps{
 		actionOut: deps,
@@ -1263,7 +1265,20 @@ func (s *StepDef) RuleFix(ctx context.Context, inadds, outadds []string) []byte 
 	return ruleBuf
 }
 
-func uniqueFiles(files []string) []string {
+func uniqueFiles(files []path.Path) []path.Path {
+	seen := make(map[path.Path]bool)
+	ret := files[:0] // reuse the same backing store.
+	for _, f := range files {
+		if seen[f] {
+			continue
+		}
+		seen[f] = true
+		ret = append(ret, f)
+	}
+	return ret
+}
+
+func uniqueFileStrings(files []string) []string {
 	seen := make(map[string]bool)
 	ret := files[:0] // reuse the same backing store.
 	for _, f := range files {
@@ -1277,13 +1292,13 @@ func uniqueFiles(files []string) []string {
 }
 
 // AuxiliaryLogOutputFiles returns output files that siso explicitly logs digest of.
-func (s *StepDef) AuxiliaryLogOutputFiles(ctx context.Context) []string {
-	return s.rule.AuxiliaryLogOutputFiles
+func (s *StepDef) AuxiliaryLogOutputFiles(ctx context.Context) []path.Path {
+	return path.PathsFromClean(s.rule.AuxiliaryLogOutputFiles)
 }
 
 // AuxiliaryLogOutputDirs returns output directories that siso explicitly logs digest of.
-func (s *StepDef) AuxiliaryLogOutputDirs(ctx context.Context) []string {
-	return s.rule.AuxiliaryLogOutputDirs
+func (s *StepDef) AuxiliaryLogOutputDirs(ctx context.Context) []path.Path {
+	return path.PathsFromClean(s.rule.AuxiliaryLogOutputDirs)
 }
 
 // REProxyConfig returns configuration options for using reproxy.

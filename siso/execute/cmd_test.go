@@ -14,6 +14,7 @@ import (
 	"github.com/google/go-cmp/cmp/cmpopts"
 
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -174,16 +175,16 @@ func TestEntriesFromResult_Auxiliary(t *testing.T) {
 
 	cmd := &Cmd{
 		WorkDir: "out/Default",
-		Outputs: []string{
+		Outputs: []path.Path{
 			"out/Default/main.o",
 		},
-		AuxiliaryLogOutputFiles: []string{
+		AuxiliaryLogOutputFiles: []path.Path{
 			"out/Default/aux.d",
 		},
-		AuxiliaryLogOutputDirs: []string{
+		AuxiliaryLogOutputDirs: []path.Path{
 			"out/Default/aux_dir",
 		},
-		outfiles: map[string]bool{
+		outfiles: map[path.Path]bool{
 			"out/Default/main.o": true,
 		},
 		actionResult: &rpb.ActionResult{

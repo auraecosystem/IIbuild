@@ -17,6 +17,7 @@ import (
 	log "github.com/golang/glog"
 
 	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/path"
 )
 
 // File implements https://pkg.go.dev/io/fs#File.
@@ -157,7 +158,6 @@ func resolveSymlinkPath(root, path, target string) string {
 			}
 		}
 	}
-	name = filepath.ToSlash(name)
 	relPath, err := filepath.Rel(root, name)
 	if err == nil && filepath.IsLocal(relPath) {
 		name = relPath
@@ -176,7 +176,7 @@ func (fsys FileSystem) ReadDir(name string) ([]fs.DirEntry, error) {
 		if log.V(1) {
 			clog.Infof(fsys.ctx, "fsys readdir %q %q", root, name)
 		}
-		ents, err := fsys.hashFS.ReadDir(fsys.ctx, root, name)
+		ents, err := fsys.hashFS.ReadDir(fsys.ctx, root, path.FromClean(name))
 		if err != nil {
 			if serr, ok := errors.AsType[SymlinkError](err); ok {
 				name = resolveSymlinkPath(fsys.dir, serr.Path, serr.Target)
@@ -212,7 +212,7 @@ func (fsys FileSystem) ReadFile(name string) ([]byte, error) {
 		if log.V(1) {
 			clog.Infof(fsys.ctx, "fsys readfile %q %q", root, name)
 		}
-		buf, err := fsys.hashFS.ReadFile(fsys.ctx, root, name)
+		buf, err := fsys.hashFS.ReadFile(fsys.ctx, root, path.FromClean(name))
 		if err != nil {
 			if serr, ok := errors.AsType[SymlinkError](err); ok {
 				name = resolveSymlinkPath(fsys.dir, serr.Path, serr.Target)
@@ -235,7 +235,7 @@ func (fsys FileSystem) ReadFile(name string) ([]byte, error) {
 
 // ReadLink returns the destination of the named symbolic link.
 func (fsys FileSystem) ReadLink(name string) (string, error) {
-	fi, err := fsys.hashFS.Stat(fsys.ctx, fsys.dir, name)
+	fi, err := fsys.hashFS.Stat(fsys.ctx, fsys.dir, path.FromClean(name))
 	if err != nil {
 		return "", &fs.PathError{
 			Op:   "readlink",
@@ -257,7 +257,7 @@ func (fsys FileSystem) ReadLink(name string) (string, error) {
 // Lstat returns a FileInfo describing the named file.
 // Lstat makes no attempt to follow the link.
 func (fsys FileSystem) Lstat(name string) (fs.FileInfo, error) {
-	fi, err := fsys.hashFS.Stat(fsys.ctx, fsys.dir, name)
+	fi, err := fsys.hashFS.Stat(fsys.ctx, fsys.dir, path.FromClean(name))
 	if err != nil {
 		return nil, &fs.PathError{
 			Op:   "lstat",
@@ -285,11 +285,11 @@ func (fsys FileSystem) Stat(name string) (fs.FileInfo, error) {
 		if log.V(1) {
 			clog.Infof(fsys.ctx, "fsys stat %q %q", root, name)
 		}
-		fi, err := fsys.hashFS.Stat(fsys.ctx, root, name)
+		fi, err := fsys.hashFS.Stat(fsys.ctx, root, path.FromClean(name))
 		if err != nil {
 			return FileInfo{
 					root:  root,
-					fname: name,
+					fname: path.FromClean(name),
 					fis:   fis,
 				}, &fs.PathError{
 					Op:   "stat",
@@ -303,12 +303,12 @@ func (fsys FileSystem) Stat(name string) (fs.FileInfo, error) {
 			return fi, nil
 		}
 		fis = append(fis, fi)
-		name = resolveSymlinkPath(fsys.dir, fi.Path(), target)
+		name = resolveSymlinkPath(fsys.dir, string(fi.Path()), target)
 		continue
 	}
 	return FileInfo{
 			root:  fsys.dir,
-			fname: pathname,
+			fname: path.FromClean(pathname),
 			fis:   fis,
 		}, &fs.PathError{
 			Op:   "stat",
@@ -337,7 +337,7 @@ func (fsys FileSystem) Visited(fi fs.FileInfo) []FileInfo {
 func (fsys FileSystem) VisitedPaths(fi fs.FileInfo) []string {
 	var visited []string
 	for _, fi := range fsys.Visited(fi) {
-		fname := fi.Path()
+		fname := string(fi.Path())
 		rel, err := filepath.Rel(fsys.dir, fname)
 		if err != nil {
 			continue
@@ -360,7 +360,7 @@ resolve:
 		elems := strings.Split(name, "/")
 		for i := range elems {
 			pathname := strings.Join(elems[:i+1], "/")
-			fi, err := fsys.hashFS.Stat(fsys.ctx, fsys.dir, pathname)
+			fi, err := fsys.hashFS.Stat(fsys.ctx, fsys.dir, path.FromClean(pathname))
 			if err != nil {
 				clog.Warningf(fsys.ctx, "no intermediate dir for %s: %s: %v", name, pathname, err)
 				break resolve

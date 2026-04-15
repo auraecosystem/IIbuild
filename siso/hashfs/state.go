@@ -34,6 +34,7 @@ import (
 	pb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
@@ -451,7 +452,7 @@ func (ies *initialEntryStates) prepare(ctx context.Context, state *pb.State) {
 
 // updateFromDisk updates file entries from *pb.State and local disk
 // and returns previouslyGeneratedFiles and taintedFiles.
-func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]string, []string, error) {
+func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]path.Path, []string, error) {
 	started := time.Now()
 	eg, ctx := errgroup.WithContext(ctx)
 	eg.SetLimit(runtimex.NumCPU())
@@ -473,11 +474,12 @@ func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]string, []
 	if err != nil {
 		return nil, nil, err
 	}
-	var previouslyGeneratedFiles, taintedFiles []string
+	var previouslyGeneratedFiles []path.Path
+	var taintedFiles []string
 	for i := range ies.alloc {
 		es := &ies.alloc[i]
 		if es.prevGenerated {
-			previouslyGeneratedFiles = append(previouslyGeneratedFiles, es.ent.Name)
+			previouslyGeneratedFiles = append(previouslyGeneratedFiles, path.FromClean(es.ent.Name))
 		}
 		if es.tainted {
 			taintedFiles = append(taintedFiles, es.ent.Name)
@@ -788,7 +790,7 @@ func (ies *initialEntryStates) storeDirs(ctx context.Context, hfs *HashFS) error
 			continue
 		}
 		eg.Go(func() error {
-			_, err := hfs.directory.store(ctx, es.ent.Name, &es.e)
+			_, err := hfs.directory.store(ctx, path.FromClean(es.ent.Name), &es.e)
 			if err != nil {
 				return fmt.Errorf("failed to store dir %q: %w", es.ent.Name, err)
 			}
@@ -807,7 +809,7 @@ func (ies *initialEntryStates) storeNonDirs(ctx context.Context, hfs *HashFS) er
 		switch es.ftype {
 		case "symlink", "file":
 			eg.Go(func() error {
-				_, err := hfs.directory.store(ctx, es.ent.Name, &es.e)
+				_, err := hfs.directory.store(ctx, path.FromClean(es.ent.Name), &es.e)
 				if err != nil {
 					return fmt.Errorf("failed to store %s %q: %w", es.ftype, es.ent.Name, err)
 				}
@@ -822,7 +824,7 @@ func (ies *initialEntryStates) storeNonDirs(ctx context.Context, hfs *HashFS) er
 func (ies *initialEntryStates) triggerDigestCalculation(ctx context.Context, hfs *HashFS) {
 	start := time.Now()
 	for _, fname := range ies.missingDigests {
-		hfs.Stat(ctx, "", fname) // access and trigger lazy digest calculation
+		hfs.Stat(ctx, "", path.FromClean(fname)) // access and trigger lazy digest calculation
 	}
 	clog.Infof(ctx, "set missing_digests=%d: %s", len(ies.missingDigests), time.Since(start))
 }

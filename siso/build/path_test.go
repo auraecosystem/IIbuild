@@ -81,7 +81,7 @@ func TestPath_FromRelative_Windows(t *testing.T) {
 	} {
 		got, err := path.FromRelative(tc.in)
 		if err != nil || got != tc.want {
-			t.Errorf("path.FromWD(%q)=%q, %v; want %q, nil", tc.in, got, err, tc.want)
+			t.Errorf("path.FromRelative(%q)=%q, %v; want %q, nil", tc.in, got, err, tc.want)
 		}
 	}
 }

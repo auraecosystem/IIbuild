@@ -24,6 +24,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 )
 
@@ -46,8 +47,8 @@ type globals struct {
 	buildConfig *buildconfig.Config
 	stepConfig  *StepConfig
 
-	// node id -> string
-	targetPaths []string
+	// node id -> path.Path
+	targetPaths []path.Path
 
 	// deps path id -> *depsPath
 	depsPaths []atomic.Pointer[depsPath]
@@ -58,7 +59,7 @@ type globals struct {
 	phony map[string]bool
 
 	// caseSensitives lists all case sensitive input filenames.
-	caseSensitives map[string][]string
+	caseSensitives map[string][]path.Path
 
 	// edge will be associated with the gn target.
 	gnTargets map[*ninjautil.Edge]gnTarget
@@ -221,11 +222,11 @@ func NewGraph(ctx context.Context, fname string, nstate *ninjautil.State, config
 			depsLog:        depsLog,
 			buildConfig:    config,
 			stepConfig:     stepConfig,
-			targetPaths:    make([]string, nstate.NumNodes()),
+			targetPaths:    make([]path.Path, nstate.NumNodes()),
 			depsPaths:      make([]atomic.Pointer[depsPath], depsLog.NumPaths()),
 			edgeRules:      make([]edgeRuleHolder, nstate.NumNodes()),
 			phony:          make(map[string]bool),
-			caseSensitives: make(map[string][]string),
+			caseSensitives: make(map[string][]path.Path),
 			gnTargets:      make(map[*ninjautil.Edge]gnTarget),
 			executables:    make(map[string]bool),
 		},
@@ -280,11 +281,11 @@ func (g *Graph) Reset(ctx context.Context) error {
 func (g *Graph) reset(ctx context.Context) {
 	g.visited = make(map[*ninjautil.Edge]*build.Edge)
 	g.globals.depsLog.Reset()
-	g.globals.targetPaths = make([]string, g.globals.nstate.NumNodes())
+	g.globals.targetPaths = make([]path.Path, g.globals.nstate.NumNodes())
 	g.globals.depsPaths = make([]atomic.Pointer[depsPath], g.globals.depsLog.NumPaths())
 	g.globals.edgeRules = make([]edgeRuleHolder, g.globals.nstate.NumNodes())
 	g.globals.phony = make(map[string]bool)
-	g.globals.caseSensitives = make(map[string][]string)
+	g.globals.caseSensitives = make(map[string][]path.Path)
 	g.globals.gnTargets = make(map[*ninjautil.Edge]gnTarget)
 	g.globals.executables = make(map[string]bool)
 	g.initGlobals(ctx)
@@ -294,7 +295,7 @@ func (g *Graph) initGlobals(ctx context.Context) {
 	// initialize caseSensitives.
 	for _, f := range g.globals.stepConfig.CaseSensitiveInputs {
 		cif := strings.ToLower(f)
-		g.globals.caseSensitives[cif] = append(g.globals.caseSensitives[cif], f)
+		g.globals.caseSensitives[cif] = append(g.globals.caseSensitives[cif], path.FromClean(f))
 	}
 	// initialize :inputs label
 	inputsLabels := make(map[string]bool)
@@ -326,20 +327,21 @@ func (g *Graph) initGlobals(ctx context.Context) {
 		inputNodes := edge.Inputs()
 		inputs := make([]string, 0, len(inputNodes))
 		for _, n := range inputNodes {
-			inputs = append(inputs, g.globals.targetPath(n))
+			inputs = append(inputs, string(g.globals.targetPath(n)))
 		}
 		clog.Infof(ctx, "add %q (%q) in input_deps: %d", label, target, len(inputs))
 		g.globals.stepConfig.InputDeps[label] = inputs
 	}
 	// initialize executables.
-	hfsExecutables := make(map[string]bool)
+	hfsExecutables := make(map[path.Path]bool)
 	for _, f := range g.globals.stepConfig.Executables {
 		g.globals.executables[f] = true
-		absPath := f
-		if !filepath.IsAbs(absPath) {
-			absPath = filepath.Join(g.globals.path.WorkspaceRoot, f)
+		var absPath path.Path
+		if filepath.IsAbs(f) {
+			absPath = path.New(f)
+		} else {
+			absPath = path.JoinRoot(g.globals.path.WorkspaceRoot, path.New(f))
 		}
-		absPath = filepath.ToSlash(absPath)
 		hfsExecutables[absPath] = true
 		clog.Infof(ctx, "set executable %q %q", f, absPath)
 	}
@@ -484,20 +486,28 @@ func (g *Graph) TargetPath(ctx context.Context, target build.Target) (string, er
 	if !ok {
 		return "", fmt.Errorf("invalid target %v", target)
 	}
-	return g.globals.targetPath(node), nil
+	return string(g.globals.targetPath(node)), nil
 }
 
-func (g *globals) targetPath(node *ninjautil.Node) string {
+func (g *globals) targetPath(node *ninjautil.Node) path.Path {
 	p := g.targetPaths[node.ID()]
 	if p != "" {
 		return p
 	}
-	p = node.Path()
-	if !filepath.IsAbs(p) {
-		p = filepath.ToSlash(filepath.Join(g.path.BaseDir, p))
-	}
+	p = makeTargetPath(g.path.BaseDir, node.Path())
 	g.targetPaths[node.ID()] = p
 	return p
+}
+
+// makeTargetPath converts a ninja node path to a canonical path.Path.
+// On Windows, ninja node paths can contain backslashes; path.New
+// normalizes them so the cached Path satisfies the forward-slash
+// invariant.
+func makeTargetPath(baseDir, np string) path.Path {
+	if !filepath.IsAbs(np) {
+		return path.New(filepath.Join(baseDir, np))
+	}
+	return path.New(np)
 }
 
 // Edge returns a new Edge to build target (workspace relative), needed for next.
@@ -516,7 +526,7 @@ func (g *Graph) Edge(ctx context.Context, target build.Target, next build.StepDe
 		return v, build.ErrDuplicateStep
 	}
 	if edge.IsPhony() {
-		g.globals.phony[g.globals.targetPath(n)] = true
+		g.globals.phony[string(g.globals.targetPath(n))] = true
 	}
 	stepDef := g.newStepDef(ctx, edge, next)
 	edgeInputs := edge.TriggerInputs()
@@ -588,24 +598,23 @@ func (g *Graph) StepLimits(ctx context.Context) map[string]int {
 func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	started := time.Now()
 	var deads []string
-	dir := g.globals.path.AbsBase()
+	dir := path.New(g.globals.path.AbsBase())
 	genFiles := g.globals.hashFS.PreviouslyGeneratedFiles()
 	for _, genFile := range genFiles {
-		rel, err := filepath.Rel(dir, genFile)
+		rel, err := genFile.Rel(dir)
 		if err != nil {
 			return len(deads), len(genFiles), err
 		}
-		if !filepath.IsLocal(rel) {
+		if !filepath.IsLocal(string(rel)) {
 			// genFile may not be in out dir via symlink dir,
 			// then we should not remove the file.
 			// b/336667052
 			clog.Warningf(ctx, "skip generated file not in out dir: %s", genFile)
 			continue
 		}
-		rel = filepath.ToSlash(rel)
-		if g.isDead(rel) {
-			deads = append(deads, rel)
-			err := g.globals.hashFS.Remove(ctx, dir, rel)
+		if g.isDead(string(rel)) {
+			deads = append(deads, string(rel))
+			err := g.globals.hashFS.Remove(ctx, string(dir), rel)
 			if err != nil {
 				return len(deads), len(genFiles), err
 			}
@@ -614,7 +623,7 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	}
 	var err error
 	if len(deads) > 0 {
-		err = g.globals.hashFS.Flush(ctx, dir, deads)
+		err = g.globals.hashFS.Flush(ctx, string(dir), path.PathsFromClean(deads))
 	}
 	if err != nil {
 		clog.Warningf(ctx, "cleandead %d/%d %s: %v", len(deads), len(genFiles), time.Since(started), err)

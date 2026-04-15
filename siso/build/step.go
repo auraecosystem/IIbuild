@@ -84,7 +84,7 @@ type StepDef interface {
 	ToolInputs(context.Context) []sisopath.Path
 
 	// ExpandedCaseSensitives returns expanded filenames if platform is case-sensitive.
-	ExpandedCaseSensitives(context.Context, []string) []string
+	ExpandedCaseSensitives(context.Context, []sisopath.Path) []sisopath.Path
 
 	// ExpandedInputs returns expanded inputs of the step.
 	ExpandedInputs(context.Context) []sisopath.Path
@@ -111,11 +111,11 @@ type StepDef interface {
 
 	// AuxiliaryLogOutputFiles returns output files that siso explicitly logs digest of
 	// but doesn't download to disk.
-	AuxiliaryLogOutputFiles(context.Context) []string
+	AuxiliaryLogOutputFiles(context.Context) []sisopath.Path
 
 	// AuxiliaryLogOutputDirs returns output directories that siso explicitly logs digest of
 	// but doesn't download to disk.
-	AuxiliaryLogOutputDirs(context.Context) []string
+	AuxiliaryLogOutputDirs(context.Context) []sisopath.Path
 
 	// Pure indicates the step is pure or not.
 	Pure() bool

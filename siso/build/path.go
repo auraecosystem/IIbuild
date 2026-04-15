@@ -44,9 +44,15 @@ func (p *Path) Check() error {
 	return nil
 }
 
-// Intern interns the path.
+// Intern interns the path string.
 func (p *Path) Intern(s string) string {
 	return p.intern.Intern(s)
+}
+
+// InternPath interns the path, returning a path.Path that shares storage
+// with other equal paths seen during this build.
+func (p *Path) InternPath(pp path.Path) path.Path {
+	return path.Path(p.intern.Intern(string(pp)))
 }
 
 // MaybeFromWD attempts to convert output directory relative to workspace relative.

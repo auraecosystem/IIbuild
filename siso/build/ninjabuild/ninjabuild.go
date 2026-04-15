@@ -333,14 +333,15 @@ func (g *Graph) initGlobals(ctx context.Context) {
 		g.globals.stepConfig.InputDeps[label] = inputs
 	}
 	// initialize executables.
-	hfsExecutables := make(map[string]bool)
+	hfsExecutables := make(map[path.Path]bool)
 	for _, f := range g.globals.stepConfig.Executables {
 		g.globals.executables[f] = true
-		absPath := f
-		if !filepath.IsAbs(absPath) {
-			absPath = filepath.Join(g.globals.path.WorkspaceRoot, f)
+		var absPath path.Path
+		if filepath.IsAbs(f) {
+			absPath = path.New(f)
+		} else {
+			absPath = path.JoinRoot(g.globals.path.WorkspaceRoot, path.New(f))
 		}
-		absPath = filepath.ToSlash(absPath)
 		hfsExecutables[absPath] = true
 		clog.Infof(ctx, "set executable %q %q", f, absPath)
 	}
@@ -591,24 +592,23 @@ func (g *Graph) StepLimits(ctx context.Context) map[string]int {
 func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	started := time.Now()
 	var deads []string
-	dir := filepath.Join(g.globals.path.WorkspaceRoot, string(g.globals.path.OutDir))
+	dir := path.JoinRoot(g.globals.path.WorkspaceRoot, g.globals.path.OutDir)
 	genFiles := g.globals.hashFS.PreviouslyGeneratedFiles()
 	for _, genFile := range genFiles {
-		rel, err := filepath.Rel(dir, genFile)
+		rel, err := genFile.Rel(dir)
 		if err != nil {
 			return len(deads), len(genFiles), err
 		}
-		if !filepath.IsLocal(rel) {
+		if !filepath.IsLocal(string(rel)) {
 			// genFile may not be in out dir via symlink dir,
 			// then we should not remove the file.
 			// b/336667052
 			clog.Warningf(ctx, "skip generated file not in out dir: %s", genFile)
 			continue
 		}
-		rel = filepath.ToSlash(rel)
-		if g.isDead(rel) {
-			deads = append(deads, rel)
-			err := g.globals.hashFS.Remove(ctx, dir, path.Path(rel))
+		if g.isDead(string(rel)) {
+			deads = append(deads, string(rel))
+			err := g.globals.hashFS.Remove(ctx, string(dir), rel)
 			if err != nil {
 				return len(deads), len(genFiles), err
 			}
@@ -617,7 +617,7 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	}
 	var err error
 	if len(deads) > 0 {
-		err = g.globals.hashFS.Flush(ctx, dir, path.Paths(deads))
+		err = g.globals.hashFS.Flush(ctx, string(dir), path.Paths(deads))
 	}
 	if err != nil {
 		clog.Warningf(ctx, "cleandead %d/%d %s: %v", len(deads), len(genFiles), time.Since(started), err)

@@ -49,6 +49,16 @@ func New(s string) Path {
 	return Path(stdpath.Clean(filepath.ToSlash(s)))
 }
 
+// FromClean converts a string that is already normalized (forward-slash,
+// cleaned) into a Path without re-cleaning. Use this instead of a bare
+// Path(s) cast to make intentional unchecked conversions grep-able.
+//
+// The caller must ensure s is already a valid clean path. If unsure,
+// use New(s) instead.
+func FromClean(s string) Path {
+	return Path(s)
+}
+
 // Join returns p/elem, cleaned.
 func (p Path) Join(elem string) Path {
 	if p == "" {
@@ -90,8 +100,8 @@ func (p Path) Dir() Path {
 
 // Base returns the last element of the path.
 // Returns "." if the path is empty.
-func (p Path) Base() string {
-	return stdpath.Base(string(p))
+func (p Path) Base() Path {
+	return Path(stdpath.Base(string(p)))
 }
 
 // Ext returns the file extension: the suffix beginning at the last dot
@@ -193,6 +203,9 @@ func JoinRoot(root string, rel Path) Path {
 	if rel == "" {
 		return New(root)
 	}
+	if rel == "." {
+		return New(root)
+	}
 	if runtime.GOOS != "windows" {
 		// On Unix, root already uses forward slashes.
 		r := root
@@ -202,9 +215,9 @@ func JoinRoot(root string, rel Path) Path {
 		} else {
 			s = r + "/" + string(rel)
 		}
-		// Clean only when rel starts with ".." — the only case where
-		// a clean relative path can interact with the root.
-		if len(rel) >= 2 && rel[0] == '.' && rel[1] == '.' {
+		// Clean when rel starts with ".", it could be ".." which
+		// collapses into root, or "." which is a no-op.
+		if rel[0] == '.' {
 			return Path(stdpath.Clean(s))
 		}
 		return Path(s)

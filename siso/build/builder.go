@@ -497,7 +497,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 	if b.rebuildManifest == "" {
 		// record build files in hashfs. b/489164002
 		for _, fname := range b.graph.Filenames() {
-			_, err = b.hashFS.Stat(ctx, filepath.Join(b.path.WorkspaceRoot, string(b.path.OutDir)), sisopath.New(fname))
+			_, err = b.hashFS.Stat(ctx, string(sisopath.JoinRoot(b.path.WorkspaceRoot, b.path.OutDir)), sisopath.New(fname))
 			if err != nil {
 				clog.Warningf(ctx, "failed to stat build file %q: %v", fname, err)
 			}
@@ -577,7 +577,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 
 	var mftime time.Time
 	if b.rebuildManifest != "" {
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, sisopath.New(filepath.Join(string(b.path.OutDir), b.rebuildManifest)))
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, b.path.OutDir.Join(b.rebuildManifest))
 		if err == nil {
 			mftime = fi.ModTime()
 			clog.Infof(ctx, "manifest %s: %s", b.rebuildManifest, mftime)
@@ -586,7 +586,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 	defer func() {
 		stat = b.Stats()
 		if b.rebuildManifest != "" {
-			fi, mferr := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, sisopath.New(filepath.Join(string(b.path.OutDir), b.rebuildManifest)))
+			fi, mferr := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, b.path.OutDir.Join(b.rebuildManifest))
 			if mferr != nil {
 				clog.Warningf(ctx, "failed to stat %s: %v", b.rebuildManifest, mferr)
 				err = fmt.Errorf("%w: missing manifest %s: %v", ErrManifest, b.rebuildManifest, mferr)
@@ -868,7 +868,7 @@ func (b *Builder) uploadBuildNinja(ctx context.Context) {
 	started := time.Now()
 	inputs := b.graph.Filenames()
 	inputs = append(inputs, "args.gn")
-	ents, err := b.hashFS.Entries(ctx, filepath.Join(b.path.WorkspaceRoot, string(b.path.OutDir)), sisopath.Paths(inputs))
+	ents, err := b.hashFS.Entries(ctx, string(sisopath.JoinRoot(b.path.WorkspaceRoot, b.path.OutDir)), sisopath.Paths(inputs))
 	if err != nil {
 		clog.Warningf(ctx, "failed to get build files entries: %v", err)
 		return
@@ -1150,7 +1150,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			reqOut := slices.Contains(defOutputs, out)
 			if reqOut {
 				if experiments.Enabled("ignore-missing-outputs", "") {
-					b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, outs)
+					b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, out)
 				} else {
 					return fmt.Errorf("missing outputs %s: %w", out, err)
 				}
@@ -1223,11 +1223,12 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 		clog.Warningf(ctx, "update deps: no outputs")
 		return nil
 	}
-	output, err := filepath.Rel(string(step.cmd.WorkDir), string(step.cmd.Outputs[0]))
+	outputPath, err := step.cmd.Outputs[0].Rel(step.cmd.WorkDir)
 	if err != nil {
 		clog.Warningf(ctx, "update deps: failed to get rel %s,%s: %v", step.cmd.WorkDir, step.cmd.Outputs[0], err)
 		return nil
 	}
+	output := string(outputPath)
 	fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, step.cmd.Outputs[0])
 	if err != nil {
 		clog.Warningf(ctx, "update deps: missing outputs %s: %v", step.cmd.Outputs[0], err)

@@ -167,10 +167,10 @@ func starActionsFix(thread *starlark.Thread, fn *starlark.Builtin, args starlark
 		c.cmd.Outputs = path.Paths(uniqueList(outputs))
 	}
 	if auxiliaryLogOutputFilesValue != nil {
-		c.cmd.AuxiliaryLogOutputFiles = uniqueList(auxiliaryLogOutputFiles)
+		c.cmd.AuxiliaryLogOutputFiles = path.Paths(uniqueList(auxiliaryLogOutputFiles))
 	}
 	if auxiliaryLogOutputDirsValue != nil {
-		c.cmd.AuxiliaryLogOutputDirs = uniqueList(auxiliaryLogOutputDirs)
+		c.cmd.AuxiliaryLogOutputDirs = path.Paths(uniqueList(auxiliaryLogOutputDirs))
 	}
 	if cmdArgsValue != nil {
 		c.cmd.Args = cmdArgs
@@ -185,7 +185,7 @@ func starActionsFix(thread *starlark.Thread, fn *starlark.Builtin, args starlark
 		}
 	}
 	if reconcileOutputdirs != nil {
-		c.cmd.ReconcileOutputdirs = reconcileOutputdirs
+		c.cmd.ReconcileOutputdirs = path.Paths(reconcileOutputdirs)
 	}
 	return starlark.None, nil
 }

@@ -337,7 +337,7 @@ func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 				continue
 			}
 			if experiments.Enabled("ignore-missing-outputs", "") {
-				b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, string(out))
+				b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, out)
 				clog.Warningf(ctx, "ignore missing outputs %s: %v", out, err)
 				continue
 			}

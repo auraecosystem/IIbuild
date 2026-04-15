@@ -121,7 +121,7 @@ func TestDir(t *testing.T) {
 func TestBase(t *testing.T) {
 	tests := []struct {
 		in   Path
-		want string
+		want Path
 	}{
 		{"foo/bar", "bar"},
 		{"foo/bar/baz.o", "baz.o"},

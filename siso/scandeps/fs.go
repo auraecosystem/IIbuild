@@ -128,7 +128,7 @@ func (fsys *filesystem) markDirExists(dname string) bool {
 }
 
 func (fsys *filesystem) ReadDir(ctx context.Context, workspaceRoot, dname string) (*sync.Map, []string, error) {
-	fullpath := filepath.ToSlash(filepath.Join(workspaceRoot, dname))
+	fullpath := string(path.JoinRoot(workspaceRoot, path.Path(dname)))
 
 	// To avoid allocation of `dircache` in LoadOrStore, call Load first here.
 	dv, loaded := fsys.dircache.Load(fullpath)
@@ -207,7 +207,7 @@ func (fsys *filesystem) getDir(workspaceRoot, dname string) (exist, ok bool) {
 	base := filepath.Base(dname)
 	v, _ := fsys.dirs.LoadOrStore(base, new(sync.Map))
 	m := v.(*sync.Map)
-	v, ok = m.Load(filepath.ToSlash(filepath.Join(workspaceRoot, dname)))
+	v, ok = m.Load(string(path.JoinRoot(workspaceRoot, path.Path(dname))))
 	if !ok {
 		return false, false
 	}
@@ -218,7 +218,7 @@ func (fsys *filesystem) getDir(workspaceRoot, dname string) (exist, ok bool) {
 func (fsys *filesystem) setDir(workspaceRoot, dname string, exist bool) {
 	v, _ := fsys.dirs.LoadOrStore(filepath.Base(dname), new(sync.Map))
 	m := v.(*sync.Map)
-	m.Store(filepath.ToSlash(filepath.Join(workspaceRoot, dname)), exist)
+	m.Store(string(path.JoinRoot(workspaceRoot, path.Path(dname))), exist)
 }
 
 func (fsys *filesystem) getFile(workspaceRoot, fname string) (*scanResult, bool) {
@@ -227,7 +227,7 @@ func (fsys *filesystem) getFile(workspaceRoot, fname string) (*scanResult, bool)
 		return nil, false
 	}
 	m := v.(*sync.Map)
-	v, ok = m.Load(filepath.ToSlash(filepath.Join(workspaceRoot, fname)))
+	v, ok = m.Load(string(path.JoinRoot(workspaceRoot, path.Path(fname))))
 	if !ok {
 		return nil, false
 	}
@@ -238,7 +238,7 @@ func (fsys *filesystem) getFile(workspaceRoot, fname string) (*scanResult, bool)
 func (fsys *filesystem) setFile(workspaceRoot, fname string, sr *scanResult) {
 	v, _ := fsys.files.LoadOrStore(filepath.Base(fname), new(sync.Map))
 	m := v.(*sync.Map)
-	m.Store(filepath.ToSlash(filepath.Join(workspaceRoot, fname)), sr)
+	m.Store(string(path.JoinRoot(workspaceRoot, path.Path(fname))), sr)
 }
 
 type hmapresult struct {
@@ -255,7 +255,7 @@ type hmapresult struct {
 // If the same hamp has been computed, the results are returned from cache.
 func (fsys *filesystem) getHmap(ctx context.Context, workspaceRoot, fname string) (map[string]string, bool) {
 	clog.Infof(ctx, "check hmap %s", fname)
-	v, _ := fsys.hmaps.LoadOrStore(filepath.ToSlash(filepath.Join(workspaceRoot, fname)), new(hmapresult))
+	v, _ := fsys.hmaps.LoadOrStore(string(path.JoinRoot(workspaceRoot, path.Path(fname))), new(hmapresult))
 	hr := v.(*hmapresult)
 	hr.mu.Lock()
 	defer hr.mu.Unlock()

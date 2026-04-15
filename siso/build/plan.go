@@ -912,7 +912,7 @@ func (p *plan) dump(ctx context.Context, graph Graph) {
 }
 
 func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...string) []string {
-	rel, err := filepath.Rel(filepath.Join(sched.path.WorkspaceRoot, string(sched.path.OutDir)), sched.path.WorkspaceRoot)
+	rel, err := path.New(".").Rel(sched.path.OutDir)
 	if err != nil {
 		clog.Warningf(ctx, "failed to get rel to workspace: %v", err)
 		return nil
@@ -926,10 +926,10 @@ func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...
 			continue
 		}
 		target := strings.TrimSuffix(arg, "^")
-		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, path.New(filepath.Join(string(sched.path.OutDir), target)))
+		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, sched.path.OutDir.Join(target))
 		if err == nil {
 			// just missing ^?
-			target := filepath.ToSlash(target) + "^"
+			target := string(path.New(target)) + "^"
 			_, err = graph.Targets(ctx, target)
 			if err == nil {
 				suggests = append(suggests, target)
@@ -939,7 +939,7 @@ func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...
 		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, path.New(target))
 		if err == nil {
 			// wrong relative dir?
-			target := filepath.ToSlash(filepath.Join(rel, target) + "^")
+			target := string(rel.Join(target)) + "^"
 			_, err = graph.Targets(ctx, target)
 			if err == nil {
 				suggests = append(suggests, target)
@@ -951,7 +951,7 @@ func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...
 			suggests = append(suggests, t)
 			continue
 		}
-		t, err = graph.SpellcheckTarget(filepath.Join(rel, target))
+		t, err = graph.SpellcheckTarget(string(rel.Join(target)))
 		if err == nil {
 			suggests = append(suggests, t+"^")
 			continue
@@ -971,16 +971,16 @@ type ensureActionOutputDirs struct {
 	req       chan string
 	done      chan error
 	err       error
-	knownDirs map[string]struct{}
+	knownDirs map[path.Path]struct{}
 }
 
 func (e *ensureActionOutputDirs) init() {
 	e.req = make(chan string, 1000)
 	e.done = make(chan error)
-	e.knownDirs = make(map[string]struct{})
+	e.knownDirs = make(map[path.Path]struct{})
 }
 
-func (e *ensureActionOutputDirs) run(ctx context.Context, path *Path) {
+func (e *ensureActionOutputDirs) run(ctx context.Context, bpath *Path) {
 	defer func() {
 		e.done <- e.err
 	}()
@@ -993,28 +993,28 @@ func (e *ensureActionOutputDirs) run(ctx context.Context, path *Path) {
 			if !ok {
 				return
 			}
-			dir := filepath.ToSlash(filepath.Dir(fname))
-			if !filepath.IsAbs(dir) {
-				dir = filepath.ToSlash(filepath.Join(path.WorkspaceRoot, dir))
+			dir := path.New(fname).Dir()
+			if !filepath.IsAbs(string(dir)) {
+				dir = path.JoinRoot(bpath.WorkspaceRoot, dir)
 			}
 			_, found := e.knownDirs[dir]
 			if found {
 				continue
 			}
-			err := os.MkdirAll(dir, 0755)
+			err := os.MkdirAll(string(dir), 0755)
 			if err != nil && e.err == nil {
 				e.err = err
 				continue
 			}
 			e.knownDirs[dir] = struct{}{}
-			dir = filepath.ToSlash(filepath.Dir(dir))
+			dir = dir.Dir()
 			for {
 				_, found := e.knownDirs[dir]
 				if found {
 					break
 				}
 				e.knownDirs[dir] = struct{}{}
-				pdir := filepath.ToSlash(filepath.Dir(dir))
+				pdir := dir.Dir()
 				if pdir == dir {
 					break
 				}

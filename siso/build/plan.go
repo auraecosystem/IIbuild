@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	log "github.com/golang/glog"
@@ -153,6 +154,56 @@ func (s scanState) String() string {
 	default:
 		return fmt.Sprintf("unknown=%d", int(s))
 	}
+}
+
+// LocallyNeededSet records which workspace-relative output paths
+// have a downstream consumer that runs locally. The scheduler
+// populates it during plan finalization; the builder reads it via
+// the -output_local_strategy=graph predicate at step-completion time
+// to decide which remote outputs to materialize on local disk.
+//
+// Before Freeze is called, Has returns true for every path. This is
+// deliberate: if the classifier has not run yet (e.g. during
+// scheduling itself, or in tests that skip population), every
+// output is treated as locally-needed, matching the behavior of the
+// `full` strategy. Missing an output of a real local consumer would
+// cause a later missing-file exec error; wasting bandwidth is the
+// safer failure mode.
+type LocallyNeededSet struct {
+	m     map[string]bool
+	ready atomic.Bool
+}
+
+// NewLocallyNeededSet returns an empty, not-yet-ready set.
+func NewLocallyNeededSet() *LocallyNeededSet {
+	return &LocallyNeededSet{m: make(map[string]bool)}
+}
+
+// Has reports whether path is known to have a local consumer, or
+// true if the set has not been frozen yet.
+func (s *LocallyNeededSet) Has(path string) bool {
+	if s == nil || !s.ready.Load() {
+		return true
+	}
+	return s.m[path]
+}
+
+// add records a path as locally-needed. Intended to be called only
+// by the single-threaded classifier pass before Freeze.
+func (s *LocallyNeededSet) add(path string) {
+	s.m[path] = true
+}
+
+// Freeze publishes the populated map; Has calls after Freeze read
+// the map directly rather than returning the conservative default.
+func (s *LocallyNeededSet) Freeze() {
+	s.ready.Store(true)
+}
+
+// Size returns the number of locally-needed entries. Meaningful only
+// after Freeze.
+func (s *LocallyNeededSet) Size() int {
+	return len(s.m)
 }
 
 type targetInfo struct {

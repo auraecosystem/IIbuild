@@ -366,18 +366,23 @@ func New(ctx context.Context, cred cred.Cred, opt Option) (*Client, error) {
 		return nil, errors.New("no reapi instance")
 	}
 	clog.Infof(ctx, "address: %q instance: %q", opt.Address, opt.Instance)
+	// Bulkhead: split the control plane (Capabilities / Execute /
+	// ActionCache / FindMissingBlobs) onto a dedicated ClientConn so
+	// small latency-sensitive calls never queue behind ByteStream.Read
+	// or BatchReadBlobs streams on the CAS conn.
 	conn, err := newConn(ctx, opt.Address, cred, opt)
 	if err != nil {
 		return nil, err
 	}
-	casConn := conn
+	casAddr := opt.Address
 	if opt.CASAddress != "" {
 		clog.Infof(ctx, "cas address: %q", opt.CASAddress)
-		casConn, err = newConn(ctx, opt.CASAddress, cred, opt)
-		if err != nil {
-			conn.Close()
-			return nil, err
-		}
+		casAddr = opt.CASAddress
+	}
+	casConn, err := newConn(ctx, casAddr, cred, opt)
+	if err != nil {
+		conn.Close()
+		return nil, err
 	}
 	return NewFromConn(ctx, opt, cred, conn, casConn)
 }
@@ -590,8 +595,13 @@ func (c *Client) Proto(ctx context.Context, d digest.Digest, p proto.Message) er
 }
 
 // GetActionResult gets the action result by the digest.
+//
+// Routed via the control-plane conn (c.conn) rather than the CAS conn:
+// GetActionResult is a small latency-sensitive call (~1 KB response) and
+// must not queue behind ByteStream.Read or BatchReadBlobs streams during
+// a compile burst. See bulkhead rationale in New.
 func (c *Client) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.ActionResult, error) {
-	client := rpb.NewActionCacheClient(c.casConn)
+	client := rpb.NewActionCacheClient(c.conn)
 	result, err := client.GetActionResult(ctx, &rpb.GetActionResultRequest{
 		InstanceName: c.opt.Instance,
 		ActionDigest: d.Proto(),
@@ -601,8 +611,9 @@ func (c *Client) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.Act
 }
 
 // UpdateActionResult updates the action result by the digest.
+// See GetActionResult for the conn routing rationale.
 func (c *Client) UpdateActionResult(ctx context.Context, d digest.Digest, result *rpb.ActionResult) error {
-	client := rpb.NewActionCacheClient(c.casConn)
+	client := rpb.NewActionCacheClient(c.conn)
 	_, err := client.UpdateActionResult(ctx, &rpb.UpdateActionResultRequest{
 		InstanceName: c.opt.Instance,
 		ActionDigest: d.Proto(),

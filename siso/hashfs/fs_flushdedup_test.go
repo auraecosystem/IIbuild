@@ -8,6 +8,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"go.chromium.org/build/siso/path"
 )
 
 // TestExpandFlushDirs_DedupsWithoutDirectory verifies expandFlushDirs dedupes
@@ -48,7 +50,7 @@ func TestExpandFlushDirs_DedupsWithoutDirectory(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(root, name), []byte("X"), 0644); err != nil {
 				t.Fatal(err)
 			}
-			if _, err := hfs.Stat(ctx, root, name); err != nil {
+			if _, err := hfs.Stat(ctx, root, path.Path(name)); err != nil {
 				t.Fatal(err)
 			}
 		}

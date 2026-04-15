@@ -30,6 +30,7 @@ import (
 	"google.golang.org/grpc/encoding/gzip"
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/stats"
 	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/siso/auth/cred"
@@ -86,6 +87,13 @@ type Option struct {
 
 	ConnPool        int
 	KeepAliveParams keepalive.ClientParameters
+
+	// StatsHandler, if non-nil, is attached to the gRPC dial options for
+	// this client's connections. Receives per-attempt RPC events including
+	// retries (each attempt surfaces its own Begin/End pair), which is
+	// useful for benchmarks and diagnostic tooling that want to observe
+	// what the service-config retry policy is masking from callers.
+	StatsHandler stats.Handler
 
 	// RE API version to use by siso, in format of v<major>.<minor>
 	// e.g. "v2.0".
@@ -408,6 +416,9 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpc
 		copts = append(copts, option.WithoutAuthentication())
 	}
 	dopts := DialOptions(opt.KeepAliveParams)
+	if opt.StatsHandler != nil {
+		dopts = append(dopts, grpc.WithStatsHandler(opt.StatsHandler))
+	}
 	if opt.EnableGRPCCompression {
 		dopts = append(dopts, grpc.WithDefaultCallOptions(grpc.UseCompressor(gzip.Name)))
 		if opt.CompressedBlob != 0 {
@@ -638,6 +649,39 @@ func (c *Client) Instance() string {
 		return ""
 	}
 	return c.opt.Instance
+}
+
+// CASClient returns a ContentAddressableStorage gRPC client bound to the
+// CAS connection. Intended for benchmarking and diagnostic tooling that
+// wants direct access to BatchReadBlobs / BatchUpdateBlobs / FindMissingBlobs
+// without siso's higher-level retry, chunking, or coalescing wrappers.
+// Production paths should keep using Get / GetMulti / UploadAll.
+func (c *Client) CASClient() rpb.ContentAddressableStorageClient {
+	if c == nil {
+		return nil
+	}
+	return rpb.NewContentAddressableStorageClient(c.casConn)
+}
+
+// MaxBatchTotalSizeBytes returns the server-advertised cap for
+// BatchReadBlobs and BatchUpdateBlobs request and response sizes.
+// Falls back to the siso default if the server did not advertise a cap.
+func (c *Client) MaxBatchTotalSizeBytes() int64 {
+	if c == nil {
+		return 0
+	}
+	if max := c.capabilities.GetCacheCapabilities().GetMaxBatchTotalSizeBytes(); max > 0 {
+		return max
+	}
+	return 4 * 1024 * 1024
+}
+
+// ConnPool returns the configured gRPC connection pool size.
+func (c *Client) ConnPool() int {
+	if c == nil {
+		return 0
+	}
+	return c.opt.ConnPool
 }
 
 // UseActionForPlatformProperties returns true

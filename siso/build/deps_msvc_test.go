@@ -12,6 +12,7 @@ import (
 
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/path"
 )
 
 func TestDescMSVCDepsAfterRun(t *testing.T) {
@@ -29,7 +30,7 @@ func TestDescMSVCDepsAfterRun(t *testing.T) {
 		"base/bar.h",
 		"v1/foo.h",
 	} {
-		err = hfs.WriteFile(ctx, dir, in, nil, false, time.Now(), nil, nil)
+		err = hfs.WriteFile(ctx, dir, path.New(in), nil, false, time.Now(), nil, nil)
 		if err != nil {
 			t.Fatal(err)
 		}

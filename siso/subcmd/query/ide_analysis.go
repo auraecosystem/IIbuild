@@ -28,6 +28,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	fspb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/o11y/clog"
+	sisopath "go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/scandeps"
 	pb "go.chromium.org/build/siso/toolsupport/ciderutil/proto"
 	"go.chromium.org/build/siso/toolsupport/gccutil"
@@ -465,7 +466,7 @@ func (a *ideAnalyzer) analyzeCPP(ctx context.Context, edge *ninjautil.Edge, resu
 		var generatedFiles []*pb.GeneratedFile
 		for _, out := range inEdge.Outputs() {
 			path := out.Path()
-			buf, err := a.hashFS.ReadFile(ctx, a.path.WorkspaceRoot, a.path.MaybeFromRelative(ctx, path))
+			buf, err := a.hashFS.ReadFile(ctx, a.path.WorkspaceRoot, sisopath.New(a.path.MaybeFromRelative(ctx, path)))
 			if err != nil {
 				clog.Infof(ctx, "not exist generated file %q: %v", path, err)
 				continue
@@ -561,7 +562,7 @@ func (a *ideAnalyzer) invalidation(ctx context.Context) *pb.Invalidation {
 			},
 		},
 	}
-	buf, err := a.hashFS.ReadFile(ctx, a.path.WorkspaceRoot, a.path.MaybeFromRelative(ctx, "build.ninja.d"))
+	buf, err := a.hashFS.ReadFile(ctx, a.path.WorkspaceRoot, sisopath.New(a.path.MaybeFromRelative(ctx, "build.ninja.d")))
 	if err != nil {
 		clog.Warningf(ctx, "failed to read build.ninja.d: %v", err)
 		return inv

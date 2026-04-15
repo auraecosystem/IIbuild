@@ -26,6 +26,7 @@ import (
 	"google.golang.org/protobuf/types/known/durationpb"
 
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
@@ -93,7 +94,7 @@ type Cmd struct {
 
 	// RSPFile is the filename of the response file for the cmd.
 	// If set,  Siso will write the RSPFileContent to the file before executing the action, and delete the file after executing the cmd successfully.
-	RSPFile string
+	RSPFile path.Path
 
 	// RSPFileContent is the content of the response file for the cmd.
 	// The bindings are already expanded.
@@ -109,7 +110,7 @@ type Cmd struct {
 	WorkspaceRoot string
 
 	// WorkDir specifies the working directory of the cmd, relative to WorkspaceRoot.
-	WorkDir string
+	WorkDir path.Path
 
 	// Inputs are input files of the cmd, relative to WorkspaceRoot.
 	// They may be overridden by deps inputs.
@@ -146,7 +147,7 @@ type Cmd struct {
 	Deps string
 
 	// Depfile specifies a filename for dep info, relative to WorkspaceRoot.
-	Depfile string
+	Depfile path.Path
 
 	// AuxiliaryOutputDigests holds digests of auxiliary outputs.
 	AuxiliaryOutputDigests map[string]digest.Digest
@@ -316,7 +317,7 @@ func (c *Cmd) AllInputs() []string {
 	}
 	inputs := make([]string, len(c.Inputs)+1)
 	copy(inputs, c.Inputs)
-	inputs[len(inputs)-1] = c.RSPFile
+	inputs[len(inputs)-1] = string(c.RSPFile)
 	return inputs
 }
 
@@ -327,7 +328,7 @@ func (c *Cmd) AllOutputs() []string {
 	}
 	outputs := make([]string, len(c.Outputs)+1)
 	copy(outputs, c.Outputs)
-	outputs[len(outputs)-1] = c.Depfile
+	outputs[len(outputs)-1] = string(c.Depfile)
 	return outputs
 }
 
@@ -557,7 +558,7 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to get entries for inputs in %s: %w", c.WorkspaceRoot, err)
 	}
-	ents = append([]merkletree.Entry{{Name: c.WorkDir}}, ents...)
+	ents = append([]merkletree.Entry{{Name: string(c.WorkDir)}}, ents...)
 	ents = append(ents, rootEnts...)
 
 	if len(c.RemoteInputs) == 0 {
@@ -681,7 +682,7 @@ func (c *Cmd) canonicalizeDir(ctx context.Context, ents []merkletree.Entry, tree
 func (c *Cmd) canonicalizeEntries(cdir string, entries []merkletree.Entry) []merkletree.Entry {
 	for i := range entries {
 		e := &entries[i]
-		e.Name = canonicalizeDir(e.Name, c.WorkDir, cdir)
+		e.Name = canonicalizeDir(e.Name, string(c.WorkDir), cdir)
 	}
 	return entries
 }
@@ -690,7 +691,7 @@ func (c *Cmd) canonicalizeEntries(cdir string, entries []merkletree.Entry) []mer
 func (c *Cmd) canonicalizeTrees(cdir string, trees []merkletree.TreeEntry) []merkletree.TreeEntry {
 	for i := range trees {
 		e := &trees[i]
-		e.Name = canonicalizeDir(e.Name, c.WorkDir, cdir)
+		e.Name = canonicalizeDir(e.Name, string(c.WorkDir), cdir)
 	}
 	return trees
 }
@@ -700,7 +701,7 @@ func (c *Cmd) canonicalDir() string {
 	if c.WorkDir == "" || c.WorkDir == "." {
 		return ""
 	}
-	n := len(strings.Split(filepath.ToSlash(c.WorkDir), "/"))
+	n := len(strings.Split(string(c.WorkDir), "/"))
 	elems := []string{"out"}
 	for i := 1; i < n; i++ {
 		elems = append(elems, "x")
@@ -769,7 +770,7 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 	var outFiles, outDirs []string
 	process := func(res []string, paths ...string) []string {
 		for _, out := range paths {
-			rout, err := filepath.Rel(c.WorkDir, out)
+			rout, err := filepath.Rel(string(c.WorkDir), out)
 			if err != nil {
 				clog.Warningf(ctx, "failed to get rel %s,%s: %v", c.WorkDir, out, err)
 				rout = out
@@ -791,7 +792,7 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 	if err != nil {
 		return digest.Digest{}, err
 	}
-	dir := c.WorkDir
+	dir := string(c.WorkDir)
 	if c.CanonicalizeDir {
 		dir = c.canonicalDir()
 	}
@@ -801,7 +802,7 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 	// out files are cwd relative.
 	command := &rpb.Command{
 		Arguments:        args,
-		WorkingDirectory: filepath.ToSlash(dir),
+		WorkingDirectory: dir,
 		// TODO(b/273152496): `Platform` in `Command` is deprecated. should specify it in `Action`.
 		// https://github.com/bazelbuild/remote-apis/blob/55153ba61dcf6277849562a30bca9fa3906ad9a0/build/bazel/remote/execution/v2/remote_execution.proto#L661-L664
 		// https://github.com/bazelbuild/remote-apis/blob/55153ba61dcf6277849562a30bca9fa3906ad9a0/build/bazel/remote/execution/v2/remote_execution.proto#L519-L521
@@ -885,7 +886,7 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 		if f.Digest == nil {
 			continue
 		}
-		fname := filepath.ToSlash(filepath.Join(c.WorkDir, f.Path))
+		fname := filepath.ToSlash(filepath.Join(string(c.WorkDir), f.Path))
 		if c.IsAuxiliary(fname) && !c.outfiles[fname] {
 			continue
 		}
@@ -920,7 +921,7 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 		if s.Target == "" {
 			continue
 		}
-		fname := filepath.ToSlash(filepath.Join(c.WorkDir, s.Path))
+		fname := filepath.ToSlash(filepath.Join(string(c.WorkDir), s.Path))
 		if c.IsAuxiliary(fname) && !c.outfiles[fname] {
 			continue
 		}
@@ -942,7 +943,7 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 	}
 	for _, d := range c.actionResult.GetOutputDirectories() {
 		// It just needs to add the directories here because it assumes that they have already been expanded by ninja State.
-		dname := filepath.ToSlash(filepath.Join(c.WorkDir, d.Path))
+		dname := filepath.ToSlash(filepath.Join(string(c.WorkDir), d.Path))
 		if c.IsAuxiliary(dname) && !c.outfiles[dname] {
 			continue
 		}
@@ -1006,13 +1007,13 @@ func (c *Cmd) RecordAuxiliaryOutputDigests(ctx context.Context, result *rpb.Acti
 	}
 
 	for _, file := range result.OutputFiles {
-		fname := filepath.ToSlash(filepath.Join(c.WorkDir, file.Path))
+		fname := filepath.ToSlash(filepath.Join(string(c.WorkDir), file.Path))
 		if c.IsAuxiliary(fname) {
 			c.AuxiliaryOutputDigests[fname] = digest.FromProto(file.Digest)
 		}
 	}
 	for _, dir := range result.OutputDirectories {
-		dname := filepath.ToSlash(filepath.Join(c.WorkDir, dir.Path))
+		dname := filepath.ToSlash(filepath.Join(string(c.WorkDir), dir.Path))
 		if c.IsAuxiliary(dname) {
 			c.AuxiliaryOutputDigests[dname+"/"] = digest.FromProto(dir.TreeDigest)
 		}
@@ -1034,7 +1035,7 @@ func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root, dir str
 	}()
 
 	entriesFromLocalDir := func(dir string) ([]hashfs.UpdateEntry, error) {
-		dents, err := hfs.ReadDir(ctx, root, dir)
+		dents, err := hfs.ReadDir(ctx, root, path.New(dir))
 		if err != nil {
 			return nil, err
 		}
@@ -1130,8 +1131,8 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	if c.ExecRootInJailDir != "" {
 		// TODO: reconcile output dirs?
 		outputs := slices.Clone(c.Outputs)
-		if c.Depfile != "" && !c.outfiles[c.Depfile] {
-			outputs = append(outputs, c.Depfile)
+		if c.Depfile != "" && !c.outfiles[string(c.Depfile)] {
+			outputs = append(outputs, string(c.Depfile))
 		}
 		for _, output := range outputs {
 			outputInJail := filepath.Join(c.ExecRootInJailDir, output)
@@ -1147,11 +1148,11 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 
 	}
 	for _, dir := range c.ReconcileOutputdirs {
-		c.HashFS.ForgetMissingsInDir(ctx, c.WorkspaceRoot, dir)
+		c.HashFS.ForgetMissingsInDir(ctx, c.WorkspaceRoot, path.New(dir))
 	}
 	var additionalFiles []string
-	if c.Depfile != "" && !c.outfiles[c.Depfile] {
-		additionalFiles = append(additionalFiles, c.Depfile)
+	if c.Depfile != "" && !c.outfiles[string(c.Depfile)] {
+		additionalFiles = append(additionalFiles, string(c.Depfile))
 	}
 	for _, out := range c.Outputs {
 		if !c.outfiles[out] {

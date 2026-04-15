@@ -22,6 +22,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
+	sisopath "go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 )
 
@@ -488,7 +489,7 @@ func (sc StepConfig) ExpandInputs(ctx context.Context, p *build.Path, hashFS *ha
 		}
 		seen[path] = true
 		if !strings.Contains(path, ":") {
-			_, err := hashFS.Stat(ctx, p.WorkspaceRoot, path)
+			_, err := hashFS.Stat(ctx, p.WorkspaceRoot, sisopath.New(path))
 			if err != nil {
 				if _, loaded := knownMissingInputs.LoadOrStore(path, true); !loaded {
 					// TODO(b/271783311): hard error for bad config
@@ -510,7 +511,7 @@ func (sc StepConfig) ExpandInputs(ctx context.Context, p *build.Path, hashFS *ha
 					paths = append(paths, dep)
 					continue
 				}
-				_, err := hashFS.Stat(ctx, p.WorkspaceRoot, dep)
+				_, err := hashFS.Stat(ctx, p.WorkspaceRoot, sisopath.New(dep))
 				if err != nil {
 					if _, loaded := knownMissingInputs.LoadOrStore(depPathPair{dep, path}, true); !loaded {
 						clog.Warningf(ctx, "missing file in input-dep %s (from %s): %v", dep, path, err)

@@ -20,6 +20,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
@@ -250,7 +251,7 @@ func (b *Builder) cacheWrite(ctx context.Context, step *Step) {
 		result.StderrRaw = nil
 
 		// Set the outputs on the result
-		execute.ResultFromEntries(ctx, result, cmd.WorkDir, outputEntries)
+		execute.ResultFromEntries(ctx, result, string(cmd.WorkDir), outputEntries)
 		for _, entry := range outputEntries {
 			ds.Set(entry.Data)
 		}
@@ -331,7 +332,7 @@ func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 	defOutputs := step.def.Outputs(ctx)
 
 	for _, out := range step.cmd.Outputs {
-		_, err := step.cmd.HashFS.Stat(ctx, step.cmd.WorkspaceRoot, out)
+		_, err := step.cmd.HashFS.Stat(ctx, step.cmd.WorkspaceRoot, path.New(out))
 		if err != nil {
 			required := slices.Contains(defOutputs, out)
 			if !required {

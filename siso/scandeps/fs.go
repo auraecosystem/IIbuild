@@ -18,6 +18,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/path"
 )
 
 // filesystem is mirror of hashfs to optimize for scandeps access pattern.
@@ -78,12 +79,12 @@ func (fsys *filesystem) update(ctx context.Context, fi *hashfs.FileInfo) {
 	var dname string
 	var base string
 	if !fi.IsDir() {
-		fname := filepath.ToSlash(fi.Path())
+		fname := string(fi.Path())
 		fsys.forgetFile(fname)
 		base = filepath.Base(fname)
 		dname = filepath.ToSlash(filepath.Dir(fname))
 	} else {
-		dname = filepath.ToSlash(fi.Path())
+		dname = string(fi.Path())
 	}
 	// fix dircache
 	for dname := dname; !strings.HasSuffix(dname, "/"); {
@@ -328,7 +329,7 @@ func (fsys *filesystem) getHmap(ctx context.Context, workspaceRoot, fname string
 		return hr.m, hr.ok
 	}
 	fsys.hmapReadTotal.Add(1)
-	buf, err := fsys.hashfs.ReadFile(ctx, workspaceRoot, fname)
+	buf, err := fsys.hashfs.ReadFile(ctx, workspaceRoot, path.New(fname))
 	if err != nil {
 		clog.Warningf(ctx, "missing hmap %s: %v", fname, err)
 		return nil, false

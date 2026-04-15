@@ -21,6 +21,7 @@ import (
 	"go.chromium.org/build/siso/execute/localexec"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
+	sisopath "go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/toolsupport/nsjailutil"
 )
 
@@ -124,7 +125,7 @@ func (c *Command) run(ctx context.Context) error {
 
 	cmd := &execute.Cmd{
 		WorkspaceRoot:     workspaceRoot,
-		WorkDir:           outDir,
+		WorkDir:           sisopath.Path(outDir),
 		Inputs:            req.Inputs,
 		Outputs:           req.Outputs,
 		HashFS:            hashFS,
@@ -147,7 +148,7 @@ func (c *Command) run(ctx context.Context) error {
 		return err
 	}
 	// Set the outputs on the result
-	execute.ResultFromEntries(ctx, result, cmd.WorkDir, outputEntries)
+	execute.ResultFromEntries(ctx, result, string(cmd.WorkDir), outputEntries)
 
 	buf, err := prototext.MarshalOptions{
 		Multiline: true,

@@ -21,6 +21,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/toolsupport/gccutil"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
 	"go.chromium.org/build/siso/toolsupport/msvcutil"
@@ -51,7 +52,7 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 	ctx, span := trace.NewSpan(ctx, "deps-expand-inputs")
 	defer span.Close(nil)
 
-	fsys := b.hashFS.FileSystem(ctx, filepath.Join(step.cmd.WorkspaceRoot, step.cmd.WorkDir))
+	fsys := b.hashFS.FileSystem(ctx, filepath.Join(step.cmd.WorkspaceRoot, string(step.cmd.WorkDir)))
 
 	// deps=gcc,msvc with sources doesn't need to expand inputs.
 	switch step.cmd.Deps {
@@ -87,7 +88,7 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 				continue
 			}
 		}
-		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil {
+		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(in)); err != nil {
 			clog.Warningf(ctx, "deps stat error %s: %v", in, err)
 			continue
 		}
@@ -98,7 +99,7 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 			continue
 		}
 		seen[in] = true
-		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil {
+		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(in)); err != nil {
 			clog.Warningf(ctx, "deps stat error %s: %v", in, err)
 			continue
 		}
@@ -189,12 +190,12 @@ func checkDepsExist(ctx context.Context, b *Builder, depsIns []string) error {
 
 func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
 	// need to write depfile on disk even if output_local_strategy skips downloading. b/355099718
-	err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, []string{step.cmd.Depfile})
+	err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, []string{string(step.cmd.Depfile)})
 	if err != nil {
 		return fmt.Errorf("failed to fetch depfile %q: %w", step.cmd.Depfile, err)
 	}
 	fsys := b.hashFS.FileSystem(ctx, b.path.WorkspaceRoot)
-	deps, err := makeutil.ParseDepsFile(ctx, fsys, step.cmd.Depfile)
+	deps, err := makeutil.ParseDepsFile(ctx, fsys, string(step.cmd.Depfile))
 	if err != nil {
 		return fmt.Errorf("failed to parse depfile %q: %w", step.cmd.Depfile, err)
 	}
@@ -232,13 +233,13 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 		}
 		// all dep (== inputs) should exist just after step ran.
 		input := b.path.MaybeFromRelative(ctx, dep)
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, input)
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(input))
 		if errors.Is(err, fs.ErrNotExist) {
 			// file may be read by handler and not found
 			// and generated after that (e.g. gn_logs.txt)
 			// forget and check again.
 			b.hashFS.Forget(ctx, b.path.WorkspaceRoot, []string{input})
-			fi, err = b.hashFS.Stat(ctx, b.path.WorkspaceRoot, input)
+			fi, err = b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(input))
 		}
 		if err != nil {
 			return fmt.Errorf("deps input %q not exist: %w", dep, err)

@@ -25,6 +25,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/ui"
 )
 
@@ -792,7 +793,7 @@ func (s *scheduler) mark(ctx context.Context, graph Graph, target Target, next S
 	if err != nil {
 		return err
 	}
-	fi, err := s.hashFS.StatMtime(ctx, s.path.WorkspaceRoot, fname)
+	fi, err := s.hashFS.StatMtime(ctx, s.path.WorkspaceRoot, path.New(fname))
 	if err == nil && fi.Target() != "" {
 		// resolve symlink for source file.
 		fsys := s.hashFS.FileSystem(ctx, s.path.WorkspaceRoot)
@@ -1089,7 +1090,7 @@ func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...
 			continue
 		}
 		target := strings.TrimSuffix(arg, "^")
-		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, sched.path.MaybeFromRelative(ctx, target))
+		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, path.New(sched.path.MaybeFromRelative(ctx, target)))
 		if err == nil {
 			// just missing ^?
 			target := filepath.ToSlash(target) + "^"
@@ -1099,7 +1100,7 @@ func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...
 				continue
 			}
 		}
-		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, target)
+		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, path.New(target))
 		if err == nil {
 			// wrong relative dir?
 			target := filepath.ToSlash(filepath.Join(rel, target) + "^")

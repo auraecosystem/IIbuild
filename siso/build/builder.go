@@ -1160,7 +1160,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			reqOut := slices.Contains(defOutputs, out)
 			if reqOut {
 				if experiments.Enabled("ignore-missing-outputs", "") {
-					b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, outs)
+					b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, out)
 				} else {
 					return fmt.Errorf("missing outputs %s: %w", out, err)
 				}
@@ -1233,11 +1233,12 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 		clog.Warningf(ctx, "update deps: no outputs")
 		return nil
 	}
-	output, err := filepath.Rel(string(step.cmd.WorkDir), string(step.cmd.Outputs[0]))
+	outputPath, err := step.cmd.Outputs[0].Rel(step.cmd.WorkDir)
 	if err != nil {
 		clog.Warningf(ctx, "update deps: failed to get rel %s,%s: %v", step.cmd.WorkDir, step.cmd.Outputs[0], err)
 		return nil
 	}
+	output := string(outputPath)
 	fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, step.cmd.Outputs[0])
 	if err != nil {
 		clog.Warningf(ctx, "update deps: missing outputs %s: %v", step.cmd.Outputs[0], err)

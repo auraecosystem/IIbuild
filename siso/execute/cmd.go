@@ -137,7 +137,8 @@ type Cmd struct {
 
 	// ReconcileOutputdirs are output directories where the cmd would
 	// modify files/dirs, invisible to build graph.
-	ReconcileOutputdirs []string
+	// They are relative to ExecRoot.
+	ReconcileOutputdirs []path.Path
 
 	// ExecRootInJailDir is an absolute path of jail to capture outputs
 	// after sandbox execution.
@@ -155,12 +156,12 @@ type Cmd struct {
 	// AuxiliaryLogOutputFiles are output files that siso explicitly logs digest of
 	// but doesn't download to disk or record in hashfs time.
 	// They are relative to WorkspaceRoot.
-	AuxiliaryLogOutputFiles []string
+	AuxiliaryLogOutputFiles []path.Path
 
 	// AuxiliaryLogOutputDirs are output directories that siso explicitly logs digest of
 	// but doesn't download to disk or record in hashfs time.
 	// They are relative to WorkspaceRoot.
-	AuxiliaryLogOutputDirs []string
+	AuxiliaryLogOutputDirs []path.Path
 
 	// If Restat is true,
 	// output files may be used only for inputs. i.e.
@@ -247,7 +248,7 @@ type Cmd struct {
 	// outfiles is outputs of the step in build graph.
 	// These outputs will be recorded with cmdhash.
 	// Other outputs in c.Outputs will be recorded without cmdhash.
-	outfiles map[string]bool
+	outfiles map[path.Path]bool
 
 	// preOutputEntries is update entries of outputs before execution.
 	preOutputEntries []hashfs.UpdateEntry
@@ -304,9 +305,9 @@ func (c *Cmd) String() string {
 // c.Outputs will be recorded as outputs of the command in hashfs
 // in RecordOutputs or RecordOutputsFromLocal.
 func (c *Cmd) InitOutputs() {
-	c.outfiles = make(map[string]bool)
+	c.outfiles = make(map[path.Path]bool)
 	for _, out := range c.Outputs {
-		c.outfiles[string(out)] = true
+		c.outfiles[out] = true
 	}
 }
 
@@ -680,47 +681,45 @@ func (c *Cmd) canonicalizeDir(ctx context.Context, ents []merkletree.Entry, tree
 }
 
 // canonicalizeEntries canonicalizes working dir to cdir in the entries.
-func (c *Cmd) canonicalizeEntries(cdir string, entries []merkletree.Entry) []merkletree.Entry {
+func (c *Cmd) canonicalizeEntries(cdir path.Path, entries []merkletree.Entry) []merkletree.Entry {
 	for i := range entries {
 		e := &entries[i]
-		e.Name = path.Path(canonicalizeDir(string(e.Name), string(c.WorkDir), cdir))
+		e.Name = canonicalizePath(e.Name, c.WorkDir, cdir)
 	}
 	return entries
 }
 
 // canonicalizeTrees canonicalizes working dir to cdir in the trees.
-func (c *Cmd) canonicalizeTrees(cdir string, trees []merkletree.TreeEntry) []merkletree.TreeEntry {
+func (c *Cmd) canonicalizeTrees(cdir path.Path, trees []merkletree.TreeEntry) []merkletree.TreeEntry {
 	for i := range trees {
 		e := &trees[i]
-		e.Name = path.Path(canonicalizeDir(string(e.Name), string(c.WorkDir), cdir))
+		e.Name = canonicalizePath(e.Name, c.WorkDir, cdir)
 	}
 	return trees
 }
 
 // canonicalDir computes a canonical dir of the working directory.
-func (c *Cmd) canonicalDir() string {
+func (c *Cmd) canonicalDir() path.Path {
 	if c.WorkDir == "" || c.WorkDir == "." {
 		return ""
 	}
 	n := len(strings.Split(string(c.WorkDir), "/"))
-	elems := []string{"out"}
+	p := path.Path("out")
 	for i := 1; i < n; i++ {
-		elems = append(elems, "x")
+		p = p.JoinPath("x")
 	}
-	return filepath.ToSlash(filepath.Join(elems...))
+	return p
 }
 
-func canonicalizeDir(fname, dir, cdir string) string {
+func canonicalizePath(fname, dir, cdir path.Path) path.Path {
 	if dir == cdir {
 		return fname
 	}
 	if fname == dir {
 		return cdir
 	}
-	for _, prefix := range []string{dir + "/", dir + `\`} {
-		if f, ok := strings.CutPrefix(fname, prefix); ok {
-			return filepath.ToSlash(filepath.Join(cdir, f))
-		}
+	if fname.HasPrefix(dir) {
+		return cdir.JoinPath(fname.TrimPrefix(dir))
 	}
 	return fname
 }
@@ -783,27 +782,27 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 
 	outFiles = make([]string, 0, len(c.Outputs)+1+len(c.AuxiliaryLogOutputFiles))
 	outFiles = process(outFiles, path.Strings(c.AllOutputs())...)
-	outFiles = process(outFiles, c.AuxiliaryLogOutputFiles...)
+	outFiles = process(outFiles, path.Strings(c.AuxiliaryLogOutputFiles)...)
 	sort.Strings(outFiles)
 
 	outDirs = make([]string, 0, len(c.AuxiliaryLogOutputDirs))
-	outDirs = process(outDirs, c.AuxiliaryLogOutputDirs...)
+	outDirs = process(outDirs, path.Strings(c.AuxiliaryLogOutputDirs)...)
 	sort.Strings(outDirs)
 	args, err := c.remoteArgsWithWrapper()
 	if err != nil {
 		return digest.Digest{}, err
 	}
-	dir := string(c.WorkDir)
+	dir := c.WorkDir
 	if c.CanonicalizeDir {
 		dir = c.canonicalDir()
 	}
 	if c.RemoteChroot() {
-		dir = filepath.ToSlash(filepath.Join(c.WorkspaceRoot, dir))[1:]
+		dir = path.JoinRoot(c.WorkspaceRoot, dir)[1:]
 	}
 	// out files are cwd relative.
 	command := &rpb.Command{
 		Arguments:        args,
-		WorkingDirectory: dir,
+		WorkingDirectory: string(dir),
 		// TODO(b/273152496): `Platform` in `Command` is deprecated. should specify it in `Action`.
 		// https://github.com/bazelbuild/remote-apis/blob/55153ba61dcf6277849562a30bca9fa3906ad9a0/build/bazel/remote/execution/v2/remote_execution.proto#L661-L664
 		// https://github.com/bazelbuild/remote-apis/blob/55153ba61dcf6277849562a30bca9fa3906ad9a0/build/bazel/remote/execution/v2/remote_execution.proto#L519-L521
@@ -869,7 +868,7 @@ func (c *Cmd) RemoteFallbackResult() (*rpb.ActionResult, error) {
 
 // IsAuxiliary checks if the name is an auxiliary output.
 // name and AuxiliaryLogOutputFiles/Dirs are workspace relative paths.
-func (c *Cmd) IsAuxiliary(name string) bool {
+func (c *Cmd) IsAuxiliary(name path.Path) bool {
 	if slices.Contains(c.AuxiliaryLogOutputFiles, name) {
 		return true
 	}
@@ -887,8 +886,8 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 		if f.Digest == nil {
 			continue
 		}
-		fname := filepath.ToSlash(filepath.Join(string(c.WorkDir), f.Path))
-		if c.IsAuxiliary(fname) && !c.outfiles[fname] {
+		pname := c.WorkDir.Join(f.Path)
+		if c.IsAuxiliary(pname) && !c.outfiles[pname] {
 			continue
 		}
 
@@ -897,12 +896,11 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 		if f.IsExecutable {
 			mode |= 0111
 		}
-		pname := path.Path(fname)
 		ent := hashfs.UpdateEntry{
 			Name: pname,
 			Entry: &merkletree.Entry{
 				Name:         pname,
-				Data:         digest.NewData(ds.Source(ctx, d, fname), d),
+				Data:         digest.NewData(ds.Source(ctx, d, string(pname)), d),
 				IsExecutable: f.IsExecutable,
 			},
 			Mode:        mode,
@@ -911,7 +909,7 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			UpdatedTime: updatedTime,
 			IsChanged:   true,
 		}
-		if !c.outfiles[fname] {
+		if !c.outfiles[pname] {
 			// don't set cmdhash
 			additionalEntries = append(additionalEntries, ent)
 			continue
@@ -923,12 +921,11 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 		if s.Target == "" {
 			continue
 		}
-		fname := filepath.ToSlash(filepath.Join(string(c.WorkDir), s.Path))
-		if c.IsAuxiliary(fname) && !c.outfiles[fname] {
+		pname := c.WorkDir.Join(s.Path)
+		if c.IsAuxiliary(pname) && !c.outfiles[pname] {
 			continue
 		}
 
-		pname := path.Path(fname)
 		mode := fs.FileMode(0644) | fs.ModeSymlink
 		entries = append(entries, hashfs.UpdateEntry{
 			Name: pname,
@@ -946,12 +943,11 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 	}
 	for _, dd := range c.actionResult.GetOutputDirectories() {
 		// It just needs to add the directories here because it assumes that they have already been expanded by ninja State.
-		dname := filepath.ToSlash(filepath.Join(string(c.WorkDir), dd.Path))
-		if c.IsAuxiliary(dname) && !c.outfiles[dname] {
+		pname := c.WorkDir.Join(dd.Path)
+		if c.IsAuxiliary(pname) && !c.outfiles[pname] {
 			continue
 		}
 
-		pname := path.Path(dname)
 		mode := fs.FileMode(0755) | fs.ModeDir
 		entries = append(entries, hashfs.UpdateEntry{
 			Name: pname,
@@ -1011,21 +1007,17 @@ func (c *Cmd) RecordAuxiliaryOutputDigests(ctx context.Context, result *rpb.Acti
 	}
 
 	for _, file := range result.OutputFiles {
-		fname := filepath.ToSlash(filepath.Join(string(c.WorkDir), file.Path))
+		fname := c.WorkDir.Join(file.Path)
 		if c.IsAuxiliary(fname) {
-			c.AuxiliaryOutputDigests[fname] = digest.FromProto(file.Digest)
+			c.AuxiliaryOutputDigests[string(fname)] = digest.FromProto(file.Digest)
 		}
 	}
 	for _, dir := range result.OutputDirectories {
-		dname := filepath.ToSlash(filepath.Join(string(c.WorkDir), dir.Path))
+		dname := c.WorkDir.Join(dir.Path)
 		if c.IsAuxiliary(dname) {
-			c.AuxiliaryOutputDigests[dname+"/"] = digest.FromProto(dir.TreeDigest)
+			c.AuxiliaryOutputDigests[string(dname)+"/"] = digest.FromProto(dir.TreeDigest)
 		}
 	}
-}
-
-func retrieveLocalOutputEntries(ctx context.Context, hfs *hashfs.HashFS, root string, inputs []string) []hashfs.UpdateEntry {
-	return hfs.RetrieveUpdateEntriesFromLocal(ctx, root, path.Paths(inputs))
 }
 
 func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root string, dir path.Path, outputs map[path.Path]hashfs.UpdateEntry) (err error) {
@@ -1045,7 +1037,7 @@ func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root string, 
 		}
 		names := make([]path.Path, 0, len(dents))
 		for _, dent := range dents {
-			fname := path.Path(filepath.ToSlash(filepath.Join(string(dir), dent.Name())))
+			fname := dir.Join(dent.Name())
 			if _, ok := outputs[fname]; ok {
 				continue
 			}
@@ -1135,7 +1127,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	if c.ExecRootInJailDir != "" {
 		// TODO: reconcile output dirs?
 		outputs := slices.Clone(c.Outputs)
-		if c.Depfile != "" && !c.outfiles[string(c.Depfile)] {
+		if c.Depfile != "" && !c.outfiles[c.Depfile] {
 			outputs = append(outputs, c.Depfile)
 		}
 		for _, output := range outputs {
@@ -1152,32 +1144,48 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 
 	}
 	for _, dir := range c.ReconcileOutputdirs {
-		c.HashFS.ForgetMissingsInDir(ctx, c.WorkspaceRoot, path.New(dir))
+		c.HashFS.ForgetMissingsInDir(ctx, c.WorkspaceRoot, dir)
 	}
-	var additionalFiles []string
-	if c.Depfile != "" && !c.outfiles[string(c.Depfile)] {
-		additionalFiles = append(additionalFiles, string(c.Depfile))
+	var additionalOutputs []path.Path
+	if c.Depfile != "" && !c.outfiles[c.Depfile] {
+		additionalOutputs = append(additionalOutputs, c.Depfile)
 	}
 	for _, out := range c.Outputs {
-		if !c.outfiles[string(out)] {
-			additionalFiles = append(additionalFiles, string(out))
+		if !c.outfiles[out] {
+			additionalOutputs = append(additionalOutputs, out)
 		}
 	}
-	if len(additionalFiles) > 0 {
-		sort.Strings(additionalFiles)
-		entries := retrieveLocalOutputEntries(ctx, c.HashFS, c.WorkspaceRoot, additionalFiles)
+	if len(additionalOutputs) > 0 {
+		slices.SortFunc(additionalOutputs, func(a, b path.Path) int {
+			if a < b {
+				return -1
+			}
+			if a > b {
+				return 1
+			}
+			return 0
+		})
+		entries := c.HashFS.RetrieveUpdateEntriesFromLocal(ctx, c.WorkspaceRoot, additionalOutputs)
 		entries = c.computeOutputEntries(entries, now, nil)
 		err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
 		if err != nil {
 			return fmt.Errorf("failed to update hashfs from local[additional]: %w", err)
 		}
 	}
-	var outs []string
+	outs := make([]path.Path, 0, len(c.outfiles))
 	for out := range c.outfiles {
 		outs = append(outs, out)
 	}
-	sort.Strings(outs)
-	entries := retrieveLocalOutputEntries(ctx, c.HashFS, c.WorkspaceRoot, outs)
+	slices.SortFunc(outs, func(a, b path.Path) int {
+		if a < b {
+			return -1
+		}
+		if a > b {
+			return 1
+		}
+		return 0
+	})
+	entries := c.HashFS.RetrieveUpdateEntriesFromLocal(ctx, c.WorkspaceRoot, outs)
 	entries = c.computeOutputEntries(entries, now, c.CmdHash)
 	err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
 	if err != nil {
@@ -1203,7 +1211,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		for _, ent := range c.preOutputEntries {
 			pre[ent.Name] = ent
 		}
-		ents := c.HashFS.RetrieveUpdateEntries(ctx, c.WorkspaceRoot, path.Paths(outs))
+		ents := c.HashFS.RetrieveUpdateEntries(ctx, c.WorkspaceRoot, outs)
 		// log restat mtime updated same content, which would
 		// differ in mtime-less build.
 		// TODO: remove when mtime-based build is deprecated.

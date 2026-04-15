@@ -112,8 +112,8 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 
 // depsFixCmd checks the purity of the command by checking step inputs and deps.
 func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps []string) {
-	deps = step.def.ExpandedCaseSensitives(ctx, deps)
-	err := checkDepsExist(ctx, b, deps)
+	depPaths := step.def.ExpandedCaseSensitives(ctx, path.Paths(deps))
+	err := checkDepsExist(ctx, b, depPaths)
 	if err != nil {
 		clog.Warningf(ctx, "check deps exist: %v", err)
 		step.cmd.Pure = false
@@ -133,7 +133,7 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 		start := time.Now()
 		baseInputs := step.def.DepsBaseInputs(ctx, step.cmd.ToolInputs)
 		depsIns, err := ds.DepsCmd(ctx, b, step)
-		depsInPaths := path.Paths(step.def.ExpandedCaseSensitives(ctx, depsIns))
+		depsInPaths := step.def.ExpandedCaseSensitives(ctx, path.Paths(depsIns))
 		inputs := uniquePathFiles(baseInputs, depsInPaths)
 		clog.Infof(ctx, "%s-deps %d %s: %v", step.cmd.Deps, len(inputs), time.Since(start), err)
 		if err != nil {
@@ -170,12 +170,12 @@ func depsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error)
 	return deps, nil
 }
 
-func checkDepsExist(ctx context.Context, b *Builder, depsIns []string) error {
+func checkDepsExist(ctx context.Context, b *Builder, depsIns []path.Path) error {
 	ctx, span := trace.NewSpan(ctx, "check-deps-exist")
 	defer span.Close(nil)
 
 	span.SetAttr("deps-inputs", len(depsIns))
-	entries, err := b.hashFS.Entries(ctx, b.path.WorkspaceRoot, path.Paths(depsIns))
+	entries, err := b.hashFS.Entries(ctx, b.path.WorkspaceRoot, depsIns)
 	if err != nil {
 		return fmt.Errorf("failed to get entries: %w", err)
 	}
@@ -232,20 +232,20 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 			continue
 		}
 		// all dep (== inputs) should exist just after step ran.
-		input := b.path.MaybeFromRelative(ctx, dep)
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(input))
+		input := path.New(b.path.MaybeFromRelative(ctx, dep))
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, input)
 		if errors.Is(err, fs.ErrNotExist) {
 			// file may be read by handler and not found
 			// and generated after that (e.g. gn_logs.txt)
 			// forget and check again.
-			b.hashFS.Forget(ctx, b.path.WorkspaceRoot, []path.Path{path.Path(input)})
-			fi, err = b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(input))
+			b.hashFS.Forget(ctx, b.path.WorkspaceRoot, []path.Path{input})
+			fi, err = b.hashFS.Stat(ctx, b.path.WorkspaceRoot, input)
 		}
 		if err != nil {
 			return fmt.Errorf("deps input %q not exist: %w", dep, err)
 		}
 		// input should not be output.
-		if slices.Contains(step.cmd.Outputs, path.Path(input)) {
+		if slices.Contains(step.cmd.Outputs, input) {
 			return fmt.Errorf("deps input %q is output", dep)
 		}
 		if len(fi.CmdHash()) == 0 {
@@ -257,7 +257,7 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 			// build.ninja should have been updated at the beginning of the build.
 			continue
 		}
-		checkInputs = append(checkInputs, input)
+		checkInputs = append(checkInputs, string(input))
 	}
 	if experiments.Enabled("check-deps", "") || experiments.Enabled("fail-on-bad-deps", "") {
 		unknownBadDep, err := step.def.CheckInputDeps(ctx, checkInputs)

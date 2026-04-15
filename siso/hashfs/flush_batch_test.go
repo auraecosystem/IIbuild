@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -71,20 +72,20 @@ func TestFlush_BatchFetch(t *testing.T) {
 
 	// Create entries with remote content (simulating RecordOutputs from a cache hit).
 	now := time.Now()
-	var names []string
+	var names []path.Path
 	for i := range 10 {
 		name := fmt.Sprintf("gen/file_%d.h", i)
 		content := fmt.Sprintf("// generated file %d\n", i)
 		d := fetcher.put([]byte(content))
 		err := hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
-			Name:  name,
-			Entry: &merkletree.Entry{Name: name, Data: digest.NewData(nil, d)},
+			Name:  path.Path(name),
+			Entry: &merkletree.Entry{Name: path.Path(name), Data: digest.NewData(nil, d)},
 			Mode:  0644, ModTime: now, CmdHash: []byte("test-cmd"), UpdatedTime: now, IsChanged: true,
 		}})
 		if err != nil {
 			t.Fatalf("Update(%s): %v", name, err)
 		}
-		names = append(names, name)
+		names = append(names, path.Path(name))
 	}
 
 	if err := hashFS.Flush(ctx, dir, names); err != nil {
@@ -96,7 +97,7 @@ func TestFlush_BatchFetch(t *testing.T) {
 	}
 	for i, name := range names {
 		want := fmt.Sprintf("// generated file %d\n", i)
-		got, err := os.ReadFile(filepath.Join(dir, name))
+		got, err := os.ReadFile(filepath.Join(dir, string(name)))
 		if err != nil {
 			t.Errorf("ReadFile(%s): %v", name, err)
 			continue
@@ -114,17 +115,17 @@ func TestFlush_BatchFetchFallback(t *testing.T) {
 	hashFS, dir := flushTestHelper(t, fetcher)
 
 	content := []byte("fallback content")
-	name := "gen/fallback.h"
+	name := path.Path("gen/fallback.h")
 	_ = hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
 		Name:  name,
-		Entry: &merkletree.Entry{Name: name, Data: digest.FromBytes(name, content)},
+		Entry: &merkletree.Entry{Name: name, Data: digest.FromBytes(string(name), content)},
 		Mode:  0644, ModTime: time.Now(), CmdHash: []byte("test"), UpdatedTime: time.Now(), IsChanged: true,
 	}})
 
-	if err := hashFS.Flush(ctx, dir, []string{name}); err != nil {
+	if err := hashFS.Flush(ctx, dir, []path.Path{name}); err != nil {
 		t.Fatalf("Flush: %v", err)
 	}
-	got, _ := os.ReadFile(filepath.Join(dir, name))
+	got, _ := os.ReadFile(filepath.Join(dir, string(name)))
 	if string(got) != string(content) {
 		t.Errorf("ReadFile = %q, want %q", got, content)
 	}
@@ -135,17 +136,17 @@ func TestFlush_NoBatchFetcher(t *testing.T) {
 	hashFS, dir := flushTestHelper(t, nil)
 
 	content := []byte("no batch fetcher")
-	name := "gen/nobatch.h"
+	name := path.Path("gen/nobatch.h")
 	_ = hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
 		Name:  name,
-		Entry: &merkletree.Entry{Name: name, Data: digest.FromBytes(name, content)},
+		Entry: &merkletree.Entry{Name: name, Data: digest.FromBytes(string(name), content)},
 		Mode:  0644, ModTime: time.Now(), CmdHash: []byte("test"), UpdatedTime: time.Now(), IsChanged: true,
 	}})
 
-	if err := hashFS.Flush(ctx, dir, []string{name}); err != nil {
+	if err := hashFS.Flush(ctx, dir, []path.Path{name}); err != nil {
 		t.Fatalf("Flush: %v", err)
 	}
-	got, _ := os.ReadFile(filepath.Join(dir, name))
+	got, _ := os.ReadFile(filepath.Join(dir, string(name)))
 	if string(got) != string(content) {
 		t.Errorf("ReadFile = %q, want %q", got, content)
 	}
@@ -163,7 +164,7 @@ func TestFlush_BatchFetchPartialFailure(t *testing.T) {
 	// File 2: content NOT in batch fetcher, has FromBytes source (per-file fallback).
 	fallbackContent := []byte("fallback per-file content")
 
-	names := []string{"gen/batched.h", "gen/fallback.h"}
+	names := []path.Path{"gen/batched.h", "gen/fallback.h"}
 	for _, e := range []hashfs.UpdateEntry{
 		{
 			Name:  names[0],
@@ -172,7 +173,7 @@ func TestFlush_BatchFetchPartialFailure(t *testing.T) {
 		},
 		{
 			Name:  names[1],
-			Entry: &merkletree.Entry{Name: names[1], Data: digest.FromBytes(names[1], fallbackContent)},
+			Entry: &merkletree.Entry{Name: names[1], Data: digest.FromBytes(string(names[1]), fallbackContent)},
 			Mode:  0644, ModTime: now, CmdHash: []byte("test"), UpdatedTime: now, IsChanged: true,
 		},
 	} {
@@ -185,10 +186,10 @@ func TestFlush_BatchFetchPartialFailure(t *testing.T) {
 		t.Fatalf("Flush: %v", err)
 	}
 
-	if got, _ := os.ReadFile(filepath.Join(dir, names[0])); string(got) != string(batchContent) {
+	if got, _ := os.ReadFile(filepath.Join(dir, string(names[0]))); string(got) != string(batchContent) {
 		t.Errorf("batched file: got %q, want %q", got, batchContent)
 	}
-	if got, _ := os.ReadFile(filepath.Join(dir, names[1])); string(got) != string(fallbackContent) {
+	if got, _ := os.ReadFile(filepath.Join(dir, string(names[1]))); string(got) != string(fallbackContent) {
 		t.Errorf("fallback file: got %q, want %q", got, fallbackContent)
 	}
 }
@@ -199,10 +200,10 @@ func TestFlush_BatchFetchManyFiles(t *testing.T) {
 	hashFS, dir := flushTestHelper(t, fetcher)
 	now := time.Now()
 
-	var names []string
-	contents := make(map[string]string)
+	var names []path.Path
+	contents := make(map[path.Path]string)
 	for i := range 500 {
-		name := fmt.Sprintf("gen/file_%04d.h", i)
+		name := path.Path(fmt.Sprintf("gen/file_%04d.h", i))
 		content := fmt.Sprintf("// file %d padding %0200d\n", i, i)
 		d := fetcher.put([]byte(content))
 		_ = hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
@@ -222,7 +223,7 @@ func TestFlush_BatchFetchManyFiles(t *testing.T) {
 		t.Error("BatchFetcher.GetMulti was never called")
 	}
 	for _, name := range names {
-		got, err := os.ReadFile(filepath.Join(dir, name))
+		got, err := os.ReadFile(filepath.Join(dir, string(name)))
 		if err != nil {
 			t.Errorf("ReadFile(%s): %v", name, err)
 			continue
@@ -243,7 +244,7 @@ func TestFlush_BatchFetchSharedDigest(t *testing.T) {
 	content := []byte("shared content between files")
 	d := fetcher.put(content)
 
-	names := []string{"gen/copy_a.h", "gen/copy_b.h"}
+	names := []path.Path{"gen/copy_a.h", "gen/copy_b.h"}
 	for _, name := range names {
 		_ = hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
 			Name:  name,
@@ -257,7 +258,7 @@ func TestFlush_BatchFetchSharedDigest(t *testing.T) {
 	}
 
 	for _, name := range names {
-		got, err := os.ReadFile(filepath.Join(dir, name))
+		got, err := os.ReadFile(filepath.Join(dir, string(name)))
 		if err != nil {
 			t.Fatalf("ReadFile(%s): %v", name, err)
 		}
@@ -284,9 +285,9 @@ func TestFlush_ConcurrentReverseOrderNoDeadlock(t *testing.T) {
 
 	now := time.Now()
 	const n = 200
-	names := make([]string, n)
+	names := make([]path.Path, n)
 	for i := range n {
-		name := fmt.Sprintf("gen/shared_%03d.h", i)
+		name := path.Path(fmt.Sprintf("gen/shared_%03d.h", i))
 		content := fmt.Appendf(nil, "content %d", i)
 		d := fetcher.put(content)
 		if err := hashFS.Update(ctx, dir, []hashfs.UpdateEntry{{
@@ -299,7 +300,7 @@ func TestFlush_ConcurrentReverseOrderNoDeadlock(t *testing.T) {
 		names[i] = name
 	}
 
-	reversed := make([]string, n)
+	reversed := make([]path.Path, n)
 	for i, name := range names {
 		reversed[n-1-i] = name
 	}

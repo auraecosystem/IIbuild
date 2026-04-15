@@ -178,13 +178,13 @@ func TestEntriesFromResult_Auxiliary(t *testing.T) {
 		Outputs: []path.Path{
 			"out/Default/main.o",
 		},
-		AuxiliaryLogOutputFiles: []string{
+		AuxiliaryLogOutputFiles: []path.Path{
 			"out/Default/aux.d",
 		},
-		AuxiliaryLogOutputDirs: []string{
+		AuxiliaryLogOutputDirs: []path.Path{
 			"out/Default/aux_dir",
 		},
-		outfiles: map[string]bool{
+		outfiles: map[path.Path]bool{
 			"out/Default/main.o": true,
 		},
 		actionResult: &rpb.ActionResult{

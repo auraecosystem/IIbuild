@@ -10,13 +10,15 @@ import (
 	"testing"
 
 	log "github.com/golang/glog"
+
+	"go.chromium.org/build/siso/path"
 )
 
 func BenchmarkDirectoryLookup(b *testing.B) {
 	ctx := b.Context()
 	root := &directory{}
 	dir := b.TempDir()
-	fname := filepath.Join(dir, "gen")
+	fname := path.New(filepath.Join(dir, "gen"))
 	b.Run("miss", func(b *testing.B) {
 		b.ReportAllocs()
 		for b.Loop() {
@@ -46,7 +48,7 @@ func TestDirectoryLookup(t *testing.T) {
 	ctx := t.Context()
 	root := &directory{}
 	dir := t.TempDir()
-	fname := filepath.Join(dir, "gen")
+	fname := path.New(filepath.Join(dir, "gen"))
 
 	t.Run("miss", func(t *testing.T) {
 		num := 1000

@@ -59,7 +59,7 @@ func (fakeStepDef) DepsBaseInputs(ctx context.Context, inputs []path.Path) []pat
 }
 
 func (fakeStepDef) ToolInputs(context.Context) []path.Path { return nil }
-func (fakeStepDef) ExpandedCaseSensitives(ctx context.Context, in []string) []string {
+func (fakeStepDef) ExpandedCaseSensitives(ctx context.Context, in []path.Path) []path.Path {
 	return in
 }
 func (f fakeStepDef) ExpandedInputs(ctx context.Context) []path.Path {
@@ -80,8 +80,8 @@ func (f fakeStepDef) Outputs(context.Context) []path.Path {
 	return f.outputs
 }
 
-func (fakeStepDef) AuxiliaryLogOutputFiles(context.Context) []string { return nil }
-func (fakeStepDef) AuxiliaryLogOutputDirs(context.Context) []string  { return nil }
+func (fakeStepDef) AuxiliaryLogOutputFiles(context.Context) []path.Path { return nil }
+func (fakeStepDef) AuxiliaryLogOutputDirs(context.Context) []path.Path  { return nil }
 
 func (fakeStepDef) LocalOutputs(context.Context) []path.Path { return nil }
 func (fakeStepDef) Pure() bool                            { return false }

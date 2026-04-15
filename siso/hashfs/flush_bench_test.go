@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -67,7 +68,7 @@ func (f *delayedBatchFetcher) reset() {
 
 // setupFlushHelper creates a HashFS with n entries of the given size,
 // ready for flushing.
-func setupFlushHelper(tb testing.TB, fetcher *delayedBatchFetcher, sequential bool, n int, fileSize int) (*hashfs.HashFS, string, []string) {
+func setupFlushHelper(tb testing.TB, fetcher *delayedBatchFetcher, sequential bool, n int, fileSize int) (*hashfs.HashFS, string, []path.Path) {
 	tb.Helper()
 	ctx := context.Background()
 	dir := tb.TempDir()
@@ -83,9 +84,9 @@ func setupFlushHelper(tb testing.TB, fetcher *delayedBatchFetcher, sequential bo
 	tb.Cleanup(func() { hfs.Close(ctx) })
 
 	now := time.Now()
-	names := make([]string, n)
+	names := make([]path.Path, n)
 	for i := range n {
-		name := fmt.Sprintf("gen/file_%05d.h", i)
+		name := path.Path(fmt.Sprintf("gen/file_%05d.h", i))
 		content := make([]byte, fileSize)
 		// Make unique content per file by writing i as the first 8 bytes.
 		// The rest is zero-filled but the unique prefix guarantees unique digests.
@@ -111,13 +112,13 @@ func setupFlushHelper(tb testing.TB, fetcher *delayedBatchFetcher, sequential bo
 }
 
 // resetFlushEntries re-registers entries so they need flushing again.
-func resetFlushEntries(tb testing.TB, hfs *hashfs.HashFS, dir string, fetcher *delayedBatchFetcher, n int, fileSize int) []string {
+func resetFlushEntries(tb testing.TB, hfs *hashfs.HashFS, dir string, fetcher *delayedBatchFetcher, n int, fileSize int) []path.Path {
 	tb.Helper()
 	ctx := context.Background()
 	now := time.Now()
-	names := make([]string, n)
+	names := make([]path.Path, n)
 	for i := range n {
-		name := fmt.Sprintf("gen/file_%05d.h", i)
+		name := path.Path(fmt.Sprintf("gen/file_%05d.h", i))
 		content := make([]byte, fileSize)
 		// Make unique content per file by writing i as the first 8 bytes.
 		// The rest is zero-filled but the unique prefix guarantees unique digests.

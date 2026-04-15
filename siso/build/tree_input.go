@@ -11,7 +11,6 @@ import (
 	"path/filepath"
 	"slices"
 	"sort"
-	"strings"
 	"sync"
 	"time"
 
@@ -134,12 +133,14 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 		if fixFn != nil {
 			files = fixFn(ctx, files)
 		}
+		dirPath := path.Path(dir)
 		var inputs []string
 		for _, f := range files {
-			if !strings.HasPrefix(f, dir+"/") {
+			fp := path.Path(f)
+			if !fp.HasPrefix(dirPath) {
 				continue
 			}
-			inputs = append(inputs, strings.TrimPrefix(f, dir+"/"))
+			inputs = append(inputs, string(fp.TrimPrefix(dirPath)))
 		}
 		sort.Strings(inputs)
 		rootDir := dir

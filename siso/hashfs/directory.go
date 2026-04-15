@@ -78,14 +78,7 @@ func (d *directory) lookup(ctx context.Context, fname string) (*entry, string, *
 	return nil, fname, nil, false
 }
 
-var missingEntry = func() *entry {
-	lready := make(chan bool, 1)
-	close(lready)
-	return &entry{
-		lready: lready,
-		err:    fs.ErrNotExist,
-	}
-}()
+var missingEntry = &entry{err: fs.ErrNotExist}
 
 func (d *directory) lookupEntry(ctx context.Context, fname string) (*entry, *directory, string, bool) {
 	pe := pathElements{
@@ -457,14 +450,12 @@ func storeNextDir(ctx context.Context, d *directory, pe pathElements, elem strin
 				clog.Warningf(ctx, "readlink %s: %v", fullname, err)
 				return nil, "", false
 			}
-			lready := make(chan bool, 1)
-			lready <- true
 			newDent := &entry{
-				lready: lready,
 				mode:   0644 | fs.ModeSymlink,
 				mtime:  mtime,
 				target: target,
 			}
+			newDent.downloadState.Store(newDownloadState())
 			dent := newDent
 			v, ok := d.m.LoadOrStore(elem, dent)
 			if ok {
@@ -482,14 +473,12 @@ func storeNextDir(ctx context.Context, d *directory, pe pathElements, elem strin
 	if !notExistEntry {
 		err = nil
 	}
-	lready := make(chan bool, 1)
-	lready <- true
 	newDent := &entry{
-		lready: lready,
-		err:    err,
-		mode:   0o644 | fs.ModeDir,
-		mtime:  mtime,
+		err:   err,
+		mode:  0o644 | fs.ModeDir,
+		mtime: mtime,
 	}
+	newDent.downloadState.Store(newDownloadState())
 	if newDent.err == nil {
 		// don't set directory.mtime for intermediate dir.
 		// mtime will be updated by updateDir

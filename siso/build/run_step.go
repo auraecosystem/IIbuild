@@ -175,7 +175,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (err error) {
 	defer func() {
 		if err != nil && !errors.Is(err, context.Canceled) {
 			// force flush to disk
-			ferr := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []string{step.cmd.RSPFile})
+			ferr := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []string{string(step.cmd.RSPFile)})
 			clog.Warningf(ctx, "failed to exec %v: preserve rsp=%s flush:%v", err, step.cmd.RSPFile, ferr)
 			return
 		}

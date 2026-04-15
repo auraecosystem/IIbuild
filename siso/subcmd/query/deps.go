@@ -24,6 +24,7 @@ import (
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
@@ -258,7 +259,7 @@ func lookupDeps(ctx context.Context, state *ninjautil.State, hashFS *hashfs.Hash
 		return "", nil, key, depState, ninjautil.ErrNoDepsLog
 	}
 	df := bpath.MaybeFromWD(ctx, depfile)
-	fi, err := hashFS.Stat(ctx, bpath.WorkspaceRoot, df)
+	fi, err := hashFS.Stat(ctx, bpath.WorkspaceRoot, path.New(df))
 	if err != nil {
 		return "", nil, key, depState, fmt.Errorf("no depfile=%q to build target %q: %w", depfile, target, err)
 	}

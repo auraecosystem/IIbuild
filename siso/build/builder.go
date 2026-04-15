@@ -51,6 +51,7 @@ import (
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
+	sisopath "go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/merkletree"
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/scandeps"
@@ -496,7 +497,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 	if b.rebuildManifest == "" {
 		// record build files in hashfs. b/489164002
 		for _, fname := range b.graph.Filenames() {
-			_, err = b.hashFS.Stat(ctx, filepath.Join(b.path.WorkspaceRoot, b.path.OutDir), fname)
+			_, err = b.hashFS.Stat(ctx, filepath.Join(b.path.WorkspaceRoot, b.path.OutDir), sisopath.New(fname))
 			if err != nil {
 				clog.Warningf(ctx, "failed to stat build file %q: %v", fname, err)
 			}
@@ -576,7 +577,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 
 	var mftime time.Time
 	if b.rebuildManifest != "" {
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, filepath.Join(b.path.OutDir, b.rebuildManifest))
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, sisopath.New(filepath.Join(b.path.OutDir, b.rebuildManifest)))
 		if err == nil {
 			mftime = fi.ModTime()
 			clog.Infof(ctx, "manifest %s: %s", b.rebuildManifest, mftime)
@@ -585,7 +586,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 	defer func() {
 		stat = b.Stats()
 		if b.rebuildManifest != "" {
-			fi, mferr := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, filepath.Join(b.path.OutDir, b.rebuildManifest))
+			fi, mferr := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, sisopath.New(filepath.Join(b.path.OutDir, b.rebuildManifest)))
 			if mferr != nil {
 				clog.Warningf(ctx, "failed to stat %s: %v", b.rebuildManifest, mferr)
 				err = fmt.Errorf("%w: missing manifest %s: %v", ErrManifest, b.rebuildManifest, mferr)
@@ -934,7 +935,7 @@ func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
 
 	// Remove prefixed working directory path from Outputs.
 	outputs := make([]string, 0, len(s.cmd.Outputs))
-	outDir := s.cmd.WorkDir + "/"
+	outDir := string(s.cmd.WorkDir) + "/"
 	for _, output := range s.cmd.Outputs {
 		outputs = append(outputs, strings.TrimPrefix(output, outDir))
 	}
@@ -1095,7 +1096,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			// for deps=gcc,msvc, ninja will record it in
 			// deps log and remove depfile.
 		default:
-			outputs = append(outputs, step.cmd.Depfile)
+			outputs = append(outputs, string(step.cmd.Depfile))
 		}
 	}
 
@@ -1137,7 +1138,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 				local = true
 			}
 		}
-		fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, out)
+		fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, sisopath.New(out))
 		if err != nil {
 			b.targets.Store(out, targetState{
 				dirtyErr: err,
@@ -1218,12 +1219,12 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 		clog.Warningf(ctx, "update deps: no outputs")
 		return nil
 	}
-	output, err := filepath.Rel(step.cmd.WorkDir, step.cmd.Outputs[0])
+	output, err := filepath.Rel(string(step.cmd.WorkDir), step.cmd.Outputs[0])
 	if err != nil {
 		clog.Warningf(ctx, "update deps: failed to get rel %s,%s: %v", step.cmd.WorkDir, step.cmd.Outputs[0], err)
 		return nil
 	}
-	fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, step.cmd.Outputs[0])
+	fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, sisopath.New(step.cmd.Outputs[0]))
 	if err != nil {
 		clog.Warningf(ctx, "update deps: missing outputs %s: %v", step.cmd.Outputs[0], err)
 		return nil

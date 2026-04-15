@@ -31,6 +31,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/toolsupport/cmdutil"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
@@ -529,7 +530,7 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[string], error) {
 			// rather than a file in hashfs.
 			s.globals.hashFS.Forget(ctx, s.globals.path.WorkspaceRoot, []string{df})
 		}
-		_, err := s.globals.hashFS.Stat(ctx, s.globals.path.WorkspaceRoot, df)
+		_, err := s.globals.hashFS.Stat(ctx, s.globals.path.WorkspaceRoot, path.New(df))
 		if err != nil {
 			return nil, fmt.Errorf("%w: no depfile %s: %w", build.ErrMissingDeps, depfile, err)
 		}
@@ -606,7 +607,7 @@ func fixInputs(ctx context.Context, stepDef *StepDef, inputs, excludes []string)
 	newInputs := make([]string, 0, len(inputs))
 	for _, in := range inputs {
 		if stepDef.globals.phony[in] {
-			_, err := stepDef.globals.hashFS.Stat(ctx, stepDef.globals.path.WorkspaceRoot, in)
+			_, err := stepDef.globals.hashFS.Stat(ctx, stepDef.globals.path.WorkspaceRoot, path.New(in))
 			if err != nil {
 				if errors.Is(err, fs.ErrNotExist) {
 					if log.V(1) {

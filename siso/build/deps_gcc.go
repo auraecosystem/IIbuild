@@ -20,6 +20,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/merkletree"
 	"go.chromium.org/build/siso/scandeps"
 	"go.chromium.org/build/siso/toolsupport/gccutil"
@@ -47,7 +48,7 @@ func (gcc depsGCC) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.Cmd
 }
 
 func (gcc depsGCC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.Cmd) ([]string, error) {
-	params, err := gccutil.ExtractScanDepsParams(ctx, cmd.Args, cmd.Env, b.hashFS.FileSystem(ctx, filepath.Join(cmd.WorkspaceRoot, cmd.WorkDir)))
+	params, err := gccutil.ExtractScanDepsParams(ctx, cmd.Args, cmd.Env, b.hashFS.FileSystem(ctx, filepath.Join(cmd.WorkspaceRoot, string(cmd.WorkDir))))
 	if err != nil {
 		return nil, err
 	}
@@ -126,7 +127,7 @@ func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []st
 	}
 	defer func() {
 		// don't remove depfile if it is used as output.
-		if slices.Contains(step.cmd.Outputs, step.cmd.Depfile) {
+		if slices.Contains(step.cmd.Outputs, string(step.cmd.Depfile)) {
 			return
 		}
 		if err != nil {
@@ -137,7 +138,7 @@ func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []st
 			b.hashFS.Remove(ctx, step.cmd.WorkspaceRoot, step.cmd.Depfile)
 		}
 
-		b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []string{step.cmd.Depfile})
+		b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []string{string(step.cmd.Depfile)})
 	}()
 	buf, err := b.hashFS.ReadFile(ctx, step.cmd.WorkspaceRoot, step.cmd.Depfile)
 	if err != nil {
@@ -201,7 +202,7 @@ func (depsGCC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string, 
 	err := b.scanDepsSema.Do(ctx, step.weight, func(ctx context.Context) error {
 		debug := step.def.Binding("debug") == "true"
 		b.actionStarted(step)
-		params, err := gccutil.ExtractScanDepsParams(ctx, step.cmd.Args, step.cmd.Env, b.hashFS.FileSystem(ctx, filepath.Join(step.cmd.WorkspaceRoot, step.cmd.WorkDir)))
+		params, err := gccutil.ExtractScanDepsParams(ctx, step.cmd.Args, step.cmd.Env, b.hashFS.FileSystem(ctx, filepath.Join(step.cmd.WorkspaceRoot, string(step.cmd.WorkDir))))
 		if err != nil {
 			return err
 		}
@@ -278,7 +279,7 @@ func (gcc depsGCC) scandepsByClang(ctx context.Context, b *Builder, step *Step) 
 		// e.g.
 		//  /usr/local/google/home/ukai/src/chromium/src/native_client/toolchain/linux_x86/nacl_x86_glibc/bin/../lib/gcc/x86_64-nacl/4.4.3/../../../../x86_64-nacl/include/stdint.h
 		inpath := b.path.MaybeFromWD(ctx, in)
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, inpath)
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(inpath))
 		if err != nil {
 			clog.Warningf(ctx, "missing inputs? %s: %v", inpath, err)
 			continue

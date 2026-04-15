@@ -24,6 +24,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 )
 
@@ -605,7 +606,7 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 		rel = filepath.ToSlash(rel)
 		if g.isDead(rel) {
 			deads = append(deads, rel)
-			err := g.globals.hashFS.Remove(ctx, dir, rel)
+			err := g.globals.hashFS.Remove(ctx, dir, path.Path(rel))
 			if err != nil {
 				return len(deads), len(genFiles), err
 			}

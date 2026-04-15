@@ -19,6 +19,7 @@ import (
 	log "github.com/golang/glog"
 
 	"go.chromium.org/build/siso/execute"
+	sisopath "go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/execute/reproxyexec"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
@@ -495,18 +496,18 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		Desc:                    stepDescription(stepDef),
 		ActionName:              stepDef.ActionName(),
 		Args:                    b.argTab.InternSlice(stepDef.Args(ctx)),
-		RSPFile:                 stepDef.Rspfile(ctx),
+		RSPFile:                 sisopath.New(stepDef.Rspfile(ctx)),
 		RSPFileContent:          []byte(stepDef.Binding("rspfile_content")),
 		CmdHash:                 stepManifest.cmdHash,
 		WorkspaceRoot:           b.path.WorkspaceRoot, // use step binding?
-		WorkDir:                 b.path.OutDir,
+		WorkDir:                 sisopath.Path(b.path.OutDir),
 		Inputs:                  stepInputs(ctx, stepDef),
 		ToolInputs:              stepDef.ToolInputs(ctx),
 		Outputs:                 stepManifest.outputs,
 		EdgeHash:                stepManifest.edgeHash,
 		UseSystemInput:          stepDef.Binding("use_system_input") != "",
 		Deps:                    stepDef.Binding("deps"),
-		Depfile:                 stepDef.Depfile(ctx),
+		Depfile:                 sisopath.New(stepDef.Depfile(ctx)),
 		AuxiliaryLogOutputFiles: stepDef.AuxiliaryLogOutputFiles(ctx),
 		AuxiliaryLogOutputDirs:  stepDef.AuxiliaryLogOutputDirs(ctx),
 
@@ -658,7 +659,7 @@ func (b *Builder) loadEnvfile(ctx context.Context, fname string) []string {
 		// https://ninja-build.org/manual.html#_extra_tools
 		// ninja -t msvc -e ENVFILE -- cl.exe <arguments>
 		//  Where ENVFILE is a binary file that contains an environment block suitable for CreateProcessA() on Windows (i.e. a series of zero-terminated strings that look like NAME=VALUE, followed by an extra zero terminator).
-		buf, err := b.hashFS.ReadFile(ctx, b.path.WorkspaceRoot, b.path.MaybeFromWD(ctx, fname))
+		buf, err := b.hashFS.ReadFile(ctx, b.path.WorkspaceRoot, sisopath.New(b.path.MaybeFromWD(ctx, fname)))
 		if err != nil {
 			clog.Warningf(ctx, "failed to load envfile %q: %v", fname, err)
 			return

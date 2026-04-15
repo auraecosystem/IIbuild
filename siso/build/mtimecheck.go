@@ -16,6 +16,7 @@ import (
 
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 )
 
 type targetState struct {
@@ -190,7 +191,7 @@ func outputMtime(ctx context.Context, b *Builder, outputs []string, restat bool)
 	var edgehash []byte
 	out0 := ""
 	for i, outPath := range outputs {
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, outPath)
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(outPath))
 		if err != nil {
 			if oerr == nil {
 				out0 = outPath

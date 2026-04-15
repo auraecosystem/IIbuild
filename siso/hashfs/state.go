@@ -34,6 +34,7 @@ import (
 	pb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
@@ -822,7 +823,7 @@ func (ies *initialEntryStates) storeNonDirs(ctx context.Context, hfs *HashFS) er
 func (ies *initialEntryStates) triggerDigestCalculation(ctx context.Context, hfs *HashFS) {
 	start := time.Now()
 	for _, fname := range ies.missingDigests {
-		hfs.Stat(ctx, "", fname) // access and trigger lazy digest calculation
+		hfs.Stat(ctx, "", path.Path(fname)) // access and trigger lazy digest calculation
 	}
 	clog.Infof(ctx, "set missing_digests=%d: %s", len(ies.missingDigests), time.Since(start))
 }

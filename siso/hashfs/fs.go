@@ -31,6 +31,7 @@ import (
 	pb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 	"go.chromium.org/build/siso/runtimex"
@@ -360,10 +361,7 @@ func needPathClean(names ...string) bool {
 }
 
 func makeFullpath(root, fname string) string {
-	if filepath.IsAbs(fname) {
-		return filepath.ToSlash(fname)
-	}
-	return filepath.ToSlash(filepath.Join(root, fname))
+	return string(path.JoinRoot(root, path.New(fname)))
 }
 
 func (hfs *HashFS) dirLookup(ctx context.Context, root, fname string) (*entry, string, *directory, bool) {
@@ -403,7 +401,7 @@ func (hfs *HashFS) commitEntry(ctx context.Context, fname string, e *entry) erro
 	}
 	hfs.digester.lazyCompute(ctx, fname, ee)
 	for _, f := range hfs.notifies {
-		f(ctx, &FileInfo{fname: fname, e: ee})
+		f(ctx, &FileInfo{fname: path.Path(fname), e: ee})
 	}
 	hfs.journalEntry(ctx, fname, ee)
 	return nil
@@ -442,8 +440,8 @@ func (hfs *HashFS) getOrCreateEntry(ctx context.Context, fname string) (*entry, 
 }
 
 // Stat returns a FileInfo at root/fname.
-func (hfs *HashFS) Stat(ctx context.Context, root, fname string) (FileInfo, error) {
-	return hfs.stat(ctx, root, fname, true)
+func (hfs *HashFS) Stat(ctx context.Context, root string, fname path.Path) (FileInfo, error) {
+	return hfs.stat(ctx, root, string(fname), true)
 }
 
 func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute bool) (FileInfo, error) {
@@ -495,7 +493,7 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 				e.mu.Unlock()
 			}
 		}
-		return FileInfo{root: root, fname: fname, e: e}, nil
+		return FileInfo{root: root, fname: path.Path(fname), e: e}, nil
 	}
 	fullname := makeFullpath(root, fname)
 	e = newLocalEntry()
@@ -525,7 +523,7 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	if needCompute {
 		hfs.digester.lazyCompute(ctx, fullname, e)
 	}
-	return FileInfo{root: root, fname: fname, e: e}, nil
+	return FileInfo{root: root, fname: path.Path(fname), e: e}, nil
 }
 
 // SymlinkError is an error when reading symlink file.
@@ -539,7 +537,7 @@ func (e SymlinkError) Error() string {
 }
 
 // ReadDir returns directory entries of root/name.
-func (hfs *HashFS) ReadDir(ctx context.Context, root, name string) (dents []DirEntry, err error) {
+func (hfs *HashFS) ReadDir(ctx context.Context, root string, name path.Path) (dents []DirEntry, err error) {
 	ctx, span := trace.NewSpan(ctx, "read-dir")
 	defer span.Close(nil)
 	if log.V(1) {
@@ -548,7 +546,7 @@ func (hfs *HashFS) ReadDir(ctx context.Context, root, name string) (dents []DirE
 			clog.Infof(ctx, "readdir @%s %s -> %d %v", root, name, len(dents), err)
 		}()
 	}
-	dname := makeFullpath(root, name)
+	dname := makeFullpath(root, string(name))
 	e, dname, err := hfs.getOrCreateEntry(ctx, dname)
 	if err != nil {
 		return nil, fmt.Errorf("read dir %s: %w", dname, err)
@@ -579,7 +577,7 @@ func (hfs *HashFS) ReadDir(ctx context.Context, root, name string) (dents []DirE
 		ents = append(ents, DirEntry{
 			fi: FileInfo{
 				root:  root,
-				fname: filepath.ToSlash(filepath.Join(dname, name)),
+				fname: path.New(filepath.Join(dname, name)),
 				e:     ee,
 			},
 		})
@@ -589,17 +587,17 @@ func (hfs *HashFS) ReadDir(ctx context.Context, root, name string) (dents []DirE
 }
 
 // ReadFile reads a contents of root/fname.
-func (hfs *HashFS) ReadFile(ctx context.Context, root, fname string) ([]byte, error) {
+func (hfs *HashFS) ReadFile(ctx context.Context, root string, fname path.Path) ([]byte, error) {
 	ctx, span := trace.NewSpan(ctx, "read-file")
 	defer span.Close(nil)
 	if log.V(1) {
 		clog.Infof(ctx, "readfile @%s %s", root, fname)
 	}
-	fname = makeFullpath(root, fname)
-	span.SetAttr("fname", fname)
-	e, fname, err := hfs.getOrCreateEntry(ctx, fname)
+	fnameStr := makeFullpath(root, string(fname))
+	span.SetAttr("fname", fnameStr)
+	e, fnameStr, err := hfs.getOrCreateEntry(ctx, fnameStr)
 	if err != nil {
-		return nil, fmt.Errorf("read file %s: %w", fname, err)
+		return nil, fmt.Errorf("read file %s: %w", fnameStr, err)
 	}
 	if len(e.buf) > 0 {
 		return e.buf, nil
@@ -611,57 +609,57 @@ func (hfs *HashFS) ReadFile(ctx context.Context, root, fname string) ([]byte, er
 	// Otherwise, read from local disk, which will also compute the digest if unknown.
 	if !ed.IsZero() {
 		// digest is known.
-		lfi, err := hfs.OS.Lstat(ctx, fname)
+		lfi, err := hfs.OS.Lstat(ctx, fnameStr)
 		// check it is already flushed to disk or not.
 		if err != nil || !e.getMtime().Equal(lfi.ModTime()) || ed.SizeBytes != lfi.Size() {
 			// not yet flushed, read from CAS
 			buf, err := digest.DataToBytes(ctx, digest.NewData(e.src, ed))
 			if log.V(1) {
-				clog.Infof(ctx, "readfile(%s) %s: %v", ed, fname, err)
+				clog.Infof(ctx, "readfile(%s) %s: %v", ed, fnameStr, err)
 			}
 			return buf, err
 		}
 		// already flushed. reading from local disk is faster.
 	}
 	if e.isSymlink() {
-		relFname, err := filepath.Rel(root, fname)
+		relFname, err := filepath.Rel(root, fnameStr)
 		if err != nil || !filepath.IsLocal(relFname) {
-			clog.Warningf(ctx, "readfile: symlink rel root %q: %v", fname, err)
-			return nil, SymlinkError{Path: fname, Target: e.target}
+			clog.Warningf(ctx, "readfile: symlink rel root %q: %v", fnameStr, err)
+			return nil, SymlinkError{Path: fnameStr, Target: e.target}
 		}
 		return nil, SymlinkError{Path: relFname, Target: e.target}
 	}
 	if e.src == nil {
-		return nil, fmt.Errorf("readfile %s: no src", fname)
+		return nil, fmt.Errorf("readfile %s: no src", fnameStr)
 	}
-	src := hfs.OS.FileSource(fname, -1)
+	src := hfs.OS.FileSource(fnameStr, -1)
 	rd, err := src.Open(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("readfile %s: %w", fname, err)
+		return nil, fmt.Errorf("readfile %s: %w", fnameStr, err)
 	}
 	defer rd.Close()
 	size := max(e.size, 0)
 	buf := make([]byte, size)
 	_, err = io.ReadFull(rd, buf)
 	if log.V(1) {
-		clog.Infof(ctx, "readfile(disk) %s: %v", fname, err)
+		clog.Infof(ctx, "readfile(disk) %s: %v", fnameStr, err)
 	}
 	// async compute digest.
-	hfs.digester.lazyCompute(ctx, fname, e)
+	hfs.digester.lazyCompute(ctx, fnameStr, e)
 	return buf, err
 }
 
 // WriteFile writes a contents in root/fname with mtime and cmdhash, edgehash.
-func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, isExecutable bool, mtime time.Time, cmdhash, edgehash []byte) error {
+func (hfs *HashFS) WriteFile(ctx context.Context, root string, fname path.Path, b []byte, isExecutable bool, mtime time.Time, cmdhash, edgehash []byte) error {
 	ctx, span := trace.NewSpan(ctx, "write-file")
 	defer span.Close(nil)
 	if log.V(1) {
 		clog.Infof(ctx, "writefile @%s %s x:%t mtime:%s", root, fname, isExecutable, mtime)
 	}
 	hfs.clean.Store(false)
-	data := digest.FromBytes(fname, b)
-	fname = makeFullpath(root, fname)
-	span.SetAttr("fname", fname)
+	data := digest.FromBytes(string(fname), b)
+	fnameStr := makeFullpath(root, string(fname))
+	span.SetAttr("fname", fnameStr)
 	lready := make(chan bool, 1)
 	lready <- true
 	mode := fs.FileMode(0644)
@@ -681,18 +679,18 @@ func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, 
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
-	err := hfs.commitEntry(ctx, fname, e)
-	clog.Infof(ctx, "writefile %s x:%t mtime:%s: %v", fname, isExecutable, mtime, err)
+	err := hfs.commitEntry(ctx, fnameStr, e)
+	clog.Infof(ctx, "writefile %s x:%t mtime:%s: %v", fnameStr, isExecutable, mtime, err)
 	return err
 }
 
 // Symlink creates a symlink to target at root/linkpath with mtime and cmdhash, edgehash.
-func (hfs *HashFS) Symlink(ctx context.Context, root, target, linkpath string, mtime time.Time, cmdhash, edgehash []byte) error {
+func (hfs *HashFS) Symlink(ctx context.Context, root, target string, linkpath path.Path, mtime time.Time, cmdhash, edgehash []byte) error {
 	if log.V(1) {
 		clog.Infof(ctx, "symlink @%s %s -> %s", root, linkpath, target)
 	}
 	hfs.clean.Store(false)
-	linkfname := makeFullpath(root, linkpath)
+	linkfname := makeFullpath(root, string(linkpath))
 	lready := make(chan bool, 1)
 	lready <- true
 	e := &entry{
@@ -712,13 +710,13 @@ func (hfs *HashFS) Symlink(ctx context.Context, root, target, linkpath string, m
 
 // Copy copies a file from root/src to root/dst with mtime and cmdhash, edgehash.
 // if src is dir, returns error.
-func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.Time, cmdhash, edgehash []byte) error {
+func (hfs *HashFS) Copy(ctx context.Context, root string, src, dst path.Path, mtime time.Time, cmdhash, edgehash []byte) error {
 	if log.V(1) {
 		clog.Infof(ctx, "copy @%s %s to %s", root, src, dst)
 	}
 	hfs.clean.Store(false)
-	srcfname := makeFullpath(root, src)
-	dstfname := makeFullpath(root, dst)
+	srcfname := makeFullpath(root, string(src))
+	dstfname := makeFullpath(root, string(dst))
 	e, _, err := hfs.getOrCreateEntry(ctx, srcfname)
 	if err != nil {
 		return err
@@ -760,25 +758,25 @@ func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.T
 }
 
 // Mkdir makes a directory at root/dirname.
-func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edgehash []byte) error {
+func (hfs *HashFS) Mkdir(ctx context.Context, root string, dirname path.Path, cmdhash, edgehash []byte) error {
 	if log.V(1) {
 		clog.Infof(ctx, "mkdir @%s %s", root, dirname)
 	}
 	hfs.clean.Store(false)
-	dirname = makeFullpath(root, dirname)
-	fi, err := hfs.OS.Lstat(ctx, dirname)
+	dirnameStr := makeFullpath(root, string(dirname))
+	fi, err := hfs.OS.Lstat(ctx, dirnameStr)
 	mtime := time.Now()
 	if err == nil && fi.IsDir() {
-		err := hfs.OS.Chtimes(ctx, dirname, time.Time{}, mtime)
+		err := hfs.OS.Chtimes(ctx, dirnameStr, time.Time{}, mtime)
 		if err != nil {
-			clog.Warningf(ctx, "failed to set dir mtime %s: %v: %v", dirname, mtime, err)
+			clog.Warningf(ctx, "failed to set dir mtime %s: %v: %v", dirnameStr, mtime, err)
 		}
 	} else {
-		err := hfs.OS.MkdirAll(ctx, dirname, 0755)
+		err := hfs.OS.MkdirAll(ctx, dirnameStr, 0755)
 		if err != nil {
 			return err
 		}
-		fi, err := hfs.OS.Lstat(ctx, dirname)
+		fi, err := hfs.OS.Lstat(ctx, dirnameStr)
 		if err != nil {
 			return err
 		}
@@ -799,11 +797,11 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
-	ee, err := hfs.directory.store(ctx, dirname, e)
+	ee, err := hfs.directory.store(ctx, dirnameStr, e)
 	if err == nil {
-		hfs.digester.lazyCompute(ctx, dirname, ee)
+		hfs.digester.lazyCompute(ctx, dirnameStr, ee)
 		for _, f := range hfs.notifies {
-			f(ctx, &FileInfo{fname: dirname, e: ee})
+			f(ctx, &FileInfo{fname: path.Path(dirnameStr), e: ee})
 		}
 	}
 	if serr, ok := errors.AsType[storeRaceError](err); ok {
@@ -815,43 +813,43 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 			}
 		}
 	}
-	clog.Infof(ctx, "mkdir %s %s: %v", dirname, mtime, err)
+	clog.Infof(ctx, "mkdir %s %s: %v", dirnameStr, mtime, err)
 	if err != nil {
 		return err
 	}
 	if len(cmdhash) > 0 {
-		hfs.journalEntry(ctx, dirname, e)
+		hfs.journalEntry(ctx, dirnameStr, e)
 	}
 	return nil
 }
 
 // Remove removes a file at root/fname.
-func (hfs *HashFS) Remove(ctx context.Context, root, fname string) error {
+func (hfs *HashFS) Remove(ctx context.Context, root string, fname path.Path) error {
 	if log.V(1) {
 		clog.Infof(ctx, "remove @%s %s", root, fname)
 	}
 	hfs.clean.Store(false)
-	fname = makeFullpath(root, fname)
+	fnameStr := makeFullpath(root, string(fname))
 	lready := make(chan bool, 1)
 	lready <- true
 	e := &entry{
 		lready: lready,
 		err:    fs.ErrNotExist,
 	}
-	_, err := hfs.directory.store(ctx, fname, e)
-	clog.Infof(ctx, "remove %s: %v", fname, err)
+	_, err := hfs.directory.store(ctx, fnameStr, e)
+	clog.Infof(ctx, "remove %s: %v", fnameStr, err)
 	return err
 }
 
 // RemoveAll removes all files under root/name.
 // Also removes from the disk at the same time.
-func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
+func (hfs *HashFS) RemoveAll(ctx context.Context, root string, name path.Path) error {
 	if log.V(1) {
 		clog.Infof(ctx, "removeAll @%s %s", root, name)
 	}
 	hfs.clean.Store(false)
-	name = makeFullpath(root, name)
-	err := os.RemoveAll(name)
+	nameStr := makeFullpath(root, string(name))
+	err := os.RemoveAll(nameStr)
 	if err == nil {
 		err = fs.ErrNotExist
 	}
@@ -861,11 +859,11 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 		lready: lready,
 		err:    err,
 	}
-	_, err = hfs.directory.store(ctx, name, e)
+	_, err = hfs.directory.store(ctx, nameStr, e)
 	e.mu.Lock()
 	eErr := e.err
 	e.mu.Unlock()
-	clog.Infof(ctx, "removeAll %s [%v]: %v", name, eErr, err)
+	clog.Infof(ctx, "removeAll %s [%v]: %v", nameStr, eErr, err)
 	return err
 }
 
@@ -880,14 +878,14 @@ func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []string) {
 // ForgetMissingsInDir forgets cached entry under root/dir if it isn't
 // generated files/dirs by any steps and doesn't exist on local disk.
 // It is used for a step that removes files under a dir. b/350662100
-func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
-	inputs := []string{dir}
+func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root string, dir path.Path) {
+	inputs := []string{string(dir)}
 	var needCheck []string
 	for len(inputs) > 0 {
 		fname := inputs[0]
 		copy(inputs, inputs[1:])
 		inputs = inputs[:len(inputs)-1]
-		fi, err := hfs.Stat(ctx, root, fname)
+		fi, err := hfs.Stat(ctx, root, path.Path(fname))
 		if errors.Is(err, fs.ErrNotExist) {
 			// If it doesn't exist in hashfs,
 			// no need to check more.
@@ -895,7 +893,7 @@ func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
 		}
 		if err == nil {
 			if fi.IsDir() {
-				dents, err := hfs.ReadDir(ctx, root, fname)
+				dents, err := hfs.ReadDir(ctx, root, path.Path(fname))
 				if err != nil {
 					clog.Warningf(ctx, "readdir failed for %q: %v", fname, err)
 					needCheck = append(needCheck, fname)
@@ -938,7 +936,7 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 	availables := make([]string, 0, len(inputs))
 	needCheck := make([]string, 0, len(inputs))
 	for _, fname := range inputs {
-		fi, err := hfs.Stat(ctx, root, fname)
+		fi, err := hfs.Stat(ctx, root, path.Path(fname))
 		if errors.Is(err, fs.ErrNotExist) {
 			// If it doesn't exist in hashfs,
 			// no need to check with os.Lstat.
@@ -963,7 +961,7 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 				hfs.directory.delete(ctx, fullname)
 				continue
 			}
-			fi, err := hfs.Stat(ctx, root, fname)
+			fi, err := hfs.Stat(ctx, root, path.Path(fname))
 			if err == nil {
 				fi.e.mu.Lock()
 				fi.e.isMissingChecked = true
@@ -983,7 +981,7 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []string) []string {
 	availables := make([]string, 0, len(inputs))
 	for _, fname := range inputs {
-		_, err := hfs.Stat(ctx, root, fname)
+		_, err := hfs.Stat(ctx, root, path.Path(fname))
 		if errors.Is(err, fs.ErrNotExist) {
 			// If it doesn't exist in hashfs,
 			// no need to check with os.Lstat.
@@ -1404,7 +1402,7 @@ func (hfs *HashFS) RetrieveUpdateEntries(ctx context.Context, root string, fname
 	}
 	entries := make([]UpdateEntry, 0, len(ents))
 	for _, ent := range ents {
-		fi, err := hfs.Stat(ctx, root, ent.Name)
+		fi, err := hfs.Stat(ctx, root, path.Path(ent.Name))
 		if err != nil {
 			clog.Warningf(ctx, "failed to stat %s: %v", ent.Name, err)
 			continue
@@ -1461,7 +1459,7 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 				// no need to invalidate hashfs dir.
 				break
 			}
-			_, err = hfs.Stat(ctx, "", pathname)
+			_, err = hfs.Stat(ctx, "", path.Path(pathname))
 			if errors.Is(err, lerr) {
 				// if err matches with local err,
 				// no need to invalidate hashfs dir.
@@ -1486,7 +1484,7 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 	// capture hashfs for all fnames after all missing entries, parents
 	// are invalidated in the above loop.
 	for i, ent := range ents {
-		fi, err := hfs.Stat(ctx, root, ent.Name)
+		fi, err := hfs.Stat(ctx, root, path.Path(ent.Name))
 		if err != nil {
 			clog.Warningf(ctx, "failed to stat after invalidate %s: %v", ent.Name, err)
 		} else {
@@ -1520,8 +1518,8 @@ func (noDataSource) Source(_ context.Context, d digest.Digest, fname string) dig
 }
 
 // NeedFlush returns whether the fname need to be flushed based on OutputLocal option.
-func (hfs *HashFS) NeedFlush(ctx context.Context, workspaceRoot, fname string) bool {
-	return hfs.opt.OutputLocal(ctx, makeFullpath(workspaceRoot, fname))
+func (hfs *HashFS) NeedFlush(ctx context.Context, workspaceRoot string, fname path.Path) bool {
+	return hfs.opt.OutputLocal(ctx, makeFullpath(workspaceRoot, string(fname)))
 }
 
 // Flush flushes cached information for files under workspaceRoot to local disk.
@@ -1621,18 +1619,18 @@ func (hfs *HashFS) Refresh(ctx context.Context) error {
 // FileInfo implements https://pkg.go.dev/io/fs#FileInfo.
 type FileInfo struct {
 	root  string
-	fname string
+	fname path.Path
 	e     *entry
 	fis   []FileInfo
 }
 
-func (fi FileInfo) Path() string {
-	return makeFullpath(fi.root, fi.fname)
+func (fi FileInfo) Path() path.Path {
+	return path.JoinRoot(fi.root, fi.fname)
 }
 
 // Name is a base name of the file.
 func (fi FileInfo) Name() string {
-	return filepath.Base(fi.fname)
+	return fi.fname.Base()
 }
 
 // Size is a size of the file.
@@ -1682,7 +1680,7 @@ func (fi FileInfo) IsDir() bool {
 func (fi FileInfo) Sys() any {
 	d := fi.e.digest()
 	return merkletree.Entry{
-		Name:         fi.Path(),
+		Name:         string(fi.Path()),
 		Data:         digest.NewData(fi.e.src, d),
 		IsExecutable: fi.e.mode&0111 != 0,
 		Target:       fi.e.target,

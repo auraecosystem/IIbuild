@@ -21,6 +21,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/toolsupport/straceutil"
 )
 
@@ -41,7 +42,7 @@ func newFileTraceExecutor(ctx context.Context, b *Builder, executor execute.Exec
 }
 
 func (f *fileTraceExecutor) Run(ctx context.Context, cmd *execute.Cmd) error {
-	st := straceutil.New(ctx, cmd.ID, cmd.Args, cmd.WorkDir)
+	st := straceutil.New(ctx, cmd.ID, cmd.Args, string(cmd.WorkDir))
 	cmd.StdoutWriter()
 	cmd.StderrWriter()
 	newCmd := &execute.Cmd{}
@@ -268,7 +269,7 @@ func filesDiff(ctx context.Context, b *Builder, x, opts, y []string, ignorePatte
 			seen[relname] = stateDetected
 			continue
 		}
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, relname)
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(relname))
 		if errors.Is(err, os.ErrNotExist) {
 			if log.V(1) {
 				clog.Infof(ctx, "%s: stat %v", name, err)

@@ -29,6 +29,7 @@ import (
 
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/hashfs/osfs"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 	"go.chromium.org/build/siso/runtimex"
@@ -67,16 +68,16 @@ func TestStamp(t *testing.T) {
 			t.Parallel()
 			var cmdhash []byte
 			now := time.Now()
-			_, err := hfs.Stat(ctx, dir, fname)
+			_, err := hfs.Stat(ctx, dir, path.Path(fname))
 			if err == nil {
 				t.Fatalf("Stat(%s)=_, %v; want nil error", fname, err)
 			}
 			t.Logf("Write(%q, %v)", fname, now)
-			err = hfs.WriteFile(ctx, dir, fname, nil, false, now, cmdhash, nil)
+			err = hfs.WriteFile(ctx, dir, path.Path(fname), nil, false, now, cmdhash, nil)
 			if err != nil {
 				t.Errorf("Write(%s)=%v; want nil error", fname, err)
 			}
-			fi, err := hfs.Stat(ctx, dir, fname)
+			fi, err := hfs.Stat(ctx, dir, path.Path(fname))
 			if err != nil {
 				t.Fatalf("Stat(%s)=_, %v; want nil error", fname, err)
 			}
@@ -144,7 +145,7 @@ func TestReadDir(t *testing.T) {
 	}
 	defer hashFS.Close(ctx)
 	t.Logf("base/debug")
-	dents, err := hashFS.ReadDir(ctx, dir, "base/debug")
+	dents, err := hashFS.ReadDir(ctx, dir, path.Path("base/debug"))
 	if err != nil {
 		t.Errorf("hashfs.ReadDir(ctx, %q, %q)=%v, %v; want nil err", dir, "base/debug", dents, err)
 	}
@@ -160,13 +161,13 @@ func TestReadDir(t *testing.T) {
 	}
 
 	t.Logf("check base/base.h")
-	fi, err := hashFS.Stat(ctx, dir, "base/base.h")
+	fi, err := hashFS.Stat(ctx, dir, path.Path("base/base.h"))
 	if err != nil {
 		t.Errorf("hashfs.Stat(ctx, %q, %q)=%v, %v; want, nil err", dir, "base/base.h", fi, err)
 	}
 
 	t.Logf("base")
-	dents, err = hashFS.ReadDir(ctx, dir, "base")
+	dents, err = hashFS.ReadDir(ctx, dir, path.Path("base"))
 	if err != nil {
 		t.Errorf("hashfs.ReadDir(ctx, %q, %q)=%v, %v; want nil err", dir, "base", dents, err)
 	}
@@ -204,7 +205,7 @@ func TestReadDir(t *testing.T) {
 	var eg errgroup.Group
 	var names [2][]string
 	eg.Go(func() error {
-		dents, err := hashFS.ReadDir(ctx, dir, "out/siso/gen/base")
+		dents, err := hashFS.ReadDir(ctx, dir, path.Path("out/siso/gen/base"))
 		for _, dent := range dents {
 			names[0] = append(names[0], dent.Name())
 		}
@@ -212,7 +213,7 @@ func TestReadDir(t *testing.T) {
 		return err
 	})
 	eg.Go(func() error {
-		dents, err := hashFS.ReadDir(ctx, dir, "out/siso/gen/base")
+		dents, err := hashFS.ReadDir(ctx, dir, path.Path("out/siso/gen/base"))
 		for _, dent := range dents {
 			names[1] = append(names[1], dent.Name())
 		}
@@ -245,17 +246,17 @@ func TestMkdir(t *testing.T) {
 	}
 	defer hashFS.Close(ctx)
 	t.Logf("check out/siso/gen/v8/include")
-	_, err = hashFS.Stat(ctx, dir, "out/siso/gen/v8/include")
+	_, err = hashFS.Stat(ctx, dir, path.Path("out/siso/gen/v8/include"))
 	if err == nil {
 		t.Fatalf("hashfs.Stat(ctx, %q, %q)=_, nil; want err", dir, "out/siso/gen/v8/include")
 	}
 
-	err = hashFS.Mkdir(ctx, dir, "out/siso/gen/v8/include/inspector", nil, nil)
+	err = hashFS.Mkdir(ctx, dir, path.Path("out/siso/gen/v8/include/inspector"), nil, nil)
 	if err != nil {
 		t.Errorf("hashfs.Mkdir(ctx, %q, %q)=%v; want nil err", dir, "out/siso/gen/v8/include/inspector", err)
 	}
 
-	fi, err := hashFS.Stat(ctx, dir, "out/siso/gen/v8/include")
+	fi, err := hashFS.Stat(ctx, dir, path.Path("out/siso/gen/v8/include"))
 	if err != nil || !fi.IsDir() {
 		t.Errorf("hashfs.Stat(ctx, %q, %q)=%v, %v; want dir, nil err", dir, "out/siso/gen/v8/include", fi, err)
 	}
@@ -265,7 +266,7 @@ func TestMkdir(t *testing.T) {
 	}
 	t.Logf("out/siso/gen/v8/include mtime: %s", mtimeInclude)
 
-	fi, err = hashFS.Stat(ctx, dir, "out/siso/gen/v8/include/inspector")
+	fi, err = hashFS.Stat(ctx, dir, path.Path("out/siso/gen/v8/include/inspector"))
 	if err != nil || !fi.IsDir() {
 		t.Errorf("hashfs.Stat(ctx, %q, %q)=%v, %v; want dir, nil err", dir, "out/siso/gen/v8/include/inspector", fi, err)
 	}
@@ -281,12 +282,12 @@ func TestMkdir(t *testing.T) {
 		t.Errorf("mtime inspector=%v; now=%v", mtimeInspector, now)
 	}
 	t.Logf("mkdir again. mtime should be updated %s", now)
-	err = hashFS.Mkdir(ctx, dir, "out/siso/gen/v8/include/inspector", nil, nil)
+	err = hashFS.Mkdir(ctx, dir, path.Path("out/siso/gen/v8/include/inspector"), nil, nil)
 	if err != nil {
 		t.Errorf("hashfs.Mkdir(ctx, %q, %q)=%v; want nil err", dir, "out/siso/gen/v8/include/inspector", err)
 	}
 
-	fi, err = hashFS.Stat(ctx, dir, "out/siso/gen/v8/include")
+	fi, err = hashFS.Stat(ctx, dir, path.Path("out/siso/gen/v8/include"))
 	if err != nil || !fi.IsDir() {
 		t.Errorf("hashfs.Stat(ctx, %q, %q)=%v, %v; want dir, nil err", dir, "out/siso/gen/v8/include", fi, err)
 	}
@@ -294,7 +295,7 @@ func TestMkdir(t *testing.T) {
 		t.Errorf("%q mtime: %s -> %s", "out/siso/gen/v8/include", mtimeInclude, fi.ModTime())
 	}
 
-	fi, err = hashFS.Stat(ctx, dir, "out/siso/gen/v8/include/inspector")
+	fi, err = hashFS.Stat(ctx, dir, path.Path("out/siso/gen/v8/include/inspector"))
 	if err != nil || !fi.IsDir() {
 		t.Errorf("hashfs.Stat(ctx, %q, %q)=%v, %v; want dir, nil err", dir, "out/siso/gen/v8/include/inspector", fi, err)
 	}
@@ -339,7 +340,7 @@ func TestStat_Race(t *testing.T) {
 	for range n {
 		eg.Go(func() error {
 			defer count.Add(1)
-			fi, err := hashFS.Stat(ctx, dir, fname)
+			fi, err := hashFS.Stat(ctx, dir, path.Path(fname))
 			if err != nil {
 				return err
 			}
@@ -374,19 +375,19 @@ func TestStat_NonExistentIntermediateDirectory(t *testing.T) {
 		t.Fatalf("os.Mkdir(%q)=%v; want nil err", existDir, err)
 	}
 
-	if _, err := hfs.Stat(ctx, dir, "exist_dir"); err != nil {
+	if _, err := hfs.Stat(ctx, dir, path.Path("exist_dir")); err != nil {
 		t.Errorf("hfs.Stat(ctx, %q, %q)=_, %v; want nil err", dir, "exist_dir", err)
 	}
 
-	if _, err := hfs.Stat(ctx, dir, "exist_dir/not_exist_dir"); !errors.Is(err, fs.ErrNotExist) {
+	if _, err := hfs.Stat(ctx, dir, path.Path("exist_dir/not_exist_dir")); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("hfs.Stat(ctx, %q, %q)=_, %v; want %v", dir, "exist_dir/not_exist_dir", err, fs.ErrNotExist)
 	}
 
-	if _, err := hfs.Stat(ctx, dir, "exist_dir/not_exist_dir/foo"); !errors.Is(err, fs.ErrNotExist) {
+	if _, err := hfs.Stat(ctx, dir, path.Path("exist_dir/not_exist_dir/foo")); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("hfs.Stat(ctx, %q, %q)=_, %v; want %v", dir, "exist_dir/not_exist_dir/foo", err, fs.ErrNotExist)
 	}
 
-	if _, err := hfs.Stat(ctx, dir, "exist_dir/not_exist_dir"); !errors.Is(err, fs.ErrNotExist) {
+	if _, err := hfs.Stat(ctx, dir, path.Path("exist_dir/not_exist_dir")); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("hfs.Stat(ctx, %q, %q)=_, %v; want %v", dir, "exist_dir/not_exist_dir", err, fs.ErrNotExist)
 	}
 }
@@ -409,7 +410,7 @@ func BenchmarkStat(b *testing.B) {
 	b.Run("not_exist", func(b *testing.B) {
 		b.ReportAllocs()
 		for b.Loop() {
-			_, err := hfs.Stat(ctx, dir, fname)
+			_, err := hfs.Stat(ctx, dir, path.Path(fname))
 			if !errors.Is(err, fs.ErrNotExist) {
 				b.Fatalf("hfs.Stat(ctx,%q,%q)=%v; want %v", dir, fname, err, fs.ErrNotExist)
 			}
@@ -424,7 +425,7 @@ func BenchmarkStat(b *testing.B) {
 	b.Run("emptyfile", func(b *testing.B) {
 		b.ReportAllocs()
 		for b.Loop() {
-			_, err := hfs.Stat(ctx, dir, fname)
+			_, err := hfs.Stat(ctx, dir, path.Path(fname))
 			if err != nil {
 				b.Fatalf("hfs.Stat(ctx,%q,%q)=%v; want nil", dir, fname, err)
 			}
@@ -463,7 +464,7 @@ func TestStatAllocs(t *testing.T) {
 			num = 1
 		}
 		avg := testing.AllocsPerRun(num, func() {
-			_, err := hfs.Stat(ctx, dir, fname)
+			_, err := hfs.Stat(ctx, dir, path.Path(fname))
 			if !errors.Is(err, fs.ErrNotExist) {
 				t.Fatalf("hfs.Stat(ctx,%q,%q)=%v; want %v", dir, fname, err, fs.ErrNotExist)
 			}
@@ -484,7 +485,7 @@ func TestStatAllocs(t *testing.T) {
 			num = 1
 		}
 		avg := testing.AllocsPerRun(num, func() {
-			_, err := hfs.Stat(ctx, dir, fname)
+			_, err := hfs.Stat(ctx, dir, path.Path(fname))
 			if err != nil {
 				t.Fatalf("hfs.Stat(ctx,%q,%q)=%v; want nil", dir, fname, err)
 			}
@@ -523,11 +524,11 @@ func TestStat_IntermediateDir(t *testing.T) {
 		t.Fatalf("stat(%q)=%v; want nil err", dname, err)
 	}
 	time.Sleep(1 * time.Microsecond)
-	_, err = hfs.Stat(ctx, dir, fname)
+	_, err = hfs.Stat(ctx, dir, path.Path(fname))
 	if err != nil {
 		t.Fatalf("Stat(%q)=%v; want nil err", fname, err)
 	}
-	fi, err := hfs.Stat(ctx, dir, dname)
+	fi, err := hfs.Stat(ctx, dir, path.Path(dname))
 	if err != nil {
 		t.Fatalf("Stat(%q)=%v; want nil err", dname, err)
 	}
@@ -556,11 +557,11 @@ func TestStat_Dir(t *testing.T) {
 	}()
 	dirname := "out/siso/ios_cwt_chromedriver_tests_module.xctest"
 	cmdhash := sha256.Sum256([]byte("command line"))
-	err = hfs.Mkdir(ctx, dir, dirname, cmdhash[:], nil)
+	err = hfs.Mkdir(ctx, dir, path.Path(dirname), cmdhash[:], nil)
 	if err != nil {
 		t.Errorf("Mkdir(ctx, %q, %q, %q)=%v; want nil err", dir, dirname, cmdhash, err)
 	}
-	fi, err := hfs.Stat(ctx, dir, dirname)
+	fi, err := hfs.Stat(ctx, dir, path.Path(dirname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, dirname, err)
 	}
@@ -580,7 +581,7 @@ func TestStat_Dir(t *testing.T) {
 	if lfi.ModTime().Equal(fi.ModTime()) {
 		t.Errorf("local mtime=%v should not equal to old hfs mtime=%v", lfi.ModTime(), fi.ModTime())
 	}
-	fi, err = hfs.Stat(ctx, dir, dirname)
+	fi, err = hfs.Stat(ctx, dir, path.Path(dirname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, dirname, err)
 	}
@@ -636,21 +637,21 @@ func TestStat_Symlink_FileInfoPath(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	fi, err := hfs.Stat(ctx, dir, "system/core/include/utils")
+	fi, err := hfs.Stat(ctx, dir, path.Path("system/core/include/utils"))
 	if err != nil {
 		t.Fatalf("Stat(%q)=%v, %v; want nil err", "system/core/include/utils", fi, err)
 	}
 	if got, want := fi.Target(), "../libutils/include/utils/"; got != want {
 		t.Errorf("fi.Target()=%q; want=%q", got, want)
 	}
-	fi, err = hfs.Stat(ctx, dir, "system/core/include/utils/Errors.h")
+	fi, err = hfs.Stat(ctx, dir, path.Path("system/core/include/utils/Errors.h"))
 	if err != nil {
 		t.Fatalf("Stat=%v, %v; want nil err", fi, err)
 	}
 	if got, want := fi.Target(), "../../binder/include/utils/Errors.h"; got != want {
 		t.Errorf("fi.Target()=%q; want=%q", got, want)
 	}
-	if got, want := fi.Path(), filepath.Join(dir, "system/core/libutils/include/utils/Errors.h"); got != want {
+	if got, want := string(fi.Path()), filepath.Join(dir, "system/core/libutils/include/utils/Errors.h"); got != want {
 		t.Errorf("fi.Path()=%q; want=%q", got, want)
 	}
 }
@@ -705,7 +706,7 @@ func TestUpdate_FromLocal(t *testing.T) {
 
 	fname := "out/siso/gen/foo.stamp"
 	fullname := filepath.ToSlash(filepath.Join(dir, fname))
-	_, err = hfs.Stat(ctx, dir, fname)
+	_, err = hfs.Stat(ctx, dir, path.Path(fname))
 	if !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("Stat(ctx, %q,%q)=%v; want %v", dir, fname, err, fs.ErrNotExist)
 	}
@@ -734,7 +735,7 @@ func TestUpdate_FromLocal(t *testing.T) {
 	if err != nil {
 		t.Errorf("Update(ctx, %q, {%q}, %v, cmdhash)=%v; want nil err", dir, fname, now, err)
 	}
-	fi, err := hfs.Stat(ctx, dir, fname)
+	fi, err := hfs.Stat(ctx, dir, path.Path(fname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, fname, err)
 	}
@@ -801,7 +802,7 @@ func TestUpdate_FromLocal_update(t *testing.T) {
 		fname: "0",
 	})
 	fullname := filepath.ToSlash(filepath.Join(dir, fname))
-	_, err = hfs.Stat(ctx, dir, fname)
+	_, err = hfs.Stat(ctx, dir, path.Path(fname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q,%q)=%v; want nil", dir, fname, err)
 	}
@@ -848,7 +849,7 @@ func TestUpdate_FromLocal_update(t *testing.T) {
 		t.Errorf("digest not changed? %s", pre[0].Entry.Data.Digest())
 	}
 
-	fi, err := hfs.Stat(ctx, dir, fname)
+	fi, err := hfs.Stat(ctx, dir, path.Path(fname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, fname, err)
 	}
@@ -914,7 +915,7 @@ func TestUpdate_FromLocal_Restat_update(t *testing.T) {
 
 	fname := "out/siso/gen/foo.stamp"
 	fullname := filepath.ToSlash(filepath.Join(dir, fname))
-	_, err = hfs.Stat(ctx, dir, fname)
+	_, err = hfs.Stat(ctx, dir, path.Path(fname))
 	if !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("Stat(ctx, %q,%q)=%v; want %v", dir, fname, err, fs.ErrNotExist)
 	}
@@ -941,7 +942,7 @@ func TestUpdate_FromLocal_Restat_update(t *testing.T) {
 	if err != nil {
 		t.Errorf("Update(ctx, %q, {%q}, %v, cmdhash)=%v; want nil err", dir, fname, now, err)
 	}
-	fi, err := hfs.Stat(ctx, dir, fname)
+	fi, err := hfs.Stat(ctx, dir, path.Path(fname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, fname, err)
 	}
@@ -1010,7 +1011,7 @@ func TestUpdate_FromLocal_Restat_noupdate(t *testing.T) {
 	setupFiles(t, dir, map[string]string{
 		fname: "",
 	})
-	_, err = hfs.Stat(ctx, dir, fname)
+	_, err = hfs.Stat(ctx, dir, path.Path(fname))
 	if errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("Stat(ctx, %q,%q)=%v; want nil", dir, fname, err)
 	}
@@ -1034,7 +1035,7 @@ func TestUpdate_FromLocal_Restat_noupdate(t *testing.T) {
 	if err != nil {
 		t.Errorf("Update(ctx, %q, {%q}, %v, cmdhash)=%v; want nil err", dir, fname, now, err)
 	}
-	fi, err := hfs.Stat(ctx, dir, fname)
+	fi, err := hfs.Stat(ctx, dir, path.Path(fname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, fname, err)
 	}
@@ -1116,7 +1117,7 @@ func TestUpdate_FromLocal_Dir(t *testing.T) {
 	}
 
 	// make sure outdirname not clobber outname entry.
-	fi, err := hfs.Stat(ctx, dir, outname)
+	fi, err := hfs.Stat(ctx, dir, path.Path(outname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, outname, err)
 	}
@@ -1231,7 +1232,7 @@ func TestUpdate_FromLocal_AbsSymlink(t *testing.T) {
 		t.Errorf("Update(ctx, %q, {%q}, %v, cmdhash)=%v, want nil err", dir, outname, now, err)
 	}
 	stats := hfs.OS.Stats()
-	fi, err := hfs.Stat(ctx, dir, outname)
+	fi, err := hfs.Stat(ctx, dir, path.Path(outname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, outname, err)
 	}
@@ -1256,7 +1257,7 @@ func TestUpdate_FromLocal_AbsSymlink(t *testing.T) {
 		t.Errorf("Refresh(ctx,%q)=%v; want nil err", dir, err)
 	}
 
-	fi, err = hfs.Stat(ctx, dir, outname)
+	fi, err = hfs.Stat(ctx, dir, path.Path(outname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, outname, err)
 	}
@@ -1382,7 +1383,7 @@ func TestUpdate_FromLocal_NonLocalSymlink(t *testing.T) {
 	if err != nil {
 		t.Errorf("Update(ctx, %q, {%q}, %v, cmdhash)=%v, want nil err", dir, outname, now, err)
 	}
-	fi, err := hfs.Stat(ctx, dir, outname)
+	fi, err := hfs.Stat(ctx, dir, path.Path(outname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, outname, err)
 	}
@@ -1407,7 +1408,7 @@ func TestUpdate_FromLocal_NonLocalSymlink(t *testing.T) {
 		t.Errorf("Refresh(ctx,%q)=%v; want nil err", dir, err)
 	}
 
-	fi, err = hfs.Stat(ctx, dir, outname)
+	fi, err = hfs.Stat(ctx, dir, path.Path(outname))
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q, %q)=_, %v; want nil err", dir, outname, err)
 	}
@@ -1598,7 +1599,7 @@ func TestSymlinkDir(t *testing.T) {
 						t.Fatal(err)
 					}
 				})
-				fi, err := hfs.Stat(ctx, dir, tc.symlink)
+				fi, err := hfs.Stat(ctx, dir, path.Path(tc.symlink))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -1606,14 +1607,14 @@ func TestSymlinkDir(t *testing.T) {
 					t.Errorf("hfs.Stat(ctx, dir, %q) target=%q; want=%q", tc.symlink, fi.Target(), tc.target)
 				}
 
-				fi, err = hfs.Stat(ctx, dir, tc.realfile)
+				fi, err = hfs.Stat(ctx, dir, path.Path(tc.realfile))
 				if err != nil {
 					t.Fatal(err)
 				}
 				if !fi.Mode().IsRegular() {
 					t.Errorf("hfs.Stat(ctx, dir, %q) mode=%s; want regular", tc.realfile, fi.Mode())
 				}
-				fi, err = hfs.Stat(ctx, dir, tc.symlinkedfile)
+				fi, err = hfs.Stat(ctx, dir, path.Path(tc.symlinkedfile))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -1633,7 +1634,7 @@ func TestSymlinkDir(t *testing.T) {
 						t.Fatal(err)
 					}
 				})
-				fi, err := hfs.Stat(ctx, dir, tc.symlinkedfile)
+				fi, err := hfs.Stat(ctx, dir, path.Path(tc.symlinkedfile))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -1654,7 +1655,7 @@ func TestSymlinkDir(t *testing.T) {
 					}
 				})
 
-				fi, err := hfs.Stat(ctx, dir, tc.realfile)
+				fi, err := hfs.Stat(ctx, dir, path.Path(tc.realfile))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -1662,7 +1663,7 @@ func TestSymlinkDir(t *testing.T) {
 					t.Errorf("hfs.Stat(ctx, dir, %q) mode=%s; want regular", tc.realfile, fi.Mode())
 				}
 
-				fi, err = hfs.Stat(ctx, dir, tc.symlinkedfile)
+				fi, err = hfs.Stat(ctx, dir, path.Path(tc.symlinkedfile))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -1670,7 +1671,7 @@ func TestSymlinkDir(t *testing.T) {
 					t.Errorf("hfs.Stat(ctx, dir, %q) mode=%s; want regular", tc.symlinkedfile, fi.Mode())
 				}
 
-				fi, err = hfs.Stat(ctx, dir, tc.symlink)
+				fi, err = hfs.Stat(ctx, dir, path.Path(tc.symlink))
 				if err != nil {
 					t.Fatal(err)
 				}
@@ -1716,7 +1717,7 @@ func TestFlusTohHardlink(t *testing.T) {
 	}
 	t.Logf("%T", verfi.Sys())
 
-	verfi2, err := hashFS.Stat(ctx, dir, "chrome/VERSION")
+	verfi2, err := hashFS.Stat(ctx, dir, path.Path("chrome/VERSION"))
 	if err != nil {
 		t.Fatalf("hashFS.Stat(ctx, dir, %q) %v; want nil err", "chrome/VERSION", err)
 	}
@@ -1728,7 +1729,7 @@ func TestFlusTohHardlink(t *testing.T) {
 	now := time.Now()
 	cmdhash := []byte("cmdhash")
 	t.Logf("copy chrome/VERSION to out/siso/cronet/VERSION at %s", now)
-	err = hashFS.Copy(ctx, dir, "chrome/VERSION", "out/siso/cronet/VERSION", now, cmdhash, nil)
+	err = hashFS.Copy(ctx, dir, path.Path("chrome/VERSION"), path.Path("out/siso/cronet/VERSION"), now, cmdhash, nil)
 	if err != nil {
 		t.Fatalf("hashFS.Copy(ctx, dir, %q, %q, now, cmdhash)=%v; want nil err", "chrome/VERSION", "out/siso/chronet/VERSION", err)
 	}
@@ -1911,7 +1912,7 @@ func TestRefresh(t *testing.T) {
 	setupFiles(t, dir, map[string]string{
 		"out/siso/gen/expected.json": "[]",
 	})
-	fi, err := hashFS.Stat(ctx, dir, "out/siso/gen/expected.json")
+	fi, err := hashFS.Stat(ctx, dir, path.Path("out/siso/gen/expected.json"))
 	if err != nil {
 		t.Fatalf("hashfs.Stat(ctx, %q, %q)=%v, %v; want nil err", dir, "out/siso/gen/expected.json", fi, err)
 	}
@@ -2032,7 +2033,7 @@ func setupForFlush(t *testing.T) (*hashfs.HashFS, string) {
 	t.Cleanup(func() { hashFS.Close(ctx) })
 
 	for _, name := range flushTestNames {
-		_, err := hashFS.Stat(ctx, dir, name)
+		_, err := hashFS.Stat(ctx, dir, path.Path(name))
 		if name == "new-entry" {
 			if err == nil {
 				t.Errorf("Stat(ctx, dir, %q)=_, %v; want error", name, err)
@@ -2052,7 +2053,7 @@ func TestMkdirFlush(t *testing.T) {
 	for _, name := range flushTestNames {
 		t.Run(name, func(t *testing.T) {
 			hashFS, dir := setupForFlush(t)
-			err := hashFS.Mkdir(ctx, dir, name, nil, nil)
+			err := hashFS.Mkdir(ctx, dir, path.Path(name), nil, nil)
 			switch name {
 			case "empty-dir", "subdir", "new-entry":
 				if err != nil {
@@ -2064,7 +2065,7 @@ func TestMkdirFlush(t *testing.T) {
 				}
 				return
 			}
-			fi, err := hashFS.Stat(ctx, dir, name)
+			fi, err := hashFS.Stat(ctx, dir, path.Path(name))
 			if err != nil {
 				t.Fatalf("Stat(ctx, dir, %q)=%v, %v; want nil err", name, fi, err)
 			}
@@ -2110,11 +2111,11 @@ func TestMkdirFlush_mtime(t *testing.T) {
 	h.Write([]byte("command line"))
 	cmdhash := h.Sum(nil)
 	dirname := "out/siso/ios/build/bots/scripts"
-	err = hfs.Mkdir(ctx, dir, dirname, cmdhash, nil)
+	err = hfs.Mkdir(ctx, dir, path.Path(dirname), cmdhash, nil)
 	if err != nil {
 		t.Fatalf("mkdir(ctx, %q, %q, %q)=%v; want nil err", dir, dirname, cmdhash, err)
 	}
-	fi, err := hfs.Stat(ctx, dir, dirname)
+	fi, err := hfs.Stat(ctx, dir, path.Path(dirname))
 	if err != nil {
 		t.Fatalf("stat(ctx, %q, %q)=_, %v; want nil err", dir, dirname, err)
 	}
@@ -2155,11 +2156,11 @@ func TestWriteEmptyFlush(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			hashFS, dir := setupForFlush(t)
 			now := time.Now()
-			err := hashFS.WriteFile(ctx, dir, name, nil, false, now, []byte("cmdhash"), nil)
+			err := hashFS.WriteFile(ctx, dir, path.Path(name), nil, false, now, []byte("cmdhash"), nil)
 			if err != nil {
 				t.Fatalf("WriteFile(ctx, dir, %q, nil, false, now, cmdhash)=%v; want nil err", name, err)
 			}
-			fi, err := hashFS.Stat(ctx, dir, name)
+			fi, err := hashFS.Stat(ctx, dir, path.Path(name))
 			if err != nil {
 				t.Fatalf("Stat(ctx, dir, %q)=%v, %v; want nil err", name, fi, err)
 			}
@@ -2212,11 +2213,11 @@ func TestWriteDataFlush(t *testing.T) {
 		t.Run(name, func(t *testing.T) {
 			hashFS, dir := setupForFlush(t)
 			now := time.Now()
-			err := hashFS.WriteFile(ctx, dir, name, []byte("new data"), false, now, []byte("new-cmd-hash"), nil)
+			err := hashFS.WriteFile(ctx, dir, path.Path(name), []byte("new data"), false, now, []byte("new-cmd-hash"), nil)
 			if err != nil {
 				t.Fatalf("WriteFile(ctx, dir, %q, data, false, now, cmdhash)=%v; want nil err", name, err)
 			}
-			fi, err := hashFS.Stat(ctx, dir, name)
+			fi, err := hashFS.Stat(ctx, dir, path.Path(name))
 			if err != nil {
 				t.Fatalf("Stat(ctx, dir, %q)=%v, %v; want nil err", name, fi, err)
 			}
@@ -2317,7 +2318,7 @@ func TestUpdate_WithLocalFlush(t *testing.T) {
 			if err != nil {
 				t.Fatalf("update(ctx, dir, []{%q}, now, cmdhash, actionDigest)=%v; want nil err", name, err)
 			}
-			fi, err := hashFS.Stat(ctx, dir, name)
+			fi, err := hashFS.Stat(ctx, dir, path.Path(name))
 			if err != nil {
 				t.Fatalf("Stat(ctx, dir, %q)=%v, %v; want nil err", name, fi, err)
 			}
@@ -2373,11 +2374,11 @@ func TestSymlinkFlush(t *testing.T) {
 				})
 			}
 			now := time.Now()
-			err := hashFS.Symlink(ctx, dir, target, name, now, []byte("cmdhash"), nil)
+			err := hashFS.Symlink(ctx, dir, target, path.Path(name), now, []byte("cmdhash"), nil)
 			if err != nil {
 				t.Fatalf("Symlink(ctx, dir, %q, %q, now, cmdhash)=%v; want nil err", target, name, err)
 			}
-			fi, err := hashFS.Stat(ctx, dir, name)
+			fi, err := hashFS.Stat(ctx, dir, path.Path(name))
 			if err != nil {
 				t.Fatalf("Stat(ctx, dir, %q)=%v, %v; want nil err", name, fi, err)
 			}
@@ -2416,11 +2417,11 @@ func TestRemoveFlush(t *testing.T) {
 	for _, name := range flushTestNames {
 		t.Run(name, func(t *testing.T) {
 			hashFS, dir := setupForFlush(t)
-			err := hashFS.Remove(ctx, dir, name)
+			err := hashFS.Remove(ctx, dir, path.Path(name))
 			if err != nil {
 				t.Fatalf("Remove(ctx, dir, %q)=%v; want nil err", name, err)
 			}
-			fi, err := hashFS.Stat(ctx, dir, name)
+			fi, err := hashFS.Stat(ctx, dir, path.Path(name))
 			if !errors.Is(err, fs.ErrNotExist) {
 				t.Fatalf("Stat(ctx, dir, %q)=%v, %v; want %v", name, fi, err, fs.ErrNotExist)
 			}
@@ -2519,7 +2520,7 @@ func TestEntries_EscapedSymlink(t *testing.T) {
 	}()
 
 	createFile := func(root, name, data string) merkletree.Entry {
-		err := hashFS.WriteFile(ctx, root, name, []byte(data), false, time.Now(), nil, nil)
+		err := hashFS.WriteFile(ctx, root, path.Path(name), []byte(data), false, time.Now(), nil, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -2534,7 +2535,7 @@ func TestEntries_EscapedSymlink(t *testing.T) {
 		return ents[0]
 	}
 	createSymlink := func(root, name, target string) {
-		err := hashFS.Symlink(ctx, root, target, name, time.Now(), nil, nil)
+		err := hashFS.Symlink(ctx, root, target, path.Path(name), time.Now(), nil, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -2624,7 +2625,7 @@ func TestEntries_NonExistentIntermediateDirectory(t *testing.T) {
 		t.Fatalf("len(ent)=%d; want 0", len(ents))
 	}
 
-	if _, err := hfs.Stat(ctx, dir, "not_exist_dir/foo"); !errors.Is(err, fs.ErrNotExist) {
+	if _, err := hfs.Stat(ctx, dir, path.Path("not_exist_dir/foo")); !errors.Is(err, fs.ErrNotExist) {
 		t.Errorf("hfs.Stat(ctx, %q, %q)=_, %v; want %v", dir, "not_exist_dir/foo", err, fs.ErrNotExist)
 	}
 
@@ -2672,7 +2673,7 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 				t.Fatalf("hfs.Close=%v", err)
 			}
 		}()
-		err = hfs.WriteFile(ctx, srcDir, rspFile, nil, false, time.Now(), nil, nil)
+		err = hfs.WriteFile(ctx, srcDir, path.Path(rspFile), nil, false, time.Now(), nil, nil)
 		if err != nil {
 			t.Errorf("hfs.Write %q: %v", rspFile, err)
 		}
@@ -2702,7 +2703,7 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 		if err != nil {
 			t.Fatalf("hfs.WaitReady=%v; want nil", err)
 		}
-		_, err = hfs.Stat(ctx, srcDir, rspFile)
+		_, err = hfs.Stat(ctx, srcDir, path.Path(rspFile))
 		if err != nil {
 			t.Errorf("Stat %q: %v", rspFile, err)
 		}
@@ -2717,7 +2718,7 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 			t.Errorf("remove %q: %v", rspFile, err)
 		}
 
-		_, err = hfs.Stat(ctx, srcDir, rspFile)
+		_, err = hfs.Stat(ctx, srcDir, path.Path(rspFile))
 		if err != nil {
 			t.Errorf("Stat %q: %v", rspFile, err)
 		}
@@ -2727,11 +2728,11 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 			t.Errorf("os.Lstat %q: %v", rspFile, err)
 		}
 		hfs.Forget(ctx, srcDir, []string{rspFile})
-		_, err = hfs.Stat(ctx, srcDir, rspFile)
+		_, err = hfs.Stat(ctx, srcDir, path.Path(rspFile))
 		if !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("Stat %q: %v; want fs.ErrNotExist", rspFile, err)
 		}
-		err = hfs.WriteFile(ctx, srcDir, rspFile, nil, false, time.Now(), nil, nil)
+		err = hfs.WriteFile(ctx, srcDir, path.Path(rspFile), nil, false, time.Now(), nil, nil)
 		if err != nil {
 			t.Errorf("hfs.Write %q: %v", rspFile, err)
 		}

@@ -41,6 +41,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e646623c_3cc5046e",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 199,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-15T10:49:00Z",
+      "side": 1,
+      "message": "Hehe, as discussed in the chat, let\u0027s stick with racing - it\u0027s also the word used by reclient, so Android folks who requested the feature will be familiar with it, and the alternatives \"hedge\" and \"dynamic\" can be misunderstood, too.",
+      "parentUuid": "dd3407de_0eb44294",
+      "range": {
+        "startLine": 199,
+        "startChar": 1,
+        "endLine": 199,
+        "endChar": 14
+      },
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "24db6464_b03edcb1",
@@ -64,6 +88,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "dae96961_0903aca9",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-15T10:49:00Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "24db6464_b03edcb1",
+      "range": {
+        "startLine": 21,
+        "startChar": 48,
+        "endLine": 21,
+        "endChar": 75
+      },
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "917de1d1_e62536f1",
@@ -77,6 +125,30 @@
       "writtenOn": "2026-04-15T05:33:05Z",
       "side": 1,
       "message": "Use execCtx to be consistent with the other file?",
+      "range": {
+        "startLine": 30,
+        "startChar": 43,
+        "endLine": 30,
+        "endChar": 46
+      },
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "56a3ef08_6b41b73c",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-15T10:49:00Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "917de1d1_e62536f1",
       "range": {
         "startLine": 30,
         "startChar": 43,
@@ -264,6 +336,30 @@
       "writtenOn": "2026-04-15T05:33:05Z",
       "side": 1,
       "message": "Can the main execution logic be unit tested too?",
+      "range": {
+        "startLine": 16,
+        "startChar": 5,
+        "endLine": 16,
+        "endChar": 29
+      },
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5470d02e_29a92c03",
+        "filename": "siso/build/run_racing_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-04-15T10:49:00Z",
+      "side": 1,
+      "message": "The main racing logic in runRacing is hard to unit test right now because localExec and remoteExec are concrete types, not interfaces - so there\u0027s no way to inject fakes without refactoring.\n\nIf you\u0027re OK with it, I think we could do a refactoring in a follow-up to make this generally easier to test and close any gaps in coverage.",
+      "parentUuid": "1028b088_247506c1",
       "range": {
         "startLine": 16,
         "startChar": 5,

@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"compress/flate"
 	"context"
 	"errors"
@@ -129,40 +130,43 @@ func (c *Client) resourceName(d digest.Digest) string {
 	return path.Join(c.opt.Instance, "blobs", d.Hash, strconv.FormatInt(d.SizeBytes, 10))
 }
 
-// newDecoder returns a decoder to uncompress blob.
-// For uncompressed blob, it returns a nop closer.
-func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error) {
-	if c.useCompressedBlob(d) {
-		switch comp := c.getCompressor(); comp {
-		case rpb.Compressor_ZSTD:
-			dec := c.zstdDecoderPool.Get().(*pooledDecoder)
-			// Only errors if dec was closed.
-			if err := dec.Reset(r); err != nil {
-				return nil, err
-			}
-			return dec, nil
-		case rpb.Compressor_DEFLATE:
-			return flate.NewReader(r), nil
-		default:
-			return nil, fmt.Errorf("unsupported compressor %q", comp)
+// compressedBufPool pools bytes.Buffer instances used to read compressed
+// data from the ByteStream before passing it to DecodeAll.
+var compressedBufPool = sync.Pool{
+	New: func() any { return new(bytes.Buffer) },
+}
+
+// decompressedBufPool pools []byte slices used for DecodeAll output.
+// Buffers are returned to the pool when the caller closes the reader.
+var decompressedBufPool sync.Pool
+
+func getDecompressedBuf(size int64) []byte {
+	if v := decompressedBufPool.Get(); v != nil {
+		return v.([]byte)[:0]
+	}
+	return make([]byte, 0, size)
+}
+
+// readAndDecompress reads all data from r and decompresses if the blob
+// uses compressed transport. The caller provides dst for the output.
+func (c *Client) readAndDecompress(r io.Reader, d digest.Digest, dst []byte) ([]byte, error) {
+	if c.useCompressedBlob(d) && c.getCompressor() == rpb.Compressor_ZSTD {
+		cbuf := compressedBufPool.Get().(*bytes.Buffer)
+		cbuf.Reset()
+		cbuf.Grow(int(d.SizeBytes / 2))
+		_, err := cbuf.ReadFrom(r)
+		if err != nil {
+			compressedBufPool.Put(cbuf)
+			return nil, err
 		}
+		result, err := c.zstdDecoder.DecodeAll(cbuf.Bytes(), dst)
+		compressedBufPool.Put(cbuf)
+		return result, err
 	}
-	return io.NopCloser(r), nil
-}
-
-type pooledDecoder struct {
-	*zstd.Decoder
-	pool *sync.Pool
-}
-
-func (d *pooledDecoder) Close() error {
-	// Removes the reference on the io.Reader
-	if err := d.Reset(nil); err != nil {
-		d.Decoder.Close()
-		return err
-	}
-	d.pool.Put(d)
-	return nil
+	// Uncompressed or non-zstd: read directly into dst.
+	buf := dst[:d.SizeBytes]
+	_, err := io.ReadFull(r, buf)
+	return buf, err
 }
 
 // Get fetches the content of blob from CAS by digest.
@@ -344,22 +348,9 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 			c.m.ReadDone(0, err)
 			return err
 		}
-		rd, err := c.newDecoder(r, d)
-		if err != nil {
-			c.m.ReadDone(0, err)
-			return err
-		}
-		defer rd.Close()
-		n, err := io.ReadFull(rd, buf)
-		c.m.ReadDone(n, err)
-		if err != nil {
-			return err
-		}
-		// Drain any remaining data + EOF from the stream so grpc
-		// sees a clean close instead of Canceled when the
-		// caller's context is eventually cancelled.
-		io.Copy(io.Discard, rd)
-		return nil
+		buf, err = c.readAndDecompress(r, d, make([]byte, 0, d.SizeBytes))
+		c.m.ReadDone(len(buf), err)
+		return err
 	})
 	if err != nil {
 		return buf, fmt.Errorf("failed to read stream %s for %s in %s: %w", d, name, time.Since(started), err)

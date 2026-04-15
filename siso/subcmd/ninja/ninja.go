@@ -730,7 +730,7 @@ func (c *Command) setupHashFS(ctx context.Context, buildPath *build.Path, ds bui
 		c.fsopt.BatchFetcher = ds.Client
 	}
 	var err error
-	c.fsopt.OutputLocal, err = initOutputLocal(c.outputLocalStrategy)
+	c.fsopt.OutputLocal, c.locallyNeeded, err = initOutputLocal(c.outputLocalStrategy)
 	if err != nil {
 		return nil, nil, err
 	}

@@ -94,8 +94,8 @@ func (f *fileTraceExecutor) checkTrace(ctx context.Context, step *Step, dur time
 		command = command[:256] + "..."
 	}
 	// TODO: collect files in precomputed trees too.
-	allInputs := step.cmd.AllInputs()
-	allOutputs := step.cmd.AllOutputs()
+	allInputs := path.Strings(step.cmd.AllInputs())
+	allOutputs := path.Strings(step.cmd.AllOutputs())
 	var output string
 	if len(allOutputs) > 0 {
 		output = allOutputs[0]

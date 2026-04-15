@@ -10,6 +10,7 @@ import (
 
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
 )
 
@@ -42,5 +43,5 @@ func (depsDepfile) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]
 func (depsDepfile) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]string, error) {
 	clog.Infof(ctx, "deps= depfile=%s. no pure, no remote", step.cmd.Depfile)
 	step.cmd.Pure = false
-	return step.cmd.Inputs, nil
+	return path.Strings(step.cmd.Inputs), nil
 }

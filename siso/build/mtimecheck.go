@@ -153,16 +153,17 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 			localOutputs = append(localOutputs, outPath)
 		}
 		if depFile != "" {
+			depFileStr := string(depFile)
 			switch stepDef.Binding("deps") {
 			case "gcc", "msvc":
 			default:
-				if b.outputLocal(ctx, depFile) {
-					localOutputs = append(localOutputs, depFile)
+				if b.outputLocal(ctx, depFileStr) {
+					localOutputs = append(localOutputs, depFileStr)
 				}
 			}
 		}
 		if len(localOutputs) > 0 {
-			err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, localOutputs)
+			err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, path.Paths(localOutputs))
 			if err != nil {
 				clog.Infof(ctx, "need: no local outputs %q: %v", localOutputs, err)
 				span.SetAttr("run-reason", "missing-local-outputs")
@@ -247,10 +248,11 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 		return "", inmtime, fmt.Errorf("failed to load deps: %w", err)
 	}
 	var retErr error
-	appendSeq(ins, depsIter)(func(in string) bool {
+	appendSeq(ins, depsIter)(func(in path.Path) bool {
 		var mtime time.Time
 		var changed bool
-		v, ok := b.targets.Load(in)
+		ins := string(in)
+		v, ok := b.targets.Load(ins)
 		if ok {
 			// seen/phony target
 			ts, ok := v.(targetState)
@@ -266,7 +268,7 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 			changed = ts.changed
 		} else {
 			fsys := b.hashFS.FileSystem(ctx, b.path.WorkspaceRoot)
-			fi, err := fsys.StatMtime(in)
+			fi, err := fsys.StatMtime(string(in))
 			if log.V(1) {
 				clog.Infof(ctx, "input %q -> %v", in, err)
 			}
@@ -288,20 +290,20 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 				}
 			}
 			if err != nil {
-				b.targets.Store(in, targetState{
+				b.targets.Store(ins, targetState{
 					dirtyErr: err,
 				})
 				retErr = fmt.Errorf("input %s: %w", in, err)
 				return false
 			}
-			b.targets.Store(in, targetState{
+			b.targets.Store(ins, targetState{
 				mtime:   mtime,
 				changed: changed,
 			})
 		}
 		if inmtime.Before(mtime) {
 			inmtime = mtime
-			lastIn = in
+			lastIn = ins
 		}
 		if changed {
 			retErr = fmt.Errorf("input %s: %w", in, errDirty)
@@ -315,19 +317,19 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 	return lastIn, inmtime, nil
 }
 
-func appendSeq(ins []string, iter func(func(string) bool)) func(yield func(string) bool) {
+func appendSeq(ins []path.Path, iter func(func(path.Path) bool)) func(yield func(path.Path) bool) {
 	// ins should be unique inputs.
 	// iter (deps log) should also be unique inputs,
 	// but input in iter may be duplicated with input in ins.
-	seen := make(map[string]bool, len(ins))
-	return func(yield func(string) bool) {
+	seen := make(map[path.Path]bool, len(ins))
+	return func(yield func(path.Path) bool) {
 		for _, in := range ins {
 			seen[in] = true
 			if !yield(in) {
 				return
 			}
 		}
-		iter(func(in string) bool {
+		iter(func(in path.Path) bool {
 			if seen[in] {
 				return true
 			}

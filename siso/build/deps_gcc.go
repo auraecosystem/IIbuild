@@ -42,7 +42,7 @@ func (gcc depsGCC) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.Cmd
 	}
 	// sets include dirs + sysroots to ToolInputs.
 	// Inputs will be overridden by deps log data.
-	newCmd.ToolInputs = append(newCmd.ToolInputs, inputs...)
+	newCmd.ToolInputs = append(newCmd.ToolInputs, path.Paths(inputs)...)
 	gcc.fixForSplitDwarf(ctx, newCmd)
 	return newCmd, nil
 }
@@ -71,7 +71,7 @@ func (gcc depsGCC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.Cm
 	if len(params.Sources) == 0 {
 		// If ExtractScanDepsParams doesn't return Sources, such action uses inputs from ninja build file directly, as the action doesn't need include scanning.
 		// e.g. clang modules, rust and etc.
-		inputs = slices.Clone(cmd.Inputs)
+		inputs = path.Strings(cmd.Inputs)
 	}
 	// include files detected by command line. i.e. sanitaizer ignore lists.
 	// These would not be in depsfile, different from Sources.
@@ -110,13 +110,13 @@ func (depsGCC) fixForSplitDwarf(ctx context.Context, cmd *execute.Cmd) {
 	}
 	dwo := ""
 	for _, out := range cmd.Outputs {
-		if before, ok := strings.CutSuffix(out, ".o"); ok { // TODO: or ".obj" for win?
+		if before, ok := strings.CutSuffix(string(out), ".o"); ok { // TODO: or ".obj" for win?
 			dwo = before + ".dwo"
 			continue
 		}
 	}
 	clog.Infof(ctx, "add %s", dwo)
-	cmd.Outputs = uniqueFiles(cmd.Outputs, []string{dwo})
+	cmd.Outputs = uniquePathFiles(cmd.Outputs, []path.Path{path.Path(dwo)})
 }
 
 func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []string, err error) {
@@ -127,7 +127,7 @@ func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []st
 	}
 	defer func() {
 		// don't remove depfile if it is used as output.
-		if slices.Contains(step.cmd.Outputs, string(step.cmd.Depfile)) {
+		if slices.Contains(step.cmd.Outputs, step.cmd.Depfile) {
 			return
 		}
 		if err != nil {
@@ -138,7 +138,7 @@ func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []st
 			b.hashFS.Remove(ctx, step.cmd.WorkspaceRoot, step.cmd.Depfile)
 		}
 
-		b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []string{string(step.cmd.Depfile)})
+		b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []path.Path{step.cmd.Depfile})
 	}()
 	buf, err := b.hashFS.ReadFile(ctx, step.cmd.WorkspaceRoot, step.cmd.Depfile)
 	if err != nil {

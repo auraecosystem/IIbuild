@@ -57,37 +57,37 @@ type StepDef interface {
 	Binding(string) string
 
 	// Depfile returns workspace relative depfile path, or empty if not set.
-	Depfile(context.Context) string
+	Depfile(context.Context) sisopath.Path
 
 	// Rspfile returns workspace relative rspfile path, or empty if not set.
-	Rspfile(context.Context) string
+	Rspfile(context.Context) sisopath.Path
 
 	// Inputs returns inputs of the step.
-	Inputs(context.Context) []string
+	Inputs(context.Context) []sisopath.Path
 
 	// TriggerInputs returns inputs of the step that would trigger
 	// the step's action.  no order-only.
 	// For  deps in deps log, use DepInputs.
-	TriggerInputs(context.Context) []string
+	TriggerInputs(context.Context) []sisopath.Path
 
 	// DepInputs returns iterator for inputs via depfile of the step.
 	// if depfile is not set, returns emptyIter, nil
 	// if depfile or deplog is not found, returns wrapped ErrMissingDeps.
-	DepInputs(context.Context) (iter.Seq[string], error)
+	DepInputs(context.Context) (iter.Seq[sisopath.Path], error)
 
 	// DepsBaseInputs returns inputs of the step, which will be combined
 	// with scandeps results.
-	DepsBaseInputs(context.Context, []string) []string
+	DepsBaseInputs(context.Context, []sisopath.Path) []sisopath.Path
 
 	// ToolInputs returns tool inputs of the step.
 	// ToolInputs is added to deps inputs.
-	ToolInputs(context.Context) []string
+	ToolInputs(context.Context) []sisopath.Path
 
 	// ExpandedCaseSensitives returns expanded filenames if platform is case-sensitive.
 	ExpandedCaseSensitives(context.Context, []string) []string
 
 	// ExpandedInputs returns expanded inputs of the step.
-	ExpandedInputs(context.Context) []string
+	ExpandedInputs(context.Context) []sisopath.Path
 
 	// RemoteInputs maps file used in remote to file exists on local.
 	// path in remote action -> local path
@@ -104,10 +104,10 @@ type StepDef interface {
 	Handle(context.Context, *execute.Cmd) error
 
 	// Outputs returns outputs of the step.
-	Outputs(context.Context) []string
+	Outputs(context.Context) []sisopath.Path
 
 	// LocalOutputs returns outputs of the step that should be written to the local disk.
-	LocalOutputs(context.Context) []string
+	LocalOutputs(context.Context) []sisopath.Path
 
 	// AuxiliaryLogOutputFiles returns output files that siso explicitly logs digest of
 	// but doesn't download to disk.
@@ -459,7 +459,7 @@ func stepBacktraces(ctx context.Context, step *Step) []string {
 			outs := s.Outputs(ctx)
 			loc = stepSpanName(s)
 			if len(outs) > 0 {
-				out := outs[0]
+				out := string(outs[0])
 				if odir := filepath.Dir(out); odir != "." {
 					out = odir
 				}
@@ -518,18 +518,18 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		Desc:                    stepDescription(stepDef),
 		ActionName:              stepDef.ActionName(),
 		Args:                    b.argTab.InternSlice(stepDef.Args(ctx)),
-		RSPFile:                 sisopath.New(stepDef.Rspfile(ctx)),
+		RSPFile:                 stepDef.Rspfile(ctx),
 		RSPFileContent:          []byte(stepDef.Binding("rspfile_content")),
 		CmdHash:                 stepManifest.cmdHash,
 		WorkspaceRoot:           b.path.WorkspaceRoot, // use step binding?
 		WorkDir:                 sisopath.Path(b.path.BaseDir),
 		Inputs:                  stepInputs(ctx, stepDef),
 		ToolInputs:              stepDef.ToolInputs(ctx),
-		Outputs:                 stepManifest.outputs,
+		Outputs:                 sisopath.Paths(stepManifest.outputs),
 		EdgeHash:                stepManifest.edgeHash,
 		UseSystemInput:          stepDef.Binding("use_system_input") != "",
 		Deps:                    stepDef.Binding("deps"),
-		Depfile:                 sisopath.New(stepDef.Depfile(ctx)),
+		Depfile:                 stepDef.Depfile(ctx),
 		AuxiliaryLogOutputFiles: stepDef.AuxiliaryLogOutputFiles(ctx),
 		AuxiliaryLogOutputDirs:  stepDef.AuxiliaryLogOutputDirs(ctx),
 
@@ -615,9 +615,9 @@ func execTimeout(ctx context.Context, d string) time.Duration {
 	return dur
 }
 
-func stepInputs(ctx context.Context, stepDef StepDef) []string {
-	seen := make(map[string]bool)
-	var inputs []string
+func stepInputs(ctx context.Context, stepDef StepDef) []sisopath.Path {
+	seen := make(map[sisopath.Path]bool)
+	var inputs []sisopath.Path
 	for _, in := range stepDef.Inputs(ctx) {
 		if seen[in] {
 			continue
@@ -629,7 +629,7 @@ func stepInputs(ctx context.Context, stepDef StepDef) []string {
 	if err != nil {
 		return inputs
 	}
-	depsIter(func(in string) bool {
+	depsIter(func(in sisopath.Path) bool {
 		if seen[in] {
 			return true
 		}

@@ -940,9 +940,9 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root string, name path.Path) e
 }
 
 // Forget forgets cached entry for inputs under root.
-func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []string) {
+func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []path.Path) {
 	for _, fname := range inputs {
-		fullname := makeFullpath(root, fname)
+		fullname := makeFullpath(root, string(fname))
 		hfs.directory.delete(ctx, fullname)
 	}
 }
@@ -1004,11 +1004,11 @@ func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root string, dir pat
 // if it doesn't exist on local disk, and returns valid inputs.
 // It is currently used for deps=msvc only to workaround clang-cl issue.
 // https://github.com/llvm/llvm-project/issues/58726
-func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []string) []string {
-	availables := make([]string, 0, len(inputs))
-	needCheck := make([]string, 0, len(inputs))
+func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []path.Path) []path.Path {
+	availables := make([]path.Path, 0, len(inputs))
+	needCheck := make([]path.Path, 0, len(inputs))
 	for _, fname := range inputs {
-		fi, err := hfs.Stat(ctx, root, path.Path(fname))
+		fi, err := hfs.Stat(ctx, root, fname)
 		if errors.Is(err, fs.ErrNotExist) {
 			// If it doesn't exist in hashfs,
 			// no need to check with os.Lstat.
@@ -1026,14 +1026,14 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 
 	err := ForgetMissingsSemaphore.Do(ctx, func(ctx context.Context) error {
 		for _, fname := range needCheck {
-			fullname := makeFullpath(root, fname)
+			fullname := makeFullpath(root, string(fname))
 			_, err := hfs.OS.Lstat(ctx, fullname)
 			if errors.Is(err, fs.ErrNotExist) {
 				clog.Infof(ctx, "forget missing %s", fullname)
 				hfs.directory.delete(ctx, fullname)
 				continue
 			}
-			fi, err := hfs.Stat(ctx, root, path.Path(fname))
+			fi, err := hfs.Stat(ctx, root, fname)
 			if err == nil {
 				fi.e.mu.Lock()
 				fi.e.isMissingChecked = true
@@ -1050,8 +1050,8 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 }
 
 // Availables returns valid inputs (i.e. exist in hashfs).
-func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []string) []string {
-	availables := make([]string, 0, len(inputs))
+func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []path.Path) []path.Path {
+	availables := make([]path.Path, 0, len(inputs))
 	for _, fname := range inputs {
 		if ctx.Err() != nil {
 			// Context canceled; return what we have so far
@@ -1059,7 +1059,7 @@ func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []string)
 			// remaining input.
 			return availables
 		}
-		_, err := hfs.Stat(ctx, root, path.Path(fname))
+		_, err := hfs.Stat(ctx, root, fname)
 		if errors.Is(err, fs.ErrNotExist) {
 			// If it doesn't exist in hashfs,
 			// no need to check with os.Lstat.
@@ -1129,7 +1129,7 @@ func (hfs *HashFS) resolveEscapingSymlink(ctx context.Context, root, fname strin
 // Entries gets merkletree entries for inputs at root.
 // it won't return entries symlink escaped from root.
 // root can be an empty string "" when inputs are absolute paths.
-func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([]merkletree.Entry, error) {
+func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []path.Path) ([]merkletree.Entry, error) {
 	ctx, span := trace.NewSpan(ctx, "fs-entries")
 	defer span.Close(nil)
 
@@ -1143,12 +1143,12 @@ func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([
 // resolveInputEntries looks up or creates entries for each input,
 // kicks off concurrent digest computation for regular files that
 // need it, and waits for all digests to finish before returning.
-func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs []string) ([]*entry, error) {
+func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs []path.Path) ([]*entry, error) {
 	ents := make([]*entry, 0, len(inputs))
 	var wg sync.WaitGroup
 	var nwait int
 	for _, input := range inputs {
-		fname := makeFullpath(root, input)
+		fname := makeFullpath(root, string(input))
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
 		if ok {
 			if log.V(2) {
@@ -1207,10 +1207,10 @@ func (hfs *HashFS) startDigest(ctx context.Context, fname string, e *entry, wg *
 // buildMerkletreeEntries converts resolved entries to merkletree format,
 // filtering entries with errors and resolving symlinks that escape root.
 // inputs are the original relative paths (used for merkletree entry names).
-func (hfs *HashFS) buildMerkletreeEntries(ctx context.Context, root string, inputs []string, ents []*entry) ([]merkletree.Entry, error) {
+func (hfs *HashFS) buildMerkletreeEntries(ctx context.Context, root string, inputs []path.Path, ents []*entry) ([]merkletree.Entry, error) {
 	entries := make([]merkletree.Entry, 0, len(inputs))
 	for i, e := range ents {
-		fname := inputs[i]
+		fname := string(inputs[i])
 		d := e.digest()
 		if e.err != nil || (d.IsZero() && !e.isSymlink() && !e.isDirectory()) {
 			// TODO(b/435555841): hard fail instead
@@ -1220,7 +1220,7 @@ func (hfs *HashFS) buildMerkletreeEntries(ctx context.Context, root string, inpu
 			continue
 		}
 		me := merkletree.Entry{
-			Name:         fname,
+			Name:         path.Path(fname),
 			Data:         digest.NewData(e.src, d),
 			IsExecutable: e.mode&0111 != 0,
 			Target:       e.target,
@@ -1243,7 +1243,7 @@ func (hfs *HashFS) buildMerkletreeEntries(ctx context.Context, root string, inpu
 
 // UpdateEntry is an entry for Update.
 type UpdateEntry struct {
-	Name string
+	Name path.Path
 
 	// if Entry is nil, use local disk (from RetrieveUpdateEntriesFromLocal), so need to calculate digest from file.
 	// If Entry is not nil, use digest in Entry, rather than calculating digest from file.
@@ -1345,7 +1345,7 @@ func (hfs *HashFS) Update(ctx context.Context, workspaceRoot string, entries []U
 
 	for _, ent := range entries {
 		clog.Infof(ctx, "update %v", ent)
-		fname := filepath.ToSlash(filepath.Join(workspaceRoot, ent.Name))
+		fname := filepath.ToSlash(filepath.Join(workspaceRoot, string(ent.Name)))
 		e, err := hfs.resolveUpdateEntry(ctx, workspaceRoot, fname, ent)
 		if e == nil {
 			if err != nil {
@@ -1414,7 +1414,7 @@ func (hfs *HashFS) resolveUpdateEntry(ctx context.Context, workspaceRoot, fname 
 	}
 	// Entry was captured by RetrieveUpdateEntriesFromLocal,
 	// so look up the existing entry.
-	e, _, _, ok := hfs.dirLookup(ctx, workspaceRoot, ent.Name)
+	e, _, _, ok := hfs.dirLookup(ctx, workspaceRoot, string(ent.Name))
 	if !ok {
 		clog.Warningf(ctx, "failed to update: no entry %s", ent.Name)
 		return nil, nil
@@ -1467,7 +1467,7 @@ func (hfs *HashFS) updateMtimeIfNeeded(ctx context.Context, fname string, e *ent
 }
 
 // RetrieveUpdateEntries gets UpdateEntry for fnames at root.
-func (hfs *HashFS) RetrieveUpdateEntries(ctx context.Context, root string, fnames []string) []UpdateEntry {
+func (hfs *HashFS) RetrieveUpdateEntries(ctx context.Context, root string, fnames []path.Path) []UpdateEntry {
 	ctx, span := trace.NewSpan(ctx, "fs-update-entries")
 	defer span.Close(nil)
 	ents, err := hfs.Entries(ctx, root, fnames)
@@ -1476,7 +1476,7 @@ func (hfs *HashFS) RetrieveUpdateEntries(ctx context.Context, root string, fname
 	}
 	entries := make([]UpdateEntry, 0, len(ents))
 	for _, ent := range ents {
-		fi, err := hfs.Stat(ctx, root, path.Path(ent.Name))
+		fi, err := hfs.Stat(ctx, root, ent.Name)
 		if err != nil {
 			clog.Warningf(ctx, "failed to stat %s: %v", ent.Name, err)
 			continue
@@ -1501,7 +1501,7 @@ func (hfs *HashFS) RetrieveUpdateEntries(ctx context.Context, root string, fname
 // It won't wait for digest calculation for entries, so UpdateEntry's Entry
 // will be nil.
 // It will forget recorded enties when err (doesn't exist or so).
-func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root string, fnames []string) []UpdateEntry {
+func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root string, fnames []path.Path) []UpdateEntry {
 	ctx, span := trace.NewSpan(ctx, "fs-update-entries-from-local")
 	defer span.Close(nil)
 
@@ -1517,7 +1517,7 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 		if ctx.Err() != nil {
 			return ents
 		}
-		fullname := makeFullpath(root, fname)
+		fullname := makeFullpath(root, string(fname))
 		lfi, err := hfs.OS.Lstat(ctx, fullname)
 		if errors.Is(err, fs.ErrNotExist) {
 			clog.Warningf(ctx, "missing local %s: %v", fname, err)
@@ -1583,7 +1583,7 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 	// entry is pure waste and produces a duplicate open+read of the same
 	// file when the digester worker later reaches both entries.
 	for i, ent := range ents {
-		fi, err := hfs.stat(ctx, root, ent.Name, false, nil, false)
+		fi, err := hfs.stat(ctx, root, string(ent.Name), false, nil, false)
 		if err != nil {
 			clog.Warningf(ctx, "failed to stat after invalidate %s: %v", ent.Name, err)
 		} else {
@@ -1627,7 +1627,7 @@ type pendingFlush struct {
 	e     *entry
 }
 
-func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []string) error {
+func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []path.Path) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	ctx, span := trace.NewSpan(ctx, "flush")
@@ -1653,7 +1653,7 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []stri
 	var pending []pendingFlush
 	var waiters []waiter
 	for _, file := range files {
-		fname := makeFullpath(workspaceRoot, file)
+		fname := makeFullpath(workspaceRoot, string(file))
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
 		if !ok {
 			// If it doesn't exist in memory, just use local disk as is.
@@ -2055,7 +2055,7 @@ func (fi FileInfo) IsDir() bool {
 func (fi FileInfo) Sys() any {
 	d := fi.e.digest()
 	return merkletree.Entry{
-		Name:         string(fi.Path()),
+		Name:         fi.Path(),
 		Data:         digest.NewData(fi.e.src, d),
 		IsExecutable: fi.e.mode&0111 != 0,
 		Target:       fi.e.target,

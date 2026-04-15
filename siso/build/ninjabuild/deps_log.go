@@ -75,7 +75,7 @@ func checkDepsLogState(ctx context.Context, hashFS *hashfs.HashFS, bpath *build.
 		return DepsLogValid, nil
 	}
 	if !key.Digest.IsZero() {
-		ents, err := hashFS.Entries(ctx, bpath.WorkspaceRoot, []string{fname})
+		ents, err := hashFS.Entries(ctx, bpath.WorkspaceRoot, []path.Path{path.Path(fname)})
 		if err != nil || len(ents) == 0 {
 			return DepsLogStale, fmt.Errorf("output %q entry error %v: ents=%d %v", key.Target, key.Digest, len(ents), err)
 		}

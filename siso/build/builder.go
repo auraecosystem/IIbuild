@@ -780,7 +780,7 @@ loop:
 					buf = buf[:runtime.Stack(buf, false)]
 					var out string
 					if outs := step.def.Outputs(ctx); len(outs) > 0 {
-						out = outs[0]
+						out = string(outs[0])
 					} else {
 						out = fmt.Sprintf("%p", step)
 					}
@@ -877,7 +877,7 @@ func (b *Builder) uploadBuildNinja(ctx context.Context) {
 	started := time.Now()
 	inputs := b.graph.Filenames()
 	inputs = append(inputs, "args.gn")
-	ents, err := b.hashFS.Entries(ctx, b.path.AbsBase(), inputs)
+	ents, err := b.hashFS.Entries(ctx, b.path.AbsBase(), sisopath.Paths(inputs))
 	if err != nil {
 		clog.Warningf(ctx, "failed to get build files entries: %v", err)
 		return
@@ -947,7 +947,7 @@ func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
 	outputs := make([]string, 0, len(s.cmd.Outputs))
 	outDir := string(s.cmd.WorkDir) + "/"
 	for _, output := range s.cmd.Outputs {
-		outputs = append(outputs, strings.TrimPrefix(output, outDir))
+		outputs = append(outputs, strings.TrimPrefix(string(output), outDir))
 	}
 	ninjautil.WriteNinjaLogEntries(ctx, b.ninjaLogWriter, start, end, s.endTime, outputs, s.cmd.Args)
 }
@@ -968,7 +968,7 @@ func stepLogEntry(ctx context.Context, logger *clog.Logger, step *Step, duration
 		Request: &http.Request{
 			Method: http.MethodPost,
 			URL: &url.URL{
-				Path: path.Join("/step", step.def.ActionName(), filepath.ToSlash(step.def.Outputs(ctx)[0])),
+				Path: path.Join("/step", step.def.ActionName(), string(step.def.Outputs(ctx)[0])),
 			},
 		},
 		Status: httpStatus,
@@ -1059,13 +1059,13 @@ func isCanceled(ctx context.Context, err error) bool {
 func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 	// need to dedup input with different case in intermediate dir on win and mac?
 	caseInsensitive := cmd.Platform["OSFamily"] == "Windows"
-	m := make(map[string]string, len(cmd.Inputs))
+	m := make(map[sisopath.Path]sisopath.Path, len(cmd.Inputs))
 	lenBefore := len(cmd.Inputs)
 	inputs := cmd.Inputs[:0]
 	for _, input := range cmd.Inputs {
 		key := input
 		if caseInsensitive {
-			key = strings.ToLower(input)
+			key = sisopath.Path(strings.ToLower(string(input)))
 		}
 		if s, found := m[key]; found {
 			if log.V(1) {
@@ -1106,18 +1106,21 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			// for deps=gcc,msvc, ninja will record it in
 			// deps log and remove depfile.
 		default:
-			outputs = append(outputs, string(step.cmd.Depfile))
+			outputs = append(outputs, step.cmd.Depfile)
 		}
 	}
 
-	localOutputs := step.def.LocalOutputs(ctx)
-	span.SetAttr("outputs-local", len(localOutputs))
+	defLocalOutputs := step.def.LocalOutputs(ctx)
+	span.SetAttr("outputs-local", len(defLocalOutputs))
 	seen := make(map[string]bool)
-	for _, o := range localOutputs {
-		if seen[o] {
+	var localOutputs []string
+	for _, o := range defLocalOutputs {
+		os := string(o)
+		if seen[os] {
 			continue
 		}
-		seen[o] = true
+		seen[os] = true
+		localOutputs = append(localOutputs, os)
 	}
 
 	clog.Infof(ctx, "outputs %d->%d", len(outputs), len(localOutputs))
@@ -1125,17 +1128,18 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 	// need to check against step.cmd.Outputs, not step.def.Outputs, since
 	// handler may add to step.cmd.Outputs.
 	for _, out := range outputs {
-		if seen[out] {
+		outs := string(out)
+		if seen[outs] {
 			continue
 		}
-		seen[out] = true
+		seen[outs] = true
 		var local bool
-		fullOut := out
+		fullOut := outs
 		if !filepath.IsAbs(fullOut) {
-			fullOut = filepath.Join(step.cmd.WorkspaceRoot, out)
+			fullOut = filepath.Join(step.cmd.WorkspaceRoot, outs)
 		}
-		if b.outputLocal != nil && b.outputLocal(ctx, out) {
-			localOutputs = append(localOutputs, out)
+		if b.outputLocal != nil && b.outputLocal(ctx, outs) {
+			localOutputs = append(localOutputs, outs)
 			local = true
 		} else {
 			// check if it already exists on local.
@@ -1144,19 +1148,19 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			_, err := b.hashFS.OS.Lstat(ctx, fullOut)
 			if err == nil {
 				clog.Infof(ctx, "output_local=false but local exists: %q", out)
-				localOutputs = append(localOutputs, out)
+				localOutputs = append(localOutputs, outs)
 				local = true
 			}
 		}
-		fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, sisopath.New(out))
+		fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, sisopath.New(outs))
 		if err != nil {
-			b.targets.Store(out, targetState{
+			b.targets.Store(outs, targetState{
 				dirtyErr: err,
 			})
 			reqOut := slices.Contains(defOutputs, out)
 			if reqOut {
 				if experiments.Enabled("ignore-missing-outputs", "") {
-					b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, out)
+					b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, outs)
 				} else {
 					return fmt.Errorf("missing outputs %s: %w", out, err)
 				}
@@ -1172,13 +1176,13 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			}
 			continue
 		}
-		b.targets.Store(out, targetState{
+		b.targets.Store(outs, targetState{
 			mtime:   fi.ModTime(),
 			changed: fi.IsChanged(),
 		})
 	}
 	if len(localOutputs) > 0 {
-		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, localOutputs)
+		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, sisopath.Paths(localOutputs))
 		if err != nil {
 			return fmt.Errorf("%w: %w", errFlushOutput, err)
 		}
@@ -1229,17 +1233,17 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 		clog.Warningf(ctx, "update deps: no outputs")
 		return nil
 	}
-	output, err := filepath.Rel(string(step.cmd.WorkDir), step.cmd.Outputs[0])
+	output, err := filepath.Rel(string(step.cmd.WorkDir), string(step.cmd.Outputs[0]))
 	if err != nil {
 		clog.Warningf(ctx, "update deps: failed to get rel %s,%s: %v", step.cmd.WorkDir, step.cmd.Outputs[0], err)
 		return nil
 	}
-	fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, sisopath.New(step.cmd.Outputs[0]))
+	fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, step.cmd.Outputs[0])
 	if err != nil {
 		clog.Warningf(ctx, "update deps: missing outputs %s: %v", step.cmd.Outputs[0], err)
 		return nil
 	}
-	ents, err := b.hashFS.Entries(ctx, step.cmd.WorkspaceRoot, []string{step.cmd.Outputs[0]})
+	ents, err := b.hashFS.Entries(ctx, step.cmd.WorkspaceRoot, []sisopath.Path{step.cmd.Outputs[0]})
 	if err != nil || len(ents) == 0 {
 		clog.Warningf(ctx, "update deps: failed to get output entry %q %d: %v", step.cmd.Outputs[0], len(ents), err)
 		return nil

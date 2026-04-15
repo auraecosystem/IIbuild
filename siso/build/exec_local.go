@@ -20,7 +20,6 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
@@ -332,7 +331,7 @@ func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 	defOutputs := step.def.Outputs(ctx)
 
 	for _, out := range step.cmd.Outputs {
-		_, err := step.cmd.HashFS.Stat(ctx, step.cmd.WorkspaceRoot, path.New(out))
+		_, err := step.cmd.HashFS.Stat(ctx, step.cmd.WorkspaceRoot, out)
 		if err != nil {
 			required := slices.Contains(defOutputs, out)
 			if !required {
@@ -340,7 +339,7 @@ func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 				continue
 			}
 			if experiments.Enabled("ignore-missing-outputs", "") {
-				b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, out)
+				b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, string(out))
 				clog.Warningf(ctx, "ignore missing outputs %s: %v", out, err)
 				continue
 			}
@@ -360,7 +359,7 @@ func (b *Builder) logLocalExec(ctx context.Context, step *Step, dur time.Duratio
 	allOutputs := step.cmd.AllOutputs()
 	var output string
 	if len(allOutputs) > 0 {
-		output = allOutputs[0]
+		output = string(allOutputs[0])
 	}
 	var buf bytes.Buffer
 	fmt.Fprintf(&buf, `cmd: %s pure:%t/unknown restat:%t %s

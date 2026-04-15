@@ -41,7 +41,7 @@ func (msvc depsMSVC) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.C
 	}
 	// set include dirs + sysroots to ToolInputs
 	// Inputs will be overridden by deps log data.
-	newCmd.ToolInputs = append(newCmd.ToolInputs, inputs...)
+	newCmd.ToolInputs = append(newCmd.ToolInputs, path.Paths(inputs)...)
 	return newCmd, nil
 }
 
@@ -66,7 +66,7 @@ func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.
 	if len(params.Sources) == 0 {
 		// If ExtractScanDepsParams doesn't return Sources, such action uses inputs from ninja build file directly, as the action doesn't need include scanning.
 		// e.g. clang modules, rust and etc.
-		inputs = slices.Clone(cmd.Inputs)
+		inputs = path.Strings(cmd.Inputs)
 	}
 	// Include files detected by command line. i.e. sanitizer ignore lists.
 	// These would not be in depsfile, different from Sources.
@@ -134,25 +134,26 @@ func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]str
 	// cmd.Inputs may include unnecessary inputs that may break
 	// confirm no-op b/307834469
 	for _, in := range step.cmd.Inputs {
-		if !basenames[filepath.Base(in)] {
+		ins := string(in)
+		if !basenames[filepath.Base(ins)] {
 			// include basename matched files only.
 			// other files/dirs may add unnecessary deps
 			// and break no-op check.
 			continue
 		}
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(in))
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in)
 		if err == nil && fi.IsDir() {
 			// ignore directory input by `-I`
 			// even if the same base name
 			// (for libc++ headers, like `utility`).
 			continue
 		}
-		in = b.path.MaybeToRelative(ctx, in)
-		if m[in] {
+		inwd := b.path.MaybeToRelative(ctx, ins)
+		if m[inwd] {
 			continue
 		}
-		m[in] = true
-		deps = append(deps, in)
+		m[inwd] = true
+		deps = append(deps, inwd)
 	}
 
 	err := checkDeps(ctx, b, step, deps)

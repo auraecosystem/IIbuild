@@ -802,7 +802,7 @@ func (s *scheduler) mark(ctx context.Context, graph Graph, target Target, next S
 	if err != nil {
 		var neededBy string
 		if next != nil && len(next.Outputs(ctx)) > 0 {
-			neededBy = s.path.MaybeToRelative(ctx, next.Outputs(ctx)[0])
+			neededBy = s.path.MaybeToRelative(ctx, string(next.Outputs(ctx)[0]))
 		}
 		return MissingSourceError{
 			Target:   s.path.MaybeToRelative(ctx, fname),
@@ -1059,11 +1059,12 @@ func (p *plan) dump(ctx context.Context, graph Graph) {
 	}
 	for _, s := range steps {
 		for _, o := range s.def.Outputs(ctx) {
-			if !waits[o] {
+			os := string(o)
+			if !waits[os] {
 				clog.Infof(ctx, "step %s output:%s no trigger", s, o)
 				continue
 			}
-			delete(waits, o)
+			delete(waits, os)
 		}
 	}
 	outs := make([]string, 0, len(waits))

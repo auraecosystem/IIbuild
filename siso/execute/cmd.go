@@ -114,7 +114,7 @@ type Cmd struct {
 
 	// Inputs are input files of the cmd, relative to WorkspaceRoot.
 	// They may be overridden by deps inputs.
-	Inputs []string
+	Inputs []path.Path
 
 	// ToolInputs are tool input files of the cmd, relative to WorkspaceRoot.
 	// They are specified by the siso config, not overridden by deps.
@@ -122,7 +122,7 @@ type Cmd struct {
 	// These are expected to be toolchain input files, not by specified
 	// by build deps, nor in deps log.
 	// deprecated: use scandeps.step_inputs to filter step inputs.
-	ToolInputs []string
+	ToolInputs []path.Path
 
 	// TreeInputs are precomputed subtree inputs of the cmd.
 	TreeInputs []merkletree.TreeEntry
@@ -133,7 +133,7 @@ type Cmd struct {
 	UseSystemInput bool
 
 	// Outputs are output files of the cmd, relative to WorkspaceRoot.
-	Outputs []string
+	Outputs []path.Path
 
 	// ReconcileOutputdirs are output directories where the cmd would
 	// modify files/dirs, invisible to build graph.
@@ -306,29 +306,29 @@ func (c *Cmd) String() string {
 func (c *Cmd) InitOutputs() {
 	c.outfiles = make(map[string]bool)
 	for _, out := range c.Outputs {
-		c.outfiles[out] = true
+		c.outfiles[string(out)] = true
 	}
 }
 
 // AllInputs returns all inputs of the cmd.
-func (c *Cmd) AllInputs() []string {
+func (c *Cmd) AllInputs() []path.Path {
 	if c.RSPFile == "" {
 		return c.Inputs
 	}
-	inputs := make([]string, len(c.Inputs)+1)
+	inputs := make([]path.Path, len(c.Inputs)+1)
 	copy(inputs, c.Inputs)
-	inputs[len(inputs)-1] = string(c.RSPFile)
+	inputs[len(inputs)-1] = c.RSPFile
 	return inputs
 }
 
 // AllOutputs returns all outputs of the cmd.
-func (c *Cmd) AllOutputs() []string {
+func (c *Cmd) AllOutputs() []path.Path {
 	if c.Depfile == "" {
 		return c.Outputs
 	}
-	outputs := make([]string, len(c.Outputs)+1)
+	outputs := make([]path.Path, len(c.Outputs)+1)
 	copy(outputs, c.Outputs)
-	outputs[len(outputs)-1] = string(c.Depfile)
+	outputs[len(outputs)-1] = c.Depfile
 	return outputs
 }
 
@@ -519,14 +519,15 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	switch {
 	case c.RemoteChroot():
 		// allow absolute path for inputs when remote chroot.
-		var rootInputs, newInputs []string
+		var rootInputs []path.Path
+		var newInputs []path.Path
 		for _, input := range inputs {
-			if !filepath.IsLocal(input) {
-				if filepath.IsAbs(input) {
+			if !filepath.IsLocal(string(input)) {
+				if filepath.IsAbs(string(input)) {
 					rootInputs = append(rootInputs, input)
 					continue
 				}
-				rootInputs = append(rootInputs, filepath.ToSlash(filepath.Join(c.WorkspaceRoot, input)))
+				rootInputs = append(rootInputs, path.New(filepath.Join(c.WorkspaceRoot, string(input))))
 				continue
 			}
 			newInputs = append(newInputs, input)
@@ -543,9 +544,9 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 		inputs = newInputs
 
 	case c.UseSystemInput:
-		var newInputs []string
+		var newInputs []path.Path
 		for _, input := range inputs {
-			if !filepath.IsLocal(input) {
+			if !filepath.IsLocal(string(input)) {
 				continue
 			}
 			newInputs = append(newInputs, input)
@@ -558,7 +559,7 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to get entries for inputs in %s: %w", c.WorkspaceRoot, err)
 	}
-	ents = append([]merkletree.Entry{{Name: string(c.WorkDir)}}, ents...)
+	ents = append([]merkletree.Entry{{Name: c.WorkDir}}, ents...)
 	ents = append(ents, rootEnts...)
 
 	if len(c.RemoteInputs) == 0 {
@@ -575,25 +576,25 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	// Note that multiple remote inputs may use the same local input.
 	// Also, make a list of local filepaths to retrieve entries from the HashFS.
 	revm := map[string][]string{}
-	reins := make([]string, 0, len(c.RemoteInputs))
+	reins := make([]path.Path, 0, len(c.RemoteInputs))
 	for r, l := range c.RemoteInputs {
-		reins = append(reins, l)
+		reins = append(reins, path.Path(l))
 		revm[l] = append(revm[l], r)
 	}
 
 	// Retrieve Merkle tree entries from HashFS.
-	sort.Strings(reins)
+	sort.Slice(reins, func(i, j int) bool { return reins[i] < reins[j] })
 	reents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, reins)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get entries for remote inputs in %s: %w", c.WorkspaceRoot, err)
 	}
 
 	// Convert local paths to remote paths.
-	remap := map[string]merkletree.Entry{}
+	remap := map[path.Path]merkletree.Entry{}
 	for _, e := range reents {
-		for _, rname := range revm[e.Name] {
-			e.Name = rname
-			remap[rname] = e
+		for _, rname := range revm[string(e.Name)] {
+			e.Name = path.Path(rname)
+			remap[e.Name] = e
 		}
 	}
 
@@ -682,7 +683,7 @@ func (c *Cmd) canonicalizeDir(ctx context.Context, ents []merkletree.Entry, tree
 func (c *Cmd) canonicalizeEntries(cdir string, entries []merkletree.Entry) []merkletree.Entry {
 	for i := range entries {
 		e := &entries[i]
-		e.Name = canonicalizeDir(e.Name, string(c.WorkDir), cdir)
+		e.Name = path.Path(canonicalizeDir(string(e.Name), string(c.WorkDir), cdir))
 	}
 	return entries
 }
@@ -691,7 +692,7 @@ func (c *Cmd) canonicalizeEntries(cdir string, entries []merkletree.Entry) []mer
 func (c *Cmd) canonicalizeTrees(cdir string, trees []merkletree.TreeEntry) []merkletree.TreeEntry {
 	for i := range trees {
 		e := &trees[i]
-		e.Name = canonicalizeDir(e.Name, string(c.WorkDir), cdir)
+		e.Name = path.Path(canonicalizeDir(string(e.Name), string(c.WorkDir), cdir))
 	}
 	return trees
 }
@@ -732,20 +733,20 @@ func (c *Cmd) chrootDir(ctx context.Context, ents []merkletree.Entry, treeInputs
 	}
 	for i := range ents {
 		e := &ents[i]
-		if filepath.IsAbs(e.Name) {
+		if filepath.IsAbs(string(e.Name)) {
 			e.Name = e.Name[1:]
 			continue
 		}
-		e.Name = filepath.ToSlash(filepath.Join(dir, e.Name))[1:]
+		e.Name = path.New(filepath.Join(dir, string(e.Name)))[1:]
 	}
 	treeInputs = slices.Clone(treeInputs)
 	for i := range treeInputs {
 		e := &treeInputs[i]
-		if filepath.IsAbs(e.Name) {
+		if filepath.IsAbs(string(e.Name)) {
 			e.Name = e.Name[1:]
 			continue
 		}
-		e.Name = filepath.ToSlash(filepath.Join(dir, e.Name))[1:]
+		e.Name = path.New(filepath.Join(dir, string(e.Name)))[1:]
 	}
 	return ents, treeInputs
 }
@@ -781,7 +782,7 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 	}
 
 	outFiles = make([]string, 0, len(c.Outputs)+1+len(c.AuxiliaryLogOutputFiles))
-	outFiles = process(outFiles, c.AllOutputs()...)
+	outFiles = process(outFiles, path.Strings(c.AllOutputs())...)
 	outFiles = process(outFiles, c.AuxiliaryLogOutputFiles...)
 	sort.Strings(outFiles)
 
@@ -896,10 +897,11 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 		if f.IsExecutable {
 			mode |= 0111
 		}
+		pname := path.Path(fname)
 		ent := hashfs.UpdateEntry{
-			Name: fname,
+			Name: pname,
 			Entry: &merkletree.Entry{
-				Name:         fname,
+				Name:         pname,
 				Data:         digest.NewData(ds.Source(ctx, d, fname), d),
 				IsExecutable: f.IsExecutable,
 			},
@@ -926,11 +928,12 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			continue
 		}
 
+		pname := path.Path(fname)
 		mode := fs.FileMode(0644) | fs.ModeSymlink
 		entries = append(entries, hashfs.UpdateEntry{
-			Name: fname,
+			Name: pname,
 			Entry: &merkletree.Entry{
-				Name:   fname,
+				Name:   pname,
 				Target: s.Target,
 			},
 			Mode:        mode,
@@ -941,18 +944,19 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			IsChanged:   true,
 		})
 	}
-	for _, d := range c.actionResult.GetOutputDirectories() {
+	for _, dd := range c.actionResult.GetOutputDirectories() {
 		// It just needs to add the directories here because it assumes that they have already been expanded by ninja State.
-		dname := filepath.ToSlash(filepath.Join(string(c.WorkDir), d.Path))
+		dname := filepath.ToSlash(filepath.Join(string(c.WorkDir), dd.Path))
 		if c.IsAuxiliary(dname) && !c.outfiles[dname] {
 			continue
 		}
 
+		pname := path.Path(dname)
 		mode := fs.FileMode(0755) | fs.ModeDir
 		entries = append(entries, hashfs.UpdateEntry{
-			Name: dname,
+			Name: pname,
 			Entry: &merkletree.Entry{
-				Name: dname,
+				Name: pname,
 			},
 			Mode:        mode,
 			ModTime:     updatedTime,
@@ -1021,10 +1025,10 @@ func (c *Cmd) RecordAuxiliaryOutputDigests(ctx context.Context, result *rpb.Acti
 }
 
 func retrieveLocalOutputEntries(ctx context.Context, hfs *hashfs.HashFS, root string, inputs []string) []hashfs.UpdateEntry {
-	return hfs.RetrieveUpdateEntriesFromLocal(ctx, root, inputs)
+	return hfs.RetrieveUpdateEntriesFromLocal(ctx, root, path.Paths(inputs))
 }
 
-func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root, dir string, outputs map[string]hashfs.UpdateEntry) (err error) {
+func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root string, dir path.Path, outputs map[path.Path]hashfs.UpdateEntry) (err error) {
 	started := time.Now()
 	defer func() {
 		if err != nil {
@@ -1034,14 +1038,14 @@ func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root, dir str
 		}
 	}()
 
-	entriesFromLocalDir := func(dir string) ([]hashfs.UpdateEntry, error) {
-		dents, err := hfs.ReadDir(ctx, root, path.New(dir))
+	entriesFromLocalDir := func(dir path.Path) ([]hashfs.UpdateEntry, error) {
+		dents, err := hfs.ReadDir(ctx, root, dir)
 		if err != nil {
 			return nil, err
 		}
-		names := make([]string, 0, len(dents))
+		names := make([]path.Path, 0, len(dents))
 		for _, dent := range dents {
-			fname := filepath.ToSlash(filepath.Join(dir, dent.Name()))
+			fname := path.Path(filepath.ToSlash(filepath.Join(string(dir), dent.Name())))
 			if _, ok := outputs[fname]; ok {
 				continue
 			}
@@ -1078,7 +1082,7 @@ func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root, dir str
 // by RecordPreOutputs and don't update mtime/is_changed
 // if entry is the same as before.
 func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime time.Time, cmdhash []byte) []hashfs.UpdateEntry {
-	pre := make(map[string]hashfs.UpdateEntry)
+	pre := make(map[path.Path]hashfs.UpdateEntry)
 	if c.Restat || c.RestatContent {
 		// check with previous content recorded by
 		// RecordPreOutputs before execution.
@@ -1087,7 +1091,7 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 		}
 	}
 
-	var output string
+	var output path.Path
 	if len(c.Outputs) > 0 {
 		output = c.Outputs[0]
 	}
@@ -1132,11 +1136,11 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		// TODO: reconcile output dirs?
 		outputs := slices.Clone(c.Outputs)
 		if c.Depfile != "" && !c.outfiles[string(c.Depfile)] {
-			outputs = append(outputs, string(c.Depfile))
+			outputs = append(outputs, c.Depfile)
 		}
 		for _, output := range outputs {
-			outputInJail := filepath.Join(c.ExecRootInJailDir, output)
-			outputAbs := filepath.Join(c.WorkspaceRoot, output)
+			outputInJail := filepath.Join(c.ExecRootInJailDir, string(output))
+			outputAbs := filepath.Join(c.WorkspaceRoot, string(output))
 			if log.V(1) {
 				clog.Infof(ctx, "capture output from jail %q -> %q", outputInJail, outputAbs)
 			}
@@ -1155,8 +1159,8 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		additionalFiles = append(additionalFiles, string(c.Depfile))
 	}
 	for _, out := range c.Outputs {
-		if !c.outfiles[out] {
-			additionalFiles = append(additionalFiles, out)
+		if !c.outfiles[string(out)] {
+			additionalFiles = append(additionalFiles, string(out))
 		}
 	}
 	if len(additionalFiles) > 0 {
@@ -1179,7 +1183,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	if err != nil {
 		return fmt.Errorf("failed to update hashfs from local: %w", err)
 	}
-	outputs := make(map[string]hashfs.UpdateEntry)
+	outputs := make(map[path.Path]hashfs.UpdateEntry)
 	for _, ent := range entries {
 		outputs[ent.Name] = ent
 	}
@@ -1195,11 +1199,11 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		}
 	}
 	if c.Restat {
-		pre := make(map[string]hashfs.UpdateEntry)
+		pre := make(map[path.Path]hashfs.UpdateEntry)
 		for _, ent := range c.preOutputEntries {
 			pre[ent.Name] = ent
 		}
-		ents := c.HashFS.RetrieveUpdateEntries(ctx, c.WorkspaceRoot, outs)
+		ents := c.HashFS.RetrieveUpdateEntries(ctx, c.WorkspaceRoot, path.Paths(outs))
 		// log restat mtime updated same content, which would
 		// differ in mtime-less build.
 		// TODO: remove when mtime-based build is deprecated.
@@ -1231,7 +1235,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 // ResultFromEntries updates result from entries (collected from workspace).
 func ResultFromEntries(ctx context.Context, result *rpb.ActionResult, dir string, entries []merkletree.Entry) {
 	for _, ent := range entries {
-		name, err := filepath.Rel(dir, ent.Name)
+		name, err := filepath.Rel(dir, string(ent.Name))
 		if err != nil {
 			clog.Warningf(ctx, "failed to get rel path %q: %v", ent.Name, err)
 			continue

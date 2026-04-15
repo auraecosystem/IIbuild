@@ -279,7 +279,7 @@ type Client struct {
 
 	knownDigests sync.Map // key:digest.Digest, value: *uploadOp or true
 
-	zstdDecoderPool *sync.Pool
+	zstdDecoder *zstd.Decoder
 
 	m *iometrics.IOMetrics
 }
@@ -527,25 +527,20 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option, bulk 
 
 // NewFromConn creates new remote exec API client from conn and casConn.
 func NewFromConn(ctx context.Context, opt Option, cred cred.Cred, conn, casConn grpcClientConn) (*Client, error) {
-	zstdDecoderPool := &sync.Pool{}
-	zstdDecoderPool.New = func() any {
-		d, err := zstd.NewReader(nil, zstd.WithDecoderConcurrency(1))
-		if err != nil {
-			clog.Fatalf(ctx, "failed to create zstd.Decoder: %v", err)
-		}
-		pd := &pooledDecoder{
-			Decoder: d,
-			pool:    zstdDecoderPool,
-		}
-		return pd
+	// Single shared decoder for DecodeAll. DecodeAll is concurrency-safe;
+	// the decoder maintains an internal pool of blockDecs sized by the
+	// concurrency setting.
+	zstdDecoder, err := zstd.NewReader(nil, zstd.WithDecoderConcurrency(0))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create zstd.Decoder: %w", err)
 	}
 	c := &Client{
-		opt:             opt,
-		cred:            cred,
-		conn:            conn,
-		casConn:         casConn,
-		zstdDecoderPool: zstdDecoderPool,
-		m:               iometrics.New("reapi"),
+		opt:         opt,
+		cred:        cred,
+		conn:        conn,
+		casConn:     casConn,
+		zstdDecoder: zstdDecoder,
+		m:           iometrics.New("reapi"),
 	}
 	c.knownDigests.Store(digest.Empty, true)
 	return c, nil

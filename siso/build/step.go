@@ -122,6 +122,12 @@ type StepDef interface {
 	// Platform returns platform properties for remote execution.
 	Platform() map[string]string
 
+	// IsRemoteRule reports whether the step is declared remote-executable
+	// in the siso stepconfig. It reflects the static rule.Remote flag, so
+	// it is stable from scheduling onward even if Platform() is later
+	// cleared at runtime (e.g. pool=console or scandeps fallback).
+	IsRemoteRule() bool
+
 	// Sandbox returns properties for action sandboxing.
 	Sandbox() map[string]string
 

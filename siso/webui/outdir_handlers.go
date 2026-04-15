@@ -60,6 +60,8 @@ type buildMetrics struct {
 	buildMetrics []*build.StepMetric
 	// StepMetrics contains build.StepMetric related to ninja executions.
 	StepMetrics []*build.StepMetric
+	// RemoteStepCount contains the number of StepMetrics that were executed remotely.
+	RemoteStepCount int
 	// stepByStepID keys step ID to *build.StepMetric for faster lookup.
 	stepByStepID map[string]*build.StepMetric
 	// stepByOutput keys output to *build.StepMetric for faster lookup.
@@ -117,6 +119,9 @@ func loadBuildMetrics(metricsPath string) (*buildMetrics, error) {
 			metricsData.stepByStepID[m.StepID] = &m
 			metricsData.stepByOutput[m.Output()] = &m
 			metricsData.lastStepID = m.StepID
+			if !m.IsLocal && !m.Cached && !m.NoExec {
+				metricsData.RemoteStepCount++
+			}
 		} else {
 			return nil, fmt.Errorf("unexpected metric found %v", m)
 		}

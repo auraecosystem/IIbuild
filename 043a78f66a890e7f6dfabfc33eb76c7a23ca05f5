@@ -16,6 +16,75 @@
       "message": "We talked about this a long time ago when I first worked on zstd pooling. I found another place that cancelled. Both should be fixed with accompanying tests so we don\u0027t accidentally regress.",
       "revId": "043a78f66a890e7f6dfabfc33eb76c7a23ca05f5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "44b4b1d8_562cb554",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 249,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-15T02:40:09Z",
+      "side": 1,
+      "message": "If the server fails to close the stream for some reason, this might hang, does it make sense to wrap this within a context with a tiemout",
+      "range": {
+        "startLine": 249,
+        "startChar": 2,
+        "endLine": 249,
+        "endChar": 25
+      },
+      "revId": "043a78f66a890e7f6dfabfc33eb76c7a23ca05f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b3710dcb_375b13c1",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-15T02:40:09Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 120,
+        "startChar": 18,
+        "endLine": 120,
+        "endChar": 31
+      },
+      "revId": "043a78f66a890e7f6dfabfc33eb76c7a23ca05f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f26cbc47_04f203c8",
+        "filename": "siso/reapi/reapi_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 267,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-15T02:40:09Z",
+      "side": 1,
+      "message": "Could there be a racing on this since multiple handleRPC can be called concurrently? Maybe use atomic?",
+      "range": {
+        "startLine": 267,
+        "startChar": 5,
+        "endLine": 267,
+        "endChar": 15
+      },
+      "revId": "043a78f66a890e7f6dfabfc33eb76c7a23ca05f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

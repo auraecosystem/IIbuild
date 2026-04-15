@@ -11,6 +11,7 @@ import (
 	"testing"
 
 	"go.chromium.org/build/siso/hashfs/osfs"
+	"go.chromium.org/build/siso/path"
 )
 
 func TestDirectoryLookup_Symlink(t *testing.T) {
@@ -59,50 +60,50 @@ func TestDirectoryLookup_Symlink(t *testing.T) {
 	osfs := osfs.New(ctx, "fs", osfs.Option{})
 
 	fname := filepath.Join(dir, symlinkName)
-	_, _, _, ok := d.lookup(ctx, fname)
+	_, _, _, ok := d.lookup(ctx, path.New(fname))
 	if ok {
 		t.Fatalf("d.lookup(ctx, %q): %t; want false", fname, ok)
 	}
 	e := newLocalEntry()
 	e.init(ctx, fname, nil, osfs, nil)
-	_, err = d.store(ctx, fname, e)
+	_, err = d.store(ctx, path.New(fname), e)
 	if err != nil {
 		t.Fatalf("d.store(ctx, %q) %v; want nil err", fname, err)
 	}
 
 	fname = filepath.Join(dir, fileName)
-	_, _, _, ok = d.lookup(ctx, fname)
+	_, _, _, ok = d.lookup(ctx, path.New(fname))
 	if ok {
 		t.Fatalf("d.lookup(ctx, %q): %t; want false", fname, ok)
 	}
 	e = newLocalEntry()
 	e.init(ctx, fname, nil, osfs, nil)
-	_, err = d.store(ctx, fname, e)
+	_, err = d.store(ctx, path.New(fname), e)
 	if err != nil {
 		t.Fatalf("d.store(ctx, %q) %v; want nil err", fname, err)
 	}
 
 	t.Log(fname)
-	_, _, _, ok = d.lookup(ctx, fname)
+	_, _, _, ok = d.lookup(ctx, path.New(fname))
 	if !ok {
 		t.Fatalf("d.lookup(ctx, %q) %t; want true", fname, ok)
 	}
 	fname = filepath.Dir(fname)
 	t.Log(fname)
-	_, _, _, ok = d.lookup(ctx, fname)
+	_, _, _, ok = d.lookup(ctx, path.New(fname))
 	if !ok {
 		t.Fatalf("d.lookup(ctx, %q) %t; want true", fname, ok)
 	}
 
 	fname = filepath.Join(dir, symlinkName)
 	t.Log(fname)
-	_, _, _, ok = d.lookup(ctx, fname)
+	_, _, _, ok = d.lookup(ctx, path.New(fname))
 	if !ok {
 		t.Fatalf("d.lookup(ctx, %q) %t; want true", fname, ok)
 	}
 	fname = filepath.Join(fname, "somefile")
 	t.Log(fname)
-	_, _, _, ok = d.lookup(ctx, fname)
+	_, _, _, ok = d.lookup(ctx, path.New(fname))
 	if !ok {
 		t.Fatalf("d.lookup(ctx, %q) %t; want true", fname, ok)
 	}

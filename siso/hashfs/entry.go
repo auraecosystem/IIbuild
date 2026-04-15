@@ -21,6 +21,7 @@ import (
 
 	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/retry"
 )
@@ -131,7 +132,7 @@ var errNotRegular = errors.New("unexpected filetype not regular")
 // the parent ReadDir's getdents64 d_type already told us the type,
 // and a directory's size/mtime are not needed at init time
 // (mtime is refreshed from disk when the entry is actually descended into).
-func (e *entry) init(ctx context.Context, fname string, executables map[string]bool, osfs *osfs.OSFS, dirent fs.DirEntry) {
+func (e *entry) init(ctx context.Context, fname string, executables map[path.Path]bool, osfs *osfs.OSFS, dirent fs.DirEntry) {
 	if dirent != nil && dirent.IsDir() {
 		e.directory = &directory{}
 		e.mode = 0644 | fs.ModeDir

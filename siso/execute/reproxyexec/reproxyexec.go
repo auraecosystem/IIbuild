@@ -30,6 +30,7 @@ import (
 	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 )
@@ -205,7 +206,7 @@ func createRequest(ctx context.Context, cmd *execute.Cmd, execTimeout, reclientT
 		if strings.Contains(in, ":") {
 			return false
 		}
-		_, err := cmd.HashFS.Stat(ctx, cmd.WorkspaceRoot, in)
+		_, err := cmd.HashFS.Stat(ctx, cmd.WorkspaceRoot, path.New(in))
 		return err == nil
 	}
 	for _, in := range cmd.REProxyConfig.Inputs {
@@ -214,7 +215,7 @@ func createRequest(ctx context.Context, cmd *execute.Cmd, execTimeout, reclientT
 		}
 	}
 	// cmd.AllInputs are already checked
-	inputs = append(inputs, cmd.AllInputs()...)
+	inputs = append(inputs, path.Strings(cmd.AllInputs())...)
 
 	// Propagate InputRootAbsolutePath to Reproxy.
 	inputRoot, ok := cmd.Platform["InputRootAbsolutePath"]
@@ -240,11 +241,11 @@ func createRequest(ctx context.Context, cmd *execute.Cmd, execTimeout, reclientT
 			Inputs: inputs,
 		},
 		Output: &cpb.OutputSpec{
-			OutputFiles: cmd.AllOutputs(),
+			OutputFiles: path.Strings(cmd.AllOutputs()),
 		},
 		Args:             args,
 		ExecutionTimeout: int32(execTimeout.Seconds()),
-		WorkingDirectory: cmd.WorkDir,
+		WorkingDirectory: string(cmd.WorkDir),
 		Platform:         cmd.REProxyConfig.Platform,
 	}
 	if cmd.REProxyConfig.PreserveSymlinks {

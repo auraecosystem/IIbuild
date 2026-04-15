@@ -250,7 +250,7 @@ func (b *Builder) cacheWrite(ctx context.Context, step *Step) {
 		result.StderrRaw = nil
 
 		// Set the outputs on the result
-		execute.ResultFromEntries(ctx, result, cmd.WorkDir, outputEntries)
+		execute.ResultFromEntries(ctx, result, string(cmd.WorkDir), outputEntries)
 		for _, entry := range outputEntries {
 			ds.Set(entry.Data)
 		}
@@ -359,7 +359,7 @@ func (b *Builder) logLocalExec(ctx context.Context, step *Step, dur time.Duratio
 	allOutputs := step.cmd.AllOutputs()
 	var output string
 	if len(allOutputs) > 0 {
-		output = allOutputs[0]
+		output = string(allOutputs[0])
 	}
 	var buf bytes.Buffer
 	fmt.Fprintf(&buf, `cmd: %s pure:%t/unknown restat:%t %s

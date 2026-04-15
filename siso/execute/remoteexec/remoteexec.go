@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"path/filepath"
 	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
@@ -193,7 +192,7 @@ func (re *RemoteExec) processResult(ctx context.Context, cmd *execute.Cmd, resul
 	symlinks := result.GetOutputSymlinks()
 	var dirs []*rpb.OutputDirectory
 	for _, d := range result.GetOutputDirectories() {
-		dname := filepath.ToSlash(filepath.Join(cmd.WorkDir, d.GetPath()))
+		dname := cmd.WorkDir.Join(d.GetPath())
 		// Auxiliary directories don't need to be expanded/flattened.
 		// We only need the Tree digest for logging, and they are not used as inputs for other steps.
 		if cmd.IsAuxiliary(dname) {

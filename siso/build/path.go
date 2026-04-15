@@ -98,19 +98,19 @@ func (p *Path) FromWD(s string) (path.Path, error) {
 // MaybeToWD converts from workspace relative to output directory
 // relative, slash-separated. It keeps absolute path as is.
 // It logs an error and returns the path as-is if this fails.
-func (p *Path) MaybeToWD(ctx context.Context, s string) string {
-	if s == "" {
+func (p *Path) MaybeToWD(ctx context.Context, pp path.Path) string {
+	if pp.IsEmpty() {
 		return ""
 	}
-	if filepath.IsAbs(s) {
-		return s
+	if pp.IsAbs() {
+		return string(pp)
 	}
-	rel, err := filepath.Rel(string(p.OutDir), s)
+	rel, err := pp.Rel(p.OutDir)
 	if err != nil {
-		clog.Warningf(ctx, "Failed to get rel %s, %s: %v", p.OutDir, s, err)
-		return s
+		clog.Warningf(ctx, "Failed to get rel %s, %s: %v", p.OutDir, pp, err)
+		return string(pp)
 	}
-	return string(path.New(rel))
+	return string(rel)
 }
 
 // AbsFromWD converts cwd relative to absolute path.

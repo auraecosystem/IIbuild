@@ -148,7 +148,7 @@ func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]str
 			// (for libc++ headers, like `utility`).
 			continue
 		}
-		inwd := b.path.MaybeToWD(ctx, ins)
+		inwd := b.path.MaybeToWD(ctx, in)
 		if m[inwd] {
 			continue
 		}
@@ -180,7 +180,7 @@ func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]str
 	return deps, nil
 }
 
-func (msvc depsMSVC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]string, error) {
+func (msvc depsMSVC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]path.Path, error) {
 	depsIns, err := msvc.depsInputs(ctx, b, step)
 	if err != nil {
 		return nil, err
@@ -195,7 +195,7 @@ func (msvc depsMSVC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]str
 		}
 		depsIns = append(depsIns, inputs...)
 	}
-	return depsIns, err
+	return path.Paths(depsIns), err
 }
 
 func (msvc depsMSVC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]string, error) {

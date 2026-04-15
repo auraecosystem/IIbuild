@@ -59,7 +59,7 @@ type globals struct {
 	phony map[string]bool
 
 	// caseSensitives lists all case sensitive input filenames.
-	caseSensitives map[string][]string
+	caseSensitives map[string][]path.Path
 
 	// edge will be associated with the gn target.
 	gnTargets map[*ninjautil.Edge]gnTarget
@@ -226,7 +226,7 @@ func NewGraph(ctx context.Context, fname string, nstate *ninjautil.State, config
 			depsPaths:      make([]atomic.Pointer[depsPath], depsLog.NumPaths()),
 			edgeRules:      make([]edgeRuleHolder, nstate.NumNodes()),
 			phony:          make(map[string]bool),
-			caseSensitives: make(map[string][]string),
+			caseSensitives: make(map[string][]path.Path),
 			gnTargets:      make(map[*ninjautil.Edge]gnTarget),
 			executables:    make(map[string]bool),
 		},
@@ -285,7 +285,7 @@ func (g *Graph) reset(ctx context.Context) {
 	g.globals.depsPaths = make([]atomic.Pointer[depsPath], g.globals.depsLog.NumPaths())
 	g.globals.edgeRules = make([]edgeRuleHolder, g.globals.nstate.NumNodes())
 	g.globals.phony = make(map[string]bool)
-	g.globals.caseSensitives = make(map[string][]string)
+	g.globals.caseSensitives = make(map[string][]path.Path)
 	g.globals.gnTargets = make(map[*ninjautil.Edge]gnTarget)
 	g.globals.executables = make(map[string]bool)
 	g.initGlobals(ctx)
@@ -295,7 +295,7 @@ func (g *Graph) initGlobals(ctx context.Context) {
 	// initialize caseSensitives.
 	for _, f := range g.globals.stepConfig.CaseSensitiveInputs {
 		cif := strings.ToLower(f)
-		g.globals.caseSensitives[cif] = append(g.globals.caseSensitives[cif], f)
+		g.globals.caseSensitives[cif] = append(g.globals.caseSensitives[cif], path.FromClean(f))
 	}
 	// initialize :inputs label
 	inputsLabels := make(map[string]bool)
@@ -313,7 +313,7 @@ func (g *Graph) initGlobals(ctx context.Context) {
 			clog.Warningf(ctx, "%q already in input_deps", label)
 			continue
 		}
-		target := g.globals.path.MaybeToWD(ctx, strings.TrimSuffix(label, ":inputs"))
+		target := g.globals.path.MaybeToWD(ctx, path.FromClean(strings.TrimSuffix(label, ":inputs")))
 		n, ok := g.globals.nstate.LookupNodeByPath(target)
 		if !ok {
 			clog.Warningf(ctx, "no target for %q (%q)", label, target)

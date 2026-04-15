@@ -69,10 +69,10 @@ func (f fakeStepDef) ExpandedInputs(ctx context.Context) []path.Path {
 	return f.expandedInputs(ctx)
 }
 
-func (fakeStepDef) RemoteInputs() map[string]string       { return nil }
+func (fakeStepDef) RemoteInputs() map[path.Path]path.Path  { return nil }
 func (fakeStepDef) REProxyConfig() *execute.REProxyConfig { return &execute.REProxyConfig{} }
 
-func (fakeStepDef) CheckInputDeps(context.Context, []string) (bool, error) { return false, nil }
+func (fakeStepDef) CheckInputDeps(context.Context, []path.Path) (bool, error) { return false, nil }
 
 func (fakeStepDef) Handle(context.Context, *execute.Cmd) error { return nil }
 

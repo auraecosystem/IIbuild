@@ -451,7 +451,7 @@ func (a *ideAnalyzer) analyzeCPP(ctx context.Context, edge *ninjautil.Edge, resu
 	started = time.Now()
 
 	for _, inc := range incs {
-		incTarget := a.path.MaybeToWD(ctx, inc)
+		incTarget := a.path.MaybeToWD(ctx, sisopath.FromClean(inc))
 		node, ok := a.state.LookupNodeByPath(incTarget)
 		if !ok {
 			clog.Infof(ctx, "not in build graph: %s", incTarget)

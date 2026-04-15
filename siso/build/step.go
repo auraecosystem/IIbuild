@@ -91,14 +91,14 @@ type StepDef interface {
 
 	// RemoteInputs maps file used in remote to file exists on local.
 	// path in remote action -> local path
-	RemoteInputs() map[string]string
+	RemoteInputs() map[sisopath.Path]sisopath.Path
 
 	// REProxyConfig returns configuration options for using reproxy.
 	REProxyConfig() *execute.REProxyConfig
 
 	// CheckInputDeps checks dep can be found in its direct/indirect inputs.
 	// Returns true if it is unknown bad deps, false otherwise.
-	CheckInputDeps(context.Context, []string) (bool, error)
+	CheckInputDeps(context.Context, []sisopath.Path) (bool, error)
 
 	// Handle runs a handler for the cmd.
 	Handle(context.Context, *execute.Cmd) error
@@ -487,8 +487,8 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 	// so add it as output to make timestamp of build.ninja
 	// correctly managed by Siso.
 	// This workaround is needed to make second build as null build.
-	if stepDef.ActionName() == "gn" && len(stepManifest.outputs) == 1 && filepath.Base(stepManifest.outputs[0]) == "build.ninja.stamp" {
-		stepManifest.outputs = append(stepManifest.outputs, string(b.path.MaybeFromWD(ctx, "build.ninja")))
+	if stepDef.ActionName() == "gn" && len(stepManifest.outputs) == 1 && string(stepManifest.outputs[0].Base()) == "build.ninja.stamp" {
+		stepManifest.outputs = append(stepManifest.outputs, b.path.MaybeFromWD(ctx, "build.ninja"))
 	}
 
 	cmd := &execute.Cmd{
@@ -503,7 +503,7 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		WorkDir:                 b.path.OutDir,
 		Inputs:                  stepInputs(ctx, stepDef),
 		ToolInputs:              stepDef.ToolInputs(ctx),
-		Outputs:                 sisopath.Paths(stepManifest.outputs),
+		Outputs:                 stepManifest.outputs,
 		EdgeHash:                stepManifest.edgeHash,
 		UseSystemInput:          stepDef.Binding("use_system_input") != "",
 		Deps:                    stepDef.Binding("deps"),

@@ -267,12 +267,12 @@ type scheduler struct {
 	enableTrace bool
 }
 
-func targetPath(ctx context.Context, g Graph, t Target) string {
+func targetPath(ctx context.Context, g Graph, t Target) path.Path {
 	p, err := g.TargetPath(ctx, t)
 	if err != nil {
-		return fmt.Sprint(err)
+		return path.FromClean(fmt.Sprint(err))
 	}
-	return p
+	return path.FromClean(p)
 }
 
 // schedule schedules build plans for args from graph into sched.
@@ -640,10 +640,10 @@ func (s *scheduler) mark(ctx context.Context, graph Graph, target Target, next S
 	if err != nil {
 		var neededBy string
 		if next != nil && len(next.Outputs(ctx)) > 0 {
-			neededBy = s.path.MaybeToWD(ctx, string(next.Outputs(ctx)[0]))
+			neededBy = s.path.MaybeToWD(ctx, next.Outputs(ctx)[0])
 		}
 		return MissingSourceError{
-			Target:   s.path.MaybeToWD(ctx, fname),
+			Target:   s.path.MaybeToWD(ctx, path.FromClean(fname)),
 			NeededBy: neededBy,
 			Err:      err,
 		}
@@ -968,14 +968,14 @@ func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...
 // gn: https://crbug.com/gn/461698357
 // soong: b/461917619
 type ensureActionOutputDirs struct {
-	req       chan string
+	req       chan path.Path
 	done      chan error
 	err       error
 	knownDirs map[path.Path]struct{}
 }
 
 func (e *ensureActionOutputDirs) init() {
-	e.req = make(chan string, 1000)
+	e.req = make(chan path.Path, 1000)
 	e.done = make(chan error)
 	e.knownDirs = make(map[path.Path]struct{})
 }
@@ -993,15 +993,15 @@ func (e *ensureActionOutputDirs) run(ctx context.Context, bpath *Path) {
 			if !ok {
 				return
 			}
-			dir := path.New(fname).Dir()
-			if !filepath.IsAbs(string(dir)) {
+			dir := fname.Dir()
+			if !dir.IsAbs() {
 				dir = path.JoinRoot(bpath.WorkspaceRoot, dir)
 			}
 			_, found := e.knownDirs[dir]
 			if found {
 				continue
 			}
-			err := os.MkdirAll(string(dir), 0755)
+			err := os.MkdirAll(dir.OSPath(), 0755)
 			if err != nil && e.err == nil {
 				e.err = err
 				continue
@@ -1024,7 +1024,7 @@ func (e *ensureActionOutputDirs) run(ctx context.Context, bpath *Path) {
 	}
 }
 
-func (e *ensureActionOutputDirs) ensure(fname string) {
+func (e *ensureActionOutputDirs) ensure(fname path.Path) {
 	e.req <- fname
 }
 

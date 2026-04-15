@@ -253,7 +253,7 @@ func (d *directory) storeEntry(ctx context.Context, fname path.Path, e *entry) (
 	if log.V(8) {
 		clog.Infof(ctx, "store %s %v", pe.origFname, e)
 	}
-	if strings.HasPrefix(string(fname), "/") {
+	if fname.IsAbs() {
 		pe.elems = append(pe.elems, "/")
 	}
 	nextDir := func(ctx context.Context, d *directory, pe pathElements, elem string) (*directory, string, bool) {
@@ -333,7 +333,7 @@ func resolveNextDir(ctx context.Context, d *directory, next func(context.Context
 			// reconstruct elems for lookup
 			pe.elems = make([]string, 0, pe.n+1)
 			origStr := string(pe.origFname)
-			if strings.HasPrefix(origStr, "/") {
+			if pe.origFname.IsAbs() {
 				pe.elems = append(pe.elems, "/")
 			}
 			s := origStr

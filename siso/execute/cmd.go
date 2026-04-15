@@ -207,7 +207,7 @@ type Cmd struct {
 	// The key is the filename used in remote execution.
 	// The value is the filename on local disk.
 	// The file names are relative to WorkspaceRoot.
-	RemoteInputs map[string]string
+	RemoteInputs map[path.Path]path.Path
 
 	// REProxyConfig specifies configuration options for using reproxy.
 	// If using reproxy, this config takes precedence over options in this struct.
@@ -547,10 +547,10 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	// Construct a reverse map from local path to remote paths.
 	// Note that multiple remote inputs may use the same local input.
 	// Also, make a list of local filepaths to retrieve entries from the HashFS.
-	revm := map[string][]string{}
+	revm := map[path.Path][]path.Path{}
 	reins := make([]path.Path, 0, len(c.RemoteInputs))
 	for r, l := range c.RemoteInputs {
-		reins = append(reins, path.Path(l))
+		reins = append(reins, l)
 		revm[l] = append(revm[l], r)
 	}
 
@@ -564,8 +564,8 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	// Convert local paths to remote paths.
 	remap := map[path.Path]merkletree.Entry{}
 	for _, e := range reents {
-		for _, rname := range revm[string(e.Name)] {
-			e.Name = path.Path(rname)
+		for _, rname := range revm[e.Name] {
+			e.Name = rname
 			remap[e.Name] = e
 		}
 	}
@@ -673,7 +673,7 @@ func (c *Cmd) canonicalDir() path.Path {
 	if c.WorkDir == "" || c.WorkDir == "." {
 		return ""
 	}
-	n := len(strings.Split(string(c.WorkDir), "/"))
+	n := strings.Count(string(c.WorkDir), "/") + 1
 	p := path.Path("out")
 	for i := 1; i < n; i++ {
 		p = p.JoinPath("x")
@@ -696,26 +696,26 @@ func canonicalizePath(fname, dir, cdir path.Path) path.Path {
 
 // chrootDir converts pathnames in ents and treeInputs from workspace relative to "/" relative.
 func (c *Cmd) chrootDir(ctx context.Context, ents []merkletree.Entry, treeInputs []merkletree.TreeEntry) ([]merkletree.Entry, []merkletree.TreeEntry) {
-	dir := filepath.ToSlash(filepath.Clean(c.WorkspaceRoot))
+	dir := path.New(c.WorkspaceRoot)
 	if log.V(1) {
 		clog.Infof(ctx, "chdoor dir: %s", dir)
 	}
 	for i := range ents {
 		e := &ents[i]
-		if filepath.IsAbs(string(e.Name)) {
+		if e.Name.IsAbs() {
 			e.Name = e.Name[1:]
 			continue
 		}
-		e.Name = path.New(filepath.Join(dir, string(e.Name)))[1:]
+		e.Name = dir.JoinPath(e.Name)[1:]
 	}
 	treeInputs = slices.Clone(treeInputs)
 	for i := range treeInputs {
 		e := &treeInputs[i]
-		if filepath.IsAbs(string(e.Name)) {
+		if e.Name.IsAbs() {
 			e.Name = e.Name[1:]
 			continue
 		}
-		e.Name = path.New(filepath.Join(dir, string(e.Name)))[1:]
+		e.Name = dir.JoinPath(e.Name)[1:]
 	}
 	return ents, treeInputs
 }
@@ -738,25 +738,26 @@ func (c *Cmd) remoteExecutionPlatform() *rpb.Platform {
 // commandDigest constructs the digest of the command line.
 func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Digest, error) {
 	var outFiles, outDirs []string
-	process := func(res []string, paths ...string) []string {
+	process := func(res []string, paths ...path.Path) []string {
 		for _, out := range paths {
-			rout, err := filepath.Rel(string(c.WorkDir), out)
+			rout, err := out.Rel(c.WorkDir)
 			if err != nil {
 				clog.Warningf(ctx, "failed to get rel %s,%s: %v", c.WorkDir, out, err)
-				rout = out
+				res = append(res, string(out))
+				continue
 			}
-			res = append(res, filepath.ToSlash(rout))
+			res = append(res, string(rout))
 		}
 		return res
 	}
 
 	outFiles = make([]string, 0, len(c.Outputs)+1+len(c.AuxiliaryLogOutputFiles))
-	outFiles = process(outFiles, path.Strings(c.AllOutputs())...)
-	outFiles = process(outFiles, path.Strings(c.AuxiliaryLogOutputFiles)...)
+	outFiles = process(outFiles, c.AllOutputs()...)
+	outFiles = process(outFiles, c.AuxiliaryLogOutputFiles...)
 	sort.Strings(outFiles)
 
 	outDirs = make([]string, 0, len(c.AuxiliaryLogOutputDirs))
-	outDirs = process(outDirs, path.Strings(c.AuxiliaryLogOutputDirs)...)
+	outDirs = process(outDirs, c.AuxiliaryLogOutputDirs...)
 	sort.Strings(outDirs)
 	args, err := c.remoteArgsWithWrapper()
 	if err != nil {

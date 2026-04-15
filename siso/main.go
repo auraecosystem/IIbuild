@@ -23,6 +23,7 @@ import (
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/subcmd/auth"
+	"go.chromium.org/build/siso/subcmd/casbench"
 	"go.chromium.org/build/siso/subcmd/collector"
 	"go.chromium.org/build/siso/subcmd/fetch"
 	"go.chromium.org/build/siso/subcmd/fscmd"
@@ -255,6 +256,7 @@ Use "siso flags" to display all flags.
 	subcommands.Register(fetch.Cmd(authOpts), "reapi")
 	subcommands.Register(isolate.Cmd(authOpts), "reapi")
 	subcommands.Register(proxy.Cmd(authOpts), "reapi")
+	subcommands.Register(casbench.Cmd(authOpts), "reapi")
 
 	subcommands.Register(fscmd.Cmd(authOpts), "investigation")
 	subcommands.Register(metricscmd.Cmd(), "investigation")

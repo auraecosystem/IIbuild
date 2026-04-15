@@ -166,9 +166,20 @@ func (c *Client) readAndDecompress(r io.Reader, d digest.Digest, dst []byte) ([]
 		return result, err
 	}
 	// Uncompressed or non-zstd: read directly into dst.
+	if int64(cap(dst)) < d.SizeBytes {
+		dst = make([]byte, 0, d.SizeBytes)
+	}
 	buf := dst[:d.SizeBytes]
 	_, err := io.ReadFull(r, buf)
-	return buf, err
+	if err != nil {
+		return buf, err
+	}
+	// Drain to EOF so grpc sees a clean stream close, not Canceled,
+	// when the caller's context is cancelled after return. REAPI
+	// ByteStream.Read sends exactly SizeBytes then EOF, so this is
+	// normally a single Read returning 0, io.EOF.
+	io.Copy(io.Discard, r)
+	return buf, nil
 }
 
 // Get fetches the content of blob from CAS by digest.

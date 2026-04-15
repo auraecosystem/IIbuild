@@ -1565,6 +1565,17 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []stri
 
 	flushBegin := time.Now()
 
+	// Sort and dedupe inputs so every concurrent Flush consumes the
+	// per-entry lready token in the same canonical order. Without
+	// this, two Flushes sharing virtual entries visited in different
+	// orders can deadlock in Phase 1: each holds a consumed (but
+	// not yet closed) token the other is waiting on.
+	if len(files) > 1 {
+		files = slices.Clone(files)
+		sort.Strings(files)
+		files = slices.Compact(files)
+	}
+
 	// Phase 1: collect entries that need downloading.
 	// Handle already-local entries inline (same as before).
 	var pending []pendingFlush

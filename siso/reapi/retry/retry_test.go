@@ -65,6 +65,41 @@ func TestDo_RetriableError(t *testing.T) {
 	}
 }
 
+func TestDo_DeadlineExceeded(t *testing.T) {
+	ctx := t.Context()
+	// DeadlineExceeded is not retriable by default.
+	called := 0
+	err := retry.Do(ctx, func() error {
+		called++
+		return status.Error(codes.DeadlineExceeded, "context deadline exceeded")
+	})
+	if got, want := status.Code(err), codes.DeadlineExceeded; got != want {
+		t.Errorf("retry.Do code=%v; want %v", got, want)
+	}
+	if got, want := called, 1; got != want {
+		t.Errorf("called=%d; want %d", got, want)
+	}
+}
+
+func TestDo_WithRetriableCodes_DeadlineExceeded(t *testing.T) {
+	ctx := t.Context()
+	// WithRetriableCodes opts this call into retrying DeadlineExceeded.
+	called := 0
+	err := retry.Do(ctx, func() error {
+		called++
+		if called == 1 {
+			return status.Error(codes.DeadlineExceeded, "context deadline exceeded")
+		}
+		return nil
+	}, retry.WithRetriableCodes(codes.DeadlineExceeded))
+	if err != nil {
+		t.Errorf("retry.Do=%v; want nil", err)
+	}
+	if got, want := called, 2; got != want {
+		t.Errorf("called=%d; want %d", got, want)
+	}
+}
+
 func TestDo_AuthError(t *testing.T) {
 	ctx := t.Context()
 	called := 0

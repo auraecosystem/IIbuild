@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 	"math/rand/v2"
+	"slices"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -25,16 +26,36 @@ type ExponentialBackoff struct {
 	retries int
 	delay   time.Duration
 
+	// extraRetriable holds gRPC status codes that this call opts into
+	// retrying, on top of the default retriable set.
+	extraRetriable []codes.Code
+
 	// retried for auth failure.
 	// we allow auth retry at most once, since next call should
 	// succeed with credential refresh.
 	authRetry bool
 }
 
+// Option configures retry behavior for a single Do/DoWithMaxRetries call.
+type Option func(*ExponentialBackoff)
+
+// WithRetriableCodes retries the given gRPC status codes in addition to the
+// default retriable set. Use this to opt a specific call site into retrying a
+// code that is not safe to retry for every caller.
+func WithRetriableCodes(cs ...codes.Code) Option {
+	return func(b *ExponentialBackoff) {
+		b.extraRetriable = append(b.extraRetriable, cs...)
+	}
+}
+
 func (b *ExponentialBackoff) retriableError(err error) bool {
 	st, ok := status.FromError(err)
 	if !ok {
 		st = status.FromContextError(err)
+	}
+
+	if slices.Contains(b.extraRetriable, st.Code()) {
+		return true
 	}
 
 	// https://github.com/bazelbuild/bazel/blob/7.1.1/src/main/java/com/google/devtools/build/lib/remote/RemoteRetrier.java#L47
@@ -113,13 +134,16 @@ func (b *ExponentialBackoff) Next(ctx context.Context, err error) (time.Duration
 }
 
 // Do calls function `f` and retries with exponential backoff for errors that are known to be retriable.
-func Do(ctx context.Context, f func() error) error {
-	return DoWithMaxRetries(ctx, 0, f)
+func Do(ctx context.Context, f func() error, opts ...Option) error {
+	return DoWithMaxRetries(ctx, 0, f, opts...)
 }
 
 // DoWithMaxRetries calls function `f` and retries with exponential backoff up to maxRetries.
-func DoWithMaxRetries(ctx context.Context, maxRetries int, f func() error) error {
+func DoWithMaxRetries(ctx context.Context, maxRetries int, f func() error, opts ...Option) error {
 	backoff := ExponentialBackoff{MaxRetries: maxRetries}
+	for _, opt := range opts {
+		opt(&backoff)
+	}
 	for {
 		err := f()
 		delay, err := backoff.Next(ctx, err)

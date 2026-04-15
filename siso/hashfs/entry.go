@@ -25,6 +25,37 @@ import (
 	"go.chromium.org/build/siso/reapi/retry"
 )
 
+// downloadState coordinates concurrent Flush callers racing to download
+// the bytes of a virtual entry. Replaces a prior `lready chan bool`
+// consumable-token pattern: the old design required callers to receive
+// the token to "claim" the download, which turned Phase 1 into a
+// serialization point (winners held the token across the full write
+// pipeline; losers parked holding nothing but blocking other callers
+// depending on visit order). The broadcast-close design here has
+// losers wait on a pure-close signal they don't contribute to.
+//
+// Lifecycle:
+//   - virtual entry creation: a fresh downloadState is stored
+//     (claimed=false, done open).
+//   - first Flush CASes claimed false -> true, becoming the downloader.
+//   - other Flushes loading the same state see claimed=true and wait
+//     on done.
+//   - on successful download the downloader closes done; the pointer
+//     stays put. Any waiter that then loads e.downloadState and
+//     observes it still points at this state (done now closed) infers
+//     "complete" and proceeds through the already-local path.
+//   - on failed download the downloader stores a fresh downloadState
+//     into e.downloadState, THEN closes the old done. Waiters wake,
+//     see the pointer has changed, and retry against the new state.
+type downloadState struct {
+	claimed atomic.Bool
+	done    chan struct{}
+}
+
+func newDownloadState() *downloadState {
+	return &downloadState{done: make(chan struct{})}
+}
+
 // entry represents a file, directory, or symlink in hashfs.
 //
 // The type of entry is determined by the following invariants:
@@ -33,11 +64,10 @@ import (
 //   - file: directory is nil and target is "". d may be zero
 //     (if digest has not been calculated yet).
 type entry struct {
-	// lready represents whether it is ready to use local file.
-	// true - need to download contents.
-	// block - download is in progress.
-	// closed/false - file is already downloaded.
-	lready chan bool
+	// downloadState coordinates concurrent Flush callers for virtual
+	// entries. nil for already-local entries (no download needed, no
+	// coordination required). See the downloadState type comment above.
+	downloadState atomic.Pointer[downloadState]
 
 	err  error
 	size int64
@@ -82,12 +112,118 @@ type entry struct {
 	directory *directory
 }
 
+// newLocalEntry returns an entry representing a file that is already
+// on local disk. Its downloadState is nil: no coordination needed.
 func newLocalEntry() *entry {
-	lready := make(chan bool)
-	close(lready)
-	return &entry{
-		lready: lready,
+	return &entry{}
+}
+
+// claimResult is the outcome of a non-blocking claim attempt.
+type claimResult int
+
+const (
+	// claimLocal: entry has no download coordination; it's already
+	// local (was never virtual, or a previous download completed).
+	// Caller should run the already-local handling path inline.
+	claimLocal claimResult = iota
+
+	// claimWon: this caller CAS'ed the current downloadState and is
+	// the downloader. Caller should fetch+write the entry.
+	claimWon
+
+	// claimLost: another caller is currently downloading this entry.
+	// Caller should defer waiting until AFTER its own claimed downloads
+	// are complete (to avoid Phase-1 lock-order cycles).
+	claimLost
+)
+
+// tryClaimDownload is the non-blocking election primitive. It never
+// blocks and never holds any lock-like resource on "Lost" — the caller
+// can and must return immediately and defer waiting to a later phase.
+//
+// This is the key to avoiding Phase-1 deadlocks when concurrent Flush
+// callers share virtual entries. If the caller blocked here (as the
+// legacy `lready` chan receive did), two callers could each hold a
+// winning claim while blocking on the other's claim, forming a cycle.
+// With tryClaimDownload, claimLost means "skip for now; come back
+// later" — nobody waits holding anything.
+func (e *entry) tryClaimDownload() claimResult {
+	state := e.downloadState.Load()
+	if state == nil {
+		return claimLocal
 	}
+	if state.claimed.CompareAndSwap(false, true) {
+		return claimWon
+	}
+	return claimLost
+}
+
+// waitForDownload blocks until the current downloadState resolves.
+// Called only AFTER the caller has finished processing its own claimed
+// downloads, so the wait can't participate in a Phase-1 cycle.
+//
+// Returns nil when the entry is fully local (download succeeded, or
+// was never virtual). Returns an error on context cancellation.
+//
+// On retry (downloader failed, state replaced): tries to CAS the new
+// state's claimed flag. If it wins, it flushes the single entry
+// inline via cb (typically a closure that acquires FlushSemaphore and
+// runs entry.flush). If it loses again, re-waits. This guarantees
+// forward progress even under failure-retry scenarios.
+func (e *entry) waitForDownload(ctx context.Context, cb func(*entry) error) error {
+	for {
+		state := e.downloadState.Load()
+		if state == nil {
+			return nil
+		}
+		select {
+		case <-state.done:
+			if e.downloadState.Load() == state {
+				// Terminal state: download succeeded.
+				return nil
+			}
+			// Superseded by a retry state. Try to claim the new one.
+			newState := e.downloadState.Load()
+			if newState != nil && newState.claimed.CompareAndSwap(false, true) {
+				// We're the new downloader. Flush this entry ourselves.
+				if err := cb(e); err != nil {
+					return err
+				}
+				return nil
+			}
+			// Lost CAS on the retry state; loop and wait for the
+			// new downloader.
+			continue
+		case <-ctx.Done():
+			return context.Cause(ctx)
+		}
+	}
+}
+
+// resetDownloadStateForRetry swaps a fresh downloadState into the entry
+// and closes the previous state's done channel. Waiters wake and retry
+// against the new pointer. Called when the current downloader fails
+// before actually writing the file (e.g., semaphore acquire error,
+// disk write error); see entry.flush's deferred handler.
+func (e *entry) resetDownloadStateForRetry() {
+	old := e.downloadState.Load()
+	if old == nil {
+		return
+	}
+	next := newDownloadState()
+	e.downloadState.Store(next)
+	close(old.done)
+}
+
+// markDownloadSuccess closes the current downloadState's done channel
+// without swapping, signaling to waiters that the download completed
+// and the entry is now ready to use locally.
+func (e *entry) markDownloadSuccess() {
+	state := e.downloadState.Load()
+	if state == nil {
+		return
+	}
+	close(state.done)
 }
 
 func (e *entry) String() string {
@@ -363,15 +499,11 @@ func (e *entry) flush(ctx context.Context, fname string, osfs *osfs.OSFS, timeou
 		if retErr != nil {
 			// flush failed, so may need to flush again.
 			clog.Warningf(ctx, "failed to flush %s: %v", fname, retErr)
-			select {
-			case e.lready <- true:
-			default:
-			}
+			e.resetDownloadStateForRetry()
 			return
 		}
 		// flush successfully completed.
-		// no need to flush again.
-		close(e.lready)
+		e.markDownloadSuccess()
 	}()
 
 	e.mu.Lock()

@@ -258,12 +258,12 @@ func lookupDeps(ctx context.Context, state *ninjautil.State, hashFS *hashfs.Hash
 		// the rule has no deps,depfile.
 		return "", nil, key, depState, ninjautil.ErrNoDepsLog
 	}
-	df := bpath.MaybeFromWD(ctx, depfile)
+	df := string(bpath.MaybeFromWD(ctx, depfile))
 	fi, err := hashFS.Stat(ctx, bpath.WorkspaceRoot, path.New(df))
 	if err != nil {
 		return "", nil, key, depState, fmt.Errorf("no depfile=%q to build target %q: %w", depfile, target, err)
 	}
-	ents, err := hashFS.Entries(ctx, bpath.WorkspaceRoot, []string{df})
+	ents, err := hashFS.Entries(ctx, bpath.WorkspaceRoot, []path.Path{path.Path(df)})
 	if err != nil || len(ents) == 0 {
 		return "", nil, key, depState, fmt.Errorf("failed to get entry for depfile=%q %d to build target %q: %w", depfile, len(ents), target, err)
 	}

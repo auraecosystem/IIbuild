@@ -47,8 +47,8 @@ type globals struct {
 	buildConfig *buildconfig.Config
 	stepConfig  *StepConfig
 
-	// node id -> string
-	targetPaths []string
+	// node id -> path.Path
+	targetPaths []path.Path
 
 	// deps path id -> *depsPath
 	depsPaths []atomic.Pointer[depsPath]
@@ -197,7 +197,7 @@ func Load(ctx context.Context, fname string, buildPath *build.Path) (*ninjautil.
 	started := time.Now()
 	state := ninjautil.NewState()
 	state.AddBinding("workspace_root", buildPath.WorkspaceRoot)
-	state.AddBinding("working_directory", buildPath.OutDir)
+	state.AddBinding("working_directory", string(buildPath.OutDir))
 	p := ninjautil.NewManifestParser(state)
 	err := p.Load(ctx, fname)
 	if err != nil {
@@ -222,7 +222,7 @@ func NewGraph(ctx context.Context, fname string, nstate *ninjautil.State, config
 			depsLog:        depsLog,
 			buildConfig:    config,
 			stepConfig:     stepConfig,
-			targetPaths:    make([]string, nstate.NumNodes()),
+			targetPaths:    make([]path.Path, nstate.NumNodes()),
 			depsPaths:      make([]atomic.Pointer[depsPath], depsLog.NumPaths()),
 			edgeRules:      make([]edgeRuleHolder, nstate.NumNodes()),
 			phony:          make(map[string]bool),
@@ -281,7 +281,7 @@ func (g *Graph) Reset(ctx context.Context) error {
 func (g *Graph) reset(ctx context.Context) {
 	g.visited = make(map[*ninjautil.Edge]*build.Edge)
 	g.globals.depsLog.Reset()
-	g.globals.targetPaths = make([]string, g.globals.nstate.NumNodes())
+	g.globals.targetPaths = make([]path.Path, g.globals.nstate.NumNodes())
 	g.globals.depsPaths = make([]atomic.Pointer[depsPath], g.globals.depsLog.NumPaths())
 	g.globals.edgeRules = make([]edgeRuleHolder, g.globals.nstate.NumNodes())
 	g.globals.phony = make(map[string]bool)
@@ -327,7 +327,7 @@ func (g *Graph) initGlobals(ctx context.Context) {
 		inputNodes := edge.Inputs()
 		inputs := make([]string, 0, len(inputNodes))
 		for _, n := range inputNodes {
-			inputs = append(inputs, g.globals.targetPath(n))
+			inputs = append(inputs, string(g.globals.targetPath(n)))
 		}
 		clog.Infof(ctx, "add %q (%q) in input_deps: %d", label, target, len(inputs))
 		g.globals.stepConfig.InputDeps[label] = inputs
@@ -485,17 +485,19 @@ func (g *Graph) TargetPath(ctx context.Context, target build.Target) (string, er
 	if !ok {
 		return "", fmt.Errorf("invalid target %v", target)
 	}
-	return g.globals.targetPath(node), nil
+	return string(g.globals.targetPath(node)), nil
 }
 
-func (g *globals) targetPath(node *ninjautil.Node) string {
+func (g *globals) targetPath(node *ninjautil.Node) path.Path {
 	p := g.targetPaths[node.ID()]
 	if p != "" {
 		return p
 	}
-	p = node.Path()
-	if !filepath.IsAbs(p) {
-		p = filepath.ToSlash(filepath.Join(g.path.OutDir, p))
+	np := node.Path()
+	if !filepath.IsAbs(np) {
+		p = g.path.OutDir.Join(np)
+	} else {
+		p = path.Path(np)
 	}
 	g.targetPaths[node.ID()] = p
 	return p
@@ -517,7 +519,7 @@ func (g *Graph) Edge(ctx context.Context, target build.Target, next build.StepDe
 		return v, build.ErrDuplicateStep
 	}
 	if edge.IsPhony() {
-		g.globals.phony[g.globals.targetPath(n)] = true
+		g.globals.phony[string(g.globals.targetPath(n))] = true
 	}
 	stepDef := g.newStepDef(ctx, edge, next)
 	edgeInputs := edge.TriggerInputs()
@@ -589,7 +591,7 @@ func (g *Graph) StepLimits(ctx context.Context) map[string]int {
 func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	started := time.Now()
 	var deads []string
-	dir := filepath.Join(g.globals.path.WorkspaceRoot, g.globals.path.OutDir)
+	dir := filepath.Join(g.globals.path.WorkspaceRoot, string(g.globals.path.OutDir))
 	genFiles := g.globals.hashFS.PreviouslyGeneratedFiles()
 	for _, genFile := range genFiles {
 		rel, err := filepath.Rel(dir, genFile)
@@ -615,7 +617,7 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	}
 	var err error
 	if len(deads) > 0 {
-		err = g.globals.hashFS.Flush(ctx, dir, deads)
+		err = g.globals.hashFS.Flush(ctx, dir, path.Paths(deads))
 	}
 	if err != nil {
 		clog.Warningf(ctx, "cleandead %d/%d %s: %v", len(deads), len(genFiles), time.Since(started), err)

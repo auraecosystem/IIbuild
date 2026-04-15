@@ -158,7 +158,6 @@ func resolveSymlinkPath(root, path, target string) string {
 			}
 		}
 	}
-	name = filepath.ToSlash(name)
 	relPath, err := filepath.Rel(root, name)
 	if err == nil && filepath.IsLocal(relPath) {
 		name = relPath

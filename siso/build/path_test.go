@@ -40,7 +40,7 @@ func TestPath_FromWD(t *testing.T) {
 		},
 	} {
 		got, err := path.FromWD(tc.in)
-		if err != nil || got != tc.want {
+		if err != nil || string(got) != tc.want {
 			t.Errorf("path.FromWD(%q)=%q, %v; want %q, nil", tc.in, got, err, tc.want)
 		}
 	}
@@ -80,7 +80,7 @@ func TestPath_FromWD_Windows(t *testing.T) {
 		},
 	} {
 		got, err := path.FromWD(tc.in)
-		if err != nil || got != tc.want {
+		if err != nil || string(got) != tc.want {
 			t.Errorf("path.FromWD(%q)=%q, %v; want %q, nil", tc.in, got, err, tc.want)
 		}
 	}

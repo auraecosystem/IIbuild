@@ -58,7 +58,7 @@ func (fsys *filesystem) update(ctx context.Context, fi *hashfs.FileInfo) {
 		fname := string(fi.Path())
 		fsys.forgetFile(fname)
 		base = filepath.Base(fname)
-		dname = filepath.ToSlash(filepath.Dir(fname))
+		dname = string(path.Path(fname).Dir())
 	} else {
 		dname = string(fi.Path())
 	}
@@ -67,7 +67,7 @@ func (fsys *filesystem) update(ctx context.Context, fi *hashfs.FileInfo) {
 		v, ok := fsys.dircache.Load(dname)
 		if !ok {
 			base = filepath.Base(dname)
-			dname = filepath.ToSlash(filepath.Dir(dname))
+			dname = string(path.Path(dname).Dir())
 			continue
 		}
 		dc := v.(*dircache)
@@ -77,7 +77,7 @@ func (fsys *filesystem) update(ctx context.Context, fi *hashfs.FileInfo) {
 			clog.Infof(ctx, "update race ReadDir&update %s", fi.Path())
 			fsys.dircache.Delete(dname)
 			base = filepath.Base(dname)
-			dname = filepath.ToSlash(filepath.Dir(dname))
+			dname = string(path.Path(dname).Dir())
 			continue
 		}
 		if dc.err != nil {
@@ -85,20 +85,20 @@ func (fsys *filesystem) update(ctx context.Context, fi *hashfs.FileInfo) {
 			clog.Infof(ctx, "update clear negative cache %s %v", fi.Path(), dc.err)
 			fsys.dircache.Delete(dname)
 			base = filepath.Base(dname)
-			dname = filepath.ToSlash(filepath.Dir(dname))
+			dname = string(path.Path(dname).Dir())
 			continue
 		}
 		if base != "" {
 			dc.m.LoadOrStore(base, true)
 		}
 		base = filepath.Base(dname)
-		dname = filepath.ToSlash(filepath.Dir(dname))
+		dname = string(path.Path(dname).Dir())
 	}
 	for !strings.HasSuffix(dname, "/") {
 		if fsys.markDirExists(dname) {
 			return
 		}
-		dname = filepath.ToSlash(filepath.Dir(dname))
+		dname = string(path.Path(dname).Dir())
 	}
 }
 
@@ -174,7 +174,7 @@ func (fsys *filesystem) ReadDir(ctx context.Context, workspaceRoot, dname string
 				if fsys.markDirExists(dname) {
 					break
 				}
-				dname = filepath.ToSlash(filepath.Dir(dname))
+				dname = string(path.Path(dname).Dir())
 			}
 			close(dc.ready)
 		}()

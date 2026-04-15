@@ -41,7 +41,7 @@ func (msvc depsMSVC) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.C
 	}
 	// set include dirs + sysroots to ToolInputs
 	// Inputs will be overridden by deps log data.
-	newCmd.ToolInputs = append(newCmd.ToolInputs, inputs...)
+	newCmd.ToolInputs = append(newCmd.ToolInputs, path.Paths(inputs)...)
 	return newCmd, nil
 }
 
@@ -51,22 +51,22 @@ func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.
 		return nil, err
 	}
 	for i := range params.Files {
-		params.Files[i] = b.path.MaybeFromWD(ctx, params.Files[i])
+		params.Files[i] = string(b.path.MaybeFromWD(ctx, params.Files[i]))
 	}
 	for i := range params.Dirs {
-		params.Dirs[i] = b.path.MaybeFromWD(ctx, params.Dirs[i])
+		params.Dirs[i] = string(b.path.MaybeFromWD(ctx, params.Dirs[i]))
 	}
 	for i := range params.QuoteDirs {
-		params.QuoteDirs[i] = b.path.MaybeFromWD(ctx, params.QuoteDirs[i])
+		params.QuoteDirs[i] = string(b.path.MaybeFromWD(ctx, params.QuoteDirs[i]))
 	}
 	for i := range params.Sysroots {
-		params.Sysroots[i] = b.path.MaybeFromWD(ctx, params.Sysroots[i])
+		params.Sysroots[i] = string(b.path.MaybeFromWD(ctx, params.Sysroots[i]))
 	}
 	var inputs []string
 	if len(params.Sources) == 0 {
 		// If ExtractScanDepsParams doesn't return Sources, such action uses inputs from ninja build file directly, as the action doesn't need include scanning.
 		// e.g. clang modules, rust and etc.
-		inputs = slices.Clone(cmd.Inputs)
+		inputs = path.Strings(cmd.Inputs)
 	}
 	// Include files detected by command line. i.e. sanitizer ignore lists.
 	// These would not be in depsfile, different from Sources.
@@ -134,25 +134,26 @@ func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]str
 	// cmd.Inputs may include unnecessary inputs that may break
 	// confirm no-op b/307834469
 	for _, in := range step.cmd.Inputs {
-		if !basenames[filepath.Base(in)] {
+		ins := string(in)
+		if !basenames[filepath.Base(ins)] {
 			// include basename matched files only.
 			// other files/dirs may add unnecessary deps
 			// and break no-op check.
 			continue
 		}
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(in))
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in)
 		if err == nil && fi.IsDir() {
 			// ignore directory input by `-I`
 			// even if the same base name
 			// (for libc++ headers, like `utility`).
 			continue
 		}
-		in = b.path.MaybeToWD(ctx, in)
-		if m[in] {
+		inwd := b.path.MaybeToWD(ctx, ins)
+		if m[inwd] {
 			continue
 		}
-		m[in] = true
-		deps = append(deps, in)
+		m[inwd] = true
+		deps = append(deps, inwd)
 	}
 
 	err := checkDeps(ctx, b, step, deps)
@@ -372,7 +373,7 @@ func (depsMSVC) scandepsByClang(ctx context.Context, b *Builder, step *Step) ([]
 	}
 	var inputs []string
 	for _, in := range ins {
-		inpath := b.path.MaybeFromWD(ctx, in)
+		inpath := string(b.path.MaybeFromWD(ctx, in))
 		_, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(inpath))
 		if err != nil {
 			clog.Warningf(ctx, "missing inputs? %s: %v", inpath, err)
@@ -388,7 +389,7 @@ func CreateScanDepsRequestMSVC(ctx context.Context, p *Path, params scandepspara
 	// externals stores non local paths.
 	var externals []string
 	canonicalize := func(s string) string {
-		s = p.MaybeFromWD(ctx, s)
+		s = string(p.MaybeFromWD(ctx, s))
 		if !filepath.IsLocal(s) {
 			externals = append(externals, s)
 		}

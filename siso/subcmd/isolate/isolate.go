@@ -362,7 +362,7 @@ func upload(ctx context.Context, workspaceRoot, outDir string, hashFS *hashfs.Ha
 		if strings.HasSuffix(pathname, ".pyc") {
 			continue
 		}
-		ents, err := hashFS.Entries(ctx, workspaceRoot, []string{pathname})
+		ents, err := hashFS.Entries(ctx, workspaceRoot, []path.Path{path.Path(pathname)})
 		if err != nil {
 			return digest.Digest{}, err
 		}

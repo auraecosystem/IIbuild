@@ -18,6 +18,7 @@ import (
 	log "github.com/golang/glog"
 
 	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -104,7 +105,7 @@ func (b *Builder) treeInput(ctx context.Context, dir, labelSuffix string, fixFn 
 		return merkletree.TreeEntry{}, err
 	}
 	return merkletree.TreeEntry{
-		Name:   dir,
+		Name:   path.Path(dir),
 		Digest: st.d,
 	}, nil
 }
@@ -136,7 +137,7 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 			rootDir = filepath.Join(b.path.WorkspaceRoot, dir)
 		}
 		clog.Infof(ctx, "tree init root dir: %q (%q %q)", rootDir, b.path.WorkspaceRoot, dir)
-		ents, err := b.hashFS.Entries(ctx, rootDir, inputs)
+		ents, err := b.hashFS.Entries(ctx, rootDir, path.Paths(inputs))
 		if err != nil {
 			clog.Warningf(ctx, "failed to get subtree entries %s: %v", dir, err)
 			st.err = err

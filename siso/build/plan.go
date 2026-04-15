@@ -640,7 +640,7 @@ func (s *scheduler) mark(ctx context.Context, graph Graph, target Target, next S
 	if err != nil {
 		var neededBy string
 		if next != nil && len(next.Outputs(ctx)) > 0 {
-			neededBy = s.path.MaybeToWD(ctx, next.Outputs(ctx)[0])
+			neededBy = s.path.MaybeToWD(ctx, string(next.Outputs(ctx)[0]))
 		}
 		return MissingSourceError{
 			Target:   s.path.MaybeToWD(ctx, fname),
@@ -894,11 +894,12 @@ func (p *plan) dump(ctx context.Context, graph Graph) {
 	}
 	for _, s := range steps {
 		for _, o := range s.def.Outputs(ctx) {
-			if !waits[o] {
+			os := string(o)
+			if !waits[os] {
 				clog.Infof(ctx, "step %s output:%s no trigger", s, o)
 				continue
 			}
-			delete(waits, o)
+			delete(waits, os)
 		}
 	}
 	outs := make([]string, 0, len(waits))
@@ -911,7 +912,7 @@ func (p *plan) dump(ctx context.Context, graph Graph) {
 }
 
 func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...string) []string {
-	rel, err := filepath.Rel(filepath.Join(sched.path.WorkspaceRoot, sched.path.OutDir), sched.path.WorkspaceRoot)
+	rel, err := filepath.Rel(filepath.Join(sched.path.WorkspaceRoot, string(sched.path.OutDir)), sched.path.WorkspaceRoot)
 	if err != nil {
 		clog.Warningf(ctx, "failed to get rel to workspace: %v", err)
 		return nil
@@ -925,7 +926,7 @@ func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...
 			continue
 		}
 		target := strings.TrimSuffix(arg, "^")
-		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, path.New(filepath.Join(sched.path.OutDir, target)))
+		_, err = sched.hashFS.Stat(ctx, sched.path.WorkspaceRoot, path.New(filepath.Join(string(sched.path.OutDir), target)))
 		if err == nil {
 			// just missing ^?
 			target := filepath.ToSlash(target) + "^"

@@ -8,6 +8,8 @@ import (
 	"context"
 	"crypto/sha256"
 	"io"
+
+	"go.chromium.org/build/siso/path"
 )
 
 // stepManifest is a manifest of a step.
@@ -28,8 +30,8 @@ type stepManifest struct {
 }
 
 func newStepManifest(ctx context.Context, stepDef StepDef) *stepManifest {
-	inputs := stepDef.TriggerInputs(ctx)
-	outputs := stepDef.Outputs(ctx)
+	inputs := path.Strings(stepDef.TriggerInputs(ctx))
+	outputs := path.Strings(stepDef.Outputs(ctx))
 	var extra []string
 	if sandbox := stepDef.Sandbox(); len(sandbox) > 0 {
 		extra = append(extra, "sandbox")

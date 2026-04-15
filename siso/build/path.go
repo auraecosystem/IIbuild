@@ -11,12 +11,13 @@ import (
 	"sync"
 
 	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/path"
 )
 
 // Path manages paths used by the build.
 type Path struct {
 	WorkspaceRoot string
-	OutDir        string // relative to WorkspaceRoot, use slashes
+	OutDir        path.Path // relative to WorkspaceRoot, use slashes
 
 	// Symbol table for seen paths.
 	intern symtab
@@ -28,7 +29,7 @@ type Path struct {
 func NewPath(workspaceRoot, outDir string) *Path {
 	return &Path{
 		WorkspaceRoot: workspaceRoot,
-		OutDir:        filepath.ToSlash(outDir),
+		OutDir:        path.New(outDir),
 	}
 }
 
@@ -37,82 +38,79 @@ func (p *Path) Check() error {
 	if !filepath.IsAbs(p.WorkspaceRoot) {
 		return fmt.Errorf("workspace root must be absolute path: %q", p.WorkspaceRoot)
 	}
-	if filepath.IsAbs(p.OutDir) {
+	if p.OutDir.IsAbs() {
 		return fmt.Errorf("output dir must be relative to workspace: %q", p.OutDir)
 	}
 	return nil
 }
 
 // Intern interns the path.
-func (p *Path) Intern(path string) string {
-	return p.intern.Intern(path)
+func (p *Path) Intern(s string) string {
+	return p.intern.Intern(s)
 }
 
 // MaybeFromWD attempts to convert output directory relative to workspace relative.
 // It logs an error and returns the path as-is if this fails.
-func (p *Path) MaybeFromWD(ctx context.Context, path string) string {
-	s, err := p.FromWD(path)
+func (p *Path) MaybeFromWD(ctx context.Context, s string) path.Path {
+	pp, err := p.FromWD(s)
 	if err != nil {
-		clog.Warningf(ctx, "Failed to get rel %s, %s: %v", p.WorkspaceRoot, path, err)
-		return path
+		clog.Warningf(ctx, "Failed to get rel %s, %s: %v", p.WorkspaceRoot, s, err)
+		return path.New(s)
 	}
-	return s
+	return pp
 }
 
 // FromWD converts from output directory relative to workspace relative,
 // slash-separated.
 // It keeps absolute path if it is outside of workspace.
-func (p *Path) FromWD(path string) (string, error) {
-	if path == "" {
+func (p *Path) FromWD(s string) (path.Path, error) {
+	if s == "" {
 		return "", nil
 	}
-	v, ok := p.m.Load(path)
+	v, ok := p.m.Load(s)
 	if ok {
-		return v.(string), nil
+		return v.(path.Path), nil
 	}
-	if filepath.IsAbs(path) {
-		rel, err := filepath.Rel(p.WorkspaceRoot, path)
+	if filepath.IsAbs(s) {
+		rel, err := filepath.Rel(p.WorkspaceRoot, s)
 		if err != nil {
 			return "", err
 		}
 		if !filepath.IsLocal(rel) {
 			// use abs path for outside of workspace
-			return path, nil
+			return path.New(s), nil
 		}
-		rel = filepath.ToSlash(rel)
-		rel = p.intern.Intern(rel)
-		v, _ = p.m.LoadOrStore(path, rel)
-		return v.(string), nil
+		pp := path.Path(p.intern.Intern(filepath.ToSlash(rel)))
+		v, _ = p.m.LoadOrStore(s, pp)
+		return v.(path.Path), nil
 	}
-	s := filepath.ToSlash(filepath.Join(p.OutDir, path))
-	s = p.intern.Intern(s)
-	v, _ = p.m.LoadOrStore(path, s)
-	return v.(string), nil
+	pp := path.Path(p.intern.Intern(string(p.OutDir.Join(s))))
+	v, _ = p.m.LoadOrStore(s, pp)
+	return v.(path.Path), nil
 }
 
 // MaybeToWD converts from workspace relative to output directory
 // relative, slash-separated. It keeps absolute path as is.
 // It logs an error and returns the path as-is if this fails.
-func (p *Path) MaybeToWD(ctx context.Context, path string) string {
-	if path == "" {
+func (p *Path) MaybeToWD(ctx context.Context, s string) string {
+	if s == "" {
 		return ""
 	}
-	if filepath.IsAbs(path) {
-		return path
+	if filepath.IsAbs(s) {
+		return s
 	}
-	rel, err := filepath.Rel(p.OutDir, path)
+	rel, err := filepath.Rel(string(p.OutDir), s)
 	if err != nil {
-		clog.Warningf(ctx, "Failed to get rel %s, %s: %v", p.OutDir, path, err)
-		return path
+		clog.Warningf(ctx, "Failed to get rel %s, %s: %v", p.OutDir, s, err)
+		return s
 	}
-	rel = filepath.ToSlash(rel)
-	return rel
+	return string(path.New(rel))
 }
 
 // AbsFromWD converts cwd relative to absolute path.
-func (p *Path) AbsFromWD(path string) string {
-	if filepath.IsAbs(path) {
-		return path
+func (p *Path) AbsFromWD(s string) string {
+	if filepath.IsAbs(s) {
+		return s
 	}
-	return filepath.Join(p.WorkspaceRoot, p.OutDir, path)
+	return filepath.Join(p.WorkspaceRoot, string(p.OutDir), s)
 }

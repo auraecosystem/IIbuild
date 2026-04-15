@@ -158,13 +158,13 @@ func starActionsFix(thread *starlark.Thread, fn *starlark.Builtin, args starlark
 		}
 	}
 	if inputsValue != nil {
-		c.cmd.Inputs = uniqueList(inputs)
+		c.cmd.Inputs = path.Paths(uniqueList(inputs))
 	}
 	if toolInputsValue != nil {
-		c.cmd.ToolInputs = uniqueList(toolInputs)
+		c.cmd.ToolInputs = path.Paths(uniqueList(toolInputs))
 	}
 	if outputsValue != nil {
-		c.cmd.Outputs = uniqueList(outputs)
+		c.cmd.Outputs = path.Paths(uniqueList(outputs))
 	}
 	if auxiliaryLogOutputFilesValue != nil {
 		c.cmd.AuxiliaryLogOutputFiles = uniqueList(auxiliaryLogOutputFiles)
@@ -243,7 +243,7 @@ func starActionsCopy(thread *starlark.Thread, fn *starlark.Builtin, args starlar
 		var files []string
 		files, err = actionsCopyRecursively(c.ctx, c.cmd, src, dst, time.Now(), c.cmd.CmdHash, c.cmd.EdgeHash, ignoreMissingIntermediates)
 		if err == nil && len(files) > 0 {
-			err = c.cmd.HashFS.Flush(c.ctx, c.cmd.WorkspaceRoot, files)
+			err = c.cmd.HashFS.Flush(c.ctx, c.cmd.WorkspaceRoot, path.Paths(files))
 		}
 	} else {
 		err = c.cmd.HashFS.Copy(c.ctx, c.cmd.WorkspaceRoot, path.New(src), path.New(dst), time.Now(), c.cmd.CmdHash, c.cmd.EdgeHash)

@@ -70,8 +70,8 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 
 	oldlen := len(step.cmd.Inputs)
 	expanded := step.def.ExpandedInputs(ctx)
-	inputs := make([]string, 0, oldlen+len(expanded))
-	seen := make(map[string]bool)
+	inputs := make([]path.Path, 0, oldlen+len(expanded))
+	seen := make(map[path.Path]bool)
 	for _, in := range step.cmd.Inputs {
 		if seen[in] {
 			continue
@@ -79,16 +79,17 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 		seen[in] = true
 		// labels are expanded in expanded,
 		// so no need to preserve it in inputs.
-		if strings.Contains(in, ":") {
-			if runtime.GOOS == "windows" && filepath.IsAbs(in) {
-				if strings.Contains(in[2:], ":") {
+		ins := string(in)
+		if strings.Contains(ins, ":") {
+			if runtime.GOOS == "windows" && filepath.IsAbs(ins) {
+				if strings.Contains(ins[2:], ":") {
 					continue
 				}
 			} else {
 				continue
 			}
 		}
-		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(in)); err != nil {
+		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil {
 			clog.Warningf(ctx, "deps stat error %s: %v", in, err)
 			continue
 		}
@@ -99,15 +100,14 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 			continue
 		}
 		seen[in] = true
-		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(in)); err != nil {
+		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil {
 			clog.Warningf(ctx, "deps stat error %s: %v", in, err)
 			continue
 		}
 		inputs = append(inputs, in)
 	}
 	clog.Infof(ctx, "deps expands %d -> %d", len(step.cmd.Inputs), len(inputs))
-	step.cmd.Inputs = make([]string, len(inputs))
-	copy(step.cmd.Inputs, inputs)
+	step.cmd.Inputs = inputs
 }
 
 // depsFixCmd checks the purity of the command by checking step inputs and deps.
@@ -131,10 +131,10 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 	ds, found := depsProcessors[step.cmd.Deps]
 	if found {
 		start := time.Now()
-		stepInputs := step.def.DepsBaseInputs(ctx, step.cmd.ToolInputs)
+		baseInputs := step.def.DepsBaseInputs(ctx, step.cmd.ToolInputs)
 		depsIns, err := ds.DepsCmd(ctx, b, step)
-		depsIns = step.def.ExpandedCaseSensitives(ctx, depsIns)
-		inputs := uniqueFiles(stepInputs, depsIns)
+		depsInPaths := path.Paths(step.def.ExpandedCaseSensitives(ctx, depsIns))
+		inputs := uniquePathFiles(baseInputs, depsInPaths)
 		clog.Infof(ctx, "%s-deps %d %s: %v", step.cmd.Deps, len(inputs), time.Since(start), err)
 		if err != nil {
 			return err
@@ -175,7 +175,7 @@ func checkDepsExist(ctx context.Context, b *Builder, depsIns []string) error {
 	defer span.Close(nil)
 
 	span.SetAttr("deps-inputs", len(depsIns))
-	entries, err := b.hashFS.Entries(ctx, b.path.WorkspaceRoot, depsIns)
+	entries, err := b.hashFS.Entries(ctx, b.path.WorkspaceRoot, path.Paths(depsIns))
 	if err != nil {
 		return fmt.Errorf("failed to get entries: %w", err)
 	}
@@ -190,7 +190,7 @@ func checkDepsExist(ctx context.Context, b *Builder, depsIns []string) error {
 
 func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
 	// need to write depfile on disk even if output_local_strategy skips downloading. b/355099718
-	err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, []string{string(step.cmd.Depfile)})
+	err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, []path.Path{step.cmd.Depfile})
 	if err != nil {
 		return fmt.Errorf("failed to fetch depfile %q: %w", step.cmd.Depfile, err)
 	}
@@ -232,20 +232,20 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 			continue
 		}
 		// all dep (== inputs) should exist just after step ran.
-		input := b.path.MaybeFromWD(ctx, dep)
+		input := string(b.path.MaybeFromWD(ctx, dep))
 		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(input))
 		if errors.Is(err, fs.ErrNotExist) {
 			// file may be read by handler and not found
 			// and generated after that (e.g. gn_logs.txt)
 			// forget and check again.
-			b.hashFS.Forget(ctx, b.path.WorkspaceRoot, []string{input})
+			b.hashFS.Forget(ctx, b.path.WorkspaceRoot, []path.Path{path.Path(input)})
 			fi, err = b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(input))
 		}
 		if err != nil {
 			return fmt.Errorf("deps input %q not exist: %w", dep, err)
 		}
 		// input should not be output.
-		if slices.Contains(step.cmd.Outputs, input) {
+		if slices.Contains(step.cmd.Outputs, path.Path(input)) {
 			return fmt.Errorf("deps input %q is output", dep)
 		}
 		if len(fi.CmdHash()) == 0 {

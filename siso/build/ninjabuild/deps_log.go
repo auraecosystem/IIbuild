@@ -66,7 +66,7 @@ type DepsLogKey struct {
 // checkDepsLogState checks deps log state by its output file.
 // TODO(b/374196367): use digest for validity of output.
 func checkDepsLogState(ctx context.Context, hashFS *hashfs.HashFS, bpath *build.Path, key DepsLogKey) (DepsLogState, error) {
-	fname := bpath.MaybeFromWD(ctx, key.Target)
+	fname := string(bpath.MaybeFromWD(ctx, key.Target))
 	fi, err := hashFS.Stat(ctx, bpath.WorkspaceRoot, path.New(fname))
 	if err != nil {
 		return DepsLogStale, fmt.Errorf("not found deps output %q: %v", key.Target, err)
@@ -75,7 +75,7 @@ func checkDepsLogState(ctx context.Context, hashFS *hashfs.HashFS, bpath *build.
 		return DepsLogValid, nil
 	}
 	if !key.Digest.IsZero() {
-		ents, err := hashFS.Entries(ctx, bpath.WorkspaceRoot, []string{fname})
+		ents, err := hashFS.Entries(ctx, bpath.WorkspaceRoot, []path.Path{path.Path(fname)})
 		if err != nil || len(ents) == 0 {
 			return DepsLogStale, fmt.Errorf("output %q entry error %v: ents=%d %v", key.Target, key.Digest, len(ents), err)
 		}

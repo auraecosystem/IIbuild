@@ -16,6 +16,24 @@
       "message": "better to land this before racing ?",
       "revId": "31e5726926efd1d17488b107e6cc29eedf83826b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e7ef7ada_a3e4ade5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-15T05:54:20Z",
+      "side": 1,
+      "message": "OK, I swapped the two commits.",
+      "parentUuid": "70abd3ad_951fb6f8",
+      "revId": "31e5726926efd1d17488b107e6cc29eedf83826b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

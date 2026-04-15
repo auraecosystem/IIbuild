@@ -16,6 +16,29 @@
       "message": "PTAL",
       "revId": "1741080a3d62b31cfb2d54b7ac4d8f8ec435aa00",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e2c0cf6b_b976971d",
+        "filename": "siso/build/path.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-15T05:47:44Z",
+      "side": 1,
+      "message": "MaybeFromRelative?",
+      "range": {
+        "startLine": 51,
+        "startChar": 3,
+        "endLine": 51,
+        "endChar": 14
+      },
+      "revId": "1741080a3d62b31cfb2d54b7ac4d8f8ec435aa00",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

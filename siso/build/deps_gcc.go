@@ -232,7 +232,10 @@ func (depsGCC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string, 
 			clog.Infof(ctx, "scandeps req=%s", buf)
 		}
 		started := time.Now()
-		ins, err = b.scanDeps.Scan(ctx, workspaceRoot, req)
+		scanResults, err := b.scanDeps.Scan(ctx, workspaceRoot, req)
+		if err == nil {
+			ins = path.Strings(scanResults)
+		}
 		if bool(log.V(1)) || debug {
 			clog.Infof(ctx, "scandeps %d %s: %v", len(ins), time.Since(started), err)
 		}
@@ -303,34 +306,30 @@ func CreateScanDepsRequestGCC(ctx context.Context, p *Path, params scandepsparam
 	// externals stores non local paths.
 	// usually error, but can be used for scandeps for cros chroot case.
 	var externals []string
-	canonicalize := func(s string) string {
-		s = string(p.MaybeFromWD(ctx, s))
-		if !filepath.IsLocal(s) {
-			externals = append(externals, s)
+	canonicalize := func(s string) path.Path {
+		pp := p.MaybeFromWD(ctx, s)
+		if !filepath.IsLocal(string(pp)) {
+			externals = append(externals, string(pp))
 		}
-		return s
+		return pp
 	}
-	for i, s := range params.Sources {
-		params.Sources[i] = canonicalize(s)
+	canonicalizeAll := func(ss []string) []path.Path {
+		ps := make([]path.Path, len(ss))
+		for i, s := range ss {
+			ps[i] = canonicalize(s)
+		}
+		return ps
 	}
-	for i, s := range params.Includes {
-		params.Includes[i] = canonicalize(s)
-	}
+	sources := canonicalizeAll(params.Sources)
+	includes := canonicalizeAll(params.Includes)
+	// Also canonicalize Files for the caller (used outside the Request).
 	for i, s := range params.Files {
-		params.Files[i] = canonicalize(s)
+		params.Files[i] = string(canonicalize(s))
 	}
-	for i, s := range params.Dirs {
-		params.Dirs[i] = canonicalize(s)
-	}
-	for i, s := range params.QuoteDirs {
-		params.QuoteDirs[i] = canonicalize(s)
-	}
-	for i, s := range params.Frameworks {
-		params.Frameworks[i] = canonicalize(s)
-	}
-	for i, s := range params.Sysroots {
-		params.Sysroots[i] = canonicalize(s)
-	}
+	dirs := canonicalizeAll(params.Dirs)
+	quoteDirs := canonicalizeAll(params.QuoteDirs)
+	frameworks := canonicalizeAll(params.Frameworks)
+	sysroots := canonicalizeAll(params.Sysroots)
 
 	workspaceRoot := p.WorkspaceRoot
 	if len(externals) > 0 && !allowExternals {
@@ -355,40 +354,33 @@ func CreateScanDepsRequestGCC(ctx context.Context, p *Path, params scandepsparam
 		//  workspaceRoot: /
 		//     path:  usr/include
 		workspaceRoot = "/"
-		rebaseToSystemRoot := func(s string) string {
-			return filepath.Join(p.WorkspaceRoot, s)[1:]
+		rebaseToSystemRoot := func(pp path.Path) path.Path {
+			return path.FromClean(filepath.Join(p.WorkspaceRoot, string(pp))[1:])
 		}
-		for i, s := range params.Sources {
-			params.Sources[i] = rebaseToSystemRoot(s)
+		rebaseAll := func(ps []path.Path) {
+			for i, pp := range ps {
+				ps[i] = rebaseToSystemRoot(pp)
+			}
 		}
-		for i, s := range params.Includes {
-			params.Includes[i] = rebaseToSystemRoot(s)
-		}
+		rebaseAll(sources)
+		rebaseAll(includes)
 		for i, s := range params.Files {
-			params.Files[i] = rebaseToSystemRoot(s)
+			params.Files[i] = string(rebaseToSystemRoot(path.FromClean(s)))
 		}
-		for i, s := range params.Dirs {
-			params.Dirs[i] = rebaseToSystemRoot(s)
-		}
-		for i, s := range params.QuoteDirs {
-			params.QuoteDirs[i] = rebaseToSystemRoot(s)
-		}
-		for i, s := range params.Frameworks {
-			params.Frameworks[i] = rebaseToSystemRoot(s)
-		}
-		for i, s := range params.Sysroots {
-			params.Sysroots[i] = rebaseToSystemRoot(s)
-		}
+		rebaseAll(dirs)
+		rebaseAll(quoteDirs)
+		rebaseAll(frameworks)
+		rebaseAll(sysroots)
 	}
 
 	req := scandeps.Request{
 		Defines:    params.Defines,
-		Sources:    params.Sources,
-		Includes:   params.Includes,
-		Dirs:       params.Dirs,
-		QuoteDirs:  params.QuoteDirs,
-		Frameworks: params.Frameworks,
-		Sysroots:   params.Sysroots,
+		Sources:    sources,
+		Includes:   includes,
+		Dirs:       dirs,
+		QuoteDirs:  quoteDirs,
+		Frameworks: frameworks,
+		Sysroots:   sysroots,
 		Timeout:    timeout,
 	}
 	return req, workspaceRoot, nil

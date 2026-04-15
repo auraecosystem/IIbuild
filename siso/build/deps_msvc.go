@@ -243,7 +243,10 @@ func (depsMSVC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string,
 			clog.Infof(ctx, "scandeps req=%#v", req)
 		}
 		started := time.Now()
-		ins, err = b.scanDeps.Scan(ctx, b.path.WorkspaceRoot, req)
+		scanResults, err := b.scanDeps.Scan(ctx, b.path.WorkspaceRoot, req)
+		if err == nil {
+			ins = path.Strings(scanResults)
+		}
 		if log.V(1) {
 			clog.Infof(ctx, "scandeps %d %s: %v", len(ins), time.Since(started), err)
 		}
@@ -388,30 +391,31 @@ func (depsMSVC) scandepsByClang(ctx context.Context, b *Builder, step *Step) ([]
 func CreateScanDepsRequestMSVC(ctx context.Context, p *Path, params scandepsparams.ScanDepsParams, platform map[string]string, allowExternals bool, timeout time.Duration) (scandeps.Request, error) {
 	// externals stores non local paths.
 	var externals []string
-	canonicalize := func(s string) string {
-		s = string(p.MaybeFromWD(ctx, s))
-		if !filepath.IsLocal(s) {
-			externals = append(externals, s)
+	canonicalize := func(s string) path.Path {
+		pp := p.MaybeFromWD(ctx, s)
+		if !filepath.IsLocal(string(pp)) {
+			externals = append(externals, string(pp))
 		}
-		return s
+		return pp
 	}
-	for i, s := range params.Sources {
-		params.Sources[i] = canonicalize(s)
+	canonicalizeAll := func(ss []string) []path.Path {
+		ps := make([]path.Path, len(ss))
+		for i, s := range ss {
+			ps[i] = canonicalize(s)
+		}
+		return ps
 	}
+	sources := canonicalizeAll(params.Sources)
 	// no need to canonicalize path for Includes.
 	// it should be used as is for `#include "pathname.h"`
+	includes := path.Paths(params.Includes)
+	// Also canonicalize Files for the caller (used outside the Request).
 	for i, s := range params.Files {
-		params.Files[i] = canonicalize(s)
+		params.Files[i] = string(canonicalize(s))
 	}
-	for i, s := range params.Dirs {
-		params.Dirs[i] = canonicalize(s)
-	}
-	for i, s := range params.QuoteDirs {
-		params.QuoteDirs[i] = canonicalize(s)
-	}
-	for i, s := range params.Sysroots {
-		params.Sysroots[i] = canonicalize(s)
-	}
+	dirs := canonicalizeAll(params.Dirs)
+	quoteDirs := canonicalizeAll(params.QuoteDirs)
+	sysroots := canonicalizeAll(params.Sysroots)
 
 	if len(externals) > 0 && !allowExternals {
 		v := externals[:min(len(externals), 5)]
@@ -419,11 +423,11 @@ func CreateScanDepsRequestMSVC(ctx context.Context, p *Path, params scandepspara
 	}
 	req := scandeps.Request{
 		Defines:   params.Defines,
-		Sources:   params.Sources,
-		Includes:  params.Includes,
-		Dirs:      params.Dirs,
-		QuoteDirs: params.QuoteDirs,
-		Sysroots:  params.Sysroots,
+		Sources:   sources,
+		Includes:  includes,
+		Dirs:      dirs,
+		QuoteDirs: quoteDirs,
+		Sysroots:  sysroots,
 		Timeout:   timeout,
 	}
 	return req, nil

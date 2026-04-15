@@ -188,17 +188,23 @@ func (p Path) OSPath() string {
 }
 
 // JoinRoot joins an OS-native root directory with a slash-separated
-// relative path. The result is a Path (forward-slash-separated).
+// relative path. The result is a Path (forward-slash-separated) and
+// cleaned (no duplicate slashes, no "." or ".." segments).
 //
 // This replaces the common pattern:
 //
 //	filepath.ToSlash(filepath.Join(root, fname))
+//
+// Note: rel may contain "//" or other un-cleaned segments when it
+// comes from untrusted sources (e.g. include directives in generated
+// source files that have a trailing-slash bug). Callers rely on
+// JoinRoot to normalize these so downstream directory lookups match.
 func JoinRoot(root string, rel Path) Path {
 	if rel.IsAbs() {
 		return rel
 	}
 	if root == "" {
-		return rel
+		return New(string(rel))
 	}
 	if rel == "" {
 		return New(root)
@@ -215,12 +221,7 @@ func JoinRoot(root string, rel Path) Path {
 		} else {
 			s = r + "/" + string(rel)
 		}
-		// Clean when rel starts with ".", it could be ".." which
-		// collapses into root, or "." which is a no-op.
-		if rel[0] == '.' {
-			return Path(stdpath.Clean(s))
-		}
-		return Path(s)
+		return Path(stdpath.Clean(s))
 	}
 	// On Windows, normalize the root's backslashes.
 	return New(filepath.Join(root, string(rel)))

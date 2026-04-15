@@ -407,34 +407,24 @@ func (a *ideAnalyzer) analyzeCPP(ctx context.Context, edge *ninjautil.Edge, resu
 		}
 		return result, nil
 	}
-	for i := range params.Sources {
-		params.Sources[i] = string(a.path.MaybeFromWD(ctx, params.Sources[i]))
+	canonicalizeAll := func(ss []string) []sisopath.Path {
+		ps := make([]sisopath.Path, len(ss))
+		for i, s := range ss {
+			ps[i] = a.path.MaybeFromWD(ctx, s)
+		}
+		return ps
 	}
-	// no need to canonicalize path for Includes.
-	// it should be used as is for `#include "pathname.h"`
 	for i := range params.Files {
 		params.Files[i] = string(a.path.MaybeFromWD(ctx, params.Files[i]))
 	}
-	for i := range params.Dirs {
-		params.Dirs[i] = string(a.path.MaybeFromWD(ctx, params.Dirs[i]))
-	}
-	for i := range params.QuoteDirs {
-		params.QuoteDirs[i] = string(a.path.MaybeFromWD(ctx, params.QuoteDirs[i]))
-	}
-	for i := range params.Frameworks {
-		params.Frameworks[i] = string(a.path.MaybeFromWD(ctx, params.Frameworks[i]))
-	}
-	for i := range params.Sysroots {
-		params.Sysroots[i] = string(a.path.MaybeFromWD(ctx, params.Sysroots[i]))
-	}
 	req := scandeps.Request{
 		Defines:    params.Defines,
-		Sources:    params.Sources,
-		Includes:   params.Includes,
-		Dirs:       params.Dirs,
-		QuoteDirs:  params.QuoteDirs,
-		Frameworks: params.Frameworks,
-		Sysroots:   params.Sysroots,
+		Sources:    canonicalizeAll(params.Sources),
+		Includes:   sisopath.Paths(params.Includes),
+		Dirs:       canonicalizeAll(params.Dirs),
+		QuoteDirs:  canonicalizeAll(params.QuoteDirs),
+		Frameworks: canonicalizeAll(params.Frameworks),
+		Sysroots:   canonicalizeAll(params.Sysroots),
 	}
 	started := time.Now()
 	clog.Infof(ctx, "scandeps %#v", req)
@@ -451,7 +441,7 @@ func (a *ideAnalyzer) analyzeCPP(ctx context.Context, edge *ninjautil.Edge, resu
 	started = time.Now()
 
 	for _, inc := range incs {
-		incTarget := a.path.MaybeToWD(ctx, sisopath.FromClean(inc))
+		incTarget := a.path.MaybeToWD(ctx, inc)
 		node, ok := a.state.LookupNodeByPath(incTarget)
 		if !ok {
 			clog.Infof(ctx, "not in build graph: %s", incTarget)

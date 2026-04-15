@@ -8,7 +8,6 @@ import (
 	"context"
 	"fmt"
 	"hash/maphash"
-	"path/filepath"
 	"strings"
 	"sync"
 
@@ -52,22 +51,22 @@ func (fsys *filesystem) update(ctx context.Context, fi *hashfs.FileInfo) {
 	if log.V(1) {
 		clog.Infof(ctx, "update %s dir:%t", fi.Path(), fi.IsDir())
 	}
-	var dname string
+	var dname path.Path
 	var base string
 	if !fi.IsDir() {
-		fname := string(fi.Path())
+		fname := fi.Path()
 		fsys.forgetFile(fname)
-		base = filepath.Base(fname)
-		dname = string(path.Path(fname).Dir())
+		base = string(fname.Base())
+		dname = fname.Dir()
 	} else {
-		dname = string(fi.Path())
+		dname = fi.Path()
 	}
 	// fix dircache
-	for dname := dname; !strings.HasSuffix(dname, "/"); {
+	for dname := dname; !strings.HasSuffix(string(dname), "/"); {
 		v, ok := fsys.dircache.Load(dname)
 		if !ok {
-			base = filepath.Base(dname)
-			dname = string(path.Path(dname).Dir())
+			base = string(dname.Base())
+			dname = dname.Dir()
 			continue
 		}
 		dc := v.(*dircache)
@@ -76,34 +75,34 @@ func (fsys *filesystem) update(ctx context.Context, fi *hashfs.FileInfo) {
 		default:
 			clog.Infof(ctx, "update race ReadDir&update %s", fi.Path())
 			fsys.dircache.Delete(dname)
-			base = filepath.Base(dname)
-			dname = string(path.Path(dname).Dir())
+			base = string(dname.Base())
+			dname = dname.Dir()
 			continue
 		}
 		if dc.err != nil {
 			// negative cache?
 			clog.Infof(ctx, "update clear negative cache %s %v", fi.Path(), dc.err)
 			fsys.dircache.Delete(dname)
-			base = filepath.Base(dname)
-			dname = string(path.Path(dname).Dir())
+			base = string(dname.Base())
+			dname = dname.Dir()
 			continue
 		}
 		if base != "" {
 			dc.m.LoadOrStore(base, true)
 		}
-		base = filepath.Base(dname)
-		dname = string(path.Path(dname).Dir())
+		base = string(dname.Base())
+		dname = dname.Dir()
 	}
-	for !strings.HasSuffix(dname, "/") {
+	for !strings.HasSuffix(string(dname), "/") {
 		if fsys.markDirExists(dname) {
 			return
 		}
-		dname = string(path.Path(dname).Dir())
+		dname = dname.Dir()
 	}
 }
 
-func (fsys *filesystem) forgetFile(fname string) {
-	base := filepath.Base(fname)
+func (fsys *filesystem) forgetFile(fname path.Path) {
+	base := string(fname.Base())
 	v, ok := fsys.files.Load(base)
 	if ok {
 		m := v.(*sync.Map)
@@ -111,8 +110,8 @@ func (fsys *filesystem) forgetFile(fname string) {
 	}
 }
 
-func (fsys *filesystem) markDirExists(dname string) bool {
-	v, _ := fsys.dirs.LoadOrStore(filepath.Base(dname), new(sync.Map))
+func (fsys *filesystem) markDirExists(dname path.Path) bool {
+	v, _ := fsys.dirs.LoadOrStore(string(dname.Base()), new(sync.Map))
 	m := v.(*sync.Map)
 	v, ok := m.Load(dname)
 	if !ok {
@@ -127,8 +126,8 @@ func (fsys *filesystem) markDirExists(dname string) bool {
 	return false
 }
 
-func (fsys *filesystem) ReadDir(ctx context.Context, workspaceRoot, dname string) (*sync.Map, []string, error) {
-	fullpath := string(path.JoinRoot(workspaceRoot, path.Path(dname)))
+func (fsys *filesystem) ReadDir(ctx context.Context, workspaceRoot string, dname path.Path) (*sync.Map, []string, error) {
+	fullpath := path.JoinRoot(workspaceRoot, dname)
 
 	// To avoid allocation of `dircache` in LoadOrStore, call Load first here.
 	dv, loaded := fsys.dircache.Load(fullpath)
@@ -148,12 +147,12 @@ func (fsys *filesystem) ReadDir(ctx context.Context, workspaceRoot, dname string
 			var visited []string
 			var err error
 			hfsys := fsys.hashfs.FileSystem(ctx, workspaceRoot)
-			fi, err := hfsys.Stat(dname)
+			fi, err := hfsys.Stat(string(dname))
 			if err == nil {
 				if len(hfsys.Visited(fi)) > 1 {
-					visited = hfsys.ExpandSymlinks(dname)
+					visited = hfsys.ExpandSymlinks(string(dname))
 				}
-				des, err := hfsys.ReadDir(dname)
+				des, err := hfsys.ReadDir(string(dname))
 				if err == nil {
 					dents = make([]hashfs.DirEntry, 0, len(des))
 					for _, de := range des {
@@ -169,12 +168,12 @@ func (fsys *filesystem) ReadDir(ctx context.Context, workspaceRoot, dname string
 				}
 				dc.m.Store(fsys.pathIntern(de.Name()), true)
 			}
-			dname = fullpath
-			for !strings.HasSuffix(dname, "/") {
-				if fsys.markDirExists(dname) {
+			walkName := fullpath
+			for !strings.HasSuffix(string(walkName), "/") {
+				if fsys.markDirExists(walkName) {
 					break
 				}
-				dname = string(path.Path(dname).Dir())
+				walkName = walkName.Dir()
 			}
 			close(dc.ready)
 		}()
@@ -203,11 +202,11 @@ func (fsys *filesystem) pathIntern(v string) string {
 	return vv.(string)
 }
 
-func (fsys *filesystem) getDir(workspaceRoot, dname string) (exist, ok bool) {
-	base := filepath.Base(dname)
+func (fsys *filesystem) getDir(workspaceRoot string, dname path.Path) (exist, ok bool) {
+	base := string(dname.Base())
 	v, _ := fsys.dirs.LoadOrStore(base, new(sync.Map))
 	m := v.(*sync.Map)
-	v, ok = m.Load(string(path.JoinRoot(workspaceRoot, path.Path(dname))))
+	v, ok = m.Load(path.JoinRoot(workspaceRoot, dname))
 	if !ok {
 		return false, false
 	}
@@ -215,19 +214,19 @@ func (fsys *filesystem) getDir(workspaceRoot, dname string) (exist, ok bool) {
 	return exist, true
 }
 
-func (fsys *filesystem) setDir(workspaceRoot, dname string, exist bool) {
-	v, _ := fsys.dirs.LoadOrStore(filepath.Base(dname), new(sync.Map))
+func (fsys *filesystem) setDir(workspaceRoot string, dname path.Path, exist bool) {
+	v, _ := fsys.dirs.LoadOrStore(string(dname.Base()), new(sync.Map))
 	m := v.(*sync.Map)
-	m.Store(string(path.JoinRoot(workspaceRoot, path.Path(dname))), exist)
+	m.Store(path.JoinRoot(workspaceRoot, dname), exist)
 }
 
-func (fsys *filesystem) getFile(workspaceRoot, fname string) (*scanResult, bool) {
-	v, ok := fsys.files.Load(filepath.Base(fname))
+func (fsys *filesystem) getFile(workspaceRoot string, fname path.Path) (*scanResult, bool) {
+	v, ok := fsys.files.Load(string(fname.Base()))
 	if !ok {
 		return nil, false
 	}
 	m := v.(*sync.Map)
-	v, ok = m.Load(string(path.JoinRoot(workspaceRoot, path.Path(fname))))
+	v, ok = m.Load(path.JoinRoot(workspaceRoot, fname))
 	if !ok {
 		return nil, false
 	}
@@ -235,10 +234,10 @@ func (fsys *filesystem) getFile(workspaceRoot, fname string) (*scanResult, bool)
 	return sr, true
 }
 
-func (fsys *filesystem) setFile(workspaceRoot, fname string, sr *scanResult) {
-	v, _ := fsys.files.LoadOrStore(filepath.Base(fname), new(sync.Map))
+func (fsys *filesystem) setFile(workspaceRoot string, fname path.Path, sr *scanResult) {
+	v, _ := fsys.files.LoadOrStore(string(fname.Base()), new(sync.Map))
 	m := v.(*sync.Map)
-	m.Store(string(path.JoinRoot(workspaceRoot, path.Path(fname))), sr)
+	m.Store(path.JoinRoot(workspaceRoot, fname), sr)
 }
 
 type hmapresult struct {
@@ -253,9 +252,9 @@ type hmapresult struct {
 
 // getHmap returns hmap and success flag.
 // If the same hamp has been computed, the results are returned from cache.
-func (fsys *filesystem) getHmap(ctx context.Context, workspaceRoot, fname string) (map[string]string, bool) {
+func (fsys *filesystem) getHmap(ctx context.Context, workspaceRoot string, fname path.Path) (map[string]string, bool) {
 	clog.Infof(ctx, "check hmap %s", fname)
-	v, _ := fsys.hmaps.LoadOrStore(string(path.JoinRoot(workspaceRoot, path.Path(fname))), new(hmapresult))
+	v, _ := fsys.hmaps.LoadOrStore(path.JoinRoot(workspaceRoot, fname), new(hmapresult))
 	hr := v.(*hmapresult)
 	hr.mu.Lock()
 	defer hr.mu.Unlock()
@@ -264,7 +263,7 @@ func (fsys *filesystem) getHmap(ctx context.Context, workspaceRoot, fname string
 		clog.Infof(ctx, "check hmap %s: reuse ok=%t", fname, hr.ok)
 		return hr.m, hr.ok
 	}
-	buf, err := fsys.hashfs.ReadFile(ctx, workspaceRoot, path.New(fname))
+	buf, err := fsys.hashfs.ReadFile(ctx, workspaceRoot, fname)
 	if err != nil {
 		clog.Warningf(ctx, "missing hmap %s: %v", fname, err)
 		return nil, false
@@ -280,26 +279,26 @@ func (fsys *filesystem) getHmap(ctx context.Context, workspaceRoot, fname string
 	return hr.m, hr.ok
 }
 
-func (fsys *filesystem) readFile(ctx context.Context, root, fname string) ([]byte, []string, error) {
+func (fsys *filesystem) readFile(ctx context.Context, root string, fname path.Path) ([]byte, []string, error) {
 	hfsys := fsys.hashfs.FileSystem(ctx, root)
-	fi, err := hfsys.Stat(fname)
+	fi, err := hfsys.Stat(string(fname))
 	if err != nil {
 		return nil, nil, err
 	}
 	var visited []string
 	if len(hfsys.VisitedPaths(fi)) > 1 {
-		visited = hfsys.ExpandSymlinks(fname)
+		visited = hfsys.ExpandSymlinks(string(fname))
 	}
-	buf, err := hfsys.ReadFile(fname)
+	buf, err := hfsys.ReadFile(string(fname))
 	if err != nil {
 		return nil, nil, err
 	}
 	return buf, visited, nil
 }
 
-func (fsys *filesystem) statFollowSymlink(ctx context.Context, root, fname string) (hashfs.FileInfo, error) {
+func (fsys *filesystem) statFollowSymlink(ctx context.Context, root string, fname path.Path) (hashfs.FileInfo, error) {
 	hfsys := fsys.hashfs.FileSystem(ctx, root)
-	fi, err := hfsys.Stat(fname)
+	fi, err := hfsys.Stat(string(fname))
 	if err != nil {
 		return hashfs.FileInfo{}, err
 	}

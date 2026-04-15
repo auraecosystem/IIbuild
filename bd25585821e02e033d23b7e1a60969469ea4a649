@@ -127,6 +127,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0eb88c6b_46a55153",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-15T06:21:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "644da591_8d0ff8be",
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6a97ab53_cb7d3321",
@@ -163,6 +181,24 @@
         "endLine": 1,
         "endChar": 17
       },
+      "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "72da8bb7_96adfaaa",
+        "filename": "siso/build/run_racing_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-15T06:21:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6a97ab53_cb7d3321",
       "revId": "bd25585821e02e033d23b7e1a60969469ea4a649",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

@@ -34,6 +34,7 @@ import (
 	"go.chromium.org/build/siso/o11y/monitoring"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/rpcstats"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
@@ -427,6 +428,20 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	if err := c.reopt.CheckValid(); err == nil {
 		ui.Default.Infof("use %s\n", c.reopt)
 		ctx = reapi.NewContext(ctx, nil)
+		rpcRec := rpcstats.New()
+		c.reopt.StatsHandler = rpcRec
+		defer func() {
+			f, err := os.Create("/tmp/siso_grpc_stats.txt")
+			if err != nil {
+				clog.Warningf(ctx, "dump grpc stats: create: %v", err)
+				return
+			}
+			defer f.Close()
+			rpcRec.Print(f)
+			if n := rpcRec.ErrorCount(codes.DeadlineExceeded); n > 0 {
+				ui.Default.Infof("grpc DeadlineExceeded attempts: %d (see /tmp/siso_grpc_stats.txt)\n", n)
+			}
+		}()
 		reapiClient, err = reapi.New(ctx, credential, *c.reopt)
 		if err != nil {
 			return stats, err

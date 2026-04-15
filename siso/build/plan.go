@@ -730,6 +730,12 @@ func (s *scheduler) classifyLocallyNeeded(ctx context.Context, graph Graph) {
 		if step == nil || info.edge == nil {
 			continue
 		}
+		// Force-resolve the rule now. IsRemoteRule reads s.rule.Remote,
+		// which is zero-value (false) until EnsureRule has run. Without
+		// this call the classifier sees every step as local, classifies
+		// 0 outputs as locally-needed, and the strategy degenerates to
+		// "download nothing eagerly", which is worse than minimum.
+		step.def.EnsureRule(ctx)
 		reached := false
 		anyWaits := false
 		for _, o := range info.edge.Outputs {
@@ -764,7 +770,7 @@ func (s *scheduler) classifyLocallyNeeded(ctx context.Context, graph Graph) {
 		if !r {
 			continue
 		}
-		if step.def == nil || !step.def.IsRemoteRule() {
+		if !step.def.IsRemoteRule() {
 			continue
 		}
 		remoteSteps++

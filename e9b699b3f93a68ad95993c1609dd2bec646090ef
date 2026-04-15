@@ -177,6 +177,24 @@
       "parentUuid": "8c90c44f_c60333ba",
       "revId": "e9b699b3f93a68ad95993c1609dd2bec646090ef",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7c6bbb72_eb92256f",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 556,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-15T01:53:06Z",
+      "side": 1,
+      "message": "because I don\u0027t have good idea about minimum test case yet.",
+      "parentUuid": "52b9cf1d_c2475c14",
+      "revId": "e9b699b3f93a68ad95993c1609dd2bec646090ef",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -111,6 +111,11 @@ type NinjaFlags struct {
 
 	outputLocalStrategy string
 
+	// locallyNeeded is set non-nil when outputLocalStrategy is "graph".
+	// The scheduler fills it during plan finalization; the OutputLocal
+	// closure reads it at Builder.outputs time.
+	locallyNeeded *build.LocallyNeededSet
+
 	depsLogFile string
 
 	stateDir string
@@ -213,7 +218,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.BoolVar(&c.cacheEnableRead, "cache_enable_read", true, "cache enable read")
 
 	flagSet.StringVar(&c.configFilename, "load", "@config//main.star", "config filename (@config// is --config_repo_dir)")
-	flagSet.StringVar(&c.outputLocalStrategy, "output_local_strategy", "full", `strategy for output_local. "full": download all outputs. "greedy": downloads most outputs except intermediate objs. "minimum": downloads as few as possible`)
+	flagSet.StringVar(&c.outputLocalStrategy, "output_local_strategy", "full", `strategy for output_local. "full": download all outputs. "greedy": downloads most outputs except intermediate objs. "minimum": downloads as few as possible. "graph": downloads only remote outputs that a local step will consume, decided at schedule time from the dep graph, spreading downloads over the compile burst`)
 	flagSet.StringVar(&c.depsLogFile, "deps_log", ".siso_deps", "deps log filename (relative to -C, -state_dir)")
 
 	flagSet.StringVar(&c.stateDir, "state_dir", "", "state directory (relative to -C) [default: same dir as build.ninja]")
@@ -459,6 +464,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		ReproxyAddr:           c.reproxyAddr,
 		ActionSalt:            actionSaltBytes,
 		OutputLocal:           build.OutputLocalFunc(c.outputLocal),
+		LocallyNeeded:         c.locallyNeeded,
 		Cache:                 cache,
 		FailureSummaryWriter:  logWriters.failureSummaryWriter,
 		FailedCommandsWriter:  logWriters.failedCommandsWriter,
@@ -496,10 +502,15 @@ func defaultCacheDir() string {
 // initOutputLocal returns a function that determines whether a given file
 // should be outputted locally based on the chosen strategy. This is used to
 // control which files are downloaded from the remote cache.
-func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) bool, error) {
+//
+// For the "graph" strategy, initOutputLocal also returns a non-nil
+// *build.LocallyNeededSet that the scheduler populates during plan
+// finalization; the returned closure reads from it. For all other
+// strategies the returned set is nil.
+func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) bool, *build.LocallyNeededSet, error) {
 	switch outputLocalStrategy {
 	case "full":
-		return func(context.Context, string) bool { return true }, nil
+		return func(context.Context, string) bool { return true }, nil, nil
 	case "greedy":
 		return func(ctx context.Context, fname string) bool {
 			// Note: d. wil be downloaded to get deps anyway,
@@ -509,7 +520,7 @@ func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) 
 				return false
 			}
 			return true
-		}, nil
+		}, nil, nil
 	case "minimum":
 		return func(ctx context.Context, fname string) bool {
 			// force to output local for inputs
@@ -521,9 +532,21 @@ func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) 
 				return true
 			}
 			return false
-		}, nil
+		}, nil, nil
+	case "graph":
+		// Dep-aware: mark outputs locally-needed iff the scheduler
+		// determined a downstream local step consumes them. Before
+		// the set is frozen (during/before scheduling), Has returns
+		// true so we behave like "full". After freeze, it narrows
+		// to the computed subset and downloads spread over the
+		// compile burst at producer completion time rather than at
+		// link-tail consumer time.
+		set := build.NewLocallyNeededSet()
+		return func(ctx context.Context, fname string) bool {
+			return set.Has(fname)
+		}, set, nil
 	default:
-		return nil, fmt.Errorf("unknown output local strategy: %q. should be full/greedy/minimum", outputLocalStrategy)
+		return nil, nil, fmt.Errorf("unknown output local strategy: %q. should be full/greedy/minimum/graph", outputLocalStrategy)
 	}
 }
 

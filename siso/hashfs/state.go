@@ -74,8 +74,9 @@ type Option struct {
 	FSMonitor FSMonitor
 
 	DataSource   DataSource
-	BatchFetcher BatchFetcher // optional; enables batch download in Flush
-	OutputLocal  OutputLocalFunc
+	BatchFetcher    BatchFetcher // optional; enables batch download in Flush
+	SequentialFlush bool         // use sequential batch-then-write instead of pipelined flush
+	OutputLocal     OutputLocalFunc
 	Ignore       IgnoreFunc
 	CogFS        *cogutil.Client
 	ArtFS        *artfsutil.Client

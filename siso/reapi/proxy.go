@@ -63,7 +63,10 @@ func (p *Proxy) Serve(ctx context.Context) error {
 	}
 	rpb.RegisterCapabilitiesServer(server, cp)
 
-	ap := &actionCacheProxy{client: rpb.NewActionCacheClient(p.client.casConn)}
+	// ActionCache goes on the control-plane conn, not casConn:
+	// small latency-sensitive calls must not share stream slots with
+	// ByteStream bulk transfers. See bulkhead rationale in reapi.New.
+	ap := &actionCacheProxy{client: rpb.NewActionCacheClient(p.client.conn)}
 	rpb.RegisterActionCacheServer(server, ap)
 
 	casp := &contentAddressableStorageProxy{

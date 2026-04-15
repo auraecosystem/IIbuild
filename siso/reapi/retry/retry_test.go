@@ -66,6 +66,24 @@ func TestDo_RetriableError(t *testing.T) {
 	}
 }
 
+func TestDo_DeadlineExceeded(t *testing.T) {
+	ctx := t.Context()
+	called := 0
+	err := retry.Do(ctx, func() error {
+		called++
+		if called == 1 {
+			return status.Error(codes.DeadlineExceeded, "context deadline exceeded")
+		}
+		return nil
+	})
+	if err != nil {
+		t.Errorf("retry.Do=%v; want nil", err)
+	}
+	if got, want := called, 2; got != want {
+		t.Errorf("called=%d; want %d", got, want)
+	}
+}
+
 func TestDo_AuthError(t *testing.T) {
 	ctx, cancel := context.WithTimeout(t.Context(), 1*time.Second)
 	defer cancel()

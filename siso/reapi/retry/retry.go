@@ -40,7 +40,8 @@ func (b *ExponentialBackoff) retriableError(err error) bool {
 	case codes.ResourceExhausted,
 		codes.Internal,
 		codes.Unavailable,
-		codes.Aborted:
+		codes.Aborted,
+		codes.DeadlineExceeded:
 		return true
 	case codes.Unknown:
 		// unknown grpc error should retry, but non grpc error should not.

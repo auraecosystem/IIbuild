@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3b5b4521_f1abdf93",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 568,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-16T02:56:39Z",
+      "side": 1,
+      "message": "Let\u0027s leave a TODO to consider order-only dependencies for \"Scandeps is used only for trimming down header files\" mode later.",
+      "range": {
+        "startLine": 568,
+        "startChar": 0,
+        "endLine": 568,
+        "endChar": 63
+      },
+      "revId": "21da5421adddbaf9f812e4beb51c1b0deb3e3404",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

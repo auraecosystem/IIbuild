@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9151df35_51b8d7ac",
+        "filename": "siso/build/cmd_output_log.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 223,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-16T02:31:24Z",
+      "side": 1,
+      "message": "Just out of curiosity, do they always have suffix \u0027/\u0027 per spec or is there any chance they don\u0027t have a suffix?",
+      "revId": "165325929a8109d3a99c2bed71e5998424eae279",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

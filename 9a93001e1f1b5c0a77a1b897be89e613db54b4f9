@@ -16,6 +16,24 @@
       "message": "better to have test for this value, like empty.SizeBytes in test?",
       "revId": "9a93001e1f1b5c0a77a1b897be89e613db54b4f9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "672c351d_087b444a",
+        "filename": "siso/reapi/digest/digest.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-16T03:25:50Z",
+      "side": 1,
+      "message": "Done. https://chromium-review.git.corp.google.com/c/build/+/7767709",
+      "parentUuid": "f8505702_21b5d4c2",
+      "revId": "9a93001e1f1b5c0a77a1b897be89e613db54b4f9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ],
   "submitRequirementResults": [

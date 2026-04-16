@@ -1,0 +1,9 @@
+rule stamp
+  command = sleep 0.1 && touch ${out}
+
+rule remote_action
+  command = sleep 0.1 && touch ${out}
+
+build local: stamp
+build remote: remote_action
+build all: phony local remote

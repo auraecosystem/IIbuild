@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f238b0b1_d2a3c2f8",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-16T08:31:21Z",
+      "side": 0,
+      "message": "why it was removed?\n\nmaybe not update timestamp when cached?",
+      "revId": "38567db5a9b29ead1f9d8bae76635a73e05da683",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

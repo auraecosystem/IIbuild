@@ -71,6 +71,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d7f9d804_b98fa4f9",
+        "filename": "siso/build/cmd_output_log_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 130,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-16T03:09:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7d8ab57b_55fd64a9",
+      "revId": "165325929a8109d3a99c2bed71e5998424eae279",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7b028b4c_8a91e687",
@@ -84,6 +102,24 @@
       "writtenOn": "2026-04-16T02:44:28Z",
       "side": 1,
       "message": "better to compute from \u0026rpb.Tree{} ?",
+      "revId": "165325929a8109d3a99c2bed71e5998424eae279",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0677d2f8_161234fc",
+        "filename": "siso/reapi/digest/digest.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-16T03:09:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7b028b4c_8a91e687",
       "revId": "165325929a8109d3a99c2bed71e5998424eae279",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

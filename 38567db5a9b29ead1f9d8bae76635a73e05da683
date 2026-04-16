@@ -16,6 +16,24 @@
       "message": "why it was removed?\n\nmaybe not update timestamp when cached?",
       "revId": "38567db5a9b29ead1f9d8bae76635a73e05da683",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1a31010e_b234941d",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-16T09:15:51Z",
+      "side": 0,
+      "message": "Why does local execution needs worker metrics?",
+      "parentUuid": "f238b0b1_d2a3c2f8",
+      "revId": "38567db5a9b29ead1f9d8bae76635a73e05da683",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

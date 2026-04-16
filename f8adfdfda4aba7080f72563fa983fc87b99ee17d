@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7e86ad7f_bc519d0f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-16T09:15:51Z",
+      "side": 1,
+      "message": "because local step shouldn\u0027t need \"worker time\".",
+      "parentUuid": "429e0f74_b5a2595c",
+      "revId": "f8adfdfda4aba7080f72563fa983fc87b99ee17d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "988644cd_d2ea2118",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-04-16T08:31:21Z",
       "side": 1,
       "message": "set WorkerCompletedTimestamp by timestamppb.Now() ?",
+      "revId": "f8adfdfda4aba7080f72563fa983fc87b99ee17d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4ed0d374_71c7fc69",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-16T09:15:51Z",
+      "side": 1,
+      "message": "Why does local execution needs worker metrics?",
+      "parentUuid": "988644cd_d2ea2118",
       "revId": "f8adfdfda4aba7080f72563fa983fc87b99ee17d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -58,6 +94,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6a784505_9d6047a8",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 230,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-16T09:15:51Z",
+      "side": 1,
+      "message": "It actually doesn\u0027t crash. The AsTime() also works for nil.\nhttps://github.com/protocolbuffers/protobuf-go/blob/96a179180f0ad6bba9b1e7b6e38d0affb0168e9a/types/known/timestamppb/timestamp.pb.go#L201\n\nBut I agree that it\u0027s confusing. I updated the handling.",
+      "parentUuid": "bfd8852e_d2a80805",
+      "range": {
+        "startLine": 229,
+        "startChar": 14,
+        "endLine": 230,
+        "endChar": 40
+      },
+      "revId": "f8adfdfda4aba7080f72563fa983fc87b99ee17d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "aed14c60_55422e1c",
@@ -71,6 +131,30 @@
       "writtenOn": "2026-04-16T08:10:36Z",
       "side": 1,
       "message": "This is not much of a test, do we test anywhere that workerTime is actually calculated to some meaningful value?",
+      "range": {
+        "startLine": 67,
+        "startChar": 6,
+        "endLine": 70,
+        "endChar": 2
+      },
+      "revId": "f8adfdfda4aba7080f72563fa983fc87b99ee17d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e8a7059_f954ab6a",
+        "filename": "siso/build/metrics_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-16T09:15:51Z",
+      "side": 1,
+      "message": "You are right. There wasn\u0027t any e2e tests. So I added basic one.",
+      "parentUuid": "aed14c60_55422e1c",
       "range": {
         "startLine": 67,
         "startChar": 6,

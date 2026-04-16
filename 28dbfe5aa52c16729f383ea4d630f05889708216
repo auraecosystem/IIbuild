@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a919c1cd_93890c06",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 506,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-16T05:49:11Z",
+      "side": 1,
+      "message": "Could this be nil now that Init runs concurrently?",
+      "range": {
+        "startLine": 506,
+        "startChar": 13,
+        "endLine": 506,
+        "endChar": 25
+      },
+      "revId": "28dbfe5aa52c16729f383ea4d630f05889708216",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

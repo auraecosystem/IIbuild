@@ -6,6 +6,7 @@ found in the LICENSE file. */}}
 {{$outdirRel:=.outdirRel}}
 {{$outdirRevBaseURL:=.outdirRevBaseURL}}
 {{$currentURL:=.currentURL}}
+{{$outsub:=.outsub}}
 
 <aside id="page-sidebar">
   <div>
@@ -24,23 +25,20 @@ found in the LICENSE file. */}}
       <h3 id="view-label">View</h3>
       <input type="radio" id="view-active" name="view" value="active" checked>
       <label for="view-active">Active Tasks<md-ripple></md-ripple></label>
-
       <input type="radio" id="view-finished" name="view" value="finished">
       <label for="view-finished">Finished Tasks<md-ripple></md-ripple></label>
-
       <input type="radio" id="view-failed" name="view" value="failed">
       <label for="view-failed">Failed Tasks<md-ripple></md-ripple></label>
     </div>
   </div>
 </aside>
 
-<div class="data-table-container">
+<div class="data-table-container" hx-ext="sse" sse-connect="/events/">
   {{if .watchErr}}
     <div class="error-message" style="padding: 20px; color: var(--md-sys-color-error);">
       {{.watchErr}}
     </div>
   {{end}}
-
   <table>
     <thead>
       <tr>
@@ -50,7 +48,7 @@ found in the LICENSE file. */}}
         <th scope="col">Command</th>
       </tr>
     </thead>
-    <tbody id="data-table-body">
+    <tbody id="data-table-body" sse-swap="watch_activesteps_{{$outsub}}" hx-target="this" hx-swap="innerHTML">
       {{if .activeSteps}}
         {{range .activeSteps}}
         <tr>

@@ -11,6 +11,8 @@ import (
 	"time"
 )
 
+// sseServer implements an http.Handler for Server-Sent Events.
+// See README.md for how it is used.
 type sseServer struct {
 	// clients stores currently active clients.
 	clients map[chan sseMessage]struct{}

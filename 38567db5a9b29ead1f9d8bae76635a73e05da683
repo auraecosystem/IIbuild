@@ -34,6 +34,29 @@
       "parentUuid": "f238b0b1_d2a3c2f8",
       "revId": "38567db5a9b29ead1f9d8bae76635a73e05da683",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6d900e23_e4b23cfa",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 235,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-16T09:17:09Z",
+      "side": 0,
+      "message": "(This should be mistake. I removed exec time from cached steps)",
+      "range": {
+        "startLine": 235,
+        "startChar": 0,
+        "endLine": 235,
+        "endChar": 120
+      },
+      "revId": "38567db5a9b29ead1f9d8bae76635a73e05da683",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

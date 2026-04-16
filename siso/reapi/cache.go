@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"context"
 	"fmt"
 	"io"
@@ -86,28 +87,6 @@ func (c CacheStore) Source(_ context.Context, d digest.Digest, fname string) dig
 	}
 }
 
-type digestSourceReader struct {
-	r      io.ReadCloser
-	n      int
-	c      *Client
-	cancel context.CancelFunc
-}
-
-func (r *digestSourceReader) Read(buf []byte) (int, error) {
-	n, err := r.r.Read(buf)
-	r.n += n
-	return n, err
-}
-
-func (r *digestSourceReader) Close() error {
-	err := r.r.Close()
-	r.c.m.ReadDone(r.n, err)
-	if r.cancel != nil {
-		r.cancel()
-	}
-	return err
-}
-
 type digestSource struct {
 	c     *Client
 	d     digest.Digest
@@ -115,10 +94,6 @@ type digestSource struct {
 }
 
 func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
-	// The context passed to bytestreamio.Open is used for the gRPC stream.
-	// We need to cancel this context to close the stream when we are done reading
-	// or if an error occurs during setup, otherwise we leak the stream until the
-	// parent context (step context) is canceled.
 	ctx, cancel := context.WithCancel(ctx)
 	r, err := bytestreamio.Open(ctx, bpb.NewByteStreamClient(s.c.casConn), s.c.resourceName(s.d))
 	if err != nil {
@@ -126,13 +101,25 @@ func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}
-	rd, err := s.c.newDecoder(r, s.d)
+	buf, err := s.c.readAndDecompress(r, s.d, getDecompressedBuf(s.d.SizeBytes))
+	cancel()
 	if err != nil {
-		cancel()
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}
-	return &digestSourceReader{r: rd, c: s.c, cancel: cancel}, err
+	s.c.m.ReadDone(len(buf), nil)
+	return &pooledBufReader{Reader: bytes.NewReader(buf), buf: buf}, nil
+}
+
+type pooledBufReader struct {
+	*bytes.Reader
+	buf []byte
+}
+
+func (r *pooledBufReader) Close() error {
+	decompressedBufPool.Put(r.buf[:0])
+	r.buf = nil
+	return nil
 }
 
 func (s digestSource) String() string {

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aed14c60_55422e1c",
+        "filename": "siso/build/metrics_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-16T08:10:36Z",
+      "side": 1,
+      "message": "This is not much of a test, do we test anywhere that workerTime is actually calculated to some meaningful value?",
+      "range": {
+        "startLine": 67,
+        "startChar": 6,
+        "endLine": 70,
+        "endChar": 2
+      },
+      "revId": "f8adfdfda4aba7080f72563fa983fc87b99ee17d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

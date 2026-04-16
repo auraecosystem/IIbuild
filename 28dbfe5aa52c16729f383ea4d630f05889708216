@@ -22,6 +22,30 @@
       },
       "revId": "28dbfe5aa52c16729f383ea4d630f05889708216",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b7ef44dd_68680bce",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 506,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-16T05:55:34Z",
+      "side": 1,
+      "message": "GetCacheCapabilities returns nil if receiver is nil\nhttps://github.com/bazelbuild/remote-apis/blob/becdd8f9ff81/build/bazel/remote/execution/v2/remote_execution.pb.go#L4077",
+      "parentUuid": "a919c1cd_93890c06",
+      "range": {
+        "startLine": 506,
+        "startChar": 13,
+        "endLine": 506,
+        "endChar": 25
+      },
+      "revId": "28dbfe5aa52c16729f383ea4d630f05889708216",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -12,6 +12,8 @@ import (
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	bpb "google.golang.org/genproto/googleapis/bytestream"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/reapi/bytestreamio"
@@ -94,16 +96,27 @@ type digestSource struct {
 }
 
 func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
-	ctx, cancel := context.WithCancel(ctx)
+	// Use cancelCause so the inactivity watchdog can set a distinct
+	// Aborted cause. Without it, the gRPC error surfaces as Canceled
+	// and retry.Do cannot tell a deliberate watchdog abort from an
+	// ordinary caller cancellation.
+	ctx, cancelCause := context.WithCancelCause(ctx)
+	defer cancelCause(nil)
 	r, err := bytestreamio.Open(ctx, bpb.NewByteStreamClient(s.c.casConn), s.c.resourceName(s.d))
 	if err != nil {
-		cancel()
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}
-	buf, err := s.c.readAndDecompress(r, s.d, getDecompressedBuf(s.d.SizeBytes))
-	cancel()
+	pr := s.c.startReadWatchdog(ctx, cancelCause, r, s.d)
+	buf, err := s.c.readAndDecompress(pr, s.d, getDecompressedBuf(s.d.SizeBytes))
 	if err != nil {
+		// If the watchdog tripped, surface the Aborted cause so retry
+		// logic upstream (if any) can distinguish it from a plain
+		// context cancellation.
+		if cause := context.Cause(ctx); cause != nil && status.Code(cause) == codes.Aborted {
+			s.c.m.ReadDone(0, cause)
+			return nil, cause
+		}
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}

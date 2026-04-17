@@ -371,6 +371,41 @@ func (pr *progressReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
+// startReadWatchdog wraps r with an inactivity watchdog. The watchdog
+// arms immediately, so it catches both pre-first-byte stalls (server
+// never sent InHeader) and mid-stream stalls (server sent some bytes
+// then wedged). If no bytes flow for stallTimeout it calls cancelCause
+// with codes.Aborted, which retriableError treats as retryable. When
+// a stats handler exposes AddEvent, the fire is counted.
+//
+// Returns the wrapped reader; the caller must ensure the watchdog
+// goroutine can exit by cancelling ctx after Read completes.
+func (c *Client) startReadWatchdog(ctx context.Context, cancelCause context.CancelCauseFunc, r io.Reader, d digest.Digest) *progressReader {
+	pr := &progressReader{r: r}
+	go func() {
+		var prevBytes int64
+		for {
+			select {
+			case <-ctx.Done():
+				return
+			case <-time.After(stallTimeout):
+			}
+			b := pr.bytes.Load()
+			if b == prevBytes {
+				cancelCause(status.Errorf(codes.Aborted,
+					"ByteStream.Read %s stalled: no bytes in %s (bytes=%d of %d)",
+					d, stallTimeout, b, d.SizeBytes))
+				if ea, ok := c.opt.StatsHandler.(interface{ AddEvent(string, int64) }); ok {
+					ea.AddEvent("bytestream_read_watchdog_fired", 1)
+				}
+				return
+			}
+			prevBytes = b
+		}
+	}()
+	return pr
+}
+
 // getWithByteStream fetches the content of blob using the ByteStream API
 func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name string) ([]byte, error) {
 	started := time.Now()
@@ -394,35 +429,7 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 			c.m.ReadDone(0, err)
 			return err
 		}
-		pr := &progressReader{r: r}
-
-		// Watchdog: abort if no bytes received in stallTimeout. Same
-		// shape as osfs.WriteDigestData's reader watchdog.
-		go func() {
-			var prevBytes int64
-			for {
-				select {
-				case <-ctx.Done():
-					return
-				case <-time.After(stallTimeout):
-				}
-				b := pr.bytes.Load()
-				if b == prevBytes {
-					cancelCause(status.Errorf(codes.Aborted,
-						"ByteStream.Read %s stalled: no bytes in %s (bytes=%d of %d)",
-						d, stallTimeout, b, d.SizeBytes))
-					// Surface the fire to any stats handler that exposes
-					// an AddEvent counter (rpcstats.Recorder does). The
-					// type assertion keeps reapi free of an rpcstats
-					// import.
-					if ea, ok := c.opt.StatsHandler.(interface{ AddEvent(string, int64) }); ok {
-						ea.AddEvent("bytestream_read_watchdog_fired", 1)
-					}
-					return
-				}
-				prevBytes = b
-			}
-		}()
+		pr := c.startReadWatchdog(ctx, cancelCause, r, d)
 
 		buf, err = c.readAndDecompress(pr, d, make([]byte, 0, d.SizeBytes))
 		c.m.ReadDone(len(buf), err)

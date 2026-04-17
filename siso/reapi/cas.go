@@ -344,15 +344,29 @@ func createBatchReadBlobsRequests(instance string, digests []digest.Digest, resp
 	return batches
 }
 
-// stallTimeout is the inactivity window for a single ByteStream.Read
-// attempt. If no bytes are observed on the reader for this long, the
-// attempt's context is cancelled with codes.Aborted so retry.Do opens a
-// new stream, typically on a different subchannel. Without this, a
+// Watchdog budgets for a single ByteStream.Read attempt. If no bytes
+// are observed on the reader within the applicable budget, the
+// attempt's context is cancelled with codes.Aborted so retry.Do opens
+// a new stream, typically on a different subchannel. Without this, a
 // wedged stream can hold up the build for the full 10-minute per-blob
-// caller deadline (digest.ContextWithTimeout). Observed on chrome
-// cache-warm: ~0.02% of ByteStream.Reads stall past 120s on a single-IP
-// DNS moment, stopping pipeline progress.
-const stallTimeout = 30 * time.Second
+// caller deadline (digest.ContextWithTimeout).
+//
+// The two budgets cover different failure modes:
+//
+//   - firstByteTimeout: time from arm to the first byte. A healthy
+//     GFE returns the first byte well under a second; 5s is
+//     conservative for a build where starting a download is on the
+//     critical path.
+//   - stallTimeout: inter-byte gap once the stream is flowing. Larger
+//     than firstByteTimeout because legitimate pauses (congestion,
+//     peer GC) can exceed a few seconds on a live stream.
+//
+// Observed on chrome cache-warm: ~0.02% of ByteStream.Reads stall past
+// 120s on a single-IP DNS moment, stopping pipeline progress.
+const (
+	firstByteTimeout = 5 * time.Second
+	stallTimeout     = 15 * time.Second
+)
 
 // progressReader counts bytes read through it. atomic.Int64 is enough;
 // the watchdog only compares snapshots, not individual Read results.
@@ -369,30 +383,55 @@ func (pr *progressReader) Read(p []byte) (int, error) {
 	return n, err
 }
 
-// startReadWatchdog wraps r with an inactivity watchdog. The watchdog
-// arms immediately, so it catches both pre-first-byte stalls (server
-// never sent InHeader) and mid-stream stalls (server sent some bytes
-// then wedged). If no bytes flow for stallTimeout it calls cancelCause
-// with codes.Aborted, which retriableError treats as retryable. When
-// a stats handler exposes AddEvent, the fire is counted.
+// startReadWatchdog wraps r with an inactivity watchdog that arms
+// immediately. It covers two failure modes with distinct budgets:
+//
+//  1. Pre-first-byte: if no byte is observed within firstByteBudget,
+//     fire. One tick is enough because the baseline is unambiguous
+//     (bytes = 0).
+//  2. Mid-stream: once at least one byte has flowed, fire when two
+//     consecutive polls spaced by stallBudget see the same byte
+//     count.
+//
+// On fire, the attempt's ctx is cancelled with codes.Aborted, which
+// retriableError treats as retryable. If the StatsHandler exposes
+// AddEvent, the event is counted.
+//
+// firstByteBudget and stallBudget are parameters (not the package
+// constants) so tests can run the watchdog in sub-second time without
+// touching shared state. Production callers pass firstByteTimeout and
+// stallTimeout.
 //
 // Returns the wrapped reader; the caller must ensure the watchdog
 // goroutine can exit by cancelling ctx after Read completes.
-func (c *Client) startReadWatchdog(ctx context.Context, cancelCause context.CancelCauseFunc, r io.Reader, d digest.Digest) *progressReader {
+func (c *Client) startReadWatchdog(ctx context.Context, cancelCause context.CancelCauseFunc, r io.Reader, d digest.Digest, firstByteBudget, stallBudget time.Duration) *progressReader {
 	pr := &progressReader{r: r}
 	go func() {
 		var prevBytes int64
 		for {
+			// While we have not seen any bytes yet, use the tighter
+			// first-byte budget; once bytes have started flowing, fall
+			// back to the larger stall budget for inter-byte gaps.
+			wait := stallBudget
+			if prevBytes == 0 {
+				wait = firstByteBudget
+			}
 			select {
 			case <-ctx.Done():
 				return
-			case <-time.After(stallTimeout):
+			case <-time.After(wait):
 			}
 			b := pr.bytes.Load()
 			if b == prevBytes {
-				cancelCause(status.Errorf(codes.Aborted,
-					"ByteStream.Read %s stalled: no bytes in %s (bytes=%d of %d)",
-					d, stallTimeout, b, d.SizeBytes))
+				var msg string
+				if b == 0 {
+					msg = fmt.Sprintf("ByteStream.Read %s stalled: no first byte in %s",
+						d, firstByteBudget)
+				} else {
+					msg = fmt.Sprintf("ByteStream.Read %s stalled: no bytes in %s (bytes=%d of %d)",
+						d, stallBudget, b, d.SizeBytes)
+				}
+				cancelCause(status.Error(codes.Aborted, msg))
 				if ea, ok := c.opt.StatsHandler.(interface{ AddEvent(string, int64) }); ok {
 					ea.AddEvent("bytestream_read_watchdog_fired", 1)
 				}
@@ -427,7 +466,7 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 			c.m.ReadDone(0, err)
 			return err
 		}
-		pr := c.startReadWatchdog(ctx, cancelCause, r, d)
+		pr := c.startReadWatchdog(ctx, cancelCause, r, d, firstByteTimeout, stallTimeout)
 
 		buf, err = c.readAndDecompress(pr, d, make([]byte, 0, d.SizeBytes))
 		c.m.ReadDone(len(buf), err)

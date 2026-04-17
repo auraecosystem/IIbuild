@@ -294,6 +294,7 @@ var serviceConfig = `
 			"backoffMultiplier": 1.6,
 			"retryableStatusCodes": [
 				"ABORTED",
+				"DEADLINE_EXCEEDED",
 				"INTERNAL",
 				"RESOURCE_EXHAUSTED",
 				"UNAVAILABLE",
@@ -316,6 +317,7 @@ var serviceConfig = `
 			"backoffMultiplier": 1.6,
 			"retryableStatusCodes": [
 				"ABORTED",
+				"DEADLINE_EXCEEDED",
 				"INTERNAL",
 				"RESOURCE_EXHAUSTED",
 				"UNAVAILABLE",
@@ -337,6 +339,7 @@ var serviceConfig = `
 			"backoffMultiplier": 1.6,
 			"retryableStatusCodes": [
 				"ABORTED",
+				"DEADLINE_EXCEEDED",
 				"INTERNAL",
 				"RESOURCE_EXHAUSTED",
 				"UNAVAILABLE",

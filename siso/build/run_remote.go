@@ -146,6 +146,9 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 			fallbackReport("fallback-on-output-error")
 		}
 		fallbackReport("fallback-on-other")
+		if n := b.numFallback.Add(1); n >= b.maxFallbackAllowed {
+			return fmt.Errorf("remote-exec %s failed too many fallback %d exceeds limits: %w", step.cmd.ActionDigest(), n, err)
+		}
 		b.progressStepFallback(step)
 		step.metrics.IsRemote = false
 		step.metrics.Fallback = true

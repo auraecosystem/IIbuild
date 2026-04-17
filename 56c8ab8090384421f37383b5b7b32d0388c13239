@@ -70,6 +70,30 @@
       },
       "revId": "56c8ab8090384421f37383b5b7b32d0388c13239",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dc3bc05a_c84ecd6c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-17T04:45:20Z",
+      "side": 1,
+      "message": "Hmm, choosing `allow-fallback-{stable, high, ...}` isn\u0027t intuitive. \nDoes it make sense to have `SISO_EXPERIMENTS\u003dmax-fallback-allowed\u003d{n}` as an escape hatch?\n\nAlso, the latest patch hardcodes 8, which will be applied globally outside of Chrome builders. I didn\u0027t check the fallback count stats for developers and Android. I can check the developer stats, but do you know how many local fallbacks are happening in Android builds?",
+      "parentUuid": "67b11b23_77f5d0af",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 20,
+        "endChar": 46
+      },
+      "revId": "56c8ab8090384421f37383b5b7b32d0388c13239",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7d7897bd_78227943",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 318,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-17T04:45:20Z",
+      "side": 1,
+      "message": "I think it\u0027s better to file a tracking bug to disable fallback. Let\u0027s describe the rollout plan there.",
+      "range": {
+        "startLine": 318,
+        "startChar": 4,
+        "endLine": 318,
+        "endChar": 21
+      },
+      "revId": "61cb182dfc7f05f8bf57190682f8a18642b317bc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

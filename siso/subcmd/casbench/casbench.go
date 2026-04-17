@@ -51,6 +51,7 @@ import (
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
+	"go.chromium.org/build/siso/reapi/latencylb"
 	"go.chromium.org/build/siso/signals"
 )
 
@@ -538,6 +539,7 @@ func (c *Command) runRead(ctx context.Context, client *reapi.Client) error {
 	if c.attempts != nil {
 		c.attempts.print(os.Stdout)
 	}
+	latencylb.Dump(os.Stdout)
 	return nil
 }
 

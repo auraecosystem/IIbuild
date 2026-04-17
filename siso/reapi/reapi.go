@@ -38,6 +38,7 @@ import (
 	"go.chromium.org/build/siso/o11y/iometrics"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi/digest"
+	_ "go.chromium.org/build/siso/reapi/latencylb" // registers latency_aware LB policy.
 	"go.chromium.org/build/siso/reapi/retry"
 	"go.chromium.org/build/siso/version"
 )
@@ -283,11 +284,33 @@ type Client struct {
 	m *iometrics.IOMetrics
 }
 
+// lbPolicyName picks the gRPC load-balancing policy to inject into
+// serviceConfig. Defaults to round_robin; set SISO_REAPI_LB=latency_aware
+// to opt into the per-subchannel P2C latency-based picker registered
+// by the reapi/latencylb package.
+func lbPolicyName() string {
+	switch os.Getenv("SISO_REAPI_LB") {
+	case "latency_aware":
+		return "latency_aware"
+	case "", "round_robin":
+		return "round_robin"
+	default:
+		// Unknown value: fall back to round_robin rather than silently
+		// leaving gRPC with no LB config. Callers can check logs to see
+		// their typo.
+		return "round_robin"
+	}
+}
+
 // serviceConfig is gRPC service config for RE API.
 // https://github.com/bazelbuild/bazel/blob/7.1.1/src/main/java/com/google/devtools/build/lib/remote/RemoteRetrier.java#L47
-var serviceConfig = `
+//
+// The %s placeholder in loadBalancingConfig is filled in at init time
+// from lbPolicyName so tests and production code pass a valid JSON
+// fragment without string concatenation at every call site.
+var serviceConfigTemplate = `
 {
-	"loadBalancingConfig": [{"round_robin":{}}],
+	"loadBalancingConfig": [{"%s":{}}],
 	"methodConfig": [
 	  {
 		"name": [
@@ -353,6 +376,11 @@ var serviceConfig = `
 	  }
         ]
 }`
+
+// serviceConfig is the resolved JSON string used as gRPC's default
+// service config. Built at init from serviceConfigTemplate so the
+// LB policy name can be swapped via SISO_REAPI_LB.
+var serviceConfig = fmt.Sprintf(serviceConfigTemplate, lbPolicyName())
 
 // DialOptions returns dial options for bulk-transfer (CAS / ByteStream)
 // connections with enlarged HTTP/2 flow-control windows.
@@ -430,9 +458,21 @@ func New(ctx context.Context, cred cred.Cred, opt Option) (*Client, error) {
 // is for CAS / ByteStream traffic and uses the enlarged HTTP/2 flow-
 // control windows; when false it is for control-plane traffic and uses
 // the gRPC defaults.
+//
+// The endpoint is prefixed with "dns:///" so gRPC resolves it via its
+// DNS resolver and round_robin (from serviceConfig) gets one subchannel
+// per resolved address. Without the prefix, gtransport.DialPool rides
+// the deprecated grpc.DialContext path whose default resolver is
+// "passthrough", which yields a single literal address and starves
+// round_robin down to one subchannel per ClientConn. See
+// tools/dialprobe for the attribution experiment.
 func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option, bulk bool) (grpcClientConn, error) {
+	endpoint := addr
+	if !strings.Contains(addr, "://") {
+		endpoint = "dns:///" + addr
+	}
 	copts := []option.ClientOption{
-		option.WithEndpoint(addr),
+		option.WithEndpoint(endpoint),
 		option.WithGRPCConnectionPool(opt.ConnPool),
 	}
 	if !isGoogleRBE(addr) {

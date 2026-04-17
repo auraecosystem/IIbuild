@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e1e27238_12f202a1",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-17T10:43:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "afb5afe5_d7aa8081",
+      "revId": "d33bda36b3fb606aba7ecd0f22aca9a7d93b9ea0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "50b08cc7_3b65aad2",

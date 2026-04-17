@@ -73,9 +73,38 @@ const (
 	slowPeerRatio = 5.0
 
 	// ejectionCooldown is how long an ejected peer stays out of the
-	// pick pool before being re-admitted. A returning peer is
-	// automatically re-probed the next time P2C happens to sample it.
+	// pick pool before being re-admitted. A returning peer then enters
+	// probation for probationDuration so P2C keeps preferring other
+	// peers until the returnee proves itself.
 	ejectionCooldown = 30 * time.Second
+
+	// probationDuration extends past ejectionCooldown: during this
+	// window the peer is pickable but its score is inflated by
+	// probationPenalty, so P2C only picks it if no better candidate is
+	// available. This replaces the "peer rejoins at full weight, gets
+	// picked immediately, is still bad, re-ejects" ping-pong cycle
+	// with a traffic-driven health check: the peer earns its way back
+	// into full rotation only if it actually responds fast enough.
+	probationDuration = 30 * time.Second
+
+	// probationPenalty is the multiplicative inflation applied to a
+	// probationary peer's P2C score. 1.5 is chosen so the penalty
+	// pushes even the fastest real peer below a neighbour with the
+	// same raw EWMA, but is small enough that a formerly-wedged peer
+	// whose latency has recovered can still win a pairing against a
+	// saturated fast peer with many RPCs in flight.
+	probationPenalty = 1.5
+
+	// Ejection-fraction cap. An additional ejection is only allowed if
+	// the resulting ejected fraction stays at or below
+	// maxEjectionNumerator / maxEjectionDenominator. Expressed as two
+	// ints so the arithmetic is integer.
+	maxEjectionNumerator   = 2
+	maxEjectionDenominator = 5 // 40%
+
+	// minLivePeers is the absolute floor on live peers, regardless of
+	// fleet size. Tiny fleets (1-2 peers) can never eject anyone.
+	minLivePeers = 2
 )
 
 func init() {
@@ -136,6 +165,12 @@ type peerState struct {
 	// slow RPC finishes; cleared by wallclock passing the stored time.
 	ejectedUntilUnixNano atomic.Int64
 
+	// probationUntilUnixNano is the wallclock deadline until which
+	// this peer, once re-admitted after an ejection, receives a
+	// multiplicative score penalty. Always extends past
+	// ejectedUntilUnixNano so the two windows do not overlap.
+	probationUntilUnixNano atomic.Int64
+
 	// Observability-only. picksWon counts P2C comparisons this peer
 	// won and got the RPC; picksLost counts comparisons where this
 	// peer was the rejected candidate; soloPicks counts picks where
@@ -157,11 +192,44 @@ func (ps *peerState) isEjected() bool {
 	return time.Now().UnixNano() < until
 }
 
+// isOnProbation reports whether the peer is past its ejection
+// cooldown but still inside the probation window. A peer that is
+// currently ejected is not considered "on probation": callers check
+// isEjected first to exclude from the pick pool entirely, then check
+// isOnProbation to decide whether to penalize the pick score.
+func (ps *peerState) isOnProbation() bool {
+	now := time.Now().UnixNano()
+	if now < ps.ejectedUntilUnixNano.Load() {
+		return false
+	}
+	until := ps.probationUntilUnixNano.Load()
+	if until == 0 {
+		return false
+	}
+	return now < until
+}
+
 // eject marks the peer ejected for ejectionCooldown starting now and
-// bumps the ejection counter for Dump. Idempotent under racing
-// callers; the latest writer wins.
+// schedules a probation window to follow. No-op if the peer is
+// already inside a cooldown: under c=1024 a slow peer can have dozens
+// of RPCs in flight whose Done callbacks each independently meet the
+// eject condition, and without this guard the ejections counter
+// inflates by the in-flight count and the deadline thrashes. The CAS
+// gives strict "one bump per cooldown cycle" semantics across racing
+// callers.
 func (ps *peerState) eject() {
-	ps.ejectedUntilUnixNano.Store(time.Now().Add(ejectionCooldown).UnixNano())
+	now := time.Now()
+	newEjectedUntil := now.Add(ejectionCooldown).UnixNano()
+	for {
+		old := ps.ejectedUntilUnixNano.Load()
+		if old != 0 && now.UnixNano() < old {
+			return
+		}
+		if ps.ejectedUntilUnixNano.CompareAndSwap(old, newEjectedUntil) {
+			break
+		}
+	}
+	ps.probationUntilUnixNano.Store(now.Add(ejectionCooldown + probationDuration).UnixNano())
 	ps.ejections.Add(1)
 }
 
@@ -341,8 +409,11 @@ func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
 			ps.observe(capped)
 
 			// Explicit ejection signals.
-			if info.Err != nil && dur >= ejectOnErrorThreshold {
-				// Watchdog-style stall: know-bad peer, cool it off.
+			if info.Err != nil && dur >= ejectOnErrorThreshold && p.canEjectAnother() {
+				// Watchdog-style stall: known-bad peer, cool it off.
+				// canEjectAnother keeps at least minLivePeers live
+				// during a fleet-wide outage; Pick still falls back
+				// to the full set if every peer somehow ends up out.
 				ps.eject()
 				return
 			}
@@ -364,17 +435,34 @@ func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
 	}, nil
 }
 
-// canEjectAnother returns true when ejecting one more peer would
-// still leave strictly more than half the fleet live. Prevents a
-// cascade that empties the pool on a slow-for-everyone day.
+// canEjectAnother reports whether ejecting one more peer is allowed
+// under the fleet's current ejection state. It delegates to
+// canEjectOne, which encodes the policy as pure integer arithmetic
+// over (total, ejected) so it can be unit-tested directly.
 func (p *picker) canEjectAnother() bool {
-	live := 0
+	total := len(p.scs)
+	ejected := 0
 	for _, sc := range p.scs {
-		if !p.peers[sc].isEjected() {
-			live++
+		if p.peers[sc].isEjected() {
+			ejected++
 		}
 	}
-	return live > len(p.scs)/2+1
+	return canEjectOne(total, ejected)
+}
+
+// canEjectOne returns whether a fleet of total peers with ejected
+// already out can eject one more without violating either the
+// minLivePeers floor or the maxEjection{Num,Denom} fraction cap.
+//
+// Tiny fleets hit the floor first: a 2-peer fleet can never eject
+// anyone. Larger fleets are bounded by the fraction cap: 8 peers at
+// 40% = 3 ejected max, 10 peers at 40% = 4 ejected max.
+func canEjectOne(total, ejected int) bool {
+	if total-ejected-1 < minLivePeers {
+		return false
+	}
+	// Require (ejected+1)/total <= maxEjectionNumerator/maxEjectionDenominator.
+	return (ejected+1)*maxEjectionDenominator <= total*maxEjectionNumerator
 }
 
 // liveMedianEwma computes the current fleet-median EWMA across peers
@@ -395,18 +483,36 @@ func (p *picker) liveMedianEwma() time.Duration {
 	return durs[len(durs)/2]
 }
 
-// score returns (in_flight + 1) * effective_ewma. Peers still in
-// cold start use the picker's cached fleet-median EWMA so they enter
-// the pool gradually instead of either starving or dominating.
+// score returns (in_flight + 1) * effective_ewma, multiplied by
+// probationPenalty when the peer is inside the probation window
+// after an ejection.
+//
+// A peer's own EWMA is trusted from the first completed RPC onward.
+// observe() seeds the EWMA directly from each of the first
+// coldStartSamples observations (no blending), so one sample already
+// produces a meaningful score. Only genuinely fresh peers (samples
+// == 0, meaning ewma_bits is still zero) fall back to the picker's
+// cached fleet-median estimate; without that fallback a brand-new
+// peer would score at 0 and dominate every pairing.
+//
+// The earlier, wider "all cold-start peers get the fleet-median"
+// rule caused a backwards share bias at high concurrency: slow
+// peers scored at the stale 100ms default while fast peers, which
+// accumulated samples first, were already scored at their real
+// (higher) EWMA, so slow peers won until everyone graduated.
 func (p *picker) score(ps *peerState) float64 {
 	in := ps.inFlight.Load() + 1
 	var ewma time.Duration
-	if ps.samples.Load() < coldStartSamples {
+	if ps.samples.Load() == 0 {
 		ewma = p.coldStartEwma
 	} else {
 		ewma = ps.loadEwma()
 	}
-	return float64(in) * float64(ewma)
+	s := float64(in) * float64(ewma)
+	if ps.isOnProbation() {
+		s *= probationPenalty
+	}
+	return s
 }
 
 // Dump writes a human-readable summary of the latency_aware
@@ -448,8 +554,8 @@ func Dump(w io.Writer) {
 		})
 		fmt.Fprintf(w, "  balancer #%d: total_picks=%d cold_start_comparisons=%d peers=%d\n",
 			i, total, cold, len(peers))
-		fmt.Fprintf(w, "  %-42s %7s %9s %10s %7s %6s %5s %5s %6s\n",
-			"peer", "samples", "in_flight", "ewma", "share", "win%", "ejcts", "ejctd", "won/lost")
+		fmt.Fprintf(w, "  %-42s %7s %9s %10s %7s %6s %5s %6s %6s\n",
+			"peer", "samples", "in_flight", "ewma", "share", "win%", "ejcts", "state", "won/lost")
 		for _, ps := range peers {
 			won := ps.picksWon.Load()
 			lost := ps.picksLost.Load()
@@ -463,17 +569,20 @@ func Dump(w io.Writer) {
 			if comparisons := won + lost; comparisons > 0 {
 				winRate = 100 * float64(won) / float64(comparisons)
 			}
-			ejectedNow := ""
-			if ps.isEjected() {
-				ejectedNow = "yes"
+			state := ""
+			switch {
+			case ps.isEjected():
+				state = "eject"
+			case ps.isOnProbation():
+				state = "probn"
 			}
-			fmt.Fprintf(w, "  %-42s %7d %9d %10s %6.1f%% %5.1f%% %5d %5s %5d/%d\n",
+			fmt.Fprintf(w, "  %-42s %7d %9d %10s %6.1f%% %5.1f%% %5d %6s %5d/%d\n",
 				ps.addr,
 				ps.samples.Load(),
 				ps.inFlight.Load(),
 				ps.loadEwma().Round(time.Millisecond),
 				share, winRate,
-				ps.ejections.Load(), ejectedNow,
+				ps.ejections.Load(), state,
 				won, lost)
 		}
 	}

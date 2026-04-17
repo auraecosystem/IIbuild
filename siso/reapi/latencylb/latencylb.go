@@ -26,6 +26,7 @@ import (
 	"io"
 	"math"
 	"math/rand"
+	"os"
 	"sort"
 	"sync"
 	"sync/atomic"
@@ -105,7 +106,33 @@ const (
 	// minLivePeers is the absolute floor on live peers, regardless of
 	// fleet size. Tiny fleets (1-2 peers) can never eject anyone.
 	minLivePeers = 2
+
+	// AIMD per-peer concurrency limiting.
+	//
+	// Each peer has a floating concurrency cap L. On every completed
+	// RPC, L is adjusted against the fleet-median latency using a
+	// Vegas-style ratio test: slow relative to the fleet → shrink,
+	// fast relative to the fleet → grow, middle band → hold. P2C
+	// filters out peers whose inFlight >= L, pushing traffic toward
+	// peers with headroom. If every live peer is at cap the filter
+	// falls back to the unfiltered set so the build never stalls.
+	//
+	// Addresses the full-strategy overload shape where 20%+ of
+	// BatchReadBlobs RPCs take 10-30s because the server queues them
+	// (client queue wait is <1ms). No amount of LB steering helps
+	// when everyone is equally saturated; concurrency shedding does.
+	aimdLMin  = 1.0  // Never fully block a peer; always one heartbeat pick.
+	aimdLMax  = 64.0 // Ceiling so no single peer can soak the fleet.
+	aimdL0    = 4.0  // Initial cap; 8 peers × 4 = 32 concurrent at start.
+	aimdKUp   = 2.0  // duration/ref above this → shrink (peer queueing).
+	aimdKDown = 0.8  // duration/ref below this → grow (peer has headroom).
+	aimdDecay = 0.9  // multiplicative shrink factor.
 )
+
+// aimdEnabledFlag reads SISO_REAPI_LB_AIMD once at package load.
+// Tests can construct pickerBuilder with aimdEnabled set directly
+// without touching this var.
+var aimdEnabledFlag = os.Getenv("SISO_REAPI_LB_AIMD") == "true"
 
 func init() {
 	balancer.Register(&builder{})
@@ -120,7 +147,8 @@ func (*builder) Name() string { return Name }
 
 func (*builder) Build(cc balancer.ClientConn, opts balancer.BuildOptions) balancer.Balancer {
 	pb := &pickerBuilder{
-		peers: make(map[balancer.SubConn]*peerState),
+		peers:       make(map[balancer.SubConn]*peerState),
+		aimdEnabled: aimdEnabledFlag,
 	}
 	registerPickerBuilder(pb)
 	return base.NewBalancerBuilder(Name, pb, base.Config{}).Build(cc, opts)
@@ -170,6 +198,24 @@ type peerState struct {
 	// multiplicative score penalty. Always extends past
 	// ejectedUntilUnixNano so the two windows do not overlap.
 	probationUntilUnixNano atomic.Int64
+
+	// concurrencyLimitBits stores the AIMD cap L as math.Float64bits.
+	// Zero means "not initialized"; readers treat that as aimdL0.
+	// Updated via CAS in adjustLimit so racing completed-RPC
+	// callbacks do not lose adjustments.
+	concurrencyLimitBits atomic.Uint64
+
+	// throttleSkips counts picks where this peer was excluded from
+	// the P2C candidate pool because inFlight met or exceeded L.
+	// Observability only. Incremented even if the pick later falls
+	// back to the unfiltered set; the skip itself is the signal of
+	// interest.
+	throttleSkips atomic.Int64
+
+	// maxInFlightObserved is the high-water mark of concurrent
+	// in-flight RPCs on this peer. Observability only; useful for
+	// confirming L_max is not the active constraint.
+	maxInFlightObserved atomic.Int64
 
 	// Observability-only. picksWon counts P2C comparisons this peer
 	// won and got the RPC; picksLost counts comparisons where this
@@ -230,6 +276,10 @@ func (ps *peerState) eject() {
 		}
 	}
 	ps.probationUntilUnixNano.Store(now.Add(ejectionCooldown + probationDuration).UnixNano())
+	// Reset the AIMD cap so the peer, when re-admitted after the
+	// cooldown, starts probing with the seed value instead of
+	// flooding back at its pre-eject L.
+	ps.concurrencyLimitBits.Store(math.Float64bits(aimdL0))
 	ps.ejections.Add(1)
 }
 
@@ -237,6 +287,60 @@ func (ps *peerState) eject() {
 func (ps *peerState) loadEwma() time.Duration {
 	bits := ps.ewmaBits.Load()
 	return time.Duration(math.Float64frombits(bits))
+}
+
+// loadConcurrencyLimit reads the peer's AIMD cap L. An uninitialized
+// peer (bits == 0) reports the seed value aimdL0 rather than 0 so
+// pickers cannot accidentally treat a fresh peer as fully blocked.
+func (ps *peerState) loadConcurrencyLimit() float64 {
+	bits := ps.concurrencyLimitBits.Load()
+	if bits == 0 {
+		return aimdL0
+	}
+	return math.Float64frombits(bits)
+}
+
+// adjustLimit updates the AIMD cap L in response to one completed
+// RPC. dur is the observed duration, ref is the current fleet
+// reference latency. If ref is zero (no peer has enough samples)
+// the call is a no-op; the caller skips it.
+//
+// Ratio = dur / ref drives the decision: above aimdKUp the peer is
+// visibly queueing relative to the fleet and L is multiplied by
+// aimdDecay; below aimdKDown the peer is cruising and L grows by
+// 1/L (classic AIMD additive increase). The middle band is stable.
+//
+// Safe for concurrent callers via CAS on concurrencyLimitBits.
+func (ps *peerState) adjustLimit(dur, ref time.Duration) {
+	if ref <= 0 {
+		return
+	}
+	ratio := float64(dur) / float64(ref)
+	for {
+		oldBits := ps.concurrencyLimitBits.Load()
+		oldL := aimdL0
+		if oldBits != 0 {
+			oldL = math.Float64frombits(oldBits)
+		}
+		var newL float64
+		switch {
+		case ratio > aimdKUp:
+			newL = oldL * aimdDecay
+		case ratio < aimdKDown:
+			newL = oldL + 1.0/oldL
+		default:
+			return
+		}
+		if newL < aimdLMin {
+			newL = aimdLMin
+		}
+		if newL > aimdLMax {
+			newL = aimdLMax
+		}
+		if ps.concurrencyLimitBits.CompareAndSwap(oldBits, math.Float64bits(newL)) {
+			return
+		}
+	}
 }
 
 // observe records one completed RPC's latency into the EWMA and bumps
@@ -267,6 +371,11 @@ func (ps *peerState) observe(dur time.Duration) {
 type pickerBuilder struct {
 	mu    sync.Mutex
 	peers map[balancer.SubConn]*peerState
+
+	// aimdEnabled controls whether the AIMD per-peer concurrency
+	// filter runs in Pick. Captured at Build() from the package
+	// flag; never mutated afterwards.
+	aimdEnabled bool
 
 	// Aggregate counters persisted across picker rebuilds. Used by
 	// Dump for observability.
@@ -352,17 +461,25 @@ func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
 	if len(live) == 0 {
 		live = p.scs
 	}
-	n := len(live)
+	// With AIMD on, narrow the P2C candidate pool to peers that still
+	// have headroom under their concurrency cap. filterByAIMDCap
+	// falls back to the unfiltered set if every live peer is at cap,
+	// so picks never stall on fleet-wide saturation.
+	samplePool := live
+	if p.pb.aimdEnabled {
+		samplePool = p.filterByAIMDCap(live)
+	}
+	n := len(samplePool)
 
 	p.pb.totalPicks.Add(1)
 	var chosen balancer.SubConn
 	if n == 1 {
-		chosen = live[0]
+		chosen = samplePool[0]
 		p.peers[chosen].soloPicks.Add(1)
 	} else {
 		var a, b balancer.SubConn
 		if n == 2 {
-			a, b = live[0], live[1]
+			a, b = samplePool[0], samplePool[1]
 		} else {
 			p.mu.Lock()
 			i := p.rng.Intn(n)
@@ -371,7 +488,7 @@ func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
 			if j >= i {
 				j++
 			}
-			a, b = live[i], live[j]
+			a, b = samplePool[i], samplePool[j]
 		}
 		psa, psb := p.peers[a], p.peers[b]
 		if psa.samples.Load() < coldStartSamples || psb.samples.Load() < coldStartSamples {
@@ -389,7 +506,13 @@ func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
 	}
 
 	ps := p.peers[chosen]
-	ps.inFlight.Add(1)
+	nowInFlight := ps.inFlight.Add(1)
+	// Best-effort high-water tracking. A racing concurrent pick can
+	// lose an update here, but the approximation is good enough for
+	// post-run observability and avoids a CAS loop on the hot path.
+	if prev := ps.maxInFlightObserved.Load(); nowInFlight > prev {
+		ps.maxInFlightObserved.Store(nowInFlight)
+	}
 	start := time.Now()
 
 	return balancer.PickResult{
@@ -407,6 +530,16 @@ func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
 			// Aborted) and the peer should pay for them via the
 			// EWMA, so P2C shifts traffic away on retry.
 			ps.observe(capped)
+
+			// AIMD cap adjustment. Skipped if no peer has enough
+			// samples to anchor a fleet reference; under that
+			// condition ref is 0 and adjustLimit is a no-op anyway,
+			// but the extra call in liveMedianEwma wastes work.
+			if p.pb.aimdEnabled {
+				if ref := p.liveMedianEwma(); ref > 0 {
+					ps.adjustLimit(dur, ref)
+				}
+			}
 
 			// Explicit ejection signals.
 			if info.Err != nil && dur >= ejectOnErrorThreshold && p.canEjectAnother() {
@@ -433,6 +566,30 @@ func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
 			}
 		},
 	}, nil
+}
+
+// filterByAIMDCap returns live with peers whose inFlight has reached
+// their AIMD cap L removed. Every removed peer's throttleSkips
+// counter is bumped. If the filter would leave no candidates at all
+// (fleet-wide saturation) live is returned unchanged so picks never
+// stall: AIMD is advisory, not a hard block on progress.
+//
+// Safe for concurrent callers: loadConcurrencyLimit, inFlight.Load,
+// and throttleSkips.Add are all atomic.
+func (p *picker) filterByAIMDCap(live []balancer.SubConn) []balancer.SubConn {
+	available := make([]balancer.SubConn, 0, len(live))
+	for _, sc := range live {
+		ps := p.peers[sc]
+		if float64(ps.inFlight.Load()) < ps.loadConcurrencyLimit() {
+			available = append(available, sc)
+		} else {
+			ps.throttleSkips.Add(1)
+		}
+	}
+	if len(available) == 0 {
+		return live
+	}
+	return available
 }
 
 // canEjectAnother reports whether ejecting one more peer is allowed
@@ -552,10 +709,10 @@ func Dump(w io.Writer) {
 			return peers[i].picksWon.Load()+peers[i].soloPicks.Load() >
 				peers[j].picksWon.Load()+peers[j].soloPicks.Load()
 		})
-		fmt.Fprintf(w, "  balancer #%d: total_picks=%d cold_start_comparisons=%d peers=%d\n",
-			i, total, cold, len(peers))
-		fmt.Fprintf(w, "  %-42s %7s %9s %10s %7s %6s %5s %6s %6s\n",
-			"peer", "samples", "in_flight", "ewma", "share", "win%", "ejcts", "state", "won/lost")
+		fmt.Fprintf(w, "  balancer #%d: total_picks=%d cold_start_comparisons=%d peers=%d aimd=%v\n",
+			i, total, cold, len(peers), pb.aimdEnabled)
+		fmt.Fprintf(w, "  %-42s %7s %9s %5s %6s %10s %7s %6s %5s %6s %6s %6s\n",
+			"peer", "samples", "in_flight", "L", "maxIF", "ewma", "share", "win%", "ejcts", "state", "throt", "won/lost")
 		for _, ps := range peers {
 			won := ps.picksWon.Load()
 			lost := ps.picksLost.Load()
@@ -576,13 +733,16 @@ func Dump(w io.Writer) {
 			case ps.isOnProbation():
 				state = "probn"
 			}
-			fmt.Fprintf(w, "  %-42s %7d %9d %10s %6.1f%% %5.1f%% %5d %6s %5d/%d\n",
+			fmt.Fprintf(w, "  %-42s %7d %9d %5.1f %6d %10s %6.1f%% %5.1f%% %5d %6s %6d %5d/%d\n",
 				ps.addr,
 				ps.samples.Load(),
 				ps.inFlight.Load(),
+				ps.loadConcurrencyLimit(),
+				ps.maxInFlightObserved.Load(),
 				ps.loadEwma().Round(time.Millisecond),
 				share, winRate,
 				ps.ejections.Load(), state,
+				ps.throttleSkips.Load(),
 				won, lost)
 		}
 	}

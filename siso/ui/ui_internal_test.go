@@ -4,7 +4,12 @@
 
 package ui
 
-import "testing"
+import (
+	"io"
+	"os"
+	"strings"
+	"testing"
+)
 
 func TestElideMiddle(t *testing.T) {
 	for _, tc := range []struct {
@@ -32,5 +37,43 @@ func TestElideMiddle(t *testing.T) {
 		if got != tc.want {
 			t.Errorf("elideMiddle(%q, %d)=%q; want %q\nmsg:\n%s\ngot:\n%s", tc.msg, tc.width, got, tc.want, tc.msg, got)
 		}
+	}
+}
+
+// TestTermUIPrintfStripsCursorControlWhenNoColor documents why
+// progress.clearFrame cannot route its raw ANSI cursor control bytes
+// through ui.Default.Printf. With noColor set, TermUI.msg calls
+// StripANSIEscapeCodes, which consumes every CSI sequence including
+// \033[K (erase to EOL) and \033[A (cursor up). A clearFrame that
+// wrote through Printf would silently lose its cursor movement in
+// NO_COLOR builds and the previous frame would stay on screen.
+func TestTermUIPrintfStripsCursorControlWhenNoColor(t *testing.T) {
+	termUI := &TermUI{noColor: true}
+
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatalf("os.Pipe: %v", err)
+	}
+	orig := os.Stdout
+	os.Stdout = w
+	t.Cleanup(func() { os.Stdout = orig })
+
+	// Matches one iteration of progress.clearFrame: carriage
+	// return, erase to end of line, move cursor up one row.
+	const in = "\r\033[K\033[A"
+	termUI.Printf("%s", in)
+	if err := w.Close(); err != nil {
+		t.Fatalf("w.Close: %v", err)
+	}
+
+	var buf strings.Builder
+	if _, err := io.Copy(&buf, r); err != nil {
+		t.Fatalf("io.Copy: %v", err)
+	}
+	got := buf.String()
+
+	const want = "\r"
+	if got != want {
+		t.Errorf("TermUI.Printf(noColor=true, %q) wrote %q; want %q (CSI erase-line and cursor-up were stripped)", in, got, want)
 	}
 }

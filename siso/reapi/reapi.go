@@ -37,6 +37,7 @@ import (
 	"go.chromium.org/build/siso/o11y/iometrics"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi/digest"
+	_ "go.chromium.org/build/siso/reapi/latencylb" // registers latency_aware LB policy.
 	"go.chromium.org/build/siso/reapi/retry"
 	"go.chromium.org/build/siso/version"
 )
@@ -270,11 +271,33 @@ type Client struct {
 	m *iometrics.IOMetrics
 }
 
+// lbPolicyName picks the gRPC load-balancing policy to inject into
+// serviceConfig. Defaults to round_robin; set SISO_REAPI_LB=latency_aware
+// to opt into the per-subchannel P2C latency-based picker registered
+// by the reapi/latencylb package.
+func lbPolicyName() string {
+	switch os.Getenv("SISO_REAPI_LB") {
+	case "latency_aware":
+		return "latency_aware"
+	case "", "round_robin":
+		return "round_robin"
+	default:
+		// Unknown value: fall back to round_robin rather than silently
+		// leaving gRPC with no LB config. Callers can check logs to see
+		// their typo.
+		return "round_robin"
+	}
+}
+
 // serviceConfig is gRPC service config for RE API.
 // https://github.com/bazelbuild/bazel/blob/7.1.1/src/main/java/com/google/devtools/build/lib/remote/RemoteRetrier.java#L47
-var serviceConfig = `
+//
+// The %s placeholder in loadBalancingConfig is filled in at init time
+// from lbPolicyName so tests and production code pass a valid JSON
+// fragment without string concatenation at every call site.
+var serviceConfigTemplate = `
 {
-	"loadBalancingConfig": [{"round_robin":{}}],
+	"loadBalancingConfig": [{"%s":{}}],
 	"methodConfig": [
 	  {
 		"name": [
@@ -340,6 +363,11 @@ var serviceConfig = `
 	  }
         ]
 }`
+
+// serviceConfig is the resolved JSON string used as gRPC's default
+// service config. Built at init from serviceConfigTemplate so the
+// LB policy name can be swapped via SISO_REAPI_LB.
+var serviceConfig = fmt.Sprintf(serviceConfigTemplate, lbPolicyName())
 
 func DialOptions(keepAliveParams keepalive.ClientParameters) []grpc.DialOption {
 	// TODO(b/273639326): handle auth failures gracefully.

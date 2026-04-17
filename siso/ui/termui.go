@@ -124,7 +124,7 @@ func (t *TermUI) PrintLines(msgs ...string) {
 		// Clear the last N lines, where N is number of msgs
 		// that don't start with \n.
 		for i := range len(msgs) - 1 {
-			if msgs[i][0] == '\n' {
+			if len(msgs[i]) > 0 && msgs[i][0] == '\n' {
 				msgs[i] = msgs[i][1:]
 				break
 			}

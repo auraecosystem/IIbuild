@@ -65,13 +65,19 @@ type methodStats struct {
 	bytesOut    int64
 }
 
-// peerStats aggregates bytes and attempt counts per remote subchannel
-// address. Populated by attributing each RPC's payload events to the
-// RemoteAddr observed in OutHeader.
+// peerStats aggregates bytes, attempt counts, and latency per remote
+// subchannel address. Populated by attributing each RPC's payload and
+// End events to the RemoteAddr observed in OutHeader.
 type peerStats struct {
 	attempts int64
 	bytesIn  int64
 	bytesOut int64
+	// Per-peer latency histograms. total is Begin to End; service is
+	// OutHeader to InHeader (server time + RTT). Kept separate from
+	// methodStats so we can see which peer drives a given latency
+	// bucket independently of the method split.
+	hist        LatencyHist
+	histService LatencyHist
 }
 
 // New returns a Recorder with its clock anchored at call time. Print
@@ -189,6 +195,10 @@ func (r *Recorder) HandleRPC(ctx context.Context, s stats.RPCStats) {
 			ps.attempts++
 			ps.bytesIn += bIn
 			ps.bytesOut += bOut
+			ps.hist.Observe(dur)
+			if !outHdr.IsZero() && !inHdr.IsZero() {
+				ps.histService.Observe(inHdr.Sub(outHdr))
+			}
 		}
 		r.mu.Unlock()
 	case *stats.OutPayload:
@@ -302,6 +312,20 @@ func (r *Recorder) Print(w io.Writer) {
 		}
 		fmt.Fprintf(w, "  total: rx=%.1f MB, tx=%.1f MB across %d peers\n",
 			float64(totalIn)/(1024*1024), float64(totalOut)/(1024*1024), len(peers))
+
+		fmt.Fprintf(w, "\nper-peer latency (total, Begin to End):\n")
+		fmt.Fprintf(w, "  %-42s %8s %9s %9s %9s %9s %10s\n",
+			"peer", "n", "mean", "p50", "p90", "p99", "svc_p99")
+		for _, p := range peers {
+			ps := r.byPeer[p]
+			fmt.Fprintf(w, "  %-42s %8d %9s %9s %9s %9s %10s\n",
+				p, ps.attempts,
+				ps.hist.Mean().Round(time.Millisecond),
+				ps.hist.Quantile(0.50).Round(time.Millisecond),
+				ps.hist.Quantile(0.90).Round(time.Millisecond),
+				ps.hist.Quantile(0.99).Round(time.Millisecond),
+				ps.histService.Quantile(0.99).Round(time.Millisecond))
+		}
 	}
 
 	if len(r.remoteConn) > 0 {
@@ -429,6 +453,62 @@ var latencyBucketLabels = [...]string{
 	"<1ms", "1-10ms", "10-50ms", "50-100ms", "100-200ms", "200-500ms",
 	"500ms-1s", "1-2s", "2-5s", "5-10s", "10-30s", "30-60s", "60-120s",
 	"120s+",
+}
+
+// Quantile returns the upper bound of the bucket that contains the
+// q-quantile (e.g., 0.5 = median, 0.99 = p99). Approximate because
+// the histogram is log-bucketed, but good enough for diagnosing
+// per-peer tail latency. Returns 0 when no samples have been recorded.
+func (h *LatencyHist) Quantile(q float64) time.Duration {
+	total := h.Total()
+	if total == 0 {
+		return 0
+	}
+	if q <= 0 {
+		return 0
+	}
+	if q > 1 {
+		q = 1
+	}
+	target := int64(float64(total) * q)
+	if target < 1 {
+		target = 1
+	}
+	var cum int64
+	for i, c := range h.counts {
+		cum += c
+		if cum >= target {
+			if i < len(latencyBucketsNs) {
+				return time.Duration(latencyBucketsNs[i])
+			}
+			// Overflow bucket: report twice the last threshold as a
+			// deliberately coarse upper bound.
+			return 2 * time.Duration(latencyBucketsNs[len(latencyBucketsNs)-1])
+		}
+	}
+	return 0
+}
+
+// Mean returns the approximate arithmetic mean of recorded durations,
+// using each bucket's upper bound as a representative value. Biased
+// high for bucket-bounded samples but stable enough for relative
+// comparisons.
+func (h *LatencyHist) Mean() time.Duration {
+	total := h.Total()
+	if total == 0 {
+		return 0
+	}
+	var sum int64
+	for i, c := range h.counts {
+		var v int64
+		if i < len(latencyBucketsNs) {
+			v = latencyBucketsNs[i]
+		} else {
+			v = 2 * latencyBucketsNs[len(latencyBucketsNs)-1]
+		}
+		sum += v * c
+	}
+	return time.Duration(sum / total)
 }
 
 // Observe records a duration into the appropriate bucket.

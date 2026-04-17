@@ -34,6 +34,7 @@ import (
 	"go.chromium.org/build/siso/o11y/monitoring"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/latencylb"
 	"go.chromium.org/build/siso/reapi/rpcstats"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
@@ -438,6 +439,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 			}
 			defer f.Close()
 			rpcRec.Print(f)
+			latencylb.Dump(f)
 			if n := rpcRec.ErrorCount(codes.DeadlineExceeded); n > 0 {
 				ui.Default.Infof("grpc DeadlineExceeded attempts: %d (see /tmp/siso_grpc_stats.txt)\n", n)
 			}

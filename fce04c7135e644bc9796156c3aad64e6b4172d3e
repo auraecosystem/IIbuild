@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "569a13f6_a23bbd89",
+        "filename": "siso/build/progress_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-17T09:36:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d3a609b6_7abcdc2f",
+      "revId": "fce04c7135e644bc9796156c3aad64e6b4172d3e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "23b326b1_4dcfd7d5",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-04-17T07:50:09Z",
       "side": 1,
       "message": "need WithCancel?",
+      "revId": "fce04c7135e644bc9796156c3aad64e6b4172d3e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dd9c1a5e_6551eef1",
+        "filename": "siso/build/progress_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-17T09:36:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "23b326b1_4dcfd7d5",
       "revId": "fce04c7135e644bc9796156c3aad64e6b4172d3e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

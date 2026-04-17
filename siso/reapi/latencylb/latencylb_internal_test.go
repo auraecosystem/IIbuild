@@ -5,6 +5,7 @@
 package latencylb
 
 import (
+	"math"
 	"sync"
 	"testing"
 	"testing/synctest"
@@ -19,13 +20,15 @@ import (
 // dereferenced.
 type fakeSubConn struct{ balancer.SubConn }
 
-// newPicker returns a picker populated with n fresh peers, suitable
-// for exercising canEjectAnother / Pick without touching gRPC.
+// newPicker returns a picker populated with n fresh peers, sharing
+// its pickerBuilder's peers map so both views agree. Use
+// p.pb.aimdEnabled = true to flip AIMD on for a test.
 func newPicker(n int) *picker {
-	p := &picker{peers: make(map[balancer.SubConn]*peerState, n)}
+	pb := &pickerBuilder{peers: make(map[balancer.SubConn]*peerState, n)}
+	p := &picker{pb: pb, peers: pb.peers}
 	for i := 0; i < n; i++ {
 		sc := &fakeSubConn{}
-		p.peers[sc] = &peerState{}
+		pb.peers[sc] = &peerState{}
 		p.scs = append(p.scs, sc)
 	}
 	return p
@@ -406,4 +409,144 @@ func approxEqual(a, b float64) bool {
 		return diff < 1e-9
 	}
 	return diff/scale < 1e-9
+}
+
+// TestAdjustLimit_AdditiveGrowth asserts that a string of fast
+// samples grows L additively by 1/L each step until it saturates at
+// aimdLMax.
+func TestAdjustLimit_AdditiveGrowth(t *testing.T) {
+	ref := 100 * time.Millisecond
+	fast := time.Duration(float64(ref) * aimdKDown / 2) // well under K_down
+	ps := &peerState{}
+
+	prev := ps.loadConcurrencyLimit()
+	if prev != aimdL0 {
+		t.Fatalf("seed limit = %v, want %v", prev, aimdL0)
+	}
+	// Step once: expect L = aimdL0 + 1/aimdL0.
+	ps.adjustLimit(fast, ref)
+	got := ps.loadConcurrencyLimit()
+	want := aimdL0 + 1.0/aimdL0
+	if !approxEqual(got, want) {
+		t.Errorf("after 1 fast sample: L = %v, want %v", got, want)
+	}
+	// Drive to saturation. Reaching aimdLMax=64 from aimdL0=4 via
+	// +1/L steps takes approximately integral(L dL) = (64^2-4^2)/2 =
+	// 2040 steps. 3000 gives comfortable margin.
+	for range 3000 {
+		ps.adjustLimit(fast, ref)
+	}
+	if got := ps.loadConcurrencyLimit(); got != aimdLMax {
+		t.Errorf("after saturation: L = %v, want %v (aimdLMax)", got, aimdLMax)
+	}
+}
+
+// TestAdjustLimit_MultiplicativeShrink asserts that slow samples
+// multiply L by aimdDecay each step down to the aimdLMin floor.
+func TestAdjustLimit_MultiplicativeShrink(t *testing.T) {
+	ref := 100 * time.Millisecond
+	slow := time.Duration(float64(ref) * (aimdKUp + 1)) // well over K_up
+	ps := &peerState{}
+	// Seed L high so we can observe the decay curve.
+	ps.concurrencyLimitBits.Store(math.Float64bits(aimdLMax))
+
+	ps.adjustLimit(slow, ref)
+	got := ps.loadConcurrencyLimit()
+	want := aimdLMax * aimdDecay
+	if !approxEqual(got, want) {
+		t.Errorf("after 1 slow sample: L = %v, want %v", got, want)
+	}
+	for range 200 {
+		ps.adjustLimit(slow, ref)
+	}
+	if got := ps.loadConcurrencyLimit(); got != aimdLMin {
+		t.Errorf("after saturation: L = %v, want %v (aimdLMin)", got, aimdLMin)
+	}
+}
+
+// TestAdjustLimit_StableBand asserts that a sample landing between
+// aimdKDown*ref and aimdKUp*ref leaves L unchanged.
+func TestAdjustLimit_StableBand(t *testing.T) {
+	ref := 100 * time.Millisecond
+	// Midway through the stable band.
+	mid := time.Duration(float64(ref) * (aimdKDown + aimdKUp) / 2)
+	ps := &peerState{}
+	before := ps.loadConcurrencyLimit()
+	for range 50 {
+		ps.adjustLimit(mid, ref)
+	}
+	if got := ps.loadConcurrencyLimit(); got != before {
+		t.Errorf("stable band changed L: %v -> %v", before, got)
+	}
+}
+
+// TestFilterByAIMDCap_ExcludesPeersAtCap asserts peers whose
+// inFlight has reached L are removed from the candidate pool and
+// their throttleSkips counter is incremented.
+func TestFilterByAIMDCap_ExcludesPeersAtCap(t *testing.T) {
+	p := newPicker(4)
+	// Peers 0 and 1 are at their cap; 2 and 3 have headroom.
+	atCap := []int{0, 1}
+	for _, i := range atCap {
+		ps := p.peers[p.scs[i]]
+		ps.concurrencyLimitBits.Store(math.Float64bits(4.0))
+		ps.inFlight.Store(4) // inFlight >= L → excluded
+	}
+
+	available := p.filterByAIMDCap(p.scs)
+	if len(available) != 2 {
+		t.Fatalf("available = %d peers, want 2 (the two with headroom)", len(available))
+	}
+	for _, i := range atCap {
+		if got := p.peers[p.scs[i]].throttleSkips.Load(); got != 1 {
+			t.Errorf("peer %d throttleSkips = %d, want 1", i, got)
+		}
+	}
+	for i := 2; i < 4; i++ {
+		if got := p.peers[p.scs[i]].throttleSkips.Load(); got != 0 {
+			t.Errorf("peer %d (headroom) throttleSkips = %d, want 0", i, got)
+		}
+	}
+}
+
+// TestFilterByAIMDCap_FleetSaturatedFallback asserts that when
+// every live peer is at cap the filter returns the full live set
+// rather than an empty slice, so P2C never stalls on saturation.
+func TestFilterByAIMDCap_FleetSaturatedFallback(t *testing.T) {
+	p := newPicker(3)
+	for _, sc := range p.scs {
+		ps := p.peers[sc]
+		ps.concurrencyLimitBits.Store(math.Float64bits(2.0))
+		ps.inFlight.Store(5) // everyone over cap
+	}
+
+	available := p.filterByAIMDCap(p.scs)
+	if len(available) != len(p.scs) {
+		t.Fatalf("fallback returned %d peers, want full live set of %d",
+			len(available), len(p.scs))
+	}
+	// Every peer's throttleSkips bumped.
+	for i, sc := range p.scs {
+		if got := p.peers[sc].throttleSkips.Load(); got != 1 {
+			t.Errorf("peer %d throttleSkips = %d, want 1", i, got)
+		}
+	}
+}
+
+// TestEject_ResetsConcurrencyLimit confirms eject() restores L to
+// aimdL0 so a peer re-admitted after cooldown does not flood back
+// at its pre-eject cap.
+func TestEject_ResetsConcurrencyLimit(t *testing.T) {
+	synctest.Test(t, func(t *testing.T) {
+		ps := &peerState{}
+		// Grow L away from the seed.
+		ps.concurrencyLimitBits.Store(math.Float64bits(32.0))
+		if got := ps.loadConcurrencyLimit(); got != 32.0 {
+			t.Fatalf("setup: L = %v, want 32", got)
+		}
+		ps.eject()
+		if got := ps.loadConcurrencyLimit(); got != aimdL0 {
+			t.Errorf("post-eject L = %v, want aimdL0 (%v)", got, aimdL0)
+		}
+	})
 }

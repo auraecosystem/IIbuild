@@ -43,7 +43,12 @@ type Recorder struct {
 	hist       LatencyHist
 	remoteConn map[string]int64
 	byPeer     map[string]*peerStats
-	start      time.Time
+	// events are named counters that code outside the stats.Handler
+	// path can bump via AddEvent. Used for things like "the ByteStream
+	// inactivity watchdog fired" which are not RPC-attempt events but
+	// are useful to co-locate in the same dump file.
+	events map[string]int64
+	start  time.Time
 }
 
 type methodStats struct {
@@ -77,8 +82,19 @@ func New() *Recorder {
 		byMethod:   make(map[string]*methodStats),
 		remoteConn: make(map[string]int64),
 		byPeer:     make(map[string]*peerStats),
+		events:     make(map[string]int64),
 		start:      time.Now(),
 	}
+}
+
+// AddEvent bumps the named counter by delta. Intended for call sites
+// outside the gRPC stats.Handler path that want their occurrences to
+// land in the same /tmp/siso_grpc_stats.txt file. Safe for concurrent
+// use.
+func (r *Recorder) AddEvent(name string, delta int64) {
+	r.mu.Lock()
+	r.events[name] += delta
+	r.mu.Unlock()
 }
 
 type rpcMethodKey struct{}
@@ -307,6 +323,18 @@ func (r *Recorder) Print(w io.Writer) {
 		}
 		if show < len(addrs) {
 			fmt.Fprintf(w, "  ... and %d more\n", len(addrs)-show)
+		}
+	}
+
+	if len(r.events) > 0 {
+		fmt.Fprintf(w, "\nevents:\n")
+		names := make([]string, 0, len(r.events))
+		for n := range r.events {
+			names = append(names, n)
+		}
+		sort.Strings(names)
+		for _, n := range names {
+			fmt.Fprintf(w, "  %-36s %d\n", n, r.events[n])
 		}
 	}
 

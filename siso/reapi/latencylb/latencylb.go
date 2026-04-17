@@ -54,6 +54,28 @@ const (
 	// coldStartSamples yet. 100ms is arbitrary but safely above the
 	// RTT of any realistic peer, so new peers do not dominate.
 	defaultColdEwma = 100 * time.Millisecond
+
+	// maxSampleDuration caps a single observation's contribution to
+	// the EWMA. Without a cap, a single 10-minute-wedged RPC would
+	// dominate the per-peer score for many subsequent samples.
+	maxSampleDuration = 30 * time.Second
+
+	// ejectOnErrorThreshold: if an RPC ends in error after at least
+	// this long, the peer is ejected for ejectionCooldown. The
+	// ByteStream inactivity watchdog cancels wedged streams at 30s,
+	// so any error that lived this long represents a real stall.
+	ejectOnErrorThreshold = 30 * time.Second
+
+	// slowPeerRatio: a peer whose EWMA exceeds this many times the
+	// fleet-median EWMA is ejected for ejectionCooldown. The factor
+	// leaves room for normal peer-to-peer variance while catching
+	// genuinely bad backends.
+	slowPeerRatio = 5.0
+
+	// ejectionCooldown is how long an ejected peer stays out of the
+	// pick pool before being re-admitted. A returning peer is
+	// automatically re-probed the next time P2C happens to sample it.
+	ejectionCooldown = 30 * time.Second
 )
 
 func init() {
@@ -109,15 +131,38 @@ type peerState struct {
 	// gating; once it passes coldStartSamples the ewma is trusted.
 	samples atomic.Int32
 
+	// ejectedUntilUnixNano is nonzero while this peer is excluded from
+	// the pick pool. Set by observe when a wedged or systematically
+	// slow RPC finishes; cleared by wallclock passing the stored time.
+	ejectedUntilUnixNano atomic.Int64
+
 	// Observability-only. picksWon counts P2C comparisons this peer
 	// won and got the RPC; picksLost counts comparisons where this
 	// peer was the rejected candidate; soloPicks counts picks where
-	// no real competition happened (fleet of one). Together they
-	// tell us whether the LB is actively steering traffic or
-	// effectively round-robining.
+	// no real competition happened (fleet of one). ejections counts
+	// how many times this peer has been sent to the cooldown list.
 	picksWon  atomic.Int64
 	picksLost atomic.Int64
 	soloPicks atomic.Int64
+	ejections atomic.Int64
+}
+
+// isEjected reports whether the peer is currently in the ejection
+// cooldown. Reads ejectedUntilUnixNano with no lock.
+func (ps *peerState) isEjected() bool {
+	until := ps.ejectedUntilUnixNano.Load()
+	if until == 0 {
+		return false
+	}
+	return time.Now().UnixNano() < until
+}
+
+// eject marks the peer ejected for ejectionCooldown starting now and
+// bumps the ejection counter for Dump. Idempotent under racing
+// callers; the latest writer wins.
+func (ps *peerState) eject() {
+	ps.ejectedUntilUnixNano.Store(time.Now().Add(ejectionCooldown).UnixNano())
+	ps.ejections.Add(1)
 }
 
 // loadEwma reads the peer's EWMA as a time.Duration.
@@ -222,20 +267,34 @@ type picker struct {
 }
 
 func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
-	n := len(p.scs)
-	if n == 0 {
+	if len(p.scs) == 0 {
 		return balancer.PickResult{}, balancer.ErrNoSubConnAvailable
 	}
+
+	// Build the live set by filtering currently-ejected peers. If all
+	// peers are ejected (should not happen given canEjectAnother's
+	// guard, but defend against it) fall back to the full set rather
+	// than returning ErrNoSubConnAvailable.
+	live := make([]balancer.SubConn, 0, len(p.scs))
+	for _, sc := range p.scs {
+		if !p.peers[sc].isEjected() {
+			live = append(live, sc)
+		}
+	}
+	if len(live) == 0 {
+		live = p.scs
+	}
+	n := len(live)
 
 	p.pb.totalPicks.Add(1)
 	var chosen balancer.SubConn
 	if n == 1 {
-		chosen = p.scs[0]
+		chosen = live[0]
 		p.peers[chosen].soloPicks.Add(1)
 	} else {
 		var a, b balancer.SubConn
 		if n == 2 {
-			a, b = p.scs[0], p.scs[1]
+			a, b = live[0], live[1]
 		} else {
 			p.mu.Lock()
 			i := p.rng.Intn(n)
@@ -244,7 +303,7 @@ func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
 			if j >= i {
 				j++
 			}
-			a, b = p.scs[i], p.scs[j]
+			a, b = live[i], live[j]
 		}
 		psa, psb := p.peers[a], p.peers[b]
 		if psa.samples.Load() < coldStartSamples || psb.samples.Load() < coldStartSamples {
@@ -269,16 +328,71 @@ func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
 		SubConn: chosen,
 		Done: func(info balancer.DoneInfo) {
 			ps.inFlight.Add(-1)
-			if info.Err != nil {
-				// Do not let errors pollute the EWMA. A wedged peer
-				// that eventually returns a real error will still
-				// get its score bumped via its in-flight hold time
-				// while the RPC was outstanding.
+			dur := time.Since(start)
+			capped := dur
+			if capped > maxSampleDuration {
+				capped = maxSampleDuration
+			}
+			// Record the latency on both success and error. Errors
+			// with long wall times represent genuine stalls (typical
+			// of the ByteStream inactivity watchdog firing with
+			// Aborted) and the peer should pay for them via the
+			// EWMA, so P2C shifts traffic away on retry.
+			ps.observe(capped)
+
+			// Explicit ejection signals.
+			if info.Err != nil && dur >= ejectOnErrorThreshold {
+				// Watchdog-style stall: know-bad peer, cool it off.
+				ps.eject()
 				return
 			}
-			ps.observe(time.Since(start))
+			// EWMA-based ejection for persistently slow peers. Only
+			// applies after cold start so new peers don't get
+			// booted on their first sample. We compute the fleet
+			// median live rather than using the picker-build-time
+			// snapshot (which is 100ms by default and makes every
+			// real-world EWMA look catastrophically slow). Guarded
+			// so at least half the fleet stays live.
+			if ps.samples.Load() > coldStartSamples {
+				if median := p.liveMedianEwma(); median > 0 &&
+					float64(ps.loadEwma()) > slowPeerRatio*float64(median) &&
+					p.canEjectAnother() {
+					ps.eject()
+				}
+			}
 		},
 	}, nil
+}
+
+// canEjectAnother returns true when ejecting one more peer would
+// still leave strictly more than half the fleet live. Prevents a
+// cascade that empties the pool on a slow-for-everyone day.
+func (p *picker) canEjectAnother() bool {
+	live := 0
+	for _, sc := range p.scs {
+		if !p.peers[sc].isEjected() {
+			live++
+		}
+	}
+	return live > len(p.scs)/2+1
+}
+
+// liveMedianEwma computes the current fleet-median EWMA across peers
+// that have crossed cold-start. Called on the observe path (not the
+// pick hot path) so O(peers) linear work is fine. Returns 0 when no
+// peer has enough samples.
+func (p *picker) liveMedianEwma() time.Duration {
+	durs := make([]time.Duration, 0, len(p.peers))
+	for _, other := range p.peers {
+		if other.samples.Load() >= coldStartSamples {
+			durs = append(durs, other.loadEwma())
+		}
+	}
+	if len(durs) == 0 {
+		return 0
+	}
+	sort.Slice(durs, func(i, j int) bool { return durs[i] < durs[j] })
+	return durs[len(durs)/2]
 }
 
 // score returns (in_flight + 1) * effective_ewma. Peers still in
@@ -310,7 +424,7 @@ func Dump(w io.Writer) {
 	if len(pbs) == 0 {
 		return
 	}
-	fmt.Fprintf(w, "\nlatency_aware balancer state:\n")
+	fmt.Fprintf(w, "\nlatency_aware balancer state: %d registered\n", len(pbs))
 	active := 0
 	for i, pb := range pbs {
 		pb.mu.Lock()
@@ -334,8 +448,8 @@ func Dump(w io.Writer) {
 		})
 		fmt.Fprintf(w, "  balancer #%d: total_picks=%d cold_start_comparisons=%d peers=%d\n",
 			i, total, cold, len(peers))
-		fmt.Fprintf(w, "  %-42s %7s %8s %10s %9s %9s %9s %8s\n",
-			"peer", "samples", "in_flight", "ewma", "won", "lost", "solo", "share")
+		fmt.Fprintf(w, "  %-42s %7s %9s %10s %7s %6s %5s %5s %6s\n",
+			"peer", "samples", "in_flight", "ewma", "share", "win%", "ejcts", "ejctd", "won/lost")
 		for _, ps := range peers {
 			won := ps.picksWon.Load()
 			lost := ps.picksLost.Load()
@@ -345,13 +459,22 @@ func Dump(w io.Writer) {
 			if total > 0 {
 				share = 100 * float64(gotIt) / float64(total)
 			}
-			fmt.Fprintf(w, "  %-42s %7d %8d %10s %9d %9d %9d %7.1f%%\n",
+			winRate := 0.0
+			if comparisons := won + lost; comparisons > 0 {
+				winRate = 100 * float64(won) / float64(comparisons)
+			}
+			ejectedNow := ""
+			if ps.isEjected() {
+				ejectedNow = "yes"
+			}
+			fmt.Fprintf(w, "  %-42s %7d %9d %10s %6.1f%% %5.1f%% %5d %5s %5d/%d\n",
 				ps.addr,
 				ps.samples.Load(),
 				ps.inFlight.Load(),
 				ps.loadEwma().Round(time.Millisecond),
-				won, lost, solo,
-				share)
+				share, winRate,
+				ps.ejections.Load(), ejectedNow,
+				won, lost)
 		}
 	}
 	if active == 0 {

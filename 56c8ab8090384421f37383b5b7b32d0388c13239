@@ -94,6 +94,30 @@
       },
       "revId": "56c8ab8090384421f37383b5b7b32d0388c13239",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "de1f787a_1ca53742",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-17T04:58:08Z",
+      "side": 1,
+      "message": "hmm, let\u0027s start with unlimited (i.e. no behavior change) and land it.\n\nI don\u0027t like to introduce too detailed tuning parameter here. low and high (and \"*-stable\" to revert to the previous release version) would be ok, I think\n\nwe\u0027ll change the default later?",
+      "parentUuid": "dc3bc05a_c84ecd6c",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 20,
+        "endChar": 46
+      },
+      "revId": "56c8ab8090384421f37383b5b7b32d0388c13239",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

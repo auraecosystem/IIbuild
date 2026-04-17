@@ -411,6 +411,13 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 					cancelCause(status.Errorf(codes.Aborted,
 						"ByteStream.Read %s stalled: no bytes in %s (bytes=%d of %d)",
 						d, stallTimeout, b, d.SizeBytes))
+					// Surface the fire to any stats handler that exposes
+					// an AddEvent counter (rpcstats.Recorder does). The
+					// type assertion keeps reapi free of an rpcstats
+					// import.
+					if ea, ok := c.opt.StatsHandler.(interface{ AddEvent(string, int64) }); ok {
+						ea.AddEvent("bytestream_read_watchdog_fired", 1)
+					}
 					return
 				}
 				prevBytes = b

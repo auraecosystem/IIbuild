@@ -109,24 +109,40 @@ const (
 
 	// AIMD per-peer concurrency limiting.
 	//
-	// Each peer has a floating concurrency cap L. On every completed
-	// RPC, L is adjusted against the fleet-median latency using a
-	// Vegas-style ratio test: slow relative to the fleet → shrink,
-	// fast relative to the fleet → grow, middle band → hold. P2C
-	// filters out peers whose inFlight >= L, pushing traffic toward
-	// peers with headroom. If every live peer is at cap the filter
-	// falls back to the unfiltered set so the build never stalls.
+	// Each peer has a floating concurrency cap L that adapts to a
+	// TCP-Vegas-style queue-delay signal: queue_delay = dur - baseline,
+	// where baseline is this peer's minimum observed duration. If
+	// queue_delay is small the peer has headroom and L grows; if
+	// queue_delay is large the peer is queueing and L shrinks. The
+	// per-peer baseline anchors the signal so a fleet-wide overload
+	// cannot neutralize it (which happened when the signal was a ratio
+	// against the live fleet median).
 	//
-	// Addresses the full-strategy overload shape where 20%+ of
-	// BatchReadBlobs RPCs take 10-30s because the server queues them
-	// (client queue wait is <1ms). No amount of LB steering helps
-	// when everyone is equally saturated; concurrency shedding does.
+	// Growth uses slow-start: L doubles on each grow tick until the
+	// first shrink, after which the classic AIMD additive +1/L kicks
+	// in. This climbs from the L0 seed to the peer's actual operating
+	// point in O(log) samples instead of O(L) samples.
+	//
+	// P2C filters out peers whose inFlight >= L, pushing traffic
+	// toward peers with headroom. If every live peer is at cap the
+	// filter falls back to the unfiltered set so the build never
+	// stalls on fleet-wide saturation.
 	aimdLMin  = 1.0  // Never fully block a peer; always one heartbeat pick.
 	aimdLMax  = 64.0 // Ceiling so no single peer can soak the fleet.
-	aimdL0    = 4.0  // Initial cap; 8 peers × 4 = 32 concurrent at start.
-	aimdKUp   = 2.0  // duration/ref above this → shrink (peer queueing).
-	aimdKDown = 0.8  // duration/ref below this → grow (peer has headroom).
-	aimdDecay = 0.9  // multiplicative shrink factor.
+	aimdL0    = 8.0  // Seed before slow-start ramps it up.
+	aimdDecay = 0.9  // Multiplicative shrink factor.
+
+	// aimdAlpha is the queue-delay threshold below which the peer is
+	// considered to have headroom and L grows. Picked above measurement
+	// noise (100ms is the smallest histogram bucket in current use)
+	// but below any natural server queuing latency.
+	aimdAlpha = 50 * time.Millisecond
+
+	// aimdBeta is the queue-delay threshold above which the peer is
+	// considered to be queueing and L shrinks. Chosen conservatively
+	// so that isolated slow samples (normal peer variance) do not
+	// pull L down; only sustained server queueing does.
+	aimdBeta = 500 * time.Millisecond
 )
 
 // aimdEnabledFlag reads SISO_REAPI_LB_AIMD once at package load.
@@ -205,6 +221,21 @@ type peerState struct {
 	// callbacks do not lose adjustments.
 	concurrencyLimitBits atomic.Uint64
 
+	// baselineBits stores the peer's minimum observed RPC duration
+	// as math.Float64bits. Anchors the queue-delay signal so that
+	// fleet-wide overload, which inflates EWMA everywhere at once,
+	// cannot disguise queue build-up as normal latency. Updated
+	// monotonically downward via CAS in observe(); never drifts
+	// upward for the duration of a single siso build.
+	baselineBits atomic.Uint64
+
+	// slowStartDone goes from false (slow-start regime, doubling on
+	// every grow tick) to true (AIMD additive regime, +1/L on every
+	// grow tick) on the first shrink signal. Reset to false on
+	// eject() so a re-admitted peer rediscovers its operating point
+	// by doubling again rather than crawling up additively.
+	slowStartDone atomic.Bool
+
 	// throttleSkips counts picks where this peer was excluded from
 	// the P2C candidate pool because inFlight met or exceeded L.
 	// Observability only. Incremented even if the pick later falls
@@ -280,6 +311,9 @@ func (ps *peerState) eject() {
 	// cooldown, starts probing with the seed value instead of
 	// flooding back at its pre-eject L.
 	ps.concurrencyLimitBits.Store(math.Float64bits(aimdL0))
+	// Re-enter slow-start so the returnee climbs back to its
+	// operating point by doubling rather than crawling additively.
+	ps.slowStartDone.Store(false)
 	ps.ejections.Add(1)
 }
 
@@ -300,22 +334,48 @@ func (ps *peerState) loadConcurrencyLimit() float64 {
 	return math.Float64frombits(bits)
 }
 
+// loadBaseline reads the peer's minimum-observed duration. Zero
+// means no sample has been recorded yet; callers should treat that
+// as "skip adjustLimit". Anchors the queue-delay signal used by
+// adjustLimit, so a fleet-wide overload cannot contaminate it.
+func (ps *peerState) loadBaseline() time.Duration {
+	return time.Duration(math.Float64frombits(ps.baselineBits.Load()))
+}
+
 // adjustLimit updates the AIMD cap L in response to one completed
-// RPC. dur is the observed duration, ref is the current fleet
-// reference latency. If ref is zero (no peer has enough samples)
-// the call is a no-op; the caller skips it.
+// RPC of duration dur. The signal is the TCP-Vegas queue delay:
 //
-// Ratio = dur / ref drives the decision: above aimdKUp the peer is
-// visibly queueing relative to the fleet and L is multiplied by
-// aimdDecay; below aimdKDown the peer is cruising and L grows by
-// 1/L (classic AIMD additive increase). The middle band is stable.
+//	queue_delay = dur - baseline
+//
+// where baseline is this peer's minimum observed duration (loaded
+// from baselineBits). queue_delay < aimdAlpha grows L; queue_delay
+// > aimdBeta shrinks L multiplicatively. Samples in the middle
+// band leave L unchanged.
+//
+// Until the first shrink, growth is slow-start (L doubles); after
+// that it is classic AIMD additive (+1/L). The slow-start flag is
+// reset on eject() so a re-admitted peer does slow-start again.
 //
 // Safe for concurrent callers via CAS on concurrencyLimitBits.
-func (ps *peerState) adjustLimit(dur, ref time.Duration) {
-	if ref <= 0 {
+func (ps *peerState) adjustLimit(dur time.Duration) {
+	baseline := ps.loadBaseline()
+	if baseline <= 0 {
 		return
 	}
-	ratio := float64(dur) / float64(ref)
+	queueDelay := dur - baseline
+	var grow, shrink bool
+	switch {
+	case queueDelay < aimdAlpha:
+		grow = true
+	case queueDelay > aimdBeta:
+		shrink = true
+	default:
+		return
+	}
+	if shrink {
+		ps.slowStartDone.Store(true)
+	}
+	slowStart := !ps.slowStartDone.Load()
 	for {
 		oldBits := ps.concurrencyLimitBits.Load()
 		oldL := aimdL0
@@ -324,12 +384,12 @@ func (ps *peerState) adjustLimit(dur, ref time.Duration) {
 		}
 		var newL float64
 		switch {
-		case ratio > aimdKUp:
-			newL = oldL * aimdDecay
-		case ratio < aimdKDown:
+		case grow && slowStart:
+			newL = oldL * 2
+		case grow:
 			newL = oldL + 1.0/oldL
-		default:
-			return
+		case shrink:
+			newL = oldL * aimdDecay
 		}
 		if newL < aimdLMin {
 			newL = aimdLMin
@@ -343,10 +403,12 @@ func (ps *peerState) adjustLimit(dur, ref time.Duration) {
 	}
 }
 
-// observe records one completed RPC's latency into the EWMA and bumps
-// the sample count. Safe for concurrent callers.
+// observe records one completed RPC's latency into the EWMA, tracks
+// the per-peer baseline (minimum seen), and bumps the sample count.
+// Safe for concurrent callers.
 func (ps *peerState) observe(dur time.Duration) {
 	samples := ps.samples.Add(1)
+	// EWMA update.
 	for {
 		old := ps.ewmaBits.Load()
 		oldVal := math.Float64frombits(old)
@@ -359,6 +421,23 @@ func (ps *peerState) observe(dur time.Duration) {
 			newVal = ewmaAlpha*float64(dur) + (1-ewmaAlpha)*oldVal
 		}
 		if ps.ewmaBits.CompareAndSwap(old, math.Float64bits(newVal)) {
+			break
+		}
+	}
+	// Baseline update. Monotonic downward: a faster sample replaces
+	// the baseline, a slower one is ignored. Siso builds are minutes-
+	// long so a pure minimum gives a stable anchor without needing a
+	// decay mechanism whose timing is hard to tune.
+	sample := float64(dur)
+	for {
+		old := ps.baselineBits.Load()
+		if old != 0 {
+			oldMin := math.Float64frombits(old)
+			if sample >= oldMin {
+				return
+			}
+		}
+		if ps.baselineBits.CompareAndSwap(old, math.Float64bits(sample)) {
 			return
 		}
 	}
@@ -531,14 +610,11 @@ func (p *picker) Pick(_ balancer.PickInfo) (balancer.PickResult, error) {
 			// EWMA, so P2C shifts traffic away on retry.
 			ps.observe(capped)
 
-			// AIMD cap adjustment. Skipped if no peer has enough
-			// samples to anchor a fleet reference; under that
-			// condition ref is 0 and adjustLimit is a no-op anyway,
-			// but the extra call in liveMedianEwma wastes work.
+			// AIMD cap adjustment. The signal is queue delay against
+			// the peer's own baseline (set by observe above), so no
+			// fleet-wide reference is needed here.
 			if p.pb.aimdEnabled {
-				if ref := p.liveMedianEwma(); ref > 0 {
-					ps.adjustLimit(dur, ref)
-				}
+				ps.adjustLimit(dur)
 			}
 
 			// Explicit ejection signals.
@@ -711,8 +787,8 @@ func Dump(w io.Writer) {
 		})
 		fmt.Fprintf(w, "  balancer #%d: total_picks=%d cold_start_comparisons=%d peers=%d aimd=%v\n",
 			i, total, cold, len(peers), pb.aimdEnabled)
-		fmt.Fprintf(w, "  %-42s %7s %9s %5s %6s %10s %7s %6s %5s %6s %6s %6s\n",
-			"peer", "samples", "in_flight", "L", "maxIF", "ewma", "share", "win%", "ejcts", "state", "throt", "won/lost")
+		fmt.Fprintf(w, "  %-42s %7s %9s %5s %6s %10s %10s %7s %6s %5s %6s %6s %6s\n",
+			"peer", "samples", "in_flight", "L", "maxIF", "ewma", "baseline", "share", "win%", "ejcts", "state", "throt", "won/lost")
 		for _, ps := range peers {
 			won := ps.picksWon.Load()
 			lost := ps.picksLost.Load()
@@ -733,13 +809,14 @@ func Dump(w io.Writer) {
 			case ps.isOnProbation():
 				state = "probn"
 			}
-			fmt.Fprintf(w, "  %-42s %7d %9d %5.1f %6d %10s %6.1f%% %5.1f%% %5d %6s %6d %5d/%d\n",
+			fmt.Fprintf(w, "  %-42s %7d %9d %5.1f %6d %10s %10s %6.1f%% %5.1f%% %5d %6s %6d %5d/%d\n",
 				ps.addr,
 				ps.samples.Load(),
 				ps.inFlight.Load(),
 				ps.loadConcurrencyLimit(),
 				ps.maxInFlightObserved.Load(),
 				ps.loadEwma().Round(time.Millisecond),
+				ps.loadBaseline().Round(time.Millisecond),
 				share, winRate,
 				ps.ejections.Load(), state,
 				ps.throttleSkips.Load(),

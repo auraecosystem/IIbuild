@@ -411,72 +411,142 @@ func approxEqual(a, b float64) bool {
 	return diff/scale < 1e-9
 }
 
-// TestAdjustLimit_AdditiveGrowth asserts that a string of fast
-// samples grows L additively by 1/L each step until it saturates at
-// aimdLMax.
-func TestAdjustLimit_AdditiveGrowth(t *testing.T) {
-	ref := 100 * time.Millisecond
-	fast := time.Duration(float64(ref) * aimdKDown / 2) // well under K_down
+// newPeerStateWithBaseline returns a peer whose baseline has been
+// seeded to b and whose slow-start flag is in the given state. Tests
+// use this to exercise adjustLimit without running through observe().
+func newPeerStateWithBaseline(b time.Duration, slowStartDone bool) *peerState {
 	ps := &peerState{}
+	ps.baselineBits.Store(math.Float64bits(float64(b)))
+	ps.slowStartDone.Store(slowStartDone)
+	return ps
+}
 
-	prev := ps.loadConcurrencyLimit()
-	if prev != aimdL0 {
-		t.Fatalf("seed limit = %v, want %v", prev, aimdL0)
+// TestAdjustLimit_SlowStartDoubles asserts that while the peer has
+// never shrunk, each grow tick doubles L rather than adding +1/L.
+func TestAdjustLimit_SlowStartDoubles(t *testing.T) {
+	baseline := 100 * time.Millisecond
+	fast := baseline + aimdAlpha/2 // queue_delay < aimdAlpha → grow
+	ps := newPeerStateWithBaseline(baseline, false /* slow-start active */)
+
+	if ps.loadConcurrencyLimit() != aimdL0 {
+		t.Fatalf("seed L = %v, want %v", ps.loadConcurrencyLimit(), aimdL0)
 	}
-	// Step once: expect L = aimdL0 + 1/aimdL0.
-	ps.adjustLimit(fast, ref)
-	got := ps.loadConcurrencyLimit()
-	want := aimdL0 + 1.0/aimdL0
-	if !approxEqual(got, want) {
-		t.Errorf("after 1 fast sample: L = %v, want %v", got, want)
+	ps.adjustLimit(fast)
+	if got := ps.loadConcurrencyLimit(); !approxEqual(got, aimdL0*2) {
+		t.Errorf("after 1 grow tick in slow-start: L = %v, want %v", got, aimdL0*2)
 	}
-	// Drive to saturation. Reaching aimdLMax=64 from aimdL0=4 via
-	// +1/L steps takes approximately integral(L dL) = (64^2-4^2)/2 =
-	// 2040 steps. 3000 gives comfortable margin.
-	for range 3000 {
-		ps.adjustLimit(fast, ref)
+	ps.adjustLimit(fast)
+	if got := ps.loadConcurrencyLimit(); !approxEqual(got, aimdL0*4) {
+		t.Errorf("after 2 grow ticks: L = %v, want %v", got, aimdL0*4)
+	}
+	// Driving to saturation should cap at aimdLMax, not overshoot.
+	for range 10 {
+		ps.adjustLimit(fast)
 	}
 	if got := ps.loadConcurrencyLimit(); got != aimdLMax {
-		t.Errorf("after saturation: L = %v, want %v (aimdLMax)", got, aimdLMax)
+		t.Errorf("after slow-start saturation: L = %v, want %v", got, aimdLMax)
 	}
 }
 
-// TestAdjustLimit_MultiplicativeShrink asserts that slow samples
-// multiply L by aimdDecay each step down to the aimdLMin floor.
+// TestAdjustLimit_AdditiveAfterShrink asserts that once slow-start is
+// done the grow tick switches to the +1/L classic-AIMD increment.
+func TestAdjustLimit_AdditiveAfterShrink(t *testing.T) {
+	baseline := 100 * time.Millisecond
+	fast := baseline + aimdAlpha/2
+	ps := newPeerStateWithBaseline(baseline, true /* slow-start done */)
+
+	prev := ps.loadConcurrencyLimit()
+	ps.adjustLimit(fast)
+	want := prev + 1.0/prev
+	if got := ps.loadConcurrencyLimit(); !approxEqual(got, want) {
+		t.Errorf("first additive grow: L = %v, want %v", got, want)
+	}
+	// Additive growth from 8 to 64 takes approximately
+	// integral(L dL) = (64^2-8^2)/2 = 1984 steps.
+	for range 3000 {
+		ps.adjustLimit(fast)
+	}
+	if got := ps.loadConcurrencyLimit(); got != aimdLMax {
+		t.Errorf("after additive saturation: L = %v, want %v", got, aimdLMax)
+	}
+}
+
+// TestAdjustLimit_MultiplicativeShrink asserts slow samples shrink
+// L by aimdDecay per tick, bottoming at aimdLMin, and that the first
+// shrink flips slowStartDone so subsequent grows are additive.
 func TestAdjustLimit_MultiplicativeShrink(t *testing.T) {
-	ref := 100 * time.Millisecond
-	slow := time.Duration(float64(ref) * (aimdKUp + 1)) // well over K_up
-	ps := &peerState{}
-	// Seed L high so we can observe the decay curve.
+	baseline := 100 * time.Millisecond
+	slow := baseline + aimdBeta + 100*time.Millisecond // queue_delay > aimdBeta
+	ps := newPeerStateWithBaseline(baseline, false)
 	ps.concurrencyLimitBits.Store(math.Float64bits(aimdLMax))
 
-	ps.adjustLimit(slow, ref)
-	got := ps.loadConcurrencyLimit()
-	want := aimdLMax * aimdDecay
-	if !approxEqual(got, want) {
-		t.Errorf("after 1 slow sample: L = %v, want %v", got, want)
+	ps.adjustLimit(slow)
+	if got := ps.loadConcurrencyLimit(); !approxEqual(got, aimdLMax*aimdDecay) {
+		t.Errorf("after first shrink: L = %v, want %v", got, aimdLMax*aimdDecay)
+	}
+	if !ps.slowStartDone.Load() {
+		t.Error("first shrink did not flip slowStartDone")
 	}
 	for range 200 {
-		ps.adjustLimit(slow, ref)
+		ps.adjustLimit(slow)
 	}
 	if got := ps.loadConcurrencyLimit(); got != aimdLMin {
-		t.Errorf("after saturation: L = %v, want %v (aimdLMin)", got, aimdLMin)
+		t.Errorf("after shrink saturation: L = %v, want %v", got, aimdLMin)
 	}
 }
 
-// TestAdjustLimit_StableBand asserts that a sample landing between
-// aimdKDown*ref and aimdKUp*ref leaves L unchanged.
+// TestAdjustLimit_StableBand asserts queue_delay between aimdAlpha
+// and aimdBeta leaves L and slowStartDone unchanged.
 func TestAdjustLimit_StableBand(t *testing.T) {
-	ref := 100 * time.Millisecond
-	// Midway through the stable band.
-	mid := time.Duration(float64(ref) * (aimdKDown + aimdKUp) / 2)
-	ps := &peerState{}
+	baseline := 100 * time.Millisecond
+	mid := baseline + (aimdAlpha+aimdBeta)/2
+	ps := newPeerStateWithBaseline(baseline, false)
 	before := ps.loadConcurrencyLimit()
 	for range 50 {
-		ps.adjustLimit(mid, ref)
+		ps.adjustLimit(mid)
 	}
 	if got := ps.loadConcurrencyLimit(); got != before {
 		t.Errorf("stable band changed L: %v -> %v", before, got)
+	}
+	if ps.slowStartDone.Load() {
+		t.Error("stable band flipped slowStartDone")
+	}
+}
+
+// TestAdjustLimit_NoBaselineNoOp asserts that adjustLimit is a no-op
+// before observe() has set the baseline, so cold-start picks before
+// the first completed RPC do not drive L in either direction.
+func TestAdjustLimit_NoBaselineNoOp(t *testing.T) {
+	ps := &peerState{}
+	before := ps.loadConcurrencyLimit()
+	ps.adjustLimit(5 * time.Second)
+	if got := ps.loadConcurrencyLimit(); got != before {
+		t.Errorf("adjustLimit with no baseline changed L: %v -> %v", before, got)
+	}
+}
+
+// TestObserve_TracksBaseline asserts that observe() records the
+// minimum observed duration and never drifts upward.
+func TestObserve_TracksBaseline(t *testing.T) {
+	ps := &peerState{}
+	if got := ps.loadBaseline(); got != 0 {
+		t.Fatalf("fresh peer baseline = %v, want 0", got)
+	}
+	ps.observe(500 * time.Millisecond)
+	if got := ps.loadBaseline(); got != 500*time.Millisecond {
+		t.Errorf("baseline after first sample = %v, want 500ms", got)
+	}
+	// Lower sample updates baseline.
+	ps.observe(200 * time.Millisecond)
+	if got := ps.loadBaseline(); got != 200*time.Millisecond {
+		t.Errorf("baseline after faster sample = %v, want 200ms", got)
+	}
+	// Higher samples leave baseline unchanged no matter how many.
+	for range 100 {
+		ps.observe(5 * time.Second)
+	}
+	if got := ps.loadBaseline(); got != 200*time.Millisecond {
+		t.Errorf("baseline drifted under slow samples: %v, want stable 200ms", got)
 	}
 }
 
@@ -534,19 +604,24 @@ func TestFilterByAIMDCap_FleetSaturatedFallback(t *testing.T) {
 }
 
 // TestEject_ResetsConcurrencyLimit confirms eject() restores L to
-// aimdL0 so a peer re-admitted after cooldown does not flood back
-// at its pre-eject cap.
+// aimdL0 and re-enables slow-start, so a peer re-admitted after
+// cooldown probes from the seed rather than flooding back at its
+// pre-eject cap.
 func TestEject_ResetsConcurrencyLimit(t *testing.T) {
 	synctest.Test(t, func(t *testing.T) {
 		ps := &peerState{}
-		// Grow L away from the seed.
+		// Grow L away from the seed and mark slow-start finished.
 		ps.concurrencyLimitBits.Store(math.Float64bits(32.0))
+		ps.slowStartDone.Store(true)
 		if got := ps.loadConcurrencyLimit(); got != 32.0 {
 			t.Fatalf("setup: L = %v, want 32", got)
 		}
 		ps.eject()
 		if got := ps.loadConcurrencyLimit(); got != aimdL0 {
 			t.Errorf("post-eject L = %v, want aimdL0 (%v)", got, aimdL0)
+		}
+		if ps.slowStartDone.Load() {
+			t.Error("post-eject slowStartDone = true, want false (re-entered slow-start)")
 		}
 	})
 }

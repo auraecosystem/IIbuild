@@ -50,8 +50,14 @@ type methodStats struct {
 	attempts int64
 	byCode   map[codes.Code]int64
 	hist     LatencyHist
-	bytesIn  int64
-	bytesOut int64
+	// Sub-phase histograms split the per-attempt latency into client-
+	// side queueing, server processing + network RTT, and body
+	// streaming. Helpful for attributing where tail latency comes from.
+	histQueue   LatencyHist // Begin -> OutHeader: client-side queue wait
+	histService LatencyHist // OutHeader -> InHeader: server time + RTT
+	histBody    LatencyHist // InHeader -> End: response body streaming
+	bytesIn     int64
+	bytesOut    int64
 }
 
 // peerStats aggregates bytes and attempt counts per remote subchannel
@@ -79,12 +85,15 @@ type rpcMethodKey struct{}
 
 // rpcState is the per-attempt scratch space that HandleRPC updates in
 // place. TagRPC installs a fresh one on each attempt so payload byte
-// events can be attributed to the peer seen in OutHeader.
+// events can be attributed to the peer seen in OutHeader and phase
+// timings can be split out at End.
 type rpcState struct {
-	mu       sync.Mutex
-	peerAddr string
-	bytesIn  int64
-	bytesOut int64
+	mu            sync.Mutex
+	peerAddr      string
+	outHeaderTime time.Time
+	inHeaderTime  time.Time
+	bytesIn       int64
+	bytesOut      int64
 }
 
 type rpcStateKey struct{}
@@ -106,9 +115,20 @@ func (r *Recorder) HandleRPC(ctx context.Context, s stats.RPCStats) {
 	st, _ := ctx.Value(rpcStateKey{}).(*rpcState)
 	switch v := s.(type) {
 	case *stats.OutHeader:
-		if st != nil && v.RemoteAddr != nil {
+		if st != nil {
+			now := time.Now()
 			st.mu.Lock()
-			st.peerAddr = v.RemoteAddr.String()
+			st.outHeaderTime = now
+			if v.RemoteAddr != nil {
+				st.peerAddr = v.RemoteAddr.String()
+			}
+			st.mu.Unlock()
+		}
+	case *stats.InHeader:
+		if st != nil {
+			now := time.Now()
+			st.mu.Lock()
+			st.inHeaderTime = now
 			st.mu.Unlock()
 		}
 	case *stats.End:
@@ -116,11 +136,14 @@ func (r *Recorder) HandleRPC(ctx context.Context, s stats.RPCStats) {
 		dur := v.EndTime.Sub(v.BeginTime)
 		var peer string
 		var bIn, bOut int64
+		var outHdr, inHdr time.Time
 		if st != nil {
 			st.mu.Lock()
 			peer = st.peerAddr
 			bIn = st.bytesIn
 			bOut = st.bytesOut
+			outHdr = st.outHeaderTime
+			inHdr = st.inHeaderTime
 			st.mu.Unlock()
 		}
 		r.mu.Lock()
@@ -130,6 +153,17 @@ func (r *Recorder) HandleRPC(ctx context.Context, s stats.RPCStats) {
 		ms.attempts++
 		ms.byCode[code]++
 		ms.hist.Observe(dur)
+		// Phase splits: only observe when we have the relevant
+		// timestamps. Errors before OutHeader (e.g., dial failure)
+		// leave outHdr zero; streams that End before InHeader fires
+		// leave inHdr zero.
+		if !outHdr.IsZero() {
+			ms.histQueue.Observe(outHdr.Sub(v.BeginTime))
+			if !inHdr.IsZero() {
+				ms.histService.Observe(inHdr.Sub(outHdr))
+				ms.histBody.Observe(v.EndTime.Sub(inHdr))
+			}
+		}
 		if peer != "" {
 			ps, ok := r.byPeer[peer]
 			if !ok {
@@ -304,8 +338,20 @@ func (r *Recorder) Print(w io.Writer) {
 				fmt.Fprintf(w, "    %-22s %d\n", c.String(), ms.byCode[c])
 			}
 		}
-		fmt.Fprintf(w, "    latency:\n")
+		fmt.Fprintf(w, "    latency (total, Begin to End):\n")
 		ms.hist.Print(w, "      ")
+		if ms.histQueue.Total() > 0 {
+			fmt.Fprintf(w, "    queue wait (Begin to OutHeader):\n")
+			ms.histQueue.Print(w, "      ")
+		}
+		if ms.histService.Total() > 0 {
+			fmt.Fprintf(w, "    service + RTT (OutHeader to InHeader):\n")
+			ms.histService.Print(w, "      ")
+		}
+		if ms.histBody.Total() > 0 {
+			fmt.Fprintf(w, "    body (InHeader to End):\n")
+			ms.histBody.Print(w, "      ")
+		}
 	}
 }
 

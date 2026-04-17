@@ -42,6 +42,7 @@ type Recorder struct {
 	byMethod   map[string]*methodStats
 	hist       LatencyHist
 	remoteConn map[string]int64
+	byPeer     map[string]*peerStats
 	start      time.Time
 }
 
@@ -53,6 +54,15 @@ type methodStats struct {
 	bytesOut int64
 }
 
+// peerStats aggregates bytes and attempt counts per remote subchannel
+// address. Populated by attributing each RPC's payload events to the
+// RemoteAddr observed in OutHeader.
+type peerStats struct {
+	attempts int64
+	bytesIn  int64
+	bytesOut int64
+}
+
 // New returns a Recorder with its clock anchored at call time. Print
 // reports wall time relative to this anchor.
 func New() *Recorder {
@@ -60,26 +70,59 @@ func New() *Recorder {
 		byCode:     make(map[codes.Code]int64),
 		byMethod:   make(map[string]*methodStats),
 		remoteConn: make(map[string]int64),
+		byPeer:     make(map[string]*peerStats),
 		start:      time.Now(),
 	}
 }
 
 type rpcMethodKey struct{}
 
-// TagRPC implements stats.Handler. Stashes the method name in context so
-// HandleRPC can attribute events per-method.
+// rpcState is the per-attempt scratch space that HandleRPC updates in
+// place. TagRPC installs a fresh one on each attempt so payload byte
+// events can be attributed to the peer seen in OutHeader.
+type rpcState struct {
+	mu       sync.Mutex
+	peerAddr string
+	bytesIn  int64
+	bytesOut int64
+}
+
+type rpcStateKey struct{}
+
+// TagRPC implements stats.Handler. Stashes the method name plus a fresh
+// per-attempt scratch struct in context so HandleRPC can attribute
+// events per-method and per-peer.
 func (r *Recorder) TagRPC(ctx context.Context, info *stats.RPCTagInfo) context.Context {
-	return context.WithValue(ctx, rpcMethodKey{}, info.FullMethodName)
+	ctx = context.WithValue(ctx, rpcMethodKey{}, info.FullMethodName)
+	return context.WithValue(ctx, rpcStateKey{}, &rpcState{})
 }
 
 // HandleRPC implements stats.Handler. Records End (code, duration) and
-// accumulates per-method payload byte counts from InPayload/OutPayload.
+// accumulates per-method and per-peer payload byte counts. OutHeader
+// is the first event that carries the peer RemoteAddr, so we capture
+// it and flush the running byte totals into the per-peer table at End.
 func (r *Recorder) HandleRPC(ctx context.Context, s stats.RPCStats) {
 	method, _ := ctx.Value(rpcMethodKey{}).(string)
+	st, _ := ctx.Value(rpcStateKey{}).(*rpcState)
 	switch v := s.(type) {
+	case *stats.OutHeader:
+		if st != nil && v.RemoteAddr != nil {
+			st.mu.Lock()
+			st.peerAddr = v.RemoteAddr.String()
+			st.mu.Unlock()
+		}
 	case *stats.End:
 		code := status.Code(v.Error)
 		dur := v.EndTime.Sub(v.BeginTime)
+		var peer string
+		var bIn, bOut int64
+		if st != nil {
+			st.mu.Lock()
+			peer = st.peerAddr
+			bIn = st.bytesIn
+			bOut = st.bytesOut
+			st.mu.Unlock()
+		}
 		r.mu.Lock()
 		r.byCode[code]++
 		r.hist.Observe(dur)
@@ -87,15 +130,37 @@ func (r *Recorder) HandleRPC(ctx context.Context, s stats.RPCStats) {
 		ms.attempts++
 		ms.byCode[code]++
 		ms.hist.Observe(dur)
+		if peer != "" {
+			ps, ok := r.byPeer[peer]
+			if !ok {
+				ps = &peerStats{}
+				r.byPeer[peer] = ps
+			}
+			ps.attempts++
+			ps.bytesIn += bIn
+			ps.bytesOut += bOut
+		}
 		r.mu.Unlock()
 	case *stats.OutPayload:
+		wl := int64(v.WireLength)
 		r.mu.Lock()
-		r.methodStats(method).bytesOut += int64(v.WireLength)
+		r.methodStats(method).bytesOut += wl
 		r.mu.Unlock()
+		if st != nil {
+			st.mu.Lock()
+			st.bytesOut += wl
+			st.mu.Unlock()
+		}
 	case *stats.InPayload:
+		wl := int64(v.WireLength)
 		r.mu.Lock()
-		r.methodStats(method).bytesIn += int64(v.WireLength)
+		r.methodStats(method).bytesIn += wl
 		r.mu.Unlock()
+		if st != nil {
+			st.mu.Lock()
+			st.bytesIn += wl
+			st.mu.Unlock()
+		}
 	}
 }
 
@@ -157,6 +222,37 @@ func (r *Recorder) Print(w io.Writer) {
 
 	fmt.Fprintf(w, "\naggregate attempt latency:\n")
 	r.hist.Print(w, "  ")
+
+	if len(r.byPeer) > 0 {
+		peers := make([]string, 0, len(r.byPeer))
+		for p := range r.byPeer {
+			peers = append(peers, p)
+		}
+		sort.Slice(peers, func(i, j int) bool {
+			return r.byPeer[peers[i]].bytesIn > r.byPeer[peers[j]].bytesIn
+		})
+		var totalIn, totalOut int64
+		for _, ps := range r.byPeer {
+			totalIn += ps.bytesIn
+			totalOut += ps.bytesOut
+		}
+		fmt.Fprintf(w, "\nper-peer traffic (attributed via OutHeader.RemoteAddr):\n")
+		fmt.Fprintf(w, "  %-42s %10s %10s %10s %8s\n", "peer", "attempts", "rx_MB", "tx_MB", "rx_share")
+		for _, p := range peers {
+			ps := r.byPeer[p]
+			share := 0.0
+			if totalIn > 0 {
+				share = 100 * float64(ps.bytesIn) / float64(totalIn)
+			}
+			fmt.Fprintf(w, "  %-42s %10d %10.1f %10.1f %7.1f%%\n",
+				p, ps.attempts,
+				float64(ps.bytesIn)/(1024*1024),
+				float64(ps.bytesOut)/(1024*1024),
+				share)
+		}
+		fmt.Fprintf(w, "  total: rx=%.1f MB, tx=%.1f MB across %d peers\n",
+			float64(totalIn)/(1024*1024), float64(totalOut)/(1024*1024), len(peers))
+	}
 
 	if len(r.remoteConn) > 0 {
 		var totalSubchannels int64

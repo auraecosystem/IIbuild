@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 	"math"
+	"os"
 	"sort"
 	"strings"
 	"sync"
@@ -21,6 +22,12 @@ import (
 	"go.chromium.org/build/siso/ui"
 )
 
+// activeItems is the number of running steps shown below the summary
+// line on terminal progress. The tick renders a fixed frame of this
+// many rows (padded if fewer steps are running) so PrintLines can
+// redraw the same region in place.
+const activeItems = 5
+
 type progress struct {
 	started    time.Time
 	verbose    bool
@@ -29,10 +36,23 @@ type progress struct {
 	ts         time.Time
 	consoleCmd *execute.Cmd
 
+	// rendered is set true after the first render() has drawn the frame.
+	// The first draw appends below the existing output (startup log,
+	// spinner results, build-start message); subsequent draws redraw in
+	// place. Accessed only from the update goroutine.
+	rendered bool
+
+	// snapshotBuf and linesBuf are scratch buffers reused across
+	// render() calls so the tick does not allocate a fresh slice every
+	// 100ms. Accessed only from the update goroutine.
+	snapshotBuf []*stepInfo
+	linesBuf    []string
+
 	resultstoreUploader *resultstore.Uploader
 
 	actives       activeSteps
 	done          chan struct{}
+	stopOnce      sync.Once
 	updateStopped chan struct{}
 	count         atomic.Int64
 }
@@ -83,7 +103,6 @@ func (p *progress) finishConsoleCmd() {
 
 func (p *progress) update(ctx context.Context, b *Builder) {
 	lastUpdate := time.Now()
-	lastStepUpdate := time.Now()
 	defer close(p.updateStopped)
 	ticker := time.NewTicker(100 * time.Millisecond)
 	defer ticker.Stop()
@@ -117,9 +136,7 @@ func (p *progress) update(ctx context.Context, b *Builder) {
 				p.actives = p.actives[:n]
 				heap.Init(&p.actives)
 			}
-			var si *stepInfo
 			if len(p.actives) > 0 {
-				si = p.actives[0]
 				d := time.Since(lastUpdate)
 				wd := d / time.Duration(len(p.actives))
 				lastUpdate = time.Now()
@@ -127,39 +144,194 @@ func (p *progress) update(ctx context.Context, b *Builder) {
 					s.step.addWeightedDuration(wd)
 				}
 			}
-			consoleOut := p.consoleCmd != nil && p.consoleCmd.ConsoleOut != nil && p.consoleCmd.ConsoleOut.Load()
 			p.mu.Unlock()
-			if !ui.IsTerminal() || b.verbose || consoleOut {
-				continue
-			}
-			if si == nil || si.step == nil {
-				continue
-			}
-			const d = 100 * time.Millisecond
-			if time.Since(lastStepUpdate) < d {
-				continue
-			}
-			lastStepUpdate = time.Now()
-			phase := si.step.phase()
-			dur := si.step.servDuration()
-			var msg string
-			if dur > 0 {
-				msg = fmt.Sprintf("%s[%s]: %s", ui.FormatDuration(dur), phase, si.desc)
-			} else {
-				msg = fmt.Sprintf("[%s]: %s", phase, si.desc)
-			}
-			switch phase {
-			case stepFallbackWait, stepFallbackRun, stepRetryWait, stepRetryRun:
-				msg = ui.SGR(ui.Red, msg)
-			}
-			p.step(b, si.step, msg)
+			p.render(b)
 		}
 	}
 }
 
+// render draws the terminal progress frame: one summary line followed
+// by up to activeItems step lines, each showing that step's
+// servDuration, phase, and description. The frame size is fixed so
+// PrintLines can redraw the same region in place. Non terminal and
+// verbose modes do not render a frame; events handle their own output
+// through progress.step.
+func (p *progress) render(b *Builder) {
+	if !ui.IsTerminal() || p.verbose {
+		return
+	}
+
+	p.mu.Lock()
+	if p.consoleCmd != nil && p.consoleCmd.ConsoleOut != nil && p.consoleCmd.ConsoleOut.Load() {
+		p.mu.Unlock()
+		return
+	}
+	if cap(p.snapshotBuf) < len(p.actives) {
+		p.snapshotBuf = make([]*stepInfo, len(p.actives))
+	} else {
+		p.snapshotBuf = p.snapshotBuf[:len(p.actives)]
+	}
+	copy(p.snapshotBuf, p.actives)
+	p.mu.Unlock()
+	snapshot := p.snapshotBuf
+	// Release *stepInfo references held in the backing array on exit so
+	// a finished step is not pinned alive until the next tick overwrites
+	// the slot.
+	defer func() {
+		for i := range p.snapshotBuf {
+			p.snapshotBuf[i] = nil
+		}
+		p.snapshotBuf = p.snapshotBuf[:0]
+	}()
+
+	// p.actives is a min heap by startTime, so the root is the oldest
+	// live step but the rest of the slice is not fully sorted. Sort
+	// the snapshot so the oldest K run at the top of the frame.
+	sort.Slice(snapshot, func(i, j int) bool {
+		return snapshot[i].step.startTime.Before(snapshot[j].step.startTime)
+	})
+	if len(snapshot) > activeItems {
+		snapshot = snapshot[:activeItems]
+	}
+
+	dur := ui.FormatDuration(time.Since(b.start))
+	stat := b.stats.stats()
+
+	runProgress := func(waits, servs int) string {
+		if waits > 0 {
+			return ui.SGR(ui.BackgroundRed, fmt.Sprintf("%d", waits+servs))
+		}
+		return fmt.Sprintf("%d", servs)
+	}
+	preprocWaits := b.preprocSema.NumWaits()
+	preprocServs := b.preprocSema.NumServs()
+	preprocProgress := runProgress(preprocWaits, preprocServs)
+
+	localWaits := b.localSema.NumWaits()
+	localServs := b.localSema.NumServs()
+	for _, pool := range b.poolSemas {
+		localWaits += pool.NumWaits()
+		localServs += pool.NumServs()
+	}
+	// no wait for fastLocalSema since it only use TryAcquire,
+	// so no need to count b.fastLocalSema.NumWaits.
+	// fastLocal step also acquires localSema,
+	// so no need to count b.fastLocalSema.NumServ.
+	p.numLocal.Store(int32(localWaits + localServs))
+	localProgress := runProgress(localWaits, localServs)
+
+	remoteWaits := b.remoteSema.NumWaits() + b.reproxySema.NumWaits() + b.rewrapSema.NumWaits()
+	remoteServs := b.remoteSema.NumServs() + b.reproxySema.NumServs() + b.rewrapSema.NumServs()
+	remoteProgress := runProgress(remoteWaits, remoteServs)
+
+	flushWaits := hashfs.FlushSemaphore.NumWaits()
+	flushServs := hashfs.FlushSemaphore.NumServs()
+	flushProgress := runProgress(flushWaits, flushServs)
+
+	var stepsPerSec string
+	if stat.Done-stat.Skipped > 0 {
+		stepsPerSec = fmt.Sprintf("%.1f/s ", float64(stat.Done-stat.Skipped)/time.Since(p.started).Seconds())
+	}
+	var cacheHitRatio string
+	if stat.Remote+stat.CacheHit > 0 {
+		// Use floor to avoid rounding up to 100% when there are cache misses.
+		cacheHitRatio = fmt.Sprintf("cache:%5.02f%% ", math.Floor(float64(stat.CacheHit)/float64(stat.CacheHit+stat.Remote)*10000)/100.0)
+	}
+	var fallback string
+	if stat.LocalFallback > 0 {
+		fallback = "fallback:" + ui.SGR(ui.BackgroundRed, fmt.Sprintf("%d", stat.LocalFallback)) + " "
+	}
+	var cacheWrite string
+	if stat.CacheWrite > 0 {
+		cacheWrite = fmt.Sprintf("cache-write:%d(err:%d) ", stat.CacheWrite, stat.CacheWriteErr)
+	}
+	var retry string
+	if stat.RemoteRetry > 0 {
+		retry = "retry:" + ui.SGR(ui.BackgroundRed, fmt.Sprintf("%d", stat.RemoteRetry)) + " "
+	}
+	b.statusReporter.PlanHasTotalSteps(stat.Total - stat.Skipped)
+
+	lines := p.linesBuf[:0]
+	lines = append(lines, fmt.Sprintf("[%d/%d] %s pre:%s local:%s remote:%s fetch:%s %s%s%s%s%s",
+		stat.Done-stat.Skipped, stat.Total-stat.Skipped,
+		dur,
+		preprocProgress, localProgress, remoteProgress, flushProgress,
+		stepsPerSec, cacheHitRatio, cacheWrite, fallback, retry,
+	))
+
+	for _, si := range snapshot {
+		phase := si.step.phase()
+		d := si.step.servDuration()
+		durStr := "      "
+		if d > 0 {
+			durStr = fmt.Sprintf("%6s", ui.FormatDuration(d))
+		}
+		msg := fmt.Sprintf("  %s [%s] %s", durStr, phase, si.desc)
+		switch phase {
+		case stepFallbackWait, stepFallbackRun, stepRetryWait, stepRetryRun:
+			msg = ui.SGR(ui.Red, msg)
+		}
+		lines = append(lines, msg)
+	}
+	// Pad with a single space so PrintLines still writes (and counts)
+	// the line. Empty strings are skipped by writeLinesMaxWidth and
+	// would desynchronize the clear and write line counts.
+	for len(lines) < activeItems+1 {
+		lines = append(lines, " ")
+	}
+	// Trailing "\n" msg writes only a separator, so the cursor lands on
+	// a blank row below the last frame row. That makes the cursor
+	// position stable between ticks regardless of the last step line's
+	// length, and leaves a clean row for any content written below the
+	// frame (failures, final build summary).
+	lines = append(lines, "\n")
+	// Save the grown slice back so subsequent ticks reuse the capacity.
+	// Must happen before the first-render branch below, which
+	// reallocates into a separate slice for the one-time prepend.
+	p.linesBuf = lines
+
+	if !p.rendered {
+		// First draw: append the frame below existing output (startup
+		// log, build-start message) instead of clearing it. PrintLines
+		// skips its clearing path when msgs[0] is exactly "\n", and the
+		// embedded newline on the summary line pushes the frame onto a
+		// fresh row below whatever text was already there.
+		lines[0] = "\n" + lines[0]
+		lines = append([]string{"\n"}, lines...)
+		p.rendered = true
+	}
+
+	ui.Default.PrintLines(lines...)
+
+	p.mu.Lock()
+	p.ts = time.Now()
+	p.mu.Unlock()
+}
+
 func (p *progress) stop() {
-	close(p.done)
+	p.stopOnce.Do(func() {
+		close(p.done)
+	})
 	<-p.updateStopped
+}
+
+// clearFrame erases the activeItems+2 rows of the terminal frame last
+// drawn by render (the summary line, activeItems step or pad rows, and
+// the trailing blank row), leaving the cursor at the top of that
+// region so the caller can overwrite it with a final message. No op
+// when a terminal frame was never drawn (non terminal UI, verbose
+// mode, or no prior render). Not safe to call while the tick goroutine
+// is still running; the caller must stop() first.
+func (p *progress) clearFrame() {
+	if !ui.IsTerminal() || p.verbose || !p.rendered {
+		return
+	}
+	var buf strings.Builder
+	for range activeItems + 1 {
+		buf.WriteString("\r\033[K\033[A")
+	}
+	buf.WriteString("\r\033[K")
+	os.Stdout.WriteString(buf.String())
 }
 
 func (p *progress) report(format string, args ...any) {
@@ -194,7 +366,6 @@ const (
 
 func (p *progress) step(b *Builder, step *Step, s string) {
 	p.mu.Lock()
-	t := p.ts
 	if step != nil {
 		if strings.HasPrefix(s, progressPrefixStart) {
 			heap.Push(&p.actives, &stepInfo{
@@ -215,20 +386,18 @@ func (p *progress) step(b *Builder, step *Step, s string) {
 				stat.Done-stat.Skipped, stat.Total-stat.Skipped,
 				dur,
 				s))
-		default:
-			// message of progress.update
 		}
 	}
 	var outputResult string
 	if strings.HasPrefix(s, progressPrefixFinish) && step != nil {
 		outputResult = step.cmd.OutputResult()
 	}
-	if ui.IsTerminal() && !p.verbose && outputResult == "" && (time.Since(t) < 30*time.Millisecond || strings.HasPrefix(s, progressPrefixFinish)) {
-		// not output when all conditions below met.
-		//  - terminal
-		//  - not verbose
-		//  - no output result
-		//  - too soon (in 30ms) or finished message
+	if ui.IsTerminal() && !p.verbose {
+		// The tick-driven render() owns the terminal frame. Event
+		// output (including stdout/stderr captured on step finish) is
+		// persisted to the output log by run_step.logOutput and
+		// surfaced inline only by -verbose mode, so the frame stays
+		// stable and scrollback is preserved.
 		return
 	}
 	// will output if

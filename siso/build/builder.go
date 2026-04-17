@@ -824,11 +824,28 @@ loop:
 	close(errch)
 	err = <-errdone
 	if !b.verbose {
-		// replace 2 progress lines.
+		// The tick draws a 7 row frame every 100ms (summary + 5 step
+		// rows + trailing blank). The final message below is 1 line,
+		// and PrintLines only clears as many rows as it writes, so
+		// printing "build finished" through it would overwrite only
+		// the summary row and leave the rest of the frame on screen:
+		//
+		//   build finished                  (overwritten)
+		//     2.1s [exec] clang++ foo.cc    (stale)
+		//     1.4s [exec] clang++ bar.cc    (stale)
+		//     0.8s [fetch] libc.a           (stale)
+		//     0.2s [exec] clang++ baz.cc    (stale)
+		//                                   (stale pad row)
+		//                                   (stale trailing blank)
+		//
+		// Stop the tick first so it cannot overdraw us, then
+		// clearFrame wipes all 7 rows before we print.
+		b.progress.stop()
+		b.progress.clearFrame()
 		if err == nil {
-			ui.Default.PrintLines(fmt.Sprintf("%s finished", name), "")
+			ui.Default.PrintLines(fmt.Sprintf("%s finished", name))
 		} else {
-			ui.Default.PrintLines(fmt.Sprintf("%s failed", name), "")
+			ui.Default.PrintLines(fmt.Sprintf("%s failed", name))
 		}
 	}
 	// metrics for full build session, without step_id etc.

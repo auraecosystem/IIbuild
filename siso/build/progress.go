@@ -41,11 +41,16 @@ type progress struct {
 	// place. Accessed only from the update goroutine.
 	rendered bool
 
-	// snapshotBuf and linesBuf are scratch buffers reused across
-	// render() calls so the tick does not allocate a fresh slice every
-	// 100ms. Accessed only from the update goroutine.
-	snapshotBuf []*stepInfo
-	linesBuf    []string
+	// topActives holds up to activeItems oldest live steps, sorted
+	// ascending by startTime. update() populates it each tick as part
+	// of the filter pass; render() consumes it directly. Owned by the
+	// update goroutine so no mutex is needed.
+	topActives []*stepInfo
+
+	// linesBuf is a scratch buffer reused across render() calls so the
+	// tick does not allocate a fresh slice every 100ms. Accessed only
+	// from the update goroutine.
+	linesBuf []string
 
 	// pendingOutput holds finished-step output (failure banners and
 	// success-with-warnings) captured by step() in the terminal frame
@@ -108,7 +113,13 @@ func (p *progress) update(ctx context.Context, b *Builder) {
 			// Drop every done step from p.actives. A done step left in
 			// the slice would otherwise inflate the divisor for the
 			// weighted duration below (addWeightedDuration drops the
-			// share that lands on a done step).
+			// share that lands on a done step). Fuse the top activeItems
+			// oldest live steps into p.topActives during the same pass
+			// so render() can skip its own O(n log n) sort over p.actives.
+			for i := range p.topActives {
+				p.topActives[i] = nil
+			}
+			p.topActives = p.topActives[:0]
 			n := 0
 			for _, s := range p.actives {
 				if s.step.Done() {
@@ -116,6 +127,7 @@ func (p *progress) update(ctx context.Context, b *Builder) {
 				}
 				p.actives[n] = s
 				n++
+				p.insertTopActive(s)
 			}
 			for i := n; i < len(p.actives); i++ {
 				p.actives[i] = nil
@@ -135,6 +147,31 @@ func (p *progress) update(ctx context.Context, b *Builder) {
 	}
 }
 
+// insertTopActive maintains p.topActives as the activeItems oldest
+// live steps seen so far this tick, sorted ascending by startTime.
+// The last slot is the newest (largest startTime) of the K kept, so
+// a candidate only replaces it when its startTime is strictly older;
+// from there it bubbles left until the order is restored. Linear in
+// K per call (K is 5), so O(n*K) per tick total with no allocation.
+func (p *progress) insertTopActive(s *stepInfo) {
+	n := len(p.topActives)
+	if n == activeItems && !s.step.startTime.Before(p.topActives[n-1].step.startTime) {
+		return
+	}
+	if n < activeItems {
+		p.topActives = append(p.topActives, s)
+		n++
+	} else {
+		p.topActives[n-1] = s
+	}
+	for i := n - 1; i > 0; i-- {
+		if !p.topActives[i].step.startTime.Before(p.topActives[i-1].step.startTime) {
+			break
+		}
+		p.topActives[i], p.topActives[i-1] = p.topActives[i-1], p.topActives[i]
+	}
+}
+
 // render draws the terminal progress frame: one summary line followed
 // by up to activeItems step lines, each showing that step's
 // servDuration, phase, and description. The frame size is fixed so
@@ -151,34 +188,12 @@ func (p *progress) render(b *Builder) {
 		p.mu.Unlock()
 		return
 	}
-	if cap(p.snapshotBuf) < len(p.actives) {
-		p.snapshotBuf = make([]*stepInfo, len(p.actives))
-	} else {
-		p.snapshotBuf = p.snapshotBuf[:len(p.actives)]
-	}
-	copy(p.snapshotBuf, p.actives)
 	pending := p.pendingOutput
 	p.pendingOutput = nil
 	p.mu.Unlock()
-	snapshot := p.snapshotBuf
-	// Release *stepInfo references held in the backing array on exit so
-	// a finished step is not pinned alive until the next tick overwrites
-	// the slot.
-	defer func() {
-		for i := range p.snapshotBuf {
-			p.snapshotBuf[i] = nil
-		}
-		p.snapshotBuf = p.snapshotBuf[:0]
-	}()
-
-	// p.actives is in insertion order, not sorted by startTime. Sort
-	// the snapshot so the oldest K run at the top of the frame.
-	sort.Slice(snapshot, func(i, j int) bool {
-		return snapshot[i].step.startTime.Before(snapshot[j].step.startTime)
-	})
-	if len(snapshot) > activeItems {
-		snapshot = snapshot[:activeItems]
-	}
+	// p.topActives was populated by the update tick immediately before
+	// this call, sorted ascending by startTime and capped at activeItems.
+	snapshot := p.topActives
 
 	dur := ui.FormatDuration(time.Since(b.start))
 	stat := b.stats.stats()

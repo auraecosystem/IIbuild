@@ -6,6 +6,8 @@ package build
 
 import (
 	"context"
+	"math/rand/v2"
+	"slices"
 	"testing"
 	"testing/synctest"
 	"time"
@@ -134,6 +136,145 @@ func TestProgress_WeightedDurationExcludesDoneStep(t *testing.T) {
 			t.Errorf("s1 (done) weight=%v; want 0", w1)
 		}
 	})
+}
+
+// mkTopActive is a helper that returns a stepInfo whose startTime is
+// offset seconds from a fixed epoch. Only step.startTime is read by
+// insertTopActive, so no other Step fields need to be populated.
+func mkTopActive(offsetSec int) *stepInfo {
+	base := time.Unix(1_700_000_000, 0)
+	return &stepInfo{
+		step: &Step{startTime: base.Add(time.Duration(offsetSec) * time.Second)},
+	}
+}
+
+// topActiveOffsets returns the startTime offsets (seconds past epoch)
+// for every entry in p.topActives, so tests can compare against a
+// plain []int literal.
+func topActiveOffsets(p *progress) []int {
+	base := time.Unix(1_700_000_000, 0)
+	out := make([]int, len(p.topActives))
+	for i, s := range p.topActives {
+		out[i] = int(s.step.startTime.Sub(base) / time.Second)
+	}
+	return out
+}
+
+// TestInsertTopActive_FillInReverseOrder inserts K candidates from
+// newest to oldest. Each new insert is strictly older than every
+// existing entry, so it must bubble all the way to the front and the
+// final buffer is ascending by startTime.
+func TestInsertTopActive_FillInReverseOrder(t *testing.T) {
+	var p progress
+	for offset := activeItems; offset >= 1; offset-- {
+		p.insertTopActive(mkTopActive(offset))
+	}
+	want := []int{1, 2, 3, 4, 5}
+	if got := topActiveOffsets(&p); !slices.Equal(got, want) {
+		t.Errorf("topActives offsets=%v; want %v", got, want)
+	}
+}
+
+// TestInsertTopActive_FillInOrder inserts K candidates from oldest to
+// newest. Each new insert is newer than everything already in the
+// buffer, so it lands at the tail without bubbling.
+func TestInsertTopActive_FillInOrder(t *testing.T) {
+	var p progress
+	for offset := 1; offset <= activeItems; offset++ {
+		p.insertTopActive(mkTopActive(offset))
+	}
+	want := []int{1, 2, 3, 4, 5}
+	if got := topActiveOffsets(&p); !slices.Equal(got, want) {
+		t.Errorf("topActives offsets=%v; want %v", got, want)
+	}
+}
+
+// TestInsertTopActive_DoesNotExceedCap ensures the buffer never grows
+// past activeItems no matter how many candidates are offered.
+func TestInsertTopActive_DoesNotExceedCap(t *testing.T) {
+	var p progress
+	for offset := 0; offset < activeItems*3; offset++ {
+		p.insertTopActive(mkTopActive(offset))
+	}
+	if got := len(p.topActives); got != activeItems {
+		t.Errorf("len(topActives)=%d; want %d", got, activeItems)
+	}
+}
+
+// TestInsertTopActive_EvictsNewestWhenFull checks that once the buffer
+// is full, a candidate older than the current tail replaces the tail
+// and bubbles left into its sorted position.
+func TestInsertTopActive_EvictsNewestWhenFull(t *testing.T) {
+	var p progress
+	for _, off := range []int{10, 20, 30, 40, 50} {
+		p.insertTopActive(mkTopActive(off))
+	}
+	// 25 is older than the tail (50) and belongs between 20 and 30.
+	p.insertTopActive(mkTopActive(25))
+	want := []int{10, 20, 25, 30, 40}
+	if got := topActiveOffsets(&p); !slices.Equal(got, want) {
+		t.Errorf("topActives offsets=%v; want %v", got, want)
+	}
+}
+
+// TestInsertTopActive_SkipsWhenNotOlder checks that once the buffer is
+// full, a candidate no older than the tail is dropped and the buffer
+// is left unchanged.
+func TestInsertTopActive_SkipsWhenNotOlder(t *testing.T) {
+	var p progress
+	for _, off := range []int{10, 20, 30, 40, 50} {
+		p.insertTopActive(mkTopActive(off))
+	}
+	before := topActiveOffsets(&p)
+	// 60 is newer than the tail, must be skipped.
+	p.insertTopActive(mkTopActive(60))
+	// 50 ties the tail, must also be skipped (strict-older rule).
+	p.insertTopActive(mkTopActive(50))
+	if got := topActiveOffsets(&p); !slices.Equal(got, before) {
+		t.Errorf("topActives offsets=%v; want unchanged %v", got, before)
+	}
+}
+
+// TestInsertTopActive_CandidateReplacesHead drives the bubble loop all
+// the way to index 0 by offering a candidate older than everything in
+// the buffer.
+func TestInsertTopActive_CandidateReplacesHead(t *testing.T) {
+	var p progress
+	for _, off := range []int{10, 20, 30, 40, 50} {
+		p.insertTopActive(mkTopActive(off))
+	}
+	p.insertTopActive(mkTopActive(1))
+	want := []int{1, 10, 20, 30, 40}
+	if got := topActiveOffsets(&p); !slices.Equal(got, want) {
+		t.Errorf("topActives offsets=%v; want %v", got, want)
+	}
+}
+
+// TestInsertTopActive_RandomOrderMatchesSort feeds a shuffled stream
+// through insertTopActive and checks that the result is identical to
+// a full sort followed by taking the first K entries, which is the
+// behavior the previous render-time sort produced.
+func TestInsertTopActive_RandomOrderMatchesSort(t *testing.T) {
+	const n = 200
+	offsets := make([]int, n)
+	for i := range offsets {
+		offsets[i] = i
+	}
+	rng := rand.New(rand.NewPCG(1, 2))
+	rng.Shuffle(n, func(i, j int) { offsets[i], offsets[j] = offsets[j], offsets[i] })
+
+	var p progress
+	for _, off := range offsets {
+		p.insertTopActive(mkTopActive(off))
+	}
+	got := topActiveOffsets(&p)
+
+	sorted := slices.Clone(offsets)
+	slices.Sort(sorted)
+	want := sorted[:activeItems]
+	if !slices.Equal(got, want) {
+		t.Errorf("topActives offsets=%v; want %v", got, want)
+	}
 }
 
 func TestProgress_NotIsTerminal(t *testing.T) {

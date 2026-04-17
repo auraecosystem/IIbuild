@@ -52,8 +52,15 @@ func NewCache(ctx context.Context, opts CacheOptions) (*Cache, error) {
 		store:      opts.Store,
 		enableRead: opts.EnableRead,
 
-		// TODO(b/274038010): cache-digest semaphore should share with execute/remotecache?
-		sema: semaphore.New("cache-digest", runtimex.NumCPU()*10),
+		// The cache-digest semaphore is held through cmd.Digest for every
+		// step's AC lookup, i.e., once per step regardless of cache hit
+		// or miss. On many-core machines NumCPU*10 has been observed to
+		// serialize behind disk I/O; one benchmark on a 128 core box saw
+		// per-acquirer waits exceed 60 seconds despite sum_flush_sema
+		// staying under 4 seconds. Bumping the cap so the semaphore only
+		// gates OOM rather than throughput.
+		// TODO(b/274038010): share cache-digest with execute/remotecache.
+		sema: semaphore.New("cache-digest", runtimex.NumCPU()*100),
 
 		m: iometrics.New("cache-content"),
 	}, nil

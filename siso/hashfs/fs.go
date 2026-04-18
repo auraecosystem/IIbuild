@@ -444,15 +444,25 @@ func (hfs *HashFS) getOrCreateEntry(ctx context.Context, fname string) (*entry, 
 
 // Stat returns a FileInfo at root/fname.
 func (hfs *HashFS) Stat(ctx context.Context, root, fname string) (FileInfo, error) {
-	return hfs.stat(ctx, root, fname, true, nil)
+	return hfs.stat(ctx, root, fname, true, nil, false)
+}
+
+// StatIfExists is like Stat but skips the mtime-refresh Lstat on cache hits
+// for directories. Use this when only existence/type is needed, not a fresh
+// mtime/size: the entry is still populated on first touch, and cached-negative
+// entries still return ErrNotExist, but repeated checks against the same
+// cached dir avoid a per-call Lstat.
+func (hfs *HashFS) StatIfExists(ctx context.Context, root, fname string) (FileInfo, error) {
+	return hfs.stat(ctx, root, fname, true, nil, true)
 }
 
 // stat looks up or creates the hashfs entry for root/fname.
 // If dirent is non-nil, it is a type hint from a parent ReadDir: when the
 // child is a directory, the per-child Lstat is skipped both on entry
-// creation (init fast path) and on cache hits (mtime refresh skipped,
-// since the parent ReadDir has already established freshness for the scan).
-func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute bool, dirent fs.DirEntry) (FileInfo, error) {
+// creation (init fast path) and on cache hits.
+// If skipDirMtimeRefresh is true, cache hits on directory entries skip the
+// per-call Lstat that would otherwise refresh e.mtime from disk.
+func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute bool, dirent fs.DirEntry, skipDirMtimeRefresh bool) (FileInfo, error) {
 	if log.V(1) {
 		clog.Infof(ctx, "stat @%s %s", root, fname)
 	}
@@ -468,7 +478,7 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 			return FileInfo{}, err
 		}
 		if e.isDirectory() {
-			if dirent != nil && dirent.IsDir() {
+			if skipDirMtimeRefresh || (dirent != nil && dirent.IsDir()) {
 				return FileInfo{root: root, fname: fname, e: e}, nil
 			}
 			// directory's mtime has been updated locally

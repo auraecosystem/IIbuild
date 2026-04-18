@@ -26,9 +26,15 @@ import (
 	"go.chromium.org/build/siso/reapi/retry"
 )
 
+// copyBufPool is the buffer pool used by fromReader to stream file
+// content into sha256. The buffer size bounds how many read(2) syscalls
+// we issue per digested file: one syscall per buffer-sized chunk.
+// 256 KB is chosen to keep a 1 MB file at ~4 reads and most headers
+// at 1 read, while capping the pool's resident memory at a few tens
+// of MB for realistic digester concurrency.
 var copyBufPool = sync.Pool{
 	New: func() any {
-		buf := make([]byte, 32*1024)
+		buf := make([]byte, 256*1024)
 		return &buf
 	},
 }

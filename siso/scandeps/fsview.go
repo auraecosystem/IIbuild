@@ -318,7 +318,8 @@ func (fv *fsview) scanResult(ctx context.Context, incpath string) (*scanResult, 
 		return nil, fs.ErrInvalid
 	}
 	sr = &scanResult{}
-	fv.setFile(incpath, sr)
+	// Adopt the winner if another fv raced us, so scanFile reads the file once.
+	sr = fv.setFile(incpath, sr)
 	if strings.Contains(incpath, ".framework/Headers/") {
 		fv.setDir(path.Dir(incpath), true)
 	}
@@ -356,9 +357,12 @@ func (fv *fsview) getFile(fname string) (*scanResult, bool) {
 	return sr, true
 }
 
-func (fv *fsview) setFile(fname string, sr *scanResult) {
-	fv.files[fname] = sr
-	fv.fs.setFile(fv.workspaceRoot, fname, sr)
+// setFile caches sr for fname and returns the shared *scanResult that won
+// the race in fs.setFile. Callers must use the returned value.
+func (fv *fsview) setFile(fname string, sr *scanResult) *scanResult {
+	actual := fv.fs.setFile(fv.workspaceRoot, fname, sr)
+	fv.files[fname] = actual
+	return actual
 }
 
 func (fv *fsview) markVisited(visits ...string) {

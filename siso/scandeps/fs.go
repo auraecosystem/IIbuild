@@ -234,10 +234,14 @@ func (fsys *filesystem) getFile(workspaceRoot, fname string) (*scanResult, bool)
 	return sr, true
 }
 
-func (fsys *filesystem) setFile(workspaceRoot, fname string, sr *scanResult) {
+// setFile caches sr for fname and returns the *scanResult actually stored.
+// Concurrent callers racing on the same path share the winner so scanFile
+// serialises on one mutex and reads the file once.
+func (fsys *filesystem) setFile(workspaceRoot, fname string, sr *scanResult) *scanResult {
 	v, _ := fsys.files.LoadOrStore(filepath.Base(fname), new(sync.Map))
 	m := v.(*sync.Map)
-	m.Store(filepath.ToSlash(filepath.Join(workspaceRoot, fname)), sr)
+	actual, _ := m.LoadOrStore(filepath.ToSlash(filepath.Join(workspaceRoot, fname)), sr)
+	return actual.(*scanResult)
 }
 
 type hmapresult struct {

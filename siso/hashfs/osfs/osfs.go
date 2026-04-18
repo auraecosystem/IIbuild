@@ -53,6 +53,7 @@ type OSFS struct {
 
 	digestXattrName string
 	onCog           bool
+	onArtFS         bool
 }
 
 // Option is an option for osfs.
@@ -63,6 +64,12 @@ type Option struct {
 	// OnCog indicates the exec root is on the Cog filesystem.
 	// Enables a stat-before-utimes workaround for b/356987531.
 	OnCog bool
+
+	// OnArtFS indicates the exec root is on the ArtFS filesystem.
+	// Together with OnCog it gates FileDigestFromXattr: these are the
+	// only filesystems that populate the digest xattr, so on every
+	// other filesystem the lgetxattr probe is pure overhead.
+	OnArtFS bool
 }
 
 func (o *Option) RegisterFlags(flagSet *flag.FlagSet) {
@@ -85,6 +92,7 @@ func New(ctx context.Context, name string, opt Option) *OSFS {
 		IOMetrics:       iometrics.New(name),
 		digestXattrName: opt.DigestXattrName,
 		onCog:           opt.OnCog,
+		onArtFS:         opt.OnArtFS,
 	}
 }
 
@@ -366,7 +374,7 @@ func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.So
 
 // FileDigestFromXattr returns file's digest via xattr if possible.
 func (ofs *OSFS) FileDigestFromXattr(ctx context.Context, name string, size int64) (digest.Digest, error) {
-	if ofs.digestXattrName == "" {
+	if ofs.digestXattrName == "" || (!ofs.onCog && !ofs.onArtFS) {
 		return digest.Digest{}, errors.ErrUnsupported
 	}
 	d, err := xattr.LGet(name, ofs.digestXattrName)

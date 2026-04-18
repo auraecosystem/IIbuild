@@ -786,7 +786,28 @@ func (hfs *HashFS) ReadFile(ctx context.Context, root, fname string) ([]byte, er
 	if log.V(1) {
 		clog.Infof(ctx, "readfile(disk) %s: %v", fname, err)
 	}
-	// async compute digest.
+	// If buf is the whole file (ReadFull hit EOF at e.size), digest it in hand
+	// so the async digester need not reopen and reread, and return. A stale
+	// (too-small) e.size fills only a prefix and ReadFull returns without EOF;
+	// digesting that prefix would store a wrong digest, so fall through to
+	// lazyCompute, which reads the full file.
+	if err == nil {
+		var probe [1]byte
+		if _, perr := rd.Read(probe[:]); perr == io.EOF {
+			e.mu.RLock()
+			needDigest := e.d.IsZero()
+			e.mu.RUnlock()
+			if needDigest {
+				d := digest.FromBytes(fname, buf).Digest()
+				e.mu.Lock()
+				if e.d.IsZero() {
+					e.d = d
+				}
+				e.mu.Unlock()
+			}
+			return buf, err
+		}
+	}
 	hfs.digester.lazyCompute(ctx, fname, e)
 	return buf, err
 }

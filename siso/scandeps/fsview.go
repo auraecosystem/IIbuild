@@ -318,7 +318,10 @@ func (fv *fsview) scanResult(ctx context.Context, incpath string) (*scanResult, 
 		return nil, fs.ErrInvalid
 	}
 	sr = &scanResult{}
-	fv.setFile(incpath, sr)
+	// Adopt the winning pointer: another fv may have just stored its
+	// own fresh *scanResult for the same path; scanFile then serialises
+	// on the winner's mutex so the file is only read once.
+	sr = fv.setFile(incpath, sr)
 	if strings.Contains(incpath, ".framework/Headers/") {
 		fv.setDir(path.Dir(incpath), true)
 	}
@@ -356,9 +359,15 @@ func (fv *fsview) getFile(fname string) (*scanResult, bool) {
 	return sr, true
 }
 
-func (fv *fsview) setFile(fname string, sr *scanResult) {
-	fv.files[fname] = sr
-	fv.fs.setFile(fv.workspaceRoot, fname, sr)
+// setFile caches sr for fname, returning the winning shared *scanResult.
+// When two goroutines race to insert a fresh &scanResult{} for the same
+// path, only one stores; the other adopts the stored value via the
+// return so scanFile serialises on a single mutex and reads the file
+// once across the whole process. Callers MUST use the returned value.
+func (fv *fsview) setFile(fname string, sr *scanResult) *scanResult {
+	actual := fv.fs.setFile(fv.workspaceRoot, fname, sr)
+	fv.files[fname] = actual
+	return actual
 }
 
 func (fv *fsview) markVisited(visits ...string) {

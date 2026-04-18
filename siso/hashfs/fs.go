@@ -1530,8 +1530,17 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 	}
 	// capture hashfs for all fnames after all missing entries, parents
 	// are invalidated in the above loop.
+	//
+	// Pass needCompute=false: we only read the entry's cmdhash / edgehash
+	// / action / updatedTime / isChanged below, none of which need a
+	// digest. The very next step is Update, whose commitEntry will
+	// replace this entry (shouldKeep's edgechanged branch fires because
+	// applyUpdateMetadata sets edgehash on the new entry while the one
+	// we create here has none). Computing a digest for the to-be-replaced
+	// entry is pure waste and produces a duplicate open+read of the same
+	// file when the digester worker later reaches both entries.
 	for i, ent := range ents {
-		fi, err := hfs.Stat(ctx, root, ent.Name)
+		fi, err := hfs.stat(ctx, root, ent.Name, false, nil, false)
 		if err != nil {
 			clog.Warningf(ctx, "failed to stat after invalidate %s: %v", ent.Name, err)
 		} else {

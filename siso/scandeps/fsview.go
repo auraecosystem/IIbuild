@@ -318,7 +318,9 @@ func (fv *fsview) scanResult(ctx context.Context, incpath string) (*scanResult, 
 		return nil, fs.ErrInvalid
 	}
 	sr = &scanResult{}
-	fv.setFile(incpath, sr)
+	// Adopt the winning pointer so racing fsviews share one
+	// *scanResult and scanFile reads the file once.
+	sr = fv.setFile(incpath, sr)
 	if strings.Contains(incpath, ".framework/Headers/") {
 		fv.setDir(path.Dir(incpath), true)
 	}
@@ -356,9 +358,14 @@ func (fv *fsview) getFile(fname string) (*scanResult, bool) {
 	return sr, true
 }
 
-func (fv *fsview) setFile(fname string, sr *scanResult) {
-	fv.files[fname] = sr
-	fv.fs.setFile(fv.workspaceRoot, fname, sr)
+// setFile caches sr for fname and returns the winning shared
+// *scanResult: when goroutines race to insert for the same path, the
+// losers adopt the stored value so scanFile reads the file once.
+// Callers MUST use the returned value.
+func (fv *fsview) setFile(fname string, sr *scanResult) *scanResult {
+	actual := fv.fs.setFile(fv.workspaceRoot, fname, sr)
+	fv.files[fname] = actual
+	return actual
 }
 
 func (fv *fsview) markVisited(visits ...string) {

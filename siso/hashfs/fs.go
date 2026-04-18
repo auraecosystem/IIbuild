@@ -675,7 +675,23 @@ func (hfs *HashFS) ReadFile(ctx context.Context, root, fname string) ([]byte, er
 	if log.V(1) {
 		clog.Infof(ctx, "readfile(disk) %s: %v", fname, err)
 	}
-	// async compute digest.
+	// Compute digest inline from the buffer we just read to avoid a
+	// second open+read by the async digester. lazyCompute below is
+	// kept so other code paths still trigger; it sees e.d set and
+	// returns immediately.
+	if err == nil {
+		e.mu.RLock()
+		needDigest := e.d.IsZero()
+		e.mu.RUnlock()
+		if needDigest {
+			d := digest.FromBytes(fname, buf).Digest()
+			e.mu.Lock()
+			if e.d.IsZero() {
+				e.d = d
+			}
+			e.mu.Unlock()
+		}
+	}
 	hfs.digester.lazyCompute(ctx, fname, e)
 	return buf, err
 }

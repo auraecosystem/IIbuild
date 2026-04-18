@@ -60,7 +60,10 @@ func treeInputs(ctx context.Context, fn func(context.Context, string) (merkletre
 
 func (b *Builder) resolveSymlinkForInputDeps(ctx context.Context, dir, labelSuffix string, inputDeps map[string][]string) (string, []string, error) {
 	fsys := b.hashFS.FileSystem(ctx, b.path.WorkspaceRoot)
-	fi, err := fsys.Stat(dir)
+	// Only existence and the visited-symlink chain are consulted here.
+	// StatIfExists avoids a dir-mtime-refresh Lstat per call; a chrome
+	// build does ~2.3M of these.
+	fi, err := fsys.StatIfExists(dir)
 	if log.V(1) {
 		clog.Infof(ctx, "input deps stat %q: %v", dir, err)
 	}

@@ -461,6 +461,15 @@ func (hfs *HashFS) StatIfExists(ctx context.Context, root, fname string) (FileIn
 	return hfs.stat(ctx, root, fname, true, nil, true)
 }
 
+// StatMtime is like Stat but does not queue a digest computation for newly
+// created entries. Use this when only mtime, size, cmdhash, or isChanged is
+// needed. Queueing lazyCompute races with a later Update that can replace
+// the entry (cmdhash/edgehash change), which forces a second FromLocalFile
+// read on the replacement entry via journalEntry's synchronous compute.
+func (hfs *HashFS) StatMtime(ctx context.Context, root, fname string) (FileInfo, error) {
+	return hfs.stat(ctx, root, fname, false, nil, false)
+}
+
 // stat looks up or creates the hashfs entry for root/fname.
 // If dirent is non-nil, it is a type hint from a parent ReadDir: when the
 // child is a directory, the per-child Lstat is skipped both on entry

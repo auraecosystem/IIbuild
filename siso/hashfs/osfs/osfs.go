@@ -16,6 +16,7 @@ import (
 	"os"
 	"runtime"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/pkg/xattr"
@@ -53,7 +54,26 @@ type OSFS struct {
 
 	digestXattrName string
 	onCog           bool
+
+	// xattrDisabled is set once the filesystem is observed to have no
+	// useful digest xattr (typically a local ext4 dev workstation where
+	// every lgetxattr for google.digest.sha256 returns ENODATA).
+	// Subsequent FileDigestFromXattr calls short-circuit without the
+	// syscall. See xattrFailureStreak for the disable trigger.
+	xattrDisabled atomic.Bool
+	// xattrFailureStreak counts consecutive failing FileDigestFromXattr
+	// probes. A successful probe resets it to 0. When it crosses
+	// xattrDisableThreshold, xattrDisabled is set for the rest of the
+	// process lifetime.
+	xattrFailureStreak atomic.Int64
 }
+
+// xattrDisableThreshold is the number of consecutive failing xattr
+// probes after which OSFS stops probing. Tuned for a clean split
+// between xattr-everywhere filesystems (cog, artfs: streak stays at 0)
+// and xattr-nowhere filesystems (ext4 without pre-digest: streak hits
+// the threshold quickly, further probes short-circuit).
+const xattrDisableThreshold = 100
 
 // Option is an option for osfs.
 type Option struct {
@@ -366,14 +386,24 @@ func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.So
 
 // FileDigestFromXattr returns file's digest via xattr if possible.
 func (ofs *OSFS) FileDigestFromXattr(ctx context.Context, name string, size int64) (digest.Digest, error) {
-	if ofs.digestXattrName == "" {
+	if ofs.digestXattrName == "" || ofs.xattrDisabled.Load() {
 		return digest.Digest{}, errors.ErrUnsupported
 	}
 	d, err := xattr.LGet(name, ofs.digestXattrName)
 	ofs.OpsDone(err)
 	if err != nil {
+		// Auto-disable on persistent failure. One early failure does not
+		// prove the filesystem has no xattrs (just this file might not
+		// carry one); cross a threshold of consecutive failures before
+		// giving up for the rest of the process.
+		if ofs.xattrFailureStreak.Add(1) == xattrDisableThreshold {
+			if ofs.xattrDisabled.CompareAndSwap(false, true) {
+				clog.Infof(ctx, "disable xattr digest probe after %d consecutive failures (last: %v)", xattrDisableThreshold, err)
+			}
+		}
 		return digest.Digest{}, err
 	}
+	ofs.xattrFailureStreak.Store(0)
 	if size < 0 {
 		fi, err := os.Lstat(name)
 		ofs.OpsDone(err)

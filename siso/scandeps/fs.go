@@ -234,10 +234,18 @@ func (fsys *filesystem) getFile(workspaceRoot, fname string) (*scanResult, bool)
 	return sr, true
 }
 
-func (fsys *filesystem) setFile(workspaceRoot, fname string, sr *scanResult) {
+// setFile stores sr as the cached scan result for fname and returns the
+// actual stored value. Concurrent callers racing to store a freshly
+// allocated *scanResult end up sharing the winner: callers should adopt
+// the returned value and discard their local allocation. This also
+// guarantees scanFile's mutex serialises the actual file read across
+// goroutines (prior plain Store left each caller with its own *scanResult
+// and caused parallel reads of the same path).
+func (fsys *filesystem) setFile(workspaceRoot, fname string, sr *scanResult) *scanResult {
 	v, _ := fsys.files.LoadOrStore(filepath.Base(fname), new(sync.Map))
 	m := v.(*sync.Map)
-	m.Store(filepath.ToSlash(filepath.Join(workspaceRoot, fname)), sr)
+	actual, _ := m.LoadOrStore(filepath.ToSlash(filepath.Join(workspaceRoot, fname)), sr)
+	return actual.(*scanResult)
 }
 
 type hmapresult struct {

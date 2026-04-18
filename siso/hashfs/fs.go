@@ -441,7 +441,7 @@ func (hfs *HashFS) getOrCreateEntry(ctx context.Context, fname string) (*entry, 
 		return e, fname, nil
 	}
 	e = newLocalEntry()
-	e.init(ctx, fname, hfs.executables, hfs.OS)
+	e.init(ctx, fname, hfs.executables, hfs.OS, nil)
 	if errors.Is(e.err, context.Canceled) {
 		return nil, fname, e.err
 	}
@@ -459,7 +459,7 @@ func (hfs *HashFS) getOrCreateEntry(ctx context.Context, fname string) (*entry, 
 
 // Stat returns a FileInfo at root/fname.
 func (hfs *HashFS) Stat(ctx context.Context, root, fname string) (FileInfo, error) {
-	return hfs.stat(ctx, root, fname, true)
+	return hfs.stat(ctx, root, fname, true, nil)
 }
 
 // statTracer tracks the execution time of each step in HashFS.stat.
@@ -482,7 +482,12 @@ func (t *statTracer) record(name string) {
 	t.stepStart = time.Now()
 }
 
-func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute bool) (FileInfo, error) {
+// stat looks up or creates the hashfs entry for root/fname.
+// If dirent is non-nil, it is a type hint from a parent ReadDir: when the
+// child is a directory, the per-child Lstat is skipped both on entry
+// creation (init fast path) and on cache hits (mtime refresh skipped,
+// since the parent ReadDir has already established freshness for the scan).
+func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute bool, dirent fs.DirEntry) (FileInfo, error) {
 	var tracer statTracer
 	tracer.start = time.Now()
 	tracer.stepStart = tracer.start
@@ -507,7 +512,7 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 		clog.Infof(ctx, "stat @%s -> %s", root, fname)
 	}
 	if ok {
-		e, err := hfs.statHit(ctx, root, fname, e, &tracer)
+		e, err := hfs.statHit(ctx, root, fname, e, dirent, &tracer)
 		if err != nil {
 			return FileInfo{}, err
 		}
@@ -517,7 +522,7 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	fullname := makeFullpath(root, fname)
 	for {
 		ev, err, _ := hfs.singleflight.Do(fullname, func() (any, error) {
-			return hfs.statNewEntry(ctx, root, fname, fullname, needCompute, &tracer)
+			return hfs.statNewEntry(ctx, root, fname, fullname, needCompute, dirent, &tracer)
 		})
 		if ctx.Err() == nil && (errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)) {
 			// if singleflight one was canceled, but current ctx is still active, retry.
@@ -533,7 +538,7 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	return FileInfo{root: root, fname: fname, e: e}, nil
 }
 
-func (hfs *HashFS) statHit(ctx context.Context, root, fname string, e *entry, tracer *statTracer) (*entry, error) {
+func (hfs *HashFS) statHit(ctx context.Context, root, fname string, e *entry, dirent fs.DirEntry, tracer *statTracer) (*entry, error) {
 	e.mu.Lock()
 	err := e.err
 	e.mu.Unlock()
@@ -541,6 +546,13 @@ func (hfs *HashFS) statHit(ctx context.Context, root, fname string, e *entry, tr
 		return nil, err
 	}
 	if e.isDirectory() {
+		if dirent != nil && dirent.IsDir() {
+			// The parent ReadDir's getdents64 d_type already
+			// identified this as a directory and established
+			// freshness for the current scan, so skip the
+			// mtime-refresh Lstat below.
+			return e, nil
+		}
 		// directory's mtime has been updated locally
 		// where hashfs doesn't know. e.g. add new file
 		// in the directory by local run.
@@ -584,7 +596,7 @@ func (hfs *HashFS) statHit(ctx context.Context, root, fname string, e *entry, tr
 	return e, nil
 }
 
-func (hfs *HashFS) statNewEntry(ctx context.Context, root, fname, fullname string, needCompute bool, tracer *statTracer) (*entry, error) {
+func (hfs *HashFS) statNewEntry(ctx context.Context, root, fname, fullname string, needCompute bool, dirent fs.DirEntry, tracer *statTracer) (*entry, error) {
 	// check again for racing singlefight statNewEntry.
 	e, fname, dir, ok := hfs.dirLookup(ctx, root, fname)
 	tracer.record("dirLookup")
@@ -592,10 +604,10 @@ func (hfs *HashFS) statNewEntry(ctx context.Context, root, fname, fullname strin
 		clog.Infof(ctx, "stat @%s -> %s", root, fname)
 	}
 	if ok {
-		return hfs.statHit(ctx, root, fname, e, tracer)
+		return hfs.statHit(ctx, root, fname, e, dirent, tracer)
 	}
 	e = newLocalEntry()
-	e.init(ctx, fullname, hfs.executables, hfs.OS)
+	e.init(ctx, fullname, hfs.executables, hfs.OS, dirent)
 	tracer.record("init")
 	if log.V(1) {
 		clog.Infof(ctx, "stat new entry %s %s", fullname, e)
@@ -1156,7 +1168,7 @@ func (hfs *HashFS) resolveEscapingSymlink(ctx context.Context, root, fname strin
 			}
 		} else {
 			elink = newLocalEntry()
-			elink.init(ctx, name, hfs.executables, hfs.OS)
+			elink.init(ctx, name, hfs.executables, hfs.OS, nil)
 			if log.V(1) {
 				clog.Infof(ctx, "tree new entry %s", name)
 			}
@@ -1221,7 +1233,7 @@ func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs 
 			continue
 		}
 		e = newLocalEntry()
-		e.init(ctx, fname, hfs.executables, hfs.OS)
+		e.init(ctx, fname, hfs.executables, hfs.OS, nil)
 		if errors.Is(e.err, context.Canceled) {
 			return nil, e.err
 		}
@@ -1504,7 +1516,7 @@ func (hfs *HashFS) resolveUpdateEntry(ctx context.Context, workspaceRoot, fname 
 		// Mode comes from init(), not the update.
 		// No lock needed: entry is freshly created, not yet visible.
 		e = newLocalEntry()
-		e.init(ctx, fname, hfs.executables, hfs.OS)
+		e.init(ctx, fname, hfs.executables, hfs.OS, nil)
 		e.applyUpdateMetadata(ent)
 	}
 	if errors.Is(e.err, context.Canceled) {

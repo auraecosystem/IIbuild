@@ -64,7 +64,7 @@ func TestDirectoryLookup_Symlink(t *testing.T) {
 		t.Fatalf("d.lookup(ctx, %q): %t; want false", fname, ok)
 	}
 	e := newLocalEntry()
-	e.init(ctx, fname, nil, osfs)
+	e.init(ctx, fname, nil, osfs, nil)
 	_, err = d.store(ctx, fname, e)
 	if err != nil {
 		t.Fatalf("d.store(ctx, %q) %v; want nil err", fname, err)
@@ -76,7 +76,7 @@ func TestDirectoryLookup_Symlink(t *testing.T) {
 		t.Fatalf("d.lookup(ctx, %q): %t; want false", fname, ok)
 	}
 	e = newLocalEntry()
-	e.init(ctx, fname, nil, osfs)
+	e.init(ctx, fname, nil, osfs, nil)
 	_, err = d.store(ctx, fname, e)
 	if err != nil {
 		t.Fatalf("d.store(ctx, %q) %v; want nil err", fname, err)

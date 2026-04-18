@@ -105,7 +105,15 @@ func (e *entry) String() string {
 
 var errNotRegular = errors.New("unexpected filetype not regular")
 
-func (e *entry) init(ctx context.Context, fname string, executables map[string]bool, osfs *osfs.OSFS) {
+// init populates the entry by stat'ing fname. If dirent identifies a dir,
+// the Lstat is skipped (type known from the parent ReadDir; dir mtime/size
+// aren't needed until it is descended into).
+func (e *entry) init(ctx context.Context, fname string, executables map[string]bool, osfs *osfs.OSFS, dirent fs.DirEntry) {
+	if dirent != nil && dirent.IsDir() {
+		e.directory = &directory{}
+		e.mode = 0644 | fs.ModeDir
+		return
+	}
 	fi, err := osfs.Lstat(ctx, fname)
 	if errors.Is(err, fs.ErrNotExist) {
 		if log.V(1) {
@@ -274,14 +282,19 @@ func (e *entry) updateDir(ctx context.Context, hfs *HashFS, dname string) []stri
 		return nil
 	}
 	started := time.Now()
-	names, err := d.Readdirnames(-1)
+	dirents, err := d.ReadDir(-1)
 	if err != nil {
-		clog.Warningf(ctx, "updateDir %s: readdirnames %v", dname, err)
+		clog.Warningf(ctx, "updateDir %s: readdir %v", dname, err)
 		return nil
+	}
+	names := make([]string, 0, len(dirents))
+	for _, de := range dirents {
+		names = append(names, de.Name())
 	}
 	if hfs.OnCog() {
 		var wg sync.WaitGroup
-		for _, name := range names {
+		for _, de := range dirents {
+			name := de.Name()
 			// don't scan temporary file by readdir.
 			// it may cause race on windows.
 			// b/294318963 b/381947692
@@ -293,7 +306,7 @@ func (e *entry) updateDir(ctx context.Context, hfs *HashFS, dname string) []stri
 			}
 			wg.Go(func() {
 				// update entry in e.directory.
-				_, err := hfs.stat(ctx, dname, name, false)
+				_, err := hfs.stat(ctx, dname, name, false, de)
 				if err != nil {
 					clog.Warningf(ctx, "updateDir stat %s: %v", name, err)
 				}
@@ -301,7 +314,8 @@ func (e *entry) updateDir(ctx context.Context, hfs *HashFS, dname string) []stri
 		}
 		wg.Wait()
 	} else {
-		for _, name := range names {
+		for _, de := range dirents {
+			name := de.Name()
 			// don't scan temporary file by readdir.
 			// it may cause race on windows.
 			// b/294318963 b/381947692
@@ -312,7 +326,7 @@ func (e *entry) updateDir(ctx context.Context, hfs *HashFS, dname string) []stri
 				continue
 			}
 			// update entry in e.directory.
-			_, err := hfs.stat(ctx, dname, name, false)
+			_, err := hfs.stat(ctx, dname, name, false, de)
 			if err != nil {
 				clog.Warningf(ctx, "updateDir stat %s: %v", name, err)
 			}

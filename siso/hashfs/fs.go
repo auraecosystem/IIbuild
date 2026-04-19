@@ -264,6 +264,7 @@ func (hfs *HashFS) shouldSkipSave() bool {
 // Persists current state in opt.StateFile.
 func (hfs *HashFS) Close(ctx context.Context) error {
 	clog.Infof(ctx, "fs close")
+	osfs.ReportReadCalls(ctx)
 	hfs.digester.stop(ctx)
 	if hfs.opt.StateFile == "" {
 		return nil

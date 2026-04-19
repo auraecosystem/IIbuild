@@ -510,6 +510,7 @@ type file struct {
 func (f *file) Read(buf []byte) (int, error) {
 	n, err := f.file.Read(buf)
 	f.n += n
+	RecordRead(n)
 	return n, err
 }
 

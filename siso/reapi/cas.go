@@ -159,32 +159,44 @@ func getDecompressedBuf(size int64) []byte {
 // readAndDecompress reads all data from r and decompresses if the blob
 // uses compressed transport. The caller provides dst for the output.
 func (c *Client) readAndDecompress(r io.Reader, d digest.Digest, dst []byte) ([]byte, error) {
+	if int64(cap(dst)) < d.SizeBytes {
+		dst = make([]byte, 0, d.SizeBytes)
+	}
+	return c.readAndDecompressInto(r, d, dst)
+}
+
+// readAndDecompressInto reads the blob from r into dst. The caller
+// guarantees cap(dst) >= d.SizeBytes. On success the returned slice
+// has len == d.SizeBytes and the same backing array as dst. Use this
+// when the destination storage is fixed (e.g. an mmap'd file) and
+// reallocation must not occur.
+func (c *Client) readAndDecompressInto(r io.Reader, d digest.Digest, dst []byte) ([]byte, error) {
+	if int64(cap(dst)) < d.SizeBytes {
+		return dst[:0], fmt.Errorf("readAndDecompressInto: dst cap=%d < size=%d", cap(dst), d.SizeBytes)
+	}
+	dst = dst[:0]
 	if c.useCompressedBlob(d) && c.getCompressor() == rpb.Compressor_ZSTD {
 		cbuf := compressedBufPool.Get().(*bytes.Buffer)
 		cbuf.Reset()
+		// Pre-size to half the decompressed size as a guess at the
+		// compressed payload; most blobs compress better than 2:1 so
+		// cbuf.ReadFrom rarely regrows. Pre-sizing to full SizeBytes
+		// looks appealing but allocates ~2x more on net because pool
+		// turnover forces a fresh grow per acquire.
 		cbuf.Grow(int(d.SizeBytes / 2))
 		_, err := cbuf.ReadFrom(r)
 		if err != nil {
 			compressedBufPool.Put(cbuf)
-			return nil, err
+			return dst, err
 		}
-		// zstd.DecodeAll appends to dst via history.appendKeep, which
-		// is a plain append. If dst's capacity is insufficient it
-		// grows geometrically, so a single 8 MB blob accumulates
-		// roughly 16 MB of intermediate allocations. We know the
-		// final decompressed size from the digest, so pre-size dst
-		// once to absorb the entire output without grows.
-		if int64(cap(dst)) < d.SizeBytes {
-			dst = make([]byte, 0, d.SizeBytes)
-		}
+		// zstd.DecodeAll reallocates when cap(dst)-len(dst) <
+		// FrameContentSize. dst has cap == d.SizeBytes == content
+		// size, so the returned slice shares dst's backing array.
 		result, err := c.zstdDecoder.DecodeAll(cbuf.Bytes(), dst)
 		compressedBufPool.Put(cbuf)
 		return result, err
 	}
 	// Uncompressed or non-zstd: read directly into dst.
-	if int64(cap(dst)) < d.SizeBytes {
-		dst = make([]byte, 0, d.SizeBytes)
-	}
 	buf := dst[:d.SizeBytes]
 	_, err := io.ReadFull(r, buf)
 	if err != nil {

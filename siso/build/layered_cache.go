@@ -215,3 +215,60 @@ func (s layeredSource) Open(ctx context.Context) (io.ReadCloser, error) {
 func (s layeredSource) String() string {
 	return fmt.Sprintf("cache %s for %s", s.d, s.f)
 }
+
+// Size returns the blob's decompressed size.
+func (s layeredSource) Size() int64 {
+	return s.d.SizeBytes
+}
+
+// DownloadTo downloads via the chosen cache's DownloadTo fast path.
+// When a LocalCache sits earlier in the layer order it still needs to
+// observe the blob bytes (write-through), so we fall back to Open in
+// that case — the TeeReader there handles the write-through.
+func (s layeredSource) DownloadTo(ctx context.Context, dst []byte) ([]byte, error) {
+	if int64(cap(dst)) < s.d.SizeBytes {
+		return dst[:0], fmt.Errorf("layeredSource.DownloadTo: dst cap=%d < size=%d", cap(dst), s.d.SizeBytes)
+	}
+	type downloader interface {
+		DownloadTo(ctx context.Context, dst []byte) ([]byte, error)
+	}
+	if s.d.SizeBytes < getContentThreshold {
+		r, err := s.Open(ctx)
+		if err != nil {
+			return dst[:0], err
+		}
+		defer r.Close()
+		buf := dst[:s.d.SizeBytes]
+		if _, err := io.ReadFull(r, buf); err != nil {
+			return buf, err
+		}
+		return buf, nil
+	}
+	end := len(s.lc.caches) - 1
+	var chosen digest.Source
+	hasLocalUpstream := false
+	for i, cache := range s.lc.caches {
+		if i == end || cache.HasContent(ctx, s.d) {
+			chosen = cache.Source(ctx, s.d, s.f)
+			break
+		}
+		if _, ok := s.lc.caches[i].(*LocalCache); ok {
+			hasLocalUpstream = true
+		}
+	}
+	if !hasLocalUpstream {
+		if dd, ok := chosen.(downloader); ok {
+			return dd.DownloadTo(ctx, dst)
+		}
+	}
+	r, err := s.Open(ctx)
+	if err != nil {
+		return dst[:0], err
+	}
+	defer r.Close()
+	buf := dst[:s.d.SizeBytes]
+	if _, err := io.ReadFull(r, buf); err != nil {
+		return buf, err
+	}
+	return buf, nil
+}

@@ -163,6 +163,39 @@ func (d Data) Open(ctx context.Context) (io.ReadCloser, error) {
 	return d.source.Open(ctx)
 }
 
+// Size returns the blob's decompressed size. Combined with DownloadTo
+// it lets osfs.WriteDigestData's mmap fast path pre-size the
+// destination file and skip the heap allocation for the blob.
+func (d Data) Size() int64 {
+	return d.digest.SizeBytes
+}
+
+// DownloadTo writes the blob into dst (cap must be >= Size()) and
+// returns dst[:Size()]. When the underlying Source implements the same
+// method, that fast path is used directly; otherwise it falls back to
+// Open + io.ReadFull.
+func (d Data) DownloadTo(ctx context.Context, dst []byte) ([]byte, error) {
+	if int64(cap(dst)) < d.digest.SizeBytes {
+		return dst[:0], fmt.Errorf("digest.Data.DownloadTo: dst cap=%d < size=%d", cap(dst), d.digest.SizeBytes)
+	}
+	type downloader interface {
+		DownloadTo(ctx context.Context, dst []byte) ([]byte, error)
+	}
+	if dd, ok := d.source.(downloader); ok {
+		return dd.DownloadTo(ctx, dst)
+	}
+	r, err := d.source.Open(ctx)
+	if err != nil {
+		return dst[:0], err
+	}
+	defer r.Close()
+	buf := dst[:d.digest.SizeBytes]
+	if _, err := io.ReadFull(r, buf); err != nil {
+		return buf, err
+	}
+	return buf, nil
+}
+
 // String returns the digest and the source in string format.
 func (d Data) String() string {
 	return fmt.Sprintf("%v %v", d.digest, d.source)

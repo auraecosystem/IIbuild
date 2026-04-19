@@ -15,11 +15,61 @@
 package path
 
 import (
+	"hash/maphash"
 	stdpath "path"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 )
+
+// JoinRoot is called millions of times per chrome build against a
+// small set of distinct (root, rel) pairs (~1 per file touched). Each
+// call would otherwise allocate a fresh joined string plus whatever
+// stdpath.Clean decides to return, so caching wins both alloc_space
+// (12+ GB / run on chrome cache-warm) and inuse_space (retained pool
+// of repeated joined paths).
+//
+// Implementation: fixed-shard RWMutex-protected map instead of
+// sync.Map. sync.Map's HashTrieMap.Load already dominates CPU from
+// other callers in this codebase; adding another one compounded the
+// problem, whereas a sharded plain map keeps the hot path at
+// RLock -> map[k] -> RUnlock with no atomic contention on reads once
+// the cache is warm.
+//
+// TODO: the cache has no eviction. For one-shot builds this is fine
+// (~132 MB resident for ~950K unique pairs on chrome cache-warm), but
+// long-running modes (daemon, watcher) will accumulate entries
+// unboundedly. Add a size cap or LRU eviction if siso ever runs as a
+// long-lived process.
+const (
+	joinCacheShards = 64
+	joinCacheMask   = joinCacheShards - 1
+)
+
+type joinKey struct {
+	root, rel string
+}
+
+type joinShard struct {
+	mu sync.RWMutex
+	m  map[joinKey]Path
+}
+
+var (
+	joinShards   [joinCacheShards]joinShard
+	joinHashSeed = maphash.MakeSeed()
+)
+
+func init() {
+	for i := range joinShards {
+		joinShards[i].m = make(map[joinKey]Path, 4096)
+	}
+}
+
+func joinShardFor(rel string) *joinShard {
+	return &joinShards[maphash.String(joinHashSeed, rel)&joinCacheMask]
+}
 
 // Path is a forward-slash-separated, cleaned path string.
 //
@@ -220,19 +270,35 @@ func JoinRoot(root string, rel Path) Path {
 	if rel == "." {
 		return New(root)
 	}
-	if runtime.GOOS != "windows" {
-		// On Unix, root already uses forward slashes.
-		r := root
-		var s string
-		if r[len(r)-1] == '/' {
-			s = r + string(rel)
-		} else {
-			s = r + "/" + string(rel)
-		}
-		return Path(stdpath.Clean(s))
+	k := joinKey{root, string(rel)}
+	s := joinShardFor(k.rel)
+	s.mu.RLock()
+	if p, ok := s.m[k]; ok {
+		s.mu.RUnlock()
+		return p
 	}
-	// On Windows, normalize the root's backslashes.
-	return New(filepath.Join(root, string(rel)))
+	s.mu.RUnlock()
+	var p Path
+	if runtime.GOOS != "windows" {
+		r := root
+		var str string
+		if r[len(r)-1] == '/' {
+			str = r + string(rel)
+		} else {
+			str = r + "/" + string(rel)
+		}
+		p = Path(stdpath.Clean(str))
+	} else {
+		p = New(filepath.Join(root, string(rel)))
+	}
+	s.mu.Lock()
+	if existing, ok := s.m[k]; ok {
+		s.mu.Unlock()
+		return existing
+	}
+	s.m[k] = p
+	s.mu.Unlock()
+	return p
 }
 
 // Strings converts a slice of Paths to a slice of strings.

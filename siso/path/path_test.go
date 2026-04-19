@@ -5,6 +5,8 @@
 package path
 
 import (
+	"fmt"
+	"sync"
 	"testing"
 )
 
@@ -365,6 +367,60 @@ func BenchmarkJoinRoot(b *testing.B) {
 	b.ReportAllocs()
 	for b.Loop() {
 		_ = JoinRoot(root, rel)
+	}
+}
+
+func TestJoinRootCacheConcurrent(t *testing.T) {
+	const root = "/home/user/chromium/src"
+	rels := make([]Path, 2048)
+	for i := range rels {
+		rels[i] = Path(fmt.Sprintf("out/Default/obj/pkg%d/file%d.o", i/32, i))
+	}
+	var wg sync.WaitGroup
+	for range 16 {
+		wg.Go(func() {
+			for range 4 {
+				for _, rel := range rels {
+					p := JoinRoot(root, rel)
+					want := Path(root + "/" + string(rel))
+					if p != want {
+						t.Errorf("JoinRoot(%q, %q) = %q, want %q", root, rel, p, want)
+						return
+					}
+				}
+			}
+		})
+	}
+	wg.Wait()
+}
+
+// TestJoinRootCacheRaceOnMiss exercises the double-checked locking
+// branch when many goroutines miss simultaneously on the same fresh
+// key. Run with -race to catch coherency issues; the value-equality
+// assertion catches the loser-of-race returning a stale or zero Path.
+func TestJoinRootCacheRaceOnMiss(t *testing.T) {
+	const root = "/home/user/chromium/src/race"
+	const goroutines = 64
+	for trial := range 16 {
+		// Fresh key per trial so the lookup misses in the cache.
+		rel := Path(fmt.Sprintf("out/Default/obj/race-trial-%d/file.o", trial))
+		want := Path(root + "/" + string(rel))
+		results := make([]Path, goroutines)
+		start := make(chan struct{})
+		var wg sync.WaitGroup
+		for idx := range goroutines {
+			wg.Go(func() {
+				<-start
+				results[idx] = JoinRoot(root, rel)
+			})
+		}
+		close(start)
+		wg.Wait()
+		for i, got := range results {
+			if got != want {
+				t.Errorf("trial %d goroutine %d: got %q, want %q", trial, i, got, want)
+			}
+		}
 	}
 }
 

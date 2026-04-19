@@ -25,6 +25,19 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
+// dirstackPool reuses the temporary path-walk stack used by Set and
+// SetTree. Each Set call walks fname segment-by-segment and pushes
+// dirstate entries; on a chrome cache-cold build with ~55k actions
+// each scanning ~50 inputs, this is ~2.75M slice allocations.
+// Pooling cap=16 holds the typical depth (project paths rarely
+// exceed ~10 segments).
+var dirstackPool = sync.Pool{
+	New: func() any {
+		s := make([]dirstate, 0, 16)
+		return &s
+	},
+}
+
 // MerkleTree represents a merkle tree.
 type MerkleTree struct {
 	// dirname to Directory.
@@ -172,7 +185,12 @@ func (m *MerkleTree) Set(entry Entry) error {
 	if !found {
 		m.lastDir = dirstate{}
 	}
-	var dirstack []dirstate
+	dsp := dirstackPool.Get().(*[]dirstate)
+	dirstack := (*dsp)[:0]
+	defer func() {
+		*dsp = dirstack[:0]
+		dirstackPool.Put(dsp)
+	}()
 	for {
 		name, next, found := strings.Cut(rest, "/")
 		rest = next
@@ -304,7 +322,12 @@ func (m *MerkleTree) SetTree(tentry TreeEntry) error {
 		name: ".",
 		dir:  m.RootDirectory(),
 	}
-	var dirstack []dirstate
+	dsp := dirstackPool.Get().(*[]dirstate)
+	dirstack := (*dsp)[:0]
+	defer func() {
+		*dsp = dirstack[:0]
+		dirstackPool.Put(dsp)
+	}()
 	rest := dname
 	for {
 		name, next, found := strings.Cut(rest, "/")
@@ -477,7 +500,7 @@ func (m *MerkleTree) mergeDir(ctx context.Context, dirname string, dir *rpb.Dire
 func (m *MerkleTree) buildTree(ctx context.Context, curdir *rpb.Directory, dirname string) (*rpb.Digest, error) {
 	// directory should not have duplicate name.
 	// http://b/124693412
-	names := map[string]proto.Message{}
+	names := make(map[string]proto.Message, len(curdir.Files)+len(curdir.Symlinks)+len(curdir.Directories))
 	var files []*rpb.FileNode
 	for _, f := range curdir.Files {
 		p, found := names[f.Name]

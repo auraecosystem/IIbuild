@@ -203,14 +203,29 @@ func (fsys *filesystem) ReadDir(ctx context.Context, workspaceRoot, dname string
 }
 
 func (fsys *filesystem) intern(v string) string {
-	v = strings.Clone(v)
+	// Fast path: if v is already in the table, return the canonical
+	// pointer directly without paying for strings.Clone. The Load
+	// path still pays one interface-boxing alloc for the lookup
+	// but skips the (much larger) Clone allocation. Real fix is a
+	// typed sharded map; deferred.
 	i := int(maphash.String(fsys.seed, v) % uint64(len(fsys.symtab)))
+	if vv, ok := fsys.symtab[i].Load(v); ok {
+		return vv.(string)
+	}
+	v = strings.Clone(v)
 	vv, _ := fsys.symtab[i].LoadOrStore(v, v)
 	return vv.(string)
 }
 
 func (fsys *filesystem) pathIntern(v string) string {
+	// Fast path: a Load-only lookup avoids the Store side of
+	// LoadOrStore (which always allocates a sync.Map entry on the
+	// write path even when the entry is already present in the
+	// read map but not yet promoted).
 	i := int(maphash.String(fsys.seed, v) % uint64(len(fsys.pathtab)))
+	if vv, ok := fsys.pathtab[i].Load(v); ok {
+		return vv.(string)
+	}
 	vv, _ := fsys.pathtab[i].LoadOrStore(v, v)
 	return vv.(string)
 }

@@ -38,7 +38,7 @@ func (f *fakeBatchFetcher) put(content []byte) digest.Digest {
 	return d.Digest()
 }
 
-func (f *fakeBatchFetcher) GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, error) {
+func (f *fakeBatchFetcher) GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, func(), error) {
 	f.calls.Add(1)
 	f.digests.Add(int64(len(digests)))
 	result := make(map[digest.Digest][]byte)
@@ -47,7 +47,7 @@ func (f *fakeBatchFetcher) GetMulti(ctx context.Context, digests []digest.Digest
 			result[d] = data
 		}
 	}
-	return result, nil
+	return result, func() {}, nil
 }
 
 // flushTestHelper creates a HashFS in a temp dir and returns it with cleanup.

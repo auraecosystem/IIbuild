@@ -103,8 +103,14 @@ type DataSource interface {
 
 // BatchFetcher fetches multiple blobs by digest in batched RPCs.
 // Used by Flush to batch-download output files instead of one RPC per file.
+//
+// The returned []byte slices may alias gRPC receive buffers and remain
+// valid only until release is called. Callers must invoke release
+// after they finish consuming the bytes (typically: after every entry
+// using the bytes has been written to disk). release is always
+// non-nil; implementations that do not alias may return a no-op.
 type BatchFetcher interface {
-	GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, error)
+	GetMulti(ctx context.Context, digests []digest.Digest) (contents map[digest.Digest][]byte, release func(), err error)
 }
 
 const (

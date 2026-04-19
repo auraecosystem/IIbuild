@@ -125,6 +125,44 @@ func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
 	return &pooledBufReader{Reader: bytes.NewReader(buf), buf: buf}, nil
 }
 
+// Size returns the decompressed blob size. Combined with DownloadTo it
+// lets callers that know the destination up front (osfs mmap fast
+// path) avoid allocating a heap buffer for the decompressed output.
+func (s digestSource) Size() int64 {
+	return s.d.SizeBytes
+}
+
+// DownloadTo downloads the blob identified by s.d and writes its bytes
+// into dst. dst must have cap >= s.Size(); any existing contents are
+// overwritten. The returned slice has len == s.Size() and shares dst's
+// backing array, so a caller that mmap'd a destination file can point
+// dst at the mapped pages and get zero-copy decompression.
+func (s digestSource) DownloadTo(ctx context.Context, dst []byte) ([]byte, error) {
+	if int64(cap(dst)) < s.d.SizeBytes {
+		return dst[:0], fmt.Errorf("digestSource.DownloadTo: dst cap=%d < size=%d", cap(dst), s.d.SizeBytes)
+	}
+	ctx, cancelCause := context.WithCancelCause(ctx)
+	defer cancelCause(nil)
+	r, err := bytestreamio.Open(ctx, bpb.NewByteStreamClient(s.c.casConn), s.c.resourceName(s.d))
+	if err != nil {
+		s.c.m.ReadDone(0, err)
+		return dst[:0], err
+	}
+	defer r.Close()
+	pr := s.c.startReadWatchdog(ctx, cancelCause, r, s.d, firstByteTimeout, stallTimeout)
+	result, err := s.c.readAndDecompressInto(pr, s.d, dst[:0])
+	if err != nil {
+		if cause := context.Cause(ctx); cause != nil && status.Code(cause) == codes.Aborted {
+			s.c.m.ReadDone(len(result), cause)
+			return result, cause
+		}
+		s.c.m.ReadDone(len(result), err)
+		return result, err
+	}
+	s.c.m.ReadDone(len(result), nil)
+	return result, nil
+}
+
 type pooledBufReader struct {
 	*bytes.Reader
 	buf []byte

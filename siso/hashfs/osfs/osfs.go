@@ -313,10 +313,35 @@ func (w *measuringWriter) bytesPerSec() float64 {
 	return float64(w.bytes) / w.dur.Seconds()
 }
 
+// directDownloader is implemented by digest sources that know their
+// size up front and can write the decompressed bytes into a
+// caller-provided buffer. When available, WriteDigestData routes the
+// download through writeViaMmap so the destination file's pages serve
+// as the decompression buffer, avoiding a size-of-blob heap
+// allocation.
+type directDownloader interface {
+	Size() int64
+	DownloadTo(ctx context.Context, dst []byte) ([]byte, error)
+}
+
 // WriteDigestData writes digest source into the named file.
 func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.Source, perm fs.FileMode, timeout time.Duration) error {
 	started := time.Now()
 	var n int64
+	if dd, ok := src.(directDownloader); ok && perm&0100 == 0 && writeViaMmapSupported() {
+		size := dd.Size()
+		err := writeViaMmap(name, perm, size, func(dst []byte) ([]byte, error) {
+			return dd.DownloadTo(ctx, dst)
+		})
+		if err == nil {
+			n = size
+		}
+		ofs.WriteDone(int(n), err)
+		if dur := time.Since(started); dur > 1*time.Minute {
+			logSlow(ctx, name, dur, err)
+		}
+		return err
+	}
 	var rd measuringReader
 	var wr measuringWriter
 	ctx, cancel := context.WithCancelCause(ctx)

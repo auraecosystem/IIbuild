@@ -117,3 +117,39 @@ func (s source) Open(ctx context.Context) (io.ReadCloser, error) {
 func (s source) String() string {
 	return fmt.Sprintf("dataSource:%s", s.fname)
 }
+
+// Size returns the blob's decompressed size.
+func (s source) Size() int64 {
+	return s.d.SizeBytes
+}
+
+// DownloadTo downloads the blob into dst (cap must be >= Size()) and
+// returns dst[:Size()]. If the configured Cache exposes a DownloadTo
+// method, that fast path is used (for RBE this decompresses directly
+// into dst); otherwise falls back to Open + io.ReadFull.
+func (s source) DownloadTo(ctx context.Context, dst []byte) ([]byte, error) {
+	if int64(cap(dst)) < s.d.SizeBytes {
+		return dst[:0], fmt.Errorf("source.DownloadTo: dst cap=%d < size=%d", cap(dst), s.d.SizeBytes)
+	}
+	type downloader interface {
+		DownloadTo(ctx context.Context, dst []byte) ([]byte, error)
+	}
+	if s.dataSource.Cache != nil {
+		src := s.dataSource.Cache.Source(ctx, s.d, s.fname)
+		if dd, ok := src.(downloader); ok {
+			if result, err := dd.DownloadTo(ctx, dst); err == nil {
+				return result, nil
+			}
+		}
+	}
+	r, err := s.Open(ctx)
+	if err != nil {
+		return dst[:0], err
+	}
+	defer r.Close()
+	buf := dst[:s.d.SizeBytes]
+	if _, err := io.ReadFull(r, buf); err != nil {
+		return buf, err
+	}
+	return buf, nil
+}

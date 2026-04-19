@@ -701,6 +701,41 @@ func (hfs *HashFS) ReadFile(ctx context.Context, root, fname string) ([]byte, er
 	return buf, err
 }
 
+// SetInlineDigest records the digest of root/fname computed from buf as
+// if HashFS.ReadFile had been used to read it. Callers that fetched the
+// bytes via a path that bypasses HashFS (e.g. scandeps's mmap fast
+// path) should invoke this so the async digester sees e.d already set
+// and short-circuits its own read of the same file.
+//
+// No-op when the digest is already known or when the entry is a
+// symlink. For symlinks the buf is the target's content (mmap follows
+// symlinks via os.Open) so attaching it to the symlink entry would
+// confuse downstream code (notably merkletree.set, which expects a
+// symlink entry to carry a target, not a regular-file digest).
+func (hfs *HashFS) SetInlineDigest(ctx context.Context, root, fname string, buf []byte) {
+	fname = makeFullpath(root, fname)
+	e, fname, err := hfs.getOrCreateEntry(ctx, fname)
+	if err != nil {
+		return
+	}
+	if e.isSymlink() {
+		return
+	}
+	e.mu.RLock()
+	needDigest := e.d.IsZero()
+	e.mu.RUnlock()
+	if !needDigest {
+		return
+	}
+	d := digest.FromBytes(fname, buf).Digest()
+	e.mu.Lock()
+	if e.d.IsZero() {
+		e.d = d
+	}
+	e.mu.Unlock()
+	hfs.digester.lazyCompute(ctx, fname, e)
+}
+
 // WriteFile writes a contents in root/fname with mtime and cmdhash, edgehash.
 func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, isExecutable bool, mtime time.Time, cmdhash, edgehash []byte) error {
 	ctx, span := trace.NewSpan(ctx, "write-file")

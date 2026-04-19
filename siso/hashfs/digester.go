@@ -59,6 +59,7 @@ func localDigest(ctx context.Context, src digest.Source, fname string) (digest.D
 		digestCond.Broadcast()
 		digestLock.Unlock()
 	}()
+
 	started := time.Now()
 	d, err := digest.FromLocalFile(ctx, src)
 	if dur := time.Since(started); dur >= 10*time.Second {

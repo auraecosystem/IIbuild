@@ -108,6 +108,7 @@ func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}
+	defer r.Close()
 	pr := s.c.startReadWatchdog(ctx, cancelCause, r, s.d, firstByteTimeout, stallTimeout)
 	buf, err := s.c.readAndDecompress(pr, s.d, getDecompressedBuf(s.d.SizeBytes))
 	cancel()

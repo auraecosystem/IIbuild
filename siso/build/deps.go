@@ -70,13 +70,17 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 
 	oldlen := len(step.cmd.Inputs)
 	expanded := step.def.ExpandedInputs(ctx)
+	// seen records every path we've looked at, including ones
+	// rejected by the label filter or a failed stat; that way a
+	// duplicate in step.cmd.Inputs or expanded does not cause a
+	// second stat syscall on a path we already rejected.
+	seen := path.AcquirePathSet()
+	defer path.ReleasePathSet(seen)
 	inputs := make([]path.Path, 0, oldlen+len(expanded))
-	seen := make(map[path.Path]bool)
 	for _, in := range step.cmd.Inputs {
-		if seen[in] {
+		if !seen.Add(in) {
 			continue
 		}
-		seen[in] = true
 		// labels are expanded in expanded,
 		// so no need to preserve it in inputs.
 		ins := string(in)
@@ -96,10 +100,9 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 		inputs = append(inputs, in)
 	}
 	for _, in := range expanded {
-		if seen[in] {
+		if !seen.Add(in) {
 			continue
 		}
-		seen[in] = true
 		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil {
 			clog.Warningf(ctx, "deps stat error %s: %v", in, err)
 			continue
@@ -122,26 +125,6 @@ func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps []path.Path) {
 	step.cmd.Pure = true
 }
 
-func uniquePathFiles(inputsList ...[]path.Path) []path.Path {
-	seen := make(map[path.Path]bool)
-	var inputs []path.Path
-	for _, ins := range inputsList {
-		for _, in := range ins {
-			if in == "" {
-				continue
-			}
-			if seen[in] {
-				continue
-			}
-			seen[in] = true
-			inputs = append(inputs, in)
-		}
-	}
-	r := make([]path.Path, len(inputs))
-	copy(r, inputs)
-	return r
-}
-
 func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 	started := time.Now()
 	defer func() {
@@ -154,7 +137,11 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 		baseInputs := step.def.DepsBaseInputs(ctx, step.cmd.ToolInputs)
 		depsIns, err := ds.DepsCmd(ctx, b, step)
 		depsInPaths := step.def.ExpandedCaseSensitives(ctx, depsIns)
-		inputs := uniquePathFiles(baseInputs, depsInPaths)
+		ps := path.AcquirePathSet()
+		ps.AddAll(baseInputs)
+		ps.AddAll(depsInPaths)
+		inputs := slices.Clone(ps.Paths())
+		path.ReleasePathSet(ps)
 		clog.Infof(ctx, "%s-deps %d %s: %v", step.cmd.Deps, len(inputs), time.Since(start), err)
 		if err != nil {
 			return err

@@ -8,6 +8,8 @@ package osfs
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"flag"
 	"fmt"
@@ -438,6 +440,63 @@ func (fsc FileSource) String() string {
 // FileDigestFromXattr returns file's digest via xattr if possible.
 func (fsc FileSource) FileDigestFromXattr(ctx context.Context) (digest.Digest, error) {
 	return fsc.fs.FileDigestFromXattr(ctx, fsc.Fname, fsc.size)
+}
+
+// mmapDigestThreshold is the file size at which MmapDigest prefers mmap
+// over the read+sha256 path. Below this, mmap setup (open, fstat, mmap,
+// munmap) does not amortize against the small number of read syscalls
+// the read path would issue. 128 KiB is roughly the break-even size on
+// Linux ext4, slightly favoring mmap to surface the macOS 15 per-vnode
+// serialization win for any file read by multiple actions concurrently.
+const mmapDigestThreshold = 128 * 1024
+
+// errMmapTooSmall signals the file is below mmapDigestThreshold, so the
+// caller should fall back to the read+sha256 path.
+var errMmapTooSmall = errors.New("osfs: file too small for mmap digest")
+
+// MmapDigest computes the file's sha256 by mmap'ing its contents and
+// hashing the mapped region. Returns errMmapTooSmall when the file is
+// below mmapDigestThreshold so the caller can fall back to read.
+//
+// Avoids the kernel-to-user buffer copy of the read+sha256 path and,
+// on macOS 15+, sidesteps the per-vnode read serialization that
+// otherwise sequentializes concurrent readers of the same file.
+//
+// The cached fsc.size gates the threshold check before any syscall, so
+// small files cost zero extra work. The actual mmap size always comes
+// from a fresh fstat after open, since fsc.size may be stale and a
+// short mmap would produce a wrong digest while an over-long mmap
+// would SIGBUS past EOF.
+func (fsc FileSource) MmapDigest(ctx context.Context) (digest.Digest, error) {
+	if fsc.size >= 0 && fsc.size < mmapDigestThreshold {
+		return digest.Digest{}, errMmapTooSmall
+	}
+	f, err := os.Open(fsc.Fname)
+	if err != nil {
+		return digest.Digest{}, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return digest.Digest{}, err
+	}
+	size := fi.Size()
+	if size < mmapDigestThreshold {
+		return digest.Digest{}, errMmapTooSmall
+	}
+	data, err := mmapRead(int(f.Fd()), size)
+	if err != nil {
+		return digest.Digest{}, fmt.Errorf("mmap %s: %w", fsc.Fname, err)
+	}
+	h := sha256.Sum256(data)
+	if uerr := munmap(data); uerr != nil {
+		return digest.Digest{}, fmt.Errorf("munmap %s: %w", fsc.Fname, uerr)
+	}
+	fsc.fs.ReadDone(int(size), nil)
+	return digest.Digest{
+		Hash:      hex.EncodeToString(h[:]),
+		SizeBytes: size,
+	}, nil
 }
 
 type file struct {

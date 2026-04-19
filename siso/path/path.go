@@ -12,14 +12,56 @@
 // Siso uses "path/filepath" for OS-native path operations; this package
 // replaces the ad-hoc filepath.ToSlash + filepath.Join patterns used for
 // build-relative paths throughout the codebase.
+//
+// JoinRoot memoizes its (root, rel) to Path results in a process-global
+// cache that grows for the lifetime of the process, bounded by the number
+// of unique (root, rel) pairs seen. Siso runs one build per process, so the
+// cache is never reset and its footprint is that build's working set of
+// joined paths.
 package path
 
 import (
+	"hash/maphash"
 	stdpath "path"
 	"path/filepath"
 	"runtime"
 	"strings"
+	"sync"
 )
+
+// joinCacheShards is the shard count of the JoinRoot cache. It is a power
+// of two so a rel hash selects its shard with a bit mask.
+const (
+	joinCacheShards = 64
+	joinCacheMask   = joinCacheShards - 1
+)
+
+type joinKey struct {
+	root, rel string
+}
+
+// joinShard is one shard of the JoinRoot cache. The cache is a fixed array
+// of RWMutex-protected maps rather than a sync.Map: sync.Map's
+// HashTrieMap.Load already dominates CPU from other callers in this
+// codebase, so adding another compounds it, whereas a sharded plain map
+// keeps a warm read at RLock -> map[k] -> RUnlock with no atomic contention.
+type joinShard struct {
+	mu sync.RWMutex
+	m  map[joinKey]Path
+	// roots interns the root key strings: one build uses one workspace
+	// root, so per-entry clones of it would duplicate the same bytes
+	// across the whole cache.
+	roots map[string]string
+}
+
+var (
+	joinShards   [joinCacheShards]joinShard
+	joinHashSeed = maphash.MakeSeed()
+)
+
+func joinShardFor(rel string) *joinShard {
+	return &joinShards[maphash.String(joinHashSeed, rel)&joinCacheMask]
+}
 
 // Path is a forward-slash-separated, cleaned path string.
 //
@@ -271,6 +313,14 @@ func (p Path) OSPath() string {
 // comes from untrusted sources (e.g. include directives in generated
 // source files that have a trailing-slash bug). Callers rely on
 // JoinRoot to normalize these so downstream directory lookups match.
+//
+// The result is memoized because JoinRoot is called millions of times per
+// chrome build against a small set of distinct (root, rel) pairs (~1 per
+// file touched). Each miss would otherwise allocate a fresh joined string
+// plus whatever stdpath.Clean returns, so the cache wins both alloc_space
+// (12+ GB / run on chrome cache-warm) and inuse_space (the retained set of
+// repeated joined paths). See joinShard for why the cache is a sharded
+// plain map.
 func JoinRoot(root string, rel Path) Path {
 	if rel.IsAbs() {
 		return rel
@@ -284,19 +334,55 @@ func JoinRoot(root string, rel Path) Path {
 	if rel == "." {
 		return New(root)
 	}
-	if runtime.GOOS != "windows" {
-		// On Unix, root already uses forward slashes.
-		r := root
-		var s string
-		if r[len(r)-1] == '/' {
-			s = r + string(rel)
-		} else {
-			s = r + "/" + string(rel)
-		}
-		return cleanSlashPath(s)
+	k := joinKey{root, string(rel)}
+	s := joinShardFor(k.rel)
+	s.mu.RLock()
+	if p, ok := s.m[k]; ok {
+		s.mu.RUnlock()
+		return p
 	}
-	// On Windows, normalize the root's backslashes.
-	return New(filepath.Join(root, string(rel)))
+	s.mu.RUnlock()
+	var p Path
+	if runtime.GOOS != "windows" {
+		r := root
+		var str string
+		if r[len(r)-1] == '/' {
+			str = r + string(rel)
+		} else {
+			str = r + "/" + string(rel)
+		}
+		p = cleanSlashPath(str)
+	} else {
+		p = New(filepath.Join(root, string(rel)))
+	}
+	s.mu.Lock()
+	if existing, ok := s.m[k]; ok {
+		s.mu.Unlock()
+		return existing
+	}
+	if s.m == nil {
+		// Shards allocate lazily, so binaries that never call JoinRoot
+		// (small subcommands, tests) pay nothing; reads of a nil map on
+		// the hit path above are safe.
+		s.m = make(map[joinKey]Path)
+		s.roots = make(map[string]string)
+	}
+	// Clone the key strings before storing so a long-lived cache entry
+	// never pins the larger buffer root or rel may be sliced from; that
+	// retention is invisible to pprof, which charges the original
+	// allocation site. root is effectively one value per build, so it is
+	// interned per shard rather than cloned per entry; rel varies and is
+	// cloned. The joined result is freshly built and needs no clone.
+	// This all runs only on the miss path (~1M misses per build), off
+	// the hot hit path above.
+	iroot, ok := s.roots[k.root]
+	if !ok {
+		iroot = strings.Clone(k.root)
+		s.roots[iroot] = iroot
+	}
+	s.m[joinKey{iroot, strings.Clone(k.rel)}] = p
+	s.mu.Unlock()
+	return p
 }
 
 // Strings converts a slice of Paths to a slice of strings.

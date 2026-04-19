@@ -91,6 +91,7 @@ func (s *ScanDeps) PrintStats(ctx context.Context) {
 	mmaps := s.fs.readFileMmap.Load()
 	hmaps := s.fs.hmapReadTotal.Load()
 	evict := s.fs.cacheEvictions.Load()
+	dirHolds := s.fs.dirLockHolds.Load()
 	hitPct := 0.0
 	if total > 0 {
 		hitPct = 100 * float64(hit) / float64(total)
@@ -106,8 +107,9 @@ func (s *ScanDeps) PrintStats(ctx context.Context) {
 			"  readFile (cold):    %d\n"+
 			"  readFile via mmap:  %d (%.1f%% of cold)\n"+
 			"  hmap reads:         %d\n"+
-			"  cache evictions:    %d\n",
-		total, hit, hitPct, reads, mmaps, mmapPct, hmaps, evict)
+			"  cache evictions:    %d\n"+
+			"  dirLock holds:      %d\n",
+		total, hit, hitPct, reads, mmaps, mmapPct, hmaps, evict, dirHolds)
 }
 
 // New creates new ScanDeps.

@@ -48,6 +48,28 @@ type filesystem struct {
 	readFileMmap   atomic.Int64 // readFile served via mmap fast path
 	hmapReadTotal  atomic.Int64 // hmap-path reads via hashfs.ReadFile
 	cacheEvictions atomic.Int64 // forgetFile invocations
+	dirLockHolds   atomic.Int64 // count of per-directory read mutex acquires
+
+	// dirReadMu guards per-directory read serialization. Test of the
+	// hypothesis that macOS may take coarser-than-vnode locks on file
+	// reads, so contending many goroutines on the same directory's
+	// kernel-side lock wastes scheduling overhead. By queuing readers
+	// in user space (one outstanding read per directory) we let the
+	// kernel see at most one read per dir at a time and may save
+	// scheduler ping-ponging on Mac. On Linux this should be flat or
+	// a slight regression (cheap user-space lock, no kernel benefit).
+	dirReadMu sync.Map // dir path -> *sync.Mutex
+}
+
+// readDirMutex returns the per-directory mutex used to serialize
+// scandeps reads in dir.
+func (fsys *filesystem) readDirMutex(dir string) *sync.Mutex {
+	if v, ok := fsys.dirReadMu.Load(dir); ok {
+		return v.(*sync.Mutex)
+	}
+	m := &sync.Mutex{}
+	actual, _ := fsys.dirReadMu.LoadOrStore(dir, m)
+	return actual.(*sync.Mutex)
 }
 
 type dircache struct {
@@ -325,15 +347,24 @@ func (fsys *filesystem) readFile(ctx context.Context, root, fname string) ([]byt
 	if len(hfsys.VisitedPaths(fi)) > 1 {
 		visited = hfsys.ExpandSymlinks(fname)
 	}
+	// Per-directory read serialization. See dirReadMu doc for theory.
+	fullpath := filepath.Join(root, fname)
+	dirMu := fsys.readDirMutex(filepath.Dir(fullpath))
+	dirMu.Lock()
+	fsys.dirLockHolds.Add(1)
 	if hfi, ok := fi.(hashfs.FileInfo); ok && hfi.Size() >= mmapScanThreshold {
-		fullpath := filepath.Join(root, fname)
 		if buf, closer, err := osfs.MmapPath(fullpath, hfi.Size()); err == nil {
 			fsys.readFileMmap.Add(1)
+			// Release the dir lock once the mapping exists; CPPScan reads
+			// pages but the kernel-side serialization (if any) is tied to
+			// the read syscall, not page faults on the mmap.
+			dirMu.Unlock()
 			return buf, visited, func() { _ = closer() }, nil
 		}
-		// mmap failed (e.g. CAS-only, ENOMEM, ErrUnsupported); fall through.
+		// mmap failed; fall through to the read path under the same dir lock.
 	}
 	buf, err := hfsys.ReadFile(fname)
+	dirMu.Unlock()
 	if err != nil {
 		return nil, nil, nil, err
 	}

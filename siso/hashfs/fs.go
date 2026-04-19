@@ -1708,7 +1708,7 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []path
 		}
 	} else {
 		for _, p := range pending {
-			hfs.spawnFlush(egCtx, eg, p, phases)
+			hfs.spawnFlush(egCtx, eg, p, phases, nil)
 		}
 	}
 	if err := eg.Wait(); err != nil {
@@ -1723,7 +1723,7 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []path
 	retryFlush := func(e *entry) error {
 		eg2, ctx2 := errgroup.WithContext(ctx)
 		hfs.digester.compute(ctx2, "", e)
-		hfs.spawnFlush(ctx2, eg2, pendingFlush{fname: "", e: e}, phases)
+		hfs.spawnFlush(ctx2, eg2, pendingFlush{fname: "", e: e}, phases, nil)
 		return eg2.Wait()
 	}
 	for _, w := range waiters {
@@ -1774,7 +1774,13 @@ func (hfs *HashFS) handleLocalReady(ctx context.Context, fname string, e *entry)
 }
 
 // spawnFlush acquires FlushSemaphore and spawns a flush goroutine for p.
-func (hfs *HashFS) spawnFlush(ctx context.Context, eg *errgroup.Group, p pendingFlush, phases *flushPhases) {
+//
+// onDone, when non-nil, runs after the flush goroutine returns
+// (success or failure) and after the goroutine spawned for a
+// semaphore-acquire failure. It is used by batch flushers to
+// reference-count releases of shared receive buffers handed out by
+// BatchFetcher.GetMulti.
+func (hfs *HashFS) spawnFlush(ctx context.Context, eg *errgroup.Group, p pendingFlush, phases *flushPhases, onDone func()) {
 	if phases != nil {
 		phases.numSpawns.Add(1)
 	}
@@ -1791,12 +1797,20 @@ func (hfs *HashFS) spawnFlush(ctx context.Context, eg *errgroup.Group, p pending
 		p.e.resetDownloadStateForRetry()
 		// Record the error in the errgroup by spawning a failed goroutine.
 		eg.Go(func() error {
+			if onDone != nil {
+				onDone()
+			}
 			return fmt.Errorf("flush semaphore %s: %w", p.fname, err)
 		})
 		return
 	}
 	eg.Go(func() (err error) {
-		defer func() { done(err) }()
+		defer func() {
+			done(err)
+			if onDone != nil {
+				onDone()
+			}
+		}()
 		writeStart := time.Now()
 		err = p.e.flush(ctx, p.fname, hfs.OS, max(p.e.d.FetchTimeout(), hfs.opt.MinFlushTimeout))
 		if phases != nil {
@@ -1834,11 +1848,15 @@ func (hfs *HashFS) sequentialBatchFlush(ctx context.Context, eg *errgroup.Group,
 		}
 		digestToEntries[d] = append(digestToEntries[d], p.e)
 	}
+	// onDoneFor maps a per-entry callback that releases the shared
+	// batch-fetch buffer once every entry referencing it has finished
+	// flushing. nil for entries not backed by a batch-fetch buffer.
+	onDoneFor := make(map[*entry]func())
 	if len(digests) > 0 {
 		span.SetAttr("digests", len(digests))
 		span.SetAttr("total_bytes", totalSize)
 		fetchStart := time.Now()
-		contents, err := hfs.opt.BatchFetcher.GetMulti(ctx, digests)
+		contents, release, err := hfs.opt.BatchFetcher.GetMulti(ctx, digests)
 		if phases != nil {
 			phases.batchFetchNs.Add(int64(time.Since(fetchStart)))
 		}
@@ -1846,22 +1864,44 @@ func (hfs *HashFS) sequentialBatchFlush(ctx context.Context, eg *errgroup.Group,
 			clog.Warningf(ctx, "flush batch-fetch failed: %v", err)
 		}
 		if contents != nil {
-			populated := 0
-			for d, data := range contents {
-				for _, e := range digestToEntries[d] {
-					e.mu.Lock()
-					e.buf = data
-					e.mu.Unlock()
-				}
-				populated++
+			// Count entries that will reference this batch's buffers,
+			// then hand each one a refcounted release callback. The
+			// last entry's callback frees the buffers back to gRPC's
+			// pool so they can be reused by subsequent receives.
+			var nUsing int32
+			for d := range contents {
+				nUsing += int32(len(digestToEntries[d]))
 			}
-			clog.Infof(ctx, "flush batch-fetch: %d/%d digests fetched, %d entries populated",
-				populated, len(digests), len(pending))
-			span.SetAttr("fetched", populated)
+			if nUsing == 0 {
+				release()
+			} else {
+				var counter atomic.Int32
+				counter.Store(nUsing)
+				batchRelease := func() {
+					if counter.Add(-1) == 0 {
+						release()
+					}
+				}
+				populated := 0
+				for d, data := range contents {
+					for _, e := range digestToEntries[d] {
+						e.mu.Lock()
+						e.buf = data
+						e.mu.Unlock()
+						onDoneFor[e] = batchRelease
+					}
+					populated++
+				}
+				clog.Infof(ctx, "flush batch-fetch: %d/%d digests fetched, %d entries populated",
+					populated, len(digests), len(pending))
+				span.SetAttr("fetched", populated)
+			}
+		} else {
+			release()
 		}
 	}
 	for _, p := range pending {
-		hfs.spawnFlush(ctx, eg, p, phases)
+		hfs.spawnFlush(ctx, eg, p, phases, onDoneFor[p.e])
 	}
 }
 
@@ -1909,7 +1949,7 @@ func (hfs *HashFS) pipelinedBatchFlush(ctx context.Context, eg *errgroup.Group, 
 
 	// Spawn writes for unbatched entries immediately (no batch fetch).
 	for _, p := range unbatched {
-		hfs.spawnFlush(ctx, eg, p, phases)
+		hfs.spawnFlush(ctx, eg, p, phases, nil)
 	}
 
 	if len(batchableDigests) == 0 {
@@ -1947,7 +1987,7 @@ func (hfs *HashFS) pipelinedBatchFlush(ctx context.Context, eg *errgroup.Group, 
 			defer batchWg.Done()
 
 			fetchStart := time.Now()
-			contents, err := hfs.opt.BatchFetcher.GetMulti(ctx, batch.digests)
+			contents, release, err := hfs.opt.BatchFetcher.GetMulti(ctx, batch.digests)
 			if phases != nil {
 				phases.batchFetchNs.Add(int64(time.Since(fetchStart)))
 			}
@@ -1956,21 +1996,44 @@ func (hfs *HashFS) pipelinedBatchFlush(ctx context.Context, eg *errgroup.Group, 
 				// Fall through: entries without e.buf use per-file download.
 			}
 
-			// Set e.buf for successfully fetched entries.
+			// Track which entries received bytes that alias the batch
+			// buffer. Each gets a refcounted release callback; the
+			// last one frees the buffer back to gRPC's pool.
+			onDoneFor := make(map[*entry]func())
 			if contents != nil {
+				var nUsing int32
 				for _, p := range batch.entries {
-					d := p.e.digest()
-					if data, ok := contents[d]; ok {
-						p.e.mu.Lock()
-						p.e.buf = data
-						p.e.mu.Unlock()
+					if _, ok := contents[p.e.digest()]; ok {
+						nUsing++
 					}
 				}
+				if nUsing == 0 {
+					release()
+				} else {
+					var counter atomic.Int32
+					counter.Store(nUsing)
+					batchRelease := func() {
+						if counter.Add(-1) == 0 {
+							release()
+						}
+					}
+					for _, p := range batch.entries {
+						d := p.e.digest()
+						if data, ok := contents[d]; ok {
+							p.e.mu.Lock()
+							p.e.buf = data
+							p.e.mu.Unlock()
+							onDoneFor[p.e] = batchRelease
+						}
+					}
+				}
+			} else {
+				release()
 			}
 
 			// Spawn write goroutines immediately.
 			for _, p := range batch.entries {
-				hfs.spawnFlush(ctx, eg, p, phases)
+				hfs.spawnFlush(ctx, eg, p, phases, onDoneFor[p.e])
 			}
 		}(batch)
 	}

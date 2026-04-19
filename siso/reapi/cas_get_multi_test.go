@@ -30,7 +30,8 @@ func TestGetMulti(t *testing.T) {
 		blobs[dd.Hash] = data
 	}
 
-	got, err := client.GetMulti(ctx, digests)
+	got, release, err := client.GetMulti(ctx, digests)
+	defer release()
 	if err != nil {
 		t.Fatalf("GetMulti failed: %v", err)
 	}
@@ -55,7 +56,8 @@ func TestGetMulti_Empty(t *testing.T) {
 	fake := &reapitest.Fake{}
 	client := reapitest.New(ctx, t, fake)
 
-	got, err := client.GetMulti(ctx, nil)
+	got, release, err := client.GetMulti(ctx, nil)
+	defer release()
 	if err != nil {
 		t.Fatalf("GetMulti(nil) failed: %v", err)
 	}
@@ -75,7 +77,8 @@ func TestGetMulti_DedupDigests(t *testing.T) {
 		t.Fatal(err)
 	}
 	dd := digest.FromProto(d)
-	got, err := client.GetMulti(ctx, []digest.Digest{dd, dd, dd})
+	got, release, err := client.GetMulti(ctx, []digest.Digest{dd, dd, dd})
+	defer release()
 	if err != nil {
 		t.Fatalf("GetMulti failed: %v", err)
 	}

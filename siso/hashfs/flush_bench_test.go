@@ -42,7 +42,7 @@ func (f *delayedBatchFetcher) put(content []byte) digest.Digest {
 	return d.Digest()
 }
 
-func (f *delayedBatchFetcher) GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, error) {
+func (f *delayedBatchFetcher) GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, func(), error) {
 	f.calls.Add(1)
 	f.digests.Add(int64(len(digests)))
 	if f.delay > 0 {
@@ -58,7 +58,7 @@ func (f *delayedBatchFetcher) GetMulti(ctx context.Context, digests []digest.Dig
 			result[d] = cp
 		}
 	}
-	return result, nil
+	return result, func() {}, nil
 }
 
 func (f *delayedBatchFetcher) reset() {

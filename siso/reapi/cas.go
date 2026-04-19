@@ -240,9 +240,14 @@ func (c *Client) getWithBatchReadBlobs(ctx context.Context, d digest.Digest, nam
 // Blobs too large for batch (>= byteLimit) are silently skipped; the
 // caller should fall back to per-file download for those.
 // Returns partial results on per-blob or per-batch errors.
-func (c *Client) GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, error) {
+//
+// The returned []byte slices ALIAS into gRPC receive buffers and are
+// only valid until release is called. Callers must invoke release once
+// they finish consuming the bytes; release is safe to call exactly
+// once and is always non-nil (a no-op when no buffers were retained).
+func (c *Client) GetMulti(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, func(), error) {
 	if c == nil {
-		return nil, fmt.Errorf("reapi is not configured")
+		return nil, func() {}, fmt.Errorf("reapi is not configured")
 	}
 	ctx, span := trace.NewSpan(ctx, "reapi-get-multi")
 	defer span.Close(nil)
@@ -256,7 +261,7 @@ func (c *Client) GetMulti(ctx context.Context, digests []digest.Digest) (map[dig
 	// Only batch small blobs. Large ones are left for the caller to handle.
 	smalls, _ := separateBlobs(c.opt.Instance, digests, byteLimit)
 	if len(smalls) == 0 {
-		return nil, nil
+		return nil, func() {}, nil
 	}
 
 	// Use server's max_batch_total_size_bytes as the response size limit.
@@ -270,10 +275,19 @@ func (c *Client) GetMulti(ctx context.Context, digests []digest.Digest) (map[dig
 	clog.Infof(ctx, "GetMulti: %d digests -> %d small -> %d batches (byteLimit=%d)", len(digests), len(smalls), len(batches), byteLimit)
 	// Allow gRPC responses up to the server's batch limit + overhead.
 	maxRecv := grpc.MaxCallRecvMsgSize(int(byteLimit) + 1024*1024)
+	// Force the zero-copy codec for these calls so r.Data aliases into
+	// the gRPC receive buffer instead of being freshly allocated by
+	// proto.Unmarshal. The receive buffers are returned to gRPC's pool
+	// when release() runs (after all callers consume r.Data).
+	codec := grpc.ForceCodecV2(newBatchReadBlobsCodec())
 
 	result := make(map[digest.Digest][]byte, len(smalls))
 	var mu sync.Mutex
 	casClient := rpb.NewContentAddressableStorageClient(c.casConn)
+
+	// Track responses whose wire buffers must be freed by release().
+	var heldMu sync.Mutex
+	var held []*rpb.BatchReadBlobsResponse
 
 	// Fetch batches in parallel.
 	var wg sync.WaitGroup
@@ -285,14 +299,20 @@ func (c *Client) GetMulti(ctx context.Context, digests []digest.Digest) (map[dig
 			var resp *rpb.BatchReadBlobsResponse
 			err := retry.Do(ctx, func() error {
 				var err error
-				resp, err = casClient.BatchReadBlobs(ctx, batch, maxRecv)
+				resp, err = casClient.BatchReadBlobs(ctx, batch, maxRecv, codec)
 				return err
 			})
 			if err != nil {
 				clog.Warningf(ctx, "GetMulti batch %d/%d failed (%d digests, %s): %v", i+1, len(batches), len(batch.Digests), time.Since(batchStart), err)
+				// retry.Do may have left a partial resp in the codec
+				// registry; release it to avoid leaking the buffer.
+				releaseBatchReadBlobsResponse(resp)
 				return
 			}
 			clog.Infof(ctx, "GetMulti batch %d/%d: %d digests in %s", i+1, len(batches), len(batch.Digests), time.Since(batchStart))
+			heldMu.Lock()
+			held = append(held, resp)
+			heldMu.Unlock()
 			for _, r := range resp.Responses {
 				d := digest.FromProto(r.Digest)
 				st := status.FromProto(r.GetStatus())
@@ -313,7 +333,12 @@ func (c *Client) GetMulti(ctx context.Context, digests []digest.Digest) (map[dig
 	}
 	wg.Wait()
 	span.SetAttr("fetched", len(result))
-	return result, nil
+	release := func() {
+		for _, resp := range held {
+			releaseBatchReadBlobsResponse(resp)
+		}
+	}
+	return result, release, nil
 }
 
 // createBatchReadBlobsRequests splits digests into BatchReadBlobs sub-requests.

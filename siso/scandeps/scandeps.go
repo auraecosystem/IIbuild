@@ -95,6 +95,16 @@ func New(ctx context.Context, hashfs *hashfs.HashFS, opts Options) *ScanDeps {
 	for _, i := range opts.InputsRequiringClangScandeps {
 		s.inputsRequiringClangScandeps[i] = true
 	}
+	// Pre-index InputDeps keys ending in ":headers" so fsview.addDir
+	// can look up by directory without paying for the dir+":headers"
+	// concatenation on every call.
+	headersDirs := make(map[string]struct{})
+	for k := range opts.InputDeps {
+		if dir, ok := strings.CutSuffix(k, ":headers"); ok {
+			headersDirs[dir] = struct{}{}
+		}
+	}
+	s.fs.headersDirs = headersDirs
 	hashfs.Notify(s.fs.update)
 	return s
 }

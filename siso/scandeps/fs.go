@@ -44,6 +44,14 @@ type filesystem struct {
 	pathtab [4096]internShard // for pathname
 	seed    maphash.Seed
 
+	// headersDirs is the set of directories that have a ":headers"
+	// entry in InputDeps. addDir checks this once per call instead
+	// of constructing dir+":headers" and looking up the InputDeps
+	// map (which allocated ~17M strings per chrome cache-cold
+	// build, the largest non-runtime alloc in fsview.addDir).
+	// Read-only after ScanDeps.New, so safe to read without lock.
+	headersDirs map[string]struct{}
+
 	// debug-only counters for the read profile. Removed when the
 	// scandeps mmap / persistent-cache work is settled.
 	scanFileTotal  atomic.Int64 // entries to fsview.scanFile

@@ -146,7 +146,12 @@ var decompressedBufPool sync.Pool
 
 func getDecompressedBuf(size int64) []byte {
 	if v := decompressedBufPool.Get(); v != nil {
-		return v.([]byte)[:0]
+		b := v.([]byte)
+		if int64(cap(b)) >= size {
+			return b[:0]
+		}
+		// Pool entry is too small for this blob; let GC reclaim it
+		// rather than recycle and force the caller to grow.
 	}
 	return make([]byte, 0, size)
 }
@@ -162,6 +167,15 @@ func (c *Client) readAndDecompress(r io.Reader, d digest.Digest, dst []byte) ([]
 		if err != nil {
 			compressedBufPool.Put(cbuf)
 			return nil, err
+		}
+		// zstd.DecodeAll appends to dst via history.appendKeep, which
+		// is a plain append. If dst's capacity is insufficient it
+		// grows geometrically, so a single 8 MB blob accumulates
+		// roughly 16 MB of intermediate allocations. We know the
+		// final decompressed size from the digest, so pre-size dst
+		// once to absorb the entire output without grows.
+		if int64(cap(dst)) < d.SizeBytes {
+			dst = make([]byte, 0, d.SizeBytes)
 		}
 		result, err := c.zstdDecoder.DecodeAll(cbuf.Bytes(), dst)
 		compressedBufPool.Put(cbuf)

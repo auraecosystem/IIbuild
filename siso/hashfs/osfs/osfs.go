@@ -8,6 +8,8 @@ package osfs
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"flag"
 	"fmt"
@@ -469,6 +471,55 @@ func (fsc FileSource) String() string {
 // FileDigestFromXattr returns file's digest via xattr if possible.
 func (fsc FileSource) FileDigestFromXattr(ctx context.Context) (digest.Digest, error) {
 	return fsc.fs.FileDigestFromXattr(ctx, fsc.Fname, fsc.size)
+}
+
+// mmapDigestThreshold is the size above which MmapDigest prefers mmap
+// over read+sha256. Below it, mmap setup costs more than the few reads
+// the read path issues. 128 KiB is the rough Linux ext4 break-even.
+const mmapDigestThreshold = 128 * 1024
+
+// errMmapTooSmall signals a file below mmapDigestThreshold, so the
+// caller should fall back to the read+sha256 path.
+var errMmapTooSmall = errors.New("osfs: file too small for mmap digest")
+
+// MmapDigest computes the file's sha256 over an mmap'd region instead
+// of a read+sha256 copy, returning errMmapTooSmall below the threshold
+// so the caller can fall back to read. On macOS 15+ it also sidesteps
+// the per-vnode read serialization between concurrent readers.
+//
+// The cached fsc.size gates the threshold with no syscall, but the
+// mmap length comes from a fresh fstat: a stale-short length digests
+// the wrong bytes and a stale-long one would SIGBUS past EOF.
+func (fsc FileSource) MmapDigest(ctx context.Context) (digest.Digest, error) {
+	if fsc.size >= 0 && fsc.size < mmapDigestThreshold {
+		return digest.Digest{}, errMmapTooSmall
+	}
+	f, err := os.Open(fsc.Fname)
+	if err != nil {
+		return digest.Digest{}, err
+	}
+	defer f.Close()
+	fi, err := f.Stat()
+	if err != nil {
+		return digest.Digest{}, err
+	}
+	size := fi.Size()
+	if size < mmapDigestThreshold {
+		return digest.Digest{}, errMmapTooSmall
+	}
+	data, err := mmapRead(int(f.Fd()), size)
+	if err != nil {
+		return digest.Digest{}, fmt.Errorf("mmap %s: %w", fsc.Fname, err)
+	}
+	h := sha256.Sum256(data)
+	if uerr := munmap(data); uerr != nil {
+		return digest.Digest{}, fmt.Errorf("munmap %s: %w", fsc.Fname, uerr)
+	}
+	fsc.fs.ReadDone(int(size), nil)
+	return digest.Digest{
+		Hash:      hex.EncodeToString(h[:]),
+		SizeBytes: size,
+	}, nil
 }
 
 type file struct {

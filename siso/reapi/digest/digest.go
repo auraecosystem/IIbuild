@@ -241,6 +241,17 @@ func FromLocalFile(ctx context.Context, src Source) (Data, error) {
 		return Data{}, fmt.Errorf("src=%T is not LocalFileSource", src)
 	}
 
+	if md, ok := src.(mmapDigester); ok {
+		d, err := md.MmapDigest(ctx)
+		if err == nil {
+			return Data{
+				digest: d,
+				source: src,
+			}, nil
+		}
+		// any error (including too-small) falls back to the read path.
+	}
+
 	f, err := src.Open(ctx)
 	if err != nil {
 		return Data{}, err
@@ -258,6 +269,14 @@ func FromLocalFile(ctx context.Context, src Source) (Data, error) {
 
 type fileDigester interface {
 	FileDigestFromXattr(context.Context) (Digest, error)
+}
+
+// mmapDigester is an optional LocalFileSource fast-path that digests
+// file contents via mmap instead of an io.Reader. Implementations
+// return an error below their threshold so FromLocalFile falls back
+// to the read path.
+type mmapDigester interface {
+	MmapDigest(context.Context) (Digest, error)
 }
 
 // LocalFileSource is a source for local file.

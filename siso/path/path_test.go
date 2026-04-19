@@ -5,6 +5,8 @@
 package path
 
 import (
+	"fmt"
+	"sync"
 	"testing"
 )
 
@@ -345,6 +347,32 @@ func BenchmarkJoinRoot(b *testing.B) {
 	for b.Loop() {
 		_ = JoinRoot(root, rel)
 	}
+}
+
+func TestJoinRootCacheConcurrent(t *testing.T) {
+	const root = "/home/user/chromium/src"
+	rels := make([]Path, 2048)
+	for i := range rels {
+		rels[i] = Path(fmt.Sprintf("out/Default/obj/pkg%d/file%d.o", i/32, i))
+	}
+	var wg sync.WaitGroup
+	for g := 0; g < 16; g++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for pass := 0; pass < 4; pass++ {
+				for _, rel := range rels {
+					p := JoinRoot(root, rel)
+					want := Path(root + "/" + string(rel))
+					if p != want {
+						t.Errorf("JoinRoot(%q, %q) = %q, want %q", root, rel, p, want)
+						return
+					}
+				}
+			}
+		}()
+	}
+	wg.Wait()
 }
 
 func BenchmarkHasPrefix(b *testing.B) {

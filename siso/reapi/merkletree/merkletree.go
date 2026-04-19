@@ -138,14 +138,17 @@ func (m *MerkleTree) Set(entry Entry) error {
 		dir:  m.RootDirectory(),
 	}
 	rest := fname
-	// Try to use the cached directory state if possible.
+	// Try to use the cached directory state if possible. Avoid the
+	// string concatenation `m.lastDir.name+"/"` (allocates per call,
+	// ~18M allocs per chrome cache-cold build) by hand-checking the
+	// prefix and the trailing '/' separately.
 	var found bool
 	if m.lastDir.dir != nil && !strings.Contains(fname, "..") {
-		var after string
-		after, found = strings.CutPrefix(fname, m.lastDir.name+"/")
-		if found {
+		ln := len(m.lastDir.name)
+		if len(fname) > ln && fname[ln] == '/' && fname[:ln] == m.lastDir.name {
 			cur = m.lastDir
-			rest = after
+			rest = fname[ln+1:]
+			found = true
 		}
 	}
 	if !found {

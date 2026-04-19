@@ -115,8 +115,14 @@ func (depsGCC) fixForSplitDwarf(ctx context.Context, cmd *execute.Cmd) {
 			continue
 		}
 	}
+	if dwo == "" {
+		return
+	}
 	clog.Infof(ctx, "add %s", dwo)
-	cmd.Outputs = uniquePathFiles(cmd.Outputs, []path.Path{path.Path(dwo)})
+	dwoPath := path.Path(dwo)
+	if !slices.Contains(cmd.Outputs, dwoPath) {
+		cmd.Outputs = append(cmd.Outputs, dwoPath)
+	}
 }
 
 func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []string, err error) {

@@ -11,7 +11,6 @@ import (
 	"strings"
 
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/path"
 )
 
 func preprocCmd(ctx context.Context, b *Builder, step *Step) error {
@@ -52,28 +51,6 @@ func uniqueFiles(inputsList ...[]string) []string {
 	r := make([]string, len(inputs))
 	copy(r, inputs)
 	return r
-}
-
-func uniquePathFiles(inputsList ...[]path.Path) []path.Path {
-	total := 0
-	for _, ins := range inputsList {
-		total += len(ins)
-	}
-	seen := make(map[path.Path]bool, total)
-	inputs := make([]path.Path, 0, total)
-	for _, ins := range inputsList {
-		for _, in := range ins {
-			if in == "" {
-				continue
-			}
-			if seen[in] {
-				continue
-			}
-			seen[in] = true
-			inputs = append(inputs, in)
-		}
-	}
-	return inputs
 }
 
 func (b *Builder) expandInputs(ctx context.Context, inputs []string) []string {

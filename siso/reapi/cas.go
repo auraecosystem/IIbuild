@@ -508,6 +508,7 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 			c.m.ReadDone(0, err)
 			return err
 		}
+		defer r.Close()
 		pr := c.startReadWatchdog(ctx, cancelCause, r, d, firstByteTimeout, stallTimeout)
 
 		buf, err = c.readAndDecompress(pr, d, make([]byte, 0, d.SizeBytes))

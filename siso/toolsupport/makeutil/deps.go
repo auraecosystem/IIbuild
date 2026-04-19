@@ -85,7 +85,6 @@ depLines:
 }
 
 func nextToken(s []byte) (string, []byte) {
-	var sb strings.Builder
 	// skip spaces
 	var i int
 skipSpaces:
@@ -108,8 +107,41 @@ skipSpaces:
 		}
 	}
 	s = s[i:]
-	// extract next space not escaped
-	for i := 0; i < len(s); i++ {
+	// Fast path: most depfile tokens are unescaped paths. Scan once
+	// for the first delimiter or escape; if no escape was found we
+	// can hand back a sub-slice of the input as the token string,
+	// allocating only the string header (no per-character WriteByte
+	// growth that the Builder slow path pays).
+	for j := 0; j < len(s); j++ {
+		switch s[j] {
+		case '\\':
+			// escape sequence; fall through to Builder slow path.
+			return nextTokenSlow(s, j)
+		case ' ', '\t', '\n', '\r':
+			return string(s[:j]), s[j:]
+		case ':':
+			switch j {
+			case 0:
+				return ":", s[1:]
+			case 1:
+				// <drive>: ? keep scanning.
+			default:
+				return string(s[:j]), s[j:]
+			}
+		}
+	}
+	return string(s), nil
+}
+
+// nextTokenSlow handles tokens with embedded backslash escape
+// sequences. It is only called from nextToken when the fast path
+// has detected an escape; the prefix s[:start] is known to contain
+// no escapes and no delimiters, so we seed the Builder with it.
+func nextTokenSlow(s []byte, start int) (string, []byte) {
+	var sb strings.Builder
+	sb.Grow(len(s))
+	sb.Write(s[:start])
+	for i := start; i < len(s); i++ {
 		if s[i] == '\\' && i+1 < len(s) {
 			i++
 			switch s[i] {

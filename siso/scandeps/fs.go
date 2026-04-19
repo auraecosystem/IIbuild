@@ -35,9 +35,13 @@ type filesystem struct {
 
 	hmaps sync.Map // hmap path -> *hmapresult
 
-	// shard by maphash to reduce lock contention
-	symtab  [256]sync.Map  // for incname, macros
-	pathtab [4096]sync.Map // for pathname
+	// shard by maphash to reduce lock contention. typed
+	// map[string]string + RWMutex per shard; the previous sync.Map
+	// boxed string keys into interface{} on every access (~104M
+	// allocations per chrome cache-cold build, top of the alloc
+	// profile).
+	symtab  [256]internShard  // for incname, macros
+	pathtab [4096]internShard // for pathname
 	seed    maphash.Seed
 
 	// debug-only counters for the read profile. Removed when the
@@ -202,32 +206,48 @@ func (fsys *filesystem) ReadDir(ctx context.Context, workspaceRoot, dname string
 	return &dc.m, dc.symlinkTargets, nil
 }
 
-func (fsys *filesystem) intern(v string) string {
-	// Fast path: if v is already in the table, return the canonical
-	// pointer directly without paying for strings.Clone. The Load
-	// path still pays one interface-boxing alloc for the lookup
-	// but skips the (much larger) Clone allocation. Real fix is a
-	// typed sharded map; deferred.
-	i := int(maphash.String(fsys.seed, v) % uint64(len(fsys.symtab)))
-	if vv, ok := fsys.symtab[i].Load(v); ok {
-		return vv.(string)
+// internShard is one shard of a typed string interning table. Replaces
+// sync.Map for the hot scandeps intern paths, eliminating the
+// interface-boxing allocation that sync.Map.Load pays per call.
+type internShard struct {
+	mu sync.RWMutex
+	m  map[string]string
+}
+
+// get returns the canonical interned string for v, cloning v before
+// storing if not already present. clone=false skips the Clone for
+// callers that pass a stable Go string (path names from
+// filepath.Base/Dir etc.).
+func (s *internShard) get(v string, clone bool) string {
+	s.mu.RLock()
+	if existing, ok := s.m[v]; ok {
+		s.mu.RUnlock()
+		return existing
 	}
-	v = strings.Clone(v)
-	vv, _ := fsys.symtab[i].LoadOrStore(v, v)
-	return vv.(string)
+	s.mu.RUnlock()
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if existing, ok := s.m[v]; ok {
+		return existing
+	}
+	if s.m == nil {
+		s.m = make(map[string]string)
+	}
+	if clone {
+		v = strings.Clone(v)
+	}
+	s.m[v] = v
+	return v
+}
+
+func (fsys *filesystem) intern(v string) string {
+	i := int(maphash.String(fsys.seed, v) % uint64(len(fsys.symtab)))
+	return fsys.symtab[i].get(v, true)
 }
 
 func (fsys *filesystem) pathIntern(v string) string {
-	// Fast path: a Load-only lookup avoids the Store side of
-	// LoadOrStore (which always allocates a sync.Map entry on the
-	// write path even when the entry is already present in the
-	// read map but not yet promoted).
 	i := int(maphash.String(fsys.seed, v) % uint64(len(fsys.pathtab)))
-	if vv, ok := fsys.pathtab[i].Load(v); ok {
-		return vv.(string)
-	}
-	vv, _ := fsys.pathtab[i].LoadOrStore(v, v)
-	return vv.(string)
+	return fsys.pathtab[i].get(v, false)
 }
 
 func (fsys *filesystem) getDir(workspaceRoot, dname string) (exist, ok bool) {

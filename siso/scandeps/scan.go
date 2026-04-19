@@ -89,6 +89,18 @@ func (s *scanner) stats() string {
 		s.slowest, s.slowestDur)
 }
 
+// includedBitmapPool reuses *bitmap.Bitmap entries that scanner.find
+// allocates per unique include name (~30M allocations per chrome
+// cache-cold build, the largest non-runtime alloc inside scanner.find
+// at 2.7% flat). Bitmaps put back are Clear'd so cap is preserved
+// across uses.
+var includedBitmapPool = sync.Pool{
+	New: func() any {
+		b := bitmap.Bitmap{}
+		return &b
+	},
+}
+
 func (s *scanner) reset(fsys *filesystem, workspaceRoot string, inputDeps map[string][]string, precomputedTrees []string) {
 	s.pt.Reset()
 	s.fsview.reset(fsys, workspaceRoot, inputDeps, precomputedTrees)
@@ -96,6 +108,10 @@ func (s *scanner) reset(fsys *filesystem, workspaceRoot string, inputDeps map[st
 	s.maxDirstack = 0
 	s.inputs = s.inputs[:0]
 	clear(s.macros)
+	for _, b := range s.included {
+		b.Clear()
+		includedBitmapPool.Put(b)
+	}
 	clear(s.included)
 	clear(s.macroUsed)
 	clear(s.macroInclude)
@@ -325,7 +341,7 @@ func (s *scanner) find(ctx context.Context, name string) (string, error) {
 	name = name[1 : len(name)-1]
 	included, ok := s.included[name]
 	if !ok {
-		included = &bitmap.Bitmap{}
+		included = includedBitmapPool.Get().(*bitmap.Bitmap)
 		s.included[name] = included
 	}
 	if filepath.IsAbs(name) {

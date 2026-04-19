@@ -9,6 +9,7 @@ import (
 	"errors"
 	"fmt"
 	"hash/maphash"
+	"os"
 	"strings"
 	"time"
 
@@ -79,6 +80,34 @@ type Options struct {
 	InputsRequiringClangScandeps []string
 
 	ClangMode string
+}
+
+// PrintStats writes scandeps cache hit/miss counters to stderr. Used by
+// the read-profile work to validate the cross-time cache behavior.
+func (s *ScanDeps) PrintStats(ctx context.Context) {
+	total := s.fs.scanFileTotal.Load()
+	hit := s.fs.scanFileHit.Load()
+	reads := s.fs.readFileTotal.Load()
+	mmaps := s.fs.readFileMmap.Load()
+	hmaps := s.fs.hmapReadTotal.Load()
+	evict := s.fs.cacheEvictions.Load()
+	hitPct := 0.0
+	if total > 0 {
+		hitPct = 100 * float64(hit) / float64(total)
+	}
+	mmapPct := 0.0
+	if reads > 0 {
+		mmapPct = 100 * float64(mmaps) / float64(reads)
+	}
+	fmt.Fprintf(os.Stderr,
+		"\n=== scandeps stats ===\n"+
+			"  scanFile entries:   %d\n"+
+			"  scanFile cache hit: %d (%.1f%%)\n"+
+			"  readFile (cold):    %d\n"+
+			"  readFile via mmap:  %d (%.1f%% of cold)\n"+
+			"  hmap reads:         %d\n"+
+			"  cache evictions:    %d\n",
+		total, hit, hitPct, reads, mmaps, mmapPct, hmaps, evict)
 }
 
 // New creates new ScanDeps.

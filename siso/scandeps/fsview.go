@@ -198,6 +198,7 @@ func (fv *fsview) get(ctx context.Context, dir, name string) (string, *scanResul
 }
 
 func (fv *fsview) scanFile(ctx context.Context, fname string) (*scanResult, error) {
+	fv.fs.scanFileTotal.Add(1)
 	sr, err := fv.scanResult(ctx, fname)
 	if err != nil {
 		return sr, err
@@ -205,12 +206,13 @@ func (fv *fsview) scanFile(ctx context.Context, fname string) (*scanResult, erro
 	sr.mu.Lock()
 	defer sr.mu.Unlock()
 	if sr.done {
+		fv.fs.scanFileHit.Add(1)
 		return sr, sr.err
 	}
 	ctx, span := trace.NewSpan(ctx, "scanFile")
 	defer span.Close(nil)
 
-	buf, visited, err := fv.fs.readFile(ctx, fv.workspaceRoot, fname)
+	buf, visited, closer, err := fv.fs.readFile(ctx, fv.workspaceRoot, fname)
 	if log.V(1) {
 		clog.Infof(ctx, "scanFile readfile: %s %s %v", fname, visited, err)
 	}
@@ -224,6 +226,9 @@ func (fv *fsview) scanFile(ctx context.Context, fname string) (*scanResult, erro
 		includes, defines, err = CPPScan(ctx, fname, buf)
 		return err
 	})
+	if closer != nil {
+		closer()
+	}
 	sr.err = err
 	sr.includes = make([]string, 0, len(includes))
 	for _, incname := range includes {

@@ -11,10 +11,12 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 
 	log "github.com/golang/glog"
 
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/o11y/clog"
 )
 
@@ -37,6 +39,15 @@ type filesystem struct {
 	symtab  [256]sync.Map  // for incname, macros
 	pathtab [4096]sync.Map // for pathname
 	seed    maphash.Seed
+
+	// debug-only counters for the read profile. Removed when the
+	// scandeps mmap / persistent-cache work is settled.
+	scanFileTotal  atomic.Int64 // entries to fsview.scanFile
+	scanFileHit    atomic.Int64 // sr.done == true on entry to scanFile
+	readFileTotal  atomic.Int64 // entries to filesystem.readFile
+	readFileMmap   atomic.Int64 // readFile served via mmap fast path
+	hmapReadTotal  atomic.Int64 // hmap-path reads via hashfs.ReadFile
+	cacheEvictions atomic.Int64 // forgetFile invocations
 }
 
 type dircache struct {
@@ -102,6 +113,7 @@ func (fsys *filesystem) update(ctx context.Context, fi *hashfs.FileInfo) {
 }
 
 func (fsys *filesystem) forgetFile(fname string) {
+	fsys.cacheEvictions.Add(1)
 	base := filepath.Base(fname)
 	v, ok := fsys.files.Load(base)
 	if ok {
@@ -271,6 +283,7 @@ func (fsys *filesystem) getHmap(ctx context.Context, workspaceRoot, fname string
 		clog.Infof(ctx, "check hmap %s: reuse ok=%t", fname, hr.ok)
 		return hr.m, hr.ok
 	}
+	fsys.hmapReadTotal.Add(1)
 	buf, err := fsys.hashfs.ReadFile(ctx, workspaceRoot, fname)
 	if err != nil {
 		clog.Warningf(ctx, "missing hmap %s: %v", fname, err)
@@ -287,21 +300,44 @@ func (fsys *filesystem) getHmap(ctx context.Context, workspaceRoot, fname string
 	return hr.m, hr.ok
 }
 
-func (fsys *filesystem) readFile(ctx context.Context, root, fname string) ([]byte, []string, error) {
+// mmapScanThreshold is the file size above which readFile mmap's the
+// header instead of allocating a fresh heap buffer. Set to 0 so every
+// non-empty header takes the mmap path; the macOS per-vnode read
+// serialization the mmap sidesteps applies regardless of file size,
+// and the extra mmap+munmap syscalls per small file are noise on Linux.
+// MmapPath itself guards size <= 0 and returns an error so empty files
+// still go through the read fallback.
+const mmapScanThreshold = 0
+
+// readFile returns the bytes of root/fname, the symlink-resolved chain
+// of paths that were followed, and an optional close function the caller
+// MUST invoke after it has finished consuming the bytes. close is non-nil
+// only when the bytes are mmap'd; nil close means the bytes are owned by
+// the Go heap and need no release.
+func (fsys *filesystem) readFile(ctx context.Context, root, fname string) ([]byte, []string, func(), error) {
+	fsys.readFileTotal.Add(1)
 	hfsys := fsys.hashfs.FileSystem(ctx, root)
 	fi, err := hfsys.Stat(fname)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
 	var visited []string
 	if len(hfsys.VisitedPaths(fi)) > 1 {
 		visited = hfsys.ExpandSymlinks(fname)
 	}
+	if hfi, ok := fi.(hashfs.FileInfo); ok && hfi.Size() >= mmapScanThreshold {
+		fullpath := filepath.Join(root, fname)
+		if buf, closer, err := osfs.MmapPath(fullpath, hfi.Size()); err == nil {
+			fsys.readFileMmap.Add(1)
+			return buf, visited, func() { _ = closer() }, nil
+		}
+		// mmap failed (e.g. CAS-only, ENOMEM, ErrUnsupported); fall through.
+	}
 	buf, err := hfsys.ReadFile(fname)
 	if err != nil {
-		return nil, nil, err
+		return nil, nil, nil, err
 	}
-	return buf, visited, nil
+	return buf, visited, nil, nil
 }
 
 func (fsys *filesystem) statFollowSymlink(ctx context.Context, root, fname string) (hashfs.FileInfo, error) {

@@ -454,6 +454,37 @@ const mmapDigestThreshold = 128 * 1024
 // caller should fall back to the read+sha256 path.
 var errMmapTooSmall = errors.New("osfs: file too small for mmap digest")
 
+// MmapPath opens path, mmaps PROT_READ|MAP_PRIVATE the first size bytes,
+// and returns the mapped slice with a closer that munmaps and closes the
+// file. Caller must invoke closer when done with the slice.
+//
+// Returns an error for size <= 0 (mmap rejects zero-length mappings) and
+// errors.ErrUnsupported on platforms without mmap. Caller should fall
+// back to a regular read on either.
+func MmapPath(path string, size int64) ([]byte, func() error, error) {
+	if size <= 0 {
+		return nil, nil, fmt.Errorf("mmap %s: empty file", path)
+	}
+	f, err := os.Open(path)
+	if err != nil {
+		return nil, nil, err
+	}
+	data, err := mmapRead(int(f.Fd()), size)
+	if err != nil {
+		f.Close()
+		return nil, nil, fmt.Errorf("mmap %s: %w", path, err)
+	}
+	closer := func() error {
+		uerr := munmap(data)
+		cerr := f.Close()
+		if uerr != nil {
+			return uerr
+		}
+		return cerr
+	}
+	return data, closer, nil
+}
+
 // MmapDigest computes the file's sha256 by mmap'ing its contents and
 // hashing the mapped region. Returns errMmapTooSmall when the file is
 // below mmapDigestThreshold so the caller can fall back to read.

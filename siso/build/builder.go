@@ -421,6 +421,9 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 
 // Close cleans up the builder.
 func (b *Builder) Close() error {
+	if b.scanDeps != nil {
+		b.scanDeps.PrintStats(context.Background())
+	}
 	if b.reproxyExec == nil {
 		return nil
 	}

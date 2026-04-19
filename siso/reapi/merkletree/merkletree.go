@@ -467,7 +467,7 @@ func (m *MerkleTree) buildTree(ctx context.Context, curdir *rpb.Directory, dirna
 	// directory should not have duplicate name.
 	// http://b/124693412
 	names := make(map[string]proto.Message, len(curdir.Files)+len(curdir.Symlinks)+len(curdir.Directories))
-	var files []*rpb.FileNode
+	files := make([]*rpb.FileNode, 0, len(curdir.Files))
 	for _, f := range curdir.Files {
 		p, found := names[f.Name]
 		if found {
@@ -488,7 +488,7 @@ func (m *MerkleTree) buildTree(ctx context.Context, curdir *rpb.Directory, dirna
 	})
 	curdir.Files = files
 
-	var symlinks []*rpb.SymlinkNode
+	symlinks := make([]*rpb.SymlinkNode, 0, len(curdir.Symlinks))
 	for _, s := range curdir.Symlinks {
 		p, found := names[s.Name]
 		if found {
@@ -506,7 +506,7 @@ func (m *MerkleTree) buildTree(ctx context.Context, curdir *rpb.Directory, dirna
 	})
 	curdir.Symlinks = symlinks
 
-	var dirs []*rpb.DirectoryNode
+	dirs := make([]*rpb.DirectoryNode, 0, len(curdir.Directories))
 	for _, subdir := range curdir.Directories {
 		dirname := pathJoin(dirname, subdir.Name)
 		dir, found := m.m[dirname]

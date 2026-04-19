@@ -778,6 +778,14 @@ func (s *StepDef) expandLabels(ctx context.Context, inputs []path.Path) []path.P
 	return expanded
 }
 
+// pathBoolSetPool pools the map[path.Path]bool "seen" scratches used
+// by ExpandedInputs. Chrome cache-warm invokes ExpandedInputs once
+// per step (~60k) with ~1k-entry sets; pooling saves ~0.5-1 GB/run.
+// The pool contract: callers clear via clear(m) before returning.
+var pathBoolSetPool = sync.Pool{
+	New: func() any { return make(map[path.Path]bool, 1024) },
+}
+
 // ExpandedInputs returns expanded inputs
 //   - Include indirect inputs.
 //   - Add solibs for input (to execute the executable).
@@ -794,9 +802,13 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []path.Path {
 	}
 	// it takes too much memory in later build stages.
 	// keep Inputs as is, and expand them when calculating digest ?
-	seen := make(map[path.Path]bool)
+	seen := pathBoolSetPool.Get().(map[path.Path]bool)
+	defer func() {
+		clear(seen)
+		pathBoolSetPool.Put(seen)
+	}()
 	var phonyEdges []*ninjautil.Edge
-	var inputs []path.Path
+	inputs := make([]path.Path, 0, 2*len(s.edge.Inputs()))
 	globals := s.globals
 	for _, in := range s.edge.Inputs() {
 		p := globals.targetPath(in)
@@ -844,7 +856,11 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []path.Path {
 		}
 		// need to use different seen, so that replaces/accumulates
 		// works even if indirect inputs see/ignore the inputs.
-		iseen := make(map[path.Path]bool)
+		iseen := pathBoolSetPool.Get().(map[path.Path]bool)
+		defer func() {
+			clear(iseen)
+			pathBoolSetPool.Put(iseen)
+		}()
 		maps.Copy(iseen, seen)
 		filter := s.rule.IndirectInputs.filter(ctx, "indirect_inputs")
 		for _, in := range s.edge.Inputs() {

@@ -1052,6 +1052,13 @@ func isCanceled(ctx context.Context, err error) bool {
 	return false
 }
 
+// dedupInputMapPool pools the dedup map used by dedupInputs. Each
+// chrome action runs dedupInputs on ~1k inputs; pooling the map cuts
+// ~2 GB/run of transient allocations.
+var dedupInputMapPool = sync.Pool{
+	New: func() any { return make(map[sisopath.Path]sisopath.Path, 1024) },
+}
+
 // dedupInputs deduplicates inputs.
 // For windows worker, which uses case insensitive file system, it also
 // deduplicates filenames with different cases, e.g. "Windows.h" vs "windows.h".
@@ -1059,7 +1066,11 @@ func isCanceled(ctx context.Context, err error) bool {
 func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 	// need to dedup input with different case in intermediate dir on win and mac?
 	caseInsensitive := cmd.Platform["OSFamily"] == "Windows"
-	m := make(map[sisopath.Path]sisopath.Path, len(cmd.Inputs))
+	m := dedupInputMapPool.Get().(map[sisopath.Path]sisopath.Path)
+	defer func() {
+		clear(m)
+		dedupInputMapPool.Put(m)
+	}()
 	lenBefore := len(cmd.Inputs)
 	inputs := cmd.Inputs[:0]
 	for _, input := range cmd.Inputs {

@@ -55,8 +55,12 @@ func uniqueFiles(inputsList ...[]string) []string {
 }
 
 func uniquePathFiles(inputsList ...[]path.Path) []path.Path {
-	seen := make(map[path.Path]bool)
-	var inputs []path.Path
+	total := 0
+	for _, ins := range inputsList {
+		total += len(ins)
+	}
+	seen := make(map[path.Path]bool, total)
+	inputs := make([]path.Path, 0, total)
 	for _, ins := range inputsList {
 		for _, in := range ins {
 			if in == "" {
@@ -69,9 +73,7 @@ func uniquePathFiles(inputsList ...[]path.Path) []path.Path {
 			inputs = append(inputs, in)
 		}
 	}
-	r := make([]path.Path, len(inputs))
-	copy(r, inputs)
-	return r
+	return inputs
 }
 
 func (b *Builder) expandInputs(ctx context.Context, inputs []string) []string {

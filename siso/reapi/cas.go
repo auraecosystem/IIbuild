@@ -433,6 +433,8 @@ func (c *Client) getWithByteStream(ctx context.Context, d digest.Digest, name st
 			c.m.ReadDone(0, err)
 			return err
 		}
+		// free the wire buffer aliased by the last chunk (runs after rd.Close).
+		defer r.Close()
 		rd, err := c.newDecoder(r, d)
 		if err != nil {
 			c.m.ReadDone(0, err)

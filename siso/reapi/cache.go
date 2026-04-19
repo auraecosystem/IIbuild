@@ -90,7 +90,10 @@ func (c CacheStore) Source(_ context.Context, d digest.Digest, fname string) blo
 }
 
 type digestSourceReader struct {
-	r      io.ReadCloser
+	r io.ReadCloser
+	// raw backs r; its Close frees the aliased wire buffer that the decoder
+	// chain won't, needed when a partial read leaves the last chunk held.
+	raw    *bytestreamio.Reader
 	n      int
 	size   int64
 	c      *Client
@@ -114,6 +117,8 @@ func (r *digestSourceReader) Close() error {
 		eofErr = expectEOF(r.r)
 	}
 	closeErr := r.r.Close()
+	// decoder Close doesn't reach the stream reader; free its buffer (no-op after full read).
+	r.raw.Close()
 	r.c.m.ReadDone(r.n, cmp.Or(closeErr, eofErr))
 	if r.cancel != nil {
 		r.cancel()
@@ -141,11 +146,13 @@ func (s digestSource) Open(ctx context.Context) (io.ReadCloser, error) {
 	}
 	rd, err := s.c.newDecoder(r, s.d)
 	if err != nil {
+		// the zstd probe may have aliased a wire chunk; release it before abandoning.
+		r.Close()
 		cancel()
 		s.c.m.ReadDone(0, err)
 		return nil, err
 	}
-	return &digestSourceReader{r: rd, size: s.d.SizeBytes, c: s.c, cancel: cancel}, err
+	return &digestSourceReader{r: rd, raw: r, size: s.d.SizeBytes, c: s.c, cancel: cancel}, err
 }
 
 // ReadAll returns the full blob content in a single CAS fetch, retrying on

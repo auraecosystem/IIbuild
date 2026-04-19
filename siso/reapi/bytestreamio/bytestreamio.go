@@ -15,6 +15,8 @@ import (
 	"strings"
 
 	pb "google.golang.org/genproto/googleapis/bytestream"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/mem"
 
 	"go.chromium.org/build/siso/o11y/clog"
 )
@@ -33,22 +35,28 @@ func Exists(ctx context.Context, c pb.ByteStreamClient, resourceName string) err
 }
 
 // Open opens a reader on the bytestream for the resourceName.
-// ctx will be used until the reader is closed.
+// ctx is used until the reader is closed. The Reader holds a gRPC buffer
+// for the current chunk; callers must Close it to release that buffer.
 func Open(ctx context.Context, c pb.ByteStreamClient, resourceName string) (*Reader, error) {
+	codec := newReadResponseCodec()
 	rd, err := c.Read(ctx, &pb.ReadRequest{
 		ResourceName: resourceName,
-	})
+	}, grpc.ForceCodecV2(codec))
 	if err != nil {
 		return nil, err
 	}
 	return &Reader{
-		rd: rd,
+		rd:    rd,
+		codec: codec,
 	}, nil
 }
 
 // Reader is a reader on bytestream and implements io.Reader.
 type Reader struct {
-	rd  pb.ByteStream_ReadClient
+	rd    pb.ByteStream_ReadClient
+	codec *readResponseCodec
+	// cur is the wire buffer backing the current chunk; Freed before the next Recv.
+	cur mem.Buffer
 	buf []byte
 	// size of data already read from the bytestream.
 	size int64
@@ -66,16 +74,31 @@ func (r *Reader) Read(buf []byte) (int, error) {
 		r.size += int64(n)
 		return n, nil
 	}
+	if r.cur != nil {
+		r.cur.Free()
+		r.cur = nil
+	}
 	resp, err := r.rd.Recv()
 	if err != nil {
 		return 0, err
 	}
+	r.cur = r.codec.take()
 	// resp.Data may be empty.
 	r.buf = resp.Data
 	n := copy(buf, r.buf)
 	r.buf = r.buf[n:]
 	r.size += int64(n)
 	return n, nil
+}
+
+// Close releases the current chunk's wire buffer; safe to call more than once.
+func (r *Reader) Close() error {
+	if r.cur != nil {
+		r.cur.Free()
+		r.cur = nil
+	}
+	r.buf = nil
+	return nil
 }
 
 // Size reports read size by Read.

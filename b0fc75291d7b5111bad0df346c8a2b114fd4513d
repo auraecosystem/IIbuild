@@ -22,6 +22,30 @@
       },
       "revId": "b0fc75291d7b5111bad0df346c8a2b114fd4513d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "62368c82_dabaa5b4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-20T04:12:04Z",
+      "side": 1,
+      "message": "We are checking the data we have and removing parts that are redundant. I\u0027ll add a bug to the description. Me and Junji decided that if needed we can just to prev id -\u003e step out instead of prev step out if needed, especially because we now support list of outs.",
+      "parentUuid": "74aa5e7f_c6e5a93d",
+      "range": {
+        "startLine": 7,
+        "startChar": 31,
+        "endLine": 7,
+        "endChar": 72
+      },
+      "revId": "b0fc75291d7b5111bad0df346c8a2b114fd4513d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f9cb56f6_f57f2dee",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 280,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-20T08:50:05Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e7b8c397_15fad9be",
+      "revId": "d2f8ded23164fb8ce6c572e0eb2d76621282b6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d7b5a5cb_975595b6",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e0f4c369_67e639b8",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 385,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-20T08:50:05Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d7b5a5cb_975595b6",
+      "revId": "d2f8ded23164fb8ce6c572e0eb2d76621282b6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b03e1e2a_0f40b2d7",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-04-20T05:39:13Z",
       "side": 1,
       "message": "use ui.Default?",
+      "revId": "d2f8ded23164fb8ce6c572e0eb2d76621282b6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d9cfe009_11e9e360",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 404,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-20T08:50:05Z",
+      "side": 1,
+      "message": "If I use this `StripAnsiEscapeCodes` strips out the control characters and the UI breaks.",
+      "parentUuid": "b03e1e2a_0f40b2d7",
       "revId": "d2f8ded23164fb8ce6c572e0eb2d76621282b6d3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

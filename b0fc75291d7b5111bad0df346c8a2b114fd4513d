@@ -46,6 +46,30 @@
       },
       "revId": "b0fc75291d7b5111bad0df346c8a2b114fd4513d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f3986e2_3c68019e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-20T04:13:15Z",
+      "side": 1,
+      "message": "Ah yep that\u0027s right outs are now a list. Thanks for clarifying",
+      "parentUuid": "62368c82_dabaa5b4",
+      "range": {
+        "startLine": 7,
+        "startChar": 31,
+        "endLine": 7,
+        "endChar": 72
+      },
+      "revId": "b0fc75291d7b5111bad0df346c8a2b114fd4513d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

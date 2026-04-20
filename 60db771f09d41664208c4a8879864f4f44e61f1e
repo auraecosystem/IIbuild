@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e630ada_06e7b476",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-20T03:38:47Z",
+      "side": 1,
+      "message": "I changed the comment to reflect this and details about access.",
+      "parentUuid": "ba77f3e6_30fcdd07",
+      "range": {
+        "startLine": 41,
+        "startChar": 11,
+        "endLine": 41,
+        "endChar": 50
+      },
+      "revId": "60db771f09d41664208c4a8879864f4f44e61f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b6da9744_24724445",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-04-20T02:01:27Z",
       "side": 1,
       "message": "this function is getting very large, can we extract some of the implementation to some helper functions so that this function focuses on the frame drawing logic and leave the formatting of different sections to other helper functions?",
+      "range": {
+        "startLine": 151,
+        "startChar": 19,
+        "endLine": 151,
+        "endChar": 25
+      },
+      "revId": "60db771f09d41664208c4a8879864f4f44e61f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "73cc54b0_3bd5aff9",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-20T03:38:47Z",
+      "side": 1,
+      "message": "Totally! Made it cleaner. What do you think? The snapshot part should go away in the next commit. I refactored the logic in \u0027appendFrame\u0027 so it\u0027s hopefully easier to follow.",
+      "parentUuid": "b6da9744_24724445",
       "range": {
         "startLine": 151,
         "startChar": 19,
@@ -70,6 +118,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f1a77606_9210e4dc",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 252,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-20T03:38:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "224f8ce4_6581712a",
+      "range": {
+        "startLine": 190,
+        "startChar": 0,
+        "endLine": 252,
+        "endChar": 2
+      },
+      "revId": "60db771f09d41664208c4a8879864f4f44e61f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "45b01826_2786b29f",
@@ -83,6 +155,24 @@
       "writtenOn": "2026-04-17T10:44:18Z",
       "side": 1,
       "message": "in hindsight i will rename that back",
+      "revId": "60db771f09d41664208c4a8879864f4f44e61f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "513fb5ad_db634839",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 523,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-20T03:38:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "45b01826_2786b29f",
       "revId": "60db771f09d41664208c4a8879864f4f44e61f1e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

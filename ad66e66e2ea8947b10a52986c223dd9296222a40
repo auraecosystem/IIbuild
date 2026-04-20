@@ -22,6 +22,30 @@
       },
       "revId": "ad66e66e2ea8947b10a52986c223dd9296222a40",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "29385644_4cccb67c",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 589,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-20T07:46:22Z",
+      "side": 1,
+      "message": "yeah, agree that would be better, but it will work without any other change?\nI think failure summary also record too many fallback or so.\n\nadded TODO.",
+      "parentUuid": "bd238244_e47b434c",
+      "range": {
+        "startLine": 589,
+        "startChar": 0,
+        "endLine": 589,
+        "endChar": 26
+      },
+      "revId": "ad66e66e2ea8947b10a52986c223dd9296222a40",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

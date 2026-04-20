@@ -3,6 +3,75 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ba77f3e6_30fcdd07",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-20T02:01:27Z",
+      "side": 1,
+      "message": "It seems that this is also accessed in the main goroutine after the update goroutine has finished?",
+      "range": {
+        "startLine": 41,
+        "startChar": 11,
+        "endLine": 41,
+        "endChar": 50
+      },
+      "revId": "60db771f09d41664208c4a8879864f4f44e61f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b6da9744_24724445",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 151,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-20T02:01:27Z",
+      "side": 1,
+      "message": "this function is getting very large, can we extract some of the implementation to some helper functions so that this function focuses on the frame drawing logic and leave the formatting of different sections to other helper functions?",
+      "range": {
+        "startLine": 151,
+        "startChar": 19,
+        "endLine": 151,
+        "endChar": 25
+      },
+      "revId": "60db771f09d41664208c4a8879864f4f44e61f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "224f8ce4_6581712a",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 252,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-20T02:01:27Z",
+      "side": 1,
+      "message": "For example, it seems that these code are independent and focuses on formatting the summary, maybe these can be extracted into a helper function?",
+      "range": {
+        "startLine": 190,
+        "startChar": 0,
+        "endLine": 252,
+        "endChar": 2
+      },
+      "revId": "60db771f09d41664208c4a8879864f4f44e61f1e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "45b01826_2786b29f",
         "filename": "siso/build/progress.go",
         "patchSetId": 5

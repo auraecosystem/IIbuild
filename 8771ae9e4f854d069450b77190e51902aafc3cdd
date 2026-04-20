@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cca6bb13_719020b2",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-20T06:18:03Z",
+      "side": 1,
+      "message": "keep newest start time in topActives and replace it in topActives if new one is older,\nand sort topActives by start time after for for p.actives finished?\n(not keeping reorder in every iteration for p.actives?)",
+      "revId": "8771ae9e4f854d069450b77190e51902aafc3cdd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "74aa5e7f_c6e5a93d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-20T04:10:49Z",
+      "side": 1,
+      "message": "I\u0027m missing context for recent changes, what does this refer to?",
+      "range": {
+        "startLine": 7,
+        "startChar": 31,
+        "endLine": 7,
+        "endChar": 72
+      },
+      "revId": "b0fc75291d7b5111bad0df346c8a2b114fd4513d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

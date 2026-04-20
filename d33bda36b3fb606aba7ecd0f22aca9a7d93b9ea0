@@ -51,6 +51,24 @@
       "message": "Follow up commit removes this sort.",
       "revId": "d33bda36b3fb606aba7ecd0f22aca9a7d93b9ea0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2357ec41_1839448a",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 176,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-20T05:09:58Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "50b08cc7_3b65aad2",
+      "revId": "d33bda36b3fb606aba7ecd0f22aca9a7d93b9ea0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -46,6 +46,30 @@
       },
       "revId": "ad66e66e2ea8947b10a52986c223dd9296222a40",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f036db93_071b6ca2",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 589,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-20T08:55:58Z",
+      "side": 1,
+      "message": "What makes you defer to implement the build summary json? \nDoes it make sense to start from a simple format like this?\n\n```\n{\n  \"infra_failure\": true,\n  \"failure_reason\": \"too many local fallbacks.\"\n}\n```\n\nA failure reason is still necessary to display in the LUCI\u0027s build summary.",
+      "parentUuid": "29385644_4cccb67c",
+      "range": {
+        "startLine": 589,
+        "startChar": 0,
+        "endLine": 589,
+        "endChar": 26
+      },
+      "revId": "ad66e66e2ea8947b10a52986c223dd9296222a40",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

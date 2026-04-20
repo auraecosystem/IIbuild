@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bd238244_e47b434c",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 589,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-20T07:40:26Z",
+      "side": 1,
+      "message": "Isn\u0027t it better to use a JSON output or something to let a CI system to know the detail of build error? e.g. \"internal errors due to too many fallback failures.\"",
+      "range": {
+        "startLine": 589,
+        "startChar": 0,
+        "endLine": 589,
+        "endChar": 26
+      },
+      "revId": "ad66e66e2ea8947b10a52986c223dd9296222a40",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -586,6 +586,9 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	})
 }
 
+// TODO(b/504421207): use json output or something to tell recipe know the detail of the build error.
+const exitInfraFailure = 3
+
 // postRun prints build result messages and returns exit status based on the build stats and the error from Run().
 func (c *Command) postRun(ctx context.Context, stats build.Stats, runErr error) subcommands.ExitStatus {
 	defer trace.Begin(ctx, "postRun").End()
@@ -635,6 +638,15 @@ func (c *Command) postRun(ctx context.Context, stats build.Stats, runErr error) 
 				}
 				ui.Default.Errorf("\n%6s %s: %v\n", dur, msgPrefix, errMissingSource)
 				return subcommands.ExitFailure
+			}
+			if errTooManyFallback, ok := errors.AsType[build.TooManyFallbackError](errBuild.Err); ok {
+				msgPrefix := "Infra failure"
+				if ui.IsTerminal() {
+					dur = ui.SGR(ui.Bold, dur)
+					msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
+				}
+				ui.Default.Errorf("\n%6s %s: %v\n", dur, msgPrefix, errTooManyFallback)
+				return exitInfraFailure
 			}
 			msgPrefix := "Build Failure"
 			if ui.IsTerminal() {

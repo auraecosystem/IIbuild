@@ -123,6 +123,7 @@ type NinjaFlags struct {
 	explainFile        string
 	localexecLogFile   string
 	invocationJSON     string
+	machineInfoJSON    string
 	metricsJSON        string
 	traceJSON          string
 	buildPprof         string

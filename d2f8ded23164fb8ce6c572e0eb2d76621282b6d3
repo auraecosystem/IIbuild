@@ -104,6 +104,24 @@
       "parentUuid": "b03e1e2a_0f40b2d7",
       "revId": "d2f8ded23164fb8ce6c572e0eb2d76621282b6d3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b74f395c_6eb21a98",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 404,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-21T01:41:32Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d9cfe009_11e9e360",
+      "revId": "d2f8ded23164fb8ce6c572e0eb2d76621282b6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -123,6 +123,7 @@ type NinjaFlags struct {
 	explainFile        string
 	localexecLogFile   string
 	invocationJSON     string
+	machineInfoJSON    string
 	metricsJSON        string
 	traceJSON          string
 	buildPprof         string
@@ -233,6 +234,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.explainFile, "explain_log", "siso_explain", "explain log filename (relative to -log_dir)")
 	flagSet.StringVar(&c.localexecLogFile, "localexec_log", "siso_localexec", "localexec log filename (relative to -log_dir)")
 	flagSet.StringVar(&c.invocationJSON, "invocation_json", "siso_metadata.json", "invocation metadata JSON filename (relative to -log_dir)")
+	flagSet.StringVar(&c.machineInfoJSON, "machine_info_json", "siso_machine_info.json", "machine info JSON filename (relative to -log_dir)")
 	flagSet.StringVar(&c.metricsJSON, "metrics_json", "siso_metrics.json", "metrics JSON filename (relative to -log_dir)")
 	flagSet.StringVar(&c.traceJSON, "trace_json", "siso_trace.json", "trace JSON filename (relative to -log_dir)")
 	flagSet.StringVar(&c.buildPprof, "build_pprof", "siso_build.pprof", "build pprof filename (relative to -log_dir)")

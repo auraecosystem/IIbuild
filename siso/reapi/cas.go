@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"compress/flate"
 	"context"
 	"errors"
@@ -98,16 +99,32 @@ var (
 	errUploadNoResponse  = errors.New("upload no response")
 )
 
-func (c *Client) useCompressedBlob(d digest.Digest) bool {
-	if c.opt.compressor == rpb.Compressor_IDENTITY {
-		return false
+// getCompressor returns a compressor for ByteStream Read/Write APIs.
+func (c *Client) getCompressor(d digest.Digest) rpb.Compressor_Value {
+	if d.SizeBytes < c.opt.CompressedBlob {
+		return rpb.Compressor_IDENTITY
 	}
-	return d.SizeBytes >= c.opt.CompressedBlob
+	return c.opt.compressor
 }
 
-// getCompressor returns a compressor for ByteStream Read/Write APIs.
-func (c *Client) getCompressor() rpb.Compressor_Value {
-	return c.opt.compressor
+// getCompressorForBatchUpdate returns a compressor for BatchUpdateBlobs API.
+func (c *Client) getCompressorForBatchUpdate(d digest.Digest) rpb.Compressor_Value {
+	if d.SizeBytes < c.opt.BatchCompressedBlob {
+		return rpb.Compressor_IDENTITY
+	}
+	return c.opt.compressorForBatchUpdateBlobs
+}
+
+// getAcceptableCompressors returns acceptable compressors for BatchReadBlobs API.
+// If blob-level compression is disabled or the blob is too small, it returns nil.
+func (c *Client) getAcceptableCompressors(d digest.Digest) []rpb.Compressor_Value {
+	if c.opt.BatchCompressedBlob == 0 || d.SizeBytes < c.opt.BatchCompressedBlob {
+		return nil
+	}
+	return []rpb.Compressor_Value{
+		rpb.Compressor_ZSTD,
+		rpb.Compressor_DEFLATE,
+	}
 }
 
 // resourceName constructs a resource name for reading the blob identified by the digest.
@@ -122,9 +139,9 @@ func (c *Client) getCompressor() rpb.Compressor_Value {
 // See also the API document.
 // https://github.com/bazelbuild/remote-apis/blob/64cc5e9e422c93e1d7f0545a146fd84fcc0e8b47/build/bazel/remote/execution/v2/remote_execution.proto#L285-L292
 func (c *Client) resourceName(d digest.Digest) string {
-	if c.useCompressedBlob(d) {
+	if compressor := c.getCompressor(d); compressor != rpb.Compressor_IDENTITY {
 		return path.Join(c.opt.Instance, "compressed-blobs",
-			strings.ToLower(c.getCompressor().String()),
+			strings.ToLower(compressor.String()),
 			d.Hash, strconv.FormatInt(d.SizeBytes, 10))
 	}
 	return path.Join(c.opt.Instance, "blobs", d.Hash, strconv.FormatInt(d.SizeBytes, 10))
@@ -133,22 +150,26 @@ func (c *Client) resourceName(d digest.Digest) string {
 // newDecoder returns a decoder to uncompress blob.
 // For uncompressed blob, it returns a nop closer.
 func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error) {
-	if c.useCompressedBlob(d) {
-		switch comp := c.getCompressor(); comp {
-		case rpb.Compressor_ZSTD:
-			dec := c.zstdDecoderPool.Get().(*pooledDecoder)
-			// Only errors if dec was closed.
-			if err := dec.Reset(r); err != nil {
-				return nil, err
-			}
-			return dec, nil
-		case rpb.Compressor_DEFLATE:
-			return flate.NewReader(r), nil
-		default:
-			return nil, fmt.Errorf("unsupported compressor %q", comp)
+	return c.newDecoderForCompressor(r, c.getCompressor(d))
+}
+
+// newDecoderForCompressor returns a decoder for the given compressor value.
+func (c *Client) newDecoderForCompressor(r io.Reader, compressor rpb.Compressor_Value) (io.ReadCloser, error) {
+	switch compressor {
+	case rpb.Compressor_IDENTITY:
+		return io.NopCloser(r), nil
+	case rpb.Compressor_ZSTD:
+		dec := c.zstdDecoderPool.Get().(*pooledDecoder)
+		// Only errors if dec was closed.
+		if err := dec.Reset(r); err != nil {
+			return nil, err
 		}
+		return dec, nil
+	case rpb.Compressor_DEFLATE:
+		return flate.NewReader(r), nil
+	default:
+		return nil, fmt.Errorf("unsupported compressor %q", compressor)
 	}
-	return io.NopCloser(r), nil
 }
 
 type pooledDecoder struct {
@@ -198,8 +219,9 @@ func (c *Client) getWithBatchReadBlobs(ctx context.Context, d digest.Digest, nam
 	err := retry.Do(ctx, func() error {
 		var err error
 		resp, err = casClient.BatchReadBlobs(ctx, &rpb.BatchReadBlobsRequest{
-			InstanceName: c.opt.Instance,
-			Digests:      []*rpb.Digest{d.Proto()},
+			InstanceName:          c.opt.Instance,
+			Digests:               []*rpb.Digest{d.Proto()},
+			AcceptableCompressors: c.getAcceptableCompressors(d),
 		})
 		return err
 	})
@@ -211,11 +233,26 @@ func (c *Client) getWithBatchReadBlobs(ctx context.Context, d digest.Digest, nam
 		c.m.ReadDone(0, err)
 		return nil, fmt.Errorf("failed to read blobs %s for %s in %s: responses=%d", d, name, time.Since(started), len(resp.Responses))
 	}
-	c.m.ReadDone(len(resp.Responses[0].Data), err)
-	if int64(len(resp.Responses[0].Data)) != d.SizeBytes {
-		return nil, fmt.Errorf("failed to read blobs %s for %s in %s: size mismatch got=%d", d, name, time.Since(started), len(resp.Responses[0].Data))
+	data, err := c.decodeForBatchRead(resp.Responses[0].Data, resp.Responses[0].Compressor)
+	if err != nil {
+		c.m.ReadDone(0, err)
+		return nil, fmt.Errorf("failed to decompress blobs %s for %s in %s: %w", d, name, time.Since(started), err)
 	}
-	return resp.Responses[0].Data, nil
+	c.m.ReadDone(len(data), nil)
+	if int64(len(data)) != d.SizeBytes {
+		return nil, fmt.Errorf("failed to read blobs %s for %s in %s: size mismatch got=%d", d, name, time.Since(started), len(data))
+	}
+	return data, nil
+}
+
+// decodeForBatchRead decompresses data from a BatchReadBlobs response.
+func (c *Client) decodeForBatchRead(data []byte, compressor rpb.Compressor_Value) ([]byte, error) {
+	r, err := c.newDecoderForCompressor(bytes.NewReader(data), compressor)
+	if err != nil {
+		return nil, err
+	}
+	defer r.Close()
+	return io.ReadAll(r)
 }
 
 // getWithByteStream fetches the content of blob using the ByteStream API
@@ -573,7 +610,7 @@ func separateBlobs(instance string, blobs []digest.Digest, byteLimit int64) (sma
 // uploadWithBatchUpdateBlobs uploads blobs using BatchUpdateBlobs RPC.
 // The blobs will be bundled into multiple batches that fit in the size limit.
 func (c *Client) uploadWithBatchUpdateBlobs(ctx context.Context, digests []digest.Digest, uploads map[digest.Digest]*uploadOp, ds *digest.Store, byteLimit int64) ([]missingBlob, error) {
-	blobReqs, missingBlobs := blobsToUpload(ctx, digests, ds, byteLimit)
+	blobReqs, missingBlobs := c.blobsToUpload(ctx, digests, ds, byteLimit)
 
 	// Bundle the blobs to multiple batch requests.
 	batchReqs := createBatchUpdateBlobsRequests(c.opt.Instance, blobReqs, byteLimit, batchBlobUploadLimit)
@@ -665,7 +702,7 @@ func (c *Client) uploadWithBatchUpdateBlobs(ctx context.Context, digests []diges
 }
 
 // blobsToUpload returns a list of blobs to upload by looking up the digest store.
-func blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store, byteLimit int64) (iter.Seq[*rpb.BatchUpdateBlobsRequest_Request], *missingBlobs) {
+func (c *Client) blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store, byteLimit int64) (iter.Seq[*rpb.BatchUpdateBlobsRequest_Request], *missingBlobs) {
 	var missings missingBlobs
 	ch := make(chan *rpb.BatchUpdateBlobsRequest_Request)
 
@@ -695,10 +732,10 @@ func blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store,
 					clog.Warningf(ctx, "missing %s to upload: %v", blob, errBlobNotInReq)
 					return
 				}
-				var b []byte
+				var req *rpb.BatchUpdateBlobsRequest_Request
 				err := FileSemaphore.Do(ctx, func(ctx context.Context) error {
 					var err error
-					b, err = digest.DataToBytes(ctx, data)
+					req, err = c.encodeForBatchUpload(ctx, data)
 					return err
 				})
 				if err != nil {
@@ -709,10 +746,7 @@ func blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store,
 					clog.Warningf(ctx, "read %s to upload: %v", blob, err)
 					return
 				}
-				ch <- &rpb.BatchUpdateBlobsRequest_Request{
-					Digest: data.Digest().Proto(),
-					Data:   b,
-				}
+				ch <- req
 			})
 		}
 		wg.Wait()
@@ -724,6 +758,39 @@ func blobsToUpload(ctx context.Context, blobs []digest.Digest, ds *digest.Store,
 			}
 		}
 	}, &missings
+}
+
+// encodeForBatchUpload reads blob data and optionally compresses it for batch upload.
+func (c *Client) encodeForBatchUpload(ctx context.Context, data digest.Data) (*rpb.BatchUpdateBlobsRequest_Request, error) {
+	d := data.Digest()
+	compressor := c.getCompressorForBatchUpdate(d)
+	b, err := digest.DataToBytes(ctx, data)
+	if err != nil {
+		return nil, err
+	}
+	if compressor == rpb.Compressor_IDENTITY {
+		return &rpb.BatchUpdateBlobsRequest_Request{
+			Digest: d.Proto(),
+			Data:   b,
+		}, nil
+	}
+	var buf bytes.Buffer
+	w, err := newEncoderForCompressor(&buf, compressor)
+	if err != nil {
+		return nil, err
+	}
+	if _, err := w.Write(b); err != nil {
+		w.Close()
+		return nil, err
+	}
+	if err := w.Close(); err != nil {
+		return nil, err
+	}
+	return &rpb.BatchUpdateBlobsRequest_Request{
+		Digest:     d.Proto(),
+		Data:       buf.Bytes(),
+		Compressor: compressor,
+	}, nil
 }
 
 // createBatchUpdateBlobsRequests bundles blobs into multiple batch requests.
@@ -865,10 +932,10 @@ func (c *Client) uploadWithByteStream(ctx context.Context, digests []digest.Dige
 // See also the API document.
 // https://github.com/bazelbuild/remote-apis/blob/64cc5e9e422c93e1d7f0545a146fd84fcc0e8b47/build/bazel/remote/execution/v2/remote_execution.proto#L211-L239
 func (c *Client) uploadResourceName(d digest.Digest) string {
-	if c.useCompressedBlob(d) {
+	if compressor := c.getCompressor(d); compressor != rpb.Compressor_IDENTITY {
 		return path.Join(c.opt.Instance, "uploads", uuid.New().String(),
 			"compressed-blobs",
-			strings.ToLower(c.getCompressor().String()),
+			strings.ToLower(compressor.String()),
 			d.Hash,
 			strconv.FormatInt(d.SizeBytes, 10))
 	}
@@ -884,17 +951,21 @@ func (c *Client) FileURI(d digest.Digest) string {
 // newEncoder returns an encoder to compress blob.
 // For uncompressed blob, it returns a nop closer.
 func (c *Client) newEncoder(w io.Writer, d digest.Digest) (io.WriteCloser, error) {
-	if c.useCompressedBlob(d) {
-		switch comp := c.getCompressor(); comp {
-		case rpb.Compressor_ZSTD:
-			return zstd.NewWriter(w)
-		case rpb.Compressor_DEFLATE:
-			return flate.NewWriter(w, flate.DefaultCompression)
-		default:
-			return nil, fmt.Errorf("unsupported compressor %q", comp)
-		}
+	return newEncoderForCompressor(w, c.getCompressor(d))
+}
+
+// newEncoderForCompressor returns an encoder for the given compressor value.
+func newEncoderForCompressor(w io.Writer, compressor rpb.Compressor_Value) (io.WriteCloser, error) {
+	switch compressor {
+	case rpb.Compressor_IDENTITY:
+		return nopWriteCloser{w}, nil
+	case rpb.Compressor_ZSTD:
+		return zstd.NewWriter(w)
+	case rpb.Compressor_DEFLATE:
+		return flate.NewWriter(w, flate.DefaultCompression)
+	default:
+		return nil, fmt.Errorf("unsupported compressor %q", compressor)
 	}
-	return nopWriteCloser{w}, nil
 }
 
 type nopWriteCloser struct {

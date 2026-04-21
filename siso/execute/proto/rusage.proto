@@ -14,10 +14,18 @@ option go_package = "go.chromium.org/build/siso/execute/proto";
 // in ActionResult.execution_metadata.auxiliary_metatada.
 // https://github.com/bazelbuild/remote-apis/blob/6c32c3b917cc5d3cfee680c03179d7552832bb3f/build/bazel/remote/execution/v2/remote_execution.proto#L1016
 message Rusage {
+  // max_rss is the peak resident set size of the command, in bytes.
+  // When cgroup is true, this value comes from cgroup v2 memory.peak
+  // and reflects only the command's own memory use. When false, it
+  // comes from getrusage ru_maxrss and is inflated by fork/exec COW
+  // sharing with the siso parent.
   int64 max_rss = 1;
   int64 majflt = 2;
   int64 inblock = 3;
   int64 oublock = 4;
   google.protobuf.Duration utime = 5;
   google.protobuf.Duration stime = 6;
+  // cgroup is true when max_rss was measured via cgroup v2
+  // memory.peak rather than getrusage ru_maxrss.
+  bool cgroup = 7;
 }

@@ -19,7 +19,7 @@ import (
 func rusage(cmd *exec.Cmd) *epb.Rusage {
 	if u, ok := cmd.ProcessState.SysUsage().(*syscall.Rusage); ok {
 		return &epb.Rusage{
-			MaxRss:  u.Maxrss,
+			MaxRss:  u.Maxrss * maxRssScale,
 			Majflt:  u.Majflt,
 			Inblock: u.Inblock,
 			Oublock: u.Oublock,

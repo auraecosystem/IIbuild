@@ -30,13 +30,21 @@ const (
 // in ActionResult.execution_metadata.auxiliary_metatada.
 // https://github.com/bazelbuild/remote-apis/blob/6c32c3b917cc5d3cfee680c03179d7552832bb3f/build/bazel/remote/execution/v2/remote_execution.proto#L1016
 type Rusage struct {
-	state         protoimpl.MessageState `protogen:"open.v1"`
-	MaxRss        int64                  `protobuf:"varint,1,opt,name=max_rss,json=maxRss,proto3" json:"max_rss,omitempty"`
-	Majflt        int64                  `protobuf:"varint,2,opt,name=majflt,proto3" json:"majflt,omitempty"`
-	Inblock       int64                  `protobuf:"varint,3,opt,name=inblock,proto3" json:"inblock,omitempty"`
-	Oublock       int64                  `protobuf:"varint,4,opt,name=oublock,proto3" json:"oublock,omitempty"`
-	Utime         *durationpb.Duration   `protobuf:"bytes,5,opt,name=utime,proto3" json:"utime,omitempty"`
-	Stime         *durationpb.Duration   `protobuf:"bytes,6,opt,name=stime,proto3" json:"stime,omitempty"`
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// max_rss is the peak resident set size of the command, in bytes.
+	// When cgroup is true, this value comes from cgroup v2 memory.peak
+	// and reflects only the command's own memory use. When false, it
+	// comes from getrusage ru_maxrss and is inflated by fork/exec COW
+	// sharing with the siso parent.
+	MaxRss  int64                `protobuf:"varint,1,opt,name=max_rss,json=maxRss,proto3" json:"max_rss,omitempty"`
+	Majflt  int64                `protobuf:"varint,2,opt,name=majflt,proto3" json:"majflt,omitempty"`
+	Inblock int64                `protobuf:"varint,3,opt,name=inblock,proto3" json:"inblock,omitempty"`
+	Oublock int64                `protobuf:"varint,4,opt,name=oublock,proto3" json:"oublock,omitempty"`
+	Utime   *durationpb.Duration `protobuf:"bytes,5,opt,name=utime,proto3" json:"utime,omitempty"`
+	Stime   *durationpb.Duration `protobuf:"bytes,6,opt,name=stime,proto3" json:"stime,omitempty"`
+	// cgroup is true when max_rss was measured via cgroup v2
+	// memory.peak rather than getrusage ru_maxrss.
+	Cgroup        bool `protobuf:"varint,7,opt,name=cgroup,proto3" json:"cgroup,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -113,18 +121,26 @@ func (x *Rusage) GetStime() *durationpb.Duration {
 	return nil
 }
 
+func (x *Rusage) GetCgroup() bool {
+	if x != nil {
+		return x.Cgroup
+	}
+	return false
+}
+
 var File_rusage_proto protoreflect.FileDescriptor
 
 const file_rusage_proto_rawDesc = "" +
 	"\n" +
-	"\frusage.proto\x12\fsiso.execute\x1a\x1egoogle/protobuf/duration.proto\"\xcf\x01\n" +
+	"\frusage.proto\x12\fsiso.execute\x1a\x1egoogle/protobuf/duration.proto\"\xe7\x01\n" +
 	"\x06Rusage\x12\x17\n" +
 	"\amax_rss\x18\x01 \x01(\x03R\x06maxRss\x12\x16\n" +
 	"\x06majflt\x18\x02 \x01(\x03R\x06majflt\x12\x18\n" +
 	"\ainblock\x18\x03 \x01(\x03R\ainblock\x12\x18\n" +
 	"\aoublock\x18\x04 \x01(\x03R\aoublock\x12/\n" +
 	"\x05utime\x18\x05 \x01(\v2\x19.google.protobuf.DurationR\x05utime\x12/\n" +
-	"\x05stime\x18\x06 \x01(\v2\x19.google.protobuf.DurationR\x05stimeB*Z(go.chromium.org/build/siso/execute/protob\x06proto3"
+	"\x05stime\x18\x06 \x01(\v2\x19.google.protobuf.DurationR\x05stime\x12\x16\n" +
+	"\x06cgroup\x18\a \x01(\bR\x06cgroupB*Z(go.chromium.org/build/siso/execute/protob\x06proto3"
 
 var (
 	file_rusage_proto_rawDescOnce sync.Once

@@ -23,6 +23,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"go.chromium.org/build/siso/execute"
+	"go.chromium.org/build/siso/execute/localexec/cgroup"
 	epb "go.chromium.org/build/siso/execute/proto"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/runtimex"
@@ -36,7 +37,13 @@ import (
 const WorkerName = "local"
 
 // LocalExec implements execute.Executor interface that runs commands locally.
-type LocalExec struct{}
+type LocalExec struct {
+	// CgroupSession, if non-nil, is used to account per-action peak
+	// RSS accurately via cgroup v2 memory.peak. When nil (or when
+	// creating a step cgroup fails for an action), falls back to
+	// rusage ru_maxrss which is inflated by fork/exec COW sharing.
+	CgroupSession *cgroup.Session
+}
 
 // Run runs cmd with DefaultExec.
 func Run(ctx context.Context, cmd *execute.Cmd) error {
@@ -44,8 +51,8 @@ func Run(ctx context.Context, cmd *execute.Cmd) error {
 }
 
 // Run runs a cmd.
-func (LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
-	res, err := run(ctx, cmd)
+func (le LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
+	res, err := le.run(ctx, cmd)
 	if err != nil {
 		return err
 	}
@@ -68,7 +75,7 @@ func (LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
 // fix for http://b/278658064 windows: fork/exec: Not enough memory resources are available to process this command.
 var forkSema = semaphore.New("fork", runtimex.NumCPU())
 
-func run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
+func (le LocalExec) run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
 	if len(cmd.Args) == 0 {
 		return nil, fmt.Errorf("no arguments in the command. ID: %s", cmd.ID)
 	}
@@ -166,6 +173,25 @@ func run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
 	}
 	s := time.Now()
 
+	// Spawn the child directly into a fresh cgroup so we can read
+	// memory.peak afterwards without the fork/exec COW inflation that
+	// pollutes getrusage(ru_maxrss).
+	var cgStep *cgroup.Step
+	if le.CgroupSession != nil {
+		var cgErr error
+		cgStep, cgErr = le.CgroupSession.NewStep()
+		if cgErr != nil {
+			clog.Warningf(ctx, "cgroup step: %v", cgErr)
+		} else {
+			defer func() {
+				if err := cgStep.Close(); err != nil {
+					clog.Warningf(ctx, "cgroup step close: %v", err)
+				}
+			}()
+			setCgroupFD(c, cgStep.FD())
+		}
+	}
+
 	var ru *epb.Rusage
 	var err error
 	err = forkSema.Do(ctx, func(ctx context.Context) error {
@@ -180,6 +206,17 @@ func run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
 	}
 	if err == nil {
 		ru = rusage(c)
+		if cgStep != nil {
+			if peak, perr := cgStep.Peak(); perr != nil {
+				clog.Warningf(ctx, "cgroup peak: %v", perr)
+			} else if peak > 0 {
+				if ru == nil {
+					ru = &epb.Rusage{}
+				}
+				ru.MaxRss = peak
+				ru.Cgroup = true
+			}
+		}
 	}
 	if cmd.Console {
 		consoleCancel()

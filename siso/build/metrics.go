@@ -153,7 +153,8 @@ type StepMetric struct {
 	Inputs int `json:"inputs,omitempty"` // how many input files.
 
 	// resource used by local process.
-	MaxRSS  int64          `json:"max_rss,omitempty"` // max rss in local cmd.
+	MaxRSS  int64          `json:"max_rss,omitempty"` // max rss of local cmd, in bytes.
+	Cgroup  bool           `json:"cgroup,omitempty"`  // whether max_rss came from cgroup v2 memory.peak (vs rusage ru_maxrss).
 	Majflt  int64          `json:"majflt,omitempty"`  // major page faults
 	Inblock int64          `json:"inblock,omitempty"` // block input operations.
 	Oublock int64          `json:"oublock,omitempty"` // block output operations.
@@ -190,6 +191,7 @@ func (m *StepMetric) copyExecResult(src *StepMetric) {
 	m.CacheWrite = src.CacheWrite
 	m.CacheWriteErr = src.CacheWriteErr
 	m.MaxRSS = src.MaxRSS
+	m.Cgroup = src.Cgroup
 	m.Majflt = src.Majflt
 	m.Inblock = src.Inblock
 	m.Oublock = src.Oublock
@@ -245,6 +247,7 @@ func (m *StepMetric) done(ctx context.Context, step *Step, buildStart time.Time)
 		err := any.UnmarshalTo(ru)
 		if err == nil {
 			m.MaxRSS = ru.MaxRss
+			m.Cgroup = ru.Cgroup
 			m.Majflt = ru.Majflt
 			m.Inblock = ru.Inblock
 			m.Oublock = ru.Oublock

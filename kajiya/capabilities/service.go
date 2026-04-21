@@ -63,6 +63,10 @@ func (s *Service) GetCapabilities(ctx context.Context, request *repb.GetCapabili
 				repb.Compressor_IDENTITY,
 				repb.Compressor_ZSTD,
 			},
+			SupportedBatchUpdateCompressors: []repb.Compressor_Value{
+				repb.Compressor_IDENTITY,
+				repb.Compressor_ZSTD,
+			},
 		},
 		ExecutionCapabilities: &repb.ExecutionCapabilities{
 			DigestFunction: repb.DigestFunction_SHA256,

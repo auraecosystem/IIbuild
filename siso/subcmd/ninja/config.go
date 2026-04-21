@@ -95,6 +95,7 @@ type NinjaFlags struct {
 	clobber         bool
 	prepare         bool
 	strictRemote    bool
+	cgroup          bool
 	failuresAllowed int
 	actionSalt      string
 
@@ -200,6 +201,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.BoolVar(&c.clobber, "clobber", false, "clobber build")
 	flagSet.BoolVar(&c.prepare, "prepare", false, "build inputs of targets, but not build target itself.")
 	flagSet.BoolVar(&c.strictRemote, "strict_remote", false, "don't use local for remote step. i.e. no fastlocal, no local fallback")
+	flagSet.BoolVar(&c.cgroup, "cgroup", true, "use cgroup v2 memory.peak for per-action peak RSS accounting. linux only; silently falls back to rusage ru_maxrss when unavailable.")
 	flagSet.IntVar(&c.failuresAllowed, "k", 1, "keep going until N jobs fail (0 means inifinity)")
 	flagSet.StringVar(&c.actionSalt, "action_salt", "", "action salt")
 
@@ -476,6 +478,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		VerboseFailures:       c.verboseFailures,
 		DryRun:                c.dryRun,
 		StrictRemote:          c.strictRemote,
+		Cgroup:                c.cgroup,
 		FailuresAllowed:       c.failuresAllowed,
 		KeepRSP:               c.debugMode.Keeprsp,
 		KeepDepfile:           c.debugMode.Keepdepfile,

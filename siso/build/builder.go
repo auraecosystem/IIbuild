@@ -39,6 +39,7 @@ import (
 	"go.chromium.org/build/siso/build/metadata"
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/execute/localexec"
+	"go.chromium.org/build/siso/execute/localexec/cgroup"
 	"go.chromium.org/build/siso/execute/remoteexec"
 	"go.chromium.org/build/siso/execute/reproxyexec"
 	"go.chromium.org/build/siso/hashfs"
@@ -127,6 +128,11 @@ type Options struct {
 	// don't use local for remote steps.
 	StrictRemote bool
 
+	// Cgroup enables cgroup v2 memory.peak accounting for local
+	// actions (Linux only). On failure to set up, the Builder logs
+	// and falls back to rusage-based accounting.
+	Cgroup bool
+
 	// allow failures at most FailuresAllowed.
 	FailuresAllowed int
 
@@ -188,9 +194,10 @@ type Builder struct {
 	scanDepsSema *semaphore.Prioritized
 	scanDeps     *scandeps.ScanDeps
 
-	localSema *semaphore.Prioritized
-	poolSemas map[string]*semaphore.Prioritized
-	localExec localexec.LocalExec
+	localSema     *semaphore.Prioritized
+	poolSemas     map[string]*semaphore.Prioritized
+	localExec     localexec.LocalExec
+	cgroupSession *cgroup.Session
 
 	rewrapSema *semaphore.Prioritized
 
@@ -293,7 +300,17 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	if opts.HashFS == nil {
 		return nil, fmt.Errorf("hash fs must be set")
 	}
-	var le localexec.LocalExec
+	var cgroupSession *cgroup.Session
+	if opts.Cgroup {
+		session, err := cgroup.NewSession(ctx)
+		if err != nil {
+			logger.Infof("cgroup accounting unavailable, falling back to rusage: %v", err)
+		} else {
+			logger.Infof("cgroup accounting enabled")
+			cgroupSession = session
+		}
+	}
+	le := localexec.LocalExec{CgroupSession: cgroupSession}
 	var re *remoteexec.RemoteExec
 	var pe *reproxyexec.REProxyExec
 	if opts.REAPIClient != nil {
@@ -357,6 +374,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		}),
 		localSema:          semaphore.NewPrioritized("localexec", opts.Limits.Local),
 		localExec:          le,
+		cgroupSession:      cgroupSession,
 		rewrapSema:         semaphore.NewPrioritized("rewrap", opts.Limits.REWrap),
 		fastLocalSema:      fastLocalSema,
 		racingEnabled:      experiments.Enabled("racing", "racing mode enabled"),
@@ -418,6 +436,11 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 
 // Close cleans up the builder.
 func (b *Builder) Close() error {
+	if b.cgroupSession != nil {
+		if err := b.cgroupSession.Close(); err != nil {
+			log.Warningf("cgroup session close: %v", err)
+		}
+	}
 	if b.reproxyExec == nil {
 		return nil
 	}

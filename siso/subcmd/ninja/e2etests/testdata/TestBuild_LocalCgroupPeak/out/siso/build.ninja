@@ -1,0 +1,13 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+# Allocate a modest 5 MiB: big enough that a correct measurement is
+# clearly above python3's baseline (~3-4 MiB), small enough that the
+# rusage/fork-COW inflated value (test binary RSS + alloc, typically
+# 30+ MiB) is well outside the assertion window.
+rule alloc
+  command = python3 -c "a = bytearray(5*1024*1024); import sys; open(sys.argv[1], 'w').close()" ${out}
+
+build local: alloc
+build all: phony local

@@ -122,6 +122,24 @@
       "parentUuid": "d9cfe009_11e9e360",
       "revId": "d2f8ded23164fb8ce6c572e0eb2d76621282b6d3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "77d65bad_1509a16f",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 404,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-21T01:48:26Z",
+      "side": 1,
+      "message": "then, provide such func in ui?",
+      "parentUuid": "b74f395c_6eb21a98",
+      "revId": "d2f8ded23164fb8ce6c572e0eb2d76621282b6d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

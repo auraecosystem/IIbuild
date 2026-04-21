@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "98ef13ea_64cfc0e3",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-21T08:12:48Z",
+      "side": 1,
+      "message": "if enabled by `--reapi_batch_compress_blob\u003d1024`\n\nit failed\n```\n upload: upload batch: rpc error: code \u003d InvalidArgument desc \u003d batch update blobs: rpc error: code \u003d InvalidArgument desc \u003d Invalid arguments: \n  \"requests\": Total request size cannot exceed 10485760, was 24783588 bytes\n```",
+      "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "dae1df15_decf9194",
         "filename": "/COMMIT_MSG",
         "patchSetId": 1

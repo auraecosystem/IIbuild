@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dd690445_0e137453",
+        "filename": "siso/ui/termui.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-21T03:58:59Z",
+      "side": 1,
+      "message": "strings.HasPrefix(msgs[i], \"\\n\")\n?",
+      "revId": "8d275112736f11032c1da7a836417c6392929c9f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

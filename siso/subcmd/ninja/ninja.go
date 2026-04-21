@@ -609,6 +609,10 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	if err != nil {
 		return stats, err
 	}
+	err = c.writeMachineInfo()
+	if err != nil {
+		return stats, err
+	}
 
 	err = reeg.Wait()
 	if err != nil {

@@ -20,6 +20,7 @@ import (
 	"time"
 
 	log "github.com/golang/glog"
+	"github.com/klauspost/cpuid/v2"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 
@@ -265,6 +266,19 @@ func (c *Command) writeInvocationInfo(metricsLabels map[string]string, targets [
 		return err
 	}
 	return os.WriteFile(filepath.Join(c.logDir, c.invocationJSON), j, 0644)
+}
+
+func (c *Command) writeMachineInfo() error {
+	j, err := json.Marshal(metadata.MachineInfo{
+		CPU: metadata.CPUInfo{
+			BrandName:    cpuid.CPU.BrandName,
+			VendorString: cpuid.CPU.VendorString,
+		},
+	})
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(c.logDir, c.machineInfoJSON), j, 0644)
 }
 
 func (c *Command) cleanupReclientMetrics(ctx context.Context) {

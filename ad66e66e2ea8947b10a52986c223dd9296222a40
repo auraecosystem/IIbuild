@@ -94,6 +94,30 @@
       },
       "revId": "ad66e66e2ea8947b10a52986c223dd9296222a40",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "449c5498_397dae50",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 589,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-21T01:08:16Z",
+      "side": 1,
+      "message": "Sorry for the back and forth, but I still have comments:\n- Let\u0027s implement the infra failure handling first with a recipe change, by introducing a json. \n- Using exit code\u003d3 heavily depends on the chromium recipe. But we can easily change the recipe. So, I feel it\u0027s better to use a flexible JSON.\n- Why don\u0027t we generate a JSON for other build result info rather than exit code? e.g. siso_result.json, siso_build_result.json etc. It\u0027s fine to not include other information than failure type/message at this moment. But changing the file name will require some effort.",
+      "parentUuid": "1bcefed4_15454f5a",
+      "range": {
+        "startLine": 589,
+        "startChar": 0,
+        "endLine": 589,
+        "endChar": 26
+      },
+      "revId": "ad66e66e2ea8947b10a52986c223dd9296222a40",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

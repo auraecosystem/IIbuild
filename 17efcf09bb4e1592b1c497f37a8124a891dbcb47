@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4f21664a_8f491a93",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-04-21T12:24:45Z",
+      "side": 1,
+      "message": "Thank you for the review!  I applied the changes you suggested.  Regarding the batch size error from google RBE, I added some explanation below.  This is why batch compression is disabled by default, so that it will not break with Google RBE.  However, it will work with other RBE.",
+      "revId": "17efcf09bb4e1592b1c497f37a8124a891dbcb47",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "23854b5a_bc448f07",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-04-21T12:24:45Z",
+      "side": 1,
+      "message": "This is the same issue that caused @jwata@google.com \u0027s previous CL (https://chromium-review.googlesource.com/c/build/+/6878610) to get reverted.\n\nThe issue is that the different RBE backends interpret `MaxBatchTotalSizeBytes` differently.  See these links for the full discussion:\n- https://github.com/buildfarm/buildfarm/issues/2366\n- https://github.com/bazelbuild/remote-apis/issues/344\n\nSummary of discussion:\n1) Google RBE interprets it as the max uncompressed size of all the blobs\n2) Other RBE interprets it as the max size of the RPC (which includes overhead from other fields)\n\nSiso\u0027s batching logic currently aligns with 2 (other RBE).\n\nJunji tried to change siso\u0027s interpretation to align with Google RBE in this CL:\nhttps://chromium-review.googlesource.com/6937850\n\nHowever, it caused a failure in the other RBE, so that change was reverted.  So currently, siso\u0027s interpretation aligns with the other RBE.\n\nThis is why I chose the \"conservative\" approach for my CL, which is to disable it by default, until the different interpretations can be clarified by the spec.  In the meantime, the compressed batch can be enabled for other RBE systems which align with siso\u0027s interpretation.",
+      "parentUuid": "98ef13ea_64cfc0e3",
+      "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "dae1df15_decf9194",
         "filename": "/COMMIT_MSG",
         "patchSetId": 1
@@ -31,6 +49,24 @@
       "writtenOn": "2026-04-21T07:31:19Z",
       "side": 1,
       "message": "separate kajiya change, and need change to roll kajiya in siso?",
+      "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7cbb4c6a_1066ce18",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-04-21T12:24:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dae1df15_decf9194",
       "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -69,6 +105,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7d760766_4554fe29",
+        "filename": "siso/reapi/cas_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-04-21T12:24:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e118d4ec_4cc16520",
+      "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fad64786_dea264d6",
@@ -82,6 +136,24 @@
       "writtenOn": "2026-04-21T07:31:19Z",
       "side": 1,
       "message": "got before want?\nhttps://go.dev/wiki/CodeReviewComments#useful-test-failures",
+      "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "14f42e9d_1a470d82",
+        "filename": "siso/reapi/cas_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-04-21T12:24:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fad64786_dea264d6",
       "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

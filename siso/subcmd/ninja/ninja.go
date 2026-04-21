@@ -186,7 +186,7 @@ func (c *Command) setup(ctx context.Context) (buildPath *build.Path, doneLock fu
 		return nil, nil, nil, err
 	}
 	clog.Infof(ctx, "siso log dir=%s", c.logDir)
-
+	c.cleanupSisoExitStatus(ctx)
 	c.cleanupReclientMetrics(ctx)
 
 	resetCrashOutput, err = c.setupCrashOutput(ctx)
@@ -586,9 +586,21 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	})
 }
 
+// TODO(b/504421207): use json output or something to tell recipe know the detail of the build error.
+const exitInfraFailure = 3
+
 // postRun prints build result messages and returns exit status based on the build stats and the error from Run().
 func (c *Command) postRun(ctx context.Context, stats build.Stats, runErr error) subcommands.ExitStatus {
 	defer trace.Begin(ctx, "postRun").End()
+	var exitStatus SisoExitStatus
+	defer func() {
+		err := c.writeSisoExitStatus(exitStatus)
+		if err != nil {
+			clog.Errorf(ctx, "exit status error: %v", err)
+			return
+		}
+	}()
+
 	d := time.Since(c.started)
 	if c.writeReclientMetricsLogs {
 		if err := c.writeReclientMetrics(d, stats); err != nil {
@@ -606,11 +618,13 @@ func (c *Command) postRun(ctx context.Context, stats build.Stats, runErr error) 
 			ui.Default.Infof("%s Nothing to do.\n", msgPrefix)
 			return subcommands.ExitSuccess
 		}
+		exitStatus.Code = int(subcommands.ExitFailure)
 		if _, ok := errors.AsType[flagError](runErr); ok {
 			ui.Default.Errorf("%v\n", runErr)
 		} else if errBuild, ok := errors.AsType[ninjabuild.BuildError](runErr); ok {
 			if errTarget, ok := errors.AsType[build.TargetError](errBuild.Err); ok {
 				msgPrefix := "Schedule Failure"
+				exitStatus.Message = fmt.Sprintf("%s: %v", msgPrefix, errTarget)
 				if ui.IsTerminal() {
 					dur = ui.SGR(ui.Bold, dur)
 					msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
@@ -629,6 +643,7 @@ func (c *Command) postRun(ctx context.Context, stats build.Stats, runErr error) 
 			}
 			if errMissingSource, ok := errors.AsType[build.MissingSourceError](errBuild.Err); ok {
 				msgPrefix := "Schedule Failure"
+				exitStatus.Message = fmt.Sprintf("%s: %v", msgPrefix, errMissingSource)
 				if ui.IsTerminal() {
 					dur = ui.SGR(ui.Bold, dur)
 					msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
@@ -636,7 +651,20 @@ func (c *Command) postRun(ctx context.Context, stats build.Stats, runErr error) 
 				ui.Default.Errorf("\n%6s %s: %v\n", dur, msgPrefix, errMissingSource)
 				return subcommands.ExitFailure
 			}
+			if errTooManyFallback, ok := errors.AsType[build.TooManyFallbackError](errBuild.Err); ok {
+				msgPrefix := "Infra failure"
+				exitStatus.Code = exitInfraFailure
+				exitStatus.InfraFailure = true
+				exitStatus.Message = fmt.Sprintf("%s: %v", msgPrefix, errTooManyFallback)
+				if ui.IsTerminal() {
+					dur = ui.SGR(ui.Bold, dur)
+					msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
+				}
+				ui.Default.Errorf("\n%6s %s: %v\n", dur, msgPrefix, errTooManyFallback)
+				return exitInfraFailure
+			}
 			msgPrefix := "Build Failure"
+			exitStatus.Message = fmt.Sprintf("%s: %v", msgPrefix, runErr)
 			if ui.IsTerminal() {
 				dur = ui.SGR(ui.Bold, dur)
 				msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
@@ -659,6 +687,7 @@ func (c *Command) postRun(ctx context.Context, stats build.Stats, runErr error) 
 			ui.Default.Warningf("%s\n", suggest)
 		} else {
 			msgPrefix := "Error"
+			exitStatus.Message = fmt.Sprintf("%s: %v", msgPrefix, runErr)
 			if ui.IsTerminal() {
 				msgPrefix = ui.SGR(ui.BackgroundRed, msgPrefix)
 			}

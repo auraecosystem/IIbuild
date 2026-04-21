@@ -423,6 +423,16 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	// It mutates finalErr, hence passing over pointer.
 	defer done(&finalErr)
 
+	// Compute outputLocal once and pass it to both initBuildOpts and
+	// setupHashFS. Previously initBuildOpts read c.fsopt.OutputLocal
+	// directly, which raced with setupHashFS writing the same field
+	// from the main goroutine while the loadNinjaFiles goroutine below
+	// was calling initBuildOpts.
+	outputLocal, err := initOutputLocal(c.outputLocalStrategy)
+	if err != nil {
+		return stats, err
+	}
+
 	var eg, reeg errgroup.Group
 	var nstate *ninjautil.State
 	var needHashFSRefresh bool
@@ -438,7 +448,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 		defer tempHashFS.Close(ctx)
 		emptyDepsLog := &ninjabuild.DepsLog{}
 		tempDS := build.DataSource{}
-		bopts := c.initBuildOpts(ctx, projectID, buildPath, config, tempDS, tempHashFS, limits, tracer, nil, logWriters)
+		bopts := c.initBuildOpts(ctx, projectID, buildPath, config, tempDS, tempHashFS, outputLocal, limits, tracer, nil, logWriters)
 		needHashFSRefresh, err = ninjabuild.CheckManifest(ctx, c.fname, buildPath, config, tempHashFS, emptyDepsLog, &bopts)
 		if err != nil {
 			return err
@@ -520,7 +530,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 			}
 		}
 	}()
-	hashFS, closeHashFS, err := c.setupHashFS(ctx, buildPath, ds)
+	hashFS, closeHashFS, err := c.setupHashFS(ctx, buildPath, ds, outputLocal)
 	if err != nil {
 		return stats, err
 	}
@@ -550,7 +560,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 		}
 		defer func() { cleanup(finalErr) }()
 	}
-	bopts := c.initBuildOpts(ctx, projectID, buildPath, config, ds, hashFS, limits, tracer, traceExporter, logWriters)
+	bopts := c.initBuildOpts(ctx, projectID, buildPath, config, ds, hashFS, outputLocal, limits, tracer, traceExporter, logWriters)
 
 	spin.Start("loading %s...", c.fname)
 	err = eg.Wait()
@@ -758,14 +768,10 @@ func (c *Command) saveFailedTargetsAndCommand(ctx context.Context, err error, ta
 	}
 }
 
-func (c *Command) setupHashFS(ctx context.Context, buildPath *build.Path, ds build.DataSource) (*hashfs.HashFS, func([]string, error), error) {
+func (c *Command) setupHashFS(ctx context.Context, buildPath *build.Path, ds build.DataSource, outputLocal func(context.Context, string) bool) (*hashfs.HashFS, func([]string, error), error) {
 	defer trace.Begin(ctx, "setupHashFS").End()
 	c.fsopt.DataSource = ds
-	var err error
-	c.fsopt.OutputLocal, err = initOutputLocal(c.outputLocalStrategy)
-	if err != nil {
-		return nil, nil, err
-	}
+	c.fsopt.OutputLocal = outputLocal
 	if c.logDir == "." || c.logDir == buildPath.AbsBase() {
 		cwd := buildPath.AbsBase()
 		// ignore siso files not to be captured by ReadDir

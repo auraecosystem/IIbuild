@@ -430,7 +430,7 @@ func initDepsLog(ctx context.Context, stateDir string, depsLogFile string) (*nin
 
 // initBuildOpts initializes the `build.Options` struct by collecting
 // various configuration settings and parameters.
-func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath *build.Path, config *buildconfig.Config, ds build.DataSource, hashFS *hashfs.HashFS, limits build.Limits, tracer *trace.Tracer, traceExporter *trace.Exporter, logWriters logWriters) build.Options {
+func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath *build.Path, config *buildconfig.Config, ds build.DataSource, hashFS *hashfs.HashFS, outputLocal func(context.Context, string) bool, limits build.Limits, tracer *trace.Tracer, traceExporter *trace.Exporter, logWriters logWriters) build.Options {
 	defer trace.Begin(ctx, "initBuildOpts").End()
 	var actionSaltBytes []byte
 	if c.actionSalt != "" {
@@ -458,7 +458,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		RECacheEnableWrite:    c.reCacheEnableWrite,
 		ReproxyAddr:           c.reproxyAddr,
 		ActionSalt:            actionSaltBytes,
-		OutputLocal:           build.OutputLocalFunc(c.fsopt.OutputLocal),
+		OutputLocal:           build.OutputLocalFunc(outputLocal),
 		Cache:                 cache,
 		FailureSummaryWriter:  logWriters.failureSummaryWriter,
 		FailedCommandsWriter:  logWriters.failedCommandsWriter,

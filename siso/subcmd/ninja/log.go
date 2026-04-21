@@ -55,6 +55,34 @@ type SisoMetadata struct {
 	MetricsLabels map[string]string `json:"metrics_labels,omitempty"`
 }
 
+// File name of siso exit status file.
+const sisoExitStatusFilename = "siso_exit_status.json"
+
+// SisoExitStatus contains siso exit status.
+type SisoExitStatus struct {
+	Code         int    `json:"code,omitempty"`
+	InfraFailure bool   `json:"infra_failure,omitempty"`
+	Message      string `json:"message,omitempty"`
+}
+
+func (c *Command) cleanupSisoExitStatus(ctx context.Context) {
+	err := os.Remove(filepath.Join(c.logDir, sisoExitStatusFilename))
+	if err != nil && !errors.Is(err, fs.ErrNotExist) {
+		clog.Warningf(ctx, "remove %s: %v", sisoExitStatusFilename, err)
+	}
+}
+
+func (c *Command) writeSisoExitStatus(exitStatus SisoExitStatus) error {
+	if exitStatus.Code == 0 {
+		return nil
+	}
+	buf, err := json.MarshalIndent(exitStatus, "", " ")
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(filepath.Join(c.logDir, sisoExitStatusFilename), buf, 0644)
+}
+
 type cleanupFunc func(*error)
 
 func (c *Command) initLogWriters(ctx context.Context, buildPath *build.Path) (logWriters, cleanupFunc, error) {

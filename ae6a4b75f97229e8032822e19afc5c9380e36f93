@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "dae1df15_decf9194",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-21T07:31:19Z",
+      "side": 1,
+      "message": "separate kajiya change, and need change to roll kajiya in siso?",
+      "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "68cce4a7_18d94da4",
@@ -14,6 +31,40 @@
       "writtenOn": "2026-04-21T02:05:10Z",
       "side": 1,
       "message": "Hi Junji, this is following up on your previous change.  Thanks!",
+      "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e118d4ec_4cc16520",
+        "filename": "siso/reapi/cas_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-21T07:31:19Z",
+      "side": 1,
+      "message": "3*1024-1 and see check len(blobsReq) ?\nexpect {data 0,data1} and {data 2} ?",
+      "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fad64786_dea264d6",
+        "filename": "siso/reapi/cas_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-21T07:31:19Z",
+      "side": 1,
+      "message": "got before want?\nhttps://go.dev/wiki/CodeReviewComments#useful-test-failures",
       "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

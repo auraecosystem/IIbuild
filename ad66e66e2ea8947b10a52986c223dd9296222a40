@@ -70,6 +70,30 @@
       },
       "revId": "ad66e66e2ea8947b10a52986c223dd9296222a40",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1bcefed4_15454f5a",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 589,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-21T00:28:33Z",
+      "side": 1,
+      "message": "ah, failure summary is not shown when infra failure?",
+      "parentUuid": "f036db93_071b6ca2",
+      "range": {
+        "startLine": 589,
+        "startChar": 0,
+        "endLine": 589,
+        "endChar": 26
+      },
+      "revId": "ad66e66e2ea8947b10a52986c223dd9296222a40",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

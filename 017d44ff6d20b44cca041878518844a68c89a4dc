@@ -92,6 +92,30 @@
       },
       "revId": "017d44ff6d20b44cca041878518844a68c89a4dc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f45bfb62_e601faaf",
+        "filename": "siso/subcmd/ninja/log.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 303,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-22T23:42:48Z",
+      "side": 1,
+      "message": "Doubling that, I will get clear null when parsing instead of handling whatever is the nil backoff option.",
+      "parentUuid": "107ac824_8d3e1d1d",
+      "range": {
+        "startLine": 301,
+        "startChar": 0,
+        "endLine": 303,
+        "endChar": 5
+      },
+      "revId": "017d44ff6d20b44cca041878518844a68c89a4dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

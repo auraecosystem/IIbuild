@@ -16,6 +16,24 @@
       "message": "why not it above after log \"removing...\"?\nor have log just before here?",
       "revId": "0d2ea066bd0c0a137901181b7f6bfaf1092213d9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c5b6241c_01e38880",
+        "filename": "kajiya/blobstore/local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-22T03:56:18Z",
+      "side": 1,
+      "message": "Ah, good idea. Thanks 😊",
+      "parentUuid": "c4fbe222_6b00319c",
+      "revId": "0d2ea066bd0c0a137901181b7f6bfaf1092213d9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

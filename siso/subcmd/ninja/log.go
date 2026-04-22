@@ -21,6 +21,7 @@ import (
 
 	log "github.com/golang/glog"
 	"github.com/klauspost/cpuid/v2"
+	"github.com/shirou/gopsutil/v4/mem"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 
@@ -276,7 +277,12 @@ func (c *Command) setupCrashOutput(ctx context.Context) (func(), error) {
 	return func() { debug.SetCrashOutput(nil, debug.CrashOptions{}) }, crashFile.Close()
 }
 
-func (c *Command) writeInvocationInfo(metricsLabels map[string]string, targets []string) error {
+func (c *Command) writeInvocationInfo(ctx context.Context, metricsLabels map[string]string, targets []string) error {
+	vmem, err := mem.VirtualMemory()
+	if err != nil {
+		clog.Warningf(ctx, "failed to detect machine memory: %v", err)
+		vmem = &mem.VirtualMemoryStat{}
+	}
 	j, err := json.Marshal(metadata.InvocationInfo{
 		SisoVersion:   c.version,
 		StartTime:     c.started,
@@ -291,6 +297,9 @@ func (c *Command) writeInvocationInfo(metricsLabels map[string]string, targets [
 			CPU: metadata.CPUInfo{
 				BrandName:    cpuid.CPU.BrandName,
 				VendorString: cpuid.CPU.VendorString,
+			},
+			Memory: metadata.MemoryInfo{
+				Total: vmem.Total,
 			},
 		},
 	})

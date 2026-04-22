@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8b20db6c_bdef22bd",
+        "filename": "siso/subcmd/ninja/log.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 281,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-22T07:21:28Z",
+      "side": 1,
+      "message": "In the same fashion I propose creating a function of getMachineInfo and getting all machine info there. Then pass the results into this function.",
+      "parentUuid": "023b760f_0be26b3d",
+      "range": {
+        "startLine": 281,
+        "startChar": 1,
+        "endLine": 281,
+        "endChar": 33
+      },
+      "revId": "017d44ff6d20b44cca041878518844a68c89a4dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "17f3d78f_d07e303f",
         "filename": "siso/subcmd/ninja/log.go",
         "patchSetId": 3

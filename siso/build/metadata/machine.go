@@ -10,6 +10,8 @@ type MachineInfo struct {
 	Platform PlatformInfo `json:"platform"`
 	// CPU reports CPU information, e.g. brand name and vendor string.
 	CPU CPUInfo `json:"cpu"`
+	// Memory reports memory information.
+	Memory MemoryInfo `json:"memory"`
 }
 
 // PlatformInfo reports platform information of the machine that the build was invoked on.
@@ -32,4 +34,10 @@ type CPUInfo struct {
 	BrandName string `json:"brand"`
 	// VendorString is the raw vendor string reported by the CPU, e.g. "GenuineIntel".
 	VendorString string `json:"vendor"`
+}
+
+// MemoryInfo reports memory information.
+type MemoryInfo struct {
+	// Total is the total amount of memory on the machine in bytes.
+	Total uint64 `json:"total"`
 }

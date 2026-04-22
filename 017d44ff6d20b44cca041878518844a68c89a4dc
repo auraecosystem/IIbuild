@@ -69,6 +69,29 @@
       },
       "revId": "017d44ff6d20b44cca041878518844a68c89a4dc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "107ac824_8d3e1d1d",
+        "filename": "siso/subcmd/ninja/log.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 303,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-22T09:30:05Z",
+      "side": 1,
+      "message": "I think it\u0027s better to just omit the `Memory` when it failed to get the memory information.",
+      "range": {
+        "startLine": 301,
+        "startChar": 0,
+        "endLine": 303,
+        "endChar": 5
+      },
+      "revId": "017d44ff6d20b44cca041878518844a68c89a4dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

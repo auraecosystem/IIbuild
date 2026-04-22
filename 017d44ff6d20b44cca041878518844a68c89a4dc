@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "023b760f_0be26b3d",
+        "filename": "siso/subcmd/ninja/log.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 281,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-22T07:19:48Z",
+      "side": 1,
+      "message": "Getting memory in write function dissolves the responsibility. How about getting it before calling the function and passing result over?",
+      "range": {
+        "startLine": 281,
+        "startChar": 1,
+        "endLine": 281,
+        "endChar": 33
+      },
+      "revId": "017d44ff6d20b44cca041878518844a68c89a4dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "17f3d78f_d07e303f",
         "filename": "siso/subcmd/ninja/log.go",
         "patchSetId": 3

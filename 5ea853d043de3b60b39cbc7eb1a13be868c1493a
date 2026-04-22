@@ -52,6 +52,24 @@
       "parentUuid": "63f32bfa_6b02f0bf",
       "revId": "5ea853d043de3b60b39cbc7eb1a13be868c1493a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0acc95b7_91c8e499",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 431,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-22T00:31:56Z",
+      "side": 1,
+      "message": "I feel it is internal representation of c.outputLocalStrategy?\n(or we can have new flag.Value for output local strategy?)",
+      "parentUuid": "63f32bfa_6b02f0bf",
+      "revId": "5ea853d043de3b60b39cbc7eb1a13be868c1493a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

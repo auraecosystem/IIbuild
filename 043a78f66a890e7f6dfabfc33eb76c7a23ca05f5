@@ -65,6 +65,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d09c23e3_f4d39d47",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 249,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-22T08:02:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5c0f7c21_b9703463",
+      "range": {
+        "startLine": 249,
+        "startChar": 2,
+        "endLine": 249,
+        "endChar": 25
+      },
+      "revId": "043a78f66a890e7f6dfabfc33eb76c7a23ca05f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b3710dcb_375b13c1",
@@ -78,6 +102,30 @@
       "writtenOn": "2026-04-15T02:40:09Z",
       "side": 1,
       "message": "ditto",
+      "range": {
+        "startLine": 120,
+        "startChar": 18,
+        "endLine": 120,
+        "endChar": 31
+      },
+      "revId": "043a78f66a890e7f6dfabfc33eb76c7a23ca05f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d301e9b3_35571b2b",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-22T08:02:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b3710dcb_375b13c1",
       "range": {
         "startLine": 120,
         "startChar": 18,
@@ -125,6 +173,30 @@
       "side": 1,
       "message": "In the test this should be triggered once maybe, but good catch. Let me verify.",
       "parentUuid": "f26cbc47_04f203c8",
+      "range": {
+        "startLine": 267,
+        "startChar": 5,
+        "endLine": 267,
+        "endChar": 15
+      },
+      "revId": "043a78f66a890e7f6dfabfc33eb76c7a23ca05f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce6105f9_9e3c65a0",
+        "filename": "siso/reapi/reapi_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 267,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-22T08:02:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9376df13_39463319",
       "range": {
         "startLine": 267,
         "startChar": 5,

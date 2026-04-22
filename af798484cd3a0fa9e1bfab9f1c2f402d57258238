@@ -16,6 +16,24 @@
       "message": "error if any remaining data exists?",
       "revId": "af798484cd3a0fa9e1bfab9f1c2f402d57258238",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b58b1f5b_d29ffeed",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 248,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-22T08:02:22Z",
+      "side": 1,
+      "message": "Added a log. Error .. we already do `ReadFull` (\"It returns the number of bytes copied and an error if fewer bytes were read\") with error check so we expect the data is there and can be used.",
+      "parentUuid": "a78f26a9_3bbce1bc",
+      "revId": "af798484cd3a0fa9e1bfab9f1c2f402d57258238",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

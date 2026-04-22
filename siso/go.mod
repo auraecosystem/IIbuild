@@ -28,6 +28,7 @@ require (
 	github.com/open-telemetry/opentelemetry-collector-contrib/exporter/googlecloudexporter v0.150.0
 	github.com/open-telemetry/opentelemetry-collector-contrib/extension/healthcheckv2extension v0.150.0
 	github.com/pkg/xattr v0.4.12
+	github.com/shirou/gopsutil/v4 v4.26.3
 	go.chromium.org/build/kajiya v0.0.0-20260421094433-ef8b3d79b5cc
 	go.opentelemetry.io/collector/component v1.56.0
 	go.opentelemetry.io/collector/config/configoptional v1.56.0
@@ -124,7 +125,6 @@ require (
 	github.com/prometheus/otlptranslator v1.0.0 // indirect
 	github.com/prometheus/procfs v0.20.1 // indirect
 	github.com/rs/cors v1.11.1 // indirect
-	github.com/shirou/gopsutil/v4 v4.26.3 // indirect
 	github.com/spf13/cobra v1.10.2 // indirect
 	github.com/spf13/pflag v1.0.10 // indirect
 	github.com/stretchr/testify v1.11.1 // indirect

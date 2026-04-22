@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2dadb485_7f466bca",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 886,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-22T01:40:19Z",
+      "side": 1,
+      "message": "we need to call Release after Build?\ncan\u0027t we make Release idempotent (so nop once Release is called) and called automatically in Build?",
+      "revId": "eccad40a6c8b9111c44777c25340ee73a02ba8d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

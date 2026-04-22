@@ -46,7 +46,10 @@ const maxSymlinks = 40
 var ForgetMissingsSemaphore = semaphore.New("fs-forget", runtimex.NumCPU()*2)
 
 // FlushSemaphore is a semaphore to control concurrent flushes.
-var FlushSemaphore = semaphore.New("fs-flush", runtimex.NumCPU()*8)
+// Capped at 1024 because a bench sweep showed 1024 is optimal on 16 core
+// hosts, and larger values regress. Without the cap, a 128 core workstation
+// would get 8192 slots and hit the regression zone.
+var FlushSemaphore = semaphore.New("fs-flush", min(runtimex.NumCPU()*64, 1024))
 
 func isExecutable(fi fs.FileInfo, fname string, m map[string]bool) bool {
 	if fi.Mode()&0111 != 0 {

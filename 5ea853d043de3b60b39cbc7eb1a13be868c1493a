@@ -70,6 +70,24 @@
       "parentUuid": "63f32bfa_6b02f0bf",
       "revId": "5ea853d043de3b60b39cbc7eb1a13be868c1493a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0c27fe4_2f5ba7ea",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 431,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-22T00:32:32Z",
+      "side": 1,
+      "message": "Sorry my first reply was before I was really thinking.",
+      "parentUuid": "0acc95b7_91c8e499",
+      "revId": "5ea853d043de3b60b39cbc7eb1a13be868c1493a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

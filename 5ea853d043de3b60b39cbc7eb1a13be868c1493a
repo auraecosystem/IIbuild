@@ -34,6 +34,24 @@
       "parentUuid": "8bb002b6_5628ac76",
       "revId": "5ea853d043de3b60b39cbc7eb1a13be868c1493a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c011baad_61b075f7",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 431,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-04-22T00:31:08Z",
+      "side": 1,
+      "message": "initBuildOpts is on c so I guess fine. I\u0027ll refactor 👍",
+      "parentUuid": "63f32bfa_6b02f0bf",
+      "revId": "5ea853d043de3b60b39cbc7eb1a13be868c1493a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

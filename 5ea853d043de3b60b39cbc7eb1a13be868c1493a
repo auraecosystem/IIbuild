@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8bb002b6_5628ac76",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 431,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-22T00:27:27Z",
+      "side": 1,
+      "message": "might be ok to have outputLocalFunc in c, so reduce args for initBuildOpts?",
+      "revId": "5ea853d043de3b60b39cbc7eb1a13be868c1493a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

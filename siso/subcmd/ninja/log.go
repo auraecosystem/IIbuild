@@ -20,7 +20,6 @@ import (
 	"time"
 
 	log "github.com/golang/glog"
-	"github.com/klauspost/cpuid/v2"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 
@@ -276,23 +275,14 @@ func (c *Command) setupCrashOutput(ctx context.Context) (func(), error) {
 	return func() { debug.SetCrashOutput(nil, debug.CrashOptions{}) }, crashFile.Close()
 }
 
-func (c *Command) writeInvocationInfo(metricsLabels map[string]string, targets []string) error {
+func (c *Command) writeInvocationInfo(metricsLabels map[string]string, targets []string, machineInfo metadata.MachineInfo) error {
 	j, err := json.Marshal(metadata.InvocationInfo{
 		SisoVersion:   c.version,
 		StartTime:     c.started,
 		BuildID:       c.buildID,
 		Targets:       targets,
 		MetricsLabels: metricsLabels,
-		Machine: metadata.MachineInfo{
-			Platform: metadata.PlatformInfo{
-				OS:           runtime.GOOS,
-				Architecture: runtime.GOARCH,
-			},
-			CPU: metadata.CPUInfo{
-				BrandName:    cpuid.CPU.BrandName,
-				VendorString: cpuid.CPU.VendorString,
-			},
-		},
+		Machine:       machineInfo,
 	})
 	if err != nil {
 		return err

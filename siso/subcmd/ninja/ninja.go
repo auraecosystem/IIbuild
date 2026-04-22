@@ -28,6 +28,7 @@ import (
 
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/build"
+	"go.chromium.org/build/siso/build/metadata"
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
@@ -616,7 +617,8 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	}
 	removeLastFailedTargets(ctx, c.stateDir)
 
-	err = c.writeInvocationInfo(metricsLabels, targets)
+	machineInfo := metadata.DetectMachineInfo()
+	err = c.writeInvocationInfo(metricsLabels, targets, machineInfo)
 	if err != nil {
 		return stats, err
 	}

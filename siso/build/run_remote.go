@@ -28,6 +28,9 @@ type TooManyFallbackError struct {
 }
 
 func (e TooManyFallbackError) Error() string {
+	if e.Fallbacks <= 1 {
+		return fmt.Sprintf("no-fallback: %v", e.Err)
+	}
 	return fmt.Sprintf("fallback %d exceeds limits: %v", e.Fallbacks, e.Err)
 }
 
@@ -145,9 +148,6 @@ func (b *Builder) runRemote(ctx context.Context, step *Step) error {
 				return fmt.Errorf("remote-exec %s failed: %w", step.cmd.ActionDigest(), err)
 			}
 			fallbackReport(fmt.Sprintf("fallback-on-exec-error-%d", eerr.ExitCode))
-		}
-		if !b.localFallbackEnabled() {
-			return fmt.Errorf("remote-exec %s failed no-fallback: %w", step.cmd.ActionDigest(), err)
 		}
 		if errors.Is(err, scandeps.ErrTooSlow) {
 			fallbackReport("fallback-on-scandeps-slow")

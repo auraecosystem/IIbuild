@@ -98,6 +98,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a1edb310_9ccf9733",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-23T08:01:26Z",
+      "side": 1,
+      "message": "hmm, what difference between Metadata and InvocationInfo?\nwhy InvocationInfo needed?\ncan\u0027t provide json output from Metadata?",
+      "parentUuid": "ef7c1f59_222fc65b",
+      "range": {
+        "startLine": 22,
+        "startChar": 5,
+        "endLine": 22,
+        "endChar": 22
+      },
+      "revId": "e8e5d35ed9d18c9cca27668bf56a50cf6b6b2a5e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e4d9231d_fa9cc9d3",
         "filename": "siso/subcmd/ninja/log.go",
         "patchSetId": 1

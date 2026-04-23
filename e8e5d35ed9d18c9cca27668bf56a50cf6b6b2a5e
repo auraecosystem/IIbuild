@@ -70,6 +70,30 @@
       },
       "revId": "e8e5d35ed9d18c9cca27668bf56a50cf6b6b2a5e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef7c1f59_222fc65b",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-23T07:48:02Z",
+      "side": 1,
+      "message": "I would kind of agree but I\u0027m hesitant because this function would later need to call functions to get more machine info and potentially return err as a result.\n\nSo it\u0027s not a pure \"New\"/\"Make\" type of function\n\n@ukai@google.com Do you have suggestions on how to resolve the naming here?",
+      "parentUuid": "c8801a74_1a379075",
+      "range": {
+        "startLine": 22,
+        "startChar": 5,
+        "endLine": 22,
+        "endChar": 22
+      },
+      "revId": "e8e5d35ed9d18c9cca27668bf56a50cf6b6b2a5e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

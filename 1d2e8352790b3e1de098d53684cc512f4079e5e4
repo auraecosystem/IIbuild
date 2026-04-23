@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af110235_4fda3535",
+        "filename": "siso/reapi/stream_drain.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-23T00:34:45Z",
+      "side": 1,
+      "message": "nit: document the expectation that the |drain| function must be responsive to cancel?",
+      "range": {
+        "startLine": 19,
+        "startChar": 0,
+        "endLine": 30,
+        "endChar": 61
+      },
+      "revId": "1d2e8352790b3e1de098d53684cc512f4079e5e4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

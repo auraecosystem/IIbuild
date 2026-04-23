@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c62bed5a_b8e9618b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-23T06:46:33Z",
+      "side": 1,
+      "message": "it only fixes linux?\nor not issues in darwin?",
+      "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1bdca98c_f6a14307",
         "filename": "siso/execute/localexec/cgroup/cgroup_linux.go",
         "patchSetId": 4
@@ -20,6 +37,40 @@
         "endLine": 69,
         "endChar": 66
       },
+      "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1b6534ac_b966e2e2",
+        "filename": "siso/execute/localexec/cgroup/cgroup_linux.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-23T06:46:33Z",
+      "side": 1,
+      "message": "can\u0027t we use cmd ID to make it easy to match siso log?",
+      "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3eb452b1_c019fb3e",
+        "filename": "siso/execute/localexec/cgroup/cgroup_linux.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-23T06:46:33Z",
+      "side": 1,
+      "message": "need to return error?",
       "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -66,6 +117,57 @@
         "endLine": 250,
         "endChar": 11
       },
+      "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf94a01f_7a0fb14f",
+        "filename": "siso/execute/localexec/cgroup/cgroup_linux.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 257,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-23T06:46:33Z",
+      "side": 1,
+      "message": "something wrong with os.RemoveAll ?",
+      "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1d6f751d_7d22bf42",
+        "filename": "siso/execute/proto/rusage.proto",
+        "patchSetId": 4
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-23T06:46:33Z",
+      "side": 1,
+      "message": "better to record memory_peak (and keep max_rss as is), rather than cgroup\u003dtrue to override max_rss by memory.peak?",
+      "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1f286aea_219c9e81",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 204,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-23T06:46:33Z",
+      "side": 1,
+      "message": "do we need flag if it silently fallback to rusage when unavailable?\nwhat case do we want to specify this flag?",
       "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

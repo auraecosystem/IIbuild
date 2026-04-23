@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1bdca98c_f6a14307",
+        "filename": "siso/execute/localexec/cgroup/cgroup_linux.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-23T03:41:38Z",
+      "side": 1,
+      "message": "not sure if this could really happen in practice, maybe extremely rare, but would it be worth adding a random suffix to avoid collisions between same pids in different namespaces?",
+      "range": {
+        "startLine": 69,
+        "startChar": 60,
+        "endLine": 69,
+        "endChar": 66
+      },
+      "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a3cde363_9cf201f4",
+        "filename": "siso/execute/localexec/cgroup/cgroup_linux.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-23T03:41:38Z",
+      "side": 1,
+      "message": "Maybe make this function take an ioreader so that it can be tested with a mock?",
+      "range": {
+        "startLine": 161,
+        "startChar": 11,
+        "endLine": 161,
+        "endChar": 39
+      },
+      "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "edd7034c_cb5885d7",
+        "filename": "siso/execute/localexec/cgroup/cgroup_linux.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 250,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-23T03:41:38Z",
+      "side": 1,
+      "message": "Is it better to explicitly check os.IsNotExist to make sure it\u0027s not due to other issues like permission etc?",
+      "range": {
+        "startLine": 250,
+        "startChar": 8,
+        "endLine": 250,
+        "endChar": 11
+      },
+      "revId": "f0a21d8b2189a5450e77d310aa3612f0ffe71ffd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

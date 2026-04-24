@@ -70,6 +70,24 @@
       "parentUuid": "bc5be98d_9035b7fb",
       "revId": "d5a9b403dddf80c23d773f9cf92b31e3975c875c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ddccb186_99350fc4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-24T05:12:07Z",
+      "side": 1,
+      "message": "No, it\u0027s more convenient to have a link to siso_output file in the summary. But, it\u0027s a bit more recipe work.",
+      "parentUuid": "c43ce1dc_2ed91b43",
+      "revId": "d5a9b403dddf80c23d773f9cf92b31e3975c875c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

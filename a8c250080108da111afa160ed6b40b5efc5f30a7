@@ -1,0 +1,61 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "699b7b6c_9e701e36",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-24T04:30:51Z",
+      "side": 1,
+      "message": "When we are Racing, it\u0027s likely that the second action to complete still sends BuildActionFinish.  I\u0027ll review that and probably update the CL.",
+      "revId": "a8c250080108da111afa160ed6b40b5efc5f30a7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d0dc1bb4_cf85d40a",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-24T04:30:51Z",
+      "side": 1,
+      "message": "This does represent a change in the times reported, since `b.outputs` time is now included in the step time for a cache hit.",
+      "range": {
+        "startLine": 167,
+        "startChar": 0,
+        "endLine": 170,
+        "endChar": 11
+      },
+      "revId": "a8c250080108da111afa160ed6b40b5efc5f30a7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "11cec102_3907a368",
+        "filename": "siso/toolsupport/soongutil/frontend.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-24T04:30:51Z",
+      "side": 1,
+      "message": "I believe that there are no callers of `BuildActionStarted` remaining.  Should we rename this back to that instead of adding a new method?",
+      "revId": "a8c250080108da111afa160ed6b40b5efc5f30a7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

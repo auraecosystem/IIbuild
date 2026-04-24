@@ -194,6 +194,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4debea58_a9b1d530",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-24T03:18:39Z",
+      "side": 1,
+      "message": "I like the GatherMachine option out of these.",
+      "parentUuid": "5faee6e5_cb5fb802",
+      "range": {
+        "startLine": 22,
+        "startChar": 5,
+        "endLine": 22,
+        "endChar": 22
+      },
+      "revId": "e8e5d35ed9d18c9cca27668bf56a50cf6b6b2a5e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "e4d9231d_fa9cc9d3",
         "filename": "siso/subcmd/ninja/log.go",
         "patchSetId": 1

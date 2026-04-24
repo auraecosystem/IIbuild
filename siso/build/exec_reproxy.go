@@ -42,7 +42,7 @@ func (b *Builder) execReproxy(ctx context.Context, step *Step) error {
 	err = b.reproxySema.Do(ctx, step.weight, func(ctx context.Context) error {
 		started := time.Now()
 		step.setPhase(phase)
-		b.actionStarted(step)
+		b.actionStarted(step, true)
 		clog.Infof(ctx, "step state: remote exec (via reproxy)")
 		maybeDisableLocalFallback(ctx, b, step)
 

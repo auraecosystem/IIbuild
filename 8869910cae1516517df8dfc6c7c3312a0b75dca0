@@ -1,0 +1,140 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4cb98e0_f9a1d2e3",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-24T06:27:13Z",
+      "side": 1,
+      "message": "duration?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0d9a9289_689a14d5",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-24T06:27:13Z",
+      "side": 1,
+      "message": "duration?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "92f227d9_a903ddc5",
+        "filename": "siso/build/run_cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-24T06:27:13Z",
+      "side": 1,
+      "message": "no need to use SwapStartReported ?\n\nor better to use sync.Once?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c6da87de_bd294b4e",
+        "filename": "siso/build/run_cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-24T06:27:13Z",
+      "side": 1,
+      "message": "better to use sync.Once?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "32772da7_c3671ff3",
+        "filename": "siso/build/step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-24T06:27:13Z",
+      "side": 1,
+      "message": "use *sync.Once?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bec4e2f9_e89104fe",
+        "filename": "siso/build/step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-24T06:27:13Z",
+      "side": 1,
+      "message": "use *sync.Once?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "642d9553_c9ae4893",
+        "filename": "siso/build/step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-24T06:27:13Z",
+      "side": 1,
+      "message": "any case it is nil?\nif so, no race condition for that case?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5084520e_44094485",
+        "filename": "siso/build/step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 221,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-24T06:27:13Z",
+      "side": 1,
+      "message": "any case it is nil?\nif so, no race condition for that case?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

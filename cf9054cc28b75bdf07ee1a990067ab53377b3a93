@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a03fd630_baa91824",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 272,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-24T07:09:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5574c73f_fe5fd096",
+      "range": {
+        "startLine": 272,
+        "startChar": 17,
+        "endLine": 272,
+        "endChar": 20
+      },
+      "revId": "cf9054cc28b75bdf07ee1a990067ab53377b3a93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5dbc1023_1d927242",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "469c772b_cbf21b89",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 277,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-24T07:09:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5dbc1023_1d927242",
+      "range": {
+        "startLine": 269,
+        "startChar": 0,
+        "endLine": 277,
+        "endChar": 4
+      },
+      "revId": "cf9054cc28b75bdf07ee1a990067ab53377b3a93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4f72209a_fc592430",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-04-13T11:08:03Z",
       "side": 1,
       "message": "ditto",
+      "range": {
+        "startLine": 380,
+        "startChar": 17,
+        "endLine": 380,
+        "endChar": 20
+      },
+      "revId": "cf9054cc28b75bdf07ee1a990067ab53377b3a93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "216c88c6_cc477df7",
+        "filename": "gong/gn/build/graph/schemas/default_schemas.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 380,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-24T07:09:24Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4f72209a_fc592430",
       "range": {
         "startLine": 380,
         "startChar": 17,

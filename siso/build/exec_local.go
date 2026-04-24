@@ -105,7 +105,7 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 		}
 		started := time.Now()
 		// local exec might be called as fallback.
-		b.actionStarted(step)
+		b.actionStarted(step, true)
 		err := executor.Run(ctx, step.cmd)
 		dur = time.Since(started)
 		step.setPhase(stepOutput)

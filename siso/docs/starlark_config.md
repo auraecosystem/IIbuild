@@ -182,6 +182,7 @@ to register handlers and step configs.
           * "": don't use clang scandeps
           * "unsupported-macro": use clang scandeps when unsupported macro detected.
           * "scandeps-err": use clang scandeps when builtin scandeps failed.
+          * "always": always use clang scandeps.
         * `step_inputs`: [path_filter](#path_filter) specify what inputs from the ninja graph are used in addition to tool_inputs, scandeps results.
      * `bad_deps`
        * key: output target known to have bad deps

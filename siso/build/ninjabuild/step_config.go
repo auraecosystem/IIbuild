@@ -243,6 +243,7 @@ type StepConfig struct {
 	//  - "" - no clang scandeps
 	//  - "unsupported-macro" - if unsupported macro is detected.
 	//  - "scandeps-err" - if scandeps failed.
+	//  - "always" - always use clang scandeps.
 	// deprecated: use scandeps.use_clang instead.
 	ClangScandeps string `json:"clang_scandeps,omitempty"`
 
@@ -277,6 +278,7 @@ type ScandepsConfig struct {
 	//  - "" - no clang scandeps
 	//  - "unsupported-macro" - if unsupported macro is detected.
 	//  - "scandeps-err" - if scandeps failed.
+	//  - "always" - always use clang scandeps.
 	UseClang string `json:"use_clang,omitempty"`
 
 	// StepInputs filters step inputs for as action inputs

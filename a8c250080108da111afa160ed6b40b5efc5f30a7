@@ -61,6 +61,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a2c4d328_394fbe35",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-24T05:01:26Z",
+      "side": 1,
+      "message": "Ack. That seems actually more correct, considering the comment on step.metrics.Runtime:\n\n```\n// RunTime is the total duration of the action execution, including\n// overhead such as uploading / downloading files.\n```\n\nOne other difference in behavior I see is that step.metrics.RunTime is not set and `done` not called in case `UpdateDeps` returns an error. Not sure if that\u0027s a problem.",
+      "parentUuid": "d0dc1bb4_cf85d40a",
+      "range": {
+        "startLine": 167,
+        "startChar": 0,
+        "endLine": 170,
+        "endChar": 11
+      },
+      "revId": "a8c250080108da111afa160ed6b40b5efc5f30a7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "11cec102_3907a368",
         "filename": "siso/toolsupport/soongutil/frontend.go",
         "patchSetId": 1
@@ -72,6 +96,24 @@
       "writtenOn": "2026-04-24T04:30:51Z",
       "side": 1,
       "message": "I believe that there are no callers of `BuildActionStarted` remaining.  Should we rename this back to that instead of adding a new method?",
+      "revId": "a8c250080108da111afa160ed6b40b5efc5f30a7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d2986b6d_422b32a9",
+        "filename": "siso/toolsupport/soongutil/frontend.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-24T05:01:26Z",
+      "side": 1,
+      "message": "Yeah, sounds good!",
+      "parentUuid": "11cec102_3907a368",
       "revId": "a8c250080108da111afa160ed6b40b5efc5f30a7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

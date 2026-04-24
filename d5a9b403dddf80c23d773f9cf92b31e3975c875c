@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fe529dd1_5c5ae1f1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-24T01:03:27Z",
+      "side": 1,
+      "message": "Isn\u0027t it already printed in `siso_output` or failure summary?",
+      "revId": "d5a9b403dddf80c23d773f9cf92b31e3975c875c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

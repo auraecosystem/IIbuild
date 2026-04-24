@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "9752ba47_ec15b673",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-24T06:52:29Z",
+      "side": 1,
+      "message": "Hmm, WDYT of https://github.com/pbnjay/memory? No external dependencies, doesn\u0027t need `context`.",
+      "parentUuid": "6f443e8a_16918562",
+      "revId": "d434b13404129289d6e40397591c4028e62c504e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "daafb673_1dfe3591",
         "filename": "siso/build/metadata/machine.go",
         "patchSetId": 5

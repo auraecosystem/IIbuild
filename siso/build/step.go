@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
@@ -167,6 +168,9 @@ type Step struct {
 
 	metrics StepMetric
 
+	// Whether we have reported the start of this step via BuildActionStarted()
+	startReported *atomic.Bool
+
 	state *stepState
 }
 
@@ -174,20 +178,39 @@ type Step struct {
 // and fresh mutable state, suitable for the local racer in racing mode.
 func (s *Step) Clone() *Step {
 	return &Step{
-		idnum:       s.idnum,
-		def:         s.def,
-		weight:      s.weight,
-		outputs:     s.outputs,
-		outputPaths: s.outputPaths,
-		cmd:         s.cmd.Clone(),
-		readyTime:   s.readyTime,
-		startTime:   s.startTime,
-		state:       &stepState{},
+		idnum:         s.idnum,
+		def:           s.def,
+		weight:        s.weight,
+		outputs:       s.outputs,
+		outputPaths:   s.outputPaths,
+		cmd:           s.cmd.Clone(),
+		readyTime:     s.readyTime,
+		startTime:     s.startTime,
+		state:         &stepState{},
+		startReported: s.startReported,
 	}
 }
 
 // IDNum is a step identification number.
 func (s *Step) IDNum() int { return s.idnum }
+
+// SwapStartReported atomically sets startReported and returns the previous value.
+func (s *Step) SwapStartReported(newVal bool) bool {
+	if s.startReported == nil {
+		s.startReported = new(atomic.Bool)
+		s.startReported.Store(newVal)
+		return false
+	}
+	return s.startReported.Swap(newVal)
+}
+
+// IsStartReported returns whether the start has been reported.
+func (s *Step) IsStartReported() bool {
+	if s.startReported == nil {
+		return false
+	}
+	return s.startReported.Load()
+}
 
 // Desc returns step's description.
 func (s *Step) Desc() string {
@@ -474,6 +497,7 @@ func (s *Step) useReclient() bool {
 func (s *Step) init(ctx context.Context, b *Builder, stepManifest *stepManifest) {
 	ctx, span := trace.NewSpan(ctx, "step-init")
 	defer span.Close(nil)
+	s.startReported = new(atomic.Bool)
 	s.def.EnsureRule(ctx)
 	s.outputPaths = make([]string, 0, len(stepManifest.outputs))
 	for _, out := range stepManifest.outputs {

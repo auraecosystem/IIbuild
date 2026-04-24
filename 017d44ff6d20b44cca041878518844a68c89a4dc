@@ -48,6 +48,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1f129d50_6d9a8bec",
+        "filename": "siso/subcmd/ninja/log.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 281,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-24T04:45:29Z",
+      "side": 1,
+      "message": "Done in https://crrev.com/c/7784631",
+      "parentUuid": "8b20db6c_bdef22bd",
+      "range": {
+        "startLine": 281,
+        "startChar": 1,
+        "endLine": 281,
+        "endChar": 33
+      },
+      "revId": "017d44ff6d20b44cca041878518844a68c89a4dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "17f3d78f_d07e303f",
@@ -61,6 +85,30 @@
       "writtenOn": "2026-04-22T07:18:40Z",
       "side": 1,
       "message": "Maybe mention a consequence of this that it won\u0027t be logged? I don\u0027t think most people checking this log will care except us.",
+      "range": {
+        "startLine": 283,
+        "startChar": 7,
+        "endLine": 283,
+        "endChar": 15
+      },
+      "revId": "017d44ff6d20b44cca041878518844a68c89a4dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "359cfb55_648ff7ac",
+        "filename": "siso/subcmd/ninja/log.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 283,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-24T04:45:29Z",
+      "side": 1,
+      "message": "What about clog.Infof? @ukai@google.com okay to use `clog.Infof` here or prefer alternative?",
+      "parentUuid": "17f3d78f_d07e303f",
       "range": {
         "startLine": 283,
         "startChar": 7,
@@ -108,6 +156,30 @@
       "side": 1,
       "message": "Doubling that, I will get clear null when parsing instead of handling whatever is the nil backoff option.",
       "parentUuid": "107ac824_8d3e1d1d",
+      "range": {
+        "startLine": 301,
+        "startChar": 0,
+        "endLine": 303,
+        "endChar": 5
+      },
+      "revId": "017d44ff6d20b44cca041878518844a68c89a4dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a09fa58a_c8bd0e04",
+        "filename": "siso/subcmd/ninja/log.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 303,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-24T04:45:29Z",
+      "side": 1,
+      "message": "I\u0027m not sure if `Memory` can be omitted without making MemoryInfo a pointer (feels unnecessary though?), but adding `omitempty` to `Total` should work\n\nWorst case is extraneous `,\"memory\":{}`?",
+      "parentUuid": "f45bfb62_e601faaf",
       "range": {
         "startLine": 301,
         "startChar": 0,

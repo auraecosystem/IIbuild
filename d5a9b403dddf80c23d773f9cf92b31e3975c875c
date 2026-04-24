@@ -16,6 +16,24 @@
       "message": "Isn\u0027t it already printed in `siso_output` or failure summary?",
       "revId": "d5a9b403dddf80c23d773f9cf92b31e3975c875c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8aa55a22_229aa69e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-24T03:16:56Z",
+      "side": 1,
+      "message": "well, but it is easier if InfraFailure includes action digest.\ne.g.\nhttps://ci.chromium.org/ui/p/chrome/builders/try/clank-x64-dbg-cog-cache-warmer/51090/overview\n\nno need to get siso_output or compile stdout",
+      "parentUuid": "fe529dd1_5c5ae1f1",
+      "revId": "d5a9b403dddf80c23d773f9cf92b31e3975c875c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

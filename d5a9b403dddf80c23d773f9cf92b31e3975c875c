@@ -34,6 +34,24 @@
       "parentUuid": "fe529dd1_5c5ae1f1",
       "revId": "d5a9b403dddf80c23d773f9cf92b31e3975c875c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bc5be98d_9035b7fb",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-24T04:05:56Z",
+      "side": 1,
+      "message": "Yeah, I understand why you want it for convenience.\nBut, you still have to check all the fallback errors, rather than the last one, right?",
+      "parentUuid": "8aa55a22_229aa69e",
+      "revId": "d5a9b403dddf80c23d773f9cf92b31e3975c875c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

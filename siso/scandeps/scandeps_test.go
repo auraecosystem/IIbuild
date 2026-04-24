@@ -5,6 +5,7 @@
 package scandeps
 
 import (
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
@@ -894,4 +895,42 @@ func TestScanDeps_SymlinkFile(t *testing.T) {
 		t.Errorf("scandeps diff -want +got:\n%s", diff)
 	}
 
+}
+
+func TestScanDeps_AlwaysClang(t *testing.T) {
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	for fname, content := range map[string]string{
+		"foo.cc": `#include "foo.h"`,
+		"foo.h":  ``,
+	} {
+		fname := filepath.Join(dir, fname)
+		err := os.MkdirAll(filepath.Dir(fname), 0755)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = os.WriteFile(fname, []byte(content), 0644)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	hashFS, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	s := New(ctx, hashFS, Options{
+		ClangMode: "always",
+	})
+
+	req := Request{
+		Sources: []string{"foo.cc"},
+	}
+
+	_, err = s.Scan(ctx, dir, req)
+	if !errors.Is(err, ErrRequireClangScandeps) {
+		t.Errorf("Scan() error = %v, want %v", err, ErrRequireClangScandeps)
+	}
 }

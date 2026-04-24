@@ -42,6 +42,9 @@ const (
 
 	// use clang scandeps if scandeps failed.
 	clangModeErr
+
+	// always use clang scandeps.
+	clangModeAlways
 )
 
 // clangModeFromString converts string to ClangMode.
@@ -53,6 +56,8 @@ func clangModeFromString(ctx context.Context, s string) clangMode {
 		return clangModeUnsupportedMacro
 	case "scandeps-err":
 		return clangModeErr
+	case "always":
+		return clangModeAlways
 	default:
 		clog.Warningf(ctx, "unknown clangscandeps mode=%q", s)
 		return clangModeUnspecified
@@ -131,6 +136,9 @@ type Request struct {
 
 // Scan scans C/C++ source/header files for req to get C/C++ dependencies.
 func (s *ScanDeps) Scan(ctx context.Context, workspaceRoot string, req Request) (_ []string, retErr error) {
+	if s.clangScandeps == clangModeAlways {
+		return nil, ErrRequireClangScandeps
+	}
 	defer func() {
 		if retErr != nil && s.clangScandeps == clangModeErr && !errors.Is(retErr, ErrRequireClangScandeps) {
 			retErr = fmt.Errorf("%w: %v", ErrRequireClangScandeps, retErr)

@@ -103,18 +103,25 @@ func (f *Frontend) PlanHasTotalSteps(total int) {
 
 // BuildActionStarted is called when build action started.
 func (f *Frontend) BuildActionStarted(step *build.Step) {
-	m := &pb.Status{
-		EdgeStarted: &pb.Status_EdgeStarted{
-			Id:        proto.Uint32(uint32(step.IDNum())),
-			StartTime: proto.Uint32(uint32(time.Since(f.startTime).Milliseconds())),
-			Outputs:   step.Outputs(),
-			Desc:      proto.String(step.Desc()),
-			Command:   proto.String(step.Command()),
-			Console:   proto.Bool(step.IsConsole()),
-			// TODO: pass more info?
-		},
-	}
-	f.ch <- m
+	f.BuildActionStartedTime(step, time.Now())
+}
+
+// BuildActionStartedTime is called when build action started with a specific time.
+func (f *Frontend) BuildActionStartedTime(step *build.Step, when time.Time) {
+	step.ReportStart(func() {
+		m := &pb.Status{
+			EdgeStarted: &pb.Status_EdgeStarted{
+				Id:        proto.Uint32(uint32(step.IDNum())),
+				StartTime: proto.Uint32(uint32(when.Sub(f.startTime).Milliseconds())),
+				Outputs:   step.Outputs(),
+				Desc:      proto.String(step.Desc()),
+				Command:   proto.String(step.Command()),
+				Console:   proto.Bool(step.IsConsole()),
+				// TODO: pass more info?
+			},
+		}
+		f.ch <- m
+	})
 }
 
 // BuildActionFinished is called when build action finished.

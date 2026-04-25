@@ -193,23 +193,41 @@ func (c *ActionCache) validateAction(d digest.Digest) (blobs []digest.Digest, er
 		return nil, err
 	}
 	for _, dir := range actionResult.OutputDirectories {
+		// REAPI servers may set TreeDigest, RootDirectoryDigest, or both.
+		// REAPI clients (e.g. Bazel) materialize output directories via
+		// TreeDigest, so if it's set we MUST verify the Tree blob is present
+		// — otherwise a cache hit would hand the client a result whose
+		// referenced Tree blob is gone. Independently, if
+		// RootDirectoryDigest is set we walk it via FlattenDirectory to
+		// verify every nested Directory + File blob is local.
+		hadAnyRef := false
 		if dir.TreeDigest != nil {
-			return nil, fmt.Errorf("action result from CAS unexpectedly had an output dir with a tree digest")
+			if err = addBlob(dir.TreeDigest); err != nil {
+				return nil, err
+			}
+			hadAnyRef = true
 		}
-		if dir.RootDirectoryDigest == nil {
-			return nil, fmt.Errorf("action result from CAS had an output dir with a missing root directory digest")
-		}
-		dirDigests, dirs, err := c.cas.FlattenDirectory(d)
-		if err != nil {
-			return nil, err
-		}
-		blobs = append(blobs, dirDigests...)
-		for _, dir := range dirs {
-			for _, file := range dir.Files {
-				if err = addBlob(file.Digest); err != nil {
-					return nil, err
+		if dir.RootDirectoryDigest != nil {
+			rootDigest, err := digest.NewFromProto(dir.RootDirectoryDigest)
+			if err != nil {
+				return nil, fmt.Errorf("invalid root directory digest: %w", err)
+			}
+			dirDigests, dirs, err := c.cas.FlattenDirectory(rootDigest)
+			if err != nil {
+				return nil, err
+			}
+			blobs = append(blobs, dirDigests...)
+			for _, dir := range dirs {
+				for _, file := range dir.Files {
+					if err = addBlob(file.Digest); err != nil {
+						return nil, err
+					}
 				}
 			}
+			hadAnyRef = true
+		}
+		if !hadAnyRef {
+			return nil, fmt.Errorf("action result from CAS had an output dir with neither TreeDigest nor RootDirectoryDigest")
 		}
 	}
 

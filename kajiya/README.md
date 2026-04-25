@@ -71,3 +71,17 @@ sudo tc qdisc del dev lo root
 # Check current status
 tc -s qdisc ls dev lo
 ```
+
+## RBE Proxy Mode Testing
+
+To run the tests on a host with nsjail and (optionally) RBE access:
+
+```sh
+go test ./execution/upstreamexec/...
+
+env \
+  KAJIYA_TEST_RBE_ENDPOINT=... \
+  KAJIYA_TEST_RBE_INSTANCE=... \
+  KAJIYA_TEST_RBE_CONTAINER_IMAGE=... \
+  go test -run TestUpstreamExec_RBE ./execution/upstreamexec/
+```

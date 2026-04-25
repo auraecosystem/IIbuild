@@ -86,8 +86,9 @@ type Options struct {
 func New(ctx context.Context, hashfs *hashfs.HashFS, opts Options) *ScanDeps {
 	s := &ScanDeps{
 		fs: &filesystem{
-			hashfs: hashfs,
-			seed:   maphash.MakeSeed(),
+			hashfs:  hashfs,
+			seed:    maphash.MakeSeed(),
+			nameIdx: newGlobalNameIndex(),
 		},
 		inputDeps:                    opts.InputDeps,
 		inputsRequiringClangScandeps: make(map[string]bool),

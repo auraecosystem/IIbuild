@@ -137,6 +137,7 @@ var scannerPool = sync.Pool{
 				dirs:    make(map[sisopath.Path]bool),
 				files:   make(map[sisopath.Path]*scanResult),
 				topEnts: make(map[sisopath.Path]*sync.Map),
+				dirIdxs: make(map[sisopath.Path]uint32),
 			},
 			macros:       make(map[string][]string),
 			included:     make(map[string]*bitmap.Bitmap),
@@ -385,41 +386,68 @@ func (s *scanner) find(ctx context.Context, name string) (sisopath.Path, error) 
 		}
 		// TODO: lookup hmap appropriately.
 		s.ds = ds
-		for i, dir := range ds {
-			dirIndex := s.pt.Index(string(dir))
-			if included.Contains(dirIndex) {
-				continue
-			}
-			included.Set(dirIndex)
-			if log.V(1) {
-				clog.Infof(ctx, "find check %s/%s", dir, name)
-			}
-			incpath, sr, err := s.fsview.get(ctx, dir, name)
-			if log.V(1) {
-				clog.Infof(ctx, "fsview get %s/%s -> %q: %v", dir, name, incpath, err)
-			}
-			if err != nil {
-				continue
-			}
-			s.macroCheck(ctx, dirIndex, name, incpath, sr.includes)
-			// `#include "xx"` in incpath may include "xx"
-			// from the dir of incpath.
-			s.pushDir(ctx, incpath.Dir())
+		// Knuth move: change the algorithm, not the constant. The old
+		// code did fsview.get per dir, which internally did topElem +
+		// byName.Load on every probe. top is the same for every dir
+		// in ds, so we hoist that work to one Load per find. If the
+		// bitset is nil we know NO dir contains name and the whole
+		// loop is dead code; skip it. Otherwise the per-probe cost
+		// shrinks to dirIdxs[dir] + bitset.Has.
+		top := topElem(name)
+		indexable := top != ".."
+		var nameBits *dynBitset
+		if indexable {
+			nameBits = s.fsview.fs.nameIdx.lookupName(top)
+		}
+		probe := indexable && nameBits == nil
+		if !probe {
+			for i, dir := range ds {
+				dirIndex := s.pt.Index(string(dir))
+				if included.Contains(dirIndex) {
+					continue
+				}
+				included.Set(dirIndex)
+				if log.V(1) {
+					clog.Infof(ctx, "find check %s/%s", dir, name)
+				}
+				if indexable && !strings.HasSuffix(string(dir), ".framework/Headers") {
+					dirIdx, ok := s.fsview.dirIdxs[dir]
+					if !ok || !nameBits.Has(dirIdx) {
+						DefaultStats.IndexShortCircuit.Add(1)
+						continue
+					}
+				}
+				incpath, sr, err := s.fsview.getKnown(ctx, dir, name)
+				if log.V(1) {
+					clog.Infof(ctx, "fsview get %s/%s -> %q: %v", dir, name, incpath, err)
+				}
+				if err != nil {
+					continue
+				}
+				s.macroCheck(ctx, dirIndex, name, incpath, sr.includes)
+				// `#include "xx"` in incpath may include "xx"
+				// from the dir of incpath.
+				s.pushDir(ctx, incpath.Dir())
 
-			if log.V(1) {
-				clog.Infof(ctx, "find %s -> includes:%q defines:%q", incpath, sr.includes, sr.defines)
-			}
+				if log.V(1) {
+					clog.Infof(ctx, "find %s -> includes:%q defines:%q", incpath, sr.includes, sr.defines)
+				}
 
-			s.updateMacros(sr.defines)
-			if i >= qi && i < mi {
-				s.pushMacroInputs(sr.includes...)
-			} else {
-				s.pushInputs(sr.includes...)
+				s.updateMacros(sr.defines)
+				if i >= qi && i < mi {
+					s.pushMacroInputs(sr.includes...)
+				} else {
+					s.pushInputs(sr.includes...)
+				}
+				if i > mi {
+					s.nameDirs[name] += i - mi
+				}
+				return incpath, nil
 			}
-			if i > mi {
-				s.nameDirs[name] += i - mi
-			}
-			return incpath, nil
+		} else {
+			// Inverted index proves no dir registered an entry for top.
+			// Account the skipped probes so the report stays accurate.
+			DefaultStats.IndexShortCircuit.Add(int64(len(ds)))
 		}
 		s.nameDirs[name] = len(ds) - mi
 	}

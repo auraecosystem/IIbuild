@@ -60,11 +60,11 @@ func New(ctx context.Context, dataDir string, skipValidation bool) (*ContentAddr
 	if entries, err := os.ReadDir(tmpDir); err == nil {
 		if len(entries) > 0 {
 			slog.Info("removing leftover upload temp files", "count", len(entries))
-			if err := os.RemoveAll(tmpDir); err != nil {
-				slog.Warn("failed to delete temp dir", "path", tmpDir, "error", err)
-			}
 		}
 	} else if !errors.Is(err, fs.ErrNotExist) {
+		return nil, err
+	}
+	if err := os.RemoveAll(tmpDir); err != nil {
 		return nil, err
 	}
 	if err := os.Mkdir(tmpDir, 0755); err != nil {

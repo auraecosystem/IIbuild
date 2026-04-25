@@ -86,6 +86,18 @@ type KajiyaDirectory struct {
 // in the input root of an Action.
 type DirectoryTrie = iradix.Tree[*KajiyaDirectory]
 
+// ExecuteOptions carries per-request flags that affect how an executor
+// handles an Action. Distinct from fields on Action because they reflect
+// the caller's per-call intent (e.g. "force re-execution"), not properties
+// of the Action itself.
+type ExecuteOptions struct {
+	// SkipCacheLookup mirrors ExecuteRequest.skip_cache_lookup. Local
+	// executors don't consult any cache themselves, so it's a no-op for
+	// them; proxy executors must forward it upstream so the upstream's own
+	// ActionCache is bypassed when the caller asked for fresh execution.
+	SkipCacheLookup bool
+}
+
 // Action contains all the information needed to execute an action.
 type Action struct {
 	// A unique identifier for this execute operation.

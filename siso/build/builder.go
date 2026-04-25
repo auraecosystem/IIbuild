@@ -1249,16 +1249,19 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		})
 	}
 	if len(localOutputs) > 0 {
-		// bg-flush: for action_cache hits, the digests are already
-		// known and registered in hashfs by the time we get here. The
-		// only thing left is downloading bytes from CAS and writing
-		// them to local disk, which can take seconds per step on a
-		// deep cache-warm chain. Run it in a background goroutine so
-		// that runStep returns and completeStep fires immediately,
-		// letting downstream cache lookups pipeline. Local consumers
-		// of these outputs still block on hashfs lready until the
-		// background Flush closes the entry's lready chan.
-		if step.metrics.Cached && experiments.Enabled("bg-flush", "background flush for cached steps") {
+		// bg-flush: for any RBE-sourced output (cache hit OR fresh
+		// remote exec), the digests are already in hashfs by the time
+		// we get here. The only thing left is downloading bytes from
+		// CAS and writing them to local disk, which on a deep chain
+		// can serialize for seconds per step. Run it in a background
+		// goroutine so that runStep returns and completeStep fires
+		// immediately, letting downstream cache lookups pipeline.
+		// Local consumers of these outputs still block on hashfs
+		// lready until the background Flush closes the entry's lready
+		// chan. Local-exec outputs are already on disk so Flush is
+		// near-free and we don't need to background it.
+		fromRemote := step.metrics.Cached || step.metrics.IsRemote
+		if fromRemote && experiments.Enabled("bg-flush", "background flush for cached steps") {
 			ws := step.cmd.WorkspaceRoot
 			outs := localOutputs
 			b.bgFlushWG.Add(1)

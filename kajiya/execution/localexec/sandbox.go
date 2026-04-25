@@ -395,6 +395,30 @@ func (sb *Sandbox) UploadOutputs(action *model.Action, actionResult *repb.Action
 					return true
 				}
 
+				// Store each Directory proto individually in the CAS so the
+				// local action cache validation (which walks Directory blobs
+				// from RootDirectoryDigest, not Tree blobs) can verify
+				// references later. dirs[0] is the root by construction.
+				var rootDigest digest.Digest
+				for i, dir := range dirs {
+					var dirBytes []byte
+					dirBytes, err = proto.Marshal(dir)
+					if err != nil {
+						return true
+					}
+					var dd digest.Digest
+					dd, err = sb.cas.Put(dirBytes)
+					if err != nil {
+						return true
+					}
+					if i == 0 {
+						rootDigest = dd
+					}
+				}
+
+				// Also store the Tree proto: REAPI clients (e.g. Bazel) read
+				// outputs via TreeDigest; we keep that field populated for
+				// compatibility.
 				tree := repb.Tree{
 					Root: dirs[0],
 				}
@@ -417,6 +441,7 @@ func (sb *Sandbox) UploadOutputs(action *model.Action, actionResult *repb.Action
 				actionResult.OutputDirectories = append(actionResult.OutputDirectories, &repb.OutputDirectory{
 					Path:                  pathFromWorkDir,
 					TreeDigest:            d.ToProto(),
+					RootDirectoryDigest:   rootDigest.ToProto(),
 					IsTopologicallySorted: false,
 				})
 			} else if lfi.Mode().IsRegular() {

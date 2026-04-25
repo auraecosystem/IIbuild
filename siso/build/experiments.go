@@ -41,6 +41,13 @@ var knownExperiments = map[string]string{
 	// block on hashfs lready when they need bytes on disk.
 	"bg-flush": "background flush for cached steps",
 
+	// merkle-cache memoizes Directory proto digests across all
+	// MerkleTree builds in a process. Most chrome actions share large
+	// input subtrees (rust toolchain, sysroot, libc++) whose Directory
+	// protos hash to the same digest every time; the cache short-
+	// circuits the per-action proto-marshal + sha256 work.
+	"merkle-cache": "merkle-tree subtree cache",
+
 	// TODO(b/374179435): remove this once BUILD_BROKEN_MISSING_OUTPUTS is removed.
 	"ignore-missing-outputs": "",
 

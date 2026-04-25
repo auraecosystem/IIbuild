@@ -50,6 +50,11 @@ type MerkleTree struct {
 	// build. The assumption is that traversal is sequential. A measurement
 	// showed 161172 "cache hits" during a build of the `base` target.
 	lastDir dirstate
+
+	// subtreeCache memoizes Directory digests across all MerkleTree
+	// builds in a single process. Optional. When set, buildTree
+	// consults it before calling digest.FromProtoMessage.
+	subtreeCache *SubtreeCache
 }
 
 // New creates new merkle tree with digest store.
@@ -60,6 +65,15 @@ func New(store *digest.Store) *MerkleTree {
 		},
 		store: store,
 	}
+}
+
+// NewWithCache returns a new MerkleTree backed by store and sharing
+// the given subtree cache with other MerkleTree instances. cache may
+// be nil, in which case behavior matches New.
+func NewWithCache(store *digest.Store, cache *SubtreeCache) *MerkleTree {
+	t := New(store)
+	t.subtreeCache = cache
+	return t
 }
 
 // Entry is an entry in the tree.
@@ -546,6 +560,24 @@ func (m *MerkleTree) buildTree(ctx context.Context, curdir *rpb.Directory, dirna
 	})
 	curdir.Directories = dirs
 
+	// Fast path: if a previous merkletree.Build (this action or any
+	// prior one in this process) already serialized + hashed a
+	// Directory with the same canonical children, reuse its digest.
+	// digest.FromProtoMessage costs ~220us per directory on a chrome
+	// cache-warm build; this lookup is ~10us.
+	cache := m.subtreeCache
+	if cache == nil {
+		cache = defaultCache.Load()
+	}
+	if cache != nil {
+		if e, ok := cache.get(curdir); ok {
+			if m.store != nil {
+				m.store.Set(e.data)
+			}
+			return e.dig, nil
+		}
+	}
+
 	data, err := digest.FromProtoMessage(curdir)
 	if err != nil {
 		return nil, fmt.Errorf("directory digest %s: %w", dirname, err)
@@ -553,7 +585,11 @@ func (m *MerkleTree) buildTree(ctx context.Context, curdir *rpb.Directory, dirna
 	if m.store != nil {
 		m.store.Set(data)
 	}
-	return data.Digest().Proto(), nil
+	dig := data.Digest().Proto()
+	if cache != nil {
+		cache.put(curdir, dig, data)
+	}
+	return dig, nil
 }
 
 // Directories returns directories in the merkle tree.

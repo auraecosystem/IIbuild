@@ -319,6 +319,8 @@ func (s *scanner) find(ctx context.Context, name string) (sisopath.Path, error) 
 	started := time.Now()
 	defer func() {
 		dur := time.Since(started)
+		DefaultStats.FindCalls.Add(1)
+		DefaultStats.FindNanos.Add(int64(dur))
 		if dur >= s.slowestDur {
 			s.slowest = name
 			s.slowestDur = dur

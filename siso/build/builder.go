@@ -227,6 +227,13 @@ type Builder struct {
 	bgFlushWG    sync.WaitGroup
 	bgFlushErrCh chan error
 
+	// subtreeCache memoizes Directory digests across MerkleTree
+	// builds. Shared across all Cmd.Digest calls in this build.
+	// Only populated under the merkle-cache experiment; nil
+	// otherwise (which makes merkletree.NewWithCache fall back to
+	// the slow path).
+	subtreeCache *merkletree.SubtreeCache
+
 	explainWriter        io.Writer
 	ninjaLogWriter       io.Writer
 	failureSummaryWriter io.Writer
@@ -398,6 +405,12 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		cacheSema:             semaphore.New("cache", opts.Limits.Cache),
 		cache:                 opts.Cache,
 		bgFlushErrCh:          make(chan error, 1024),
+		subtreeCache: func() *merkletree.SubtreeCache {
+			if experiments.Enabled("merkle-cache", "merkle-tree subtree cache") {
+				return merkletree.NewSubtreeCache()
+			}
+			return nil
+		}(),
 		failureSummaryWriter:  opts.FailureSummaryWriter,
 		failedCommandsWriter:  opts.FailedCommandsWriter,
 		outputLogWriter:       opts.OutputLogWriter,
@@ -439,6 +452,11 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	if experiments.Enabled("ignore-missing-out-in-depfile", "ignore missing out error in depfile") {
 		makeutil.IgnoreMissingOut = true
 	}
+	// merkle-cache: install the per-build SubtreeCache as the
+	// process-level default so existing merkletree.New callers
+	// (execute.treeDigest, scandeps' tree builders, etc.) pick it up
+	// without plumbing a parameter through every call site.
+	merkletree.SetDefaultCache(b.subtreeCache)
 	return b, nil
 }
 
@@ -873,6 +891,24 @@ loop:
 	}
 	close(errch)
 	err = <-errdone
+	// Report subtree-cache hit rate so we can tell at a glance if the
+	// merkle-cache experiment is doing useful work. Only log if the
+	// cache is in use (otherwise lookups == 0 and the line is noise).
+	if b.subtreeCache != nil {
+		hits, misses, lookups := b.subtreeCache.Stats()
+		if lookups > 0 {
+			rate := float64(hits) / float64(lookups) * 100
+			clog.Infof(ctx, "merkle-cache: %d lookups, %d hits, %d misses (%.1f%% hit)", lookups, hits, misses, rate)
+			ui.Default.PrintLines(fmt.Sprintf("merkle-cache: %d lookups, %d hits, %d misses (%.1f%% hit)\n", lookups, hits, misses, rate))
+		}
+	}
+	// Always report scandeps phase breakdown — counters are atomic
+	// adds in the hot path with negligible overhead, and the data is
+	// what we need to know which phase to optimize next.
+	if rep := scandeps.DefaultStats.Report(); rep != "" {
+		clog.Infof(ctx, "%s", rep)
+		ui.Default.PrintLines(rep)
+	}
 	if !subBuild && !b.verbose {
 		// The tick draws a 7 row frame every 100ms (summary + 5 step
 		// rows + trailing blank). The final message below is 1 line,

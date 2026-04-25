@@ -15,6 +15,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"time"
 
 	log "github.com/golang/glog"
 
@@ -148,6 +149,11 @@ func (fv *fsview) addDir(ctx context.Context, dir path.Path, searchPath searchPa
 }
 
 func (fv *fsview) get(ctx context.Context, dir path.Path, name string) (path.Path, *scanResult, error) {
+	getStart := time.Now()
+	defer func() {
+		DefaultStats.FsviewGetCalls.Add(1)
+		DefaultStats.FsviewGetNanos.Add(int64(time.Since(getStart)))
+	}()
 	top := topElem(name)
 	// don't check topEnt for framework headers
 	// since it would not work well because framework headers
@@ -202,6 +208,11 @@ func (fv *fsview) get(ctx context.Context, dir path.Path, name string) (path.Pat
 }
 
 func (fv *fsview) scanFile(ctx context.Context, fname path.Path) (*scanResult, error) {
+	scanStart := time.Now()
+	defer func() {
+		DefaultStats.ScanFileCalls.Add(1)
+		DefaultStats.ScanFileNanos.Add(int64(time.Since(scanStart)))
+	}()
 	sr, err := fv.scanResult(ctx, fname)
 	if err != nil {
 		return sr, err
@@ -209,12 +220,17 @@ func (fv *fsview) scanFile(ctx context.Context, fname path.Path) (*scanResult, e
 	sr.mu.Lock()
 	defer sr.mu.Unlock()
 	if sr.done {
+		DefaultStats.FsviewHits.Add(1)
 		return sr, sr.err
 	}
+	DefaultStats.FsviewMisses.Add(1)
 	ctx, span := trace.NewSpan(ctx, "scanFile")
 	defer span.Close(nil)
 
+	readStart := time.Now()
 	buf, visited, err := fv.fs.readFile(ctx, fv.workspaceRoot, fname)
+	DefaultStats.ReadFileCalls.Add(1)
+	DefaultStats.ReadFileNanos.Add(int64(time.Since(readStart)))
 	if log.V(1) {
 		clog.Infof(ctx, "scanFile readfile: %s %s %v", fname, visited, err)
 	}
@@ -223,9 +239,14 @@ func (fv *fsview) scanFile(ctx context.Context, fname path.Path) (*scanResult, e
 	}
 	var includes []string
 	var defines map[string][]string
+	semaWaitStart := time.Now()
 	err = cppScanSema.Do(ctx, func(ctx context.Context) error {
+		DefaultStats.CPPScanSemaWaitNanos.Add(int64(time.Since(semaWaitStart)))
+		scanInner := time.Now()
 		var err error
 		includes, defines, err = CPPScan(ctx, string(fname), buf)
+		DefaultStats.CPPScanCalls.Add(1)
+		DefaultStats.CPPScanNanos.Add(int64(time.Since(scanInner)))
 		return err
 	})
 	sr.err = err

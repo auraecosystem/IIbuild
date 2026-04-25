@@ -76,14 +76,27 @@ const (
 
 // queueSizeFor returns the additive headroom (in RPCs) used in the
 // Gradient2 update. Netflix's default is a constant 4 which is sized
-// for their typical server-side limits in the hundreds. With the
-// smoothing factor (0.2) baked in, effective growth per healthy tick
-// is `0.2 * queueSize`. At our target scale (N ~ 4000 on 2.5 GbE)
+// for their typical server-side limits in the hundreds. With our
+// smoothing (0.5) baked in, effective growth per healthy tick is
+// `0.5 * queueSize`. At our target scale (N ~ 4000 on 2.5 GbE)
 // constant-4 converges in minutes, longer than our whole build.
-// limit/8 gives growth of ~`0.025*limit`/tick, i.e. doubling time
-// ~28 ticks regardless of scale, which matches our convergence window.
+//
+// limit/4 gives growth of `0.125*limit` per tick, doubling time ~6
+// ticks regardless of scale. This was empirically the smallest
+// queueSize that lets the cap reach steady-state inside the first
+// 30s of a 2-minute build, removing the "ramp tax" of starting from
+// `runtimex.NumCPU()*8` (siso historical default). limit/8 leaves
+// the cap stuck at half its operating point for ~half the build.
+//
+// Trade-off: the equilibrium gradient (where shrink stops being net
+// positive) is `1 - 1/k` for queueSize=limit/k, so `limit/4` shifts
+// equilibrium from 0.875 to 0.75 -- the controller is less reactive
+// to mild inflation (sample needs to be 2.0x baseline to start
+// shrinking instead of 1.71x). On a stationary network this is
+// fine; on a shrinking-bandwidth scenario the slower shrink-rate
+// might cause overshoot.
 func queueSizeFor(limit int) int {
-	q := limit / 8
+	q := limit / 4
 	if q < 4 {
 		q = 4
 	}

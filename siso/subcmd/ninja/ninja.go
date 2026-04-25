@@ -30,10 +30,13 @@ import (
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/hashfs/flushstats"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/monitoring"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/rpcstats"
+	"go.chromium.org/build/siso/resource"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/toolsupport/artfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
@@ -476,6 +479,36 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	if err := c.reopt.CheckValid(); err == nil {
 		ui.Default.Infof("use %s\n", c.reopt)
 		ctx = reapi.NewContext(ctx, nil)
+		rpcRec := rpcstats.New()
+		// The admission gate feeds on TTFB + wire-byte events from the
+		// same stats stream. Chain both handlers into the single slot
+		// reapi exposes.
+		c.reopt.StatsHandler = resource.ChainStatsHandlers(
+			rpcRec,
+			resource.NewStatsHandler(hashfs.FlushAdmission),
+		)
+		defer func() {
+			f, err := os.Create("/tmp/siso_grpc_stats.txt")
+			if err != nil {
+				clog.Warningf(ctx, "dump grpc stats: create: %v", err)
+				return
+			}
+			defer f.Close()
+			rpcRec.Print(f)
+			flushstats.Dump(f)
+			hashfs.FlushAdmission.Dump(f)
+			if n := rpcRec.ErrorCount(codes.DeadlineExceeded); n > 0 {
+				ui.Default.Infof("grpc DeadlineExceeded attempts: %d (see /tmp/siso_grpc_stats.txt)\n", n)
+			}
+		}()
+		// cwd is already the build output dir (set by c.setup).
+		if gateCSV, err := os.Create("siso_network_gate.csv"); err == nil {
+			fmt.Fprintln(gateCSV, "ms,phase,N,in_flight_peak,ttfb_p50_ms,ttfb_p25_ms,baseline_ms,goodput_mbps,goodput_ewma_mbps,samples,p25_bucket_count,decision")
+			hashfs.FlushAdmission.SetTraceWriter(gateCSV)
+			defer gateCSV.Close()
+		} else {
+			clog.Warningf(ctx, "network gate trace: create: %v", err)
+		}
 		reapiClient, err = reapi.New(ctx, credential, *c.reopt)
 		if err != nil {
 			return stats, err

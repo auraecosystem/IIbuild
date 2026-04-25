@@ -264,7 +264,7 @@ func (p *progress) buildSummary(b *Builder) string {
 	remoteServs := b.remoteSema.NumServs() + b.reproxySema.NumServs() + b.rewrapSema.NumServs()
 	remoteProgress := runProgress(remoteWaits, remoteServs)
 
-	flushProgress := runProgress(hashfs.FlushSemaphore.NumWaits(), hashfs.FlushSemaphore.NumServs())
+	flushProgress := runProgress(hashfs.FlushAdmission.NumWaits(), hashfs.FlushAdmission.NumServs())
 
 	var stepsPerSec string
 	if stat.Done-stat.Skipped > 0 {

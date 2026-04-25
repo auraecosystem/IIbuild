@@ -27,12 +27,14 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"go.chromium.org/build/siso/hashfs/flushstats"
 	"go.chromium.org/build/siso/hashfs/osfs"
 	pb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
+	"go.chromium.org/build/siso/resource"
 	"go.chromium.org/build/siso/runtimex"
 	"go.chromium.org/build/siso/sync/semaphore"
 )
@@ -45,8 +47,17 @@ const maxSymlinks = 40
 // os.Lstat in ForgetMissings would create lots of thread. b/325565625
 var ForgetMissingsSemaphore = semaphore.New("fs-forget", runtimex.NumCPU()*2)
 
-// FlushSemaphore is a semaphore to control concurrent flushes.
-var FlushSemaphore = semaphore.New("fs-flush", runtimex.NumCPU()*8)
+// FlushAdmission gates concurrent flushes. Capacity is driven by a
+// Gradient2 controller (Netflix concurrency-limits) over per-window
+// TTFB samples from a grpc/stats handler. Initial cap matches siso's
+// historical FlushSemaphore default; the controller adapts upward
+// when latency is healthy and shrinks proportionally on inflation.
+var FlushAdmission = resource.NewNetwork("fs-flush",
+	runtimex.NumCPU()*8,           // initial
+	max(runtimex.NumCPU()*2, 16),  // floor
+	1<<20,                         // ceiling: effectively unbounded
+	runtimex.NumCPU(),             // unused by Gradient2; interface compat
+)
 
 func isExecutable(fi fs.FileInfo, fname string, m map[string]bool) bool {
 	if fi.Mode()&0111 != 0 {
@@ -1606,17 +1617,23 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []stri
 			return fmt.Errorf("flush wait local-ready %s: %w", fname, context.Cause(ctx))
 		}
 		hfs.digester.compute(ctx, fname, e)
-		ctx, done, err := FlushSemaphore.WaitAcquire(ctx)
+		spawnAt := time.Now()
+		ctx, done, err := FlushAdmission.Acquire(ctx)
+		flushstats.ObserveSemaWait(time.Since(spawnAt))
 		if err != nil {
 			// flush failed, so may need to flush again.
 			select {
 			case e.lready <- true:
 			default:
 			}
-			return fmt.Errorf("flush semaphore %s: %w", fname, err)
+			return fmt.Errorf("flush admission %s: %w", fname, err)
 		}
+		acquiredAt := time.Now()
 		eg.Go(func() (err error) {
-			defer func() { done(err) }()
+			defer func() {
+				done(0, err)
+				flushstats.ObserveFlushGoroutine(time.Since(acquiredAt))
+			}()
 			err = e.flush(ctx, fname, hfs.OS, max(e.d.FetchTimeout(), hfs.opt.MinFlushTimeout))
 			// flush should not fail with cas not found error.
 			// but if it failed, current recorded digest should

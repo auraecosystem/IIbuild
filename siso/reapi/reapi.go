@@ -30,6 +30,7 @@ import (
 	"google.golang.org/grpc/encoding/gzip"
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/stats"
 	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/siso/auth/cred"
@@ -81,6 +82,12 @@ type Option struct {
 
 	ConnPool        int
 	KeepAliveParams keepalive.ClientParameters
+
+	// StatsHandler, if non-nil, is wired into every gRPC ClientConn via
+	// grpc.WithStatsHandler. Used by reapi/rpcstats (telemetry) and
+	// resource (admission gate samples). Use resource.ChainStatsHandlers
+	// to install more than one.
+	StatsHandler stats.Handler
 
 	// RE API version to use by siso, in format of v<major>.<minor>
 	// e.g. "v2.0".
@@ -406,6 +413,9 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpc
 		copts = append(copts, option.WithoutAuthentication())
 	}
 	dopts := DialOptions(opt.KeepAliveParams)
+	if opt.StatsHandler != nil {
+		dopts = append(dopts, grpc.WithStatsHandler(opt.StatsHandler))
+	}
 	if opt.EnableGRPCCompression {
 		dopts = append(dopts, grpc.WithDefaultCallOptions(grpc.UseCompressor(gzip.Name)))
 		if opt.CompressedBlob != 0 {

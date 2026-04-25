@@ -147,8 +147,12 @@ func (e *Executor) Close() error {
 	return e.fuse.Close()
 }
 
-// Execute executes the given action and returns the result.
-func (e *Executor) Execute(action *model.Action) (*repb.ActionResult, error) {
+// Execute executes the given action and returns the result. The opts
+// parameter is accepted to satisfy execution.ExecutorInterface; local
+// execution doesn't consult any remote cache so SkipCacheLookup is a no-op
+// here (the surrounding execution.Service has already bypassed the local
+// action cache before calling us when the request asked for it).
+func (e *Executor) Execute(action *model.Action, _ model.ExecuteOptions) (*repb.ActionResult, error) {
 	// Build a sandbox directory for the action.
 	sandboxDir, err := os.MkdirTemp(e.sandboxBase, "*")
 	if err != nil {

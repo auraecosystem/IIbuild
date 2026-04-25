@@ -57,6 +57,11 @@ type Stats struct {
 	// for paths seen across many actions.
 	InternCalls atomic.Int64
 	InternNanos atomic.Int64
+
+	// IndexShortCircuit counts fsview.get calls that returned
+	// ErrNotExist via the global inverted index. High share = the
+	// index is doing useful work.
+	IndexShortCircuit atomic.Int64
 }
 
 // DefaultStats is the process-level counter that scandeps internals
@@ -125,6 +130,12 @@ func (s *Stats) Report() string {
 	if hits+misses > 0 {
 		out += fmt.Sprintf("  fsview cache: %d hits, %d misses (%.1f%% hit)\n",
 			hits, misses, 100*float64(hits)/float64(hits+misses))
+	}
+	idx := s.IndexShortCircuit.Load()
+	getCalls := s.FsviewGetCalls.Load()
+	if getCalls > 0 && idx > 0 {
+		out += fmt.Sprintf("  index shortcircuits: %d / %d fsview.get (%.1f%%)\n",
+			idx, getCalls, 100*float64(idx)/float64(getCalls))
 	}
 	return out
 }

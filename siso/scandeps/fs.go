@@ -49,6 +49,11 @@ type filesystem struct {
 	// build, the largest non-runtime alloc in fsview.addDir).
 	// Read-only after ScanDeps.New, so safe to read without lock.
 	headersDirs map[string]struct{}
+
+	// nameIdx is the process-global inverted (top-name → dirs)
+	// index used by fsview.get on the hot probe path. See
+	// global_index.go for the design + numbers.
+	nameIdx *globalNameIndex
 }
 
 type dircache struct {
@@ -100,7 +105,15 @@ func (fsys *filesystem) update(ctx context.Context, fi *hashfs.FileInfo) {
 			continue
 		}
 		if base != "" {
-			dc.m.LoadOrStore(base, true)
+			if _, loaded := dc.m.LoadOrStore(base, true); !loaded {
+				// dc.m is the live "what's in this dir" map that
+				// scandeps's inverted index mirrors. Anything that
+				// pre-existed was registered by ReadDir's initial
+				// pass; this branch is the freshly-generated entry
+				// (e.g. a code-generator action just produced
+				// wayland-protocol.c into gen/...).
+				fsys.nameIdx.addEntry(fsys.nameIdx.dirIndex(dname), base)
+			}
 		}
 		base = string(dname.Base())
 		dname = dname.Dir()
@@ -174,11 +187,22 @@ func (fsys *filesystem) ReadDir(ctx context.Context, workspaceRoot string, dname
 			}
 			dc.err = err
 			dc.symlinkTargets = visited
+			// Register the dir once with the global inverted index
+			// so all dirents add their bits under the same uint32
+			// key. Subsequent fs.update events on this dir (when
+			// generators produce new files into it) will use the
+			// same dirIdx via dirIndex's idempotent lookup.
+			var dirIdx uint32
+			if len(dents) > 0 {
+				dirIdx = fsys.nameIdx.dirIndex(fullpath)
+			}
 			for _, de := range dents {
 				if log.V(1) {
 					clog.Infof(ctx, "dirent %q %q", fullpath, de.Name())
 				}
-				dc.m.Store(fsys.pathIntern(de.Name()), true)
+				name := fsys.pathIntern(de.Name())
+				dc.m.Store(name, true)
+				fsys.nameIdx.addEntry(dirIdx, name)
 			}
 			walkName := fullpath
 			for !strings.HasSuffix(string(walkName), "/") {

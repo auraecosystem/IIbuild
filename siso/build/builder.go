@@ -218,6 +218,15 @@ type Builder struct {
 	cacheSema *semaphore.Semaphore
 	cache     *Cache
 
+	// bgFlushWG tracks background Flush goroutines spawned under the
+	// bg-flush experiment for cache-hit steps. Build() waits on it
+	// after the main step pump drains, so we don't return before all
+	// cached outputs have materialized to local disk.
+	// bgFlushErrCh receives errors from those goroutines; Build()
+	// drains it and folds errors into b.failures before returning.
+	bgFlushWG    sync.WaitGroup
+	bgFlushErrCh chan error
+
 	explainWriter        io.Writer
 	ninjaLogWriter       io.Writer
 	failureSummaryWriter io.Writer
@@ -388,6 +397,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		locallyNeeded:         opts.LocallyNeeded,
 		cacheSema:             semaphore.New("cache", opts.Limits.Cache),
 		cache:                 opts.Cache,
+		bgFlushErrCh:          make(chan error, 1024),
 		failureSummaryWriter:  opts.FailureSummaryWriter,
 		failedCommandsWriter:  opts.FailedCommandsWriter,
 		outputLogWriter:       opts.OutputLogWriter,
@@ -846,6 +856,21 @@ loop:
 		errdone <- fmt.Errorf("%d steps failed: %w", b.failures.n, b.failures.firstErr)
 	}()
 	wg.Wait()
+	// Drain background Flush goroutines spawned under the bg-flush
+	// experiment. After the step pump has drained, every cached step
+	// has handed its Flush to bgFlushWG; we must wait here so that
+	// outputs are on disk before Build() returns. Errors are folded
+	// into b.failures via the existing errch path.
+	go func() {
+		b.bgFlushWG.Wait()
+		close(b.bgFlushErrCh)
+	}()
+	for e := range b.bgFlushErrCh {
+		select {
+		case errch <- e:
+		case <-ctx.Done():
+		}
+	}
 	close(errch)
 	err = <-errdone
 	if !subBuild && !b.verbose {
@@ -1224,9 +1249,33 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		})
 	}
 	if len(localOutputs) > 0 {
-		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, localOutputs)
-		if err != nil {
-			return fmt.Errorf("%w: %w", errFlushOutput, err)
+		// bg-flush: for action_cache hits, the digests are already
+		// known and registered in hashfs by the time we get here. The
+		// only thing left is downloading bytes from CAS and writing
+		// them to local disk, which can take seconds per step on a
+		// deep cache-warm chain. Run it in a background goroutine so
+		// that runStep returns and completeStep fires immediately,
+		// letting downstream cache lookups pipeline. Local consumers
+		// of these outputs still block on hashfs lready until the
+		// background Flush closes the entry's lready chan.
+		if step.metrics.Cached && experiments.Enabled("bg-flush", "background flush for cached steps") {
+			ws := step.cmd.WorkspaceRoot
+			outs := localOutputs
+			b.bgFlushWG.Add(1)
+			go func() {
+				defer b.bgFlushWG.Done()
+				if err := b.hashFS.Flush(ctx, ws, outs); err != nil {
+					select {
+					case b.bgFlushErrCh <- fmt.Errorf("%w: %w", errFlushOutput, err):
+					case <-ctx.Done():
+					}
+				}
+			}()
+		} else {
+			err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, localOutputs)
+			if err != nil {
+				return fmt.Errorf("%w: %w", errFlushOutput, err)
+			}
 		}
 	}
 	return nil

@@ -48,7 +48,7 @@ type Service struct {
 
 // ExecutorInterface is an interface of Executor.
 type ExecutorInterface interface {
-	Execute(*model.Action) (*repb.ActionResult, error)
+	Execute(*model.Action, model.ExecuteOptions) (*repb.ActionResult, error)
 }
 
 // Register creates and registers a new Service with the given gRPC server.
@@ -207,7 +207,9 @@ func (s *Service) Execute(request *repb.ExecuteRequest, executeServer repb.Execu
 		}
 
 		// Execute the action.
-		ar, err := s.executor.Execute(action)
+		ar, err := s.executor.Execute(action, model.ExecuteOptions{
+			SkipCacheLookup: request.SkipCacheLookup,
+		})
 		if err != nil {
 			return nil, err
 		}

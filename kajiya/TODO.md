@@ -89,9 +89,19 @@ references are accurate as of the commit that added this file.
   that slice straight into `Tree.children` and sets
   `IsTopologicallySorted = true`, letting streaming clients process each
   Directory as soon as it arrives without first loading the whole tree.
-- [ ] Record `RequestMetadata` fields (`tool_invocation_id`,
-  `action_mnemonic`, `target_id`, …) in logs and metrics.
-  `execution/service.go:105` parses the header but discards the values.
+- [x] Record `RequestMetadata` fields in logs. Done. `Execute` now
+  retains the parsed `RequestMetadata`, `runExecution` derives a
+  per-request `slog.Logger` via `slog.Default().With(...)`, and a new
+  `metadataAttrs` helper turns the non-empty fields
+  (`tool_invocation_id`, `action_mnemonic`, `target_id`,
+  `configuration_id`, `correlated_invocations_id`, plus
+  `tool_name`/`tool_version` from `ToolDetails`) into slog kv pairs. All
+  log lines emitted by the execution worker — queued, executing,
+  completed, error, timeout, action-cache put failures — carry the
+  metadata so operators can correlate Kajiya logs to a specific Bazel
+  invocation/target. Metrics still rely on the existing log scrapers;
+  attaching the same fields to a structured metric pipeline is left for
+  whoever introduces one.
 
 ## Larger / out-of-scope unless a client needs them
 

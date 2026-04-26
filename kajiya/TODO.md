@@ -39,10 +39,14 @@ references are accurate as of the commit that added this file.
   `model.ExecuteOptions` from the moment it transitions the operation
   to QUEUED. Timeout-error partial results carry the same metadata
   including the upload phase boundaries from the stdout/stderr promote.
-- [ ] **Honour inline output hints.** `ExecuteRequest.inline_stdout`,
-  `inline_stderr`, `inline_output_files` are ignored;
-  `execution/localexec/executor.go:252-253` unconditionally clears the
-  raw fields. Forces an extra round-trip per action.
+- [x] **Honour inline output hints.** Done. `ExecuteRequest.inline_stdout`,
+  `inline_stderr`, and `inline_output_files` are threaded through
+  `model.ExecuteOptions` and honoured by the local executor. Stdout/stderr
+  stay populated on the result when requested; `OutputFile.contents` is
+  filled in for paths the client asked for inline. A 1 MiB per-item cap
+  keeps the response well under the gRPC default; oversized content
+  silently falls back to digest-only so the client can still fetch by
+  reference.
 - [ ] **Support resumable `ByteStream.Write`.** Returns Unimplemented for
   `write_offset > 0` at `blobstore/service.go:358`. Clients must
   re-upload the whole blob after a transient network error.

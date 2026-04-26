@@ -103,6 +103,24 @@ type ExecuteOptions struct {
 	// queue-wait time. Zero value means "not provided" — executors leave
 	// the field unset on the result.
 	QueuedTimestamp time.Time
+
+	// InlineStdout, when true, asks the executor to keep StdoutRaw
+	// populated on the result so the client gets stdout inline in the
+	// ExecuteResponse alongside StdoutDigest, saving a round-trip.
+	// Mirrors ExecuteRequest.inline_stdout. The executor may decline to
+	// inline when content exceeds its size cap; the digest is always set.
+	InlineStdout bool
+
+	// InlineStderr is the analogue of InlineStdout for stderr.
+	InlineStderr bool
+
+	// InlineOutputFiles is the set of output paths whose file contents
+	// the client wants inlined (OutputFile.contents) in addition to the
+	// digest. Built by the surrounding service from the repeated
+	// ExecuteRequest.inline_output_files field. Empty / nil means "inline
+	// nothing"; a path that doesn't appear in the action's outputs is
+	// silently ignored.
+	InlineOutputFiles map[string]struct{}
 }
 
 // Action contains all the information needed to execute an action.

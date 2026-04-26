@@ -1,0 +1,75 @@
+# TODO
+
+REAPI features Kajiya does not yet implement. Grouped by priority. File
+references are accurate as of the commit that added this file.
+
+## Correctness gaps (fix first)
+
+- [ ] **Enforce `Action.timeout`.** Parsed into `ka.Timeout` at
+  `execution/model/action.go:127-132` but never applied.
+  `executeCommand` (`execution/localexec/executor.go:336-396`) calls
+  `c.Run()` with no deadline, so a runaway action pins an executor slot
+  forever. Use `exec.CommandContext` with a timeout derived from
+  `action.Timeout` (falling back to a server-level default when zero) and
+  return `DeadlineExceeded` in the ActionResult.
+- [ ] **Verify output blobs are in CAS in `UpdateActionResult`.** Explicit
+  TODO at `actioncache/service.go:144`. Today a client can install a
+  cache entry pointing at digests that don't exist.
+- [ ] **Paginate `GetTree`.** `blobstore/service.go:736-773` flattens
+  the whole tree and emits a single `GetTreeResponse`, ignoring
+  `page_size` and `page_token`. Large trees will hit gRPC max message
+  size.
+- [ ] **Populate `ExecutedActionMetadata` timing fields.** Only
+  `auxiliary_metadata` is set (`execution/localexec/recorder.go:73`).
+  Set `worker`, `queued_timestamp`, `worker_start_timestamp`,
+  `input_fetch_{start,completed}_timestamp`,
+  `execution_{start,completed}_timestamp`,
+  `output_upload_{start,completed}_timestamp`,
+  `worker_completed_timestamp`. Required for BES timing dashboards and
+  trace viewers.
+- [ ] **Honour inline output hints.** `ExecuteRequest.inline_stdout`,
+  `inline_stderr`, `inline_output_files` are ignored;
+  `execution/localexec/executor.go:252-253` unconditionally clears the
+  raw fields. Forces an extra round-trip per action.
+- [ ] **Support resumable `ByteStream.Write`.** Returns Unimplemented for
+  `write_offset > 0` at `blobstore/service.go:358`. Clients must
+  re-upload the whole blob after a transient network error.
+
+## Capabilities advertisement fixes
+
+`capabilities/service.go:44-85`:
+
+- [ ] Advertise `supported_node_properties` (we honour `mtime` and
+  `UnixMode` on inputs and validate them on outputs).
+- [ ] Set the plural `ExecutionCapabilities.digest_functions` (preferred
+  since v2.2); currently only the deprecated singular `digest_function`
+  is set.
+- [ ] Advertise `max_cas_blob_size_bytes`.
+- [ ] Widen priority ranges beyond `[0,0]` once priority-aware scheduling
+  exists.
+
+## Smaller / niche gaps
+
+- [ ] `InputRootAbsolutePath` — TODO at
+  `execution/localexec/executor.go:263`.
+- [ ] `CaptureWholeTree` (empty output path `""`) is rejected at action
+  load time, `execution/model/action.go:225-227`.
+- [ ] Read `Command.output_directory_format`. We already populate both
+  `tree_digest` and `root_directory_digest`
+  (`execution/localexec/sandbox.go:445`), but ignore the client's
+  request for a cheaper TREE_ONLY result.
+- [ ] Set `OutputDirectory.is_topologically_sorted` so streaming
+  clients can skip full materialisation.
+- [ ] Record `RequestMetadata` fields (`tool_invocation_id`,
+  `action_mnemonic`, `target_id`, …) in logs and metrics.
+  `execution/service.go:105` parses the header but discards the values.
+
+## Larger / out-of-scope unless a client needs them
+
+- [ ] `SplitBlob` / `SpliceBlob` RPCs and CDC parameter advertisement
+  (`fast_cdc_2020_params`, `rep_max_cdc_params`).
+- [ ] `LogStreamService` (live stdout/stderr streaming during execution).
+- [ ] Remote Asset API (`build/bazel/remote/asset/v1`).
+- [ ] Additional digest functions: SHA-1, MD5, SHA-384, SHA-512, BLAKE3,
+  SHA256TREE, MURMUR3, VSO, GITSHA1.
+- [ ] Additional compressors: DEFLATE, BROTLI.

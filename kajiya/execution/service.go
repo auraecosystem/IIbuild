@@ -265,6 +265,7 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 		return
 	}
 
+	queuedAt := time.Now()
 	queuedOp, err := executionStage(request.ActionDigest, opName, repb.ExecutionStage_QUEUED)
 	if err != nil {
 		finalize(nil, err)
@@ -302,6 +303,7 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 
 		ar, err := s.executor.Execute(action, model.ExecuteOptions{
 			SkipCacheLookup: request.SkipCacheLookup,
+			QueuedTimestamp: queuedAt,
 		})
 		if err != nil {
 			return nil, err

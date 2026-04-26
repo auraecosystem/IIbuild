@@ -301,21 +301,50 @@ func (sb *Sandbox) buildMerkleTree(path string) (*repb.Directory, []*repb.Direct
 	return dir, descendants, nil
 }
 
-// UploadOutputs moves all outputs declared in the Command into the CAS and updates the
-// OutputDirectories and OutputFiles attributes of the actionResult with metadata about them.
+// outputFullPath returns the on-disk location of an output named `name` in
+// directory `k` (relative to the input root) for the current sandbox
+// strategy. Each strategy stores writable output files in a different
+// place: Files writes directly into the sandbox dir, OverlayFS/FuseFS into
+// the shared overlay upper dir, and NestedOverlayFS into a per-directory
+// overlay upper dir keyed by mountID.
+func (sb *Sandbox) outputFullPath(k []byte, dir *model.KajiyaDirectory, name string) string {
+	switch sb.strategy {
+	case Files:
+		return filepath.Join(sb.sandboxDir, string(k), name)
+	case OverlayFS, FuseFS:
+		return filepath.Join(sb.overlayUpperDir, string(k), name)
+	case NestedOverlayFS:
+		return filepath.Join(sb.overlayUpperDir, mountID(dir), name)
+	}
+	return ""
+}
+
+// shapeViolation builds a PreconditionFailure violation describing an
+// output whose on-disk shape does not match what the action declared.
+func shapeViolation(subject, format string, args ...any) *errpb.PreconditionFailure_Violation {
+	return &errpb.PreconditionFailure_Violation{
+		Type:        "INVALID_ARGUMENT",
+		Subject:     subject,
+		Description: fmt.Sprintf(format, args...),
+	}
+}
+
+// UploadOutputs moves all outputs declared in the Command into the CAS and
+// updates the OutputDirectories, OutputFiles, and OutputSymlinks attributes
+// of actionResult with metadata about them. Per-output shape mismatches are
+// dispatched to dedicated helpers based on lstat: regular file → file
+// helper, directory → directory helper, symlink → symlink helper.
+//
+// TODO(architectural-review): shape-mismatch violations are collected but
+// not surfaced anywhere — the function returns only the first hard error.
+// Pre-existing behavior; preserved by this refactor. A future change should
+// either return them as a FailedPrecondition status or drop the collection.
 func (sb *Sandbox) UploadOutputs(action *model.Action, actionResult *repb.ActionResult) (err error) {
 	var violations []*errpb.PreconditionFailure_Violation
 	action.InputTrie.Root().Walk(func(k []byte, dir *model.KajiyaDirectory) bool {
 		for _, outputPath := range dir.Outputs {
-			var fullPath, pathFromWorkDir string
-			switch sb.strategy {
-			case Files:
-				fullPath = filepath.Join(sb.sandboxDir, string(k), outputPath.Name)
-			case OverlayFS, FuseFS:
-				fullPath = filepath.Join(sb.overlayUpperDir, string(k), outputPath.Name)
-			case NestedOverlayFS:
-				fullPath = filepath.Join(sb.overlayUpperDir, mountID(dir), outputPath.Name)
-			}
+			fullPath := sb.outputFullPath(k, dir, outputPath.Name)
+			var pathFromWorkDir string
 			pathFromWorkDir, err = filepath.Rel(action.WorkingDir, filepath.Join(string(k), outputPath.Name))
 			if err != nil {
 				slog.Error("failed to get relative path", "error", err)
@@ -337,116 +366,116 @@ func (sb *Sandbox) UploadOutputs(action *model.Action, actionResult *repb.Action
 				return true
 			}
 
-			if lfi.Mode()&os.ModeSymlink != 0 {
-				var fi os.FileInfo
-				fi, err = os.Stat(fullPath)
-				if err != nil {
+			var v *errpb.PreconditionFailure_Violation
+			switch {
+			case lfi.Mode()&os.ModeSymlink != 0:
+				fi, serr := os.Stat(fullPath)
+				if serr != nil {
 					// Ignore dangling symlinks.
 					slog.Warn("ignoring dangling symlink output", "path", fullPath)
-					err = nil
 					continue
 				}
-				if fi.Mode().IsDir() {
-					switch outputPath.Type {
-					case model.File:
-						violations = append(violations, &errpb.PreconditionFailure_Violation{
-							Type:        "INVALID_ARGUMENT",
-							Subject:     pathFromWorkDir,
-							Description: fmt.Sprintf("output %q links to directory, but was expected to link to a file", pathFromWorkDir),
-						})
-						continue
-					case model.Directory:
-						actionResult.OutputDirectorySymlinks = append(actionResult.OutputDirectorySymlinks, &repb.OutputSymlink{ //nolint:staticcheck
-							Path:   pathFromWorkDir,
-							Target: fi.Name(),
-						})
-					case model.Unknown:
-						actionResult.OutputSymlinks = append(actionResult.OutputSymlinks, &repb.OutputSymlink{
-							Path:   pathFromWorkDir,
-							Target: fi.Name(),
-						})
-					}
-				} else if fi.Mode().IsRegular() {
-					switch outputPath.Type {
-					case model.File:
-						actionResult.OutputFileSymlinks = append(actionResult.OutputFileSymlinks, &repb.OutputSymlink{ //nolint:staticcheck
-							Path:   pathFromWorkDir,
-							Target: fi.Name(),
-						})
-					case model.Directory:
-						violations = append(violations, &errpb.PreconditionFailure_Violation{
-							Type:        "INVALID_ARGUMENT",
-							Subject:     pathFromWorkDir,
-							Description: fmt.Sprintf("output %q links to a file, but was expected to link to a directory", pathFromWorkDir),
-						})
-						continue
-					case model.Unknown:
-						actionResult.OutputSymlinks = append(actionResult.OutputSymlinks, &repb.OutputSymlink{
-							Path:   pathFromWorkDir,
-							Target: fi.Name(),
-						})
-					}
-				} else {
-					violations = append(violations, &errpb.PreconditionFailure_Violation{
-						Type:        "INVALID_ARGUMENT",
-						Subject:     pathFromWorkDir,
-						Description: fmt.Sprintf("output %q links to a special file (mode: %q), which is not supported", pathFromWorkDir, fi.Mode().String()),
-					})
-					continue
-				}
-			} else if lfi.IsDir() {
-				if outputPath.Type == model.File {
-					violations = append(violations, &errpb.PreconditionFailure_Violation{
-						Type:        "INVALID_ARGUMENT",
-						Subject:     pathFromWorkDir,
-						Description: fmt.Sprintf("output %q is a directory, but was expected to be a file", pathFromWorkDir),
-					})
-					continue
-				}
-
-				var od *repb.OutputDirectory
-				od, err = sb.uploadOutputDirectory(fullPath, pathFromWorkDir, action.OutputDirectoryFormat)
-				if err != nil {
-					return true
-				}
-				actionResult.OutputDirectories = append(actionResult.OutputDirectories, od)
-			} else if lfi.Mode().IsRegular() {
-				if outputPath.Type == model.Directory {
-					violations = append(violations, &errpb.PreconditionFailure_Violation{
-						Type:        "INVALID_ARGUMENT",
-						Subject:     pathFromWorkDir,
-						Description: fmt.Sprintf("output %q is a file, but was expected to be a directory", pathFromWorkDir),
-					})
-					continue
-				}
-
-				// Upload the file to the CAS.
-				var d digest.Digest
-				d, err = digest.FromFile(fullPath)
-				if err != nil {
-					return true
-				}
-				if err = sb.cas.Adopt(d, fullPath); err != nil {
-					return true
-				}
-
-				actionResult.OutputFiles = append(actionResult.OutputFiles, &repb.OutputFile{
-					Path:         pathFromWorkDir,
-					Digest:       d.ToProto(),
-					IsExecutable: lfi.Mode()&0111 != 0,
-				})
-			} else {
-				violations = append(violations, &errpb.PreconditionFailure_Violation{
-					Type:        "INVALID_ARGUMENT",
-					Subject:     pathFromWorkDir,
-					Description: fmt.Sprintf("output %q is a special file (mode: %q), which is not supported", pathFromWorkDir, lfi.Mode().String()),
-				})
-				continue
+				v = sb.collectOutputSymlink(pathFromWorkDir, fi, outputPath.Type, actionResult)
+			case lfi.IsDir():
+				v, err = sb.collectOutputDirectory(fullPath, pathFromWorkDir, outputPath.Type, action.OutputDirectoryFormat, actionResult)
+			case lfi.Mode().IsRegular():
+				v, err = sb.collectOutputFile(fullPath, pathFromWorkDir, lfi, outputPath.Type, actionResult)
+			default:
+				v = shapeViolation(pathFromWorkDir, "output %q is a special file (mode: %q), which is not supported", pathFromWorkDir, lfi.Mode().String())
+			}
+			if err != nil {
+				return true
+			}
+			if v != nil {
+				violations = append(violations, v)
 			}
 		}
 		return false
 	})
+	_ = violations // see TODO above
 	return err
+}
+
+// collectOutputFile uploads a regular-file output to the CAS and appends an
+// OutputFile entry to ar. Returns a violation (and nil error) if the
+// declared output type expected a directory.
+func (sb *Sandbox) collectOutputFile(fullPath, pathFromWorkDir string, lfi os.FileInfo, decl model.FileType, ar *repb.ActionResult) (*errpb.PreconditionFailure_Violation, error) {
+	if decl == model.Directory {
+		return shapeViolation(pathFromWorkDir, "output %q is a file, but was expected to be a directory", pathFromWorkDir), nil
+	}
+	d, err := digest.FromFile(fullPath)
+	if err != nil {
+		return nil, err
+	}
+	if err := sb.cas.Adopt(d, fullPath); err != nil {
+		return nil, err
+	}
+	ar.OutputFiles = append(ar.OutputFiles, &repb.OutputFile{
+		Path:         pathFromWorkDir,
+		Digest:       d.ToProto(),
+		IsExecutable: lfi.Mode()&0111 != 0,
+	})
+	return nil, nil
+}
+
+// collectOutputDirectory builds a Merkle tree from a directory output,
+// uploads it in the requested shape (TREE_ONLY / DIRECTORY_ONLY / both),
+// and appends an OutputDirectory entry to ar. Returns a violation (and nil
+// error) if the declared output type expected a file.
+func (sb *Sandbox) collectOutputDirectory(fullPath, pathFromWorkDir string, decl model.FileType, format repb.Command_OutputDirectoryFormat, ar *repb.ActionResult) (*errpb.PreconditionFailure_Violation, error) {
+	if decl == model.File {
+		return shapeViolation(pathFromWorkDir, "output %q is a directory, but was expected to be a file", pathFromWorkDir), nil
+	}
+	od, err := sb.uploadOutputDirectory(fullPath, pathFromWorkDir, format)
+	if err != nil {
+		return nil, err
+	}
+	ar.OutputDirectories = append(ar.OutputDirectories, od)
+	return nil, nil
+}
+
+// collectOutputSymlink classifies a symlink output by what its target's
+// stat resolves to (file, directory, or special) and appends the
+// appropriate OutputSymlink/OutputFileSymlink/OutputDirectorySymlink entry
+// to ar. Returns a violation when the declared output type contradicts the
+// link target's shape (e.g., declared File but target is a directory).
+func (sb *Sandbox) collectOutputSymlink(pathFromWorkDir string, fi os.FileInfo, decl model.FileType, ar *repb.ActionResult) *errpb.PreconditionFailure_Violation {
+	target := fi.Name()
+	switch {
+	case fi.Mode().IsDir():
+		switch decl {
+		case model.File:
+			return shapeViolation(pathFromWorkDir, "output %q links to directory, but was expected to link to a file", pathFromWorkDir)
+		case model.Directory:
+			ar.OutputDirectorySymlinks = append(ar.OutputDirectorySymlinks, &repb.OutputSymlink{ //nolint:staticcheck
+				Path:   pathFromWorkDir,
+				Target: target,
+			})
+		case model.Unknown:
+			ar.OutputSymlinks = append(ar.OutputSymlinks, &repb.OutputSymlink{
+				Path:   pathFromWorkDir,
+				Target: target,
+			})
+		}
+	case fi.Mode().IsRegular():
+		switch decl {
+		case model.File:
+			ar.OutputFileSymlinks = append(ar.OutputFileSymlinks, &repb.OutputSymlink{ //nolint:staticcheck
+				Path:   pathFromWorkDir,
+				Target: target,
+			})
+		case model.Directory:
+			return shapeViolation(pathFromWorkDir, "output %q links to a file, but was expected to link to a directory", pathFromWorkDir)
+		case model.Unknown:
+			ar.OutputSymlinks = append(ar.OutputSymlinks, &repb.OutputSymlink{
+				Path:   pathFromWorkDir,
+				Target: target,
+			})
+		}
+	default:
+		return shapeViolation(pathFromWorkDir, "output %q links to a special file (mode: %q), which is not supported", pathFromWorkDir, fi.Mode().String())
+	}
+	return nil
 }
 
 // uploadOutputDirectory walks an output directory on disk, uploads it to the

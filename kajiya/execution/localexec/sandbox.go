@@ -335,10 +335,11 @@ func shapeViolation(subject, format string, args ...any) *errpb.PreconditionFail
 // dispatched to dedicated helpers based on lstat: regular file → file
 // helper, directory → directory helper, symlink → symlink helper.
 //
-// TODO(architectural-review): shape-mismatch violations are collected but
-// not surfaced anywhere — the function returns only the first hard error.
-// Pre-existing behavior; preserved by this refactor. A future change should
-// either return them as a FailedPrecondition status or drop the collection.
+// Hard I/O errors (CAS write failures, lstat failures other than not-exists)
+// are returned as plain errors. Shape mismatches between the produced output
+// and the declared OutputPath type are accumulated and returned together as
+// a *model.OutputShapeViolationError so the service layer can translate the
+// full set into a single FailedPrecondition status.
 func (sb *Sandbox) UploadOutputs(action *model.Action, actionResult *repb.ActionResult) (err error) {
 	var violations []*errpb.PreconditionFailure_Violation
 	action.InputTrie.Root().Walk(func(k []byte, dir *model.KajiyaDirectory) bool {
@@ -392,8 +393,13 @@ func (sb *Sandbox) UploadOutputs(action *model.Action, actionResult *repb.Action
 		}
 		return false
 	})
-	_ = violations // see TODO above
-	return err
+	if err != nil {
+		return err
+	}
+	if len(violations) > 0 {
+		return &model.OutputShapeViolationError{Violations: violations}
+	}
+	return nil
 }
 
 // collectOutputFile uploads a regular-file output to the CAS and appends an

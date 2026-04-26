@@ -134,6 +134,41 @@ func Metadata(ctx context.Context) (*repb.RequestMetadata, error) {
 	return bmd, nil
 }
 
+// metadataAttrs returns slog key/value pairs for the non-empty fields of the
+// supplied RequestMetadata so log lines can be correlated back to a specific
+// Bazel invocation, action, target, and configuration. Empty fields are
+// omitted to keep logs readable when only some metadata is present.
+func metadataAttrs(md *repb.RequestMetadata) []any {
+	if md == nil {
+		return nil
+	}
+	var attrs []any
+	if v := md.ToolInvocationId; v != "" {
+		attrs = append(attrs, "tool_invocation_id", v)
+	}
+	if v := md.ActionMnemonic; v != "" {
+		attrs = append(attrs, "action_mnemonic", v)
+	}
+	if v := md.TargetId; v != "" {
+		attrs = append(attrs, "target_id", v)
+	}
+	if v := md.ConfigurationId; v != "" {
+		attrs = append(attrs, "configuration_id", v)
+	}
+	if v := md.CorrelatedInvocationsId; v != "" {
+		attrs = append(attrs, "correlated_invocations_id", v)
+	}
+	if td := md.ToolDetails; td != nil {
+		if v := td.ToolName; v != "" {
+			attrs = append(attrs, "tool_name", v)
+		}
+		if v := td.ToolVersion; v != "" {
+			attrs = append(attrs, "tool_version", v)
+		}
+	}
+	return attrs
+}
+
 // Execute kicks off (or attaches to, if a request for the same action is
 // already in flight) execution of an action and streams progress to the
 // client. The actual work runs in a detached goroutine so that the action
@@ -143,7 +178,8 @@ func Metadata(ctx context.Context) (*repb.RequestMetadata, error) {
 func (s *Service) Execute(request *repb.ExecuteRequest, executeServer repb.Execution_ExecuteServer) error {
 	// Validate the request synchronously: bad input shouldn't allocate a
 	// tracker or spawn a worker.
-	if _, err := Metadata(executeServer.Context()); err != nil {
+	reqMD, err := Metadata(executeServer.Context())
+	if err != nil {
 		return status.Errorf(codes.InvalidArgument, "request contained invalid metadata: %v", err)
 	}
 	if request.DigestFunction != repb.DigestFunction_UNKNOWN && request.DigestFunction != repb.DigestFunction_SHA256 {
@@ -168,7 +204,7 @@ func (s *Service) Execute(request *repb.ExecuteRequest, executeServer repb.Execu
 	tr := newOpTracker(trackerName, initialOp)
 	s.trackers.Store(trackerName, tr)
 
-	go s.runExecution(tr, request, opName, actionDigest)
+	go s.runExecution(tr, request, opName, actionDigest, reqMD)
 
 	return tr.streamTo(executeServer.Context(), executeServer.Send)
 }
@@ -186,16 +222,26 @@ func (s *Service) Execute(request *repb.ExecuteRequest, executeServer repb.Execu
 // the tracker so any subscribed stream — including a WaitExecution that
 // reconnects after the original Execute stream closed — surfaces them
 // identically.
-func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opName uuid.UUID, actionDigest digest.Digest) {
+func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opName uuid.UUID, actionDigest digest.Digest, reqMD *repb.RequestMetadata) {
 	start := time.Now()
 	defer time.AfterFunc(completedOpTTL, func() { s.trackers.Delete(tr.name) })
+
+	// Per-request logger: every log line emitted by this goroutine is
+	// tagged with the action digest and any RequestMetadata fields the
+	// client supplied (tool_invocation_id, action_mnemonic, target_id,
+	// ...). Operators can correlate Kajiya logs to a specific Bazel
+	// invocation and target without grepping the digest hash.
+	lg := slog.Default().With("action", request.ActionDigest)
+	if attrs := metadataAttrs(reqMD); len(attrs) > 0 {
+		lg = lg.With(attrs...)
+	}
 
 	// Belt-and-braces: if a panic or an unhandled control-flow path leaves
 	// the tracker un-finished, fail it so subscribers don't hang forever.
 	defer func() {
 		if r := recover(); r != nil {
 			tr.advance(nil, true, status.Errorf(codes.Internal, "execution panicked: %v", r))
-			slog.Error("Execute", "action", request.ActionDigest, "panic", r)
+			lg.Error("Execute", "panic", r)
 			return
 		}
 		_, done, _, _ := tr.snapshot()
@@ -218,11 +264,11 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 				doneOp, oerr := executionTimedOut(request.ActionDigest, opName, toErr)
 				if oerr != nil {
 					oerr = status.Errorf(codes.Internal, "failed to build timeout response: %v", oerr)
-					slog.Error("Execute", "action", request.ActionDigest, "duration", duration, "error", oerr)
+					lg.Error("Execute", "duration", duration, "error", oerr)
 					tr.advance(nil, true, oerr)
 					return
 				}
-				slog.Info("Execute", "action", request.ActionDigest, "duration", duration, "timeout", toErr.Timeout)
+				lg.Info("Execute", "duration", duration, "timeout", toErr.Timeout)
 				tr.advance(doneOp, true, nil)
 				return
 			}
@@ -232,11 +278,11 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 			} else if _, ok := status.FromError(err); !ok {
 				err = status.Errorf(codes.Internal, "failed to execute action: %v", err)
 			}
-			slog.Error("Execute", "action", request.ActionDigest, "duration", duration, "error", err)
+			lg.Error("Execute", "duration", duration, "error", err)
 			tr.advance(nil, true, err)
 			return
 		}
-		slog.Info("Execute", "action", request.ActionDigest, "duration", duration)
+		lg.Info("Execute", "duration", duration)
 		tr.advance(op, true, nil)
 	}
 
@@ -322,7 +368,7 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 		// Cache only successful results: a non-zero exit may be transient.
 		if !action.DoNotCache && s.actionCache != nil && ar.ExitCode == 0 {
 			if perr := s.actionCache.Put(action.ActionDigest, ar); perr != nil {
-				slog.Error("failed to put action into cache", "error", perr)
+				lg.Error("failed to put action into cache", "error", perr)
 			}
 		}
 		return ar, nil

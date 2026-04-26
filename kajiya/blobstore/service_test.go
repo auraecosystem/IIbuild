@@ -924,6 +924,179 @@ func TestGetTree_InvalidPageToken(t *testing.T) {
 	}
 }
 
+// TestBatchUpdateBlobs_DigestMismatchIsPerEntry verifies REAPI-conformant
+// behaviour for BatchUpdateBlobs: a per-blob digest mismatch is reported on
+// that blob's response.status, the rest of the batch still succeeds, and the
+// CAS is not contaminated with the bad blob's content under any digest.
+func TestBatchUpdateBlobs_DigestMismatchIsPerEntry(t *testing.T) {
+	ctx := t.Context()
+	_, casClient := setupTest(ctx, t, server.Config{})
+
+	good1, good1Digest := randomBlob(t, 100)
+	good2, good2Digest := randomBlob(t, 100)
+	badContent, _ := randomBlob(t, 100)
+	_, claimedDigest := randomBlob(t, 100) // different content, never uploaded
+
+	resp, err := casClient.BatchUpdateBlobs(ctx, &repb.BatchUpdateBlobsRequest{
+		Requests: []*repb.BatchUpdateBlobsRequest_Request{
+			{Digest: good1Digest, Data: good1},
+			{Digest: claimedDigest, Data: badContent}, // hash != content
+			{Digest: good2Digest, Data: good2},
+		},
+	})
+	if err != nil {
+		t.Fatalf("BatchUpdateBlobs: %v", err)
+	}
+	if got, want := len(resp.Responses), 3; got != want {
+		t.Fatalf("got %d responses, want %d", got, want)
+	}
+	if got, want := codes.Code(resp.Responses[0].Status.Code), codes.OK; got != want {
+		t.Errorf("good1 status = %v, want %v", got, want)
+	}
+	if got, want := codes.Code(resp.Responses[1].Status.Code), codes.InvalidArgument; got != want {
+		t.Errorf("mismatched blob status = %v, want %v", got, want)
+	}
+	if got, want := codes.Code(resp.Responses[2].Status.Code), codes.OK; got != want {
+		t.Errorf("good2 status = %v, want %v", got, want)
+	}
+
+	// The mismatched blob must not have been persisted under the claimed
+	// digest. A correctly-implemented digest check happens *before* the CAS
+	// write so the bad content never reaches disk.
+	readResp, err := casClient.BatchReadBlobs(ctx, &repb.BatchReadBlobsRequest{
+		Digests: []*repb.Digest{claimedDigest},
+	})
+	if err != nil {
+		t.Fatalf("BatchReadBlobs: %v", err)
+	}
+	if got, want := codes.Code(readResp.Responses[0].Status.Code), codes.NotFound; got != want {
+		t.Errorf("read of mismatched digest status = %v, want NOT_FOUND (CAS should be untouched)", got)
+	}
+
+	// Sanity-check: the good blobs are readable.
+	readResp, err = casClient.BatchReadBlobs(ctx, &repb.BatchReadBlobsRequest{
+		Digests: []*repb.Digest{good1Digest, good2Digest},
+	})
+	if err != nil {
+		t.Fatalf("BatchReadBlobs (good): %v", err)
+	}
+	for i, r := range readResp.Responses {
+		if got, want := codes.Code(r.Status.Code), codes.OK; got != want {
+			t.Errorf("good blob %d read status = %v, want OK", i, got)
+		}
+	}
+}
+
+// TestBatchUpdateBlobs_PartialFailureMixesCompressors verifies that a corrupt
+// zstd payload mixed in with valid identity blobs is reported per-entry while
+// the rest of the batch is stored as usual.
+func TestBatchUpdateBlobs_PartialFailureMixesCompressors(t *testing.T) {
+	ctx := t.Context()
+	_, casClient := setupTest(ctx, t, server.Config{})
+
+	good, goodDigest := randomBlob(t, 100)
+	zstdBlob, zstdDigest := randomBlob(t, 100)
+	zstdValid := encoder.EncodeAll(zstdBlob, nil)
+
+	// Truncate the zstd frame so DecodeAll fails. The hash claimed by the
+	// request is the (uncompressed) blob's digest — it's never reached.
+	zstdCorrupt := zstdValid[:len(zstdValid)/2]
+	_, corruptDigest := randomBlob(t, 100)
+
+	resp, err := casClient.BatchUpdateBlobs(ctx, &repb.BatchUpdateBlobsRequest{
+		Requests: []*repb.BatchUpdateBlobsRequest_Request{
+			{Digest: goodDigest, Data: good},
+			{Digest: corruptDigest, Data: zstdCorrupt, Compressor: repb.Compressor_ZSTD},
+			{Digest: zstdDigest, Data: zstdValid, Compressor: repb.Compressor_ZSTD},
+		},
+	})
+	if err != nil {
+		t.Fatalf("BatchUpdateBlobs: %v", err)
+	}
+	if got, want := len(resp.Responses), 3; got != want {
+		t.Fatalf("got %d responses, want %d", got, want)
+	}
+	if got, want := codes.Code(resp.Responses[0].Status.Code), codes.OK; got != want {
+		t.Errorf("identity blob status = %v, want OK", got)
+	}
+	if got, want := codes.Code(resp.Responses[1].Status.Code), codes.InvalidArgument; got != want {
+		t.Errorf("corrupt zstd status = %v, want INVALID_ARGUMENT", got)
+	}
+	if got, want := codes.Code(resp.Responses[2].Status.Code), codes.OK; got != want {
+		t.Errorf("valid zstd status = %v, want OK", got)
+	}
+}
+
+// TestBatchReadBlobs_MissingBlobReturnsNotFoundStatus verifies that a request
+// mixing present and missing blobs comes back with one response per digest,
+// each carrying its own status (OK for present, NOT_FOUND for missing) — i.e.
+// the RPC itself succeeds. This is the REAPI-conformant per-entry shape.
+func TestBatchReadBlobs_MissingBlobReturnsNotFoundStatus(t *testing.T) {
+	ctx := t.Context()
+	_, casClient := setupTest(ctx, t, server.Config{})
+
+	present, presentDigest := randomBlob(t, 100)
+	if _, err := casClient.BatchUpdateBlobs(ctx, &repb.BatchUpdateBlobsRequest{
+		Requests: []*repb.BatchUpdateBlobsRequest_Request{{Digest: presentDigest, Data: present}},
+	}); err != nil {
+		t.Fatalf("BatchUpdateBlobs: %v", err)
+	}
+
+	_, missingDigest := randomBlob(t, 50)
+
+	resp, err := casClient.BatchReadBlobs(ctx, &repb.BatchReadBlobsRequest{
+		Digests: []*repb.Digest{presentDigest, missingDigest},
+	})
+	if err != nil {
+		t.Fatalf("BatchReadBlobs: %v", err)
+	}
+	if got, want := len(resp.Responses), 2; got != want {
+		t.Fatalf("got %d responses, want %d", got, want)
+	}
+	if got, want := resp.Responses[0].Status.Code, int32(codes.OK); got != want {
+		t.Errorf("present blob status = %v, want OK", got)
+	}
+	if !bytes.Equal(resp.Responses[0].Data, present) {
+		t.Errorf("present blob data mismatch")
+	}
+	if got, want := resp.Responses[1].Status.Code, int32(codes.NotFound); got != want {
+		t.Errorf("missing blob status = %v, want NOT_FOUND", got)
+	}
+	if len(resp.Responses[1].Data) != 0 {
+		t.Errorf("missing blob carried %d bytes of data, want 0", len(resp.Responses[1].Data))
+	}
+}
+
+// TestGetTree_ChildDigestMissing verifies that GetTree fails with NotFound
+// when the root Directory blob is present in the CAS but a transitively
+// referenced child Directory blob is not. FlattenDirectory must surface the
+// missing child as a MissingBlobsError that the service maps to NotFound,
+// otherwise a client would receive a partial tree.
+func TestGetTree_ChildDigestMissing(t *testing.T) {
+	ctx := t.Context()
+	_, casClient := setupTest(ctx, t, server.Config{})
+
+	// Build a digest for a child Directory blob that is NOT uploaded.
+	missingChild := digest.FromBlob([]byte("never uploaded child")).ToProto()
+
+	// Root references the missing child by digest. The root itself is uploaded.
+	root := putDir(ctx, t, casClient, &repb.Directory{
+		Directories: []*repb.DirectoryNode{{Name: "lost", Digest: missingChild}},
+	})
+
+	stream, err := casClient.GetTree(ctx, &repb.GetTreeRequest{RootDigest: root})
+	if err != nil {
+		t.Fatalf("GetTree: %v", err)
+	}
+	_, err = stream.Recv()
+	if err == nil {
+		t.Fatalf("Recv succeeded; want error")
+	}
+	if got, want := status.Code(err), codes.NotFound; got != want {
+		t.Errorf("status code = %s, want %s", got, want)
+	}
+}
+
 // TestGetTree_RootMissing verifies NotFound when the requested root digest
 // has not been uploaded.
 func TestGetTree_RootMissing(t *testing.T) {

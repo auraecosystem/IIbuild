@@ -12,9 +12,15 @@ references are accurate as of the commit that added this file.
   returns `*model.TimeoutError` with the partial stdout/stderr, and
   `execution.Service` surfaces it as a Done operation whose
   `ExecuteResponse.Status` is `DEADLINE_EXCEEDED`.
-- [ ] **Verify output blobs are in CAS in `UpdateActionResult`.** Explicit
-  TODO at `actioncache/service.go:144`. Today a client can install a
-  cache entry pointing at digests that don't exist.
+- [x] **Verify output blobs are in CAS in `UpdateActionResult`.** Done.
+  `UpdateActionResult` now reuses `ActionCache.referencedBlobs` to refuse
+  any cache entry whose `OutputFile` digests, `stdout_digest`,
+  `stderr_digest`, or `OutputDirectory.{tree_digest,root_directory_digest}`
+  aren't already in the CAS. The `RootDirectoryDigest` walk is transitive
+  (`FlattenDirectory` + nested file digests). The `TreeDigest` check is
+  still shallow (verifies the Tree blob itself but not the file digests
+  inlined inside) — matches the existing startup-validation behaviour;
+  tightening this is left for a follow-up.
 - [ ] **Paginate `GetTree`.** `blobstore/service.go:736-773` flattens
   the whole tree and emits a single `GetTreeResponse`, ignoring
   `page_size` and `page_token`. Large trees will hit gRPC max message

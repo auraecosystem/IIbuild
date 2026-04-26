@@ -354,11 +354,14 @@ func (e *Executor) inlineOutputFileContents(ar *repb.ActionResult, want map[stri
 
 // buildNsjailArgs builds the arguments for nsjail.
 func (e *Executor) buildNsjailArgs(sb *Sandbox, imageDir string, action *model.Action) []string {
-	// We use /mnt as the input root inside the sandbox. The exact path doesn't matter,
-	// because all paths in REAPI are relative to the input root anyway, so the action
-	// is relocatable and not tied to a specific input root.
-	// TODO: Add support for overriding this via RBE's InputRootAbsolutePath feature?
-	inputRoot := "/mnt"
+	// REAPI paths are relative to the input root, so by default the
+	// action is fully relocatable and we mount its inputs at "/mnt".
+	// Clients whose tooling bakes absolute paths into outputs (e.g.
+	// __FILE__ in C/C++ debug info) can override this via the
+	// "InputRootAbsolutePath" Platform property; the model parses and
+	// validates that property, and the sandbox mounts the inputs at the
+	// requested path.
+	inputRoot := action.EffectiveInputRootAbsolutePath()
 
 	workDir := filepath.Join(inputRoot, action.WorkingDir)
 	searchPath := []string{"/usr/local/sbin", "/usr/local/bin", "/usr/sbin", "/usr/bin", "/sbin", "/bin"}

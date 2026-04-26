@@ -30,14 +30,15 @@ references are accurate as of the commit that added this file.
   per-response upper bound. Tree flattening still happens up-front,
   which is fine for trees that fit in memory but a separate concern
   from message-size limits.
-- [ ] **Populate `ExecutedActionMetadata` timing fields.** Only
-  `auxiliary_metadata` is set (`execution/localexec/recorder.go:73`).
-  Set `worker`, `queued_timestamp`, `worker_start_timestamp`,
-  `input_fetch_{start,completed}_timestamp`,
-  `execution_{start,completed}_timestamp`,
-  `output_upload_{start,completed}_timestamp`,
-  `worker_completed_timestamp`. Required for BES timing dashboards and
-  trace viewers.
+- [x] **Populate `ExecutedActionMetadata` timing fields.** Done. The
+  local executor now records `worker` (hostname, falling back to
+  `kajiya`), `worker_start_timestamp`, `input_fetch_{start,completed}`,
+  `execution_{start,completed}`, `output_upload_{start,completed}`,
+  and `worker_completed_timestamp` on the result. The surrounding
+  `execution.Service` threads `queued_timestamp` through
+  `model.ExecuteOptions` from the moment it transitions the operation
+  to QUEUED. Timeout-error partial results carry the same metadata
+  including the upload phase boundaries from the stdout/stderr promote.
 - [ ] **Honour inline output hints.** `ExecuteRequest.inline_stdout`,
   `inline_stderr`, `inline_output_files` are ignored;
   `execution/localexec/executor.go:252-253` unconditionally clears the

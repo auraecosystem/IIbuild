@@ -50,10 +50,12 @@ func MaterializeDirectory(cas *blobstore.ContentAddressableStorage, path string,
 	// Finally, set the directory properties. We have to do this after the files have been
 	// materialized, because otherwise the mtime of the directory would be updated to the
 	// current time.
-	if d.UnixMode != 0755 {
-		if err := os.Chmod(path, d.UnixMode); err != nil {
-			return fmt.Errorf("failed to set mode: %w", err)
-		}
+	//
+	// Always chmod: the on-disk directory was created via os.MkdirTemp (0700)
+	// or os.Mkdir(0755); skipping the chmod whenever d.UnixMode happens to
+	// match one of those silently fails to honour the model's requested mode.
+	if err := os.Chmod(path, d.UnixMode); err != nil {
+		return fmt.Errorf("failed to set mode: %w", err)
 	}
 	if !d.Mtime.IsZero() {
 		if err := os.Chtimes(path, d.Mtime, d.Mtime); err != nil {
@@ -91,15 +93,16 @@ func CreateOutputDirectories(path string, d *model.KajiyaDirectory) error {
 
 // MaterializeFile downloads the given file from the CAS and writes it to the given path.
 func MaterializeFile(cas *blobstore.ContentAddressableStorage, filePath string, f model.KajiyaFile) error {
-	// Calculate the file permissions from all relevant fields.
 	if err := cas.LinkTo(f.Digest, filePath); err != nil {
 		return fmt.Errorf("failed to link to file in CAS: %w", err)
 	}
 
-	if f.UnixMode != 0644 {
-		if err := os.Chmod(filePath, f.UnixMode); err != nil {
-			return fmt.Errorf("failed to set mode: %w", err)
-		}
+	// Always chmod: CAS blobs land on disk via os.CreateTemp (0600), so
+	// skipping the chmod whenever f.UnixMode happens to be 0644 silently
+	// fails to honour the model's requested mode for any client that doesn't
+	// override the default.
+	if err := os.Chmod(filePath, f.UnixMode); err != nil {
+		return fmt.Errorf("failed to set mode: %w", err)
 	}
 
 	if !f.Mtime.IsZero() {

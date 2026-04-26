@@ -21,6 +21,7 @@ import (
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"go.chromium.org/build/kajiya/blobstore"
 	"go.chromium.org/build/kajiya/execution/model"
@@ -43,6 +44,11 @@ type Executor struct {
 	// defaultTimeout is the timeout applied when the Action does not
 	// specify Action.timeout itself. Must be positive.
 	defaultTimeout time.Duration
+
+	// workerName identifies this worker on the ExecutedActionMetadata.worker
+	// field. Defaults to the host's hostname; falls back to "kajiya" if the
+	// hostname can't be resolved or is empty.
+	workerName string
 
 	// FuseFS-specific machinery. Only set when sandboxStrategy == FuseFS.
 	// Lifecycle (mount + register/unregister + unmount) is owned entirely
@@ -141,6 +147,11 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		traceInputs = false
 	}
 
+	hostname, err := os.Hostname()
+	if err != nil || hostname == "" {
+		hostname = "kajiya"
+	}
+
 	return &Executor{
 		cas:             cas,
 		images:          images,
@@ -151,6 +162,7 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		trees:           trees,
 		allowHostFS:     allowHostFS,
 		defaultTimeout:  defaultTimeout,
+		workerName:      hostname,
 		fuse:            fuseBE,
 	}, nil
 }
@@ -161,11 +173,24 @@ func (e *Executor) Close() error {
 }
 
 // Execute executes the given action and returns the result. The opts
-// parameter is accepted to satisfy execution.ExecutorInterface; local
-// execution doesn't consult any remote cache so SkipCacheLookup is a no-op
-// here (the surrounding execution.Service has already bypassed the local
-// action cache before calling us when the request asked for it).
-func (e *Executor) Execute(action *model.Action, _ model.ExecuteOptions) (*repb.ActionResult, error) {
+// parameter carries per-call inputs from the surrounding execution service
+// — currently the queued_timestamp used to populate ExecutedActionMetadata.
+// SkipCacheLookup is a no-op here: local execution doesn't consult any
+// remote cache, and the surrounding execution.Service has already bypassed
+// the local action cache before calling us when the request asked for it.
+func (e *Executor) Execute(action *model.Action, opts model.ExecuteOptions) (*repb.ActionResult, error) {
+	// Capture phase boundaries for ExecutedActionMetadata. Each
+	// timestamppb.Now() corresponds to one of the standard REAPI timing
+	// fields; the metadata is attached to the result before returning,
+	// including in the TimeoutError partial-result path.
+	md := &repb.ExecutedActionMetadata{
+		Worker:               e.workerName,
+		WorkerStartTimestamp: timestamppb.Now(),
+	}
+	if !opts.QueuedTimestamp.IsZero() {
+		md.QueuedTimestamp = timestamppb.New(opts.QueuedTimestamp)
+	}
+
 	// Build a sandbox directory for the action.
 	sandboxDir, err := os.MkdirTemp(e.sandboxBase, "*")
 	if err != nil {
@@ -195,12 +220,16 @@ func (e *Executor) Execute(action *model.Action, _ model.ExecuteOptions) (*repb.
 	}
 
 	// Stage the input files and directories into the sandbox.
+	md.InputFetchStartTimestamp = timestamppb.Now()
 	if err := sb.Prepare(action); err != nil {
 		return nil, fmt.Errorf("failed to prepare input root: %w", err)
 	}
+	md.InputFetchCompletedTimestamp = timestamppb.Now()
 
 	// Execute the command.
+	md.ExecutionStartTimestamp = timestamppb.Now()
 	actionResult, err := e.executeCommand(sb, action)
+	md.ExecutionCompletedTimestamp = timestamppb.Now()
 	if err != nil {
 		// On timeout, promote whatever stdout/stderr the process emitted
 		// into the CAS so the partial result is usable, then surface the
@@ -208,15 +237,20 @@ func (e *Executor) Execute(action *model.Action, _ model.ExecuteOptions) (*repb.
 		// uploaded because the action did not run to completion.
 		var toErr *model.TimeoutError
 		if errors.As(err, &toErr) {
+			md.OutputUploadStartTimestamp = timestamppb.Now()
 			if serr := e.saveStdOutErr(toErr.Result); serr != nil {
 				return nil, serr
 			}
+			md.OutputUploadCompletedTimestamp = timestamppb.Now()
+			md.WorkerCompletedTimestamp = timestamppb.Now()
+			attachExecutionMetadata(toErr.Result, md)
 			return nil, toErr
 		}
 		return nil, fmt.Errorf("failed to execute command: %w", err)
 	}
 
 	// Save stdout and stderr to the CAS and update their digests in the action result.
+	md.OutputUploadStartTimestamp = timestamppb.Now()
 	if err := e.saveStdOutErr(actionResult); err != nil {
 		return nil, err
 	}
@@ -225,6 +259,7 @@ func (e *Executor) Execute(action *model.Action, _ model.ExecuteOptions) (*repb.
 	if err := sb.UploadOutputs(action, actionResult); err != nil {
 		return nil, fmt.Errorf("failed to upload outputs: %w", err)
 	}
+	md.OutputUploadCompletedTimestamp = timestamppb.Now()
 
 	// Attach observed input paths to the action result as auxiliary metadata.
 	if recorder != nil {
@@ -233,7 +268,18 @@ func (e *Executor) Execute(action *model.Action, _ model.ExecuteOptions) (*repb.
 		}
 	}
 
+	md.WorkerCompletedTimestamp = timestamppb.Now()
+	attachExecutionMetadata(actionResult, md)
 	return actionResult, nil
+}
+
+// attachExecutionMetadata installs md on ar, preserving any AuxiliaryMetadata
+// that earlier steps (e.g. attachObservedInputs) may have written.
+func attachExecutionMetadata(ar *repb.ActionResult, md *repb.ExecutedActionMetadata) {
+	if ar.ExecutionMetadata != nil {
+		md.AuxiliaryMetadata = ar.ExecutionMetadata.AuxiliaryMetadata
+	}
+	ar.ExecutionMetadata = md
 }
 
 // saveStdOutErr saves stdout and stderr to the CAS and returns the updated action result.

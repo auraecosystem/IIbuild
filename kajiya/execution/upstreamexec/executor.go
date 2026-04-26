@@ -231,10 +231,12 @@ func (e *Executor) uploadClaimed(ctx context.Context, newBlobs map[digest.Digest
 // executeAndWait submits an Execute request and drains the operation stream
 // until the final Done operation arrives, then unwraps the ExecuteResponse.
 //
-// We deliberately do not implement WaitExecution-based reconnect here — if
-// the stream breaks mid-execution, the action fails and the client retries.
-// Adding reconnect logic is a follow-up; keeping the protocol surface small
-// is the v1 priority.
+// This is the *upstream-facing* side of the proxy: if the gRPC stream to the
+// upstream RBE breaks mid-action, we currently surface the error and let
+// our caller retry the whole Execute. We do not implement WaitExecution
+// against the upstream to recover the in-flight operation. (Kajiya's own
+// service does implement WaitExecution for *its* clients — see
+// execution.Service.WaitExecution. The two concerns are independent.)
 func (e *Executor) executeAndWait(ctx context.Context, actionDigest *repb.Digest, skipCacheLookup bool) (*repb.ActionResult, error) {
 	// Wrap ctx with a cancel so we can tear the stream down deterministically
 	// after the result is in hand. drainStream uses this to preempt the

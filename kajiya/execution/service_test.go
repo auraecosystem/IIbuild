@@ -1,0 +1,282 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package execution
+
+import (
+	"context"
+	"errors"
+	"io"
+	"net"
+	"path/filepath"
+	"testing"
+	"time"
+
+	"cloud.google.com/go/longrunning/autogen/longrunningpb"
+	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/credentials/insecure"
+	"google.golang.org/grpc/status"
+	"google.golang.org/grpc/test/bufconn"
+	"google.golang.org/protobuf/proto"
+
+	"go.chromium.org/build/kajiya/blobstore"
+	"go.chromium.org/build/kajiya/digest"
+	"go.chromium.org/build/kajiya/execution/model"
+)
+
+const testBufSize = 4 * 1024 * 1024
+
+// opStream abstracts over both Execute and WaitExecution client streams,
+// which differ only in their generated type but share the Recv signature
+// the tests need.
+type opStream interface {
+	Recv() (*longrunningpb.Operation, error)
+}
+
+// TestExecuteCancelThenWaitExecution exercises Siso's reconnect pattern:
+// the client opens an Execute stream, captures the operation name from
+// the first response, cancels the stream, then attaches via WaitExecution
+// using the same name. The action must continue to run across the gap
+// and the WaitExecution stream must deliver the final ExecuteResponse.
+func TestExecuteCancelThenWaitExecution(t *testing.T) {
+	exec := newControlledExecutor()
+	client, cas := startTestService(t, exec)
+	actionDigest := putTrivialAction(t, cas)
+
+	// First Execute stream: capture the operation name from the first
+	// response, then cancel before the executor unblocks.
+	execCtx, execCancel := context.WithCancel(context.Background())
+	stream1, err := client.Execute(execCtx, &repb.ExecuteRequest{
+		ActionDigest:    actionDigest.ToProto(),
+		SkipCacheLookup: true,
+	})
+	if err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+	op, err := stream1.Recv()
+	if err != nil {
+		t.Fatalf("first Recv: %v", err)
+	}
+	opName := op.GetName()
+	if opName == "" {
+		t.Fatalf("first response had empty operation name")
+	}
+	execCancel()
+
+	// Drain stream1 until it errors. We just need to let gRPC observe
+	// the cancellation; the responses we may or may not see don't matter.
+	for {
+		if _, err := stream1.Recv(); err != nil {
+			break
+		}
+	}
+
+	// Reconnect via WaitExecution with the captured name. The executor is
+	// still blocked, so the worker has not yet completed.
+	waitStream, err := client.WaitExecution(context.Background(), &repb.WaitExecutionRequest{Name: opName})
+	if err != nil {
+		t.Fatalf("WaitExecution: %v", err)
+	}
+
+	// Let the worker proceed and confirm the WaitExecution stream
+	// receives a Done operation carrying our test ActionResult.
+	exec.releaseOnce(&repb.ActionResult{ExitCode: 42, StdoutRaw: []byte("hello")})
+
+	final := drainToDone(t, waitStream)
+	if final.GetName() != opName {
+		t.Errorf("final op name = %q, want %q", final.GetName(), opName)
+	}
+	resp := unwrapResponse(t, final)
+	if resp.Result.ExitCode != 42 || string(resp.Result.StdoutRaw) != "hello" {
+		t.Errorf("ActionResult = %+v, want ExitCode=42 StdoutRaw=\"hello\"", resp.Result)
+	}
+}
+
+// TestWaitExecutionUnknownReturnsNotFound: WaitExecution against a name
+// that was never seen (or whose TTL expired) must return NotFound so that
+// the client knows to fall back to a fresh Execute.
+func TestWaitExecutionUnknownReturnsNotFound(t *testing.T) {
+	exec := newControlledExecutor()
+	client, _ := startTestService(t, exec)
+
+	stream, err := client.WaitExecution(context.Background(), &repb.WaitExecutionRequest{
+		Name: "operations/does-not-exist",
+	})
+	if err != nil {
+		t.Fatalf("WaitExecution: %v", err)
+	}
+	_, err = stream.Recv()
+	if status.Code(err) != codes.NotFound {
+		t.Fatalf("Recv err = %v, want NotFound", err)
+	}
+}
+
+// TestWaitExecutionConcurrent: a WaitExecution caller that joins while the
+// original Execute stream is still alive must observe the same final
+// result, independently of the original caller.
+func TestWaitExecutionConcurrent(t *testing.T) {
+	exec := newControlledExecutor()
+	client, cas := startTestService(t, exec)
+	actionDigest := putTrivialAction(t, cas)
+
+	stream1, err := client.Execute(context.Background(), &repb.ExecuteRequest{
+		ActionDigest:    actionDigest.ToProto(),
+		SkipCacheLookup: true,
+	})
+	if err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+	op, err := stream1.Recv()
+	if err != nil {
+		t.Fatalf("first Recv: %v", err)
+	}
+	opName := op.GetName()
+
+	stream2, err := client.WaitExecution(context.Background(), &repb.WaitExecutionRequest{Name: opName})
+	if err != nil {
+		t.Fatalf("WaitExecution: %v", err)
+	}
+
+	exec.releaseOnce(&repb.ActionResult{ExitCode: 7})
+
+	final1 := drainToDone(t, stream1)
+	final2 := drainToDone(t, stream2)
+
+	r1 := unwrapResponse(t, final1)
+	r2 := unwrapResponse(t, final2)
+	if r1.Result.ExitCode != 7 || r2.Result.ExitCode != 7 {
+		t.Errorf("exit codes: stream1=%d stream2=%d, want both 7", r1.Result.ExitCode, r2.Result.ExitCode)
+	}
+}
+
+// startTestService spins up an in-memory gRPC server hosting an Execution
+// service backed by exec, plus a client connection to it. The service
+// runs without an action cache so test actions don't accidentally
+// short-circuit through CACHE_CHECK on a re-run.
+func startTestService(t *testing.T, exec *controlledExecutor) (repb.ExecutionClient, *blobstore.ContentAddressableStorage) {
+	t.Helper()
+	ctx, cancel := context.WithCancel(context.Background())
+	t.Cleanup(cancel)
+
+	cas, err := blobstore.New(ctx, filepath.Join(t.TempDir(), "cas"), true)
+	if err != nil {
+		t.Fatalf("create CAS: %v", err)
+	}
+
+	lis := bufconn.Listen(testBufSize)
+	srv := grpc.NewServer()
+	if err := Register(ctx, srv, exec, nil, cas); err != nil {
+		t.Fatalf("register service: %v", err)
+	}
+	go func() { _ = srv.Serve(lis) }()
+	t.Cleanup(func() { srv.Stop(); _ = lis.Close() })
+
+	conn, err := grpc.NewClient("passthrough://bufnet",
+		grpc.WithContextDialer(func(context.Context, string) (net.Conn, error) {
+			return lis.Dial()
+		}),
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+	)
+	if err != nil {
+		t.Fatalf("dial bufconn: %v", err)
+	}
+	t.Cleanup(func() { _ = conn.Close() })
+
+	return repb.NewExecutionClient(conn), cas
+}
+
+// controlledExecutor is an ExecutorInterface whose Execute call blocks
+// until the test pushes a result into releases. Each test only triggers
+// one execution, so single-shot is sufficient.
+type controlledExecutor struct {
+	releases chan execResult
+}
+
+type execResult struct {
+	ar  *repb.ActionResult
+	err error
+}
+
+func newControlledExecutor() *controlledExecutor {
+	return &controlledExecutor{releases: make(chan execResult, 1)}
+}
+
+func (c *controlledExecutor) Execute(_ *model.Action, _ model.ExecuteOptions) (*repb.ActionResult, error) {
+	r, ok := <-c.releases
+	if !ok {
+		return nil, errors.New("controlledExecutor: releases channel closed")
+	}
+	return r.ar, r.err
+}
+
+func (c *controlledExecutor) releaseOnce(ar *repb.ActionResult) {
+	c.releases <- execResult{ar: ar}
+}
+
+// putTrivialAction uploads the smallest valid Action that LoadAction will
+// accept: empty input root, a no-op command with no output paths.
+func putTrivialAction(t *testing.T, cas *blobstore.ContentAddressableStorage) digest.Digest {
+	t.Helper()
+	put := func(m proto.Message) *repb.Digest {
+		t.Helper()
+		b, err := proto.Marshal(m)
+		if err != nil {
+			t.Fatalf("marshal: %v", err)
+		}
+		d, err := cas.Put(b)
+		if err != nil {
+			t.Fatalf("put: %v", err)
+		}
+		return d.ToProto()
+	}
+	rootDigest := put(&repb.Directory{})
+	cmdDigest := put(&repb.Command{Arguments: []string{"/bin/true"}})
+	actionPb := put(&repb.Action{CommandDigest: cmdDigest, InputRootDigest: rootDigest})
+	d, err := digest.NewFromProto(actionPb)
+	if err != nil {
+		t.Fatalf("parse action digest: %v", err)
+	}
+	return d
+}
+
+// drainToDone reads from stream until it sees a Done operation, returning
+// it. Fails the test on timeout, unexpected EOF, or non-EOF errors.
+func drainToDone(t *testing.T, stream opStream) *longrunningpb.Operation {
+	t.Helper()
+	deadline := time.Now().Add(5 * time.Second)
+	for {
+		if time.Now().After(deadline) {
+			t.Fatalf("drainToDone: timed out waiting for Done op")
+		}
+		op, err := stream.Recv()
+		if err == io.EOF {
+			t.Fatalf("drainToDone: stream ended without Done op")
+		}
+		if err != nil {
+			t.Fatalf("drainToDone: Recv: %v", err)
+		}
+		if op.GetDone() {
+			return op
+		}
+	}
+}
+
+// unwrapResponse extracts the ExecuteResponse from a Done Operation.
+func unwrapResponse(t *testing.T, op *longrunningpb.Operation) *repb.ExecuteResponse {
+	t.Helper()
+	respAny := op.GetResponse()
+	if respAny == nil {
+		t.Fatalf("Done op missing Response (error=%v)", op.GetError())
+	}
+	var resp repb.ExecuteResponse
+	if err := proto.Unmarshal(respAny.Value, &resp); err != nil {
+		t.Fatalf("unmarshal ExecuteResponse: %v", err)
+	}
+	if resp.Result == nil {
+		t.Fatalf("ExecuteResponse missing Result")
+	}
+	return &resp
+}

@@ -70,8 +70,17 @@ references are accurate as of the commit that added this file.
 
 ## Smaller / niche gaps
 
-- [ ] `InputRootAbsolutePath` — TODO at
-  `execution/localexec/executor.go:263`.
+- [x] `InputRootAbsolutePath`. Done. REAPI v2 has no `Command` field for
+  this; following RBE convention, the path is read from the
+  `InputRootAbsolutePath` Platform property. `LoadAction` validates that
+  the value is an absolute, clean path with exactly one entry; the new
+  `Action.EffectiveInputRootAbsolutePath()` helper falls back to `/mnt`
+  when unset. `sandbox.Prepare` (Files bindmount, OverlayFS overlay
+  mount, NestedOverlayFS per-dir overlay mounts) and
+  `executor.buildNsjailArgs` (cwd / HOME) all now use the effective path
+  so a client that bakes absolute paths into its tools can pin where
+  inputs land. Default-platform actions still mount at `/mnt` exactly as
+  before.
 - [ ] `CaptureWholeTree` (empty output path `""`) is rejected at action
   load time, `execution/model/action.go:225-227`.
 - [x] Read `Command.output_directory_format`. Done. The model parses

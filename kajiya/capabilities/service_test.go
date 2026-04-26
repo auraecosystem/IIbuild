@@ -123,7 +123,8 @@ func TestGetCapabilities(t *testing.T) {
 					},
 				},
 			},
-			DigestFunctions: []repb.DigestFunction_Value{repb.DigestFunction_SHA256},
+			DigestFunctions:         []repb.DigestFunction_Value{repb.DigestFunction_SHA256},
+			SupportedNodeProperties: []string{"MTime", "UnixMode"},
 		},
 	}
 

@@ -5,13 +5,13 @@ references are accurate as of the commit that added this file.
 
 ## Correctness gaps (fix first)
 
-- [ ] **Enforce `Action.timeout`.** Parsed into `ka.Timeout` at
-  `execution/model/action.go:127-132` but never applied.
-  `executeCommand` (`execution/localexec/executor.go:336-396`) calls
-  `c.Run()` with no deadline, so a runaway action pins an executor slot
-  forever. Use `exec.CommandContext` with a timeout derived from
-  `action.Timeout` (falling back to a server-level default when zero) and
-  return `DeadlineExceeded` in the ActionResult.
+- [x] **Enforce `Action.timeout`.** Done. `executeCommand` runs the
+  process under `exec.CommandContext` with the effective timeout
+  (`Action.timeout`, falling back to the executor's default — currently
+  the `--default_action_timeout` flag, 15m). On timeout the executor
+  returns `*model.TimeoutError` with the partial stdout/stderr, and
+  `execution.Service` surfaces it as a Done operation whose
+  `ExecuteResponse.Status` is `DEADLINE_EXCEEDED`.
 - [ ] **Verify output blobs are in CAS in `UpdateActionResult`.** Explicit
   TODO at `actioncache/service.go:144`. Today a client can install a
   cache entry pointing at digests that don't exist.

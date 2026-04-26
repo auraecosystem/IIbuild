@@ -16,6 +16,7 @@ import (
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/durationpb"
+	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"go.chromium.org/build/kajiya/blobstore"
 	"go.chromium.org/build/kajiya/digest"
@@ -166,6 +167,131 @@ func TestNewRejectsNonPositiveDefaultTimeout(t *testing.T) {
 			t.Errorf("localexec.New(defaultTimeout=%s) succeeded; want error", d)
 		}
 	}
+}
+
+// TestExecutePopulatesTimingMetadata runs a trivial action and asserts that
+// the result's ExecutedActionMetadata is filled in with a non-empty worker
+// name, the queued_timestamp the caller passed in, and a plausibly-ordered
+// chain of phase timestamps. This is what BES timing dashboards consume.
+func TestExecutePopulatesTimingMetadata(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("localexec.New requires nsjail (Linux-only)")
+	}
+	if _, err := exec.LookPath("nsjail"); err != nil {
+		t.Skip("nsjail not in PATH")
+	}
+	if _, err := exec.LookPath("docker"); err != nil {
+		t.Skip("docker not in PATH (image repository requires it)")
+	}
+
+	ctx := t.Context()
+	baseDir := t.TempDir()
+
+	cas, err := blobstore.New(ctx, filepath.Join(baseDir, "cas"))
+	if err != nil {
+		t.Fatalf("create CAS: %v", err)
+	}
+
+	executor, err := localexec.New(filepath.Join(baseDir, "exec"), cas, localexec.OverlayFS, true, false, time.Minute)
+	if err != nil {
+		t.Fatalf("create executor: %v", err)
+	}
+	t.Cleanup(func() { _ = executor.Close() })
+
+	// /bin/true exits immediately with code 0; perfect for asserting on
+	// metadata without dragging in test fixtures.
+	actionDigest := putTrueAction(t, cas)
+	action, err := model.LoadAction(actionDigest, cas)
+	if err != nil {
+		t.Fatalf("load action: %v", err)
+	}
+
+	queuedAt := time.Now()
+	ar, err := executor.Execute(action, model.ExecuteOptions{QueuedTimestamp: queuedAt})
+	if err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+	if ar.ExitCode != 0 {
+		t.Fatalf("ExitCode = %d, want 0", ar.ExitCode)
+	}
+
+	md := ar.ExecutionMetadata
+	if md == nil {
+		t.Fatal("ExecutionMetadata is nil")
+	}
+	if md.Worker == "" {
+		t.Error("Worker is empty; want a non-empty worker identifier")
+	}
+
+	// queued_timestamp should round-trip what the caller supplied.
+	if md.QueuedTimestamp == nil {
+		t.Fatal("QueuedTimestamp is nil")
+	}
+	if got, want := md.QueuedTimestamp.AsTime(), queuedAt; !got.Equal(want) {
+		t.Errorf("QueuedTimestamp = %s, want %s", got, want)
+	}
+
+	// All phase boundaries must be set and weakly monotonically increasing.
+	stamps := []struct {
+		name string
+		t    time.Time
+	}{
+		{"queued", md.QueuedTimestamp.AsTime()},
+		{"worker_start", asTime(t, md.WorkerStartTimestamp)},
+		{"input_fetch_start", asTime(t, md.InputFetchStartTimestamp)},
+		{"input_fetch_completed", asTime(t, md.InputFetchCompletedTimestamp)},
+		{"execution_start", asTime(t, md.ExecutionStartTimestamp)},
+		{"execution_completed", asTime(t, md.ExecutionCompletedTimestamp)},
+		{"output_upload_start", asTime(t, md.OutputUploadStartTimestamp)},
+		{"output_upload_completed", asTime(t, md.OutputUploadCompletedTimestamp)},
+		{"worker_completed", asTime(t, md.WorkerCompletedTimestamp)},
+	}
+	for i := 1; i < len(stamps); i++ {
+		prev, cur := stamps[i-1], stamps[i]
+		if cur.t.Before(prev.t) {
+			t.Errorf("%s (%s) is before %s (%s)", cur.name, cur.t, prev.name, prev.t)
+		}
+	}
+}
+
+// asTime fails the test if ts is nil; otherwise returns ts.AsTime().
+func asTime(t *testing.T, ts *timestamppb.Timestamp) time.Time {
+	t.Helper()
+	if ts == nil {
+		t.Fatal("timestamp is nil")
+	}
+	return ts.AsTime()
+}
+
+// putTrueAction stores a self-contained Action that runs `/bin/true` (exits
+// immediately with status 0) with no inputs or outputs. Returns the action
+// digest.
+func putTrueAction(t *testing.T, cas *blobstore.ContentAddressableStorage) digest.Digest {
+	t.Helper()
+	put := func(m proto.Message) *repb.Digest {
+		t.Helper()
+		b, err := proto.Marshal(m)
+		if err != nil {
+			t.Fatalf("marshal: %v", err)
+		}
+		d, err := cas.Put(b)
+		if err != nil {
+			t.Fatalf("put: %v", err)
+		}
+		return d.ToProto()
+	}
+
+	rootDigest := put(&repb.Directory{})
+	cmdDigest := put(&repb.Command{Arguments: []string{"/bin/true"}})
+	actionPb := put(&repb.Action{
+		CommandDigest:   cmdDigest,
+		InputRootDigest: rootDigest,
+	})
+	d, err := digest.NewFromProto(actionPb)
+	if err != nil {
+		t.Fatalf("parse action digest: %v", err)
+	}
+	return d
 }
 
 // putSleepAction stores a self-contained Action that runs `/bin/sleep <n>`

@@ -110,6 +110,13 @@ type ExecuteOptions struct {
 	// them; proxy executors must forward it upstream so the upstream's own
 	// ActionCache is bypassed when the caller asked for fresh execution.
 	SkipCacheLookup bool
+
+	// QueuedTimestamp is when the surrounding service moved the action to
+	// the QUEUED stage. Local executors record it as
+	// ExecutedActionMetadata.queued_timestamp so BES timing dashboards see
+	// queue-wait time. Zero value means "not provided" — executors leave
+	// the field unset on the result.
+	QueuedTimestamp time.Time
 }
 
 // Action contains all the information needed to execute an action.

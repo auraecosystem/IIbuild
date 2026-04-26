@@ -16,11 +16,14 @@ references are accurate as of the commit that added this file.
   `UpdateActionResult` now reuses `ActionCache.referencedBlobs` to refuse
   any cache entry whose `OutputFile` digests, `stdout_digest`,
   `stderr_digest`, or `OutputDirectory.{tree_digest,root_directory_digest}`
-  aren't already in the CAS. The `RootDirectoryDigest` walk is transitive
-  (`FlattenDirectory` + nested file digests). The `TreeDigest` check is
-  still shallow (verifies the Tree blob itself but not the file digests
-  inlined inside) — matches the existing startup-validation behaviour;
-  tightening this is left for a follow-up.
+  aren't already in the CAS. Both directory shapes are validated
+  transitively: `RootDirectoryDigest` via `FlattenDirectory` plus every
+  nested file digest, `TreeDigest` by fetching the Tree blob and
+  verifying every File digest inlined in `tree.Root` and `tree.Children`.
+  Structural validity of the Tree (every `DirectoryNode` reference
+  pointing at a Directory present in `tree.Children`) remains the
+  producer's responsibility; that's a proto-shape check, not a
+  CAS-presence one.
 - [x] **Paginate `GetTree`.** Done. `GetTree` now streams the flattened
   directory list back in chunks, each capped at ~3 MiB of serialized
   `Directory` payload (well below the 4 MiB gRPC default). The

@@ -101,6 +101,39 @@ func TestUpdateActionResult_HappyPath(t *testing.T) {
 	}
 }
 
+// TestUpdateActionResult_TreeWithPresentFiles verifies the happy path of the
+// transitive Tree validation: when every file digest inlined in the Tree blob
+// is also in the CAS, UpdateActionResult accepts the entry.
+func TestUpdateActionResult_TreeWithPresentFiles(t *testing.T) {
+	svc, cas := newServiceForTest(t)
+	actionDigest := putAction(t, cas)
+
+	rootFileDigest := putBytes(t, cas, []byte("root file"))
+	childFileDigest := putBytes(t, cas, []byte("child file"))
+	tree := &repb.Tree{
+		Root: &repb.Directory{
+			Files: []*repb.FileNode{{Name: "root.txt", Digest: rootFileDigest}},
+		},
+		Children: []*repb.Directory{{
+			Files: []*repb.FileNode{{Name: "child.txt", Digest: childFileDigest}},
+		}},
+	}
+	treeDigest := putBlob(t, cas, tree)
+
+	ar := &repb.ActionResult{
+		OutputDirectories: []*repb.OutputDirectory{{
+			Path:       "out",
+			TreeDigest: treeDigest,
+		}},
+	}
+	if _, err := svc.UpdateActionResult(context.Background(), &repb.UpdateActionResultRequest{
+		ActionDigest: actionDigest,
+		ActionResult: ar,
+	}); err != nil {
+		t.Fatalf("UpdateActionResult: %v", err)
+	}
+}
+
 func TestUpdateActionResult_RejectsMissingBlobs(t *testing.T) {
 	tests := []struct {
 		name    string
@@ -153,6 +186,46 @@ func TestUpdateActionResult_RejectsMissingBlobs(t *testing.T) {
 				ar.OutputDirectories = []*repb.OutputDirectory{{
 					Path:                "out",
 					RootDirectoryDigest: rootDigest,
+				}}
+			},
+		},
+		{
+			name: "missing file inlined inside Tree.Root",
+			mutate: func(t *testing.T, cas *blobstore.ContentAddressableStorage, ar *repb.ActionResult) {
+				// The Tree blob is in the CAS, but the file digest it
+				// references inline is not — the old shallow check would
+				// have accepted this.
+				tree := &repb.Tree{
+					Root: &repb.Directory{
+						Files: []*repb.FileNode{{
+							Name:   "missing.txt",
+							Digest: fakeDigest(),
+						}},
+					},
+				}
+				treeDigest := putBlob(t, cas, tree)
+				ar.OutputDirectories = []*repb.OutputDirectory{{
+					Path:       "out",
+					TreeDigest: treeDigest,
+				}}
+			},
+		},
+		{
+			name: "missing file inlined inside Tree.Children",
+			mutate: func(t *testing.T, cas *blobstore.ContentAddressableStorage, ar *repb.ActionResult) {
+				tree := &repb.Tree{
+					Root: &repb.Directory{},
+					Children: []*repb.Directory{{
+						Files: []*repb.FileNode{{
+							Name:   "missing.txt",
+							Digest: fakeDigest(),
+						}},
+					}},
+				}
+				treeDigest := putBlob(t, cas, tree)
+				ar.OutputDirectories = []*repb.OutputDirectory{{
+					Path:       "out",
+					TreeDigest: treeDigest,
 				}}
 			},
 		},

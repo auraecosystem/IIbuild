@@ -167,11 +167,15 @@ func (c *ActionCache) validateAction(d digest.Digest) ([]digest.Digest, error) {
 // returns a *blobstore.MissingBlobsError so callers can map the failure to a
 // protocol-appropriate status code (e.g. NOT_FOUND).
 //
-// The check is shallow for OutputDirectory.TreeDigest: we verify the Tree
-// blob itself is present but do not deserialise it to validate the file
-// digests inlined inside. For OutputDirectory.RootDirectoryDigest we walk
-// transitively via FlattenDirectory and verify every nested Directory and
-// file digest.
+// Both OutputDirectory shapes are validated transitively. For
+// RootDirectoryDigest we walk via FlattenDirectory and verify every nested
+// Directory + file digest. For TreeDigest we fetch the Tree blob, then
+// verify every File digest inlined inside tree.Root and tree.Children
+// (the Directory protos themselves don't need separate CAS entries because
+// the Tree blob carries them inline; structural validity — every
+// DirectoryNode in tree.Root/Children pointing to a Directory that's
+// actually present in tree.Children — is the producer's responsibility,
+// not a CAS-presence question).
 func (c *ActionCache) referencedBlobs(ar *repb.ActionResult) ([]digest.Digest, error) {
 	blobs := make([]digest.Digest, 0, len(ar.OutputFiles)+2)
 
@@ -214,6 +218,28 @@ func (c *ActionCache) referencedBlobs(ar *repb.ActionResult) ([]digest.Digest, e
 		if dir.TreeDigest != nil {
 			if err := addBlob(dir.TreeDigest); err != nil {
 				return nil, err
+			}
+			treeDigest, err := digest.NewFromProto(dir.TreeDigest)
+			if err != nil {
+				return nil, fmt.Errorf("invalid tree digest: %w", err)
+			}
+			tree, err := c.cas.Tree(treeDigest)
+			if err != nil {
+				return nil, err
+			}
+			// Walk every File digest inlined in the Tree's root and
+			// children directories: a missing file would only surface
+			// later when a client tried to fetch it via ByteStream.
+			inlineDirs := append([]*repb.Directory{tree.Root}, tree.Children...)
+			for _, d := range inlineDirs {
+				if d == nil {
+					continue
+				}
+				for _, file := range d.Files {
+					if err := addBlob(file.Digest); err != nil {
+						return nil, err
+					}
+				}
 			}
 			hadAnyRef = true
 		}

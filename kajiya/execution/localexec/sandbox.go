@@ -67,10 +67,9 @@ type Sandbox struct {
 	overlayWorkDir  string
 	extraNsjailArgs []string
 
-	// FuseFS-specific fields.
-	fuseRoot       *CASRoot
-	fuseMountpoint string
-	fuseSandboxID  string
+	// FuseFS-specific machinery. Nil for non-FUSE strategies.
+	fuse          *fuseBackend
+	fuseSandboxID string
 
 	// Input tracing recorder. When non-nil, file opens through the FUSE
 	// layer are recorded for reporting as auxiliary metadata.
@@ -126,8 +125,8 @@ func (sb *Sandbox) Prepare(action *model.Action) (err error) {
 		// entire directory tree as virtual inodes backed by CAS -- no files
 		// are materialized on disk.
 		sb.fuseSandboxID = filepath.Base(sb.sandboxDir)
-		sb.overlayLowerDir, err = sb.fuseRoot.RegisterSandbox(
-			sb.fuseSandboxID, action.InputTrie, sb.cas, sb.fuseMountpoint, sb.recorder)
+		sb.overlayLowerDir, err = sb.fuse.RegisterSandbox(
+			sb.fuseSandboxID, action.InputTrie, sb.cas, sb.recorder)
 		if err != nil {
 			return fmt.Errorf("failed to register sandbox with FUSE: %w", err)
 		}

@@ -18,7 +18,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/hanwen/go-fuse/v2/fuse"
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
@@ -52,10 +51,10 @@ type Executor struct {
 	// hostname can't be resolved or is empty.
 	workerName string
 
-	// FuseFS-specific fields. Only set when sandboxStrategy == FuseFS.
-	fuseRoot       *CASRoot
-	fuseServer     *fuse.Server
-	fuseMountpoint string
+	// FuseFS-specific machinery. Only set when sandboxStrategy == FuseFS.
+	// Lifecycle (mount + register/unregister + unmount) is owned entirely
+	// by this struct so non-FUSE strategies can leave it nil.
+	fuse *fuseBackend
 }
 
 // New creates a new Executor.
@@ -121,28 +120,18 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		}
 	}
 
-	// Mount the CAS-backed FUSE filesystem. It's only used for the FuseFS strategy.
-	var fuseRoot *CASRoot
-	var fuseServer *fuse.Server
+	// Mount the CAS-backed FUSE filesystem. Only the FuseFS strategy uses
+	// it; other strategies clean up any leftover mount/mountpoint from a
+	// previous FuseFS run so it doesn't accumulate.
 	fuseMountpoint := filepath.Join(baseDir, "fuse")
+	var fuseBE *fuseBackend
 	if sb == FuseFS {
-		if err := os.Mkdir(fuseMountpoint, 0755); err != nil && !errors.Is(err, fs.ErrExist) {
-			return nil, fmt.Errorf("failed to create FUSE mountpoint: %w", err)
-		}
-		// Try to unmount a stale FUSE mount from a previous run that may have
-		// crashed without cleaning up.
-		_ = exec.Command("fusermount3", "-u", fuseMountpoint).Run()
-		fuseRoot, fuseServer, err = MountCASFS(fuseMountpoint)
+		fuseBE, err = newFuseBackend(fuseMountpoint)
 		if err != nil {
-			return nil, fmt.Errorf("failed to mount CAS FUSE filesystem: %w", err)
+			return nil, err
 		}
-		slog.Info("CAS FUSE filesystem mounted", "mountpoint", fuseMountpoint)
 	} else {
-		// Try to unmount and clean up the FUSE mountpoint if it exists.
-		_ = exec.Command("fusermount3", "-u", fuseMountpoint).Run()
-		if err := os.Remove(fuseMountpoint); err != nil && !errors.Is(err, fs.ErrNotExist) {
-			slog.Warn("failed to remove FUSE mountpoint", "error", err)
-		}
+		cleanFuseMountpoint(fuseMountpoint)
 	}
 
 	// Try to find nsjail in the PATH.
@@ -175,22 +164,13 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		allowHostFS:     allowHostFS,
 		defaultTimeout:  defaultTimeout,
 		workerName:      hostname,
-		fuseRoot:        fuseRoot,
-		fuseServer:      fuseServer,
-		fuseMountpoint:  fuseMountpoint,
+		fuse:            fuseBE,
 	}, nil
 }
 
 // Close cleans up resources held by the Executor. Must be called on shutdown.
 func (e *Executor) Close() error {
-	if e.fuseServer != nil {
-		e.fuseRoot.Close()
-		if err := e.fuseServer.Unmount(); err != nil {
-			return fmt.Errorf("failed to unmount CAS FUSE filesystem: %w", err)
-		}
-		slog.Info("CAS FUSE filesystem unmounted")
-	}
-	return nil
+	return e.fuse.Close()
 }
 
 // Execute executes the given action and returns the result. The opts
@@ -220,8 +200,8 @@ func (e *Executor) Execute(action *model.Action, opts model.ExecuteOptions) (*re
 	defer func() {
 		// Deregister the FUSE sandbox before deleting the sandbox directory,
 		// so the kernel doesn't try to access inodes that are being removed.
-		if e.sandboxStrategy == FuseFS {
-			e.fuseRoot.UnregisterSandbox(filepath.Base(sandboxDir))
+		if e.fuse != nil {
+			e.fuse.UnregisterSandbox(filepath.Base(sandboxDir))
 		}
 		deleteSandbox(sandboxDir)
 	}()
@@ -232,13 +212,12 @@ func (e *Executor) Execute(action *model.Action, opts model.ExecuteOptions) (*re
 	}
 
 	sb := &Sandbox{
-		cas:            e.cas,
-		trees:          e.trees,
-		sandboxDir:     sandboxDir,
-		strategy:       e.sandboxStrategy,
-		fuseRoot:       e.fuseRoot,
-		fuseMountpoint: e.fuseMountpoint,
-		recorder:       recorder,
+		cas:        e.cas,
+		trees:      e.trees,
+		sandboxDir: sandboxDir,
+		strategy:   e.sandboxStrategy,
+		fuse:       e.fuse,
+		recorder:   recorder,
 	}
 
 	// Stage the input files and directories into the sandbox.

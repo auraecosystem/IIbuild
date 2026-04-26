@@ -389,62 +389,12 @@ func (sb *Sandbox) UploadOutputs(action *model.Action, actionResult *repb.Action
 					continue
 				}
 
-				// Upload the directory to the CAS.
-				var dirs []*repb.Directory
-				dirs, err = sb.buildMerkleTree(fullPath)
+				var od *repb.OutputDirectory
+				od, err = sb.uploadOutputDirectory(fullPath, pathFromWorkDir, action.OutputDirectoryFormat)
 				if err != nil {
 					return true
 				}
-
-				// Store each Directory proto individually in the CAS so the
-				// local action cache validation (which walks Directory blobs
-				// from RootDirectoryDigest, not Tree blobs) can verify
-				// references later. dirs[0] is the root by construction.
-				var rootDigest digest.Digest
-				for i, dir := range dirs {
-					var dirBytes []byte
-					dirBytes, err = proto.Marshal(dir)
-					if err != nil {
-						return true
-					}
-					var dd digest.Digest
-					dd, err = sb.cas.Put(dirBytes)
-					if err != nil {
-						return true
-					}
-					if i == 0 {
-						rootDigest = dd
-					}
-				}
-
-				// Also store the Tree proto: REAPI clients (e.g. Bazel) read
-				// outputs via TreeDigest; we keep that field populated for
-				// compatibility.
-				tree := repb.Tree{
-					Root: dirs[0],
-				}
-				if len(dirs) > 1 {
-					tree.Children = dirs[1:]
-				}
-
-				var treeBytes []byte
-				treeBytes, err = proto.Marshal(&tree)
-				if err != nil {
-					return true
-				}
-
-				var d digest.Digest
-				d, err = sb.cas.Put(treeBytes)
-				if err != nil {
-					return true
-				}
-
-				actionResult.OutputDirectories = append(actionResult.OutputDirectories, &repb.OutputDirectory{
-					Path:                  pathFromWorkDir,
-					TreeDigest:            d.ToProto(),
-					RootDirectoryDigest:   rootDigest.ToProto(),
-					IsTopologicallySorted: false,
-				})
+				actionResult.OutputDirectories = append(actionResult.OutputDirectories, od)
 			} else if lfi.Mode().IsRegular() {
 				if outputPath.Type == model.Directory {
 					violations = append(violations, &errpb.PreconditionFailure_Violation{
@@ -482,4 +432,68 @@ func (sb *Sandbox) UploadOutputs(action *model.Action, actionResult *repb.Action
 		return false
 	})
 	return err
+}
+
+// uploadOutputDirectory walks an output directory on disk, uploads it to the
+// CAS in the shape requested by the Command, and returns the populated
+// OutputDirectory message:
+//
+//   - TREE_ONLY (default): Tree blob only, OutputDirectory.tree_digest set.
+//   - DIRECTORY_ONLY: per-Directory blobs only, OutputDirectory.root_directory_digest set.
+//   - TREE_AND_DIRECTORY: both blob shapes, both digests set.
+//
+// Storing each Directory blob individually (when requested) lets the local
+// action cache validate references transitively from RootDirectoryDigest
+// later; otherwise a TREE_ONLY result is verified shallowly via the Tree
+// blob's presence alone.
+func (sb *Sandbox) uploadOutputDirectory(fullPath, pathFromWorkDir string, format repb.Command_OutputDirectoryFormat) (*repb.OutputDirectory, error) {
+	dirs, err := sb.buildMerkleTree(fullPath)
+	if err != nil {
+		return nil, err
+	}
+
+	wantTree := format != repb.Command_DIRECTORY_ONLY
+	wantRootDir := format != repb.Command_TREE_ONLY
+
+	od := &repb.OutputDirectory{
+		Path:                  pathFromWorkDir,
+		IsTopologicallySorted: false,
+	}
+
+	if wantRootDir {
+		// dirs[0] is the root by construction.
+		var rootDigest digest.Digest
+		for i, dir := range dirs {
+			dirBytes, err := proto.Marshal(dir)
+			if err != nil {
+				return nil, err
+			}
+			dd, err := sb.cas.Put(dirBytes)
+			if err != nil {
+				return nil, err
+			}
+			if i == 0 {
+				rootDigest = dd
+			}
+		}
+		od.RootDirectoryDigest = rootDigest.ToProto()
+	}
+
+	if wantTree {
+		tree := repb.Tree{Root: dirs[0]}
+		if len(dirs) > 1 {
+			tree.Children = dirs[1:]
+		}
+		treeBytes, err := proto.Marshal(&tree)
+		if err != nil {
+			return nil, err
+		}
+		d, err := sb.cas.Put(treeBytes)
+		if err != nil {
+			return nil, err
+		}
+		od.TreeDigest = d.ToProto()
+	}
+
+	return od, nil
 }

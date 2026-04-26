@@ -74,10 +74,14 @@ references are accurate as of the commit that added this file.
   `execution/localexec/executor.go:263`.
 - [ ] `CaptureWholeTree` (empty output path `""`) is rejected at action
   load time, `execution/model/action.go:225-227`.
-- [ ] Read `Command.output_directory_format`. We already populate both
-  `tree_digest` and `root_directory_digest`
-  (`execution/localexec/sandbox.go:445`), but ignore the client's
-  request for a cheaper TREE_ONLY result.
+- [x] Read `Command.output_directory_format`. Done. The model parses
+  the format on the way in and the sandbox emits exactly the digest
+  fields the client asked for: `TREE_ONLY` (the proto default) sets
+  only `tree_digest`, `DIRECTORY_ONLY` sets only
+  `root_directory_digest`, and `TREE_AND_DIRECTORY` sets both. Per-
+  Directory blob uploads only happen when the client actually wants
+  the root-directory digest, saving a round-trip's worth of CAS puts
+  on the default path.
 - [ ] Set `OutputDirectory.is_topologically_sorted` so streaming
   clients can skip full materialisation.
 - [ ] Record `RequestMetadata` fields (`tool_invocation_id`,

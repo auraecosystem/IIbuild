@@ -1,0 +1,100 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+package model_test
+
+import (
+	"context"
+	"path/filepath"
+	"testing"
+
+	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
+
+	"go.chromium.org/build/kajiya/blobstore"
+	"go.chromium.org/build/kajiya/digest"
+	"go.chromium.org/build/kajiya/execution/model"
+)
+
+// putAction stores the given Command/InputRoot pair in the CAS and returns
+// the digest of the corresponding Action proto.
+func putAction(t *testing.T, cas *blobstore.ContentAddressableStorage, cmd *repb.Command) digest.Digest {
+	t.Helper()
+	put := func(m proto.Message) *repb.Digest {
+		t.Helper()
+		b, err := proto.Marshal(m)
+		if err != nil {
+			t.Fatalf("marshal: %v", err)
+		}
+		d, err := cas.Put(b)
+		if err != nil {
+			t.Fatalf("cas.Put: %v", err)
+		}
+		return d.ToProto()
+	}
+	rootDigest := put(&repb.Directory{})
+	cmdDigest := put(cmd)
+	actionDigest := put(&repb.Action{
+		CommandDigest:   cmdDigest,
+		InputRootDigest: rootDigest,
+	})
+	d, err := digest.NewFromProto(actionDigest)
+	if err != nil {
+		t.Fatalf("parse action digest: %v", err)
+	}
+	return d
+}
+
+func TestLoadAction_OutputDirectoryFormat(t *testing.T) {
+	tests := []struct {
+		name string
+		want repb.Command_OutputDirectoryFormat
+	}{
+		{"default tree only", repb.Command_TREE_ONLY},
+		{"directory only", repb.Command_DIRECTORY_ONLY},
+		{"tree and directory", repb.Command_TREE_AND_DIRECTORY},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			cas, err := blobstore.New(context.Background(), filepath.Join(t.TempDir(), "cas"), true)
+			if err != nil {
+				t.Fatalf("blobstore.New: %v", err)
+			}
+			d := putAction(t, cas, &repb.Command{
+				Arguments:             []string{"/bin/true"},
+				OutputDirectoryFormat: tc.want,
+			})
+			a, err := model.LoadAction(d, cas)
+			if err != nil {
+				t.Fatalf("LoadAction: %v", err)
+			}
+			if got := a.OutputDirectoryFormat; got != tc.want {
+				t.Errorf("OutputDirectoryFormat = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestLoadAction_RejectsUnknownOutputDirectoryFormat(t *testing.T) {
+	cas, err := blobstore.New(context.Background(), filepath.Join(t.TempDir(), "cas"), true)
+	if err != nil {
+		t.Fatalf("blobstore.New: %v", err)
+	}
+	d := putAction(t, cas, &repb.Command{
+		Arguments:             []string{"/bin/true"},
+		OutputDirectoryFormat: 99, // not a defined enum value
+	})
+	_, err = model.LoadAction(d, cas)
+	if err == nil {
+		t.Fatal("LoadAction succeeded; want error for unknown format")
+	}
+	// LoadAction returns a plain error today; this test only asserts the
+	// failure mode, not the exact gRPC code, but the surrounding service
+	// would translate it to InvalidArgument.
+	if st, ok := status.FromError(err); ok && st.Code() != codes.Unknown && st.Code() != codes.InvalidArgument {
+		t.Errorf("unexpected status code %v", st.Code())
+	}
+}

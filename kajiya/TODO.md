@@ -21,10 +21,15 @@ references are accurate as of the commit that added this file.
   still shallow (verifies the Tree blob itself but not the file digests
   inlined inside) — matches the existing startup-validation behaviour;
   tightening this is left for a follow-up.
-- [ ] **Paginate `GetTree`.** `blobstore/service.go:736-773` flattens
-  the whole tree and emits a single `GetTreeResponse`, ignoring
-  `page_size` and `page_token`. Large trees will hit gRPC max message
-  size.
+- [x] **Paginate `GetTree`.** Done. `GetTree` now streams the flattened
+  directory list back in chunks, each capped at ~3 MiB of serialized
+  `Directory` payload (well below the 4 MiB gRPC default). The
+  `page_token` is an integer offset into the flattened list, so a
+  client can resume an interrupted stream by re-issuing the RPC with
+  the last `next_page_token` it observed; `page_size` is honoured as a
+  per-response upper bound. Tree flattening still happens up-front,
+  which is fine for trees that fit in memory but a separate concern
+  from message-size limits.
 - [ ] **Populate `ExecutedActionMetadata` timing fields.** Only
   `auxiliary_metadata` is set (`execution/localexec/recorder.go:73`).
   Set `worker`, `queued_timestamp`, `worker_start_timestamp`,

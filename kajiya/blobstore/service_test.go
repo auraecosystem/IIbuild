@@ -23,6 +23,7 @@ import (
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
+	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/kajiya/digest"
 	"go.chromium.org/build/kajiya/server"
@@ -738,5 +739,207 @@ func TestBatchOperationsBlobsLargeBlobs(t *testing.T) {
 	}
 	if got, want := readResp.Responses[0].Data, blobData; !bytes.Equal(got, want) {
 		t.Errorf("Data for blob does not match uploaded data")
+	}
+}
+
+// putDir marshals d, uploads it via BatchUpdateBlobs, and returns its digest.
+func putDir(ctx context.Context, t *testing.T, casClient repb.ContentAddressableStorageClient, d *repb.Directory) *repb.Digest {
+	t.Helper()
+	b, err := proto.Marshal(d)
+	if err != nil {
+		t.Fatalf("Marshal: %v", err)
+	}
+	dg := digest.FromBlob(b).ToProto()
+	resp, err := casClient.BatchUpdateBlobs(ctx, &repb.BatchUpdateBlobsRequest{
+		Requests: []*repb.BatchUpdateBlobsRequest_Request{{Digest: dg, Data: b}},
+	})
+	if err != nil {
+		t.Fatalf("BatchUpdateBlobs: %v", err)
+	}
+	if got, want := resp.Responses[0].Status.Code, int32(codes.OK); got != want {
+		t.Fatalf("BatchUpdateBlobs status = %v, want %v", got, want)
+	}
+	return dg
+}
+
+// buildLinearTree creates a chain of `n` directories where each directory
+// contains a single subdirectory pointing to the next one. The deepest
+// directory is empty. Returns the root digest. FlattenDirectory walks this
+// in BFS order, so the resulting list has length n with the root first.
+func buildLinearTree(ctx context.Context, t *testing.T, casClient repb.ContentAddressableStorageClient, n int) *repb.Digest {
+	t.Helper()
+	if n < 1 {
+		t.Fatalf("n must be >= 1, got %d", n)
+	}
+	cur := putDir(ctx, t, casClient, &repb.Directory{})
+	for i := 1; i < n; i++ {
+		cur = putDir(ctx, t, casClient, &repb.Directory{
+			Directories: []*repb.DirectoryNode{{Name: "child", Digest: cur}},
+		})
+	}
+	return cur
+}
+
+// collectGetTree drains a GetTree stream into a flat list of directories and
+// the per-response next_page_token values.
+func collectGetTree(t *testing.T, stream repb.ContentAddressableStorage_GetTreeClient) ([]*repb.Directory, []string) {
+	t.Helper()
+	var dirs []*repb.Directory
+	var tokens []string
+	for {
+		resp, err := stream.Recv()
+		if errors.Is(err, io.EOF) {
+			return dirs, tokens
+		}
+		if err != nil {
+			t.Fatalf("GetTree.Recv: %v", err)
+		}
+		dirs = append(dirs, resp.Directories...)
+		tokens = append(tokens, resp.NextPageToken)
+	}
+}
+
+// TestGetTree_SingleResponse verifies the simple path: a tiny tree fits
+// in one response with an empty next_page_token.
+func TestGetTree_SingleResponse(t *testing.T) {
+	ctx := t.Context()
+	_, casClient := setupTest(ctx, t, server.Config{})
+
+	root := buildLinearTree(ctx, t, casClient, 3)
+
+	stream, err := casClient.GetTree(ctx, &repb.GetTreeRequest{RootDigest: root})
+	if err != nil {
+		t.Fatalf("GetTree: %v", err)
+	}
+	dirs, tokens := collectGetTree(t, stream)
+	if got, want := len(dirs), 3; got != want {
+		t.Errorf("len(dirs) = %d, want %d", got, want)
+	}
+	if got, want := len(tokens), 1; got != want {
+		t.Fatalf("got %d responses, want %d", got, want)
+	}
+	if tokens[0] != "" {
+		t.Errorf("next_page_token = %q, want empty for the final response", tokens[0])
+	}
+}
+
+// TestGetTree_PageSizeChunks verifies that a small page_size hint forces the
+// stream to be split across multiple responses, that all directories are
+// delivered in BFS order, and that only the final response has an empty
+// next_page_token.
+func TestGetTree_PageSizeChunks(t *testing.T) {
+	ctx := t.Context()
+	_, casClient := setupTest(ctx, t, server.Config{})
+
+	const total = 5
+	root := buildLinearTree(ctx, t, casClient, total)
+
+	stream, err := casClient.GetTree(ctx, &repb.GetTreeRequest{
+		RootDigest: root,
+		PageSize:   2,
+	})
+	if err != nil {
+		t.Fatalf("GetTree: %v", err)
+	}
+	dirs, tokens := collectGetTree(t, stream)
+
+	if got, want := len(dirs), total; got != want {
+		t.Errorf("len(dirs) = %d, want %d", got, want)
+	}
+	// 5 dirs / page size 2 → 3 responses (2, 2, 1).
+	if got, want := len(tokens), 3; got != want {
+		t.Fatalf("got %d responses, want %d (tokens=%v)", got, want, tokens)
+	}
+	if tokens[0] == "" || tokens[1] == "" {
+		t.Errorf("intermediate next_page_tokens are empty: %v", tokens)
+	}
+	if tokens[2] != "" {
+		t.Errorf("final next_page_token = %q, want empty", tokens[2])
+	}
+}
+
+// TestGetTree_ResumeWithPageToken verifies that a client can resume a
+// previously-interrupted GetTree by re-issuing the RPC with the last
+// next_page_token it observed.
+func TestGetTree_ResumeWithPageToken(t *testing.T) {
+	ctx := t.Context()
+	_, casClient := setupTest(ctx, t, server.Config{})
+
+	root := buildLinearTree(ctx, t, casClient, 5)
+
+	// First call: read just the first response, then drop the stream.
+	stream1, err := casClient.GetTree(ctx, &repb.GetTreeRequest{
+		RootDigest: root,
+		PageSize:   2,
+	})
+	if err != nil {
+		t.Fatalf("GetTree: %v", err)
+	}
+	resp1, err := stream1.Recv()
+	if err != nil {
+		t.Fatalf("Recv: %v", err)
+	}
+	if resp1.NextPageToken == "" {
+		t.Fatalf("first response had empty next_page_token; cannot resume")
+	}
+	firstChunk := resp1.Directories
+
+	// Second call: resume with the captured token, drain the rest.
+	stream2, err := casClient.GetTree(ctx, &repb.GetTreeRequest{
+		RootDigest: root,
+		PageSize:   2,
+		PageToken:  resp1.NextPageToken,
+	})
+	if err != nil {
+		t.Fatalf("GetTree (resume): %v", err)
+	}
+	rest, _ := collectGetTree(t, stream2)
+
+	if got, want := len(firstChunk)+len(rest), 5; got != want {
+		t.Errorf("total dirs across both calls = %d, want %d", got, want)
+	}
+}
+
+// TestGetTree_InvalidPageToken verifies that a malformed page_token is
+// rejected with InvalidArgument rather than silently treated as offset 0.
+func TestGetTree_InvalidPageToken(t *testing.T) {
+	ctx := t.Context()
+	_, casClient := setupTest(ctx, t, server.Config{})
+
+	root := buildLinearTree(ctx, t, casClient, 1)
+
+	stream, err := casClient.GetTree(ctx, &repb.GetTreeRequest{
+		RootDigest: root,
+		PageToken:  "not-a-number",
+	})
+	if err != nil {
+		t.Fatalf("GetTree: %v", err)
+	}
+	_, err = stream.Recv()
+	if err == nil {
+		t.Fatalf("Recv succeeded; want error")
+	}
+	if got, want := status.Code(err), codes.InvalidArgument; got != want {
+		t.Errorf("status code = %s, want %s", got, want)
+	}
+}
+
+// TestGetTree_RootMissing verifies NotFound when the requested root digest
+// has not been uploaded.
+func TestGetTree_RootMissing(t *testing.T) {
+	ctx := t.Context()
+	_, casClient := setupTest(ctx, t, server.Config{})
+
+	_, fake := randomBlob(t, 100) // digest only; never uploaded
+	stream, err := casClient.GetTree(ctx, &repb.GetTreeRequest{RootDigest: fake})
+	if err != nil {
+		t.Fatalf("GetTree: %v", err)
+	}
+	_, err = stream.Recv()
+	if err == nil {
+		t.Fatalf("Recv succeeded; want error")
+	}
+	if got, want := status.Code(err), codes.NotFound; got != want {
+		t.Errorf("status code = %s, want %s", got, want)
 	}
 }

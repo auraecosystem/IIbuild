@@ -71,6 +71,7 @@ var (
 	upstreamREAPI          = flag.String("upstream_reapi", "remotebuildexecution.googleapis.com:443", "upstream REAPI endpoint to proxy Execute requests to (used when --upstream_proxy is set)")
 	upstreamInstance       = flag.String("upstream_instance", "projects/rbe-chromium-untrusted/instances/default_instance", "upstream REAPI instance name (used when --upstream_proxy is set)")
 	upstreamInsecure       = flag.Bool("upstream_insecure", false, "skip OAuth2/TLS and dial the upstream over plain gRPC (for tests)")
+	defaultActionTimeout   = flag.Duration("default_action_timeout", 15*time.Minute, "wall-clock timeout applied to actions that don't set Action.timeout (local execution only)")
 
 	sb localexec.SandboxStrategy
 )
@@ -414,7 +415,7 @@ func createServer(ctx context.Context, dataDir string) (*grpc.Server, func(), er
 				"insecure", *upstreamInsecure)
 		} else {
 			execDir := filepath.Join(dataDir, "exec")
-			le, err := localexec.New(execDir, cas, sb, *allowHostFS, *traceInputs)
+			le, err := localexec.New(execDir, cas, sb, *allowHostFS, *traceInputs, *defaultActionTimeout)
 			if err != nil {
 				return nil, cleanup, err
 			}

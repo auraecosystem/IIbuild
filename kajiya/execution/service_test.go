@@ -95,6 +95,52 @@ func TestExecuteCancelThenWaitExecution(t *testing.T) {
 	}
 }
 
+// TestExecuteTimeoutBecomesDeadlineExceeded: when an executor returns a
+// model.TimeoutError, the service must surface it as a *successful*
+// Operation whose ExecuteResponse carries the partial ActionResult and a
+// Status with code DEADLINE_EXCEEDED. REAPI clients distinguish "action
+// timed out" from generic execution failures via this Status field.
+func TestExecuteTimeoutBecomesDeadlineExceeded(t *testing.T) {
+	exec := newControlledExecutor()
+	client, cas := startTestService(t, exec)
+	actionDigest := putTrivialAction(t, cas)
+
+	stream, err := client.Execute(t.Context(), &repb.ExecuteRequest{
+		ActionDigest:    actionDigest.ToProto(),
+		SkipCacheLookup: true,
+	})
+	if err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+
+	partial := &repb.ActionResult{
+		ExitCode:  -1,
+		StdoutRaw: []byte("partial-out"),
+		StderrRaw: []byte("partial-err"),
+	}
+	exec.releaseErr(&model.TimeoutError{
+		Result:  partial,
+		Timeout: 250 * time.Millisecond,
+	})
+
+	final := drainToDone(t, stream)
+	resp := unwrapResponse(t, final)
+
+	if resp.Status == nil {
+		t.Fatalf("ExecuteResponse.Status is nil; want DEADLINE_EXCEEDED")
+	}
+	if got, want := codes.Code(resp.Status.Code), codes.DeadlineExceeded; got != want {
+		t.Errorf("ExecuteResponse.Status.Code = %v, want %v", got, want)
+	}
+	if resp.Result.ExitCode != -1 {
+		t.Errorf("Result.ExitCode = %d, want -1", resp.Result.ExitCode)
+	}
+	if string(resp.Result.StdoutRaw) != "partial-out" || string(resp.Result.StderrRaw) != "partial-err" {
+		t.Errorf("partial output not preserved: stdout=%q stderr=%q",
+			resp.Result.StdoutRaw, resp.Result.StderrRaw)
+	}
+}
+
 // TestWaitExecutionUnknownReturnsNotFound: WaitExecution against a name
 // that was never seen (or whose TTL expired) must return NotFound so that
 // the client knows to fall back to a fresh Execute.
@@ -297,6 +343,10 @@ func (c *controlledExecutor) Execute(_ *model.Action, _ model.ExecuteOptions) (*
 
 func (c *controlledExecutor) releaseOnce(ar *repb.ActionResult) {
 	c.releases <- execResult{ar: ar}
+}
+
+func (c *controlledExecutor) releaseErr(err error) {
+	c.releases <- execResult{err: err}
 }
 
 // putTrivialAction uploads the smallest valid Action that LoadAction will

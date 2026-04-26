@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"sync/atomic"
 	"testing"
+	"time"
 
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"google.golang.org/grpc"
@@ -66,7 +67,7 @@ func TestUpstreamExec_BufconnLoopback(t *testing.T) {
 	if err != nil {
 		t.Fatalf("create upstream CAS: %v", err)
 	}
-	leB, err := localexec.New(filepath.Join(baseDir, "execB"), casB, localexec.OverlayFS, true, false)
+	leB, err := localexec.New(filepath.Join(baseDir, "execB"), casB, localexec.OverlayFS, true, false, 15*time.Minute)
 	if err != nil {
 		t.Fatalf("create upstream localexec: %v", err)
 	}

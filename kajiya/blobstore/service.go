@@ -9,6 +9,7 @@ import (
 	"bufio"
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"io/fs"
 	"log/slog"
@@ -607,54 +608,67 @@ func (s *Service) BatchUpdateBlobs(ctx context.Context, request *repb.BatchUpdat
 		}
 	}
 
-	// Prepare a response that we can fill in.
+	// Prepare a response that we can fill in. Per the REAPI spec the
+	// individual blob requests "may succeed or fail independently", so
+	// per-blob failures (decompress error, digest mismatch, CAS write
+	// error) are reported on the corresponding responses[i].status rather
+	// than aborting the whole batch with an RPC-level error.
 	response := &repb.BatchUpdateBlobsResponse{
 		Responses: make([]*repb.BatchUpdateBlobsResponse_Response, 0, len(request.Requests)),
 	}
 
-	// For each blob in the list, check if it exists in the CAS. If not, write it to the CAS.
 	for _, blob := range request.Requests {
-		var data []byte
+		r := &repb.BatchUpdateBlobsResponse_Response{Digest: blob.Digest}
 
+		var data []byte
 		switch blob.Compressor {
 		case repb.Compressor_IDENTITY:
 			data = blob.Data
 		case repb.Compressor_ZSTD:
 			decoder := s.decoderPool.Get().(*zstd.Decoder)
-			data, err = decoder.DecodeAll(blob.Data, nil)
+			decoded, decErr := decoder.DecodeAll(blob.Data, nil)
 			s.decoderPool.Put(decoder)
-			if err != nil {
-				return nil, status.Errorf(codes.InvalidArgument, "failed to decompress blob: %v", err)
+			if decErr != nil {
+				r.Status = status.New(codes.InvalidArgument, fmt.Sprintf("failed to decompress blob: %v", decErr)).Proto()
+				response.Responses = append(response.Responses, r)
+				continue
 			}
+			data = decoded
 		default:
-			return nil, status.Error(codes.InvalidArgument, "unsupported compression algorithm")
+			r.Status = status.New(codes.InvalidArgument, "unsupported compression algorithm").Proto()
+			response.Responses = append(response.Responses, r)
+			continue
 		}
 
-		// Parse the digest.
-		expectedDigest, err := digest.NewFromProto(blob.Digest)
-		if err != nil {
-			return nil, status.Errorf(codes.InvalidArgument, "invalid digest: %v", err)
+		expectedDigest, dErr := digest.NewFromProto(blob.Digest)
+		if dErr != nil {
+			r.Status = status.New(codes.InvalidArgument, fmt.Sprintf("invalid digest: %v", dErr)).Proto()
+			response.Responses = append(response.Responses, r)
+			continue
 		}
 
-		// Store the blob in our CAS.
-		actualDigest, err := s.cas.Put(data)
-		if err != nil {
-			return nil, status.Errorf(codes.Internal, "could not store blob in CAS: %v", err)
-		}
-
-		// Check that the calculated digest matches the data.
+		// Verify the digest before touching the CAS. If we Put first and
+		// validate after, a digest mismatch leaves the (correctly hashed)
+		// blob persisted under whatever digest its content actually
+		// computed to — content the client never asked us to store.
+		actualDigest := digest.FromBlob(data)
 		if actualDigest != expectedDigest {
-			return nil, status.Errorf(codes.InvalidArgument, "digest does not match data (expected %s, actual %s)", expectedDigest, actualDigest)
+			r.Status = status.New(codes.InvalidArgument,
+				fmt.Sprintf("digest does not match data (expected %s, actual %s)", expectedDigest, actualDigest)).Proto()
+			response.Responses = append(response.Responses, r)
+			continue
 		}
 
-		// Add the response to the list.
-		response.Responses = append(response.Responses, &repb.BatchUpdateBlobsResponse_Response{
-			Digest: blob.Digest,
-			Status: status.New(codes.OK, "").Proto(),
-		})
+		if _, putErr := s.cas.Put(data); putErr != nil {
+			r.Status = status.New(codes.Internal, fmt.Sprintf("could not store blob in CAS: %v", putErr)).Proto()
+			response.Responses = append(response.Responses, r)
+			continue
+		}
+
+		r.Status = status.New(codes.OK, "").Proto()
+		response.Responses = append(response.Responses, r)
 	}
 
-	// Return the response to the client.
 	return response, nil
 }
 

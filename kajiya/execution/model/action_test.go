@@ -276,3 +276,86 @@ func TestLoadAction_RejectsUnknownOutputDirectoryFormat(t *testing.T) {
 		t.Fatal("LoadAction succeeded; want error for unknown format")
 	}
 }
+
+func TestLoadAction_InputRootAbsolutePath(t *testing.T) {
+	tests := []struct {
+		name      string
+		platform  *repb.Platform
+		want      string // expected InputRootAbsolutePath on Action
+		wantEff   string // expected EffectiveInputRootAbsolutePath
+		wantError bool
+	}{
+		{
+			name:    "unset defaults to /mnt",
+			want:    "",
+			wantEff: "/mnt",
+		},
+		{
+			name: "explicit absolute clean path",
+			platform: &repb.Platform{Properties: []*repb.Platform_Property{
+				{Name: "InputRootAbsolutePath", Value: "/build/work"},
+			}},
+			want:    "/build/work",
+			wantEff: "/build/work",
+		},
+		{
+			name: "rejects relative path",
+			platform: &repb.Platform{Properties: []*repb.Platform_Property{
+				{Name: "InputRootAbsolutePath", Value: "build/work"},
+			}},
+			wantError: true,
+		},
+		{
+			name: "rejects unclean path",
+			platform: &repb.Platform{Properties: []*repb.Platform_Property{
+				{Name: "InputRootAbsolutePath", Value: "/build/../work"},
+			}},
+			wantError: true,
+		},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			cas := newCAS(t)
+			b := &inputRootBuilder{t: t, cas: cas}
+			rootDigest := b.dir(nil, nil)
+			d := uploadAction(t, cas, &repb.Command{
+				Arguments: []string{"/bin/true"},
+				Platform:  tc.platform,
+			}, rootDigest)
+			a, err := LoadAction(d, cas)
+			if tc.wantError {
+				if err == nil {
+					t.Fatal("LoadAction succeeded; want error")
+				}
+				return
+			}
+			if err != nil {
+				t.Fatalf("LoadAction: %v", err)
+			}
+			if got := a.InputRootAbsolutePath; got != tc.want {
+				t.Errorf("InputRootAbsolutePath = %q, want %q", got, tc.want)
+			}
+			if got := a.EffectiveInputRootAbsolutePath(); got != tc.wantEff {
+				t.Errorf("EffectiveInputRootAbsolutePath() = %q, want %q", got, tc.wantEff)
+			}
+		})
+	}
+}
+
+func TestLoadAction_RejectsMultipleInputRootAbsolutePath(t *testing.T) {
+	cas := newCAS(t)
+	b := &inputRootBuilder{t: t, cas: cas}
+	rootDigest := b.dir(nil, nil)
+	d := uploadAction(t, cas, &repb.Command{
+		Arguments: []string{"/bin/true"},
+		Platform: &repb.Platform{Properties: []*repb.Platform_Property{
+			// Platform property names are sorted; identical names are allowed
+			// by the proto, so two values must surface as a parse error.
+			{Name: "InputRootAbsolutePath", Value: "/a"},
+			{Name: "InputRootAbsolutePath", Value: "/b"},
+		}},
+	}, rootDigest)
+	if _, err := LoadAction(d, cas); err == nil {
+		t.Fatal("LoadAction succeeded; want error for duplicate property")
+	}
+}

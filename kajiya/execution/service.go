@@ -273,8 +273,11 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 				return
 			}
 			var mberr *blobstore.MissingBlobsError
+			var verr *model.OutputShapeViolationError
 			if errors.As(err, &mberr) {
 				err = formatMissingBlobsError(mberr)
+			} else if errors.As(err, &verr) {
+				err = formatOutputShapeViolationError(verr)
 			} else if _, ok := status.FromError(err); !ok {
 				err = status.Errorf(codes.Internal, "failed to execute action: %v", err)
 			}
@@ -399,6 +402,20 @@ func formatMissingBlobsError(e *blobstore.MissingBlobsError) error {
 
 	st, err := status.New(codes.FailedPrecondition, "missing blobs").WithDetails(&errpb.PreconditionFailure{
 		Violations: violations,
+	})
+	if err != nil {
+		return status.Errorf(codes.Internal, "failed to create status: %v", err)
+	}
+	return st.Err()
+}
+
+// Return the set of output shape violations as a "FailedPrecondition" error,
+// mirroring formatMissingBlobsError. The violation slice is already in the
+// REAPI PreconditionFailure_Violation shape; we only need to wrap it in a
+// PreconditionFailure detail and attach it to a FailedPrecondition status.
+func formatOutputShapeViolationError(e *model.OutputShapeViolationError) error {
+	st, err := status.New(codes.FailedPrecondition, "output shape violations").WithDetails(&errpb.PreconditionFailure{
+		Violations: e.Violations,
 	})
 	if err != nil {
 		return status.Errorf(codes.Internal, "failed to create status: %v", err)

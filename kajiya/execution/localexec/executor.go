@@ -24,6 +24,7 @@ import (
 	"google.golang.org/protobuf/types/known/timestamppb"
 
 	"go.chromium.org/build/kajiya/blobstore"
+	"go.chromium.org/build/kajiya/digest"
 	"go.chromium.org/build/kajiya/execution/model"
 )
 
@@ -233,7 +234,7 @@ func (e *Executor) Execute(action *model.Action, opts model.ExecuteOptions) (*re
 		var toErr *model.TimeoutError
 		if errors.As(err, &toErr) {
 			md.OutputUploadStartTimestamp = timestamppb.Now()
-			if serr := e.saveStdOutErr(toErr.Result); serr != nil {
+			if serr := e.saveStdOutErr(toErr.Result, opts.InlineStdout, opts.InlineStderr); serr != nil {
 				return nil, serr
 			}
 			md.OutputUploadCompletedTimestamp = timestamppb.Now()
@@ -246,13 +247,19 @@ func (e *Executor) Execute(action *model.Action, opts model.ExecuteOptions) (*re
 
 	// Save stdout and stderr to the CAS and update their digests in the action result.
 	md.OutputUploadStartTimestamp = timestamppb.Now()
-	if err := e.saveStdOutErr(actionResult); err != nil {
+	if err := e.saveStdOutErr(actionResult, opts.InlineStdout, opts.InlineStderr); err != nil {
 		return nil, err
 	}
 
 	// Go through all output files and directories and upload them to the CAS.
 	if err := sb.UploadOutputs(action, actionResult); err != nil {
 		return nil, fmt.Errorf("failed to upload outputs: %w", err)
+	}
+
+	// Honour the client's inline_output_files hints, reading the just-uploaded
+	// content back out of the CAS for each requested path.
+	if err := e.inlineOutputFileContents(actionResult, opts.InlineOutputFiles); err != nil {
+		return nil, fmt.Errorf("failed to inline output contents: %w", err)
 	}
 	md.OutputUploadCompletedTimestamp = timestamppb.Now()
 
@@ -277,8 +284,19 @@ func attachExecutionMetadata(ar *repb.ActionResult, md *repb.ExecutedActionMetad
 	ar.ExecutionMetadata = md
 }
 
-// saveStdOutErr saves stdout and stderr to the CAS and returns the updated action result.
-func (e *Executor) saveStdOutErr(actionResult *repb.ActionResult) error {
+// maxInlineSize caps the per-stream / per-output-file content the executor
+// will inline in an ExecuteResponse. Sized to leave room for the rest of
+// the response within the 4 MiB gRPC default. Anything larger is dropped
+// from the inline channel; the digest is still set so the client can fetch
+// the content separately.
+const maxInlineSize = 1 * 1024 * 1024
+
+// saveStdOutErr saves stdout and stderr to the CAS and updates their digests
+// on the action result. When the caller asked for stdout/stderr to be
+// inlined and the content fits within maxInlineSize, the corresponding
+// *Raw field stays populated; otherwise it is cleared so the client falls
+// back to fetching by digest.
+func (e *Executor) saveStdOutErr(actionResult *repb.ActionResult, inlineStdout, inlineStderr bool) error {
 	d, err := e.cas.Put(actionResult.StdoutRaw)
 	if err != nil {
 		return status.Errorf(codes.Internal, "failed to put stdout into CAS: %v", err)
@@ -291,11 +309,41 @@ func (e *Executor) saveStdOutErr(actionResult *repb.ActionResult) error {
 	}
 	actionResult.StderrDigest = d.ToProto()
 
-	// Servers are not required to inline stdout and stderr, so we just set them to nil.
-	// The client can just fetch them from the CAS if it needs them.
-	actionResult.StdoutRaw = nil
-	actionResult.StderrRaw = nil
+	if !inlineStdout || len(actionResult.StdoutRaw) > maxInlineSize {
+		actionResult.StdoutRaw = nil
+	}
+	if !inlineStderr || len(actionResult.StderrRaw) > maxInlineSize {
+		actionResult.StderrRaw = nil
+	}
 
+	return nil
+}
+
+// inlineOutputFileContents populates OutputFile.Contents on every output
+// whose path is in want, reading the bytes back from the CAS. Files larger
+// than maxInlineSize are skipped; the digest alone is left for the client
+// to fetch by reference.
+func (e *Executor) inlineOutputFileContents(ar *repb.ActionResult, want map[string]struct{}) error {
+	if len(want) == 0 {
+		return nil
+	}
+	for _, of := range ar.OutputFiles {
+		if _, ok := want[of.Path]; !ok {
+			continue
+		}
+		if of.Digest == nil || of.Digest.SizeBytes > maxInlineSize {
+			continue
+		}
+		d, err := digest.NewFromProto(of.Digest)
+		if err != nil {
+			return fmt.Errorf("invalid output digest for %q: %w", of.Path, err)
+		}
+		data, err := e.cas.Get(d)
+		if err != nil {
+			return fmt.Errorf("read inline contents for %q: %w", of.Path, err)
+		}
+		of.Contents = data
+	}
 	return nil
 }
 

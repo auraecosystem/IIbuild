@@ -86,6 +86,20 @@ type KajiyaDirectory struct {
 // in the input root of an Action.
 type DirectoryTrie = iradix.Tree[*KajiyaDirectory]
 
+// TimeoutError reports that an action was killed for exceeding its
+// effective timeout (either Action.timeout or the server's default).
+// Result holds whatever stdout/stderr and exit code were captured before
+// the kill, so the surrounding service can return a partial ActionResult
+// alongside a DEADLINE_EXCEEDED status to the client.
+type TimeoutError struct {
+	Result  *repb.ActionResult
+	Timeout time.Duration
+}
+
+func (e *TimeoutError) Error() string {
+	return fmt.Sprintf("action exceeded timeout of %s", e.Timeout)
+}
+
 // ExecuteOptions carries per-request flags that affect how an executor
 // handles an Action. Distinct from fields on Action because they reflect
 // the caller's per-call intent (e.g. "force re-execution"), not properties

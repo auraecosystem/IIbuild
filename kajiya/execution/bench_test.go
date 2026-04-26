@@ -18,6 +18,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"google.golang.org/grpc"
@@ -74,7 +75,7 @@ func BenchmarkExecuteE2E(b *testing.B) {
 					}
 
 					// Create executor.
-					executor, err := localexec.New(filepath.Join(baseDir, "exec"), cas, strategy.s, true, false)
+					executor, err := localexec.New(filepath.Join(baseDir, "exec"), cas, strategy.s, true, false, 15*time.Minute)
 					if err != nil {
 						b.Fatal(err)
 					}

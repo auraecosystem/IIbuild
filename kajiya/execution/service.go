@@ -206,10 +206,26 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 
 	// finalize records a terminal state on the tracker and emits the
 	// matching log line. err is normalized to a gRPC status the same way
-	// the pre-tracker implementation did.
+	// the pre-tracker implementation did. A *model.TimeoutError is special:
+	// REAPI requires it to surface as a *successful* operation whose
+	// ExecuteResponse carries a DEADLINE_EXCEEDED Status and the partial
+	// ActionResult, not as a stream-level error.
 	finalize := func(op *longrunningpb.Operation, err error) {
 		duration := time.Since(start)
 		if err != nil {
+			var toErr *model.TimeoutError
+			if errors.As(err, &toErr) {
+				doneOp, oerr := executionTimedOut(request.ActionDigest, opName, toErr)
+				if oerr != nil {
+					oerr = status.Errorf(codes.Internal, "failed to build timeout response: %v", oerr)
+					slog.Error("Execute", "action", request.ActionDigest, "duration", duration, "error", oerr)
+					tr.advance(nil, true, oerr)
+					return
+				}
+				slog.Info("Execute", "action", request.ActionDigest, "duration", duration, "timeout", toErr.Timeout)
+				tr.advance(doneOp, true, nil)
+				return
+			}
 			var mberr *blobstore.MissingBlobsError
 			var iaerr *model.InvalidActionError
 			switch {
@@ -377,6 +393,31 @@ func executionComplete(actionDigest *repb.Digest, opName uuid.UUID, r *repb.Acti
 	}
 
 	// Wrap the proto in another proto and return it.
+	op.Done = true
+	op.Result = &longrunningpb.Operation_Response{
+		Response: resp,
+	}
+	return op, nil
+}
+
+// executionTimedOut returns a Done Operation whose ExecuteResponse carries
+// the partial ActionResult captured before the kill and a DEADLINE_EXCEEDED
+// Status, as required by REAPI when an action exceeds its timeout.
+func executionTimedOut(actionDigest *repb.Digest, opName uuid.UUID, toErr *model.TimeoutError) (*longrunningpb.Operation, error) {
+	op, err := executionStage(actionDigest, opName, repb.ExecutionStage_COMPLETED)
+	if err != nil {
+		return nil, err
+	}
+
+	st := status.New(codes.DeadlineExceeded, fmt.Sprintf("action exceeded timeout of %s", toErr.Timeout))
+	resp, err := anypb.New(&repb.ExecuteResponse{
+		Result: toErr.Result,
+		Status: st.Proto(),
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal response: %w", err)
+	}
+
 	op.Done = true
 	op.Result = &longrunningpb.Operation_Response{
 		Response: resp,

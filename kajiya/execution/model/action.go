@@ -159,6 +159,16 @@ type Action struct {
 	Platform       map[string][]string
 	ContainerImage string
 
+	// InputRootAbsolutePath is the absolute path inside the sandbox at
+	// which the action's input root should be made visible. If unset,
+	// the executor falls back to its built-in default ("/mnt"). This is
+	// the value of the RBE-conventional Platform property named
+	// "InputRootAbsolutePath" — REAPI v2 has no Command-level field for
+	// it, but some clients bake the path into their compiler arguments
+	// (e.g. via __FILE__ in C/C++) and need to control where the inputs
+	// land.
+	InputRootAbsolutePath string
+
 	// Parameters influencing the handling of outputs.
 	CaptureWholeTree bool
 
@@ -168,6 +178,22 @@ type Action struct {
 	// TREE_ONLY (the proto's zero value), which is what REAPI clients
 	// like Bazel consume today.
 	OutputDirectoryFormat repb.Command_OutputDirectoryFormat
+}
+
+// DefaultInputRootAbsolutePath is the path inside the sandbox where the
+// action's input tree is mounted when the client doesn't specify the
+// "InputRootAbsolutePath" Platform property.
+const DefaultInputRootAbsolutePath = "/mnt"
+
+// EffectiveInputRootAbsolutePath returns the absolute path at which the
+// action's input root should be visible inside the sandbox: the value the
+// client requested via the "InputRootAbsolutePath" Platform property, or
+// DefaultInputRootAbsolutePath if no explicit path was provided.
+func (ka *Action) EffectiveInputRootAbsolutePath() string {
+	if ka.InputRootAbsolutePath != "" {
+		return ka.InputRootAbsolutePath
+	}
+	return DefaultInputRootAbsolutePath
 }
 
 // LoadAction loads an Action from the CAS given its digest.
@@ -242,6 +268,25 @@ func LoadAction(actionDigest digest.Digest, cas *blobstore.ContentAddressableSto
 			return nil, invalidActionErrorf("platform property container-image must have exactly one value, but got %d", len(containerImages))
 		}
 		ka.ContainerImage = containerImages[0]
+	}
+
+	// RBE-conventional Platform property: "InputRootAbsolutePath" sets
+	// the path at which the input tree must be visible inside the sandbox.
+	// REAPI v2 has no first-class Command field for this; clients that
+	// care about absolute paths in their tools (compiler __FILE__ macros,
+	// debug-info paths, ...) request it through Platform.
+	if paths, ok := ka.Platform["InputRootAbsolutePath"]; ok {
+		if len(paths) != 1 {
+			return nil, fmt.Errorf("platform property InputRootAbsolutePath must have exactly one value, but got %d", len(paths))
+		}
+		p := paths[0]
+		if !filepath.IsAbs(p) {
+			return nil, fmt.Errorf("platform property InputRootAbsolutePath must be an absolute path, got %q", p)
+		}
+		if p != filepath.Clean(p) {
+			return nil, fmt.Errorf("platform property InputRootAbsolutePath must be a clean path, wanted %q, got %q", filepath.Clean(p), p)
+		}
+		ka.InputRootAbsolutePath = p
 	}
 
 	ka.InputRootDigest, err = digest.NewFromProto(action.InputRootDigest)

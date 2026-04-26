@@ -78,6 +78,13 @@ func (s *Service) GetCapabilities(ctx context.Context, request *repb.GetCapabili
 					},
 				},
 			},
+			// Well-known NodeProperties names the executor honours on
+			// inputs (when staging the input root) and validates on
+			// outputs. The first-class NodeProperties.mtime and
+			// NodeProperties.unix_mode fields are what we actually parse,
+			// but advertising the names here gives clients a positive
+			// signal that those properties round-trip.
+			SupportedNodeProperties: []string{"mtime", "UnixMode"},
 		},
 		LowApiVersion:  &semverpb.SemVer{Major: 2, Minor: 0},
 		HighApiVersion: &semverpb.SemVer{Major: 2, Minor: 0}, // RBE does not support higher versions, so we don't either.

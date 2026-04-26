@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/sync/singleflight"
 
@@ -218,6 +219,14 @@ func (c *ContentAddressableStorage) Stat(d digest.Digest) (os.FileInfo, error) {
 	}
 
 	return fi, nil
+}
+
+// stagingPath returns the path used for an in-flight ByteStream upload's
+// staging file, keyed by the client-supplied uploadID. The Service
+// sweeper uses this to remove a staging file after evicting an idle
+// partial-upload entry from its index.
+func (c *ContentAddressableStorage) stagingPath(uploadID uuid.UUID) string {
+	return filepath.Join(c.tmpDir, uploadID.String())
 }
 
 // Has returns true if the requested digest exists in the CAS.

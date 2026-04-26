@@ -50,9 +50,22 @@ references are accurate as of the commit that added this file.
   keeps the response well under the gRPC default; oversized content
   silently falls back to digest-only so the client can still fetch by
   reference.
-- [ ] **Support resumable `ByteStream.Write`.** Returns Unimplemented for
-  `write_offset > 0` at `blobstore/service.go:358`. Clients must
-  re-upload the whole blob after a transient network error.
+- [x] **Support resumable `ByteStream.Write`.** Done. The Service now
+  keeps an in-memory index (`map[uuid.UUID]*partialUpload`) of
+  paused uploads, backed by the per-upload staging file under
+  `{cas.tmpDir}/{uploadID}` that the existing UploadWriter already
+  produces. When a stream ends without `finish_write`, the staging
+  file stays on disk and the index entry remembers the
+  on-wire `committed_size`; the next `Write(write_offset > 0)` or
+  `QueryWriteStatus` looks it up. A 5-minute sweeper evicts entries
+  older than 1h. Both compressors are supported: ZSTD uploads now
+  store raw on-wire bytes during streaming and decompress
+  on-finish into a sibling temp file, paying one extra disk pass at
+  finish for the ability to resume mid-compressed-stream. Cross-
+  restart durability is intentionally not provided — `tmpDir` is
+  wiped at startup as before, and `QueryWriteStatus` against a lost
+  uploadID reports `committed_size = 0` so the client falls back to
+  a full re-upload.
 
 ## Capabilities advertisement fixes
 

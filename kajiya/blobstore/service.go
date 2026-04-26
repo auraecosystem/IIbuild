@@ -12,10 +12,12 @@ import (
 	"io"
 	"io/fs"
 	"log/slog"
+	"os"
 	"slices"
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"github.com/google/uuid"
@@ -33,7 +35,40 @@ import (
 const (
 	// The maximum chunk size to write back to the client in Send calls.
 	maxChunkSize int = 2 * 1024 * 1024
+
+	// partialUploadTTL is how long an interrupted Write may sit idle in
+	// {dataDir}/tmp before the sweeper drops it. Generous enough to cover
+	// realistic client retries (DNS / TCP / HTTP/2 reconnect timers all
+	// fire well within an hour) and tight enough that a forgotten upload
+	// doesn't pin disk indefinitely.
+	partialUploadTTL = 1 * time.Hour
+
+	// partialUploadSweepInterval controls how often we walk the partial
+	// upload table. Every five minutes is plenty: TTL is on the order of
+	// an hour, so worst-case lifetime overshoot is the sweep interval.
+	partialUploadSweepInterval = 5 * time.Minute
 )
+
+// partialUpload tracks the state of a single ByteStream.Write that has
+// been interrupted before finish_write. The actual bytes live in a
+// staging file under {cas.tmpDir}/{uploadID} (managed by UploadWriter);
+// this struct is the in-memory index entry that lets a future
+// QueryWriteStatus or Write(write_offset > 0) RPC find them again.
+//
+// inUse is true while a stream owns the entry (writing to the staging
+// file). Concurrent Write streams against the same uploadID are
+// rejected — the spec is silent on what to do but Buildbarn and
+// Buildfarm both treat it as a client error, which is what we do too.
+type partialUpload struct {
+	mu sync.Mutex
+
+	uploadID       uuid.UUID
+	expectedDigest digest.Digest
+	compressor     repb.Compressor_Value
+	committedSize  int64     // on-wire bytes safely on disk
+	lastTouched    time.Time // for the idle sweeper
+	inUse          bool
+}
 
 // Service implements the REAPI ContentAddressableStorage and ByteStream services.
 type Service struct {
@@ -47,13 +82,28 @@ type Service struct {
 	encoderPool   sync.Pool
 	decoderPool   sync.Pool
 	bufWriterPool sync.Pool
+
+	// partials holds in-flight ByteStream.Write state keyed by uploadID
+	// so QueryWriteStatus and Write(write_offset > 0) can find a paused
+	// upload. Entries vanish on success, on Discard, or when the idle
+	// sweeper expires them.
+	partialsMu sync.Mutex
+	partials   map[uuid.UUID]*partialUpload
+
+	// now is overridable in tests so the sweeper test can simulate
+	// time passing without a real ticker.
+	now func() time.Time
 }
 
-// Register creates and registers a new Service with the given gRPC server.
-func Register(s *grpc.Server, cas *ContentAddressableStorage, cfg server.Config) {
+// newService constructs a Service without registering it on a gRPC server.
+// The sweeper goroutine is started immediately and runs until ctx is
+// cancelled.
+func newService(ctx context.Context, cas *ContentAddressableStorage, cfg server.Config) *Service {
 	service := &Service{
-		cas:    cas,
-		config: cfg,
+		cas:      cas,
+		config:   cfg,
+		partials: make(map[uuid.UUID]*partialUpload),
+		now:      time.Now,
 		encoderPool: sync.Pool{
 			New: func() any {
 				e, err := zstd.NewWriter(nil)
@@ -78,7 +128,15 @@ func Register(s *grpc.Server, cas *ContentAddressableStorage, cfg server.Config)
 			},
 		},
 	}
+	go service.runSweeper(ctx)
+	return service
+}
 
+// Register creates and registers a new Service with the given gRPC server.
+// ctx governs the partial-upload sweeper goroutine; cancel it when the
+// server shuts down to avoid leaking the goroutine.
+func Register(ctx context.Context, s *grpc.Server, cas *ContentAddressableStorage, cfg server.Config) {
+	service := newService(ctx, cas, cfg)
 	bspb.RegisterByteStreamServer(s, service)
 	repb.RegisterContentAddressableStorageServer(s, service)
 }
@@ -335,10 +393,16 @@ type writeRequestReader struct {
 	finishWrite    bool
 }
 
-func (s *Service) newWriteRequestReader(ws bspb.ByteStream_WriteServer) (*writeRequestReader, error) {
+// initialWriteOffset is the write_offset advertised on the stream's first
+// chunk: 0 for a fresh upload, or the partial's committedSize for a
+// resumed upload. It's distinct from r.writeOffset (which tracks the
+// next-expected offset and advances as bytes are accepted).
+type initialWriteOffset = int64
+
+func (s *Service) newWriteRequestReader(ws bspb.ByteStream_WriteServer) (*writeRequestReader, initialWriteOffset, error) {
 	req, err := ws.Recv()
 	if err != nil {
-		return nil, status.Errorf(codes.Internal, "failed to receive initial request from client: %v", err)
+		return nil, 0, status.Errorf(codes.Internal, "failed to receive initial request from client: %v", err)
 	}
 
 	r := writeRequestReader{
@@ -351,20 +415,19 @@ func (s *Service) newWriteRequestReader(ws bspb.ByteStream_WriteServer) (*writeR
 
 	r.expectedDigest, r.uploadID, r.compressor, err = parseWriteResource(r.resName)
 	if err != nil {
-		return nil, err
+		return nil, 0, err
 	}
 	if r.writeOffset < 0 {
-		return nil, status.Error(codes.InvalidArgument, "write_offset must be non-negative")
-	} else if r.writeOffset > 0 {
-		return nil, status.Error(codes.Unimplemented, "initial write_offset > 0 is not supported")
+		return nil, 0, status.Error(codes.InvalidArgument, "write_offset must be non-negative")
 	}
 	if r.compressor != repb.Compressor_IDENTITY && r.compressor != repb.Compressor_ZSTD {
-		return nil, status.Error(codes.InvalidArgument, "unsupported compression algorithm")
+		return nil, 0, status.Error(codes.InvalidArgument, "unsupported compression algorithm")
 	}
 
+	startOffset := r.writeOffset
 	r.writeOffset += int64(len(req.Data))
 
-	return &r, nil
+	return &r, startOffset, nil
 }
 
 func (r *writeRequestReader) recv() ([]byte, error) {
@@ -439,8 +502,24 @@ func (r *writeRequestReader) WriteTo(w io.Writer) (n int64, err error) {
 }
 
 // Write implements the ByteStream.Write RPC.
+//
+// The handler is structured around three states the client can put us in:
+//
+//  1. Fresh upload (write_offset == 0, no partial entry): create a
+//     staging file and a partial entry, stream bytes in, finalise.
+//  2. Restart from scratch (write_offset == 0, partial entry exists):
+//     truncate the staging file, reset the partial, stream bytes in.
+//  3. Resume (write_offset > 0): look up the partial entry, validate
+//     that resource name + write_offset match the recorded state,
+//     reopen the staging file for append, stream bytes in.
+//
+// In all cases, if finish_write was set on a request, Close() the writer
+// and remove the partial entry on success. If the stream ends without
+// finish_write (client cancel, network drop), Pause() the writer to
+// keep the staging file on disk, mark the partial idle, and let the
+// sweeper time it out.
 func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
-	req, err := s.newWriteRequestReader(server)
+	req, startOffset, err := s.newWriteRequestReader(server)
 	if err != nil {
 		slog.Error("Write", "error", err)
 		return err
@@ -453,40 +532,55 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 		}
 	}()
 
-	// Create an UploadWriter for the blob that will store it in the CAS.
-	uw, err := s.cas.NewUploadWriter(req.expectedDigest, req.uploadID)
+	// Acquire (or create) the partial entry and an UploadWriter pointing at
+	// the staging file. acquirePartial enforces single-writer semantics:
+	// only one stream may hold a partial at a time.
+	partial, uw, err := s.acquirePartial(req.expectedDigest, req.uploadID, req.compressor, startOffset)
 	if err != nil {
-		if errors.Is(err, ErrBlobExists) {
-			return server.SendAndClose(blobAlreadyExists(req.expectedDigest, req.compressor))
-		} else if errors.Is(err, fs.ErrExist) {
-			return status.Error(codes.InvalidArgument, "upload with same uuid already in progress")
-		}
-		return status.Errorf(codes.Internal, "could not create temporary file for upload: %v", err)
-	}
-
-	// Read the data through a zstd.Decoder if it's compressed.
-	var r io.WriterTo = req
-	if req.compressor == repb.Compressor_ZSTD {
-		decoder := s.decoderPool.Get().(*zstd.Decoder)
-		if err := decoder.Reset(req); err != nil {
-			return status.Errorf(codes.Internal, "failed to reset decoder: %v", err)
-		}
-		defer func() {
-			_ = decoder.Reset(nil)
-			s.decoderPool.Put(decoder)
-		}()
-		r = decoder
-	}
-
-	// We don't need to check the number of written bytes vs. the expected count,
-	// because `uw.Close()` does this during verification of the digest already.
-	if _, err = r.WriteTo(uw); err != nil {
+		// ErrBlobExists is signalled via a normal WriteResponse, not an error.
 		if errors.Is(err, ErrBlobExists) {
 			return server.SendAndClose(blobAlreadyExists(req.expectedDigest, req.compressor))
 		}
-		return status.Errorf(codes.Internal, "write during upload failed: %v", err)
+		return err
 	}
 
+	// If we leave the function before finish_write, Pause() the writer so
+	// the staging file survives for a future resume; only on a clean
+	// finish do we Close+Adopt and remove the partial entry. The defer
+	// runs in all paths (success + every error).
+	finished := false
+	defer func() {
+		// Always release the partial mutex so another stream can pick up
+		// where this one left off.
+		s.releasePartial(partial, uw, finished)
+	}()
+
+	// Account for bytes that arrived in the initial request: those were
+	// folded into req.buf by newWriteRequestReader but haven't been sent
+	// to the writer yet. We track committedSize by reading uw.Size()
+	// after each WriteTo, so this is just bookkeeping.
+
+	if _, werr := req.WriteTo(uw); werr != nil {
+		if errors.Is(werr, ErrBlobExists) {
+			// A concurrent finished upload won the race. Treat as success.
+			finished = true
+			return server.SendAndClose(blobAlreadyExists(req.expectedDigest, req.compressor))
+		}
+		// A WriteTooLargeError on IDENTITY is a client bug → InvalidArgument.
+		var tle *UploadTooLargeError
+		if errors.As(werr, &tle) {
+			return status.Error(codes.InvalidArgument, werr.Error())
+		}
+		// Stream-level errors (client disconnect mid-stream) leave the
+		// partial in place; they are not a server failure to log loudly.
+		if errors.Is(werr, io.ErrUnexpectedEOF) {
+			return status.Error(codes.Canceled, "upload stream closed before finish_write")
+		}
+		return status.Errorf(codes.Internal, "write during upload failed: %v", werr)
+	}
+
+	// WriteTo only returns nil on the io.EOF path inside recv(), which
+	// requires finish_write == true; so finalise the upload now.
 	if err := uw.Close(); err != nil {
 		var dme *DigestMismatchError
 		if errors.As(err, &dme) {
@@ -494,12 +588,226 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 		}
 		return status.Errorf(codes.Internal, "upload failed: %v", err)
 	}
-	uw = nil
+	finished = true
 
-	// Send the response to the client.
 	return server.SendAndClose(&bspb.WriteResponse{
 		CommittedSize: req.expectedDigest.Size,
 	})
+}
+
+// acquirePartial returns the partialUpload for uploadID along with an
+// UploadWriter pointing at its staging file. It enforces three rules:
+//
+//   - Exactly one stream owns a partial at a time. Concurrent acquisitions
+//     fail fast with FailedPrecondition.
+//   - Resumed streams (startOffset > 0) must match the recorded
+//     resource-name fields and the staging file's current size.
+//   - A startOffset == 0 against an existing partial truncates it (the
+//     client is starting over).
+//
+// On success the partial.mu lock is held by the returned partial; the
+// caller must invoke releasePartial when done.
+func (s *Service) acquirePartial(expected digest.Digest, uploadID uuid.UUID, compressor repb.Compressor_Value, startOffset int64) (*partialUpload, *UploadWriter, error) {
+	s.partialsMu.Lock()
+	p, found := s.partials[uploadID]
+	if !found {
+		// New entry. We must hold partialsMu while inserting, but we
+		// also want to grab p.mu before another goroutine sees it; the
+		// simplest order is "create, lock, insert".
+		if startOffset != 0 {
+			s.partialsMu.Unlock()
+			return nil, nil, status.Error(codes.NotFound, "no in-flight upload found for this uploadID")
+		}
+		uw, err := s.cas.NewUploadWriter(expected, uploadID, compressor)
+		if err != nil {
+			s.partialsMu.Unlock()
+			if errors.Is(err, ErrBlobExists) {
+				return nil, nil, ErrBlobExists
+			}
+			if errors.Is(err, fs.ErrExist) {
+				// Stale staging file from a previous run that
+				// somehow survived startup wipe? Shouldn't happen,
+				// but a useful diagnostic if it does.
+				return nil, nil, status.Error(codes.AlreadyExists, "stale staging file for this uploadID; retry with a new uploadID")
+			}
+			return nil, nil, status.Errorf(codes.Internal, "could not create staging file: %v", err)
+		}
+		p = &partialUpload{
+			uploadID:       uploadID,
+			expectedDigest: expected,
+			compressor:     compressor,
+			lastTouched:    s.now(),
+			inUse:          true,
+		}
+		p.mu.Lock()
+		s.partials[uploadID] = p
+		s.partialsMu.Unlock()
+		return p, uw, nil
+	}
+	if p.inUse {
+		s.partialsMu.Unlock()
+		return nil, nil, status.Error(codes.FailedPrecondition, "another upload stream is already writing to this uploadID")
+	}
+	p.inUse = true
+	s.partialsMu.Unlock()
+
+	// We hold the slot via inUse=true; lock p.mu to keep state mutations
+	// atomic with respect to QueryWriteStatus.
+	p.mu.Lock()
+
+	// Validate that the resumed stream's parameters match what we recorded.
+	if p.expectedDigest != expected {
+		p.inUse = false
+		p.mu.Unlock()
+		return nil, nil, status.Errorf(codes.InvalidArgument,
+			"resource-name digest %s does not match the digest %s recorded for this uploadID",
+			expected, p.expectedDigest)
+	}
+	if p.compressor != compressor {
+		p.inUse = false
+		p.mu.Unlock()
+		return nil, nil, status.Errorf(codes.InvalidArgument,
+			"resource-name compressor %v does not match the compressor %v recorded for this uploadID",
+			compressor, p.compressor)
+	}
+
+	if startOffset == 0 {
+		// Client wants to restart this upload from scratch. Reopen the
+		// staging file, truncate it, and reset committedSize.
+		uw, err := s.cas.OpenUploadWriter(expected, uploadID, compressor, p.committedSize)
+		if err != nil {
+			p.inUse = false
+			p.mu.Unlock()
+			if errors.Is(err, ErrBlobExists) {
+				return nil, nil, ErrBlobExists
+			}
+			return nil, nil, status.Errorf(codes.Internal, "could not reopen staging file: %v", err)
+		}
+		if err := uw.Truncate(); err != nil {
+			_ = uw.Discard()
+			p.inUse = false
+			p.mu.Unlock()
+			return nil, nil, status.Errorf(codes.Internal, "could not truncate staging file: %v", err)
+		}
+		p.committedSize = 0
+		p.lastTouched = s.now()
+		return p, uw, nil
+	}
+
+	if startOffset != p.committedSize {
+		p.inUse = false
+		p.mu.Unlock()
+		return nil, nil, status.Errorf(codes.OutOfRange,
+			"write_offset %d does not match committed_size %d", startOffset, p.committedSize)
+	}
+
+	uw, err := s.cas.OpenUploadWriter(expected, uploadID, compressor, p.committedSize)
+	if err != nil {
+		p.inUse = false
+		p.mu.Unlock()
+		if errors.Is(err, ErrBlobExists) {
+			return nil, nil, ErrBlobExists
+		}
+		return nil, nil, status.Errorf(codes.Internal, "could not reopen staging file: %v", err)
+	}
+	p.lastTouched = s.now()
+	return p, uw, nil
+}
+
+// releasePartial finalises the partial-upload bookkeeping for the stream
+// owning p. On success (the upload finished cleanly via uw.Close()) we
+// drop the entry. Otherwise we Pause() the writer to keep the staging
+// file on disk, update committedSize from whatever the writer accepted,
+// and let the sweeper time the entry out if no resume comes.
+func (s *Service) releasePartial(p *partialUpload, uw *UploadWriter, finished bool) {
+	defer func() {
+		// p.mu is locked on entry (held by the Write goroutine).
+		p.inUse = false
+		p.mu.Unlock()
+	}()
+
+	if finished {
+		s.partialsMu.Lock()
+		delete(s.partials, p.uploadID)
+		s.partialsMu.Unlock()
+		return
+	}
+
+	// Stream ended without finish_write: pause the writer (keeps the
+	// staging file on disk, closes the file handle) and remember the
+	// new committed size so a resume can pick up where this stream
+	// left off.
+	if uw != nil {
+		size, err := uw.Pause()
+		if err != nil {
+			slog.Warn("failed to pause upload writer; partial may be stale",
+				"upload_id", p.uploadID, "error", err)
+		}
+		p.committedSize = size
+		p.lastTouched = s.now()
+	}
+}
+
+// runSweeper drops partial-upload entries that have gone idle for longer
+// than partialUploadTTL, removing their staging files. The goroutine
+// exits when ctx is cancelled, so callers control its lifetime.
+func (s *Service) runSweeper(ctx context.Context) {
+	t := time.NewTicker(partialUploadSweepInterval)
+	defer t.Stop()
+	for {
+		select {
+		case <-ctx.Done():
+			return
+		case <-t.C:
+			s.sweep()
+		}
+	}
+}
+
+// sweep walks the partial-upload table and evicts idle entries. Active
+// uploads (inUse == true) are skipped — they're owned by a live stream
+// and the stream's release path will refresh lastTouched.
+func (s *Service) sweep() {
+	now := s.now()
+	cutoff := now.Add(-partialUploadTTL)
+
+	type expired struct {
+		id   uuid.UUID
+		path string
+	}
+	var toRemove []expired
+
+	s.partialsMu.Lock()
+	for id, p := range s.partials {
+		// Try-lock: skip entries that a stream currently holds.
+		if !p.mu.TryLock() {
+			continue
+		}
+		if p.inUse {
+			p.mu.Unlock()
+			continue
+		}
+		if !p.lastTouched.Before(cutoff) {
+			p.mu.Unlock()
+			continue
+		}
+		// Eligible for removal. Drop it from the map under partialsMu
+		// so QueryWriteStatus sees the eviction immediately.
+		delete(s.partials, id)
+		p.mu.Unlock()
+		toRemove = append(toRemove, expired{id, s.cas.stagingPath(id)})
+	}
+	s.partialsMu.Unlock()
+
+	// Removing the file is a syscall; do it outside any locks.
+	for _, e := range toRemove {
+		if err := os.Remove(e.path); err != nil && !errors.Is(err, fs.ErrNotExist) {
+			slog.Warn("sweeper failed to remove staging file", "upload_id", e.id, "error", err)
+		}
+	}
+	if len(toRemove) > 0 {
+		slog.Info("sweeper evicted idle uploads", "count", len(toRemove))
+	}
 }
 
 func blobAlreadyExists(d digest.Digest, compressor repb.Compressor_Value) *bspb.WriteResponse {
@@ -517,6 +825,17 @@ func blobAlreadyExists(d digest.Digest, compressor repb.Compressor_Value) *bspb.
 }
 
 // QueryWriteStatus implements the ByteStream.QueryWriteStatus RPC.
+//
+// REAPI clients call this to recover from a transient stream failure: the
+// returned committed_size tells them where the next Write should set
+// write_offset. Three states are possible:
+//
+//  1. The blob is already in the CAS (someone finished an upload of the
+//     same digest). Report complete = true and the canonical size.
+//  2. We have a paused partial-upload entry for this uploadID. Report
+//     its committed_size and complete = false.
+//  3. Otherwise: we have nothing on file. Report committed_size = 0 and
+//     complete = false; the client will start over from offset zero.
 func (s *Service) QueryWriteStatus(ctx context.Context, request *bspb.QueryWriteStatusRequest) (resp *bspb.QueryWriteStatusResponse, err error) {
 	defer func() {
 		if err != nil {
@@ -526,12 +845,11 @@ func (s *Service) QueryWriteStatus(ctx context.Context, request *bspb.QueryWrite
 		}
 	}()
 
-	d, _, _, err := parseWriteResource(request.ResourceName)
+	d, uploadID, _, err := parseWriteResource(request.ResourceName)
 	if err != nil {
 		return nil, err
 	}
 
-	// Check if the file exists in the CAS, if yes, the upload is complete.
 	if s.cas.Has(d) {
 		return &bspb.QueryWriteStatusResponse{
 			CommittedSize: d.Size,
@@ -539,7 +857,19 @@ func (s *Service) QueryWriteStatus(ctx context.Context, request *bspb.QueryWrite
 		}, nil
 	}
 
-	// We don't support resuming uploads yet, so just always return that we don't have any data.
+	s.partialsMu.Lock()
+	p, ok := s.partials[uploadID]
+	s.partialsMu.Unlock()
+	if ok {
+		p.mu.Lock()
+		size := p.committedSize
+		p.mu.Unlock()
+		return &bspb.QueryWriteStatusResponse{
+			CommittedSize: size,
+			Complete:      false,
+		}, nil
+	}
+
 	return &bspb.QueryWriteStatusResponse{
 		CommittedSize: 0,
 		Complete:      false,

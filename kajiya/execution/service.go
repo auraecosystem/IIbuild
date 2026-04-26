@@ -301,9 +301,19 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 		}
 		defer s.sem.Release(1)
 
+		var inlineOutputs map[string]struct{}
+		if len(request.InlineOutputFiles) > 0 {
+			inlineOutputs = make(map[string]struct{}, len(request.InlineOutputFiles))
+			for _, p := range request.InlineOutputFiles {
+				inlineOutputs[p] = struct{}{}
+			}
+		}
 		ar, err := s.executor.Execute(action, model.ExecuteOptions{
-			SkipCacheLookup: request.SkipCacheLookup,
-			QueuedTimestamp: queuedAt,
+			SkipCacheLookup:   request.SkipCacheLookup,
+			QueuedTimestamp:   queuedAt,
+			InlineStdout:      request.InlineStdout,
+			InlineStderr:      request.InlineStderr,
+			InlineOutputFiles: inlineOutputs,
 		})
 		if err != nil {
 			return nil, err

@@ -154,6 +154,12 @@ func (sb *Sandbox) Prepare(action *model.Action) (err error) {
 
 	}
 
+	// The input tree is mounted at action.EffectiveInputRootAbsolutePath()
+	// inside the sandbox. By default that's "/mnt", but the client can ask
+	// for a different absolute path via the "InputRootAbsolutePath"
+	// Platform property when its tools have absolute paths baked in.
+	inputRootMount := action.EffectiveInputRootAbsolutePath()
+
 	// FuseFS handles the entire input tree via FUSE inodes, so we skip
 	// the materialization walk.
 	if sb.strategy != FuseFS {
@@ -171,7 +177,7 @@ func (sb *Sandbox) Prepare(action *model.Action) (err error) {
 					return true
 				}
 			case NestedOverlayFS:
-				mntTarget := filepath.Join("/mnt", string(k))
+				mntTarget := filepath.Join(inputRootMount, string(k))
 				mntLowerDir := sb.trees.Path(dir.Digest)
 				mntUpperDir := filepath.Join(sb.overlayUpperDir, mountID(dir))
 				if err = os.Mkdir(mntUpperDir, 0755); err != nil {
@@ -207,13 +213,14 @@ func (sb *Sandbox) Prepare(action *model.Action) (err error) {
 		sb.extraNsjailArgs = append(
 			sb.extraNsjailArgs,
 			"--bindmount",
-			fmt.Sprintf("%s:%s", sb.sandboxDir, "/mnt"),
+			fmt.Sprintf("%s:%s", sb.sandboxDir, inputRootMount),
 		)
 	case OverlayFS, FuseFS:
 		sb.extraNsjailArgs = append(
 			sb.extraNsjailArgs,
 			"--mount",
-			fmt.Sprintf("overlay:/mnt:overlay:lowerdir=%s,upperdir=%s,workdir=%s,userxattr,index=off,xino=off,volatile",
+			fmt.Sprintf("overlay:%s:overlay:lowerdir=%s,upperdir=%s,workdir=%s,userxattr,index=off,xino=off,volatile",
+				inputRootMount,
 				sb.overlayLowerDir,
 				sb.overlayUpperDir,
 				sb.overlayWorkDir,

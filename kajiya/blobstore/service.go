@@ -24,6 +24,7 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/kajiya/digest"
 	"go.chromium.org/build/kajiya/server"
@@ -732,7 +733,19 @@ func (s *Service) BatchReadBlobs(ctx context.Context, request *repb.BatchReadBlo
 	return response, nil
 }
 
+// getTreeMaxResponseBytes caps each GetTreeResponse's serialized
+// `directories` payload. The limit is well below the 4 MiB gRPC default so
+// that proto framing, the trailing next_page_token, and any tag overhead all
+// fit comfortably in a single message.
+const getTreeMaxResponseBytes = 3 * 1024 * 1024
+
 // GetTree implements the ContentAddressableStorage.GetTree RPC.
+//
+// The tree is flattened up-front, then streamed back to the client in chunks
+// bounded by getTreeMaxResponseBytes (and, if the client provided one, by
+// request.page_size). The page_token is an integer offset into the flattened
+// directory list, so a client can resume a torn-down stream by re-issuing the
+// RPC with the last next_page_token it observed.
 func (s *Service) GetTree(request *repb.GetTreeRequest, treeServer repb.ContentAddressableStorage_GetTreeServer) (err error) {
 	defer func() {
 		if err != nil {
@@ -753,6 +766,16 @@ func (s *Service) GetTree(request *repb.GetTreeRequest, treeServer repb.ContentA
 		return status.Errorf(codes.InvalidArgument, "invalid digest: %v", err)
 	}
 
+	// Decode the page_token (an offset into the flattened directory list).
+	start := 0
+	if request.PageToken != "" {
+		n, err := strconv.Atoi(request.PageToken)
+		if err != nil || n < 0 {
+			return status.Errorf(codes.InvalidArgument, "invalid page_token %q", request.PageToken)
+		}
+		start = n
+	}
+
 	// Flatten the directory tree.
 	_, dirs, err := s.cas.FlattenDirectory(d)
 	if err != nil {
@@ -763,11 +786,41 @@ func (s *Service) GetTree(request *repb.GetTreeRequest, treeServer repb.ContentA
 		return err
 	}
 
-	// Prepare a response that we can fill in.
-	response := &repb.GetTreeResponse{
-		Directories: dirs,
+	if start > len(dirs) {
+		return status.Errorf(codes.InvalidArgument, "page_token offset %d exceeds tree size %d", start, len(dirs))
 	}
 
-	// Send the tree to the client.
-	return treeServer.Send(response)
+	pageSize := int(request.PageSize)
+
+	// Stream chunks bounded by serialized size and (if set) page_size.
+	for i := start; i < len(dirs); {
+		// Determine the largest j such that dirs[i:j] still fits within
+		// our budgets. Always include at least one directory per response
+		// so we make progress even if a single directory exceeds the
+		// size budget; gRPC will reject it on the client side, but
+		// failing that one entry is better than spinning forever.
+		j := i
+		var size int
+		for ; j < len(dirs); j++ {
+			dirSize := proto.Size(dirs[j])
+			if j > i && size+dirSize > getTreeMaxResponseBytes {
+				break
+			}
+			if pageSize > 0 && j-i >= pageSize {
+				break
+			}
+			size += dirSize
+		}
+
+		resp := &repb.GetTreeResponse{Directories: dirs[i:j]}
+		if j < len(dirs) {
+			resp.NextPageToken = strconv.Itoa(j)
+		}
+		if err := treeServer.Send(resp); err != nil {
+			return err
+		}
+		i = j
+	}
+
+	return nil
 }

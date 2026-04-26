@@ -71,6 +71,9 @@ func TestUploadOutputDirectoryFormat(t *testing.T) {
 			if (od.RootDirectoryDigest != nil) != tc.wantRootDir {
 				t.Errorf("RootDirectoryDigest set = %v, want %v", od.RootDirectoryDigest != nil, tc.wantRootDir)
 			}
+			if !od.IsTopologicallySorted {
+				t.Error("IsTopologicallySorted = false, want true")
+			}
 
 			if od.TreeDigest != nil {
 				d, err := digest.NewFromProto(od.TreeDigest)
@@ -111,5 +114,88 @@ func TestUploadOutputDirectoryFormat(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+// TestUploadOutputDirectoryTopologicallySorted verifies that the Tree blob's
+// children list is in post-order: every Directory referenced by another
+// Directory in the list appears before its referrer. This is the property
+// OutputDirectory.is_topologically_sorted advertises.
+func TestUploadOutputDirectoryTopologicallySorted(t *testing.T) {
+	cas, err := blobstore.New(context.Background(), filepath.Join(t.TempDir(), "cas"), true)
+	if err != nil {
+		t.Fatalf("blobstore.New: %v", err)
+	}
+
+	// Build a small nested tree:
+	//   out/
+	//     a/
+	//       deep/leaf.txt
+	//     b/leaf.txt
+	dirRoot := filepath.Join(t.TempDir(), "out")
+	for _, p := range []string{
+		filepath.Join(dirRoot, "a", "deep"),
+		filepath.Join(dirRoot, "b"),
+	} {
+		if err := os.MkdirAll(p, 0755); err != nil {
+			t.Fatalf("MkdirAll: %v", err)
+		}
+	}
+	for _, f := range []string{
+		filepath.Join(dirRoot, "a", "deep", "leaf.txt"),
+		filepath.Join(dirRoot, "b", "leaf.txt"),
+	} {
+		if err := os.WriteFile(f, []byte("x"), 0644); err != nil {
+			t.Fatalf("WriteFile: %v", err)
+		}
+		if _, err := cas.Put([]byte("x")); err != nil {
+			t.Fatalf("cas.Put(file): %v", err)
+		}
+	}
+
+	sb := &Sandbox{cas: cas}
+	od, err := sb.uploadOutputDirectory(dirRoot, "out", repb.Command_TREE_ONLY)
+	if err != nil {
+		t.Fatalf("uploadOutputDirectory: %v", err)
+	}
+	if !od.IsTopologicallySorted {
+		t.Fatal("IsTopologicallySorted = false, want true")
+	}
+
+	d, err := digest.NewFromProto(od.TreeDigest)
+	if err != nil {
+		t.Fatalf("parse tree digest: %v", err)
+	}
+	blob, err := cas.Get(d)
+	if err != nil {
+		t.Fatalf("get tree blob: %v", err)
+	}
+	tree := &repb.Tree{}
+	if err := proto.Unmarshal(blob, tree); err != nil {
+		t.Fatalf("unmarshal tree: %v", err)
+	}
+
+	// Walk children in order, recording each directory's digest as it is
+	// "seen". Any DirectoryNode reference must point at an already-seen
+	// directory; otherwise the list is not topologically sorted.
+	seen := map[string]bool{}
+	for i, child := range tree.Children {
+		for _, sub := range child.Directories {
+			key := sub.Digest.Hash
+			if !seen[key] {
+				t.Errorf("children[%d] references digest %s before it appears in the list", i, key)
+			}
+		}
+		cd, err := digest.FromMessage(child)
+		if err != nil {
+			t.Fatalf("digest.FromMessage(children[%d]): %v", i, err)
+		}
+		seen[cd.Hash] = true
+	}
+	// And the root must reference only seen children.
+	for _, sub := range tree.Root.Directories {
+		if !seen[sub.Digest.Hash] {
+			t.Errorf("root references digest %s that is not in tree.Children", sub.Digest.Hash)
+		}
 	}
 }

@@ -82,8 +82,13 @@ references are accurate as of the commit that added this file.
   Directory blob uploads only happen when the client actually wants
   the root-directory digest, saving a round-trip's worth of CAS puts
   on the default path.
-- [ ] Set `OutputDirectory.is_topologically_sorted` so streaming
-  clients can skip full materialisation.
+- [x] Set `OutputDirectory.is_topologically_sorted`. Done.
+  `buildMerkleTree` now returns the root and a separate slice of
+  descendants ordered post-order DFS (any Directory referenced by another
+  Directory appears before its referrer). `uploadOutputDirectory` writes
+  that slice straight into `Tree.children` and sets
+  `IsTopologicallySorted = true`, letting streaming clients process each
+  Directory as soon as it arrives without first loading the whole tree.
 - [ ] Record `RequestMetadata` fields (`tool_invocation_id`,
   `action_mnemonic`, `target_id`, …) in logs and metrics.
   `execution/service.go:105` parses the header but discards the values.

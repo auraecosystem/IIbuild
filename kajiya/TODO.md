@@ -53,14 +53,18 @@ references are accurate as of the commit that added this file.
 
 ## Capabilities advertisement fixes
 
-`capabilities/service.go:44-85`:
+`capabilities/service.go`:
 
-- [ ] Advertise `supported_node_properties` (we honour `mtime` and
-  `UnixMode` on inputs and validate them on outputs).
-- [ ] Set the plural `ExecutionCapabilities.digest_functions` (preferred
-  since v2.2); currently only the deprecated singular `digest_function`
-  is set.
-- [ ] Advertise `max_cas_blob_size_bytes`.
+- [x] Advertise `supported_node_properties` — done. We list the
+  well-known names (`mtime`, `UnixMode`) the executor honours on inputs
+  and validates on outputs.
+- [x] Set the plural `ExecutionCapabilities.digest_functions` — done
+  (the original TODO entry was already stale; the field is set
+  alongside the deprecated singular `digest_function`).
+- [ ] ~~Advertise `max_cas_blob_size_bytes`~~ — N/A. The CAS imposes no
+  per-blob limit (streaming uploads via ByteStream accept any size), so
+  the proto's "0 = no limit" default is already the correct
+  advertisement. Setting it explicitly would not change behaviour.
 - [ ] Widen priority ranges beyond `[0,0]` once priority-aware scheduling
   exists.
 

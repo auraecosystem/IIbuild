@@ -141,6 +141,24 @@
       "parentUuid": "421529e1_39cd491f",
       "revId": "d434b13404129289d6e40397591c4028e62c504e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f62f245a_cb3a78cc",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-27T06:13:03Z",
+      "side": 1,
+      "message": "Then let\u0027s wrap it in `log.V(1)`?\n\nhttps://source.chromium.org/search?q\u003dpcre:yes%20(if%5C%20log%5C.V%5C(1%5C)%5C%20%5C%7B%5Cn%5Cs*%3Fclog%5C.Warningf)\u0026sq\u003d\u0026ss\u003dchromium",
+      "parentUuid": "c2a9d744_216ab25b",
+      "revId": "d434b13404129289d6e40397591c4028e62c504e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

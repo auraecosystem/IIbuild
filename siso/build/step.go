@@ -657,6 +657,17 @@ func validateRemoteActionResult(result *rpb.ActionResult) bool {
 	return true
 }
 
+func checkRemoteActionExecDuration(ctx context.Context, result *rpb.ActionResult, step *Step) {
+	if result == nil {
+		return
+	}
+	md := result.GetExecutionMetadata()
+	execTime := md.GetExecutionCompletedTimestamp().AsTime().Sub(md.GetExecutionStartTimestamp().AsTime())
+	if execTime >= step.cmd.Timeout {
+		clog.Errorf(ctx, "long-exec-time: remote-exec %s %q siso_config=%q exec_time=%s timeout=%s", step.cmd.ActionDigest(), step.outputPaths[0], step.def.RuleName(), execTime, step.cmd.Timeout)
+	}
+}
+
 type envfile struct {
 	once sync.Once
 	envs []string

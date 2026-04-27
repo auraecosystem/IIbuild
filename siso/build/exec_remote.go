@@ -77,6 +77,7 @@ func (b *Builder) execRemoteRun(uploadCtx, execCtx context.Context, step *Step) 
 			}
 			if cached {
 				step.metrics.Cached = true
+				checkRemoteActionExecDuration(ctx, result, step)
 			}
 			// Simulates cache miss by sleeping for the remote execution time.
 			// This is to match the total execution time with the actual remote execution
@@ -152,6 +153,7 @@ func (b *Builder) execRemoteCache(ctx context.Context, step *Step) error {
 		step.metrics.RunTime = IntervalMetric(time.Since(start))
 		step.metrics.done(ctx, step, b.start)
 		step.metrics.Cached = true
+		checkRemoteActionExecDuration(ctx, result, step)
 		return nil
 	})
 	if err != nil {

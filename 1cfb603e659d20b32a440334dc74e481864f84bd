@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "33a03bc1_df85ed08",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-27T02:43:39Z",
+      "side": 1,
+      "message": "I don\u0027t think it\u0027s good option to support.\n\nIt just makes all cxx steps slow and gives nothing what compile unit are problematic.",
+      "revId": "1cfb603e659d20b32a440334dc74e481864f84bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

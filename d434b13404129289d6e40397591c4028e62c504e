@@ -177,6 +177,24 @@
       "parentUuid": "f62f245a_cb3a78cc",
       "revId": "d434b13404129289d6e40397591c4028e62c504e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c3853cc0_3ff875de",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-04-27T06:22:18Z",
+      "side": 1,
+      "message": "Log is completely fine, my point is that we should point out that build itself is unaffected by this.",
+      "parentUuid": "340ba935_2a559711",
+      "revId": "d434b13404129289d6e40397591c4028e62c504e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

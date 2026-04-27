@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b7e95fc2_b111052a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-27T23:53:02Z",
+      "side": 1,
+      "message": "ah, error report might not be good option (as all cached action would report this).\n\nbetter to record in siso_metrics or siso log and aggregate by output?",
+      "revId": "2c920072274a2be424fb911fc7f06c935c3cd447",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

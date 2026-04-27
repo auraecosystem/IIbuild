@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5792c1ed_9588915d",
+        "filename": "siso/build/metadata/memory/memory_linux.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-27T06:15:17Z",
+      "side": 1,
+      "message": "use %q ?",
+      "revId": "7f8eb0709a4d488ac81fa2ce9b9a4b0af752125b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c36c6d4f_7a9c07bf",
+        "filename": "siso/build/metadata/memory/memory_windows.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-27T06:15:17Z",
+      "side": 1,
+      "message": "check error by Find or handle panic?\nhttps://pkg.go.dev/golang.org/x/sys/windows#LazyProc.Find\n\ncan use Call?\nhttps://pkg.go.dev/golang.org/x/sys/windows#LazyProc.Call",
+      "revId": "7f8eb0709a4d488ac81fa2ce9b9a4b0af752125b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34e4187d_144f0483",
+        "filename": "siso/build/metadata/memory/memory_windows.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-27T06:15:17Z",
+      "side": 1,
+      "message": "errno is syscall.Errno, which implements error, so better to use %w ?",
+      "revId": "7f8eb0709a4d488ac81fa2ce9b9a4b0af752125b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

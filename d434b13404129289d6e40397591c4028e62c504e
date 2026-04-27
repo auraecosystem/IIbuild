@@ -159,6 +159,24 @@
       "parentUuid": "c2a9d744_216ab25b",
       "revId": "d434b13404129289d6e40397591c4028e62c504e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "340ba935_2a559711",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-27T06:15:17Z",
+      "side": 1,
+      "message": "I think it is ok to log warning always, since it is expected not log in normal case.\nIt is more difficult to hunt issue without log?",
+      "parentUuid": "f62f245a_cb3a78cc",
+      "revId": "d434b13404129289d6e40397591c4028e62c504e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

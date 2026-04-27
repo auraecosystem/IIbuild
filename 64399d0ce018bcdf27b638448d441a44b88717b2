@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "63a6a993_896f9aff",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-27T07:34:16Z",
+      "side": 1,
+      "message": "I don\u0027t think this is bad, but I\u0027m also not sure what it helps concretely. 🤔\n\nI\u0027m not even quite sure if the example given in the commit message is from before or after making this change. In my experience, this is the kind of answer you would usually get anyway from an AI, even without any further instructions.\n\nIt would be interesting to know if you had a different experience - did the AI try to often solve problems by adding third-party dependencies? And did you find that this instruction then reliably fixed that without causing negative side-effects?",
+      "revId": "64399d0ce018bcdf27b638448d441a44b88717b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

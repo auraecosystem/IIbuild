@@ -22,6 +22,30 @@
       },
       "revId": "6a0d1099fc5643ba89d918c1471c79ef12775891",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "79ac6139_f166dc81",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 702,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-27T02:41:27Z",
+      "side": 1,
+      "message": "ah, yeah.\nand need to use value in localexec..",
+      "parentUuid": "e24cd69f_28e363ca",
+      "range": {
+        "startLine": 702,
+        "startChar": 30,
+        "endLine": 702,
+        "endChar": 48
+      },
+      "revId": "6a0d1099fc5643ba89d918c1471c79ef12775891",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

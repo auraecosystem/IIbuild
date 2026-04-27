@@ -16,6 +16,23 @@
       "message": "I don\u0027t think it\u0027s good option to support.\n\nIt just makes all cxx steps slow and gives nothing what compile unit are problematic.",
       "revId": "1cfb603e659d20b32a440334dc74e481864f84bd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52be8a22_fc930dbf",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-27T13:47:23Z",
+      "side": 1,
+      "message": "I would be fine with adding this, because the code changes are minimal and it doesn\u0027t add any cognitive overhead or complexity that I could think of - as long as we have to support clang-based scandeps anyway, I don\u0027t think it makes our life harder whether it only gets used sometimes or always.\n\nHowever, I agree with Ukai-san that the performance of clang-based scandeps is really, really bad compared to Siso\u0027s built-in scandeps.\n\nHere is a build of Chromium\u0027s \"base\" on macOS with built-in scandeps:\n```\nlocal:273 remote:0 cache:1873 cache-write:0(err:0) fallback:0 retry:0 skip:2457\n22.00s Build Succeeded: 2146 steps - 97.53/s\n  Time (abs ≡):        22.264 s               [User: 74.040 s, System: 44.522 s]\n```\n\nAnd here with clang-based \"always\" scandeps:\n```\nlocal:273 remote:0 cache:1873 cache-write:0(err:0) fallback:0 retry:0 skip:2457\nscanErr:0 cc-M:1873\n53.80s Build Succeeded: 2146 steps - 39.89/s\n  Time (abs ≡):        54.074 s               [User: 139.099 s, System: 318.771 s]\n```\n\nThat\u0027s a 2.45x wall, 1.88x CPU user, 7.2x CPU system time regression.\n\nOn gLinux it\u0027s not much better. Let\u0027s try a \"chrome\" build with built-in scandeps:\n\n```\nlocal:1953 remote:0 cache:46063 cache-write:0(err:0) fallback:0 retry:0 skip:34496\n1m39.71s Build Succeeded: 48016 steps - 481.55/s\n  Time (abs ≡):        100.397 s               [User: 1813.483 s, System: 287.417 s]\n```\n\nAnd with clang-based \"always\" scandeps:\n\n```\nlocal:1953 remote:0 cache:46063 cache-write:0(err:0) fallback:0 retry:0 skip:34496\nscanErr:0 cc-M:45405\n resource/capa used(err)  wait-avg |   s m |  serv-avg |   s m |\n  deps-gcc/256  45405(0)  1m24.13s |▂▂▂▄▅█ |     1.64s | ▂▅█▂  |\n5m41.76s Build Succeeded: 48016 steps - 140.50/s\n  Time (abs ≡):        342.541 s               [User: 7887.471 s, System: 28769.879 s]\n```\n\n3.4x wall time, 4.35x CPU user and a mind-blowing **100x** CPU system time regression! (thanks CrowdStrike?)\n\nWhat\u0027s your planned use case for this feature, is it just to mark a few files as \"we will never be able to fix these, so we can skip the fallback mechanism and just directly do clang-scandeps for these\"? But the current config mechanism in step_config would only allow this as a global configuration for the entire build, right?",
+      "revId": "1cfb603e659d20b32a440334dc74e481864f84bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

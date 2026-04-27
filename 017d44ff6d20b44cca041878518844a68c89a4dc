@@ -119,6 +119,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "55184853_42b2abcc",
+        "filename": "siso/subcmd/ninja/log.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 283,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-27T07:56:15Z",
+      "side": 1,
+      "message": "Continued in other thread",
+      "parentUuid": "359cfb55_648ff7ac",
+      "range": {
+        "startLine": 283,
+        "startChar": 7,
+        "endLine": 283,
+        "endChar": 15
+      },
+      "revId": "017d44ff6d20b44cca041878518844a68c89a4dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "107ac824_8d3e1d1d",

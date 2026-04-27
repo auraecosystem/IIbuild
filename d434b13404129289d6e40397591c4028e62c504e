@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "08a35f50_442f98ce",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-27T06:00:55Z",
+      "side": 1,
+      "message": "Resolved by manually implementing fetch for available mem, because that\u0027s the only stat we want.",
+      "parentUuid": "9752ba47_ec15b673",
+      "revId": "d434b13404129289d6e40397591c4028e62c504e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "daafb673_1dfe3591",
@@ -49,6 +67,24 @@
       "writtenOn": "2026-04-24T05:46:35Z",
       "side": 1,
       "message": "Warningf or Errorf ?",
+      "revId": "d434b13404129289d6e40397591c4028e62c504e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b1675887_c54aa792",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-27T06:00:55Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "daafb673_1dfe3591",
       "revId": "d434b13404129289d6e40397591c4028e62c504e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

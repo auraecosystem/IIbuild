@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf88ea63_7c87f7b6",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-28T02:20:44Z",
+      "side": 1,
+      "message": "The logic looks non-trivial, should we have a test?",
+      "range": {
+        "startLine": 26,
+        "startChar": 17,
+        "endLine": 26,
+        "endChar": 24
+      },
+      "revId": "13d562faec3f3afc27cd1b556e595803fe4a3e5e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c18827eb_698168e2",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-28T02:20:44Z",
+      "side": 1,
+      "message": "derr?",
+      "range": {
+        "startLine": 66,
+        "startChar": 7,
+        "endLine": 66,
+        "endChar": 10
+      },
+      "revId": "13d562faec3f3afc27cd1b556e595803fe4a3e5e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "839c2d78_3f93cd6b",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-28T02:20:44Z",
+      "side": 1,
+      "message": "Does the implementation assume that parents are always received and processed before their children? If that\u0027s the case, does the API spec garuanteen that?",
+      "range": {
+        "startLine": 69,
+        "startChar": 0,
+        "endLine": 72,
+        "endChar": 5
+      },
+      "revId": "13d562faec3f3afc27cd1b556e595803fe4a3e5e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b4f280cd_40d65fa9",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-28T02:20:44Z",
+      "side": 1,
+      "message": "it seems that |err| is always nil here, are we passing |err| here to satisfy the signature of the callback? is it possible to get rid of it?",
+      "range": {
+        "startLine": 74,
+        "startChar": 25,
+        "endLine": 74,
+        "endChar": 28
+      },
+      "revId": "13d562faec3f3afc27cd1b556e595803fe4a3e5e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

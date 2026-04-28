@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "57e95d0f_692dd1d2",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-28T08:19:01Z",
+      "side": 1,
+      "message": "Updated based on our conversation.",
+      "parentUuid": "515ab2fc_5e240578",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0d9a9289_689a14d5",
@@ -49,6 +67,24 @@
       "writtenOn": "2026-04-24T06:27:13Z",
       "side": 1,
       "message": "duration?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1cb812da_0922a49d",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-28T08:19:01Z",
+      "side": 1,
+      "message": "Updated based on our conversation.",
+      "parentUuid": "0d9a9289_689a14d5",
       "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

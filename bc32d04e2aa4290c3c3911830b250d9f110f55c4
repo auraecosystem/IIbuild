@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "31291346_dbb8b680",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-28T08:28:45Z",
+      "side": 1,
+      "message": "no need to use step.startReported.Do here?",
+      "revId": "bc32d04e2aa4290c3c3911830b250d9f110f55c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4d416fb7_18a71c96",
+        "filename": "siso/build/run_cmd.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-28T08:28:45Z",
+      "side": 1,
+      "message": "need reportStatus?",
+      "revId": "bc32d04e2aa4290c3c3911830b250d9f110f55c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef07bdb6_be7641db",
+        "filename": "siso/build/step.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 204,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-28T08:28:45Z",
+      "side": 1,
+      "message": "need this?\n\nstep.startReported.Do is used in actionStarted and\nit is called via BuildActionStarted ??",
+      "revId": "bc32d04e2aa4290c3c3911830b250d9f110f55c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

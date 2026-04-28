@@ -15,6 +15,7 @@ import (
 	"os"
 	"path"
 	"strings"
+	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"github.com/google/subcommands"
@@ -203,6 +204,24 @@ func (c *Command) run(ctx context.Context) error {
 			return fmt.Errorf("error from exporter.Export: %w", err)
 		}
 		return nil
+	case "dir-walk":
+		started := time.Now()
+		var ndir int
+		err := client.WalkDir(ctx, d, func(dname string, dir *rpb.Directory, err error) error {
+			if err != nil {
+				return err
+			}
+			ndir++
+			// fmt.Printf("%s\t%v\n", dname, dir)
+			return nil
+		})
+		if err != nil {
+			return fmt.Errorf("error from walkdir: %w", err)
+		}
+		dur := time.Since(started)
+		fmt.Printf("%d dirs in %s avg:%s\n", ndir, dur, dur/time.Duration(ndir))
+		return nil
+
 	case "tree-extract":
 		var w io.Writer
 		dir := "."

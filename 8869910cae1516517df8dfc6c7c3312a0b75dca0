@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "515ab2fc_5e240578",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-28T01:56:47Z",
+      "side": 1,
+      "message": "I don\u0027t understand the comment. The field names are paralleling `ExecStartTime` and `ExecTime`, with the comments being derived from the comments on those fields.",
+      "parentUuid": "f4cb98e0_f9a1d2e3",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "0d9a9289_689a14d5",
         "filename": "siso/build/metrics.go",
         "patchSetId": 2
@@ -52,6 +70,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6c55965b_0a625050",
+        "filename": "siso/build/run_cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-28T01:56:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "92f227d9_a903ddc5",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c6da87de_bd294b4e",
@@ -65,6 +101,24 @@
       "writtenOn": "2026-04-24T06:27:13Z",
       "side": 1,
       "message": "better to use sync.Once?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f2e269a9_0d69584d",
+        "filename": "siso/build/run_cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-28T01:56:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c6da87de_bd294b4e",
       "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -86,6 +140,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4b09a4bb_aa0b7043",
+        "filename": "siso/build/step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-28T01:56:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "32772da7_c3671ff3",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bec4e2f9_e89104fe",
@@ -99,6 +171,24 @@
       "writtenOn": "2026-04-24T06:27:13Z",
       "side": 1,
       "message": "use *sync.Once?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c457b4ba_b3b328b5",
+        "filename": "siso/build/step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-28T01:56:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bec4e2f9_e89104fe",
       "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -120,6 +210,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3eee66bb_d79adbc6",
+        "filename": "siso/build/step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-28T01:56:47Z",
+      "side": 1,
+      "message": "This entire function goes away with the switch to `sync.Once`.",
+      "parentUuid": "642d9553_c9ae4893",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5084520e_44094485",
@@ -133,6 +241,24 @@
       "writtenOn": "2026-04-24T06:27:13Z",
       "side": 1,
       "message": "any case it is nil?\nif so, no race condition for that case?",
+      "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "14fdcef4_16d9605b",
+        "filename": "siso/build/step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 221,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-28T01:56:47Z",
+      "side": 1,
+      "message": "This entire function goes away with the switch to `sync.Once`.",
+      "parentUuid": "5084520e_44094485",
       "revId": "8869910cae1516517df8dfc6c7c3312a0b75dca0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

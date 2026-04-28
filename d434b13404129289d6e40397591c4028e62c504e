@@ -231,6 +231,24 @@
       "parentUuid": "1ca905a8_3129ea44",
       "revId": "d434b13404129289d6e40397591c4028e62c504e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6da8f41d_04272afa",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-04-28T06:16:56Z",
+      "side": 1,
+      "message": "(FWIW just checked, noisy logs when metrics don\u0027t work seems normal. Already a non-build related issue.)\n\n```\nPS C:\\src\\chromium\\src\u003e $env:SISO_PATH\u003d\"…\\siso\\siso.exe\"; autoninja -C out/Default chrome\ndepot_tools/siso.py: Using Siso binary from SISO_PATH: …\\siso\\siso.exe.\nOpenTelemetry Collector failed to start, uploading build metrics directly.\nninja: Entering directory `out/Default\u0027\n 0.66s init cloud logging failed: failed to ping logging service: …\nfallback to glog\nuse RBE instance \"projects/rbe-chrome-untrusted/instances/default_instance\"\nschedule pending:1+ready:0 (node:3 edge:2)\n```",
+      "parentUuid": "20619cc3_37f3442e",
+      "revId": "d434b13404129289d6e40397591c4028e62c504e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -140,6 +140,24 @@
       "parentUuid": "11cec102_3907a368",
       "revId": "a8c250080108da111afa160ed6b40b5efc5f30a7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d03fab95_6838defa",
+        "filename": "siso/toolsupport/soongutil/frontend.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 110,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-28T04:26:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d2986b6d_422b32a9",
+      "revId": "a8c250080108da111afa160ed6b40b5efc5f30a7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

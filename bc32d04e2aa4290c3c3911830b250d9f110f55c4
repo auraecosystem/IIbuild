@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d47aed28_44f2810c",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-29T07:10:50Z",
+      "side": 1,
+      "message": "Fixed",
+      "parentUuid": "31291346_dbb8b680",
+      "revId": "bc32d04e2aa4290c3c3911830b250d9f110f55c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4d416fb7_18a71c96",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4e510095_74ba9a98",
+        "filename": "siso/build/run_cmd.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-29T07:10:50Z",
+      "side": 1,
+      "message": "This is called with `reportStatus\u003dfalse` for scandeps and cache, but `true` for the cache hit path, as well as `execLocal` and `execRemote`.  The intent is to only include time from when we have the token for the local/remote execution pool until the output files are in-place, and Siso is done-done with the build action.\n\nDoing so will help with understanding what build actions are building in parallel.  This is especially necessary when tracking down OOM issues.\n\nSometime soon-ish (once we figure out how to track scandeps and cache queries that miss) we\u0027ll update how the metrics are generated.",
+      "parentUuid": "4d416fb7_18a71c96",
+      "revId": "bc32d04e2aa4290c3c3911830b250d9f110f55c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ef07bdb6_be7641db",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-04-28T08:28:45Z",
       "side": 1,
       "message": "need this?\n\nstep.startReported.Do is used in actionStarted and\nit is called via BuildActionStarted ??",
+      "revId": "bc32d04e2aa4290c3c3911830b250d9f110f55c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "78a72d77_2b1ec4ba",
+        "filename": "siso/build/step.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 204,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-29T07:10:50Z",
+      "side": 1,
+      "message": "Fixed",
+      "parentUuid": "ef07bdb6_be7641db",
       "revId": "bc32d04e2aa4290c3c3911830b250d9f110f55c4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

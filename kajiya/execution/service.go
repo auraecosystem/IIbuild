@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"io/fs"
 	"log/slog"
-	"runtime"
 	"sync"
 	"time"
 
@@ -74,6 +73,13 @@ type Service struct {
 // ExecutorInterface is an interface of Executor.
 type ExecutorInterface interface {
 	Execute(*model.Action, model.ExecuteOptions) (*repb.ActionResult, error)
+	// MaxParallelism returns the maximum number of concurrent Execute calls
+	// the service should admit. Local executors return GOMAXPROCS (actions
+	// are CPU-bound on this host); the upstream proxy returns a much larger
+	// value because actions don't run here — we just shepherd RPCs while
+	// the upstream rate-limits its own workers. A value <= 0 is treated as
+	// unbounded.
+	MaxParallelism() int
 }
 
 // Register creates and registers a new Service with the given gRPC server.
@@ -95,13 +101,21 @@ func Register(ctx context.Context, s *grpc.Server, executor ExecutorInterface, a
 		return fmt.Errorf("cas must be set")
 	}
 
+	parallelism := executor.MaxParallelism()
+	if parallelism <= 0 {
+		// Unbounded — pick a number large enough that the semaphore never
+		// blocks in practice. Sized off GOMAXPROCS so even ~1 M action
+		// peaks on a 96-core box stay under the cap.
+		parallelism = 1 << 20
+	}
 	service := &Service{
 		executor:    executor,
 		actionCache: ac,
 		cas:         cas,
-		sem:         semaphore.NewWeighted(int64(runtime.GOMAXPROCS(0))),
+		sem:         semaphore.NewWeighted(int64(parallelism)),
 		workRoot:    ctx,
 	}
+	slog.Info("execution service parallelism", "max", parallelism)
 
 	repb.RegisterExecutionServer(s, service)
 	longrunningpb.RegisterOperationsServer(s, service)

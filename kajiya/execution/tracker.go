@@ -9,6 +9,8 @@ import (
 	"sync"
 
 	"cloud.google.com/go/longrunning/autogen/longrunningpb"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // opTracker holds the in-memory state of a single Execute operation. It is
@@ -84,12 +86,20 @@ func (t *opTracker) snapshot() (op *longrunningpb.Operation, done bool, err erro
 // error on completion or any error returned by send. The same op message is
 // never sent twice.
 //
-// On ctx cancellation streamTo returns nil rather than ctx.Err(): the worker
-// is detached and continues to run, so the client (or a different client with
-// the same operation name) is expected to reconnect via WaitExecution. Per
-// REAPI, the server signals "stream interrupted, action continues" with a
-// graceful close; reporting Canceled to the client trips Bazel-style retriers
-// that treat Canceled as terminal (see Siso reapi/exec.go retryLoop).
+// On ctx cancellation streamTo returns codes.Aborted, not ctx.Err() and not
+// nil. The worker is detached and continues to run; the client (or a different
+// client with the same operation name) is expected to reconnect via
+// WaitExecution. Choice of code matters because Bazel-style retriers
+// (Siso reapi/exec.go retryLoop, retry.retriableError) classify on it:
+//   - returning ctx.Err() yields codes.Canceled, which is a hard terminal
+//     break — no retry, despite the action still running.
+//   - returning nil yields a clean stream close, which the client surfaces
+//     as io.EOF (no Done op received). status.FromError(io.EOF) is Unknown
+//     for a non-grpc error, and retry.retriableError treats non-grpc
+//     Unknown as non-retriable, so the client also gives up.
+//   - codes.Aborted is in retry.retriableError's retry set, falls through
+//     exec.go's retryLoop switch to backoff, and matches REAPI semantics
+//     ("operation aborted; reconnect").
 func (t *opTracker) streamTo(ctx context.Context, send func(*longrunningpb.Operation) error) error {
 	var lastSent *longrunningpb.Operation
 	for {
@@ -106,7 +116,7 @@ func (t *opTracker) streamTo(ctx context.Context, send func(*longrunningpb.Opera
 		select {
 		case <-ch:
 		case <-ctx.Done():
-			return nil
+			return status.Error(codes.Aborted, "stream aborted; action continues, reconnect via WaitExecution")
 		}
 	}
 }

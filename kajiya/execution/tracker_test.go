@@ -12,6 +12,8 @@ import (
 	"time"
 
 	"cloud.google.com/go/longrunning/autogen/longrunningpb"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 // opNamed builds a placeholder Operation with a stable identifier in
@@ -161,9 +163,9 @@ func TestTracker_TerminalError(t *testing.T) {
 }
 
 // TestTracker_CtxCancel: cancelling a subscriber's context must return
-// nil from streamTo (graceful close — the worker is detached and the
-// client is expected to reconnect via WaitExecution) without affecting
-// other subscribers or the tracker's eventual completion.
+// codes.Aborted from streamTo (the worker is detached and the client is
+// expected to reconnect via WaitExecution) without affecting other
+// subscribers or the tracker's eventual completion.
 func TestTracker_CtxCancel(t *testing.T) {
 	tr := newOpTracker("operations/x", opNamed("cache"))
 
@@ -183,8 +185,8 @@ func TestTracker_CtxCancel(t *testing.T) {
 	waitForFirstOp(t, tr)
 	cancel()
 
-	if err := <-cancelled; err != nil {
-		t.Errorf("cancelled subscriber err = %v, want nil", err)
+	if err := <-cancelled; status.Code(err) != codes.Aborted {
+		t.Errorf("cancelled subscriber err = %v (code %v), want codes.Aborted", err, status.Code(err))
 	}
 
 	tr.advance(opNamed("completed"), true, nil)

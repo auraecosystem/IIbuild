@@ -7,9 +7,11 @@ package execution
 import (
 	"context"
 	"errors"
+	"fmt"
 	"io"
 	"net"
 	"path/filepath"
+	"sync/atomic"
 	"testing"
 	"time"
 
@@ -198,6 +200,69 @@ func TestWaitExecutionConcurrent(t *testing.T) {
 	}
 }
 
+// TestServiceParallelism_RespectsExecutorCap verifies the service caps
+// concurrent Execute calls at executor.MaxParallelism(). With cap=2 and
+// 5 simultaneous Execute requests, no more than 2 may be in the executor
+// at once until earlier calls complete.
+func TestServiceParallelism_RespectsExecutorCap(t *testing.T) {
+	exec := newControlledExecutor()
+	exec.releases = make(chan execResult, 5)
+	exec.maxParallelism = 2
+
+	var inFlight atomic.Int32
+	var peak atomic.Int32
+	exec.observeEnter = func() {
+		n := inFlight.Add(1)
+		for {
+			p := peak.Load()
+			if n <= p || peak.CompareAndSwap(p, n) {
+				break
+			}
+		}
+	}
+	exec.observeExit = func() { inFlight.Add(-1) }
+
+	client, cas := startTestService(t, exec)
+
+	// Distinct action digests so the service's singleflight dedup
+	// doesn't collapse them into a single executor.Execute call.
+	const n = 5
+	streams := make([]repb.Execution_ExecuteClient, n)
+	for i := range n {
+		ad := putActionWithTag(t, cas, fmt.Sprintf("tag%d", i))
+		s, err := client.Execute(t.Context(), &repb.ExecuteRequest{
+			ActionDigest:    ad.ToProto(),
+			SkipCacheLookup: true,
+		})
+		if err != nil {
+			t.Fatalf("Execute %d: %v", i, err)
+		}
+		streams[i] = s
+	}
+
+	// Wait until every Execute caller's request goroutine is at least
+	// past the CACHE_CHECK / QUEUED / EXECUTING handshakes — at this point
+	// any caller permitted past the semaphore is calling controlledExecutor.
+	// Pump enough operations and only then release.
+	deadline := time.Now().Add(3 * time.Second)
+	for inFlight.Load() < int32(exec.maxParallelism) && time.Now().Before(deadline) {
+		time.Sleep(5 * time.Millisecond)
+	}
+	for range n {
+		exec.releaseOnce(&repb.ActionResult{ExitCode: 0})
+	}
+	for _, s := range streams {
+		drainToDone(t, s)
+	}
+
+	if got := peak.Load(); got > int32(exec.maxParallelism) {
+		t.Errorf("peak in-flight = %d, want <= %d", got, exec.maxParallelism)
+	}
+	if got := peak.Load(); got != int32(exec.maxParallelism) {
+		t.Errorf("peak in-flight = %d, want exactly %d (semaphore should saturate)", got, exec.maxParallelism)
+	}
+}
+
 // TestGetOperationUnknownReturnsNotFound: GetOperation against an unknown
 // name behaves like WaitExecution — NotFound, never UNIMPLEMENTED. Siso's
 // reapi/exec.go calls GetOperation when a streaming RPC times out; if we
@@ -321,7 +386,10 @@ func startTestConn(t *testing.T, exec *controlledExecutor) (*grpc.ClientConn, *b
 // until the test pushes a result into releases. Each test only triggers
 // one execution, so single-shot is sufficient.
 type controlledExecutor struct {
-	releases chan execResult
+	releases       chan execResult
+	maxParallelism int
+	observeEnter   func()
+	observeExit    func()
 }
 
 type execResult struct {
@@ -333,7 +401,18 @@ func newControlledExecutor() *controlledExecutor {
 	return &controlledExecutor{releases: make(chan execResult, 1)}
 }
 
+// MaxParallelism: tests default to unbounded so the service's semaphore is
+// effectively transparent. Override per-test via the maxParallelism field
+// to exercise the cap.
+func (c *controlledExecutor) MaxParallelism() int { return c.maxParallelism }
+
 func (c *controlledExecutor) Execute(_ *model.Action, _ model.ExecuteOptions) (*repb.ActionResult, error) {
+	if c.observeEnter != nil {
+		c.observeEnter()
+	}
+	if c.observeExit != nil {
+		defer c.observeExit()
+	}
 	r, ok := <-c.releases
 	if !ok {
 		return nil, errors.New("controlledExecutor: releases channel closed")
@@ -353,6 +432,14 @@ func (c *controlledExecutor) releaseErr(err error) {
 // accept: empty input root, a no-op command with no output paths.
 func putTrivialAction(t *testing.T, cas *blobstore.ContentAddressableStorage) digest.Digest {
 	t.Helper()
+	return putActionWithTag(t, cas, "")
+}
+
+// putActionWithTag is like putTrivialAction but appends tag as an extra arg
+// to the command, producing a distinct action digest. Tests that need
+// multiple actions in the same CAS without singleflight dedup use this.
+func putActionWithTag(t *testing.T, cas *blobstore.ContentAddressableStorage, tag string) digest.Digest {
+	t.Helper()
 	put := func(m proto.Message) *repb.Digest {
 		t.Helper()
 		b, err := proto.Marshal(m)
@@ -366,7 +453,11 @@ func putTrivialAction(t *testing.T, cas *blobstore.ContentAddressableStorage) di
 		return d.ToProto()
 	}
 	rootDigest := put(&repb.Directory{})
-	cmdDigest := put(&repb.Command{Arguments: []string{"/bin/true"}})
+	args := []string{"/bin/true"}
+	if tag != "" {
+		args = append(args, tag)
+	}
+	cmdDigest := put(&repb.Command{Arguments: args})
 	actionPb := put(&repb.Action{CommandDigest: cmdDigest, InputRootDigest: rootDigest})
 	d, err := digest.NewFromProto(actionPb)
 	if err != nil {

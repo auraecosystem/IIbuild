@@ -41,9 +41,14 @@ import (
 // memory bounded. The proto cost per entry is small.
 const completedOpTTL = 15 * time.Minute
 
-// Service implements the REAPI Execution service.
+// Service implements the REAPI Execution service. It also implements
+// google.longrunning.Operations (read-only: GetOperation), backed by the
+// same tracker map, so REAPI clients that look up the last operation stage
+// after a timeout (e.g. Siso reapi/exec.go:executeOperation) get a real
+// answer instead of UNIMPLEMENTED.
 type Service struct {
 	repb.UnimplementedExecutionServer
+	longrunningpb.UnimplementedOperationsServer
 
 	executor    ExecutorInterface
 	actionCache *actioncache.ActionCache
@@ -99,6 +104,7 @@ func Register(ctx context.Context, s *grpc.Server, executor ExecutorInterface, a
 	}
 
 	repb.RegisterExecutionServer(s, service)
+	longrunningpb.RegisterOperationsServer(s, service)
 	return nil
 }
 
@@ -497,4 +503,22 @@ func (s *Service) WaitExecution(request *repb.WaitExecutionRequest, executionSer
 		return status.Errorf(codes.NotFound, "operation %q not found", request.GetName())
 	}
 	return v.(*opTracker).streamTo(executionServer.Context(), executionServer.Send)
+}
+
+// GetOperation returns the latest snapshot of a tracked operation. Clients
+// (e.g. Siso reapi/exec.go on a cmd.Timeout) use this to learn the last
+// observed ExecutionStage when their streaming RPC has timed out.
+//
+// Returns NotFound on the same conditions as WaitExecution. The other
+// Operations RPCs (List/Delete/Cancel/WaitOperation) remain Unimplemented.
+func (s *Service) GetOperation(_ context.Context, request *longrunningpb.GetOperationRequest) (*longrunningpb.Operation, error) {
+	v, ok := s.trackers.Load(request.GetName())
+	if !ok {
+		return nil, status.Errorf(codes.NotFound, "operation %q not found", request.GetName())
+	}
+	op, _, _, _ := v.(*opTracker).snapshot()
+	if op == nil {
+		return nil, status.Errorf(codes.NotFound, "operation %q has no state", request.GetName())
+	}
+	return op, nil
 }

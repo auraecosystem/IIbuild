@@ -161,8 +161,9 @@ func TestTracker_TerminalError(t *testing.T) {
 }
 
 // TestTracker_CtxCancel: cancelling a subscriber's context must return
-// ctx.Err() from streamTo without affecting other subscribers or the
-// tracker's eventual completion.
+// nil from streamTo (graceful close — the worker is detached and the
+// client is expected to reconnect via WaitExecution) without affecting
+// other subscribers or the tracker's eventual completion.
 func TestTracker_CtxCancel(t *testing.T) {
 	tr := newOpTracker("operations/x", opNamed("cache"))
 
@@ -182,8 +183,8 @@ func TestTracker_CtxCancel(t *testing.T) {
 	waitForFirstOp(t, tr)
 	cancel()
 
-	if err := <-cancelled; !errors.Is(err, context.Canceled) {
-		t.Errorf("cancelled subscriber err = %v, want context.Canceled", err)
+	if err := <-cancelled; err != nil {
+		t.Errorf("cancelled subscriber err = %v, want nil", err)
 	}
 
 	tr.advance(opNamed("completed"), true, nil)

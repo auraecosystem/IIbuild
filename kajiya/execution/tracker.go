@@ -81,8 +81,15 @@ func (t *opTracker) snapshot() (op *longrunningpb.Operation, done bool, err erro
 
 // streamTo sends the current snapshot, then every subsequent advance, until
 // the tracker is done or ctx is cancelled. It returns the tracker's terminal
-// error on completion, ctx.Err() on cancellation, or any error returned by
-// send. The same op message is never sent twice.
+// error on completion or any error returned by send. The same op message is
+// never sent twice.
+//
+// On ctx cancellation streamTo returns nil rather than ctx.Err(): the worker
+// is detached and continues to run, so the client (or a different client with
+// the same operation name) is expected to reconnect via WaitExecution. Per
+// REAPI, the server signals "stream interrupted, action continues" with a
+// graceful close; reporting Canceled to the client trips Bazel-style retriers
+// that treat Canceled as terminal (see Siso reapi/exec.go retryLoop).
 func (t *opTracker) streamTo(ctx context.Context, send func(*longrunningpb.Operation) error) error {
 	var lastSent *longrunningpb.Operation
 	for {
@@ -99,7 +106,7 @@ func (t *opTracker) streamTo(ctx context.Context, send func(*longrunningpb.Opera
 		select {
 		case <-ch:
 		case <-ctx.Done():
-			return ctx.Err()
+			return nil
 		}
 	}
 }

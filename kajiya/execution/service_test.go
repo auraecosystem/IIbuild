@@ -198,11 +198,94 @@ func TestWaitExecutionConcurrent(t *testing.T) {
 	}
 }
 
+// TestGetOperationUnknownReturnsNotFound: GetOperation against an unknown
+// name behaves like WaitExecution — NotFound, never UNIMPLEMENTED. Siso's
+// reapi/exec.go calls GetOperation when a streaming RPC times out; if we
+// returned UNIMPLEMENTED here, the wrapping in Siso would mask the real
+// DeadlineExceeded and break its outer retry loop.
+func TestGetOperationUnknownReturnsNotFound(t *testing.T) {
+	exec := newControlledExecutor()
+	conn, _ := startTestConn(t, exec)
+	ops := longrunningpb.NewOperationsClient(conn)
+
+	_, err := ops.GetOperation(context.Background(), &longrunningpb.GetOperationRequest{
+		Name: "operations/does-not-exist",
+	})
+	if got, want := status.Code(err), codes.NotFound; got != want {
+		t.Fatalf("GetOperation err code = %v, want %v (err=%v)", got, want, err)
+	}
+}
+
+// TestGetOperationReturnsLatestSnapshot: GetOperation on an in-flight
+// operation returns the most recently advanced Operation message (not Done),
+// and returns the Done operation once execution completes.
+func TestGetOperationReturnsLatestSnapshot(t *testing.T) {
+	exec := newControlledExecutor()
+	conn, cas := startTestConn(t, exec)
+	actionDigest := putTrivialAction(t, cas)
+	execClient := repb.NewExecutionClient(conn)
+	ops := longrunningpb.NewOperationsClient(conn)
+
+	stream, err := execClient.Execute(context.Background(), &repb.ExecuteRequest{
+		ActionDigest:    actionDigest.ToProto(),
+		SkipCacheLookup: true,
+	})
+	if err != nil {
+		t.Fatalf("Execute: %v", err)
+	}
+	op, err := stream.Recv()
+	if err != nil {
+		t.Fatalf("first Recv: %v", err)
+	}
+	opName := op.GetName()
+
+	// While the worker is still blocked in controlledExecutor, GetOperation
+	// must return a non-Done snapshot for the same name.
+	got, err := ops.GetOperation(context.Background(), &longrunningpb.GetOperationRequest{Name: opName})
+	if err != nil {
+		t.Fatalf("GetOperation in-flight: %v", err)
+	}
+	if got.GetName() != opName {
+		t.Errorf("in-flight op name = %q, want %q", got.GetName(), opName)
+	}
+	if got.GetDone() {
+		t.Errorf("in-flight op was Done; want not done")
+	}
+
+	// Release the worker, drain to completion, then re-query: GetOperation
+	// must now report Done with an ExecuteResponse carrying our result.
+	exec.releaseOnce(&repb.ActionResult{ExitCode: 9})
+	final := drainToDone(t, stream)
+	if !final.GetDone() {
+		t.Fatalf("stream final op not Done")
+	}
+
+	got, err = ops.GetOperation(context.Background(), &longrunningpb.GetOperationRequest{Name: opName})
+	if err != nil {
+		t.Fatalf("GetOperation completed: %v", err)
+	}
+	if !got.GetDone() {
+		t.Errorf("completed op was not Done")
+	}
+	resp := unwrapResponse(t, got)
+	if resp.Result.ExitCode != 9 {
+		t.Errorf("ExecuteResponse.Result.ExitCode = %d, want 9", resp.Result.ExitCode)
+	}
+}
+
 // startTestService spins up an in-memory gRPC server hosting an Execution
 // service backed by exec, plus a client connection to it. The service
 // runs without an action cache so test actions don't accidentally
 // short-circuit through CACHE_CHECK on a re-run.
 func startTestService(t *testing.T, exec *controlledExecutor) (repb.ExecutionClient, *blobstore.ContentAddressableStorage) {
+	t.Helper()
+	conn, cas := startTestConn(t, exec)
+	return repb.NewExecutionClient(conn), cas
+}
+
+// startTestConn is the building block for startTestService; tests that need
+// a sibling client (e.g. OperationsClient for GetOperation) use this directly.
+func startTestConn(t *testing.T, exec *controlledExecutor) (*grpc.ClientConn, *blobstore.ContentAddressableStorage) {
 	t.Helper()
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(cancel)
@@ -231,7 +314,7 @@ func startTestService(t *testing.T, exec *controlledExecutor) (repb.ExecutionCli
 	}
 	t.Cleanup(func() { _ = conn.Close() })
 
-	return repb.NewExecutionClient(conn), cas
+	return conn, cas
 }
 
 // controlledExecutor is an ExecutorInterface whose Execute call blocks

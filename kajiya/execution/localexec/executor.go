@@ -168,6 +168,14 @@ func (e *Executor) Close() error {
 	return e.fuse.Close()
 }
 
+// MaxParallelism reports the cap on concurrent Execute calls the surrounding
+// service should admit. Local execution is CPU-bound on this host, so the
+// cap is GOMAXPROCS — anything higher would just queue at the kernel
+// scheduler with worse latency.
+func (e *Executor) MaxParallelism() int {
+	return runtime.GOMAXPROCS(0)
+}
+
 // Execute executes the given action and returns the result. The opts
 // parameter carries per-call inputs from the surrounding execution service
 // — currently the queued_timestamp used to populate ExecutedActionMetadata.

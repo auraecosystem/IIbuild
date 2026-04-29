@@ -47,6 +47,8 @@ func (c *countingExecutor) Execute(a *model.Action, opts model.ExecuteOptions) (
 	return c.inner.Execute(a, opts)
 }
 
+func (c *countingExecutor) MaxParallelism() int { return c.inner.MaxParallelism() }
+
 // TestUpstreamExec_BufconnLoopback runs an Action through a "frontend"
 // Kajiya that proxies execution to an "upstream" Kajiya — both running
 // in-process over bufconn. It asserts: (1) the action runs successfully and

@@ -122,6 +122,14 @@ func New(ctx context.Context, conn *grpc.ClientConn, cas *blobstore.ContentAddre
 	return e, nil
 }
 
+// MaxParallelism implements execution.ExecutorInterface. The proxy doesn't
+// run actions on this host — each in-flight Execute is a handful of gRPC
+// streams to the upstream and some bookkeeping. The upstream rate-limits its
+// own workers, so capping here would just queue REAPI requests behind a
+// CPU-sized semaphore for no reason. Returning 0 selects the service's
+// "effectively unbounded" default.
+func (e *Executor) MaxParallelism() int { return 0 }
+
 // Execute implements execution.ExecutorInterface. It uploads any blobs the
 // upstream is missing, calls Execute upstream, and pulls every output blob
 // into the local CAS before returning. The upstream's ActionCache is

@@ -33,16 +33,25 @@ type Service struct {
 
 	config server.Config
 
+	// vp is non-nil only when --simulate_empty_cas is set. When non-nil, all
+	// CAS RPCs consult per-invocation virtual presence instead of the real
+	// disk-backed CAS for "is this blob here?" decisions, and BatchUpdateBlobs
+	// / Write also call vp.MarkPresent after a successful upload.
+	vp *VirtualPresence
+
 	encoderPool   sync.Pool
 	decoderPool   sync.Pool
 	bufWriterPool sync.Pool
 }
 
 // Register creates and registers a new Service with the given gRPC server.
-func Register(s *grpc.Server, cas *ContentAddressableStorage, cfg server.Config) {
+// vp may be nil; pass a non-nil VirtualPresence to enable --simulate_empty_cas
+// behaviour.
+func Register(s *grpc.Server, cas *ContentAddressableStorage, cfg server.Config, vp *VirtualPresence) {
 	service := &Service{
 		cas:    cas,
 		config: cfg,
+		vp:     vp,
 		encoderPool: sync.Pool{
 			New: func() any {
 				e, err := zstd.NewWriter(nil)

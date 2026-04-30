@@ -22,15 +22,14 @@ import (
 	errpb "google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
-	"google.golang.org/grpc/metadata"
 	"google.golang.org/grpc/status"
-	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/anypb"
 
 	"go.chromium.org/build/kajiya/actioncache"
 	"go.chromium.org/build/kajiya/blobstore"
 	"go.chromium.org/build/kajiya/digest"
 	"go.chromium.org/build/kajiya/execution/model"
+	"go.chromium.org/build/kajiya/server"
 )
 
 // completedOpTTL is how long a finished operation's tracker is retained so
@@ -52,6 +51,7 @@ type Service struct {
 	executor    ExecutorInterface
 	actionCache *actioncache.ActionCache
 	cas         *blobstore.ContentAddressableStorage
+	vp          *blobstore.VirtualPresence
 	sem         *semaphore.Weighted
 
 	// actionDigestDeduper merges multiple parallel requests for the same action.
@@ -89,7 +89,7 @@ type ExecutorInterface interface {
 // close an Execute stream and reconnect via WaitExecution, and the action
 // must keep running across the gap. Cancelling ctx at server shutdown
 // signals all in-flight work goroutines to abort their semaphore waits.
-func Register(ctx context.Context, s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage) error {
+func Register(ctx context.Context, s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage, vp *blobstore.VirtualPresence) error {
 	if ctx == nil {
 		return fmt.Errorf("ctx must be set")
 	}
@@ -112,6 +112,7 @@ func Register(ctx context.Context, s *grpc.Server, executor ExecutorInterface, a
 		executor:    executor,
 		actionCache: ac,
 		cas:         cas,
+		vp:          vp,
 		sem:         semaphore.NewWeighted(int64(parallelism)),
 		workRoot:    ctx,
 	}
@@ -122,30 +123,11 @@ func Register(ctx context.Context, s *grpc.Server, executor ExecutorInterface, a
 	return nil
 }
 
+// Metadata is a thin wrapper around server.RequestMetadata kept for the
+// existing callers in this package; new code should prefer the shared helper
+// directly.
 func Metadata(ctx context.Context) (*repb.RequestMetadata, error) {
-	// Extract the "build.bazel.remote.execution.v2.requestmetadata-bin" metadata
-	// and convert it to a string slice for logging.
-	md, ok := metadata.FromIncomingContext(ctx)
-	if !ok {
-		// Metadata is optional, so it's not an error if the request doesn't have any.
-		return nil, nil
-	}
-	bmdStrs, ok := md["build.bazel.remote.execution.v2.requestmetadata-bin"]
-	if !ok {
-		return nil, nil
-	}
-	if len(bmdStrs) != 1 {
-		return nil, fmt.Errorf("expected exactly one 'build.bazel.remote.execution.v2.requestmetadata-bin' metadata entry, got %d", len(bmdStrs))
-	}
-
-	// Unmarshal the metadata from the binary string.
-	bmd := &repb.RequestMetadata{}
-	if err := proto.Unmarshal([]byte(bmdStrs[0]), bmd); err != nil {
-		return nil, fmt.Errorf("failed to unmarshal request metadata: %w", err)
-	}
-
-	// Return the unmarshaled metadata.
-	return bmd, nil
+	return server.RequestMetadata(ctx)
 }
 
 // metadataAttrs returns slog key/value pairs for the non-empty fields of the
@@ -323,6 +305,7 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 			return
 		}
 		if ar != nil {
+			s.markProduced(reqMD, ar)
 			doneOp, err := executionComplete(request.ActionDigest, opName, ar, true)
 			if err != nil {
 				finalize(nil, err)
@@ -407,12 +390,40 @@ func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opNa
 		return
 	}
 
-	doneOp, err := executionComplete(request.ActionDigest, opName, result.(*repb.ActionResult), false)
+	ar := result.(*repb.ActionResult)
+	s.markProduced(reqMD, ar)
+	doneOp, err := executionComplete(request.ActionDigest, opName, ar, false)
 	if err != nil {
 		finalize(nil, err)
 		return
 	}
 	finalize(doneOp, nil)
+}
+
+// markProduced records the blobs an ActionResult references as virtually
+// present for the request's tool_invocation_id, so the client can fetch them
+// via subsequent BatchReadBlobs / Read calls in --simulate_empty_cas mode.
+// No-op when the simulate flag is off (s.vp == nil) or when no action cache
+// is wired up (we can't compute the referenced-blobs set without it; in
+// practice both are wired together).
+func (s *Service) markProduced(reqMD *repb.RequestMetadata, ar *repb.ActionResult) {
+	if s.vp == nil || s.actionCache == nil {
+		return
+	}
+	blobs, err := s.actionCache.ReferencedBlobs(ar)
+	if err != nil {
+		// A missing referenced blob here means the result we're about to
+		// hand the client is internally inconsistent; that's a separate
+		// bug, not something to suppress in simulate mode. We still mark
+		// whatever subset ReferencedBlobs returned before erroring so the
+		// client can at least make partial progress.
+		slog.Warn("ReferencedBlobs failed during markProduced", "error", err)
+	}
+	invID := ""
+	if reqMD != nil {
+		invID = reqMD.ToolInvocationId
+	}
+	s.vp.MarkPresent(invID, blobs...)
 }
 
 // Return the list of missing blobs as a "FailedPrecondition" error as described in the Remote

@@ -70,6 +70,30 @@
       },
       "revId": "793328fca922e51342ff83f68e6e629609a12946",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "598dc69c_d30eaab7",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-30T08:20:06Z",
+      "side": 0,
+      "message": "\u003e \"after b.checkLocalOutputs but before the return\",\n\n+1\n\nThe end time of step should be as close as possible to the timing when it unblocks other steps.",
+      "parentUuid": "5ad654f8_afdc66bd",
+      "range": {
+        "startLine": 126,
+        "startChar": 0,
+        "endLine": 127,
+        "endChar": 39
+      },
+      "revId": "793328fca922e51342ff83f68e6e629609a12946",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

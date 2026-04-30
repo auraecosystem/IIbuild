@@ -25,6 +25,7 @@ import (
 
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/hashfs/osfs"
+	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/subcmd/auth"
 	"go.chromium.org/build/siso/subcmd/collector"
 	"go.chromium.org/build/siso/subcmd/fetch"
@@ -53,6 +54,8 @@ var (
 	memprofile         string
 	memprofileInterval time.Duration
 	memprofileGC       bool
+	zstdStatsFile      string
+	zstdStatsInterval  time.Duration
 	mutexprofile       string
 	blockprofile  string
 	blockprofRate int
@@ -101,6 +104,8 @@ Use "siso flags" to display all flags.
 	flag.StringVar(&memprofile, "memprofile", "", "write memory profile to this file")
 	flag.DurationVar(&memprofileInterval, "memprofile_interval", 0, "if non-zero, write heap profile every N seconds with .NNNN.pprof suffix instead of a single file at exit")
 	flag.BoolVar(&memprofileGC, "memprofile_gc", true, "run GC before writing each heap profile snapshot")
+	flag.StringVar(&zstdStatsFile, "zstd_stats", "", "write reapi zstd pooled-decode stats to this file at exit")
+	flag.DurationVar(&zstdStatsInterval, "zstd_stats_interval", 0, "if non-zero, also rewrite zstd_stats every N seconds")
 	flag.StringVar(&mutexprofile, "mutexprofile", "", "write mutex profile to this file")
 	flag.StringVar(&blockprofile, "blockprofile", "", "write block profile to this file")
 	flag.IntVar(&blockprofRate, "blockprof_rate", 0, "block profile rate")
@@ -183,6 +188,21 @@ Use "siso flags" to display all flags.
 			log.Errorf("failed to start CPU profiler: %v", err)
 		}
 		defer pprof.StopCPUProfile()
+	}
+
+	// reapi zstd pooled-decode stats: dump at exit, optionally
+	// periodically (so OOM-killed runs leave data on disk).
+	if zstdStatsFile != "" {
+		if zstdStatsInterval > 0 {
+			stop := reapi.StartPeriodicZstdStats(ctx, zstdStatsFile, zstdStatsInterval)
+			defer stop()
+		} else {
+			defer func() {
+				if err := reapi.DumpZstdStats(zstdStatsFile); err != nil {
+					log.Errorf("failed to write zstd stats: %v", err)
+				}
+			}()
+		}
 	}
 
 	// Save a heap profile to disk on exit, or periodically if

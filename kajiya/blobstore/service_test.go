@@ -49,7 +49,7 @@ func startTestServer(t testing.TB, cas *ContentAddressableStorage, cfg server.Co
 	s := grpc.NewServer(grpc.MaxRecvMsgSize(cfg.RecommendedMaxRecvMsgSize()))
 
 	// Register the service implementation
-	Register(s, cas, cfg)
+	Register(s, cas, cfg, nil)
 
 	// Start serving in a background goroutine
 	go func() {

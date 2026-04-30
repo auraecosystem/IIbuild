@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ff6e2114_f7c0dd1a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-04-30T02:07:27Z",
+      "side": 1,
+      "message": "Can you please run a benchmark before / after and provide wall time, CPU time, memory alloc, peak RSS stats so that we know that this actually helps and how much?",
+      "revId": "b6c576c555a81423f23bc8df0c858fbcc1660886",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

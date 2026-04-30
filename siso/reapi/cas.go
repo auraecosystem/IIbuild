@@ -149,10 +149,12 @@ var probeBufPool = sync.Pool{
 func getProbeBuf() *bytes.Buffer {
 	buf := probeBufPool.Get().(*bytes.Buffer)
 	buf.Reset()
+	zstdRecordBufEnter()
 	return buf
 }
 
 func putProbeBuf(buf *bytes.Buffer) {
+	zstdRecordBufLeave()
 	probeBufPool.Put(buf)
 }
 
@@ -173,10 +175,11 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 		case io.EOF:
 			// entire blob fits in buf; klauspost takes its sync DecodeAll path.
 			dec := c.zstdDecoderPool.Get().(*pooledDecoder)
-			if err := dec.Reset(buf); err != nil {
+			if err := dec.ResetTracked(buf, true); err != nil {
 				putProbeBuf(buf)
 				return nil, err
 			}
+			zstdRecordPath(true, buf.Len(), d.SizeBytes)
 			return &bufferedDecoder{pooledDecoder: dec, buf: buf}, nil
 		case nil:
 			// probe filled, more in r. MultiReader is not a byter so klauspost streams.
@@ -184,10 +187,11 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 			// Pool decoder for sub-threshold blobs amortises klauspost's per-decoder h.b alloc.
 			if d.SizeBytes < freshDecoderThreshold {
 				dec := c.zstdDecoderPool.Get().(*pooledDecoder)
-				if err := dec.Reset(rest); err != nil {
+				if err := dec.ResetTracked(rest, false); err != nil {
 					putProbeBuf(buf)
 					return nil, err
 				}
+				zstdRecordPath(false, 0, d.SizeBytes)
 				return &bufferedDecoder{pooledDecoder: dec, buf: buf}, nil
 			}
 			sd, err := zstd.NewReader(rest,
@@ -198,7 +202,9 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 				putProbeBuf(buf)
 				return nil, err
 			}
-			return &streamingDecoder{Decoder: sd, buf: buf}, nil
+			zstdRecordPath(false, 0, d.SizeBytes)
+			zstdRecordStreamEnter()
+			return &streamingDecoder{Decoder: sd, buf: buf, start: time.Now()}, nil
 		default:
 			putProbeBuf(buf)
 			return nil, err
@@ -216,13 +222,22 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 type streamingDecoder struct {
 	*zstd.Decoder
 	// buf is held alive while the MultiReader fed to klauspost still references it.
-	buf *bytes.Buffer
+	buf       *bytes.Buffer
+	start     time.Time
+	bytesRead int64
+}
+
+func (s *streamingDecoder) Read(p []byte) (int, error) {
+	n, err := s.Decoder.Read(p)
+	s.bytesRead += int64(n)
+	return n, err
 }
 
 func (s *streamingDecoder) Close() error {
 	if s.buf == nil {
 		return nil
 	}
+	zstdRecordStreamLeave(s.bytesRead, time.Since(s.start))
 	s.Decoder.Close()
 	putProbeBuf(s.buf)
 	s.buf = nil
@@ -232,9 +247,32 @@ func (s *streamingDecoder) Close() error {
 type pooledDecoder struct {
 	*zstd.Decoder
 	pool *sync.Pool
+	// The fields below are set by ResetTracked and read by Close.
+	start     time.Time
+	bytesRead int64
+	syncPath  bool
+}
+
+func (d *pooledDecoder) ResetTracked(r io.Reader, syncPath bool) error {
+	if err := d.Decoder.Reset(r); err != nil {
+		return err
+	}
+	d.start = time.Now()
+	d.bytesRead = 0
+	d.syncPath = syncPath
+	zstdRecordEnter()
+	return nil
+}
+
+func (d *pooledDecoder) Read(p []byte) (int, error) {
+	n, err := d.Decoder.Read(p)
+	d.bytesRead += int64(n)
+	return n, err
 }
 
 func (d *pooledDecoder) Close() error {
+	// Record before Put so a subsequent ResetTracked on this entry doesn't race.
+	zstdRecordLeave(d.bytesRead, time.Since(d.start), d.syncPath)
 	// Drop the io.Reader reference held by the decoder.
 	if err := d.Reset(nil); err != nil {
 		d.Decoder.Close()

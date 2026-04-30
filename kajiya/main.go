@@ -387,7 +387,7 @@ func createServer(ctx context.Context, dataDir string) (*grpc.Server, func(), er
 	}
 
 	// CAS service.
-	blobstore.Register(s, cas, cfg)
+	blobstore.Register(ctx, s, cas, cfg)
 	slog.Info("content-addressable storage service registered")
 
 	// Action cache service.

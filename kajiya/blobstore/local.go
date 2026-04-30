@@ -17,6 +17,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/sync/singleflight"
 
@@ -210,6 +211,14 @@ func (c *ContentAddressableStorage) Stat(d digest.Digest) (os.FileInfo, error) {
 	return fi, nil
 }
 
+// stagingPath returns the path used for an in-flight ByteStream upload's
+// staging file, keyed by the client-supplied uploadID. The Service
+// sweeper uses this to remove a staging file after evicting an idle
+// partial-upload entry from its index.
+func (c *ContentAddressableStorage) stagingPath(uploadID uuid.UUID) string {
+	return filepath.Join(c.tmpDir, uploadID.String())
+}
+
 // Has returns true if the requested digest exists in the CAS.
 func (c *ContentAddressableStorage) Has(d digest.Digest) bool {
 	if _, err := c.Stat(d); err != nil {
@@ -294,23 +303,35 @@ func (c *ContentAddressableStorage) Put(data []byte) (digest.Digest, error) {
 
 // Adopt moves a file from the given path into the CAS.
 // The digest is assumed to have been validated by the caller.
+//
+// On a successful return, srcPath is guaranteed to no longer exist on disk:
+// the singleflight winner's file is renamed into the CAS, and any concurrent
+// caller that lost the race for the same digest has its own srcPath removed
+// here. If Adopt returns an error, srcPath may still be present so the caller
+// (or the startup sweeper) can recover it.
 func (c *ContentAddressableStorage) Adopt(d digest.Digest, srcPath string) error {
+	// Singleflight guards the rename — only one caller per digest installs the
+	// blob. Per-caller staging cleanup happens below so every caller's srcPath
+	// is consumed, not just the winner's.
 	_, err, _ := c.putSyncer.Do(d.Hash, func() (any, error) {
-		// If the file is already in the CAS, we're done.
 		if c.Has(d) {
-			if err := os.Remove(srcPath); err != nil {
-				return nil, err
-			}
 			return nil, nil
 		}
-
-		// Move the file into the CAS.
 		if err := os.Rename(srcPath, c.Path(d)); err != nil {
 			return nil, err
 		}
 		return nil, nil
 	})
-	return err
+	if err != nil {
+		return err
+	}
+	// Best-effort: remove srcPath if it still exists. The winning goroutine's
+	// srcPath was renamed away, so its Remove returns ErrNotExist and we
+	// ignore that. Losing goroutines clean up the staging file they own.
+	if err := os.Remove(srcPath); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	return nil
 }
 
 // LinkTo creates a link `path` pointing to the file with digest `d` in the CAS.

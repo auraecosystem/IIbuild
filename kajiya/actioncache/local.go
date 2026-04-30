@@ -164,52 +164,66 @@ func (c *ActionCache) validate(ctx context.Context) (count int, blobs []digest.D
 	return count, blobs, nil
 }
 
-// validate checks that the action with the given digest is present, valid and that
-// all blobs referenced by it exist in the CAS.
-func (c *ActionCache) validateAction(d digest.Digest) (blobs []digest.Digest, err error) {
-	// Get the ActionResult from the cache.
+// validateAction checks that the action with the given digest is present in
+// the action cache and that all blobs referenced by its result exist in the
+// CAS.
+func (c *ActionCache) validateAction(d digest.Digest) ([]digest.Digest, error) {
 	actionResult, err := c.Get(d)
 	if err != nil {
 		return nil, err
 	}
+	blobs, err := c.referencedBlobs(actionResult)
+	if err != nil {
+		return nil, fmt.Errorf("action %s: %w", d, err)
+	}
+	return blobs, nil
+}
 
-	// Helper function to avoid duplicating error handling code below.
+// referencedBlobs returns the digests of every blob that ar references and
+// verifies that each one exists in the CAS. On the first missing blob it
+// returns a *blobstore.MissingBlobsError so callers can map the failure to a
+// protocol-appropriate status code (e.g. NOT_FOUND).
+//
+// Both OutputDirectory shapes are validated transitively. For
+// RootDirectoryDigest we walk via FlattenDirectory and verify every nested
+// Directory + file digest. For TreeDigest we fetch the Tree blob, then
+// verify every File digest inlined inside tree.Root and tree.Children
+// (the Directory protos themselves don't need separate CAS entries because
+// the Tree blob carries them inline; structural validity — every
+// DirectoryNode in tree.Root/Children pointing to a Directory that's
+// actually present in tree.Children — is the producer's responsibility,
+// not a CAS-presence question).
+func (c *ActionCache) referencedBlobs(ar *repb.ActionResult) ([]digest.Digest, error) {
+	blobs := make([]digest.Digest, 0, len(ar.OutputFiles)+2)
+
 	addBlob := func(h *repb.Digest) error {
 		// Empty digests are guaranteed to be present in the CAS and just waste memory.
 		if h == nil || (h.SizeBytes == 0 && h.Hash == digest.Empty.Hash) {
 			return nil
 		}
-
-		// Parse the digest.
 		d, err := digest.NewFromProto(h)
 		if err != nil {
 			return err
 		}
-
-		// Check that all referenced blobs exist in the CAS.
 		if !c.cas.Has(d) {
-			return fmt.Errorf("action result from CAS missing referenced blob %s", d)
+			return &blobstore.MissingBlobsError{Blobs: []digest.Digest{d}}
 		}
-
 		blobs = append(blobs, d)
-
 		return nil
 	}
 
-	// Collect all referenced blobs.
-	blobs = make([]digest.Digest, 0, len(actionResult.OutputFiles)+2)
-	for _, file := range actionResult.OutputFiles {
-		if err = addBlob(file.Digest); err != nil {
+	for _, file := range ar.OutputFiles {
+		if err := addBlob(file.Digest); err != nil {
 			return nil, err
 		}
 	}
-	if err = addBlob(actionResult.StdoutDigest); err != nil {
+	if err := addBlob(ar.StdoutDigest); err != nil {
 		return nil, err
 	}
-	if err = addBlob(actionResult.StderrDigest); err != nil {
+	if err := addBlob(ar.StderrDigest); err != nil {
 		return nil, err
 	}
-	for _, dir := range actionResult.OutputDirectories {
+	for _, dir := range ar.OutputDirectories {
 		// REAPI servers may set TreeDigest, RootDirectoryDigest, or both.
 		// REAPI clients (e.g. Bazel) materialize output directories via
 		// TreeDigest, so if it's set we MUST verify the Tree blob is present
@@ -219,8 +233,30 @@ func (c *ActionCache) validateAction(d digest.Digest) (blobs []digest.Digest, er
 		// verify every nested Directory + File blob is local.
 		hadAnyRef := false
 		if dir.TreeDigest != nil {
-			if err = addBlob(dir.TreeDigest); err != nil {
+			if err := addBlob(dir.TreeDigest); err != nil {
 				return nil, err
+			}
+			treeDigest, err := digest.NewFromProto(dir.TreeDigest)
+			if err != nil {
+				return nil, fmt.Errorf("invalid tree digest: %w", err)
+			}
+			tree, err := c.cas.Tree(treeDigest)
+			if err != nil {
+				return nil, err
+			}
+			// Walk every File digest inlined in the Tree's root and
+			// children directories: a missing file would only surface
+			// later when a client tried to fetch it via ByteStream.
+			inlineDirs := append([]*repb.Directory{tree.Root}, tree.Children...)
+			for _, d := range inlineDirs {
+				if d == nil {
+					continue
+				}
+				for _, file := range d.Files {
+					if err := addBlob(file.Digest); err != nil {
+						return nil, err
+					}
+				}
 			}
 			hadAnyRef = true
 		}
@@ -236,7 +272,7 @@ func (c *ActionCache) validateAction(d digest.Digest) (blobs []digest.Digest, er
 			blobs = append(blobs, dirDigests...)
 			for _, dir := range dirs {
 				for _, file := range dir.Files {
-					if err = addBlob(file.Digest); err != nil {
+					if err := addBlob(file.Digest); err != nil {
 						return nil, err
 					}
 				}
@@ -244,7 +280,7 @@ func (c *ActionCache) validateAction(d digest.Digest) (blobs []digest.Digest, er
 			hadAnyRef = true
 		}
 		if !hadAnyRef {
-			return nil, fmt.Errorf("action result from CAS had an output dir with neither TreeDigest nor RootDirectoryDigest")
+			return nil, fmt.Errorf("output directory has neither TreeDigest nor RootDirectoryDigest")
 		}
 	}
 

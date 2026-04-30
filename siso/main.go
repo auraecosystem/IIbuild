@@ -12,10 +12,13 @@ import (
 	"net/http"
 	"os"
 	"os/signal"
+	"path/filepath"
 	"runtime"
 	"runtime/pprof"
 	"runtime/trace"
+	"strings"
 	"syscall"
+	"time"
 
 	log "github.com/golang/glog"
 	"github.com/google/subcommands"
@@ -45,10 +48,12 @@ import (
 )
 
 var (
-	pprofAddr     string
-	cpuprofile    string
-	memprofile    string
-	mutexprofile  string
+	pprofAddr          string
+	cpuprofile         string
+	memprofile         string
+	memprofileInterval time.Duration
+	memprofileGC       bool
+	mutexprofile       string
 	blockprofile  string
 	blockprofRate int
 	mutexprofFrac int
@@ -94,6 +99,8 @@ Use "siso flags" to display all flags.
 	flag.StringVar(&pprofAddr, "pprof_addr", "", `listen address for "go tool pprof". e.g. "localhost:6060"`)
 	flag.StringVar(&cpuprofile, "cpuprofile", "", "write cpu profile to this file")
 	flag.StringVar(&memprofile, "memprofile", "", "write memory profile to this file")
+	flag.DurationVar(&memprofileInterval, "memprofile_interval", 0, "if non-zero, write heap profile every N seconds with .NNNN.pprof suffix instead of a single file at exit")
+	flag.BoolVar(&memprofileGC, "memprofile_gc", true, "run GC before writing each heap profile snapshot")
 	flag.StringVar(&mutexprofile, "mutexprofile", "", "write mutex profile to this file")
 	flag.StringVar(&blockprofile, "blockprofile", "", "write block profile to this file")
 	flag.IntVar(&blockprofRate, "blockprof_rate", 0, "block profile rate")
@@ -178,18 +185,27 @@ Use "siso flags" to display all flags.
 		defer pprof.StopCPUProfile()
 	}
 
-	// Save a heap profile to disk on exit.
+	// Save a heap profile to disk on exit, or periodically if
+	// memprofile_interval > 0 (each snapshot to siso-memory.NNNN.pprof).
 	if memprofile != "" {
-		f, err := os.Create(memprofile)
-		if err != nil {
-			log.Fatalf("failed to create memprofile file: %v", err)
-		}
-		defer func() {
-			err := pprof.WriteHeapProfile(f)
+		if memprofileInterval > 0 {
+			stop := startPeriodicMemProfile(memprofile, memprofileInterval, memprofileGC)
+			defer stop()
+		} else {
+			f, err := os.Create(memprofile)
 			if err != nil {
-				log.Errorf("failed to write heap profile: %v", err)
+				log.Fatalf("failed to create memprofile file: %v", err)
 			}
-		}()
+			defer func() {
+				if memprofileGC {
+					runtime.GC()
+				}
+				err := pprof.WriteHeapProfile(f)
+				if err != nil {
+					log.Errorf("failed to write heap profile: %v", err)
+				}
+			}()
+		}
 	}
 
 	// Save a mutex profile to disk on exit.
@@ -279,4 +295,51 @@ Use "siso flags" to display all flags.
 	subcommands.Register(version.Cmd(versionStr), "command-help")
 
 	return int(subcommands.Execute(ctx))
+}
+
+// startPeriodicMemProfile launches a goroutine that writes a heap
+// profile snapshot to <basePath stripped of .pprof>.NNNN.pprof every
+// interval. If gc is true, runtime.GC is called before each snapshot.
+// The returned stop function blocks until the goroutine exits; for
+// OOM-killed runs it never runs, but the most recent successful
+// snapshots are already on disk, which is the whole reason this
+// exists.
+func startPeriodicMemProfile(basePath string, interval time.Duration, gc bool) (stop func()) {
+	dir, base := filepath.Split(basePath)
+	stem := strings.TrimSuffix(base, ".pprof")
+	done := make(chan struct{})
+	stopped := make(chan struct{})
+	go func() {
+		defer close(stopped)
+		t := time.NewTicker(interval)
+		defer t.Stop()
+		n := 0
+		for {
+			select {
+			case <-done:
+				return
+			case <-t.C:
+				n++
+				path := filepath.Join(dir, fmt.Sprintf("%s.%04d.pprof", stem, n))
+				f, err := os.Create(path)
+				if err != nil {
+					log.Errorf("failed to create heap snapshot %s: %v", path, err)
+					continue
+				}
+				if gc {
+					runtime.GC()
+				}
+				if werr := pprof.WriteHeapProfile(f); werr != nil {
+					log.Errorf("failed to write heap snapshot %s: %v", path, werr)
+				}
+				if cerr := f.Close(); cerr != nil {
+					log.Errorf("failed to close heap snapshot %s: %v", path, cerr)
+				}
+			}
+		}
+	}()
+	return func() {
+		close(done)
+		<-stopped
+	}
 }

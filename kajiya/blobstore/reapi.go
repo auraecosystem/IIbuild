@@ -52,6 +52,15 @@ func (c *ContentAddressableStorage) Directory(dirDigest digest.Digest) (*repb.Di
 	return dir, nil
 }
 
+// Tree reads a Tree message with the given digest from the CAS.
+func (c *ContentAddressableStorage) Tree(treeDigest digest.Digest) (*repb.Tree, error) {
+	tree := &repb.Tree{}
+	if err := c.proto(treeDigest, tree); err != nil {
+		return nil, fmt.Errorf("failed to get Tree message from CAS: %w", err)
+	}
+	return tree, nil
+}
+
 // FlattenDirectory reads a Directory message with the given digest from the CAS and returns flat
 // lists with the digests as well as the messages of the root directory and all subdirectories.
 func (c *ContentAddressableStorage) FlattenDirectory(rootDigest digest.Digest) (dirDigests []digest.Digest, dirs []*repb.Directory, err error) {

@@ -274,3 +274,51 @@ func TestLoadAction_WindowsReservedOutputName(t *testing.T) {
 		t.Errorf("LoadAction err = %T (%v); want *InvalidActionError", err, err)
 	}
 }
+
+// TestLoadAction_OutputDirectoryFormat verifies that Command.output_directory_format
+// is validated and recorded before output collection.
+func TestLoadAction_OutputDirectoryFormat(t *testing.T) {
+	tests := []struct {
+		name string
+		want repb.Command_OutputDirectoryFormat
+	}{
+		{"default tree only", repb.Command_TREE_ONLY},
+		{"directory only", repb.Command_DIRECTORY_ONLY},
+		{"tree and directory", repb.Command_TREE_AND_DIRECTORY},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			cas := newCAS(t)
+			b := &inputRootBuilder{t: t, cas: cas}
+			rootDigest := b.dir(nil, nil)
+
+			actionDigest := uploadAction(t, cas, &repb.Command{
+				Arguments:             []string{"/bin/true"},
+				OutputDirectoryFormat: tc.want,
+			}, rootDigest)
+
+			ka, err := LoadAction(actionDigest, cas)
+			if err != nil {
+				t.Fatalf("LoadAction: %v", err)
+			}
+			if got := ka.OutputDirectoryFormat; got != tc.want {
+				t.Errorf("OutputDirectoryFormat = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestLoadAction_RejectsUnknownOutputDirectoryFormat(t *testing.T) {
+	cas := newCAS(t)
+	b := &inputRootBuilder{t: t, cas: cas}
+	rootDigest := b.dir(nil, nil)
+
+	actionDigest := uploadAction(t, cas, &repb.Command{
+		Arguments:             []string{"/bin/true"},
+		OutputDirectoryFormat: 99, // not a defined enum value
+	}, rootDigest)
+
+	if _, err := LoadAction(actionDigest, cas); err == nil {
+		t.Fatal("LoadAction succeeded; want error for unknown format")
+	}
+}

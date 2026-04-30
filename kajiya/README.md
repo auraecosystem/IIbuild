@@ -13,15 +13,9 @@ $ go build && ./kajiya
 # Build Bazel using kajiya as the backend.
 $ bazel build --remote_executor=grpc://localhost:50051 //src:bazel
 
-# Build Chromium with autoninja + reclient using kajiya as the backend.
+# Build Chromium with autoninja using kajiya as the backend.
 $ gn gen out/default --args="use_remoteexec=true"
-$ env \
-    RBE_automatic_auth=false \
-    RBE_service="localhost:50051" \
-    RBE_service_no_security=true \
-    RBE_service_no_auth=true \
-    RBE_compression_threshold=-1 \
-    autoninja -C out/default -j $(nproc) chrome
+$ autoninja -C out/default -j $(nproc) -reapi_insecure -reapi_address=localhost:50051 chrome
 ```
 
 ## Features
@@ -79,9 +73,14 @@ To run the tests on a host with nsjail and (optionally) RBE access:
 ```sh
 go test ./execution/upstreamexec/...
 
+# Run the live RBE test against a real upstream REAPI service. Requires
+# KAJIYA_TEST_RBE=1 to opt in (so it never runs in CI by default), and an
+# active luci-auth session for credentials.
+luci-auth login -scopes "https://www.googleapis.com/auth/cloud-platform"
 env \
-  KAJIYA_TEST_RBE_ENDPOINT=... \
-  KAJIYA_TEST_RBE_INSTANCE=... \
-  KAJIYA_TEST_RBE_CONTAINER_IMAGE=... \
+  KAJIYA_TEST_RBE=1 \
+  KAJIYA_TEST_RBE_ENDPOINT=remotebuildexecution.googleapis.com:443 \
+  KAJIYA_TEST_RBE_INSTANCE=projects/rbe-chromium-untrusted/instances/default_instance \
+  KAJIYA_TEST_RBE_CONTAINER_IMAGE=docker://gcr.io/chops-public-images-prod/rbe/siso-chromium/linux:latest \
   go test -run TestUpstreamExec_RBE ./execution/upstreamexec/
 ```

@@ -66,7 +66,7 @@ func New(ctx context.Context, dataDir string) (*ContentAddressableStorage, error
 	} else if !errors.Is(err, fs.ErrNotExist) {
 		return nil, err
 	}
-	if err := os.Mkdir(tmpDir, 0755); err != nil {
+	if err := os.Mkdir(tmpDir, 0755); err != nil && !errors.Is(err, os.ErrExist) {
 		return nil, err
 	}
 

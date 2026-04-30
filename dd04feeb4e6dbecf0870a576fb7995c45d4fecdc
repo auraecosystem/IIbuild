@@ -16,6 +16,24 @@
       "message": "don\u0027t we need this for android soong build too?",
       "revId": "dd04feeb4e6dbecf0870a576fb7995c45d4fecdc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8f46fd4e_062ba8f0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-04-30T06:54:16Z",
+      "side": 1,
+      "message": "Is Soong also missing .dwo in outputs?",
+      "parentUuid": "78bc034a_33e75c20",
+      "revId": "dd04feeb4e6dbecf0870a576fb7995c45d4fecdc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

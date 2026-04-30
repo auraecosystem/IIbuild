@@ -62,6 +62,7 @@ var (
 	upstreamInstance       = flag.String("upstream_instance", "projects/rbe-chromium-untrusted/instances/default_instance", "upstream REAPI instance name (used when --upstream_proxy is set)")
 	upstreamInsecure       = flag.Bool("upstream_insecure", false, "skip OAuth2/TLS and dial the upstream over plain gRPC (for tests)")
 	defaultActionTimeout   = flag.Duration("default_action_timeout", 15*time.Minute, "wall-clock timeout applied to actions that don't set Action.timeout (local execution only)")
+	simulateEmptyCAS       = flag.Bool("simulate_empty_cas", false, "BENCHMARK MODE: pretend the CAS is empty per tool_invocation_id; accept uploads of already-present blobs without re-writing them. Useful for benchmarking client upload paths against a pre-populated server.")
 
 	sb localexec.SandboxStrategy
 )
@@ -265,8 +266,17 @@ func createServer(ctx context.Context, dataDir string) (*grpc.Server, func(), er
 		return nil, cleanup, err
 	}
 
+	// In --simulate_empty_cas mode, build a per-tool-invocation virtual
+	// presence tracker shared by all three services so the client observes
+	// an empty CAS at the start of each build.
+	var vp *blobstore.VirtualPresence
+	if *simulateEmptyCAS {
+		vp = blobstore.NewVirtualPresence(ctx)
+		slog.Warn("--simulate_empty_cas enabled: clients will see an empty CAS per tool_invocation_id; new uploads of already-present blobs will be discarded without writing to disk")
+	}
+
 	// CAS service.
-	blobstore.Register(ctx, s, cas, cfg)
+	blobstore.Register(ctx, s, cas, cfg, vp)
 	slog.Info("content-addressable storage service registered")
 
 	// Action cache service.
@@ -278,7 +288,7 @@ func createServer(ctx context.Context, dataDir string) (*grpc.Server, func(), er
 			return nil, cleanup, err
 		}
 
-		err = actioncache.Register(s, ac, cas)
+		err = actioncache.Register(s, ac, cas, vp)
 		if err != nil {
 			return nil, cleanup, err
 		}
@@ -324,7 +334,7 @@ func createServer(ctx context.Context, dataDir string) (*grpc.Server, func(), er
 			}
 		}
 
-		err = execution.Register(ctx, s, executor, ac, cas)
+		err = execution.Register(ctx, s, executor, ac, cas, vp)
 		if err != nil {
 			return nil, cleanup, err
 		}

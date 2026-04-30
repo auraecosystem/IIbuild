@@ -38,6 +38,12 @@ type Service struct {
 
 	config server.Config
 
+	// vp is non-nil only when --simulate_empty_cas is set. When non-nil, all
+	// CAS RPCs consult per-invocation virtual presence instead of the real
+	// disk-backed CAS for "is this blob here?" decisions, and BatchUpdateBlobs
+	// / Write also call vp.MarkPresent after a successful upload.
+	vp *VirtualPresence
+
 	encoderPool   sync.Pool
 	decoderPool   sync.Pool
 	bufWriterPool sync.Pool
@@ -56,11 +62,12 @@ type Service struct {
 
 // newService constructs a Service without registering it on a gRPC server.
 // The sweeper goroutine is started immediately and runs until ctx is
-// cancelled.
-func newService(ctx context.Context, cas *ContentAddressableStorage, cfg server.Config) *Service {
+// cancelled. vp may be nil; when nil, every RPC behaves exactly as before.
+func newService(ctx context.Context, cas *ContentAddressableStorage, cfg server.Config, vp *VirtualPresence) *Service {
 	service := &Service{
 		cas:      cas,
 		config:   cfg,
+		vp:       vp,
 		partials: make(map[uuid.UUID]*partialUpload),
 		now:      time.Now,
 		encoderPool: sync.Pool{
@@ -93,9 +100,10 @@ func newService(ctx context.Context, cas *ContentAddressableStorage, cfg server.
 
 // Register creates and registers a new Service with the given gRPC server.
 // ctx governs the partial-upload sweeper goroutine; cancel it when the
-// server shuts down to avoid leaking the goroutine.
-func Register(ctx context.Context, s *grpc.Server, cas *ContentAddressableStorage, cfg server.Config) {
-	service := newService(ctx, cas, cfg)
+// server shuts down to avoid leaking the goroutine. vp may be nil; pass a
+// non-nil VirtualPresence to enable --simulate_empty_cas behaviour.
+func Register(ctx context.Context, s *grpc.Server, cas *ContentAddressableStorage, cfg server.Config, vp *VirtualPresence) {
+	service := newService(ctx, cas, cfg, vp)
 	bspb.RegisterByteStreamServer(s, service)
 	repb.RegisterContentAddressableStorageServer(s, service)
 }

@@ -485,7 +485,12 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpc
 func NewFromConn(ctx context.Context, opt Option, cred cred.Cred, conn, casConn grpcClientConn) (*Client, error) {
 	zstdDecoderPool := &sync.Pool{}
 	zstdDecoderPool.New = func() any {
-		d, err := zstd.NewReader(nil)
+		// Concurrency(1) avoids klauspost's per-decoder GOMAXPROCS worker fanout; siso's outer parallelism saturates CPUs.
+		// WithDecodeBuffersBelow(probeSize+1) makes klauspost take the sync path for any *bytes.Buffer with Len() <= probeSize.
+		d, err := zstd.NewReader(nil,
+			zstd.WithDecoderConcurrency(1),
+			zstd.WithDecodeBuffersBelow(probeSize+1),
+		)
 		if err != nil {
 			clog.Fatalf(ctx, "failed to create zstd.Decoder: %v", err)
 		}

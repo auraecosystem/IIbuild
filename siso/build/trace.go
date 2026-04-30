@@ -20,7 +20,7 @@ func (b *Builder) traceEvents(ctx context.Context, tc *trace.Context) []trace.Ev
 		return nil
 	}
 
-	attr := newSpanEventAttr(spans[0].Attrs)
+	attr := newSpanEventAttr(spans[0])
 
 	events := make([]trace.Event, 0, len(spans[:1]))
 	for _, span := range spans[1:] {
@@ -33,7 +33,7 @@ func (b *Builder) traceEvents(ctx context.Context, tc *trace.Context) []trace.Ev
 		case "serv:remoteexec", "serv:reproxyexec", "serv:rewrap":
 			obj = runRemoteSpanEvent(span, attr, b.tracePidRemote)
 		case "rbe:worker":
-			worker, _ := span.Attrs["worker"].(string)
+			worker, _ := span.Attr("worker").(string)
 			workerID := b.tracer.Thread(ctx, b.tracePidWorker, worker)
 			obj = rbeWorkerSpanEvent(span, attr, b.tracePidWorker, workerID)
 		default:
@@ -59,20 +59,20 @@ type spanEventAttr struct {
 	prevID      string
 }
 
-func newSpanEventAttr(attr map[string]any) spanEventAttr {
-	id, _ := attr["id"].(string)
-	description, _ := attr["description"].(string)
-	action, _ := attr["action"].(string)
-	spanName, _ := attr["span_name"].(string)
-	output0, _ := attr["output0"].(string)
-	command, _ := attr["command"].(string)
+func newSpanEventAttr(span trace.SpanData) spanEventAttr {
+	id, _ := span.Attr("id").(string)
+	description, _ := span.Attr("description").(string)
+	action, _ := span.Attr("action").(string)
+	spanName, _ := span.Attr("span_name").(string)
+	output0, _ := span.Attr("output0").(string)
+	command, _ := span.Attr("command").(string)
 	args := strings.Split(command, " ")
-	backtraces, _ := attr[logLabelKeyBacktraces].([]string)
+	backtraces, _ := span.Attr(logLabelKeyBacktraces).([]string)
 	if len(args) > 7 {
 		args = args[:7]
 		args = append(args, "...")
 	}
-	prevID, _ := attr["prev"].(string)
+	prevID, _ := span.Attr("prev").(string)
 	return spanEventAttr{
 		id:          id,
 		description: description,
@@ -92,7 +92,7 @@ func runPreprocSpanEvent(span trace.SpanData, attr spanEventAttr, pid int64) tra
 		Ph:   "X",
 		T:    span.Start.Sub(trace.StartTime()).Microseconds(),
 		Pid:  pid,
-		Tid:  int64(span.Attrs["tid"].(int)),
+		Tid:  int64(span.Attr("tid").(int)),
 		Dur:  span.Duration().Microseconds(),
 		Args: map[string]any{
 			"id":          attr.id,
@@ -112,7 +112,7 @@ func runLocalSpanEvent(span trace.SpanData, attr spanEventAttr, pid int64) trace
 		Ph:   "X",
 		T:    span.Start.Sub(trace.StartTime()).Microseconds(),
 		Pid:  pid,
-		Tid:  int64(span.Attrs["tid"].(int)),
+		Tid:  int64(span.Attr("tid").(int)),
 		Dur:  span.Duration().Microseconds(),
 		Args: map[string]any{
 			"id":          attr.id,
@@ -132,7 +132,7 @@ func runRemoteSpanEvent(span trace.SpanData, attr spanEventAttr, pid int64) trac
 		Ph:   "X",
 		T:    span.Start.Sub(trace.StartTime()).Microseconds(),
 		Pid:  pid,
-		Tid:  int64(span.Attrs["tid"].(int)),
+		Tid:  int64(span.Attr("tid").(int)),
 		Dur:  span.Duration().Microseconds(),
 		Args: map[string]any{
 			"id":          attr.id,
@@ -161,7 +161,7 @@ func rbeWorkerSpanEvent(span trace.SpanData, attr spanEventAttr, pid int64, work
 			"command":     attr.command,
 			"backtrace":   attr.backtrace,
 			"prev_id":     attr.prevID,
-			"worker":      span.Attrs["worker"].(string),
+			"worker":      span.Attr("worker").(string),
 		},
 	}
 }

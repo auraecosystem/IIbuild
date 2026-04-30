@@ -11,6 +11,7 @@ import (
 	"encoding/hex"
 	"math/rand/v2"
 	"path"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -210,13 +211,20 @@ func (s *Span) Add(ctx context.Context, sd SpanData) *Span {
 	s.mu.Unlock()
 	ss.start = sd.Start
 	ss.end = sd.End
-	var keys []string
-	for key := range sd.Attrs {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	for _, key := range keys {
-		ss.attrs = append(ss.attrs, attrKV{key: key, value: sd.Attrs[key]})
+	if sd.span != nil {
+		sd.span.mu.Lock()
+		defer sd.span.mu.Unlock()
+		ss.attrs = slices.Clone(sd.span.attrs)
+	} else {
+		attrs := sd.Attrs
+		var keys []string
+		for key := range attrs {
+			keys = append(keys, key)
+		}
+		sort.Strings(keys)
+		for _, key := range keys {
+			ss.attrs = append(ss.attrs, attrKV{key: key, value: attrs[key]})
+		}
 	}
 	ss.status = sd.Status
 	return ss
@@ -259,16 +267,12 @@ func (s *Span) data() SpanData {
 	if end.IsZero() {
 		end = time.Now()
 	}
-	attrs := make(map[string]any, len(s.attrs))
-	for _, a := range s.attrs {
-		attrs[a.key] = a.value
-	}
 	return SpanData{
 		Name:   s.displayName,
 		Start:  s.start,
 		End:    end,
-		Attrs:  attrs,
 		Status: s.status,
+		span:   s,
 	}
 }
 
@@ -366,6 +370,7 @@ type SpanData struct {
 	End    time.Time
 	Attrs  map[string]any
 	Status *spb.Status
+	span   *Span
 }
 
 // NameKind returns span name's kind.
@@ -378,4 +383,22 @@ func (sd SpanData) NameKind() string {
 // Duration returns duration of the span.
 func (sd SpanData) Duration() time.Duration {
 	return sd.End.Sub(sd.Start)
+}
+
+// Attr looks up attrs data.
+func (sd SpanData) Attr(key string) any {
+	if sd.Attrs != nil {
+		return sd.Attrs[key]
+	}
+	if sd.span != nil {
+		sd.span.mu.Lock()
+		defer sd.span.mu.Unlock()
+		for _, attr := range sd.span.attrs {
+			if attr.key == key {
+				return attr.value
+			}
+		}
+		return nil
+	}
+	return nil
 }

@@ -72,6 +72,50 @@ func putAction(t *testing.T, cas *blobstore.ContentAddressableStorage) *repb.Dig
 	return putBlob(t, cas, &repb.Action{})
 }
 
+// TestGetActionResult_HideHits verifies --simulate_action_cache_misses:
+// GetActionResult returns NotFound even when the action is cached on disk,
+// while the underlying ActionCache.Get still works for the execution
+// service's internal cache check.
+func TestGetActionResult_HideHits(t *testing.T) {
+	svc, cas := newServiceForTest(t)
+	svc.hideHits = true
+
+	actionDigest := putAction(t, cas)
+	stdoutDigest := putBytes(t, cas, []byte("stdout"))
+	ar := &repb.ActionResult{StdoutDigest: stdoutDigest}
+
+	// Seed the action cache directly so we know there's a real hit on disk.
+	d, err := digest.NewFromProto(actionDigest)
+	if err != nil {
+		t.Fatalf("digest.NewFromProto: %v", err)
+	}
+	if err := svc.ac.Put(d, ar); err != nil {
+		t.Fatalf("ac.Put: %v", err)
+	}
+
+	// GetActionResult should still return NotFound.
+	_, err = svc.GetActionResult(t.Context(), &repb.GetActionResultRequest{
+		ActionDigest: actionDigest,
+	})
+	if err == nil {
+		t.Fatal("GetActionResult: got nil error, want NotFound")
+	}
+	if got, want := status.Code(err), codes.NotFound; got != want {
+		t.Errorf("status = %v, want %v", got, want)
+	}
+
+	// But the underlying storage layer (used by execution.Service) still
+	// finds it. That's the whole point: the client thinks "miss", the
+	// execute path returns the cached result.
+	got, err := svc.ac.Get(d)
+	if err != nil {
+		t.Fatalf("ac.Get: %v", err)
+	}
+	if !proto.Equal(got, ar) {
+		t.Errorf("ac.Get returned %v, want %v", got, ar)
+	}
+}
+
 func TestUpdateActionResult_HappyPath(t *testing.T) {
 	svc, cas := newServiceForTest(t)
 	actionDigest := putAction(t, cas)

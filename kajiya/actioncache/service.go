@@ -19,6 +19,7 @@ import (
 
 	"go.chromium.org/build/kajiya/blobstore"
 	"go.chromium.org/build/kajiya/digest"
+	"go.chromium.org/build/kajiya/server"
 )
 
 // Service implements the REAPI ActionCache service.
@@ -30,10 +31,18 @@ type Service struct {
 
 	// The blobstore.ContentAddressableStorage to use for reading blobs.
 	cas *blobstore.ContentAddressableStorage
+
+	// vp is non-nil only when --simulate_empty_cas is set. When non-nil, a
+	// successful GetActionResult marks every blob the cached ActionResult
+	// references as virtually present so the client can subsequently fetch
+	// them via BatchReadBlobs / Read.
+	vp *blobstore.VirtualPresence
 }
 
 // Register creates and registers a new Service with the given gRPC server.
-func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressableStorage) error {
+// vp may be nil; pass a non-nil VirtualPresence to enable
+// --simulate_empty_cas behaviour for the action cache RPCs.
+func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressableStorage, vp *blobstore.VirtualPresence) error {
 	if ac == nil {
 		return fmt.Errorf("ac must be set")
 	}
@@ -45,6 +54,7 @@ func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressable
 	service := &Service{
 		ac:  ac,
 		cas: cas,
+		vp:  vp,
 	}
 	repb.RegisterActionCacheServer(s, service)
 	return nil
@@ -80,6 +90,17 @@ func (s *Service) GetActionResult(ctx context.Context, request *repb.GetActionRe
 			return nil, status.Errorf(codes.NotFound, "action digest %s not found in cache", actionDigest)
 		}
 		return nil, status.Error(codes.Internal, err.Error())
+	}
+
+	// In simulate-empty-CAS mode the client believes nothing is in the CAS
+	// until the action "produces" it. A cache hit here is exactly that
+	// production event for the result's referenced blobs (output files,
+	// stdout/stderr, output directories) — mark them virtually present so
+	// the client's follow-up BatchReadBlobs / Read calls succeed.
+	if s.vp != nil {
+		if blobs, berr := s.ac.ReferencedBlobs(actionResult); berr == nil {
+			s.vp.MarkPresent(server.InvocationID(ctx), blobs...)
+		}
 	}
 
 	return actionResult, nil
@@ -122,7 +143,7 @@ func (s *Service) UpdateActionResult(ctx context.Context, request *repb.UpdateAc
 	// Refuse to install a cache entry that references blobs the client
 	// hasn't uploaded — otherwise a future GetActionResult would hand the
 	// client digests it can't fetch.
-	if _, err := s.ac.referencedBlobs(request.ActionResult); err != nil {
+	if _, err := s.ac.ReferencedBlobs(request.ActionResult); err != nil {
 		var mbe *blobstore.MissingBlobsError
 		if errors.As(err, &mbe) {
 			return nil, status.Errorf(codes.NotFound, "referenced blob %s not found in CAS", mbe.Blobs[0])

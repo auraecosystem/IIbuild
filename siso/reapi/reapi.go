@@ -485,7 +485,17 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpc
 func NewFromConn(ctx context.Context, opt Option, cred cred.Cred, conn, casConn grpcClientConn) (*Client, error) {
 	zstdDecoderPool := &sync.Pool{}
 	zstdDecoderPool.New = func() any {
-		d, err := zstd.NewReader(nil)
+		// Concurrency(1) disables klauspost's per-decoder worker
+		// goroutine fanout. The default spawns GOMAXPROCS workers
+		// per decoder; with siso parallelizing across actions
+		// already, each pool entry would carry GOMAXPROCS-worth of
+		// goroutine stacks plus internal buffers. On a 16-core box
+		// the default cost ~5 GB peak RSS in the decoder pool alone
+		// before the rest of the build came in (measured against
+		// chromium all-target with -config remote-link).
+		// Single-worker decoders rely on siso's outer parallelism
+		// instead.
+		d, err := zstd.NewReader(nil, zstd.WithDecoderConcurrency(1))
 		if err != nil {
 			clog.Fatalf(ctx, "failed to create zstd.Decoder: %v", err)
 		}

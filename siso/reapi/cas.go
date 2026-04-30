@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"compress/flate"
 	"context"
 	"errors"
@@ -130,18 +131,105 @@ func (c *Client) resourceName(d digest.Digest) string {
 	return path.Join(c.opt.Instance, "blobs", d.Hash, strconv.FormatInt(d.SizeBytes, 10))
 }
 
+// preBufferSmallBlobThreshold (decompressed bytes) decides whether
+// newDecoder pre-buffers compressed input into a *bytes.Buffer
+// before passing it to (*zstd.Decoder).Reset. Klauspost's Reset
+// short-circuits to a synchronous DecodeAll path when the reader is
+// a *bytes.Buffer with len < decodeBufsBelow (5 MiB). The sync path
+// goes through (*frameDec).runDecoder + (*blockDec).decodeBuf and
+// never calls (*history).ensureBlock. The streaming path, taken for
+// any other Reader, calls ensureBlock per block which allocates
+// h.b sized to (windowSize + 128 KiB) on the pool entry. Under high
+// concurrency those h.b allocations dominate peak heap.
+//
+// The threshold is safe regardless of compressibility: zstd's
+// worst-case expansion is bounded (compressed size <= original size
+// plus a small frame overhead), so a blob with decompressed size
+// < 4 MiB always compresses to under klauspost's 5 MiB sync gate.
+// Big blobs continue to stream.
+const preBufferSmallBlobThreshold = 4 * 1024 * 1024
+
+// preBufferCapOnPut bounds compressedBufPool entry growth. Entries
+// whose underlying capacity exceeds this on Put are dropped (let GC
+// reclaim) so the pool can't ratchet up to a high-water-mark.
+const preBufferCapOnPut = 256 * 1024
+
+// compressedBufPool reuses *bytes.Buffer instances that hold the
+// compressed input for the pre-buffer path.
+var compressedBufPool = sync.Pool{
+	New: func() any { return new(bytes.Buffer) },
+}
+
+func getCompressedBuf(sizeHint int64) *bytes.Buffer {
+	buf := compressedBufPool.Get().(*bytes.Buffer)
+	buf.Reset()
+	// Only pre-grow for hints that can plausibly fit under the
+	// cap-on-Put budget; larger hints will overshoot during io.Copy
+	// and be dropped by putCompressedBuf anyway, so pre-grow would
+	// just be wasted work. Within budget, pre-size to half the
+	// decompressed size as a 2:1 compression guess and cap the grow
+	// itself at 2x preBufferCapOnPut so an outlier hint doesn't
+	// blow the entry past cap-on-Put before any bytes arrive.
+	if sizeHint > 0 && sizeHint <= preBufferCapOnPut*2 {
+		buf.Grow(int(sizeHint / 2))
+	}
+	return buf
+}
+
+func putCompressedBuf(buf *bytes.Buffer) {
+	if buf.Cap() <= preBufferCapOnPut {
+		compressedBufPool.Put(buf)
+	}
+	// else: oversized, let GC reclaim
+}
+
 // newDecoder returns a decoder to uncompress blob.
 // For uncompressed blob, it returns a nop closer.
+//
+// Small zstd blobs (decompressed size < preBufferSmallBlobThreshold)
+// are pre-buffered into a *bytes.Buffer so Reset() takes klauspost's
+// sync DecodeAll path and bypasses ensureBlock allocations entirely;
+// the underlying decoder is pool-recycled on Close. Larger blobs
+// stream through a fresh decoder that is dropped on Close: klauspost
+// retains a window-sized h.b on any decoder that has run a streaming
+// frame, and pooling such an entry would ratchet pool retention to
+// the largest blob ever seen (multi-GB linker outputs in practice).
 func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error) {
 	if c.useCompressedBlob(d) {
 		switch comp := c.getCompressor(); comp {
 		case rpb.Compressor_ZSTD:
-			dec := c.zstdDecoderPool.Get().(*pooledDecoder)
-			// Only errors if dec was closed.
-			if err := dec.Reset(r); err != nil {
+			if d.SizeBytes < preBufferSmallBlobThreshold {
+				buf := getCompressedBuf(d.SizeBytes)
+				if _, err := io.Copy(buf, r); err != nil {
+					putCompressedBuf(buf)
+					return nil, err
+				}
+				dec := c.zstdDecoderPool.Get().(*pooledDecoder)
+				// Reset only errors if dec was closed; pool invariant
+				// says it cannot be (Close re-Puts only on success).
+				// Drop the entry on the floor either way; GC reclaims.
+				if err := dec.Reset(buf); err != nil {
+					putCompressedBuf(buf)
+					return nil, err
+				}
+				// Hold buf alive until decoder.Close. Reset takes the
+				// sync path only when buf.Len() < klauspost's
+				// decodeBufsBelow (5 MiB); for poorly-compressing
+				// blobs whose compressed bytes exceed 5 MiB even
+				// though the decompressed size is below the
+				// pre-buffer threshold, Reset falls through to
+				// streaming and the streaming worker keeps the
+				// buffer as its read source. Releasing the buffer
+				// at Reset return would corrupt mid-stream reads.
+				return &bufferedDecoder{pooledDecoder: dec, buf: buf}, nil
+			}
+			// Streaming path: fresh decoder, not pooled. See type
+			// comment on streamingDecoder for why.
+			sd, err := zstd.NewReader(r, zstd.WithDecoderConcurrency(1))
+			if err != nil {
 				return nil, err
 			}
-			return dec, nil
+			return &streamingDecoder{Decoder: sd}, nil
 		case rpb.Compressor_DEFLATE:
 			return flate.NewReader(r), nil
 		default:
@@ -149,6 +237,20 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 		}
 	}
 	return io.NopCloser(r), nil
+}
+
+// streamingDecoder wraps a *zstd.Decoder for the large-blob
+// streaming path. Close drops the decoder rather than returning it
+// to the pool: klauspost retains a window-sized h.b on any decoder
+// that has run a streaming frame, and reusing such an entry would
+// poison the pool with multi-GB retention.
+type streamingDecoder struct {
+	*zstd.Decoder
+}
+
+func (s *streamingDecoder) Close() error {
+	s.Decoder.Close()
+	return nil
 }
 
 type pooledDecoder struct {
@@ -164,6 +266,27 @@ func (d *pooledDecoder) Close() error {
 	}
 	d.pool.Put(d)
 	return nil
+}
+
+// bufferedDecoder wraps a pooledDecoder that was Reset on a
+// *bytes.Buffer (small-blob pre-buffer path). Close releases the
+// decoder back to its pool, then the buffer back to compressedBufPool.
+type bufferedDecoder struct {
+	*pooledDecoder
+	buf *bytes.Buffer
+}
+
+func (b *bufferedDecoder) Close() error {
+	// Order matters. The decoder Close drains any in-flight
+	// streaming reads (which still reference buf), so it must run
+	// before we hand buf back to the pool. The buffer is returned
+	// regardless of decoder Close error since the entry is
+	// recyclable. Nilling buf prevents a double-Put if Close is
+	// called twice.
+	err := b.pooledDecoder.Close()
+	putCompressedBuf(b.buf)
+	b.buf = nil
+	return err
 }
 
 // Get fetches the content of blob from CAS by digest.

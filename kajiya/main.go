@@ -42,27 +42,28 @@ import (
 )
 
 var (
-	dataDir                = flag.String("dir", getDefaultDataDir(), "the directory to store our data in")
-	listen                 = flag.String("listen", "localhost:50051", "the address to listen on (e.g. localhost:50051 or unix:///tmp/kajiya.sock)")
-	enableCache            = flag.Bool("cache", true, "whether to enable the action cache service")
-	enableExecution        = flag.Bool("execution", true, "whether to enable the execution service")
-	pprofAddr              = flag.String("pprof_addr", "", `listen address for "go tool pprof". e.g. "localhost:6060"`)
-	cpuprofile             = flag.String("cpuprofile", "", "write cpu profile to file")
-	tlsCertFile            = flag.String("tls_cert_file", "", "TLS certificate file")
-	tlsKeyFile             = flag.String("tls_key_file", "", "TLS key file")
-	sandboxStrategy        = flag.String("sandbox", "overlayfs", "sandbox strategy to use (one of: files, overlayfs, nested-overlayfs, fuse)")
-	quiet                  = flag.Bool("quiet", false, "if true, print only warnings and errors in log output")
-	maxRecvMsgSize         = flag.Int("max_recv_msg_size", 0, "maximum size of a single gRPC message that can be received")
-	maxBatchTotalSizeBytes = flag.Int64("max_batch_total_size_bytes", 0, "maximum combined total size of blobs in batch requests (0 means unlimited)")
-	skipCASValidation      = flag.Bool("skip_cas_validation", false, "skip CAS integrity validation on startup (faster startup, but won't detect corrupted blobs)")
-	allowHostFS            = flag.Bool("allow_host_fs", false, "allow actions without a container image to run with access to the host filesystem")
-	traceInputs            = flag.Bool("trace_inputs", false, "trace which input files each action opens and report as auxiliary metadata (FuseFS sandbox only)")
-	upstreamProxy          = flag.Bool("upstream_proxy", false, "if true, proxy Execute requests to an upstream REAPI backend instead of running them locally")
-	upstreamREAPI          = flag.String("upstream_reapi", "remotebuildexecution.googleapis.com:443", "upstream REAPI endpoint to proxy Execute requests to (used when --upstream_proxy is set)")
-	upstreamInstance       = flag.String("upstream_instance", "projects/rbe-chromium-untrusted/instances/default_instance", "upstream REAPI instance name (used when --upstream_proxy is set)")
-	upstreamInsecure       = flag.Bool("upstream_insecure", false, "skip OAuth2/TLS and dial the upstream over plain gRPC (for tests)")
-	defaultActionTimeout   = flag.Duration("default_action_timeout", 15*time.Minute, "wall-clock timeout applied to actions that don't set Action.timeout (local execution only)")
-	simulateEmptyCAS       = flag.Bool("simulate_empty_cas", false, "BENCHMARK MODE: pretend the CAS is empty per tool_invocation_id; accept uploads of already-present blobs without re-writing them. Useful for benchmarking client upload paths against a pre-populated server.")
+	dataDir                   = flag.String("dir", getDefaultDataDir(), "the directory to store our data in")
+	listen                    = flag.String("listen", "localhost:50051", "the address to listen on (e.g. localhost:50051 or unix:///tmp/kajiya.sock)")
+	enableCache               = flag.Bool("cache", true, "whether to enable the action cache service")
+	enableExecution           = flag.Bool("execution", true, "whether to enable the execution service")
+	pprofAddr                 = flag.String("pprof_addr", "", `listen address for "go tool pprof". e.g. "localhost:6060"`)
+	cpuprofile                = flag.String("cpuprofile", "", "write cpu profile to file")
+	tlsCertFile               = flag.String("tls_cert_file", "", "TLS certificate file")
+	tlsKeyFile                = flag.String("tls_key_file", "", "TLS key file")
+	sandboxStrategy           = flag.String("sandbox", "overlayfs", "sandbox strategy to use (one of: files, overlayfs, nested-overlayfs, fuse)")
+	quiet                     = flag.Bool("quiet", false, "if true, print only warnings and errors in log output")
+	maxRecvMsgSize            = flag.Int("max_recv_msg_size", 0, "maximum size of a single gRPC message that can be received")
+	maxBatchTotalSizeBytes    = flag.Int64("max_batch_total_size_bytes", 0, "maximum combined total size of blobs in batch requests (0 means unlimited)")
+	skipCASValidation         = flag.Bool("skip_cas_validation", false, "skip CAS integrity validation on startup (faster startup, but won't detect corrupted blobs)")
+	allowHostFS               = flag.Bool("allow_host_fs", false, "allow actions without a container image to run with access to the host filesystem")
+	traceInputs               = flag.Bool("trace_inputs", false, "trace which input files each action opens and report as auxiliary metadata (FuseFS sandbox only)")
+	upstreamProxy             = flag.Bool("upstream_proxy", false, "if true, proxy Execute requests to an upstream REAPI backend instead of running them locally")
+	upstreamREAPI             = flag.String("upstream_reapi", "remotebuildexecution.googleapis.com:443", "upstream REAPI endpoint to proxy Execute requests to (used when --upstream_proxy is set)")
+	upstreamInstance          = flag.String("upstream_instance", "projects/rbe-chromium-untrusted/instances/default_instance", "upstream REAPI instance name (used when --upstream_proxy is set)")
+	upstreamInsecure          = flag.Bool("upstream_insecure", false, "skip OAuth2/TLS and dial the upstream over plain gRPC (for tests)")
+	defaultActionTimeout      = flag.Duration("default_action_timeout", 15*time.Minute, "wall-clock timeout applied to actions that don't set Action.timeout (local execution only)")
+	simulateEmptyCAS          = flag.Bool("simulate_empty_cas", false, "BENCHMARK MODE: pretend the CAS is empty per tool_invocation_id; accept uploads of already-present blobs without re-writing them. Useful for benchmarking client upload paths against a pre-populated server.")
+	simulateActionCacheMisses = flag.Bool("simulate_action_cache_misses", false, "BENCHMARK MODE: make GetActionResult always return NotFound so the client builds and sends a full Execute request; the Execute path still serves cached results internally so actions don't actually run. Useful for exercising the client's execute-request build path against a fully-cached server.")
 
 	sb localexec.SandboxStrategy
 )
@@ -288,9 +289,12 @@ func createServer(ctx context.Context, dataDir string) (*grpc.Server, func(), er
 			return nil, cleanup, err
 		}
 
-		err = actioncache.Register(s, ac, cas, vp)
+		err = actioncache.Register(s, ac, cas, vp, *simulateActionCacheMisses)
 		if err != nil {
 			return nil, cleanup, err
+		}
+		if *simulateActionCacheMisses {
+			slog.Warn("--simulate_action_cache_misses enabled: GetActionResult will always return NotFound; cached results are still served via Execute")
 		}
 		slog.Info("action cache service registered")
 	} else {

@@ -5,6 +5,7 @@
 package reapi
 
 import (
+	"bytes"
 	"compress/flate"
 	"context"
 	"errors"
@@ -130,25 +131,111 @@ func (c *Client) resourceName(d digest.Digest) string {
 	return path.Join(c.opt.Instance, "blobs", d.Hash, strconv.FormatInt(d.SizeBytes, 10))
 }
 
-// newDecoder returns a decoder to uncompress blob.
-// For uncompressed blob, it returns a nop closer.
+// probeSize is the largest compressed blob size that takes the sync
+// DecodeAll path.
+const probeSize = 128 * 1024
+
+// freshDecoderThreshold (decompressed bytes) routes blobs at or above
+// this size to a fresh, non-pooled decoder so its window-sized h.b
+// can't end up in the pool. Smaller blobs share pool decoders.
+const freshDecoderThreshold = 4 * 1024 * 1024
+
+// zstdDecoderOpts is the shared decoder configuration. Concurrency(1)
+// avoids the per-decoder GOMAXPROCS worker fanout; siso's outer
+// parallelism saturates CPUs. WithDecodeBuffersBelow(probeSize+1)
+// makes the decoder take the sync path for any *bytes.Buffer with
+// Len() <= probeSize.
+var zstdDecoderOpts = []zstd.DOption{
+	zstd.WithDecoderConcurrency(1),
+	zstd.WithDecodeBuffersBelow(probeSize + 1),
+}
+
+var probeBufPool = sync.Pool{
+	New: func() any { return bytes.NewBuffer(make([]byte, 0, probeSize+1)) },
+}
+
+func getProbeBuf() *bytes.Buffer {
+	buf := probeBufPool.Get().(*bytes.Buffer)
+	buf.Reset()
+	return buf
+}
+
+func putProbeBuf(buf *bytes.Buffer) {
+	probeBufPool.Put(buf)
+}
+
 func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error) {
-	if c.useCompressedBlob(d) {
-		switch comp := c.getCompressor(); comp {
-		case rpb.Compressor_ZSTD:
-			dec := c.zstdDecoderPool.Get().(*pooledDecoder)
-			// Only errors if dec was closed.
-			if err := dec.Reset(r); err != nil {
+	if !c.useCompressedBlob(d) {
+		return io.NopCloser(r), nil
+	}
+	switch comp := c.getCompressor(); comp {
+	case rpb.Compressor_ZSTD:
+		buf := getProbeBuf()
+		// Read probeSize+1 so a reader holding exactly probeSize bytes
+		// (gRPC delivers EOF only on the read past the last byte) returns
+		// io.EOF here and is detected as fitting.
+		_, err := io.CopyN(buf, r, probeSize+1)
+		switch err {
+		case io.EOF:
+			// Entire blob fits in buf; the decoder takes its sync DecodeAll
+			// path. Pool + sync DecodeAll keeps pool peak in-flight at ~43
+			// on chrome cache-warm. Without it, every call would stream
+			// through the decoder for its full read duration: pool peak grows
+			// to ~2300, each entry pins the decoder's window-sized h.b, and
+			// RSS doubles from 11.4 to 24 GiB.
+			return c.newPooledBufferedDecoder(buf, buf)
+		case nil:
+			// probe filled, more in r. MultiReader is not a byter so the decoder streams.
+			rest := io.MultiReader(buf, r)
+			if d.SizeBytes < freshDecoderThreshold {
+				// Sub-threshold streaming: pool decoder amortises the per-decoder h.b alloc.
+				return c.newPooledBufferedDecoder(rest, buf)
+			}
+			sd, err := zstd.NewReader(rest, zstdDecoderOpts...)
+			if err != nil {
+				putProbeBuf(buf)
 				return nil, err
 			}
-			return dec, nil
-		case rpb.Compressor_DEFLATE:
-			return flate.NewReader(r), nil
+			return &streamingDecoder{Decoder: sd, buf: buf}, nil
 		default:
-			return nil, fmt.Errorf("unsupported compressor %q", comp)
+			putProbeBuf(buf)
+			return nil, err
 		}
+	case rpb.Compressor_DEFLATE:
+		return flate.NewReader(r), nil
+	default:
+		return nil, fmt.Errorf("unsupported compressor %q", comp)
 	}
-	return io.NopCloser(r), nil
+}
+
+// newPooledBufferedDecoder takes a pooled decoder, points it at src,
+// and pairs it with the probe buf so the buf is recycled on Close.
+func (c *Client) newPooledBufferedDecoder(src io.Reader, buf *bytes.Buffer) (io.ReadCloser, error) {
+	dec := c.zstdDecoderPool.Get().(*pooledDecoder)
+	if err := dec.Reset(src); err != nil {
+		putProbeBuf(buf)
+		return nil, err
+	}
+	return &bufferedDecoder{pooledDecoder: dec, buf: buf}, nil
+}
+
+// streamingDecoder is dropped on Close (not pooled) so a window-sized
+// h.b retained on any decoder that has run a streaming frame doesn't
+// poison the pool.
+type streamingDecoder struct {
+	*zstd.Decoder
+	// buf is held alive while the MultiReader fed to the decoder still references it.
+	buf *bytes.Buffer
+}
+
+func (s *streamingDecoder) Close() error {
+	if s.buf == nil {
+		return nil
+	}
+	s.Decoder.Close()
+	putProbeBuf(s.buf)
+	s.buf = nil
+	return nil
 }
 
 type pooledDecoder struct {
@@ -157,13 +244,30 @@ type pooledDecoder struct {
 }
 
 func (d *pooledDecoder) Close() error {
-	// Removes the reference on the io.Reader
+	// Drop the io.Reader reference held by the decoder.
 	if err := d.Reset(nil); err != nil {
 		d.Decoder.Close()
 		return err
 	}
 	d.pool.Put(d)
 	return nil
+}
+
+// bufferedDecoder pairs a pooled decoder with the probe buf that
+// must outlive the decoder's reads.
+type bufferedDecoder struct {
+	*pooledDecoder
+	buf *bytes.Buffer
+}
+
+func (b *bufferedDecoder) Close() error {
+	if b.buf == nil {
+		return nil
+	}
+	err := b.pooledDecoder.Close()
+	putProbeBuf(b.buf)
+	b.buf = nil
+	return err
 }
 
 // Get fetches the content of blob from CAS by digest.

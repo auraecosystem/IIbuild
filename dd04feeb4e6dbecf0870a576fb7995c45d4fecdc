@@ -34,6 +34,24 @@
       "parentUuid": "78bc034a_33e75c20",
       "revId": "dd04feeb4e6dbecf0870a576fb7995c45d4fecdc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "98c81706_8b9f162b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-04-30T07:13:45Z",
+      "side": 1,
+      "message": "It seems that soong disallows -gsplit-dwarf in\nhttps://cs.android.com/android/platform/superproject/+/android-latest-release:build/soong/cc/check.go;l\u003d44;drc\u003d50858a72e05fc7bb6c4d68bce51f265aa459746b",
+      "parentUuid": "8f46fd4e_062ba8f0",
+      "revId": "dd04feeb4e6dbecf0870a576fb7995c45d4fecdc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

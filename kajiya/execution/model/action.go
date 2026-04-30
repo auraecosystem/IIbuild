@@ -161,6 +161,13 @@ type Action struct {
 
 	// Parameters influencing the handling of outputs.
 	CaptureWholeTree bool
+
+	// OutputDirectoryFormat mirrors Command.output_directory_format and
+	// controls which of {TreeDigest, RootDirectoryDigest} the executor
+	// populates on each OutputDirectory in the result. Defaults to
+	// TREE_ONLY (the proto's zero value), which is what REAPI clients
+	// like Bazel consume today.
+	OutputDirectoryFormat repb.Command_OutputDirectoryFormat
 }
 
 // LoadAction loads an Action from the CAS given its digest.
@@ -261,6 +268,17 @@ func LoadAction(actionDigest digest.Digest, cas *blobstore.ContentAddressableSto
 	}
 	if _, ok := ka.InputTrie.Get([]byte(wdLookup)); !ok {
 		return nil, invalidActionErrorf("working directory %q not found in input root", ka.WorkingDir)
+	}
+
+	// Validate and record the requested output-directory format. The
+	// proto's zero value (TREE_ONLY) is what unmodified REAPI v2.0/v2.1
+	// clients want, so default-encoded Commands keep the same shape they
+	// always had.
+	switch cmd.OutputDirectoryFormat {
+	case repb.Command_TREE_ONLY, repb.Command_DIRECTORY_ONLY, repb.Command_TREE_AND_DIRECTORY:
+		ka.OutputDirectoryFormat = cmd.OutputDirectoryFormat
+	default:
+		return nil, fmt.Errorf("unsupported output_directory_format %d", cmd.OutputDirectoryFormat)
 	}
 
 	// Add the output paths to our trie.

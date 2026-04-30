@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5899a456_88661b66",
+        "filename": "siso/subcmd/ninja/log.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-04-30T02:25:55Z",
+      "side": 1,
+      "message": "should we only create failureSummaryWriter when c.failureSummaryFile is not empty?",
+      "range": {
+        "startLine": 96,
+        "startChar": 9,
+        "endLine": 96,
+        "endChar": 29
+      },
+      "revId": "87bef7bc43a6a8ea1171c657ddf76c542ae6c217",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

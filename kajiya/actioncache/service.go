@@ -119,29 +119,16 @@ func (s *Service) UpdateActionResult(ctx context.Context, request *repb.UpdateAc
 		return nil, status.Errorf(codes.NotFound, "action digest %s not found in CAS", actionDigest)
 	}
 
-	// If the action result contains a stdout digest, check that it is present in our CAS.
-	if request.ActionResult.StdoutDigest != nil {
-		stdoutDigest, err := digest.NewFromProto(request.ActionResult.StdoutDigest)
-		if err != nil {
-			return nil, status.Error(codes.InvalidArgument, err.Error())
+	// Refuse to install a cache entry that references blobs the client
+	// hasn't uploaded — otherwise a future GetActionResult would hand the
+	// client digests it can't fetch.
+	if _, err := s.ac.referencedBlobs(request.ActionResult); err != nil {
+		var mbe *blobstore.MissingBlobsError
+		if errors.As(err, &mbe) {
+			return nil, status.Errorf(codes.NotFound, "referenced blob %s not found in CAS", mbe.Blobs[0])
 		}
-		if !s.cas.Has(stdoutDigest) {
-			return nil, status.Errorf(codes.NotFound, "stdout digest %s not found in CAS", stdoutDigest)
-		}
+		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
-
-	// Same for stderr.
-	if request.ActionResult.StderrDigest != nil {
-		stderrDigest, err := digest.NewFromProto(request.ActionResult.StderrDigest)
-		if err != nil {
-			return nil, status.Error(codes.InvalidArgument, err.Error())
-		}
-		if !s.cas.Has(stderrDigest) {
-			return nil, status.Errorf(codes.NotFound, "stderr digest %s not found in CAS", stderrDigest)
-		}
-	}
-
-	// TODO: Check that all the output files are present in our CAS.
 
 	// Store the action result.
 	if err := s.ac.Put(actionDigest, request.ActionResult); err != nil {

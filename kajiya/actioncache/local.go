@@ -155,14 +155,14 @@ func (c *ActionCache) validateAction(d digest.Digest) ([]digest.Digest, error) {
 	if err != nil {
 		return nil, err
 	}
-	blobs, err := c.referencedBlobs(actionResult)
+	blobs, err := c.ReferencedBlobs(actionResult)
 	if err != nil {
 		return nil, fmt.Errorf("action %s: %w", d, err)
 	}
 	return blobs, nil
 }
 
-// referencedBlobs returns the digests of every blob that ar references and
+// ReferencedBlobs returns the digests of every blob that ar references and
 // verifies that each one exists in the CAS. On the first missing blob it
 // returns a *blobstore.MissingBlobsError so callers can map the failure to a
 // protocol-appropriate status code (e.g. NOT_FOUND).
@@ -176,7 +176,7 @@ func (c *ActionCache) validateAction(d digest.Digest) ([]digest.Digest, error) {
 // DirectoryNode in tree.Root/Children pointing to a Directory that's
 // actually present in tree.Children — is the producer's responsibility,
 // not a CAS-presence question).
-func (c *ActionCache) referencedBlobs(ar *repb.ActionResult) ([]digest.Digest, error) {
+func (c *ActionCache) ReferencedBlobs(ar *repb.ActionResult) ([]digest.Digest, error) {
 	blobs := make([]digest.Digest, 0, len(ar.OutputFiles)+2)
 
 	addBlob := func(h *repb.Digest) error {

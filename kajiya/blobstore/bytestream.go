@@ -7,6 +7,8 @@ package blobstore
 import (
 	"bufio"
 	"context"
+	"crypto/sha256"
+	"encoding/hex"
 	"errors"
 	"io"
 	"io/fs"
@@ -25,6 +27,7 @@ import (
 	"google.golang.org/grpc/status"
 
 	"go.chromium.org/build/kajiya/digest"
+	srvcfg "go.chromium.org/build/kajiya/server"
 )
 
 const (
@@ -257,6 +260,12 @@ func (s *Service) Read(request *bspb.ReadRequest, server bspb.ByteStream_ReadSer
 		return status.Error(codes.OutOfRange, "limit must be zero when reading compressed blob")
 	}
 
+	// In simulate mode, refuse reads of blobs not virtually present for this
+	// invocation, even if the on-disk CAS has them.
+	if s.vp != nil && !s.vp.Has(srvcfg.InvocationID(server.Context()), d) {
+		return status.Errorf(codes.NotFound, "blob not found: %s", d)
+	}
+
 	// Open the file and seek to the offset.
 	f, err := s.cas.Open(d, request.ReadOffset, request.ReadLimit)
 	if err != nil {
@@ -457,6 +466,22 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 		}
 	}()
 
+	// In --simulate_empty_cas mode, if we already have the blob on disk we
+	// must accept the upload anyway (the client thinks the CAS is empty)
+	// but skip the staging-file write — the blob is already persisted, and
+	// we're only here to give the client a realistic upload experience.
+	// Resuming such an upload mid-stream isn't supported; clients reconnect
+	// by issuing a fresh Write, which is fine for benchmarking workloads.
+	if s.vp != nil && startOffset == 0 && s.cas.Has(req.expectedDigest) {
+		if err := s.discardUpload(req); err != nil {
+			return err
+		}
+		s.vp.MarkPresent(srvcfg.InvocationID(server.Context()), req.expectedDigest)
+		return server.SendAndClose(&bspb.WriteResponse{
+			CommittedSize: req.expectedDigest.Size,
+		})
+	}
+
 	// Acquire (or create) the partial entry and an UploadWriter pointing at
 	// the staging file. acquirePartial enforces single-writer semantics:
 	// only one stream may hold a partial at a time.
@@ -515,9 +540,57 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 	}
 	finished = true
 
+	if s.vp != nil {
+		s.vp.MarkPresent(srvcfg.InvocationID(server.Context()), req.expectedDigest)
+	}
+
 	return server.SendAndClose(&bspb.WriteResponse{
 		CommittedSize: req.expectedDigest.Size,
 	})
+}
+
+// discardUpload reads the entire ByteStream.Write stream into a hashing
+// discard sink (decompressing on the fly for ZSTD), validates the digest, and
+// returns nil on success or a gRPC status error suitable for returning
+// directly from the Write handler. Used by --simulate_empty_cas to accept
+// uploads of blobs we already have on disk without writing them again.
+func (s *Service) discardUpload(req *writeRequestReader) error {
+	hasher := sha256.New()
+
+	// IDENTITY: hash incoming bytes directly. ZSTD: decompress through the
+	// pooled decoder, then hash. We rely on writeRequestReader implementing
+	// io.Reader so the decoder can pull bytes through the request stream
+	// just like a real upload would.
+	var src io.Reader = req
+	if req.compressor == repb.Compressor_ZSTD {
+		decoder := s.decoderPool.Get().(*zstd.Decoder)
+		defer s.decoderPool.Put(decoder)
+		if err := decoder.Reset(req); err != nil {
+			return status.Errorf(codes.InvalidArgument, "failed to initialise zstd decoder: %v", err)
+		}
+		// Reset(nil) at defer time tells the pooled decoder to drop its
+		// reference to req so it isn't pinned past the RPC.
+		defer func() { _ = decoder.Reset(nil) }()
+		src = decoder
+	}
+
+	n, err := io.Copy(hasher, src)
+	if err != nil {
+		if errors.Is(err, io.ErrUnexpectedEOF) {
+			return status.Error(codes.Canceled, "upload stream closed before finish_write")
+		}
+		return status.Errorf(codes.Internal, "discard-sink read failed: %v", err)
+	}
+	if n != req.expectedDigest.Size {
+		return status.Error(codes.InvalidArgument, (&UploadTooLargeError{Actual: n, Expected: req.expectedDigest.Size}).Error())
+	}
+	if got := hex.EncodeToString(hasher.Sum(nil)); got != req.expectedDigest.Hash {
+		return status.Error(codes.InvalidArgument, (&DigestMismatchError{
+			Actual:   digest.Digest{Hash: got, Size: n},
+			Expected: req.expectedDigest,
+		}).Error())
+	}
+	return nil
 }
 
 // acquirePartial returns the partialUpload for uploadID along with an

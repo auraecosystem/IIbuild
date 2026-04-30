@@ -31,7 +31,7 @@ func putProto(t *testing.T, cas *blobstore.ContentAddressableStorage, m proto.Me
 // newCAS returns a fresh CAS rooted in t.TempDir().
 func newCAS(t *testing.T) *blobstore.ContentAddressableStorage {
 	t.Helper()
-	cas, err := blobstore.New(t.Context(), t.TempDir(), false)
+	cas, err := blobstore.New(t.Context(), t.TempDir(), true)
 	if err != nil {
 		t.Fatalf("blobstore.New: %v", err)
 	}
@@ -226,5 +226,53 @@ func TestLoadAction_OutputErrorPropagates(t *testing.T) {
 
 	if _, err := LoadAction(actionDigest, cas); err == nil {
 		t.Fatal("LoadAction succeeded; want error for escaping output path")
+	}
+}
+
+// TestLoadAction_OutputDirectoryFormat verifies that Command.output_directory_format
+// is validated and recorded before output collection.
+func TestLoadAction_OutputDirectoryFormat(t *testing.T) {
+	tests := []struct {
+		name string
+		want repb.Command_OutputDirectoryFormat
+	}{
+		{"default tree only", repb.Command_TREE_ONLY},
+		{"directory only", repb.Command_DIRECTORY_ONLY},
+		{"tree and directory", repb.Command_TREE_AND_DIRECTORY},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			cas := newCAS(t)
+			b := &inputRootBuilder{t: t, cas: cas}
+			rootDigest := b.dir(nil, nil)
+
+			actionDigest := uploadAction(t, cas, &repb.Command{
+				Arguments:             []string{"/bin/true"},
+				OutputDirectoryFormat: tc.want,
+			}, rootDigest)
+
+			ka, err := LoadAction(actionDigest, cas)
+			if err != nil {
+				t.Fatalf("LoadAction: %v", err)
+			}
+			if got := ka.OutputDirectoryFormat; got != tc.want {
+				t.Errorf("OutputDirectoryFormat = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestLoadAction_RejectsUnknownOutputDirectoryFormat(t *testing.T) {
+	cas := newCAS(t)
+	b := &inputRootBuilder{t: t, cas: cas}
+	rootDigest := b.dir(nil, nil)
+
+	actionDigest := uploadAction(t, cas, &repb.Command{
+		Arguments:             []string{"/bin/true"},
+		OutputDirectoryFormat: 99, // not a defined enum value
+	}, rootDigest)
+
+	if _, err := LoadAction(actionDigest, cas); err == nil {
+		t.Fatal("LoadAction succeeded; want error for unknown format")
 	}
 }

@@ -135,27 +135,41 @@ func (f *Frontend) BuildActionFinished(step *build.Step) {
 			sb.WriteByte('\n')
 		}
 	}
+	met := step.Metrics()
 	m := &pb.Status{
 		EdgeFinished: &pb.Status_EdgeFinished{
-			Id:      proto.Uint32(uint32(step.IDNum())),
-			EndTime: proto.Uint32(uint32(time.Since(f.startTime).Milliseconds())),
-			Status:  proto.Int32(step.ExitCode()),
-			Output:  proto.String(sb.String()),
+			Id:              proto.Uint32(uint32(step.IDNum())),
+			EndTime:         proto.Uint32(uint32(time.Since(f.startTime).Milliseconds())),
+			Status:          proto.Int32(step.ExitCode()),
+			Output:          proto.String(sb.String()),
+			UserTime:        proto.Uint32(uint32(time.Duration(met.Utime).Milliseconds())),
+			SystemTime:      proto.Uint32(uint32(time.Duration(met.Stime).Milliseconds())),
+			MajorPageFaults: proto.Uint64(uint64(met.Majflt)),
 			// TODO: pass more info?
 		},
+	}
+	if tags := step.Binding("tags"); tags != "" {
+		m.EdgeFinished.Tags = proto.String(tags)
 	}
 	f.ch <- m
 }
 
 // BuildActionCanceled is called when build action canceled.
 func (f *Frontend) BuildActionCanceled(step *build.Step) {
+	met := step.Metrics()
 	m := &pb.Status{
 		EdgeFinished: &pb.Status_EdgeFinished{
-			Id:       proto.Uint32(uint32(step.IDNum())),
-			EndTime:  proto.Uint32(uint32(time.Since(f.startTime).Milliseconds())),
-			Status:   proto.Int32(-1),
-			Canceled: proto.Bool(true),
+			Id:              proto.Uint32(uint32(step.IDNum())),
+			EndTime:         proto.Uint32(uint32(time.Since(f.startTime).Milliseconds())),
+			Status:          proto.Int32(-1),
+			Canceled:        proto.Bool(true),
+			UserTime:        proto.Uint32(uint32(time.Duration(met.Utime).Milliseconds())),
+			SystemTime:      proto.Uint32(uint32(time.Duration(met.Stime).Milliseconds())),
+			MajorPageFaults: proto.Uint64(uint64(met.Majflt)),
 		},
+	}
+	if tags := step.Binding("tags"); tags != "" {
+		m.EdgeFinished.Tags = proto.String(tags)
 	}
 	f.ch <- m
 }

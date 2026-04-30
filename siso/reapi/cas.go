@@ -173,10 +173,12 @@ func getCompressedBuf(sizeHint int64) *bytes.Buffer {
 	if sizeHint > 0 && sizeHint <= preBufferCapOnPut*2 {
 		buf.Grow(int(sizeHint / 2))
 	}
+	zstdRecordBufEnter()
 	return buf
 }
 
 func putCompressedBuf(buf *bytes.Buffer) {
+	zstdRecordBufLeave()
 	if buf.Cap() <= preBufferCapOnPut {
 		compressedBufPool.Put(buf)
 	}
@@ -208,10 +210,11 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 				// Reset only errors if dec was closed; pool invariant
 				// says it cannot be (Close re-Puts only on success).
 				// Drop the entry on the floor either way; GC reclaims.
-				if err := dec.Reset(buf); err != nil {
+				if err := dec.ResetTracked(buf, true); err != nil {
 					putCompressedBuf(buf)
 					return nil, err
 				}
+				zstdRecordPath(true, buf.Len(), d.SizeBytes)
 				// Hold buf alive until decoder.Close. Reset takes the
 				// sync path only when buf.Len() < klauspost's
 				// decodeBufsBelow (5 MiB); for poorly-compressing
@@ -229,7 +232,9 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 			if err != nil {
 				return nil, err
 			}
-			return &streamingDecoder{Decoder: sd}, nil
+			zstdRecordPath(false, 0, d.SizeBytes)
+			zstdRecordStreamEnter()
+			return &streamingDecoder{Decoder: sd, start: time.Now()}, nil
 		case rpb.Compressor_DEFLATE:
 			return flate.NewReader(r), nil
 		default:
@@ -244,11 +249,29 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 // to the pool: klauspost retains a window-sized h.b on any decoder
 // that has run a streaming frame, and reusing such an entry would
 // poison the pool with multi-GB retention.
+//
+// start and bytesRead feed zstdRecordStreamLeave on Close so the
+// stats dump can report streaming peak inflight and per-call
+// duration alongside the sync-path numbers. Both fields are set
+// from a single goroutine (the caller of newDecoder) and read from
+// the same goroutine in Close, so no synchronization is needed.
 type streamingDecoder struct {
 	*zstd.Decoder
+	start     time.Time
+	bytesRead int64
+}
+
+// Read counts decoded bytes for the stats dump. Adds one Go call
+// per Read; negligible against the per-byte memcpy klauspost is
+// already doing internally.
+func (s *streamingDecoder) Read(p []byte) (int, error) {
+	n, err := s.Decoder.Read(p)
+	s.bytesRead += int64(n)
+	return n, err
 }
 
 func (s *streamingDecoder) Close() error {
+	zstdRecordStreamLeave(s.bytesRead, time.Since(s.start))
 	s.Decoder.Close()
 	return nil
 }
@@ -256,10 +279,46 @@ func (s *streamingDecoder) Close() error {
 type pooledDecoder struct {
 	*zstd.Decoder
 	pool *sync.Pool
+
+	// instrumentation: set by ResetTracked, read by Close.
+	start     time.Time
+	bytesRead int64
+	syncPath  bool
+}
+
+// ResetTracked is Reset plus start-of-call instrumentation. Use this
+// instead of dec.Reset(r) at the newDecoder call site. syncPath=true
+// means the caller pre-buffered the input into *bytes.Buffer (small
+// blob path); syncPath=false means streaming.
+func (d *pooledDecoder) ResetTracked(r io.Reader, syncPath bool) error {
+	if err := d.Decoder.Reset(r); err != nil {
+		return err
+	}
+	d.start = time.Now()
+	d.bytesRead = 0
+	d.syncPath = syncPath
+	zstdRecordEnter()
+	return nil
+}
+
+// Read counts decoded bytes for the stats dump, then delegates.
+// One extra Go call per Read on the streaming path; the pre-buffer
+// path bypasses this entirely because klauspost's sync DecodeAll
+// stashes decompressed output during Reset, so subsequent Reads on
+// the embedded *zstd.Decoder copy from an in-memory buffer rather
+// than going through this wrapper. Negligible either way.
+func (d *pooledDecoder) Read(p []byte) (int, error) {
+	n, err := d.Decoder.Read(p)
+	d.bytesRead += int64(n)
+	return n, err
 }
 
 func (d *pooledDecoder) Close() error {
-	// Removes the reference on the io.Reader
+	// Record leave-with-duration before returning the decoder to the
+	// pool, so a subsequent ResetTracked on this same entry doesn't
+	// race with us reading start/bytesRead.
+	zstdRecordLeave(d.bytesRead, time.Since(d.start), d.syncPath)
+	// Removes the reference on the io.Reader.
 	if err := d.Reset(nil); err != nil {
 		d.Decoder.Close()
 		return err

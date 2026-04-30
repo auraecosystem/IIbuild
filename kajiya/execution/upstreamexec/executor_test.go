@@ -79,7 +79,7 @@ func TestUpstreamExec_BufconnLoopback(t *testing.T) {
 	srvB := grpc.NewServer(grpc.MaxRecvMsgSize(cfg.MaxRecvMsgSize))
 	capabilities.Register(srvB, cfg)
 	blobstore.Register(srvB, casB, cfg)
-	if err := execution.Register(srvB, upstreamCounter, nil, casB); err != nil {
+	if err := execution.Register(ctx, srvB, upstreamCounter, nil, casB); err != nil {
 		t.Fatalf("register upstream execution: %v", err)
 	}
 	lisB := bufconn.Listen(bufSize)
@@ -113,7 +113,7 @@ func TestUpstreamExec_BufconnLoopback(t *testing.T) {
 	}
 
 	srvA := grpc.NewServer(grpc.MaxRecvMsgSize(cfg.MaxRecvMsgSize))
-	if err := execution.Register(srvA, frontendExec, acA, casA); err != nil {
+	if err := execution.Register(ctx, srvA, frontendExec, acA, casA); err != nil {
 		t.Fatalf("register frontend execution: %v", err)
 	}
 	lisA := bufconn.Listen(bufSize)

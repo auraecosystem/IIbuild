@@ -12,6 +12,7 @@ import (
 	"io/fs"
 	"log/slog"
 	"runtime"
+	"sync"
 	"time"
 
 	"cloud.google.com/go/longrunning/autogen/longrunningpb"
@@ -33,9 +34,21 @@ import (
 	"go.chromium.org/build/kajiya/execution/model"
 )
 
-// Service implements the REAPI Execution service.
+// completedOpTTL is how long a finished operation's tracker is retained so
+// that a client which closed its Execute stream can still reconnect via
+// WaitExecution and read the result. Siso's default reconnect cycle is 1
+// minute; 15 minutes leaves comfortable headroom for retries while keeping
+// memory bounded. The proto cost per entry is small.
+const completedOpTTL = 15 * time.Minute
+
+// Service implements the REAPI Execution service. It also implements
+// google.longrunning.Operations (read-only: GetOperation), backed by the
+// same tracker map, so REAPI clients that look up the last operation stage
+// after a timeout (e.g. Siso reapi/exec.go:executeOperation) get a real
+// answer instead of UNIMPLEMENTED.
 type Service struct {
 	repb.UnimplementedExecutionServer
+	longrunningpb.UnimplementedOperationsServer
 
 	executor    ExecutorInterface
 	actionCache *actioncache.ActionCache
@@ -44,6 +57,18 @@ type Service struct {
 
 	// actionDigestDeduper merges multiple parallel requests for the same action.
 	actionDigestDeduper singleflight.Group
+
+	// trackers indexes in-flight and recently-completed operations by their
+	// full operation name ("operations/<uuid>") so WaitExecution can attach
+	// to an existing operation by name. Entries live for completedOpTTL
+	// after their operation finishes, then are removed by an AfterFunc.
+	trackers sync.Map
+
+	// workRoot is the parent context for any work goroutine spawned from
+	// Execute. It outlives individual RPC streams (so that an action
+	// continues to run after a client disconnect-and-reconnect via
+	// WaitExecution) but is cancelled at server shutdown.
+	workRoot context.Context
 }
 
 // ExecutorInterface is an interface of Executor.
@@ -52,7 +77,16 @@ type ExecutorInterface interface {
 }
 
 // Register creates and registers a new Service with the given gRPC server.
-func Register(s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage) error {
+//
+// ctx becomes the parent of every work goroutine the service spawns. It must
+// outlive individual RPC streams — Siso (and other REAPI clients) routinely
+// close an Execute stream and reconnect via WaitExecution, and the action
+// must keep running across the gap. Cancelling ctx at server shutdown
+// signals all in-flight work goroutines to abort their semaphore waits.
+func Register(ctx context.Context, s *grpc.Server, executor ExecutorInterface, ac *actioncache.ActionCache, cas *blobstore.ContentAddressableStorage) error {
+	if ctx == nil {
+		return fmt.Errorf("ctx must be set")
+	}
 	if executor == nil {
 		return fmt.Errorf("executor must be set")
 	}
@@ -66,9 +100,11 @@ func Register(s *grpc.Server, executor ExecutorInterface, ac *actioncache.Action
 		actionCache: ac,
 		cas:         cas,
 		sem:         semaphore.NewWeighted(int64(runtime.GOMAXPROCS(0))),
+		workRoot:    ctx,
 	}
 
 	repb.RegisterExecutionServer(s, service)
+	longrunningpb.RegisterOperationsServer(s, service)
 	return nil
 }
 
@@ -98,115 +134,156 @@ func Metadata(ctx context.Context) (*repb.RequestMetadata, error) {
 	return bmd, nil
 }
 
-// Execute executes the given action and returns the result.
-func (s *Service) Execute(request *repb.ExecuteRequest, executeServer repb.Execution_ExecuteServer) (err error) {
-	// Just for fun, measure how long the execution takes and log it.
-	start := time.Now()
+// Execute kicks off (or attaches to, if a request for the same action is
+// already in flight) execution of an action and streams progress to the
+// client. The actual work runs in a detached goroutine so that the action
+// continues to run if the client disconnects; the client (or a different
+// client with the same operation name) may resume streaming via
+// WaitExecution.
+func (s *Service) Execute(request *repb.ExecuteRequest, executeServer repb.Execution_ExecuteServer) error {
+	// Validate the request synchronously: bad input shouldn't allocate a
+	// tracker or spawn a worker.
+	if _, err := Metadata(executeServer.Context()); err != nil {
+		return status.Errorf(codes.InvalidArgument, "request contained invalid metadata: %v", err)
+	}
+	if request.DigestFunction != repb.DigestFunction_UNKNOWN && request.DigestFunction != repb.DigestFunction_SHA256 {
+		return status.Errorf(codes.InvalidArgument, "hash function %q is not supported", request.DigestFunction.String())
+	}
+	actionDigest, err := digest.NewFromProto(request.ActionDigest)
+	if err != nil {
+		return status.Errorf(codes.InvalidArgument, "invalid action digest: %v", err)
+	}
 
-	// Error post-processing & logging.
+	opName := uuidgen.NewV7()
+	trackerName := fmt.Sprintf("operations/%s", opName)
+
+	// Initial Operation message describes the CACHE_CHECK stage. If there's
+	// no action cache, the worker will overwrite this with QUEUED before any
+	// subscriber observes it; otherwise it's the first thing the client
+	// sees, exactly as in the original implementation.
+	initialOp, err := executionStage(request.ActionDigest, opName, repb.ExecutionStage_CACHE_CHECK)
+	if err != nil {
+		return err
+	}
+	tr := newOpTracker(trackerName, initialOp)
+	s.trackers.Store(trackerName, tr)
+
+	go s.runExecution(tr, request, opName, actionDigest)
+
+	return tr.streamTo(executeServer.Context(), executeServer.Send)
+}
+
+// runExecution is the detached worker that drives a single operation through
+// its lifecycle and updates the tracker on each transition. It returns
+// nothing; subscribers observe success or failure via the tracker.
+//
+// The lifecycle is the same as Kajiya's pre-tracker implementation:
+//
+//	(optional CACHE_CHECK) -> QUEUED -> EXECUTING -> COMPLETED
+//
+// Errors at any stage are normalized (MissingBlobsError into a REAPI-shaped
+// FailedPrecondition status; everything else into Internal) and stored on
+// the tracker so any subscribed stream — including a WaitExecution that
+// reconnects after the original Execute stream closed — surfaces them
+// identically.
+func (s *Service) runExecution(tr *opTracker, request *repb.ExecuteRequest, opName uuid.UUID, actionDigest digest.Digest) {
+	start := time.Now()
+	defer time.AfterFunc(completedOpTTL, func() { s.trackers.Delete(tr.name) })
+
+	// Belt-and-braces: if a panic or an unhandled control-flow path leaves
+	// the tracker un-finished, fail it so subscribers don't hang forever.
 	defer func() {
+		if r := recover(); r != nil {
+			tr.advance(nil, true, status.Errorf(codes.Internal, "execution panicked: %v", r))
+			slog.Error("Execute", "action", request.ActionDigest, "panic", r)
+			return
+		}
+		_, done, _, _ := tr.snapshot()
+		if !done {
+			tr.advance(nil, true, status.Error(codes.Internal, "execution aborted without completion"))
+		}
+	}()
+
+	// finalize records a terminal state on the tracker and emits the
+	// matching log line. err is normalized to a gRPC status the same way
+	// the pre-tracker implementation did.
+	finalize := func(op *longrunningpb.Operation, err error) {
 		duration := time.Since(start)
 		if err != nil {
 			var mberr *blobstore.MissingBlobsError
 			if errors.As(err, &mberr) {
 				err = formatMissingBlobsError(mberr)
 			} else if _, ok := status.FromError(err); !ok {
-				// Any error that reaches this point and is not already a gRPC status is an
-				// unexpected internal error and not due to client input. We wrap it in a
-				// status error with the Internal code to ensure we signal this condition
-				// correctly to the client.
 				err = status.Errorf(codes.Internal, "failed to execute action: %v", err)
 			}
 			slog.Error("Execute", "action", request.ActionDigest, "duration", duration, "error", err)
-		} else {
-			slog.Info("Execute", "action", request.ActionDigest, "duration", duration)
+			tr.advance(nil, true, err)
+			return
 		}
-	}()
-
-	// TODO: use the metadata for something useful, for now we're just validating it.
-	_, err = Metadata(executeServer.Context())
-	if err != nil {
-		return status.Errorf(codes.InvalidArgument, "request contained invalid metadata: %v", err)
+		slog.Info("Execute", "action", request.ActionDigest, "duration", duration)
+		tr.advance(op, true, nil)
 	}
 
-	// If the client explicitly specifies a DigestFunction, ensure that it's SHA256.
-	if request.DigestFunction != repb.DigestFunction_UNKNOWN && request.DigestFunction != repb.DigestFunction_SHA256 {
-		return status.Errorf(codes.InvalidArgument, "hash function %q is not supported", request.DigestFunction.String())
-	}
-
-	// Generate a unique identifier for this operation.
-	opName := uuidgen.NewV7()
-
-	actionDigest, err := digest.NewFromProto(request.ActionDigest)
-	if err != nil {
-		return status.Errorf(codes.InvalidArgument, "invalid action digest: %v", err)
-	}
-
-	// If we have an action cache, check if the action is already cached.
+	// Cache check.
 	if s.actionCache != nil && !request.SkipCacheLookup {
-		// Tell the client that we're in CACHE_CHECK stage now.
-		reply, err := executionStage(request.ActionDigest, opName, repb.ExecutionStage_CACHE_CHECK)
-		if err != nil {
-			return err
-		}
-		if err = executeServer.Send(reply); err != nil {
-			return err
-		}
-
-		// Check the action cache and if we get a hit, send the result back.
 		ar, err := s.actionCache.Get(actionDigest)
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			return fmt.Errorf("failed to get action from cache: %w", err)
+			finalize(nil, fmt.Errorf("failed to get action from cache: %w", err))
+			return
 		}
 		if ar != nil {
-			reply, err := executionComplete(request.ActionDigest, opName, ar, true)
+			doneOp, err := executionComplete(request.ActionDigest, opName, ar, true)
 			if err != nil {
-				return err
+				finalize(nil, err)
+				return
 			}
-			return executeServer.Send(reply)
+			finalize(doneOp, nil)
+			return
 		}
 	}
 
-	// Cache miss, so we have to load & parse the action proto, then execute the action.
+	// Cache miss: load the action proto and run it.
 	action, err := model.LoadAction(actionDigest, s.cas)
 	if err != nil {
-		return err
+		finalize(nil, err)
+		return
 	}
 
-	// Tell the client that we're in QUEUED stage now.
-	reply, err := executionStage(request.ActionDigest, opName, repb.ExecutionStage_QUEUED)
+	queuedOp, err := executionStage(request.ActionDigest, opName, repb.ExecutionStage_QUEUED)
 	if err != nil {
-		return err
+		finalize(nil, err)
+		return
 	}
-	if err = executeServer.Send(reply); err != nil {
-		return err
-	}
+	tr.advance(queuedOp, false, nil)
 
-	// According to the REAPI specification, in-flight requests for the same `Action` may be
-	// merged unless the `DoNotCache` bit is set. This improves efficiency and performance by
-	// avoiding duplicate work.
+	// Per the REAPI spec, requests for the same action may be merged unless
+	// DoNotCache is set. The dedup is over the *executor.Execute call*, not
+	// over the trackers — every Execute caller still has its own opName and
+	// tracker, but the underlying action runs once.
 	dedupKey := actionDigest.Hash
 	if action.DoNotCache {
 		dedupKey = opName.String()
 	}
-	ar, err, _ := s.actionDigestDeduper.Do(dedupKey, func() (any, error) {
-		// Acquire a semaphore to limit the number of concurrent executions.
-		err = s.sem.Acquire(executeServer.Context(), 1)
-		if err != nil {
+
+	// Each tracker advances to EXECUTING independently — even deduped
+	// waiters see the EXECUTING stage on their stream, which the
+	// pre-tracker implementation skipped for them.
+	executingOp, err := executionStage(request.ActionDigest, opName, repb.ExecutionStage_EXECUTING)
+	if err != nil {
+		finalize(nil, err)
+		return
+	}
+	tr.advance(executingOp, false, nil)
+
+	result, err, _ := s.actionDigestDeduper.Do(dedupKey, func() (any, error) {
+		// sem.Acquire uses workRoot rather than any per-RPC context: the
+		// worker must not abort just because the original Execute caller
+		// disconnected. workRoot is cancelled at server shutdown.
+		if err := s.sem.Acquire(s.workRoot, 1); err != nil {
 			return nil, err
 		}
 		defer s.sem.Release(1)
 
-		// Tell the client that we're in EXECUTING stage now.
-		reply, err := executionStage(request.ActionDigest, opName, repb.ExecutionStage_EXECUTING)
-		if err != nil {
-			return nil, err
-		}
-		if err = executeServer.Send(reply); err != nil {
-			return nil, err
-		}
-
-		// Execute the action.
 		ar, err := s.executor.Execute(action, model.ExecuteOptions{
 			SkipCacheLookup: request.SkipCacheLookup,
 		})
@@ -214,29 +291,25 @@ func (s *Service) Execute(request *repb.ExecuteRequest, executeServer repb.Execu
 			return nil, err
 		}
 
-		// Store the result in the action cache if possible. We only cache successful
-		// results, as it's always possible that a failed action is due to a transient
-		// issue that will be resolved on the next execution.
+		// Cache only successful results: a non-zero exit may be transient.
 		if !action.DoNotCache && s.actionCache != nil && ar.ExitCode == 0 {
-			if err = s.actionCache.Put(action.ActionDigest, ar); err != nil {
-				slog.Error("failed to put action into cache", "error", err)
+			if perr := s.actionCache.Put(action.ActionDigest, ar); perr != nil {
+				slog.Error("failed to put action into cache", "error", perr)
 			}
 		}
-
 		return ar, nil
 	})
 	if err != nil {
-		return err
+		finalize(nil, err)
+		return
 	}
 
-	reply, err = executionComplete(request.ActionDigest, opName, ar.(*repb.ActionResult), false)
+	doneOp, err := executionComplete(request.ActionDigest, opName, result.(*repb.ActionResult), false)
 	if err != nil {
-		return err
+		finalize(nil, err)
+		return
 	}
-	if err = executeServer.Send(reply); err != nil {
-		return fmt.Errorf("failed to send result to client: %w", err)
-	}
-	return nil
+	finalize(doneOp, nil)
 }
 
 // Return the list of missing blobs as a "FailedPrecondition" error as described in the Remote
@@ -299,7 +372,37 @@ func executionComplete(actionDigest *repb.Digest, opName uuid.UUID, r *repb.Acti
 	return op, nil
 }
 
-// WaitExecution waits for the specified execution to complete.
+// WaitExecution attaches to an in-flight or recently-completed operation and
+// streams its progress to the client. This is what REAPI clients use to
+// resume after a transient stream disconnect: they captured the operation
+// name from the original Execute response and now want to keep watching it
+// without restarting the action.
+//
+// Returns NotFound if the named operation isn't (or is no longer) tracked —
+// either it never existed, or it completed and its TTL has elapsed. The
+// client should retry via Execute in that case.
 func (s *Service) WaitExecution(request *repb.WaitExecutionRequest, executionServer repb.Execution_WaitExecutionServer) error {
-	return status.Error(codes.Unimplemented, "WaitExecution is not implemented")
+	v, ok := s.trackers.Load(request.GetName())
+	if !ok {
+		return status.Errorf(codes.NotFound, "operation %q not found", request.GetName())
+	}
+	return v.(*opTracker).streamTo(executionServer.Context(), executionServer.Send)
+}
+
+// GetOperation returns the latest snapshot of a tracked operation. Clients
+// (e.g. Siso reapi/exec.go on a cmd.Timeout) use this to learn the last
+// observed ExecutionStage when their streaming RPC has timed out.
+//
+// Returns NotFound on the same conditions as WaitExecution. The other
+// Operations RPCs (List/Delete/Cancel/WaitOperation) remain Unimplemented.
+func (s *Service) GetOperation(_ context.Context, request *longrunningpb.GetOperationRequest) (*longrunningpb.Operation, error) {
+	v, ok := s.trackers.Load(request.GetName())
+	if !ok {
+		return nil, status.Errorf(codes.NotFound, "operation %q not found", request.GetName())
+	}
+	op, _, _, _ := v.(*opTracker).snapshot()
+	if op == nil {
+		return nil, status.Errorf(codes.NotFound, "operation %q has no state", request.GetName())
+	}
+	return op, nil
 }

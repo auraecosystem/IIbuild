@@ -19,6 +19,7 @@ import (
 	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/kajiya/digest"
+	"go.chromium.org/build/kajiya/server"
 )
 
 // FindMissingBlobs implements the ContentAddressableStorage.FindMissingBlobs RPC.
@@ -36,6 +37,14 @@ func (s *Service) FindMissingBlobs(ctx context.Context, request *repb.FindMissin
 		return nil, status.Errorf(codes.InvalidArgument, "hash function %q is not supported", request.DigestFunction.String())
 	}
 
+	// In simulate-empty-CAS mode the client should see a freshly empty CAS
+	// per tool_invocation_id, regardless of what's actually on disk.
+	has := s.cas.Has
+	if s.vp != nil {
+		invID := server.InvocationID(ctx)
+		has = func(d digest.Digest) bool { return s.vp.Has(invID, d) }
+	}
+
 	// Filter the list in place so that only the missing blobs remain.
 	n := 0
 	for _, d := range request.BlobDigests {
@@ -43,7 +52,7 @@ func (s *Service) FindMissingBlobs(ctx context.Context, request *repb.FindMissin
 		if err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid digest: %v", err)
 		}
-		if !s.cas.Has(dg) {
+		if !has(dg) {
 			request.BlobDigests[n] = d
 			n++
 		}
@@ -91,6 +100,11 @@ func (s *Service) BatchUpdateBlobs(ctx context.Context, request *repb.BatchUpdat
 		Responses: make([]*repb.BatchUpdateBlobsResponse_Response, 0, len(request.Requests)),
 	}
 
+	var invID string
+	if s.vp != nil {
+		invID = server.InvocationID(ctx)
+	}
+
 	for _, blob := range request.Requests {
 		r := &repb.BatchUpdateBlobsResponse_Response{Digest: blob.Digest}
 
@@ -133,10 +147,19 @@ func (s *Service) BatchUpdateBlobs(ctx context.Context, request *repb.BatchUpdat
 			continue
 		}
 
-		if _, putErr := s.cas.Put(data); putErr != nil {
-			r.Status = status.New(codes.Internal, fmt.Sprintf("could not store blob in CAS: %v", putErr)).Proto()
-			response.Responses = append(response.Responses, r)
-			continue
+		// In simulate mode, only persist blobs we don't already have on disk:
+		// duplicates are accepted but discarded to avoid redundant SSD writes.
+		// (We intentionally don't tell the client "already exists" — that
+		// would leak the fact that the real CAS isn't actually empty.)
+		if s.vp == nil || !s.cas.Has(expectedDigest) {
+			if _, putErr := s.cas.Put(data); putErr != nil {
+				r.Status = status.New(codes.Internal, fmt.Sprintf("could not store blob in CAS: %v", putErr)).Proto()
+				response.Responses = append(response.Responses, r)
+				continue
+			}
+		}
+		if s.vp != nil {
+			s.vp.MarkPresent(invID, expectedDigest)
 		}
 
 		r.Status = status.New(codes.OK, "").Proto()
@@ -179,6 +202,11 @@ func (s *Service) BatchReadBlobs(ctx context.Context, request *repb.BatchReadBlo
 		Responses: make([]*repb.BatchReadBlobsResponse_Response, 0, len(request.Digests)),
 	}
 
+	var invID string
+	if s.vp != nil {
+		invID = server.InvocationID(ctx)
+	}
+
 	// For each blob in the list, check if it exists in the CAS. If yes, read it from the CAS.
 	for _, d := range request.Digests {
 		// Parse the digest.
@@ -190,6 +218,14 @@ func (s *Service) BatchReadBlobs(ctx context.Context, request *repb.BatchReadBlo
 		// Prepare the response proto for this blob.
 		r := &repb.BatchReadBlobsResponse_Response{
 			Digest: d,
+		}
+
+		// In simulate mode, blobs that haven't been uploaded-or-produced in
+		// this invocation are reported as missing even if the disk has them.
+		if s.vp != nil && !s.vp.Has(invID, dg) {
+			r.Status = status.New(codes.NotFound, "").Proto()
+			response.Responses = append(response.Responses, r)
+			continue
 		}
 
 		// Read the blob from the CAS.
@@ -252,6 +288,12 @@ func (s *Service) GetTree(request *repb.GetTreeRequest, treeServer repb.ContentA
 	d, err := digest.NewFromProto(request.RootDigest)
 	if err != nil {
 		return status.Errorf(codes.InvalidArgument, "invalid digest: %v", err)
+	}
+
+	// In simulate mode, refuse to flatten a tree whose root isn't virtually
+	// present for this invocation, even if the on-disk CAS has it.
+	if s.vp != nil && !s.vp.Has(server.InvocationID(treeServer.Context()), d) {
+		return status.Errorf(codes.NotFound, "root directory not found: %s", d)
 	}
 
 	// Decode the page_token (an offset into the flattened directory list).

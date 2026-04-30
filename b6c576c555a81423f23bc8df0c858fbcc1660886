@@ -16,6 +16,24 @@
       "message": "Can you please run a benchmark before / after and provide wall time, CPU time, memory alloc, peak RSS stats so that we know that this actually helps and how much?",
       "revId": "b6c576c555a81423f23bc8df0c858fbcc1660886",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f7ca35e_24b9af2f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-30T08:33:20Z",
+      "side": 1,
+      "message": "I couldn\u0027t see overall difference between before/after?\nIt could reduce alloc_space in trace spans, but not visible in peak RSS (sometime smaller but sometime bigger than before...)\n\ncpu profile\n\n```\n(pprof) list trace.*SpanData.*Attr \nTotal: 1.77hrs\nROUTINE \u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d\u003d go.chromium.org/build/siso/o11y/trace.SpanData.Attr in /usr/local/google/home/ukai/src/crbuild/build/siso/o11y/trace/span.go\n     300ms      450ms (flat, cum) 0.0071% of Total\n         .          .    389:func (sd SpanData) Attr(key string) any {\n         .          .    390:   if sd.Attrs !\u003d nil {\n         .          .    391:           return sd.Attrs[key]\n         .          .    392:   }\n         .          .    393:   if sd.span !\u003d nil {\n         .       40ms    394:           sd.span.mu.Lock()\n      10ms       10ms    395:           defer sd.span.mu.Unlock()\n     290ms      310ms    396:           for _, attr :\u003d range sd.span.attrs {\n         .       70ms    397:                   if attr.key \u003d\u003d key {\n         .       20ms    398:                           return attr.value\n         .          .    399:                   }\n         .          .    400:           }\n         .          .    401:           return nil\n         .          .    402:   }\n         .          .    403:   return nil\n```\n\nmemory\n\nbefore:\n```\nShowing nodes accounting for 224.27GB, 53.36% of 420.30GB total\n```\n\nafter:\n```\n(pprof) sample_index\u003dalloc_space\n(pprof) top10\nShowing nodes accounting for 201.32GB, 52.43% of 383.95GB total\nDropped 967 nodes (cum \u003c\u003d 1.92GB)\nShowing top 10 nodes out of 194\n      flat  flat%   sum%        cum   cum%\n   58.33GB 15.19% 15.19%    58.33GB 15.19%  github.com/klauspost/compress/zstd.(*Decoder).startStreamDecoder.func2\n   43.87GB 11.43% 26.62%    43.87GB 11.43%  internal/bytealg.MakeNoZero\n   19.66GB  5.12% 31.74%    19.66GB  5.12%  google.golang.org/protobuf/internal/impl.consumeBytesNoZero\n   13.26GB  3.45% 35.19%    13.26GB  3.45%  bytes.(*Buffer).String\n   12.89GB  3.36% 38.55%    12.89GB  3.36%  go.chromium.org/build/siso/o11y/trace.(*Context).Spans\n   12.51GB  3.26% 41.81%    12.51GB  3.26%  strings.(*Builder).WriteByte\n   11.24GB  2.93% 44.74%    11.24GB  2.93%  go.chromium.org/build/siso/toolsupport/ninjautil.(*fileParser).readFile\n      11GB  2.87% 47.60%    11.04GB  2.88%  go.chromium.org/build/siso/toolsupport/shutil.Split\n   10.26GB  2.67% 50.28%    10.27GB  2.67%  go.chromium.org/build/siso/o11y/trace.(*Context).newSpan\n    8.28GB  2.16% 52.43%     8.28GB  2.16%  github.com/klauspost/compress/zstd.(*blockDec).reset\n(pprof) list trace.*SpanData.*\nno matches found for regexp: trace.*SpanData.*\n```",
+      "parentUuid": "ff6e2114_f7c0dd1a",
+      "revId": "b6c576c555a81423f23bc8df0c858fbcc1660886",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

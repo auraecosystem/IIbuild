@@ -37,12 +37,21 @@ type Service struct {
 	// references as virtually present so the client can subsequently fetch
 	// them via BatchReadBlobs / Read.
 	vp *blobstore.VirtualPresence
+
+	// hideHits is true when --simulate_action_cache_misses is set:
+	// GetActionResult returns NotFound regardless of disk state, so clients
+	// exercise their full cache-miss execute-request build path. The
+	// execution service still consults the real on-disk cache internally
+	// when Execute fires, so the action returns as a (cached) result and
+	// doesn't actually run.
+	hideHits bool
 }
 
 // Register creates and registers a new Service with the given gRPC server.
 // vp may be nil; pass a non-nil VirtualPresence to enable
-// --simulate_empty_cas behaviour for the action cache RPCs.
-func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressableStorage, vp *blobstore.VirtualPresence) error {
+// --simulate_empty_cas behaviour for the action cache RPCs. hideHits=true
+// makes GetActionResult always return NotFound.
+func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressableStorage, vp *blobstore.VirtualPresence, hideHits bool) error {
 	if ac == nil {
 		return fmt.Errorf("ac must be set")
 	}
@@ -52,9 +61,10 @@ func Register(s *grpc.Server, ac *ActionCache, cas *blobstore.ContentAddressable
 	}
 
 	service := &Service{
-		ac:  ac,
-		cas: cas,
-		vp:  vp,
+		ac:       ac,
+		cas:      cas,
+		vp:       vp,
+		hideHits: hideHits,
 	}
 	repb.RegisterActionCacheServer(s, service)
 	return nil
@@ -82,6 +92,15 @@ func (s *Service) GetActionResult(ctx context.Context, request *repb.GetActionRe
 	actionDigest, err := digest.NewFromProto(request.ActionDigest)
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+
+	// In --simulate_action_cache_misses mode, force every GetActionResult to
+	// look like a miss so the client builds and sends a full Execute request.
+	// The execution service's internal cache check still consults the real
+	// on-disk cache, so the action returns as a (cached) result without
+	// actually running.
+	if s.hideHits {
+		return nil, status.Errorf(codes.NotFound, "action digest %s not found in cache", actionDigest)
 	}
 
 	actionResult, err := s.ac.Get(actionDigest)

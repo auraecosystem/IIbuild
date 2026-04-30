@@ -164,6 +164,7 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 	case rpb.Compressor_ZSTD:
 		buf := probeBufPool.Get().(*bytes.Buffer)
 		buf.Reset()
+		zstdRecordBufEnter()
 		// Read probeSize+1 so a reader holding exactly probeSize bytes
 		// (gRPC delivers EOF only on the read past the last byte) returns
 		// io.EOF here and is detected as fitting.
@@ -179,18 +180,27 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 			// probed bytes and is not a byter, so zstd uses streaming.
 			src = io.MultiReader(buf, r)
 		default:
+			zstdRecordBufLeave()
 			probeBufPool.Put(buf)
 			return nil, err
 		}
+		syncPath := err == io.EOF
+		bufLen := 0
+		if syncPath {
+			bufLen = buf.Len()
+		}
+		zstdRecordPath(syncPath, bufLen, d.SizeBytes)
 		if d.SizeBytes < freshDecoderThreshold {
-			return c.newPooledBufferedDecoder(src, buf)
+			return c.newPooledBufferedDecoder(src, buf, syncPath)
 		}
 		sd, err := zstd.NewReader(src, zstdDecoderOpts...)
 		if err != nil {
+			zstdRecordBufLeave()
 			probeBufPool.Put(buf)
 			return nil, err
 		}
-		return &discardableDecoder{Decoder: sd, buf: buf}, nil
+		zstdRecordDiscardableEnter()
+		return &discardableDecoder{Decoder: sd, buf: buf, start: time.Now(), syncPath: syncPath}, nil
 	case rpb.Compressor_DEFLATE:
 		return flate.NewReader(r), nil
 	default:
@@ -200,9 +210,10 @@ func (c *Client) newDecoder(r io.Reader, d digest.Digest) (io.ReadCloser, error)
 
 // newPooledBufferedDecoder takes a pooled decoder, points it at src,
 // and pairs it with the probe buf so the buf is recycled on Close.
-func (c *Client) newPooledBufferedDecoder(src io.Reader, buf *bytes.Buffer) (io.ReadCloser, error) {
+func (c *Client) newPooledBufferedDecoder(src io.Reader, buf *bytes.Buffer, syncPath bool) (io.ReadCloser, error) {
 	dec := c.zstdDecoderPool.Get().(*pooledDecoder)
-	if err := dec.Reset(src); err != nil {
+	if err := dec.ResetTracked(src, syncPath); err != nil {
+		zstdRecordBufLeave()
 		probeBufPool.Put(buf)
 		return nil, err
 	}
@@ -216,14 +227,25 @@ func (c *Client) newPooledBufferedDecoder(src io.Reader, buf *bytes.Buffer) (io.
 type discardableDecoder struct {
 	*zstd.Decoder
 	// buf is held alive while the MultiReader fed to the decoder still references it.
-	buf *bytes.Buffer
+	buf       *bytes.Buffer
+	start     time.Time
+	bytesRead int64
+	syncPath  bool
+}
+
+func (s *discardableDecoder) Read(p []byte) (int, error) {
+	n, err := s.Decoder.Read(p)
+	s.bytesRead += int64(n)
+	return n, err
 }
 
 func (s *discardableDecoder) Close() error {
 	if s.buf == nil {
 		return nil
 	}
+	zstdRecordDiscardableLeave(s.bytesRead, time.Since(s.start), s.syncPath)
 	s.Decoder.Close()
+	zstdRecordBufLeave()
 	probeBufPool.Put(s.buf)
 	s.buf = nil
 	return nil
@@ -232,9 +254,32 @@ func (s *discardableDecoder) Close() error {
 type pooledDecoder struct {
 	*zstd.Decoder
 	pool *sync.Pool
+	// The fields below are set by ResetTracked and read by Close.
+	start     time.Time
+	bytesRead int64
+	syncPath  bool
+}
+
+func (d *pooledDecoder) ResetTracked(r io.Reader, syncPath bool) error {
+	if err := d.Decoder.Reset(r); err != nil {
+		return err
+	}
+	d.start = time.Now()
+	d.bytesRead = 0
+	d.syncPath = syncPath
+	zstdRecordEnter()
+	return nil
+}
+
+func (d *pooledDecoder) Read(p []byte) (int, error) {
+	n, err := d.Decoder.Read(p)
+	d.bytesRead += int64(n)
+	return n, err
 }
 
 func (d *pooledDecoder) Close() error {
+	// Record before Put so a subsequent ResetTracked on this entry doesn't race.
+	zstdRecordLeave(d.bytesRead, time.Since(d.start), d.syncPath)
 	// Drop the io.Reader reference held by the decoder.
 	if err := d.Reset(nil); err != nil {
 		d.Decoder.Close()
@@ -256,6 +301,7 @@ func (b *bufferedDecoder) Close() error {
 		return nil
 	}
 	err := b.pooledDecoder.Close()
+	zstdRecordBufLeave()
 	probeBufPool.Put(b.buf)
 	b.buf = nil
 	return err

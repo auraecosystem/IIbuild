@@ -426,7 +426,7 @@ func createServer(ctx context.Context, dataDir string) (*grpc.Server, func(), er
 			}
 		}
 
-		err = execution.Register(s, executor, ac, cas)
+		err = execution.Register(ctx, s, executor, ac, cas)
 		if err != nil {
 			return nil, cleanup, err
 		}

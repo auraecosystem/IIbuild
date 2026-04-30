@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6668d38f_cebbfbcb",
+        "filename": "siso/build/exec_reproxy.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-30T05:05:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "df0c9900_89467584",
+      "revId": "db860d203a1b2a6a5a45e76d1d63cdaaf3abbf51",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c84b101c_889dea3f",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-04-30T00:28:46Z",
       "side": 1,
       "message": "better to split two func, rather than using bool?",
+      "revId": "db860d203a1b2a6a5a45e76d1d63cdaaf3abbf51",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5bf27cec_c1ec23a7",
+        "filename": "siso/build/run_cmd.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-04-30T05:05:10Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c84b101c_889dea3f",
       "revId": "db860d203a1b2a6a5a45e76d1d63cdaaf3abbf51",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

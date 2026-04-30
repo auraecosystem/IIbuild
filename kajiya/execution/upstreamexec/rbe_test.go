@@ -5,8 +5,11 @@
 package upstreamexec_test
 
 import (
+	"fmt"
+	"net/http"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
@@ -37,7 +40,11 @@ func TestUpstreamExec_RBE(t *testing.T) {
 	}
 	endpoint := envOr("KAJIYA_TEST_RBE_ENDPOINT", "remotebuildexecution.googleapis.com:443")
 	instance := envOr("KAJIYA_TEST_RBE_INSTANCE", "projects/rbe-chromium-untrusted/instances/default_instance")
-	image := envOr("KAJIYA_TEST_RBE_CONTAINER_IMAGE", "docker://gcr.io/chops-public-images-prod/rbe/siso-chromium/linux@sha256:d7cb1ab14a0f20aa669c23f22c15a9dead761dcac19f43985bf9dd5f41fbef3a")
+	image := envOr("KAJIYA_TEST_RBE_CONTAINER_IMAGE", "docker://gcr.io/chops-public-images-prod/rbe/siso-chromium/linux:latest")
+	image, err := resolveContainerImage(image)
+	if err != nil {
+		t.Fatalf("resolve container image %q: %v", image, err)
+	}
 
 	ctx := t.Context()
 	baseDir := t.TempDir()
@@ -119,6 +126,58 @@ func envOr(key, fallback string) string {
 	return fallback
 }
 
+// resolveContainerImage rewrites a tag-based "docker://<registry>/<repo>:<tag>"
+// reference to its current digest-pinned form
+// "docker://<registry>/<repo>@sha256:<hex>" by querying the registry's v2
+// manifest endpoint. Already-pinned references and non-docker:// references
+// are returned unchanged. RBE's command validator rejects tag references, so
+// callers must pin to a digest before submitting an action.
+func resolveContainerImage(image string) (string, error) {
+	const prefix = "docker://"
+	if !strings.HasPrefix(image, prefix) {
+		return image, nil
+	}
+	rest := image[len(prefix):]
+	if strings.Contains(rest, "@sha256:") {
+		return image, nil
+	}
+	before, after, ok := strings.Cut(rest, "/")
+	if !ok {
+		return "", fmt.Errorf("missing registry component")
+	}
+	registry, repoAndTag := before, after
+	tagSep := strings.LastIndexByte(repoAndTag, ':')
+	if tagSep < 0 {
+		return "", fmt.Errorf("missing tag component")
+	}
+	repo, tag := repoAndTag[:tagSep], repoAndTag[tagSep+1:]
+
+	url := fmt.Sprintf("https://%s/v2/%s/manifests/%s", registry, repo, tag)
+	req, err := http.NewRequest(http.MethodHead, url, nil)
+	if err != nil {
+		return "", fmt.Errorf("build manifest request: %w", err)
+	}
+	req.Header.Set("Accept", strings.Join([]string{
+		"application/vnd.docker.distribution.manifest.v2+json",
+		"application/vnd.docker.distribution.manifest.list.v2+json",
+		"application/vnd.oci.image.manifest.v1+json",
+		"application/vnd.oci.image.index.v1+json",
+	}, ","))
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return "", fmt.Errorf("fetch manifest: %w", err)
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return "", fmt.Errorf("manifest HEAD %s: status %s", url, resp.Status)
+	}
+	d := resp.Header.Get("Docker-Content-Digest")
+	if d == "" {
+		return "", fmt.Errorf("manifest response missing Docker-Content-Digest header")
+	}
+	return fmt.Sprintf("%s%s/%s@%s", prefix, registry, repo, d), nil
+}
+
 // putHelloActionWithImage uploads a REAPI action that runs
 // `/bin/sh -c "echo hello > out/result.txt"` with platform.container-image
 // pinned to the given image. Returns the action digest.
@@ -144,18 +203,21 @@ func putHelloActionWithImage(t *testing.T, cas *blobstore.ContentAddressableStor
 			{Name: "out", Digest: outDirDigest},
 		},
 	})
+	platform := &repb.Platform{
+		Properties: []*repb.Platform_Property{
+			{Name: "container-image", Value: image},
+		},
+	}
 	cmdDigest := putProto(&repb.Command{
 		Arguments:   []string{"/bin/sh", "-c", "echo hello > out/result.txt"},
+		OutputFiles: []string{"out/result.txt"},
 		OutputPaths: []string{"out/result.txt"},
+		Platform:    platform,
 	})
 	actionPb := putProto(&repb.Action{
 		CommandDigest:   cmdDigest,
 		InputRootDigest: rootDigest,
-		Platform: &repb.Platform{
-			Properties: []*repb.Platform_Property{
-				{Name: "container-image", Value: image},
-			},
-		},
+		Platform:        platform,
 	})
 	ad, err := digest.NewFromProto(actionPb)
 	if err != nil {

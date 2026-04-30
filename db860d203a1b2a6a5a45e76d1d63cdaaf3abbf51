@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "df0c9900_89467584",
+        "filename": "siso/build/exec_reproxy.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-30T00:28:46Z",
+      "side": 1,
+      "message": "fix these to be consistent with local/remote?",
+      "revId": "db860d203a1b2a6a5a45e76d1d63cdaaf3abbf51",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c84b101c_889dea3f",
+        "filename": "siso/build/run_cmd.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-04-30T00:28:46Z",
+      "side": 1,
+      "message": "better to split two func, rather than using bool?",
+      "revId": "db860d203a1b2a6a5a45e76d1d63cdaaf3abbf51",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

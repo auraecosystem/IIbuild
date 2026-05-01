@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6d368b9e_0e680c74",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-01T02:00:09Z",
+      "side": 1,
+      "message": "This brings the trace file to closer parity with Ninja.",
+      "revId": "fd7d17a43abb296e918fe001fd2152b669764c04",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

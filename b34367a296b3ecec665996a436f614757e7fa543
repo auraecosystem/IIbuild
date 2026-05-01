@@ -47,6 +47,54 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c9fc2f05_fb686f53",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-01T02:06:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0b6b5a79_8ca5bf3f",
+      "range": {
+        "startLine": 135,
+        "startChar": 24,
+        "endLine": 135,
+        "endChar": 47
+      },
+      "revId": "b34367a296b3ecec665996a436f614757e7fa543",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "52124171_32ee1c6c",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 135,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-01T02:06:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "41348f7d_1a918a29",
+      "range": {
+        "startLine": 135,
+        "startChar": 4,
+        "endLine": 135,
+        "endChar": 9
+      },
+      "revId": "b34367a296b3ecec665996a436f614757e7fa543",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1b2ff7a2_7155c4ef",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-05-01T01:54:59Z",
       "side": 1,
       "message": "would it make sense to validate exePath is covered by req.PublicDirs and otherwise fail early with a clear message that the parent dir needs to be added to SISO_NSJAIL_PUBLIC_DIRS?",
+      "range": {
+        "startLine": 252,
+        "startChar": 2,
+        "endLine": 252,
+        "endChar": 9
+      },
+      "revId": "b34367a296b3ecec665996a436f614757e7fa543",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce9be788_bf8a98cb",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 252,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-01T02:06:39Z",
+      "side": 1,
+      "message": "hmm, it might be nice, but req.PublicDirs are not clear here so it may add complexity, so I feel it may not worth to do it...",
+      "parentUuid": "1b2ff7a2_7155c4ef",
       "range": {
         "startLine": 252,
         "startChar": 2,

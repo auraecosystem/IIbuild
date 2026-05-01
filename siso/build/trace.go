@@ -15,15 +15,15 @@ import (
 )
 
 func (b *Builder) traceEvents(ctx context.Context, tc *trace.Context) []trace.Event {
-	spans := tc.Spans()
-	if len(spans) == 0 {
-		return nil
-	}
-
-	attr := newSpanEventAttr(spans[0])
-
-	events := make([]trace.Event, 0, len(spans[:1]))
-	for _, span := range spans[1:] {
+	var attr spanEventAttr
+	var events []trace.Event
+	first := true
+	for span := range tc.Spans() {
+		if first {
+			attr = newSpanEventAttr(span)
+			first = false
+			continue
+		}
 		var obj trace.Event
 		switch span.NameKind() {
 		case "serv:preproc":
@@ -254,7 +254,7 @@ func (t *TraceStat) Avg() time.Duration {
 func (s *traceStats) update(tc *trace.Context) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	for _, span := range tc.Spans() {
+	for span := range tc.Spans() {
 		ts, ok := s.s[span.Name]
 		if !ok {
 			ts = &TraceStat{Name: span.Name}

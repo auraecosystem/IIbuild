@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/hex"
+	"iter"
 	"math/rand/v2"
 	"path"
 	"slices"
@@ -60,19 +61,32 @@ func (t *Context) NewSpan(ctx context.Context, name string, parent *Span) *Span 
 	return t.newSpan(ctx, name, parent)
 }
 
-// Spans returns span data in the trace context.
-func (t *Context) Spans() []SpanData {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	data := make([]SpanData, 0, len(t.spans))
-	for _, s := range t.spans {
-		sd := s.data()
-		if sd.Name == "" {
-			continue
+// Spans yields span data in the trace context. The context lock is held
+// only long enough to clone the pointer slice; loop bodies run unlocked
+// and may do anything (remote calls, recursive Spans, etc). New spans
+// appended via NewSpan after iteration starts are not visible to the
+// running iterator.
+func (t *Context) Spans() iter.Seq[SpanData] {
+	return func(yield func(SpanData) bool) {
+		t.mu.Lock()
+		// Pay 8 B per span for a fresh pointer-slice snapshot so we can
+		// drop the lock before yielding. Cheap per call, ~hundreds of MB
+		// cumulative across a chrome build because traceStats.update
+		// re-walks on every poll; still well under the 1.99 GB the
+		// old []SpanData materialization cost, and the alternative
+		// (holding t.mu during yield) makes loop bodies a footgun.
+		spans := slices.Clone(t.spans)
+		t.mu.Unlock()
+		for _, s := range spans {
+			sd := s.data()
+			if sd.Name == "" {
+				continue
+			}
+			if !yield(sd) {
+				return
+			}
 		}
-		data = append(data, sd)
 	}
-	return data
 }
 
 // SpanProtos returns span protos in the trace context.

@@ -39,6 +39,30 @@
       },
       "revId": "2c920072274a2be424fb911fc7f06c935c3cd447",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b5964d5f_71889ea8",
+        "filename": "siso/build/step.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 664,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-01T01:52:02Z",
+      "side": 1,
+      "message": "proto message nil pointer is ok if we use Get method to access the fields.\n\nanyway, error reporting might not be good for this purpose. abandon this CL.",
+      "parentUuid": "003430cc_d4dcbe06",
+      "range": {
+        "startLine": 664,
+        "startChar": 1,
+        "endLine": 664,
+        "endChar": 3
+      },
+      "revId": "2c920072274a2be424fb911fc7f06c935c3cd447",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

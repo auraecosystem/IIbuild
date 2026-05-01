@@ -9,6 +9,7 @@ import (
 	"context"
 	"encoding/binary"
 	"encoding/hex"
+	"iter"
 	"math/rand/v2"
 	"path"
 	"strings"
@@ -59,19 +60,23 @@ func (t *Context) NewSpan(ctx context.Context, name string, parent *Span) *Span 
 	return t.newSpan(ctx, name, parent)
 }
 
-// Spans returns span data in the trace context.
-func (t *Context) Spans() []SpanData {
-	t.mu.Lock()
-	defer t.mu.Unlock()
-	data := make([]SpanData, 0, len(t.spans))
-	for _, s := range t.spans {
-		sd := s.data()
-		if sd.Name == "" {
-			continue
+// Spans yields span data in the trace context. Iteration holds the
+// context lock, so loop bodies should be quick (no remote calls,
+// no nested Spans calls on the same context).
+func (t *Context) Spans() iter.Seq[SpanData] {
+	return func(yield func(SpanData) bool) {
+		t.mu.Lock()
+		defer t.mu.Unlock()
+		for _, s := range t.spans {
+			sd := s.data()
+			if sd.Name == "" {
+				continue
+			}
+			if !yield(sd) {
+				return
+			}
 		}
-		data = append(data, sd)
 	}
-	return data
 }
 
 // SpanProtos returns span protos in the trace context.

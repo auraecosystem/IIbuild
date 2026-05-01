@@ -52,13 +52,14 @@ func (tp *tracePprof) Add(ctx context.Context, tc *trace.Context) {
 	if tp.fname == "" {
 		return
 	}
-	spans := tc.Spans()
-	if len(spans) == 0 {
-		return
-	}
-	backtraces, _ := spans[0].Attr(logLabelKeyBacktraces).([]string)
-
-	for _, span := range spans[1:] {
+	var backtraces []string
+	first := true
+	for span := range tc.Spans() {
+		if first {
+			backtraces, _ = span.Attr(logLabelKeyBacktraces).([]string)
+			first = false
+			continue
+		}
 		switch span.NameKind() {
 		case "serv:preproc",
 			"serv:localexec",

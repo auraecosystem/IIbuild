@@ -20,7 +20,7 @@ func (b *Builder) traceEvents(ctx context.Context, tc *trace.Context) []trace.Ev
 		return nil
 	}
 
-	attr := newSpanEventAttr(spans[0].Attrs)
+	attr := newSpanEventAttr(spans[0])
 
 	events := make([]trace.Event, 0, len(spans[:1]))
 	for _, span := range spans[1:] {
@@ -33,7 +33,7 @@ func (b *Builder) traceEvents(ctx context.Context, tc *trace.Context) []trace.Ev
 		case "serv:remoteexec", "serv:reproxyexec", "serv:rewrap":
 			obj = runRemoteSpanEvent(span, attr, b.tracePidRemote)
 		case "rbe:worker":
-			worker, _ := span.Attrs["worker"].(string)
+			worker, _ := span.Lookup("worker").(string)
 			workerID := b.tracer.Thread(ctx, b.tracePidWorker, worker)
 			obj = rbeWorkerSpanEvent(span, attr, b.tracePidWorker, workerID)
 		default:
@@ -59,30 +59,38 @@ type spanEventAttr struct {
 	prevID      string
 }
 
-func newSpanEventAttr(attr map[string]any) spanEventAttr {
-	id, _ := attr["id"].(string)
-	description, _ := attr["description"].(string)
-	action, _ := attr["action"].(string)
-	spanName, _ := attr["span_name"].(string)
-	output0, _ := attr["output0"].(string)
-	command, _ := attr["command"].(string)
+func newSpanEventAttr(span trace.SpanData) spanEventAttr {
+	var ev spanEventAttr
+	var command string
+	var backtraces []string
+	for _, a := range span.Attrs {
+		switch a.Key {
+		case "id":
+			ev.id, _ = a.Value.(string)
+		case "description":
+			ev.description, _ = a.Value.(string)
+		case "action":
+			ev.action, _ = a.Value.(string)
+		case "span_name":
+			ev.spanName, _ = a.Value.(string)
+		case "output0":
+			ev.output0, _ = a.Value.(string)
+		case "command":
+			command, _ = a.Value.(string)
+		case "prev":
+			ev.prevID, _ = a.Value.(string)
+		case logLabelKeyBacktraces:
+			backtraces, _ = a.Value.([]string)
+		}
+	}
 	args := strings.Split(command, " ")
-	backtraces, _ := attr[logLabelKeyBacktraces].([]string)
 	if len(args) > 7 {
 		args = args[:7]
 		args = append(args, "...")
 	}
-	prevID, _ := attr["prev"].(string)
-	return spanEventAttr{
-		id:          id,
-		description: description,
-		action:      action,
-		spanName:    spanName,
-		output0:     output0,
-		command:     strings.Join(args, " "),
-		backtrace:   strings.Join(backtraces, "<"),
-		prevID:      prevID,
-	}
+	ev.command = strings.Join(args, " ")
+	ev.backtrace = strings.Join(backtraces, "<")
+	return ev
 }
 
 func runPreprocSpanEvent(span trace.SpanData, attr spanEventAttr, pid int64) trace.Event {
@@ -146,6 +154,7 @@ func runRemoteSpanEvent(span trace.SpanData, attr spanEventAttr, pid int64) trac
 }
 
 func rbeWorkerSpanEvent(span trace.SpanData, attr spanEventAttr, pid int64, workerID int) trace.Event {
+	worker, _ := span.Lookup("worker").(string)
 	return trace.Event{
 		Name: attr.output0,
 		Cat:  attr.spanName,
@@ -161,7 +170,7 @@ func rbeWorkerSpanEvent(span trace.SpanData, attr spanEventAttr, pid int64, work
 			"command":     attr.command,
 			"backtrace":   attr.backtrace,
 			"prev_id":     attr.prevID,
-			"worker":      span.Attrs["worker"].(string),
+			"worker":      worker,
 		},
 	}
 }

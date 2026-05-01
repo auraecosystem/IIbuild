@@ -11,7 +11,7 @@ import (
 	"encoding/hex"
 	"math/rand/v2"
 	"path"
-	"sort"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -179,14 +179,15 @@ type Span struct {
 	end         time.Time
 	tid         int // set via SetTid; tid 0 is a real worker id, hence hasTid.
 	hasTid      bool
-	attrs       []attrKV
-	attrBuf     [2]attrKV // avoid allocation for small number of attrs.
+	attrs       []Attr
+	attrBuf     [2]Attr // avoid allocation for small number of attrs.
 	status      *spb.Status
 }
 
-type attrKV struct {
-	key   string
-	value any
+// Attr is a key/value attribute attached to a span.
+type Attr struct {
+	Key   string
+	Value any
 }
 
 // SetAttr sets attributes in the span.
@@ -196,13 +197,13 @@ func (s *Span) SetAttr(key string, value any) {
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	s.attrs = append(s.attrs, attrKV{key: key, value: value})
+	s.attrs = append(s.attrs, Attr{Key: key, Value: value})
 }
 
 // SetTid records the semaphore thread id for the span. Hoisted out of attrs
-// so most spans skip the per-call map allocation in (*Span).data. serv:*
-// spans feeding the chrome event emitters in build/trace.go must call this;
-// otherwise their events silently emit tid=0.
+// so spans with no other attrs skip the per-call slice allocation in
+// (*Span).data. serv:* spans feeding the chrome event emitters in
+// build/trace.go must call this; otherwise their events silently emit tid=0.
 func (s *Span) SetTid(tid int) {
 	if s == nil {
 		return
@@ -232,13 +233,8 @@ func (s *Span) Add(ctx context.Context, sd SpanData) *Span {
 		ss.tid = sd.Tid
 		ss.hasTid = true
 	}
-	var keys []string
-	for key := range sd.Attrs {
-		keys = append(keys, key)
-	}
-	sort.Strings(keys)
-	for _, key := range keys {
-		ss.attrs = append(ss.attrs, attrKV{key: key, value: sd.Attrs[key]})
+	if len(sd.Attrs) > 0 {
+		ss.attrs = append(ss.attrs, sd.Attrs...)
 	}
 	ss.status = sd.Status
 	return ss
@@ -265,9 +261,9 @@ func (s *Span) protoAttrs() *tracepb.Span_Attributes {
 	}
 	m := make(map[string]*tracepb.AttributeValue, n)
 	for _, kv := range s.attrs {
-		av := attrValue(kv.value)
+		av := attrValue(kv.Value)
 		if av != nil {
-			m[kv.key] = av
+			m[kv.Key] = av
 		}
 	}
 	if s.hasTid {
@@ -290,13 +286,7 @@ func (s *Span) data() SpanData {
 	if end.IsZero() {
 		end = time.Now()
 	}
-	var attrs map[string]any
-	if len(s.attrs) > 0 {
-		attrs = make(map[string]any, len(s.attrs))
-		for _, a := range s.attrs {
-			attrs[a.key] = a.value
-		}
-	}
+	attrs := slices.Clone(s.attrs)
 	return SpanData{
 		Name:   s.displayName,
 		Start:  s.start,
@@ -401,14 +391,12 @@ type SpanData struct {
 	Start time.Time
 	End   time.Time
 	// Tid is the semaphore-assigned thread id, only valid when HasTid is
-	// true. Hoisted out of Attrs so (*Span).data skips the map allocation
-	// and chrome event emitters skip the map lookup. HasTid is needed
-	// because tid 0 is a real worker id.
+	// true. Hoisted out of Attrs so (*Span).data skips the slice allocation
+	// when no other attrs are set, and chrome event emitters skip the
+	// lookup. HasTid is needed because tid 0 is a real worker id.
 	Tid    int
 	HasTid bool
-	// Attrs may be nil when the span had no attributes; readers must not
-	// assign into it without allocating first.
-	Attrs  map[string]any
+	Attrs  []Attr
 	Status *spb.Status
 }
 
@@ -422,4 +410,15 @@ func (sd SpanData) NameKind() string {
 // Duration returns duration of the span.
 func (sd SpanData) Duration() time.Duration {
 	return sd.End.Sub(sd.Start)
+}
+
+// Lookup returns the value for key, or nil if absent. Linear scan; fine
+// for the small attr counts (typically <10) we deal with in practice.
+func (sd SpanData) Lookup(key string) any {
+	for _, a := range sd.Attrs {
+		if a.Key == key {
+			return a.Value
+		}
+	}
+	return nil
 }

@@ -121,8 +121,8 @@ func (re *RemoteExec) recordExecuteMetadata(ctx context.Context, result *rpb.Act
 		Name:  "rbe:worker",
 		Start: md.GetWorkerStartTimestamp().AsTime(),
 		End:   md.GetWorkerCompletedTimestamp().AsTime(),
-		Attrs: map[string]any{
-			"worker": md.GetWorker(),
+		Attrs: []trace.Attr{
+			{Key: "worker", Value: md.GetWorker()},
 		},
 	}
 	var wspan *trace.Span

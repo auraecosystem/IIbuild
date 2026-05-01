@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9b4d9b49_381ef8bb",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 288,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-01T10:14:12Z",
+      "side": 1,
+      "message": "```suggestion\n\t// Drains any in-flight streaming reads.\n\terr :\u003d b.pooledDecoder.Close()\n\n\t// Return buffer regardless of err, since the entry is recyclable.\n\tputCompressedBuf(b.buf)\n\n\t// Nil to prevent accidental double \"put\" if Close is called twice.\n\tb.buf \u003d nil\n```",
+      "range": {
+        "startLine": 280,
+        "startChar": 0,
+        "endLine": 288,
+        "endChar": 12
+      },
+      "revId": "92e47ef181f2bf95b93bc44760fb78333a7d5507",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

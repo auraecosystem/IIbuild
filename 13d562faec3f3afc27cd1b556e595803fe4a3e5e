@@ -142,6 +142,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "566dee50_bf14c9f6",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-01T03:48:42Z",
+      "side": 1,
+      "message": "fix not order dependent.",
+      "parentUuid": "9fd2a2a3_3a0c0791",
+      "range": {
+        "startLine": 69,
+        "startChar": 0,
+        "endLine": 72,
+        "endChar": 5
+      },
+      "revId": "13d562faec3f3afc27cd1b556e595803fe4a3e5e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b4f280cd_40d65fa9",

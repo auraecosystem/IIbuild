@@ -98,6 +98,7 @@ func (t *Context) newSpan(ctx context.Context, name string, parent *Span) *Span 
 		parent:      parent,
 		displayName: name,
 		start:       time.Now(),
+		tid:         tidUnset,
 	}
 	// https://github.com/open-telemetry/opentelemetry-go/blob/main/sdk%2Ftrace%2Fid_generator.go
 	for {
@@ -177,10 +178,15 @@ type Span struct {
 	displayName string
 	start       time.Time
 	end         time.Time
+	tid         int // semaphore-assigned thread id; tidUnset if not set
 	attrs       []attrKV
 	attrBuf     [2]attrKV // avoid allocation for small number of attrs.
 	status      *spb.Status
 }
+
+// tidUnset is the sentinel for an unset Span.tid. The semaphore tid space
+// starts at 0, so a separate sentinel is needed.
+const tidUnset = -1
 
 type attrKV struct {
 	key   string
@@ -195,6 +201,17 @@ func (s *Span) SetAttr(key string, value any) {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.attrs = append(s.attrs, attrKV{key: key, value: value})
+}
+
+// SetTID records the semaphore thread id for the span. Hoisted out of attrs
+// so most spans skip the per-call map allocation in (*Span).data.
+func (s *Span) SetTID(tid int) {
+	if s == nil {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.tid = tid
 }
 
 // Add adds span data as a child of the span and returns it.
@@ -237,11 +254,20 @@ func (s *Span) protoAttrs() *tracepb.Span_Attributes {
 	if s == nil {
 		return nil
 	}
-	m := make(map[string]*tracepb.AttributeValue, len(s.attrs))
+	n := len(s.attrs)
+	if s.tid != tidUnset {
+		n++
+	}
+	m := make(map[string]*tracepb.AttributeValue, n)
 	for _, kv := range s.attrs {
 		av := attrValue(kv.value)
 		if av != nil {
 			m[kv.key] = av
+		}
+	}
+	if s.tid != tidUnset {
+		if av := attrValue(s.tid); av != nil {
+			m["tid"] = av
 		}
 	}
 	return &tracepb.Span_Attributes{
@@ -251,7 +277,7 @@ func (s *Span) protoAttrs() *tracepb.Span_Attributes {
 
 func (s *Span) data() SpanData {
 	if s == nil {
-		return SpanData{}
+		return SpanData{Tid: tidUnset}
 	}
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -259,14 +285,18 @@ func (s *Span) data() SpanData {
 	if end.IsZero() {
 		end = time.Now()
 	}
-	attrs := make(map[string]any, len(s.attrs))
-	for _, a := range s.attrs {
-		attrs[a.key] = a.value
+	var attrs map[string]any
+	if len(s.attrs) > 0 {
+		attrs = make(map[string]any, len(s.attrs))
+		for _, a := range s.attrs {
+			attrs[a.key] = a.value
+		}
 	}
 	return SpanData{
 		Name:   s.displayName,
 		Start:  s.start,
 		End:    end,
+		Tid:    s.tid,
 		Attrs:  attrs,
 		Status: s.status,
 	}
@@ -364,6 +394,9 @@ type SpanData struct {
 	Name   string
 	Start  time.Time
 	End    time.Time
+	// Tid is the semaphore-assigned thread id, or -1 if unset. Hoisted out
+	// of Attrs so reads from siso_trace.json hot paths skip a map lookup.
+	Tid    int
 	Attrs  map[string]any
 	Status *spb.Status
 }

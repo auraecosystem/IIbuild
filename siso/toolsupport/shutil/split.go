@@ -8,7 +8,12 @@ import (
 	"bytes"
 	"fmt"
 	"strings"
+	"unicode/utf8"
 )
+
+// splitSpecials are the bytes Split needs to react to in normal state:
+// quoting, escape, separators, and shell metachars (which are an error).
+const splitSpecials = "\\\"' \t;&|<>$#`"
 
 // Split splits a command line.
 // It would return error for complicated pipe line.
@@ -31,30 +36,64 @@ func Split(cmdline string) ([]string, error) {
 		sb = buf
 	}
 	escaped := false
-	var qch rune // 0, '"', '\''
+	var qch byte // 0, '"', '\''
 	inspace := false
 	si := 0
 	cmdline = strings.TrimSpace(cmdline)
-	for i, ch := range cmdline {
+	i := 0
+	for i < len(cmdline) {
 		if escaped {
-			sb.WriteRune(ch)
+			r, sz := utf8.DecodeRuneInString(cmdline[i:])
+			sb.WriteRune(r)
 			escaped = false
-			si = i + 1
+			i += sz
+			si = i
 			continue
 		}
 		if qch != 0 {
-			if ch == '\\' {
-				escaped = true
+			ch := cmdline[i]
+			if ch < utf8.RuneSelf {
+				if ch == '\\' {
+					escaped = true
+					i++
+					continue
+				}
+				if qch == ch {
+					qch = 0
+				} else {
+					sb.WriteByte(ch)
+				}
+				i++
+				si = i
 				continue
 			}
-			if qch == ch {
-				qch = 0
-			} else {
-				sb.WriteRune(ch)
-			}
-			si = i + 1
+			r, sz := utf8.DecodeRuneInString(cmdline[i:])
+			sb.WriteRune(r)
+			i += sz
+			si = i
 			continue
 		}
+		// Normal state: skip the run of plain bytes up to the next special.
+		j := strings.IndexAny(cmdline[i:], splitSpecials)
+		if j < 0 {
+			if i < len(cmdline) {
+				inspace = false
+				if sb != nil {
+					sb.WriteString(cmdline[i:])
+					si = len(cmdline)
+				}
+			}
+			break
+		}
+		if j > 0 {
+			inspace = false
+			if sb != nil {
+				sb.WriteString(cmdline[i : i+j])
+				si = i + j
+			}
+			i += j
+		}
+		ch := cmdline[i]
 		switch ch {
 		case '\\':
 			ensureBuf()
@@ -63,7 +102,8 @@ func Split(cmdline string) ([]string, error) {
 			}
 			inspace = false
 			escaped = true
-			si = i + 1
+			i++
+			si = i
 			continue
 		case '"', '\'':
 			ensureBuf()
@@ -72,11 +112,13 @@ func Split(cmdline string) ([]string, error) {
 			}
 			inspace = false
 			qch = ch
-			si = i + 1
+			i++
+			si = i
 			continue
 		case ' ', '\t':
 			if inspace {
-				si = i + 1
+				i++
+				si = i
 				continue
 			}
 			inspace = true
@@ -87,17 +129,12 @@ func Split(cmdline string) ([]string, error) {
 			} else if si < i {
 				arg = cmdline[si:i]
 			}
-			si = i + 1
+			i++
+			si = i
 			args = append(args, arg)
 			continue
 		case ';', '&', '|', '<', '>', '$', '#', '`':
 			return nil, fmt.Errorf("failed to split: cmdline contains shell metachar %c", ch)
-		default:
-			if !inspace && sb != nil {
-				sb.WriteRune(ch)
-				si = i + 1
-			}
-			inspace = false
 		}
 	}
 	if escaped {

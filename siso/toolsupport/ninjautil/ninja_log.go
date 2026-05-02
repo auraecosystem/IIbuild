@@ -12,9 +12,19 @@ import (
 	"io"
 	"os"
 	"path/filepath"
-	"strings"
+	"sync"
 	"time"
 )
+
+// ninjaLogJoinBuf pools the byte buffer that WriteNinjaLogEntries uses
+// to feed the command into the fnv hasher. Pooled so the per-step call
+// doesn't allocate a fresh strings.Join result + []byte copy each time.
+var ninjaLogJoinBuf = sync.Pool{
+	New: func() any {
+		b := make([]byte, 0, 4096)
+		return &b
+	},
+}
 
 // File name of ninja log.
 const ninjaLogName = ".ninja_log"
@@ -39,8 +49,19 @@ func InitializeNinjaLog(outDir string) (*os.File, error) {
 //   - Implement MurmurHash64A as Ninja.
 //   - Make mtime compatible on Windows.
 func WriteNinjaLogEntries(ctx context.Context, w io.Writer, start, end int64, mtime time.Time, outputs, command []string) {
+	bp := ninjaLogJoinBuf.Get().(*[]byte)
+	buf := (*bp)[:0]
+	for i, c := range command {
+		if i > 0 {
+			buf = append(buf, ' ')
+		}
+		buf = append(buf, c...)
+	}
 	h := fnv.New64()
-	h.Write([]byte(strings.Join(command, " ")))
+	h.Write(buf)
+	*bp = buf
+	ninjaLogJoinBuf.Put(bp)
+
 	hash := hex.EncodeToString(h.Sum(nil))
 	for _, out := range outputs {
 		fmt.Fprintf(w, "%d\t%d\t%d\t%s\t%s\n", start, end, mtime.UnixNano(), out, hash)

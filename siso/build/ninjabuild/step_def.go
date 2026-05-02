@@ -22,6 +22,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	log "github.com/golang/glog"
@@ -55,6 +56,11 @@ type StepDef struct {
 	envfile string // for ninja -t msvc -e <envfile> --
 
 	globals *globals
+
+	// cachedOutputs memoizes Outputs(). Outputs() is deterministic for a
+	// given StepDef and is called repeatedly per step from stepBacktraces;
+	// caching avoids recomputing the dedup map and uniqueFiles sort.
+	cachedOutputs atomic.Pointer[[]string]
 }
 
 type edgeRuleHolder struct {
@@ -690,7 +696,7 @@ func fixInputs(ctx context.Context, stepDef *StepDef, inputs, excludes []string)
 }
 
 // ExpandedCaseSensitives returns expanded filenames if platform is case-sensitive.
-func (s StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []string) []string {
+func (s *StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []string) []string {
 	if s.Platform()["OSFamily"] == "Windows" {
 		// Nothing to do on case-insensitive platform.
 		return inputs
@@ -1159,10 +1165,15 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 	return nil
 }
 
-// Outputs returns outputs of the step.
+// Outputs returns outputs of the step. The result is computed once and
+// memoized: stepBacktraces and other callers ask for it many times per
+// step.
 func (s *StepDef) Outputs(ctx context.Context) []string {
-	seen := make(map[string]bool)
-	var targets []string
+	if cached := s.cachedOutputs.Load(); cached != nil {
+		return *cached
+	}
+	seen := make(map[string]bool, len(s.edge.Outputs()))
+	targets := make([]string, 0, len(s.edge.Outputs())+len(s.rule.Outputs))
 	globals := s.globals
 	for _, out := range s.edge.Outputs() {
 		p := globals.targetPath(out)
@@ -1173,7 +1184,9 @@ func (s *StepDef) Outputs(ctx context.Context) []string {
 		targets = append(targets, p)
 	}
 	targets = append(targets, s.rule.Outputs...)
-	return uniqueFiles(targets)
+	result := uniqueFiles(targets)
+	s.cachedOutputs.Store(&result)
+	return result
 }
 
 // LocalOutputs returns outputs of the step that should be written to local disk.

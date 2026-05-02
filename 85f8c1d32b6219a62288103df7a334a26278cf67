@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4b9f4756_58b58180",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-02T00:18:07Z",
+      "side": 1,
+      "message": "```suggestion\nreapi: cut zstd decoder peak memory in half\n\nThe shared zstd decoder pool was the dominant peak-RSS contributor on\nlarge builds: every concurrent ByteStream read held a decoder mid-frame\nwith its window-sized internal buffer pinned, and pool peak grew with\nin-flight RPC count.\n\nSplit newDecoder into two paths based on a 128 KiB compressed probe:\n\n  - Blobs that fit in the probe go to klauspost\u0027s sync DecodeAll\n    short-circuit. The decoder returns to the pool immediately,\n    so the steady-state pool population tracks the small fraction\n    of in-flight large blobs instead of total in-flight reads.\n\n  - Blobs that overflow the probe stream through io.MultiReader.\n    Streaming decoders for blobs at or above 4 MiB decompressed are\n    dropped on Close rather than pooled, so a window-sized buffer\n    retained by a streamed frame can\u0027t end up back in the pool.\n\nPool decoders are also reconfigured: WithDecoderConcurrency(1) drops\nthe per-decoder GOMAXPROCS worker fanout (siso\u0027s outer parallelism\nalready saturates cores), and WithDecodeBuffersBelow(probeSize+1)\nlocks the sync threshold to the probe size regardless of klauspost\ndefaults.\n```",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 21,
+        "endChar": 20
+      },
+      "revId": "85f8c1d32b6219a62288103df7a334a26278cf67",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5296812e_e041b967",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 157,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-02T00:18:07Z",
+      "side": 1,
+      "message": "Should we inline this?",
+      "range": {
+        "startLine": 157,
+        "startChar": 5,
+        "endLine": 157,
+        "endChar": 16
+      },
+      "revId": "85f8c1d32b6219a62288103df7a334a26278cf67",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "26a0273a_9fd6d188",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-02T00:18:07Z",
+      "side": 1,
+      "message": "Should we inline this?",
+      "range": {
+        "startLine": 163,
+        "startChar": 5,
+        "endLine": 163,
+        "endChar": 16
+      },
+      "revId": "85f8c1d32b6219a62288103df7a334a26278cf67",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "89556ad6_5f5685eb",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-02T00:18:07Z",
+      "side": 1,
+      "message": "When a highly-compressible blob has compressed bytes \u003c\u003d probeSize but d.SizeBytes is \u003e\u003d freshDecoderThreshold, the `case io.EOF` branch still uses a pooled decoder.\n\nThe zstd sync DecodeAll path then keeps the full decoded output in the decoder\u0027s syncStream.dstBuf, and Reset(nil) does not clear that buffer before returning the decoder to the pool, so large blobs such as multi-MiB zero/repeated files can permanently pin large buffers and defeat the memory reduction this change is trying to achieve.\n\nSo, there\u0027s a case where we need to use a discardable one-off decoder even for small blobs that fit into the probe buffer. I think this logic should work and is even simpler, wdyt? Then we should also probably rename the streamingDecoder type into discardableDecoder (or oneOffDecoder or whatever you think sounds best :D), because it\u0027s not purely only used for streaming.\n\n```suggestion\n\t\tvar src io.Reader \u003d buf\n\t\tswitch err {\n\t\tcase io.EOF:\n\t\t\t// Entire compressed blob fits in buf. Keeping src as *bytes.Buffer\n\t\t\t// lets zstd use its sync DecodeAll path for small decoded blobs.\n\t\tcase nil:\n\t\t\t// Probe filled, more data remains. MultiReader replays the probed\n\t\t\t// bytes and is not a byter, so zstd uses the streaming path.\n\t\t\tsrc \u003d io.MultiReader(buf, r)\n\t\tdefault:\n\t\t\tputProbeBuf(buf)\n\t\t\treturn nil, err\n\t\t}\n\t\tif d.SizeBytes \u003c freshDecoderThreshold {\n\t\t\treturn c.newPooledBufferedDecoder(src, buf)\n\t\t}\n\t\tsd, err :\u003d zstd.NewReader(src, zstdDecoderOpts...)\n\t\tif err !\u003d nil {\n\t\t\tputProbeBuf(buf)\n\t\t\treturn nil, err\n\t\t}\n\t\treturn \u0026streamingDecoder{Decoder: sd, buf: buf}, nil\n```",
+      "range": {
+        "startLine": 178,
+        "startChar": 0,
+        "endLine": 203,
+        "endChar": 3
+      },
+      "revId": "85f8c1d32b6219a62288103df7a334a26278cf67",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

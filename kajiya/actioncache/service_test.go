@@ -330,3 +330,170 @@ func TestUpdateActionResult_ActionDigestNotInCAS(t *testing.T) {
 		t.Errorf("status code = %s, want %s", got, want)
 	}
 }
+
+func TestGetActionResult_HappyPath(t *testing.T) {
+	svc, cas := newServiceForTest(t)
+	actionDigest := putAction(t, cas)
+	outDigest := putBytes(t, cas, []byte("hello"))
+
+	stored := &repb.ActionResult{
+		OutputFiles: []*repb.OutputFile{{Path: "out/result.txt", Digest: outDigest}},
+		ExitCode:    0,
+	}
+	if _, err := svc.UpdateActionResult(t.Context(), &repb.UpdateActionResultRequest{
+		ActionDigest: actionDigest,
+		ActionResult: stored,
+	}); err != nil {
+		t.Fatalf("UpdateActionResult: %v", err)
+	}
+
+	got, err := svc.GetActionResult(t.Context(), &repb.GetActionResultRequest{
+		ActionDigest: actionDigest,
+	})
+	if err != nil {
+		t.Fatalf("GetActionResult: %v", err)
+	}
+	if !proto.Equal(got, stored) {
+		t.Errorf("GetActionResult returned different proto:\n got = %v\nwant = %v", got, stored)
+	}
+}
+
+func TestGetActionResult_NotFound(t *testing.T) {
+	svc, _ := newServiceForTest(t)
+
+	_, err := svc.GetActionResult(t.Context(), &repb.GetActionResultRequest{
+		ActionDigest: fakeDigest(),
+	})
+	st, ok := status.FromError(err)
+	if !ok {
+		t.Fatalf("expected gRPC status, got: %v", err)
+	}
+	if st.Code() != codes.NotFound {
+		t.Fatalf("status code = %s, want NotFound (msg: %s)", st.Code(), st.Message())
+	}
+	if !strings.Contains(st.Message(), "not found in cache") {
+		t.Errorf("error message %q does not mention cache miss", st.Message())
+	}
+}
+
+func TestGetActionResult_RejectsUnsupportedDigestFunction(t *testing.T) {
+	svc, cas := newServiceForTest(t)
+	actionDigest := putAction(t, cas)
+
+	for _, fn := range []repb.DigestFunction_Value{
+		repb.DigestFunction_MD5,
+		repb.DigestFunction_BLAKE3,
+		repb.DigestFunction_SHA1,
+	} {
+		t.Run(fn.String(), func(t *testing.T) {
+			_, err := svc.GetActionResult(t.Context(), &repb.GetActionResultRequest{
+				ActionDigest:   actionDigest,
+				DigestFunction: fn,
+			})
+			if got, want := status.Code(err), codes.InvalidArgument; got != want {
+				t.Errorf("status code = %s, want %s", got, want)
+			}
+		})
+	}
+}
+
+func TestGetActionResult_AcceptsExplicitSHA256(t *testing.T) {
+	// UNKNOWN and SHA256 must both be accepted; the existing happy-path test
+	// already covers UNKNOWN (the zero value).
+	svc, cas := newServiceForTest(t)
+	actionDigest := putAction(t, cas)
+	if _, err := svc.UpdateActionResult(t.Context(), &repb.UpdateActionResultRequest{
+		ActionDigest: actionDigest,
+		ActionResult: &repb.ActionResult{},
+	}); err != nil {
+		t.Fatalf("UpdateActionResult: %v", err)
+	}
+	if _, err := svc.GetActionResult(t.Context(), &repb.GetActionResultRequest{
+		ActionDigest:   actionDigest,
+		DigestFunction: repb.DigestFunction_SHA256,
+	}); err != nil {
+		t.Fatalf("GetActionResult with explicit SHA256: %v", err)
+	}
+}
+
+func TestGetActionResult_RejectsMalformedDigest(t *testing.T) {
+	svc, _ := newServiceForTest(t)
+
+	tests := []struct {
+		name   string
+		digest *repb.Digest
+	}{
+		{name: "non_hex", digest: &repb.Digest{Hash: "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz", SizeBytes: 1}},
+		{name: "wrong_length", digest: &repb.Digest{Hash: "abcd", SizeBytes: 1}},
+		{name: "negative_size", digest: &repb.Digest{Hash: "8d969eef6ecad3c29a3a629280e686cf0c3f5d5a86aff3ca12020c923adc6c92", SizeBytes: -1}},
+	}
+	for _, tc := range tests {
+		t.Run(tc.name, func(t *testing.T) {
+			_, err := svc.GetActionResult(t.Context(), &repb.GetActionResultRequest{
+				ActionDigest: tc.digest,
+			})
+			if got, want := status.Code(err), codes.InvalidArgument; got != want {
+				t.Errorf("status code = %s, want %s", got, want)
+			}
+		})
+	}
+}
+
+// TestUpdateActionResult_ValidateRootDirectoryDigest_Recursive verifies that
+// the RootDirectoryDigest validation walks the full transitive Directory
+// graph: a missing file inside a *nested* subdirectory (not the root) must
+// still cause rejection.
+func TestUpdateActionResult_ValidateRootDirectoryDigest_Recursive(t *testing.T) {
+	svc, cas := newServiceForTest(t)
+	actionDigest := putAction(t, cas)
+
+	// root/
+	//   sub/        (Directory blob in CAS)
+	//     leaf.txt  -> digest NOT in CAS
+	leafDir := &repb.Directory{
+		Files: []*repb.FileNode{{Name: "leaf.txt", Digest: fakeDigest()}},
+	}
+	leafDirDigest := putBlob(t, cas, leafDir)
+	rootDir := &repb.Directory{
+		Directories: []*repb.DirectoryNode{{Name: "sub", Digest: leafDirDigest}},
+	}
+	rootDigest := putBlob(t, cas, rootDir)
+
+	ar := &repb.ActionResult{
+		OutputDirectories: []*repb.OutputDirectory{{
+			Path:                "out",
+			RootDirectoryDigest: rootDigest,
+		}},
+	}
+	_, err := svc.UpdateActionResult(t.Context(), &repb.UpdateActionResultRequest{
+		ActionDigest: actionDigest,
+		ActionResult: ar,
+	})
+	if got, want := status.Code(err), codes.NotFound; got != want {
+		t.Fatalf("status code = %s, want %s (err: %v)", got, want, err)
+	}
+}
+
+// TestUpdateActionResult_AcceptsEmptyDigestReferences verifies that references
+// to the canonical empty blob (size 0, hash matching the empty SHA-256) do
+// not cause missing-blob errors even when the empty blob isn't physically
+// present in the CAS — the empty blob is treated as virtually always present.
+func TestUpdateActionResult_AcceptsEmptyDigestReferences(t *testing.T) {
+	svc, cas := newServiceForTest(t)
+	actionDigest := putAction(t, cas)
+
+	ar := &repb.ActionResult{
+		OutputFiles: []*repb.OutputFile{{
+			Path:   "out/empty",
+			Digest: digest.Empty.ToProto(),
+		}},
+		StdoutDigest: digest.Empty.ToProto(),
+		StderrDigest: digest.Empty.ToProto(),
+	}
+	if _, err := svc.UpdateActionResult(t.Context(), &repb.UpdateActionResultRequest{
+		ActionDigest: actionDigest,
+		ActionResult: ar,
+	}); err != nil {
+		t.Fatalf("UpdateActionResult with empty-digest refs: %v", err)
+	}
+}

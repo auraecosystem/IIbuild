@@ -409,6 +409,23 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 		}
 	}()
 
+	// noteUploadSuccess records every code path where a Write RPC ends with
+	// "the server now considers this digest uploaded by this client", which
+	// includes the discard-sink path, the normal-finish path, and both
+	// blobAlreadyExists paths (acquirePartial saw the blob on disk; or a
+	// concurrent upload finalised first). The dedupe checker fires from a
+	// single place so we don't miss a branch.
+	uploadAccepted := false
+	defer func() {
+		if !uploadAccepted || s.dc == nil {
+			return
+		}
+		invID := srvcfg.InvocationID(server.Context())
+		if !s.dc.NoteUpload(invID, req.expectedDigest) {
+			slog.Error("strict dedupe: ByteStream Write uploaded same blob twice", "digest", req.expectedDigest, "tool_invocation_id", invID)
+		}
+	}()
+
 	// In --simulate_empty_cas mode, if we already have the blob on disk we
 	// must accept the upload anyway (the client thinks the CAS is empty)
 	// but skip the staging-file write — the blob is already persisted, and
@@ -418,6 +435,7 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 			return err
 		}
 		s.vp.MarkPresent(srvcfg.InvocationID(server.Context()), req.expectedDigest)
+		uploadAccepted = true
 		return server.SendAndClose(&bspb.WriteResponse{
 			CommittedSize: req.expectedDigest.Size,
 		})
@@ -427,6 +445,7 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 	uw, err := s.cas.NewUploadWriter(req.expectedDigest, req.uploadID)
 	if err != nil {
 		if errors.Is(err, ErrBlobExists) {
+			uploadAccepted = true
 			return server.SendAndClose(blobAlreadyExists(req.expectedDigest, req.compressor))
 		} else if errors.Is(err, fs.ErrExist) {
 			return status.Error(codes.InvalidArgument, "upload with same uuid already in progress")
@@ -452,6 +471,7 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 	// because `uw.Close()` does this during verification of the digest already.
 	if _, err = r.WriteTo(uw); err != nil {
 		if errors.Is(err, ErrBlobExists) {
+			uploadAccepted = true
 			return server.SendAndClose(blobAlreadyExists(req.expectedDigest, req.compressor))
 		}
 		return status.Errorf(codes.Internal, "write during upload failed: %v", err)
@@ -465,6 +485,7 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 		return status.Errorf(codes.Internal, "upload failed: %v", err)
 	}
 	uw = nil
+	uploadAccepted = true
 
 	if s.vp != nil {
 		s.vp.MarkPresent(srvcfg.InvocationID(server.Context()), req.expectedDigest)

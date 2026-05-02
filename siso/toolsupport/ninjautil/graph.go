@@ -142,12 +142,12 @@ func (e *edgeEnv) lookupVar(pos int, key []byte) (evalString, bool) {
 	case "in":
 		n := len(e.edge.inputs) - e.edge.implicitDeps - e.edge.orderOnlyDeps
 		return evalString{
-			v: []byte(e.pathList(e.edge.inputs[:n], sep)),
+			v: e.pathListBytes(e.edge.inputs[:n], sep),
 		}, true
 	case "out":
 		n := len(e.edge.outputs) - e.edge.implicitOuts
 		return evalString{
-			v: []byte(e.pathList(e.edge.outputs[:n], sep)),
+			v: e.pathListBytes(e.edge.outputs[:n], sep),
 		}, true
 	}
 	ev, ok := e.edge.env.lookupVar(pos, key)
@@ -165,16 +165,39 @@ func (e *edgeEnv) lookupVar(pos int, key []byte) (evalString, bool) {
 	return e.edge.scope.lookupVar(-1, key)
 }
 
-func (e *edgeEnv) pathList(paths []*Node, sep string) string {
-	var s []string
-	for _, n := range paths {
-		p := n.path
-		if e.shellEscape {
-			p = shellEscape(p)
-		}
-		s = append(s, p)
+// pathListBytes joins the node paths with sep into a single []byte. It
+// pre-sizes the result so the common case (no shellEscape, plain ascii
+// paths) is one allocation, vs the old strings.Join + []byte(string)
+// chain that allocated three times.
+func (e *edgeEnv) pathListBytes(paths []*Node, sep string) []byte {
+	if len(paths) == 0 {
+		return nil
 	}
-	return strings.Join(s, sep)
+	total := (len(paths) - 1) * len(sep)
+	var escaped []string
+	if e.shellEscape {
+		escaped = make([]string, len(paths))
+		for i, n := range paths {
+			escaped[i] = shellEscape(n.path)
+			total += len(escaped[i])
+		}
+	} else {
+		for _, n := range paths {
+			total += len(n.path)
+		}
+	}
+	out := make([]byte, 0, total)
+	for i, n := range paths {
+		if i > 0 {
+			out = append(out, sep...)
+		}
+		if e.shellEscape {
+			out = append(out, escaped[i]...)
+		} else {
+			out = append(out, n.path...)
+		}
+	}
+	return out
 }
 
 var cmdhashBuf = sync.Pool{
@@ -258,10 +281,10 @@ func (e *Edge) RawBinding(name string) string {
 		fallthrough
 	case "in":
 		n := len(env.edge.inputs) - env.edge.implicitDeps - env.edge.orderOnlyDeps
-		return env.pathList(env.edge.inputs[:n], sep)
+		return string(env.pathListBytes(env.edge.inputs[:n], sep))
 	case "out":
 		n := len(env.edge.outputs) - env.edge.implicitOuts
-		return env.pathList(env.edge.outputs[:n], sep)
+		return string(env.pathListBytes(env.edge.outputs[:n], sep))
 	}
 	val, ok := e.rawBinding([]byte(name))
 	if ok {

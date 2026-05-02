@@ -13,20 +13,10 @@ import (
 	"testing"
 
 	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
-	iradix "github.com/hashicorp/go-immutable-radix/v2"
 
 	"go.chromium.org/build/kajiya/blobstore"
 	"go.chromium.org/build/kajiya/execution/model"
 )
-
-// makeTrie wraps KajiyaDirectory entries in an already-keyed DirectoryTrie.
-func makeTrie(kds map[string]*model.KajiyaDirectory) *model.DirectoryTrie {
-	tx := iradix.New[*model.KajiyaDirectory]().Txn()
-	for path, kd := range kds {
-		tx.Insert([]byte(path), kd)
-	}
-	return tx.Commit()
-}
 
 // newFilesSandboxForTest builds a minimal Sandbox using the Files strategy:
 // a CAS in a temp dir and a sandbox dir on disk. UploadOutputs only needs

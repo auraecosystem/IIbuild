@@ -7,7 +7,6 @@ package ninjautil
 import (
 	"context"
 	"fmt"
-	"os"
 	"path/filepath"
 	"runtime/trace"
 	"sync"
@@ -86,8 +85,12 @@ func (p *fileParser) parseFile(ctx context.Context, fname string) error {
 	t := time.Now()
 	var err error
 	p.buf, err = p.readFile(ctx, fname)
+	readDur := time.Since(t)
+	p.state.readNanos.Add(int64(readDur))
+	p.state.readBytes.Add(int64(len(p.buf)))
+	p.state.filesParsed.Add(1)
 	if log.V(1) {
-		clog.Infof(ctx, "read %s %v: %s", fname, err, time.Since(t))
+		clog.Infof(ctx, "read %s %v: %s", fname, err, readDur)
 	}
 	if err != nil {
 		return err
@@ -95,61 +98,28 @@ func (p *fileParser) parseFile(ctx context.Context, fname string) error {
 
 	t = time.Now()
 	err = p.parseContent(ctx)
+	parseDur := time.Since(t)
+	p.state.parseNanos.Add(int64(parseDur))
 	if err != nil {
 		return fmt.Errorf("%s: %w", fname, err)
 	}
 	if log.V(1) {
-		clog.Infof(ctx, "parseContent %s %v: %s", p.fname, err, time.Since(t))
+		clog.Infof(ctx, "parseContent %s %v: %s", p.fname, err, parseDur)
 	}
 
 	return nil
 }
 
-// readFile reads a file of fname in parallel.
+// readFile maps fname into memory. The returned slice is page-cache backed
+// (not on the Go heap) and is pinned on State for the build's lifetime.
+// Edge.env.buf and binding evalStrings hold sub-slices into it.
 func (p *fileParser) readFile(ctx context.Context, fname string) ([]byte, error) {
 	defer trace.StartRegion(ctx, "ninja.read").End()
-	f, err := os.Open(fname)
+	buf, err := mmapReadFile(fname)
 	if err != nil {
 		return nil, err
 	}
-	defer func() {
-		_ = f.Close()
-	}()
-	st, err := f.Stat()
-	if err != nil {
-		return nil, err
-	}
-	buf := make([]byte, st.Size())
-	var eg errgroup.Group
-	const chunkSize = 128 * 1024 * 1024
-	for i := int64(0); i < int64(len(buf)); i += chunkSize {
-		chunkBuf := buf[i:min(i+chunkSize, int64(len(buf)))]
-		pos := i
-		eg.Go(func() error {
-			p.sema <- struct{}{}
-			defer func() { <-p.sema }()
-			f, err := os.Open(fname)
-			if err != nil {
-				return err
-			}
-			defer func() {
-				_ = f.Close()
-			}()
-			for len(chunkBuf) > 0 {
-				n, err := f.ReadAt(chunkBuf, pos)
-				if err != nil {
-					return err
-				}
-				chunkBuf = chunkBuf[n:]
-				pos += int64(n)
-			}
-			return nil
-		})
-	}
-	err = eg.Wait()
-	if err != nil {
-		return nil, err
-	}
+	p.state.addMmap(buf)
 	return buf, nil
 }
 

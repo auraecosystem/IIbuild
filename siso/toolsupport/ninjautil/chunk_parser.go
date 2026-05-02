@@ -67,6 +67,13 @@ type chunk struct {
 	bindingArena arena[binding]
 	edgePathSlab slab[*Node]
 
+	// Bump allocators for the bytes / statements that survive parse.
+	// Sub-slices handed out from these blocks live for the build's
+	// lifetime via Edge.env.buf, evalString.v, and per-edge statement
+	// slices. Blocks grow geometrically; nothing is ever freed.
+	freezeBytesArena byteArena
+	freezeStmtsArena statementArena
+
 	// temp env in parseBuild
 	env edgeEnv
 
@@ -581,7 +588,8 @@ func (ch *chunk) parseBuild(i int) (int, error) {
 
 	i++
 	n := ch.countStatement(i, statementBuildVar)
-	edge.env.set(ch.buf, ch.statements[i:i+n])
+	edgeBuf, edgeStmts := ch.compactBuildStatements(ch.buf, ch.statements[i:i+n])
+	edge.env.set(edgeBuf, edgeStmts)
 	i += n
 	edge.pos = ch.statements[i-1].pos + 1
 	poolName, ok := edge.rawBinding([]byte("pool"))
@@ -652,6 +660,8 @@ func (ch *chunk) targetNode(env evalEnv, buf *bytes.Buffer, target evalString) (
 }
 
 // parseVarBinding parses a binding statements[i] and sets it in env.
+// name and val.v are copied off ch.buf so the underlying file buffer can be
+// released after Load.
 func (ch *chunk) parseVarBinding(i int, env evalSetEnv) error {
 	st := ch.statements[i]
 	name, err := ch.parseName(st.s, st.v)
@@ -663,8 +673,113 @@ func (ch *chunk) parseVarBinding(i int, env evalSetEnv) error {
 		return fmt.Errorf("line:%d invalid var value: %q: %w", lineno(ch.buf, st.s), val.v, err)
 	}
 	val.pos = st.pos
-	env.setVar(name, val)
+	env.setVar(ch.freezeBytes(name), ch.freezeEvalString(val))
 	return nil
+}
+
+// freezeBytes returns a copy of b allocated from the chunk's bump arena.
+// Returned slices are 3-arg sub-slices so callers cannot accidentally
+// extend into a neighbor's bytes via append.
+func (ch *chunk) freezeBytes(b []byte) []byte {
+	return ch.freezeBytesArena.copyOf(b)
+}
+
+// freezeEvalString returns a copy of s with v allocated from the chunk
+// arena.
+func (ch *chunk) freezeEvalString(s evalString) evalString {
+	return evalString{
+		pos: s.pos,
+		v:   ch.freezeBytesArena.copyOf(s.v),
+		esc: s.esc,
+	}
+}
+
+// compactBuildStatements copies the byte range covering stmts into the
+// chunk's byte arena and writes the rewritten statements into the chunk's
+// statement arena. Returned slices are independent of the input buf, so
+// the source mmap may be released without invalidating the edge.
+func (ch *chunk) compactBuildStatements(buf []byte, stmts []statement) ([]byte, []statement) {
+	if len(stmts) == 0 {
+		return nil, nil
+	}
+	start := stmts[0].s
+	end := stmts[len(stmts)-1].e
+	out := ch.freezeBytesArena.copyOf(buf[start:end])
+	adj := ch.freezeStmtsArena.alloc(len(stmts))
+	for i, st := range stmts {
+		adj[i] = statement{
+			t:   st.t,
+			s:   st.s - start,
+			v:   st.v - start,
+			e:   st.e - start,
+			pos: st.pos,
+		}
+	}
+	return out, adj
+}
+
+// byteArena is a bump allocator over []byte. Each call to copyOf returns a
+// 3-arg sub-slice of a backing block; blocks grow geometrically and are
+// never freed individually. Sub-slices stay live as long as any reference
+// into a block is reachable, so the arena does not need to be stored
+// anywhere explicit once parse hands its sub-slices to State.
+type byteArena struct {
+	blocks [][]byte
+}
+
+const byteArenaMinBlock = 64 * 1024
+
+func (a *byteArena) copyOf(src []byte) []byte {
+	if len(src) == 0 {
+		return nil
+	}
+	n := len(src)
+	if k := len(a.blocks); k > 0 {
+		head := &a.blocks[k-1]
+		if cap(*head)-len(*head) >= n {
+			off := len(*head)
+			*head = (*head)[:off+n]
+			dst := (*head)[off : off+n : off+n]
+			copy(dst, src)
+			return dst
+		}
+	}
+	size := n
+	if size < byteArenaMinBlock {
+		size = byteArenaMinBlock
+	}
+	blk := make([]byte, n, size)
+	copy(blk, src)
+	a.blocks = append(a.blocks, blk)
+	return a.blocks[len(a.blocks)-1][:n:n]
+}
+
+// statementArena is the same idea for []statement.
+type statementArena struct {
+	blocks [][]statement
+}
+
+const statementArenaMinBlock = 4096
+
+func (a *statementArena) alloc(n int) []statement {
+	if n == 0 {
+		return nil
+	}
+	if k := len(a.blocks); k > 0 {
+		head := &a.blocks[k-1]
+		if cap(*head)-len(*head) >= n {
+			off := len(*head)
+			*head = (*head)[:off+n]
+			return (*head)[off : off+n : off+n]
+		}
+	}
+	size := n
+	if size < statementArenaMinBlock {
+		size = statementArenaMinBlock
+	}
+	blk := make([]statement, n, size)
+	a.blocks = append(a.blocks, blk)
+	return a.blocks[len(a.blocks)-1][:n:n]
 }
 
 // parsePool parses pool statement at statements[i].

@@ -614,6 +614,14 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	}
 	spin.Stop(nil)
 	graph := ninjabuild.NewGraph(ctx, c.fname, nstate, config, buildPath, hashFS, stepConfig, localDepsLog)
+	// The build graph now owns every byte it needs: edge env bufs and
+	// binding names/values were copied into the per-chunk arenas during
+	// parse, and rule/pool/node identifiers became Go strings. The mmap
+	// of build.ninja and its subninjas can be released so the kernel
+	// reclaims the page cache for the rest of the build.
+	if err := nstate.Close(); err != nil {
+		clog.Warningf(ctx, "release manifest mmaps: %v", err)
+	}
 
 	// Set last failure targets if necessary, and remove the last failed targets file unconditionally.
 	if c.fastLastFailure && !c.clobber {

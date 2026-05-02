@@ -14,6 +14,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
+	"time"
 
 	"go.chromium.org/build/siso/scandeps"
 )
@@ -71,6 +73,54 @@ type State struct {
 	defaults []*Node
 	// Filenames parsed by the parser (e.g. build.ninja and its subninja etc.)
 	filenames []string
+
+	// mmaps pins file-backed byte slices alive for the lifetime of State,
+	// because Edge.env.buf and binding evalStrings hold sub-slices into them.
+	mmaps [][]byte
+
+	// Per-file CPU time aggregates accumulated across goroutines while
+	// parsing the manifest. Wall time is shorter when files load in
+	// parallel; these are sums.
+	readNanos   atomic.Int64
+	parseNanos  atomic.Int64
+	readBytes   atomic.Int64
+	filesParsed atomic.Int64
+}
+
+// LoadStats reports cumulative CPU time spent reading vs parsing manifest
+// files, plus total bytes ingested and number of files.
+func (s *State) LoadStats() (read, parse time.Duration, bytes, files int64) {
+	return time.Duration(s.readNanos.Load()),
+		time.Duration(s.parseNanos.Load()),
+		s.readBytes.Load(),
+		s.filesParsed.Load()
+}
+
+// addMmap registers a mmap'd buffer so it stays alive as long as State does.
+func (s *State) addMmap(buf []byte) {
+	if len(buf) == 0 {
+		return
+	}
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	s.mmaps = append(s.mmaps, buf)
+}
+
+// Close releases all mmap'd manifest buffers. After Close, any byte slice
+// previously returned from a parsed manifest must not be accessed.
+// Optional: process exit also releases the mappings.
+func (s *State) Close() error {
+	s.mu.Lock()
+	mmaps := s.mmaps
+	s.mmaps = nil
+	s.mu.Unlock()
+	var firstErr error
+	for _, buf := range mmaps {
+		if err := munmapFile(buf); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+	return firstErr
 }
 
 // NewState creates new state.

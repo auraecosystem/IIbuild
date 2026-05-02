@@ -81,7 +81,7 @@ func TestUpstreamExec_BufconnLoopback(t *testing.T) {
 
 	srvB := grpc.NewServer(grpc.MaxRecvMsgSize(cfg.MaxRecvMsgSize))
 	capabilities.Register(srvB, cfg)
-	blobstore.Register(ctx, srvB, casB, cfg, nil)
+	blobstore.Register(ctx, srvB, casB, cfg, nil, nil)
 	if err := execution.Register(ctx, srvB, upstreamCounter, nil, casB, nil); err != nil {
 		t.Fatalf("register upstream execution: %v", err)
 	}

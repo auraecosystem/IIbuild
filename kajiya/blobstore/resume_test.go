@@ -474,7 +474,7 @@ func TestSweeperEvictsIdlePartial(t *testing.T) {
 
 	// Construct a Service in-process so we can drive the clock and
 	// invoke sweep() directly without waiting for the ticker.
-	svc := newService(t.Context(), cas, server.Config{}, nil)
+	svc := newService(t.Context(), cas, server.Config{}, nil, nil)
 	defer func() {
 		// runSweeper exits when t.Context cancels; nothing to do here.
 	}()
@@ -522,7 +522,7 @@ func TestSweeperKeepsActiveAndRecent(t *testing.T) {
 	if err != nil {
 		t.Fatalf("New CAS: %v", err)
 	}
-	svc := newService(t.Context(), cas, server.Config{}, nil)
+	svc := newService(t.Context(), cas, server.Config{}, nil, nil)
 	now := time.Date(2026, time.January, 1, 0, 0, 0, 0, time.UTC)
 	svc.now = func() time.Time { return now }
 

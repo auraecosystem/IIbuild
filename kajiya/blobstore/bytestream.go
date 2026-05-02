@@ -466,6 +466,23 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 		}
 	}()
 
+	// noteUploadSuccess records every code path where a Write RPC ends with
+	// "the server now considers this digest uploaded by this client", which
+	// includes the discard-sink path, the normal-finish path, and both
+	// blobAlreadyExists paths (acquirePartial saw the blob on disk; or a
+	// concurrent upload finalised first). The dedupe checker fires from a
+	// single place so we don't miss a branch.
+	uploadAccepted := false
+	defer func() {
+		if !uploadAccepted || s.dc == nil {
+			return
+		}
+		invID := srvcfg.InvocationID(server.Context())
+		if !s.dc.NoteUpload(invID, req.expectedDigest) {
+			slog.Error("strict dedupe: ByteStream Write uploaded same blob twice", "digest", req.expectedDigest, "tool_invocation_id", invID)
+		}
+	}()
+
 	// In --simulate_empty_cas mode, if we already have the blob on disk we
 	// must accept the upload anyway (the client thinks the CAS is empty)
 	// but skip the staging-file write — the blob is already persisted, and
@@ -477,6 +494,7 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 			return err
 		}
 		s.vp.MarkPresent(srvcfg.InvocationID(server.Context()), req.expectedDigest)
+		uploadAccepted = true
 		return server.SendAndClose(&bspb.WriteResponse{
 			CommittedSize: req.expectedDigest.Size,
 		})
@@ -489,6 +507,7 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 	if err != nil {
 		// ErrBlobExists is signalled via a normal WriteResponse, not an error.
 		if errors.Is(err, ErrBlobExists) {
+			uploadAccepted = true
 			return server.SendAndClose(blobAlreadyExists(req.expectedDigest, req.compressor))
 		}
 		return err
@@ -514,6 +533,7 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 		if errors.Is(werr, ErrBlobExists) {
 			// A concurrent finished upload won the race. Treat as success.
 			finished = true
+			uploadAccepted = true
 			return server.SendAndClose(blobAlreadyExists(req.expectedDigest, req.compressor))
 		}
 		// A WriteTooLargeError on IDENTITY is a client bug → InvalidArgument.
@@ -539,6 +559,7 @@ func (s *Service) Write(server bspb.ByteStream_WriteServer) (err error) {
 		return status.Errorf(codes.Internal, "upload failed: %v", err)
 	}
 	finished = true
+	uploadAccepted = true
 
 	if s.vp != nil {
 		s.vp.MarkPresent(srvcfg.InvocationID(server.Context()), req.expectedDigest)

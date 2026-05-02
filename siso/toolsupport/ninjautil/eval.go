@@ -124,65 +124,67 @@ func evaluateAppend(env evalEnv, buf *bytes.Buffer, val evalString, lookups [][]
 		buf.Write(val.v)
 		return val.v, nil
 	}
-	for i := 0; i < len(val.v); i++ {
-		if val.v[i] == '$' {
+	for i := 0; i < len(val.v); {
+		// Copy the run of plain bytes up to the next '$' in one Write call.
+		if val.v[i] != '$' {
+			j := bytes.IndexByte(val.v[i:], '$')
+			if j < 0 {
+				buf.Write(val.v[i:])
+				break
+			}
+			buf.Write(val.v[i : i+j])
+			i += j
+		}
+		// i is at '$'.
+		i++
+		if i == len(val.v) {
+			return nil, fmt.Errorf("invalid $-escape? %q", val.v)
+		}
+		switch val.v[i] {
+		case ' ', ':', '$': // escape
+			buf.WriteByte(val.v[i])
 			i++
-			if i == len(val.v) {
-				return nil, fmt.Errorf("invalid $-escape? %q", val.v)
+			continue
+		case '\r', '\n':
+			// whitespace at the beginning of a line after a line continuation is also stripped.
+			j := i
+			for j < len(val.v) && whitespaceChar.contains(val.v[j]) {
+				j++
 			}
-			switch val.v[i] {
-			case ' ', ':', '$': // escape
-				buf.WriteByte(val.v[i])
-				continue
-			case '\r', '\n':
-				// whitespace at the beginning of a line after a line continuation is also stripped.
-				for j := range len(val.v[i+1:]) {
-					if !whitespaceChar.contains(val.v[i+j]) {
-						i += j - 1
-						break
-					}
-				}
-				continue
-			}
-			var varname []byte
-			if val.v[i] == '{' {
-				j := bytes.IndexByte(val.v[i+1:], '}')
-				if j < 0 {
-					return nil, fmt.Errorf("unclosed ${ %q", val.v)
-				}
-				varname = val.v[i+1 : i+1+j]
-				i = i + 1 + j
-			} else if simpleVarnameChar.contains(val.v[i]) {
-				for j := range len(val.v[i:]) {
-					if !simpleVarnameChar.contains(val.v[i+j]) {
-						varname = val.v[i : i+j]
-						i = i + j - 1
-						break
-					}
-				}
-				if len(varname) == 0 {
-					varname = val.v[i:]
-					i = len(val.v)
-				}
-			} else {
-				return nil, fmt.Errorf("invalid $-escape? %q", val.v)
-			}
-			if env == nil {
-				continue
-			}
-			if len(lookups) > 255 {
-				return nil, fmt.Errorf("cycle in rule variable %q (%q)", varname, lookups)
-			}
-			v, ok := env.lookupVar(val.pos, varname)
-			if ok {
-				_, err := evaluateAppend(env, buf, v, append(lookups, varname))
-				if err != nil {
-					return nil, err
-				}
-			}
+			i = j
 			continue
 		}
-		buf.WriteByte(val.v[i])
+		var varname []byte
+		if val.v[i] == '{' {
+			j := bytes.IndexByte(val.v[i+1:], '}')
+			if j < 0 {
+				return nil, fmt.Errorf("unclosed ${ %q", val.v)
+			}
+			varname = val.v[i+1 : i+1+j]
+			i = i + 1 + j + 1
+		} else if simpleVarnameChar.contains(val.v[i]) {
+			j := i
+			for j < len(val.v) && simpleVarnameChar.contains(val.v[j]) {
+				j++
+			}
+			varname = val.v[i:j]
+			i = j
+		} else {
+			return nil, fmt.Errorf("invalid $-escape? %q", val.v)
+		}
+		if env == nil {
+			continue
+		}
+		if len(lookups) > 255 {
+			return nil, fmt.Errorf("cycle in rule variable %q (%q)", varname, lookups)
+		}
+		v, ok := env.lookupVar(val.pos, varname)
+		if ok {
+			_, err := evaluateAppend(env, buf, v, append(lookups, varname))
+			if err != nil {
+				return nil, err
+			}
+		}
 	}
 	return buf.Bytes(), nil
 }

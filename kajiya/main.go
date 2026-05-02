@@ -74,6 +74,7 @@ var (
 	defaultActionTimeout      = flag.Duration("default_action_timeout", 15*time.Minute, "wall-clock timeout applied to actions that don't set Action.timeout (local execution only)")
 	simulateEmptyCAS          = flag.Bool("simulate_empty_cas", false, "BENCHMARK MODE: pretend the CAS is empty per tool_invocation_id; accept uploads of already-present blobs without re-writing them. Useful for benchmarking client upload paths against a pre-populated server.")
 	simulateActionCacheMisses = flag.Bool("simulate_action_cache_misses", false, "BENCHMARK MODE: make GetActionResult always return NotFound so the client builds and sends a full Execute request; the Execute path still serves cached results internally so actions don't actually run. Useful for exercising the client's execute-request build path against a fully-cached server.")
+	strictClientDedupe        = flag.Bool("strict_client_dedupe", false, "DIAGNOSTIC: log an error if the same client repeats a FindMissingBlobs query or an upload (BatchUpdateBlobs / ByteStream Write) for the same digest within one tool_invocation_id. Useful for verifying that a client's own dedupe layer is working.")
 
 	sb localexec.SandboxStrategy
 )
@@ -397,8 +398,16 @@ func createServer(ctx context.Context, dataDir string) (*grpc.Server, func(), er
 		slog.Warn("--simulate_empty_cas enabled: clients will see an empty CAS per tool_invocation_id; new uploads of already-present blobs will be discarded without writing to disk")
 	}
 
+	// In --strict_client_dedupe mode, build a per-tool-invocation dedupe
+	// checker that logs an error if the client repeats a query or upload.
+	var dc *blobstore.DedupChecker
+	if *strictClientDedupe {
+		dc = blobstore.NewDedupChecker(ctx)
+		slog.Warn("--strict_client_dedupe enabled: redundant FindMissingBlobs queries and uploads will be logged as errors")
+	}
+
 	// CAS service.
-	blobstore.Register(ctx, s, cas, cfg, vp)
+	blobstore.Register(ctx, s, cas, cfg, vp, dc)
 	slog.Info("content-addressable storage service registered")
 
 	// Action cache service.

@@ -32,7 +32,7 @@ func startSimulateTestServer(t testing.TB, cas *ContentAddressableStorage, cfg s
 	t.Helper()
 	lis := bufconn.Listen(bufferSize)
 	s := grpc.NewServer(grpc.MaxRecvMsgSize(cfg.RecommendedMaxRecvMsgSize()))
-	Register(s, cas, cfg, vp)
+	Register(s, cas, cfg, vp, nil)
 	go func() {
 		if err := s.Serve(lis); err != nil {
 			t.Errorf("Failed to serve gRPC server: %v", err)

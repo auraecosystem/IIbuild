@@ -39,6 +39,12 @@ type Service struct {
 	// / Write also call vp.MarkPresent after a successful upload.
 	vp *VirtualPresence
 
+	// dc is non-nil only when --strict_client_dedupe is set. When non-nil,
+	// FindMissingBlobs / BatchUpdateBlobs / Write call into dc to log an
+	// error if the same client repeats a query or upload for the same digest
+	// within one tool_invocation_id. Diagnostic only; responses are unaffected.
+	dc *DedupChecker
+
 	encoderPool   sync.Pool
 	decoderPool   sync.Pool
 	bufWriterPool sync.Pool
@@ -46,12 +52,14 @@ type Service struct {
 
 // Register creates and registers a new Service with the given gRPC server.
 // vp may be nil; pass a non-nil VirtualPresence to enable --simulate_empty_cas
-// behaviour.
-func Register(s *grpc.Server, cas *ContentAddressableStorage, cfg server.Config, vp *VirtualPresence) {
+// behaviour. dc may be nil; pass a non-nil DedupChecker to enable
+// --strict_client_dedupe.
+func Register(s *grpc.Server, cas *ContentAddressableStorage, cfg server.Config, vp *VirtualPresence, dc *DedupChecker) {
 	service := &Service{
 		cas:    cas,
 		config: cfg,
 		vp:     vp,
+		dc:     dc,
 		encoderPool: sync.Pool{
 			New: func() any {
 				e, err := zstd.NewWriter(nil)

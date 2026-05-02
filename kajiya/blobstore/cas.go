@@ -45,12 +45,20 @@ func (s *Service) FindMissingBlobs(ctx context.Context, request *repb.FindMissin
 		has = func(d digest.Digest) bool { return s.vp.Has(invID, d) }
 	}
 
+	var dcInvID string
+	if s.dc != nil {
+		dcInvID = server.InvocationID(ctx)
+	}
+
 	// Filter the list in place so that only the missing blobs remain.
 	n := 0
 	for _, d := range request.BlobDigests {
 		dg, err := digest.NewFromProto(d)
 		if err != nil {
 			return nil, status.Errorf(codes.InvalidArgument, "invalid digest: %v", err)
+		}
+		if s.dc != nil && !s.dc.NoteQuery(dcInvID, dg) {
+			slog.Error("strict dedupe: FindMissingBlobs queried same blob twice", "digest", dg, "tool_invocation_id", dcInvID)
 		}
 		if !has(dg) {
 			request.BlobDigests[n] = d
@@ -101,7 +109,7 @@ func (s *Service) BatchUpdateBlobs(ctx context.Context, request *repb.BatchUpdat
 	}
 
 	var invID string
-	if s.vp != nil {
+	if s.vp != nil || s.dc != nil {
 		invID = server.InvocationID(ctx)
 	}
 
@@ -160,6 +168,9 @@ func (s *Service) BatchUpdateBlobs(ctx context.Context, request *repb.BatchUpdat
 		}
 		if s.vp != nil {
 			s.vp.MarkPresent(invID, expectedDigest)
+		}
+		if s.dc != nil && !s.dc.NoteUpload(invID, expectedDigest) {
+			slog.Error("strict dedupe: BatchUpdateBlobs uploaded same blob twice", "digest", expectedDigest, "tool_invocation_id", invID)
 		}
 
 		r.Status = status.New(codes.OK, "").Proto()

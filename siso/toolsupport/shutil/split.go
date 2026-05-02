@@ -14,8 +14,22 @@ import (
 // It would return error for complicated pipe line.
 func Split(cmdline string) ([]string, error) {
 	var args []string
-	buf := bytes.NewBuffer(make([]byte, 0, len(cmdline)))
-	sb := buf
+	// buf and sb are lazily allocated. Most chromium / android commands
+	// have no quotes or backslashes, so the buffer is never needed and
+	// args are sliced directly out of cmdline.
+	var buf *bytes.Buffer
+	var sb *bytes.Buffer
+	ensureBuf := func() {
+		if sb != nil {
+			return
+		}
+		if buf == nil {
+			buf = bytes.NewBuffer(make([]byte, 0, len(cmdline)))
+		} else {
+			buf.Reset()
+		}
+		sb = buf
+	}
 	escaped := false
 	var qch rune // 0, '"', '\''
 	inspace := false
@@ -43,10 +57,7 @@ func Split(cmdline string) ([]string, error) {
 		}
 		switch ch {
 		case '\\':
-			if sb == nil {
-				buf.Reset()
-				sb = buf
-			}
+			ensureBuf()
 			if si < i {
 				sb.WriteString(cmdline[si:i])
 			}
@@ -55,10 +66,7 @@ func Split(cmdline string) ([]string, error) {
 			si = i + 1
 			continue
 		case '"', '\'':
-			if sb == nil {
-				buf.Reset()
-				sb = buf
-			}
+			ensureBuf()
 			if si < i {
 				sb.WriteString(cmdline[si:i])
 			}

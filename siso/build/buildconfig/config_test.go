@@ -110,6 +110,54 @@ func TestConfigHandler(t *testing.T) {
 	}
 }
 
+func TestConfigHandler_InputsSetByHandlerFlag(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("Linux only test.")
+	}
+	ctx := t.Context()
+	flags := map[string]string{
+		"dir":    "out/Default",
+		"config": "foo,bar",
+		"target": "",
+	}
+	cfgrepos := map[string]fs.FS{
+		"config": os.DirFS("./testdata"),
+	}
+	cfg, err := New(ctx, "@config//main.star", flags, cfgrepos)
+	if err != nil {
+		t.Fatalf(`New(...) err=%v`, err)
+	}
+	hfs, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatalf(`hashfs.New err=%v`, err)
+	}
+	defer hfs.Close(ctx)
+	bpath := build.NewPath("/root", "out/Default")
+	if _, err := cfg.Init(ctx, hfs, bpath); err != nil {
+		t.Fatalf(`cfg.Init err=%v`, err)
+	}
+
+	for _, tc := range []struct {
+		name    string
+		handler string
+		want    bool
+	}{
+		{"no_fix", "handler_foo", false},
+		{"fix_outputs_only", "handler_fix_outputs", false},
+		{"fix_inputs", "handler_fix_inputs", true},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			cmd := &execute.Cmd{}
+			if err := cfg.Handle(ctx, tc.handler, bpath, cmd, nil); err != nil {
+				t.Fatalf(`cfg.Handle(%q) err=%v`, tc.handler, err)
+			}
+			if got := cmd.InputsSetByHandler(); got != tc.want {
+				t.Errorf("after %q: cmd.InputsSetByHandler()=%t, want %t", tc.handler, got, tc.want)
+			}
+		})
+	}
+}
+
 func TestGNStar(t *testing.T) {
 	ctx := t.Context()
 	flags := map[string]string{

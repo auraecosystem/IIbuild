@@ -13,8 +13,17 @@ def __handler_foo(ctx, cmd):
     if ctx.metadata.get("foo") != "bar":
         fail("metadata[\"foo\"] is not \"bar\"")
 
+def __handler_fix_inputs(ctx, cmd):
+    ctx.actions.fix(inputs = ["a", "b"])
+
+def __handler_fix_outputs(ctx, cmd):
+    # Mutates outputs but not inputs - inputs flag must stay false.
+    ctx.actions.fix(outputs = ["x"])
+
 __handlers = {
     "handler_foo": __handler_foo,
+    "handler_fix_inputs": __handler_fix_inputs,
+    "handler_fix_outputs": __handler_fix_outputs,
 }
 
 def __step_config(ctx):

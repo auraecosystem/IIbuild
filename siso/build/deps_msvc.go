@@ -65,8 +65,7 @@ func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.
 	if len(params.Sources) == 0 {
 		// If ExtractScanDepsParams doesn't return Sources, such action uses inputs from ninja build file directly, as the action doesn't need include scanning.
 		// e.g. clang modules, rust and etc.
-		cmd.MaterializeInputs()
-		inputs = slices.Clone(cmd.Inputs)
+		inputs = slices.Collect(cmd.IterInputs())
 	}
 	// Include files detected by command line. i.e. sanitizer ignore lists.
 	// These would not be in depsfile, different from Sources.
@@ -133,8 +132,9 @@ func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]str
 	// so records cmd.Inputs used for the same basename.
 	// cmd.Inputs may include unnecessary inputs that may break
 	// confirm no-op b/307834469
-	step.cmd.MaterializeInputs()
-	for _, in := range step.cmd.Inputs {
+	inputCount := 0
+	for in := range step.cmd.IterInputs() {
+		inputCount++
 		if !basenames[filepath.Base(in)] {
 			// include basename matched files only.
 			// other files/dirs may add unnecessary deps
@@ -176,7 +176,7 @@ func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]str
 			deps = append(deps, arg)
 		}
 	}
-	clog.Infof(ctx, "deps-for-msvc stdout=%d stderr=%d -> deps=%d inputs=%d extra=%q", len(step.cmd.Stdout()), len(step.cmd.Stderr()), len(deps), len(step.cmd.Inputs), filteredOutput)
+	clog.Infof(ctx, "deps-for-msvc stdout=%d stderr=%d -> deps=%d inputs=%d extra=%q", len(step.cmd.Stdout()), len(step.cmd.Stderr()), len(deps), inputCount, filteredOutput)
 	return deps, nil
 }
 

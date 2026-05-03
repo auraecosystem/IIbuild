@@ -10,6 +10,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"iter"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -144,8 +145,7 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 		stepInputs := step.def.DepsBaseInputs(ctx, step.cmd.ToolInputs)
 		depsIns, err := ds.DepsCmd(ctx, b, step)
 		depsIns = step.def.ExpandedCaseSensitives(ctx, depsIns)
-		inputs := uniqueFiles(stepInputs, depsIns)
-		clog.Infof(ctx, "%s-deps %d %s: %v", step.cmd.Deps, len(inputs), time.Since(start), err)
+		clog.Infof(ctx, "%s-deps base=%d deps=%d %s: %v", step.cmd.Deps, len(stepInputs), len(depsIns), time.Since(start), err)
 		if err != nil {
 			return err
 		}
@@ -171,12 +171,43 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 		}
 
 		if log.V(2) {
-			clog.Infof(ctx, "inputs: %q", inputs)
+			clog.Infof(ctx, "inputs: %q+%q", stepInputs, depsIns)
 		}
-		step.cmd.SetInputs(inputs)
+		// Don't materialize the merged input list here. depsCmd is
+		// called once per deps action; consumers (Flush, inputTree,
+		// metrics) walk a seq directly. Dedup happens lazily on first
+		// walk.
+		step.cmd.SetInputsSeq(dedupConcatSeq(stepInputs, depsIns))
 		// DepsCmd should set Pure=true or false.
 	}
 	return nil
+}
+
+// dedupConcatSeq returns a producer that yields all values from the
+// given slices in order, suppressing duplicates. The dedup map is
+// allocated each walk (cheap relative to materializing a flat slice
+// per step), so the producer can be re-evaluated.
+func dedupConcatSeq(slicesIn ...[]string) func() iter.Seq[string] {
+	return func() iter.Seq[string] {
+		return func(yield func(string) bool) {
+			n := 0
+			for _, s := range slicesIn {
+				n += len(s)
+			}
+			seen := make(map[string]bool, n)
+			for _, s := range slicesIn {
+				for _, p := range s {
+					if p == "" || seen[p] {
+						continue
+					}
+					seen[p] = true
+					if !yield(p) {
+						return
+					}
+				}
+			}
+		}
+	}
 }
 
 func depsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error) {

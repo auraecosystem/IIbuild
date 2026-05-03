@@ -1131,17 +1131,19 @@ func isCanceled(ctx context.Context, err error) bool {
 // deduplicates filenames with different cases, e.g. "Windows.h" vs "windows.h".
 // TODO(b/275452106): support Mac worker
 func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
-	cmd.MaterializeInputs()
-	// need to dedup input with different case in intermediate dir on win and mac?
+	// On case-sensitive workers the existing input seq (from depsCmd
+	// or stepInputsSeq) already dedups exactly-equal entries, so
+	// there's nothing to do. Skipping avoids forcing materialization.
 	caseInsensitive := cmd.Platform["OSFamily"] == "Windows"
+	if !caseInsensitive {
+		return
+	}
+	cmd.MaterializeInputs()
 	m := make(map[string]string, len(cmd.Inputs))
 	lenBefore := len(cmd.Inputs)
 	inputs := cmd.Inputs[:0]
 	for _, input := range cmd.Inputs {
-		key := input
-		if caseInsensitive {
-			key = strings.ToLower(input)
-		}
+		key := strings.ToLower(input)
 		if s, found := m[key]; found {
 			if log.V(1) {
 				clog.Infof(ctx, "dedup input %s (%s)", input, s)

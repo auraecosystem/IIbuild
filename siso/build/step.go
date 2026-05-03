@@ -591,11 +591,11 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		cmd.Platform["dockerRuntime"] = "runsc"
 	}
 	cmd.InitOutputs()
-	// Defer inputs materialization to first read. Many steps never
-	// call AllInputs/InputsLen (e.g. fast remote-cache hits with the
-	// sandbox disabled), so this avoids per-step allocation of a
-	// potentially large declared-input slice.
-	cmd.SetInputsFn(func() []string { return stepInputs(ctx, stepDef) })
+	// Defer inputs materialization. Most consumers walk the seq once
+	// (e.g. hashFS.FlushSeq, inputTree, metrics) and never need a flat
+	// slice; this avoids per-step allocation of a potentially large
+	// declared-input slice.
+	cmd.SetInputsSeq(func() iter.Seq[string] { return stepInputsSeq(ctx, stepDef) })
 
 	if experiments.Enabled("oom-score-adj", "Set oom_score_adj=1000 on local exec") {
 		score := 1000 // OOM_SCORE_ADJ_MAX. likely to be killed by OOM
@@ -629,29 +629,36 @@ func execTimeout(ctx context.Context, d string) time.Duration {
 	return dur
 }
 
-func stepInputs(ctx context.Context, stepDef StepDef) []string {
-	seen := make(map[string]bool)
-	var inputs []string
-	for in := range stepDef.InputsIter(ctx) {
-		if seen[in] {
-			continue
+// stepInputsSeq returns a seq over the step's declared inputs (direct
+// edge inputs + phony expansion + DepInputs from .siso_deps), with
+// duplicates removed. The dedup map is allocated lazily on each walk;
+// most consumers walk the seq at most once or twice per step lifetime.
+func stepInputsSeq(ctx context.Context, stepDef StepDef) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		seen := make(map[string]bool)
+		for in := range stepDef.InputsIter(ctx) {
+			if seen[in] {
+				continue
+			}
+			seen[in] = true
+			if !yield(in) {
+				return
+			}
 		}
-		seen[in] = true
-		inputs = append(inputs, in)
-	}
-	depsIter, err := stepDef.DepInputs(ctx)
-	if err != nil {
-		return inputs
-	}
-	depsIter(func(in string) bool {
-		if seen[in] {
-			return true
+		depsIter, err := stepDef.DepInputs(ctx)
+		if err != nil {
+			return
 		}
-		seen[in] = true
-		inputs = append(inputs, in)
-		return true
-	})
-	return inputs
+		for in := range depsIter {
+			if seen[in] {
+				continue
+			}
+			seen[in] = true
+			if !yield(in) {
+				return
+			}
+		}
+	}
 }
 
 func stepDescription(stepDef StepDef) string {

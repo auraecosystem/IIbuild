@@ -39,19 +39,25 @@ const (
 )
 
 // packCmd packs cmd into Starlark struct.
+//
+// cmd.inputs is exposed as a lazyInputs sequence backed by cmd.IterInputs
+// rather than an eagerly-materialized starlark.List. This avoids the
+// per-step Go-side []string and []starlark.Value of just the declared input
+// list, which dominated peak heap on large concurrent builds. Handlers that
+// do `cmd.inputs + extras` produce a single right-sized *List from a single
+// pass over the seq; handlers that do `cmd.inputs[i]` materialize on demand.
 func packCmd(cmd *execute.Cmd, expandedInputs func() []string) (*starlarkstruct.Struct, error) {
 	envs, err := packEnvmap(cmd.Env)
 	if err != nil {
 		return nil, err
 	}
-	cmd.MaterializeInputs()
 	return starlarkstruct.FromStringDict(starlark.String("cmd"), map[string]starlark.Value{
 		cmdFieldArgs:          packTuple(cmd.Args),
 		cmdFieldEnvs:          envs,
 		cmdFieldDir:           starlark.String(cmd.WorkDir),
 		cmdFieldWorkspaceRoot: starlark.String(cmd.WorkspaceRoot),
 		cmdFieldDeps:          starlark.String(cmd.Deps),
-		cmdFieldInputs:        packList(cmd.Inputs),
+		cmdFieldInputs:        newLazyInputs(cmd.IterInputs),
 		cmdFieldToolInputs:    packList(cmd.ToolInputs),
 		cmdFieldExpandedInputs: starlark.NewBuiltin(cmdFieldExpandedInputs, func(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 			log.V(1).Infof("cmd.expanded_inputs")

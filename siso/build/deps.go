@@ -86,6 +86,7 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 		}
 	}
 
+	step.cmd.MaterializeInputs()
 	oldlen := len(step.cmd.Inputs)
 	expanded := step.def.ExpandedInputs(ctx)
 	inputs := make([]string, 0, oldlen+len(expanded))
@@ -124,8 +125,7 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 		inputs = append(inputs, in)
 	}
 	clog.Infof(ctx, "deps expands %d -> %d", len(step.cmd.Inputs), len(inputs))
-	step.cmd.Inputs = make([]string, len(inputs))
-	copy(step.cmd.Inputs, inputs)
+	step.cmd.SetInputs(slices.Clone(inputs))
 }
 
 // depsFixCmd checks the purity of the command by checking step inputs and deps.
@@ -162,14 +162,9 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 		// declared inputs in the ninja build graph. Scandeps
 		// should only prune the input set, never discover new files.
 		if experiments.Enabled("strict-deps", "strict deps validation enabled") && len(depsIns) > 0 {
-			allInputs := step.def.Inputs(ctx)
-			inputSet := make(map[string]bool, len(allInputs))
-			for _, in := range allInputs {
-				inputSet[in] = true
-			}
 			var undeclared []string
 			for _, dep := range depsIns {
-				if !isInputDeclared(dep, inputSet, allInputs) {
+				if !step.def.IsDeclaredInput(ctx, dep) {
 					undeclared = append(undeclared, dep)
 				}
 			}
@@ -186,7 +181,7 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 		if log.V(2) {
 			clog.Infof(ctx, "inputs: %q", inputs)
 		}
-		step.cmd.Inputs = inputs
+		step.cmd.SetInputs(inputs)
 		// DepsCmd should set Pure=true or false.
 	}
 	return nil
@@ -232,22 +227,6 @@ func checkDepsExist(ctx context.Context, b *Builder, depsIns []string) error {
 	return nil
 }
 
-// isInputDeclared checks if dep is directly listed in inputSet or falls
-// under a directory that is listed in allInputs. The directory prefix check
-// handles sysroot/SDK/framework headers that are provided at the directory
-// level rather than as individual file inputs.
-func isInputDeclared(dep string, inputSet map[string]bool, allInputs []string) bool {
-	if inputSet[dep] {
-		return true
-	}
-	for _, in := range allInputs {
-		if strings.HasPrefix(dep, in+"/") {
-			return true
-		}
-	}
-	return false
-}
-
 func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
 	// need to write depfile on disk even if output_local_strategy skips downloading. b/355099718
 	err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, []string{step.cmd.Depfile})
@@ -283,19 +262,6 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 	}
 
 	strictDeps := experiments.Enabled("strict-deps", "")
-
-	// When strict-deps is enabled, build a set of all declared inputs
-	// to identify source files that are under known input directories
-	// (sysroot/SDK headers) and can be safely skipped.
-	var declaredInputs []string
-	var declaredInputSet map[string]bool
-	if strictDeps {
-		declaredInputs = step.def.Inputs(ctx)
-		declaredInputSet = make(map[string]bool, len(declaredInputs))
-		for _, in := range declaredInputs {
-			declaredInputSet[in] = true
-		}
-	}
 
 	var checkInputs []string
 	var unsandboxed []string
@@ -351,7 +317,7 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 			// declared. Skip files that are directly declared
 			// or under a declared input directory
 			// (sysroot/SDK headers).
-			if isInputDeclared(input, declaredInputSet, declaredInputs) {
+			if step.def.IsDeclaredInput(ctx, input) {
 				continue
 			}
 			// Source file not declared - fall through to checkInputs.

@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"iter"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -114,18 +115,24 @@ type Cmd struct {
 	// Inputs are input files of the cmd, relative to WorkspaceRoot.
 	// They may be overridden by deps inputs.
 	//
-	// Filled lazily on first read via inputsFn (set by SetInputsFn);
-	// callers that need slice access (range, len, slices.Clone, etc.)
-	// should call MaterializeInputs first or use the AllInputs /
-	// AllInputsContains / InputsLen accessors. Use SetInputs to
-	// replace the slice — direct field assignment is unsafe before
-	// the lazy materializer has fired because a later read would
-	// overwrite the new value with the lazy producer's result.
+	// Inputs is a materialized snapshot. The canonical source of
+	// declared inputs is inputsSeqFn (set via SetInputsSeq) when
+	// non-nil; otherwise inputsFn (set via SetInputsFn) when non-nil;
+	// otherwise the slice itself. Callers should prefer IterInputs /
+	// InputsLen / InputsContains over reading the slice directly to
+	// avoid forcing materialization. SetInputs replaces the slice and
+	// clears any pending lazy producer.
 	//
 	// A Cmd is owned by a single goroutine (with Clone forcing
 	// materialization before fan-out), so the lazy producer needs no
 	// synchronization.
 	Inputs []string
+
+	// inputsSeqFn, when non-nil, is the canonical source of declared
+	// inputs and is re-evaluated on each IterInputs call.
+	// Materialization runs the seq once into Inputs, then clears the
+	// producer.
+	inputsSeqFn func() iter.Seq[string]
 
 	// inputsFn lazily produces the initial value of Inputs. Cleared
 	// after the first materialize/SetInputs call.
@@ -299,6 +306,7 @@ func (c *Cmd) Clone() *Cmd {
 	c.materializeInputs()
 	clone := *c // shallow copy of all fields
 	clone.inputsFn = nil
+	clone.inputsSeqFn = nil
 	// Reset mutable state so the clone is independent.
 	clone.preOutputEntries = nil
 	clone.stdoutBuffer = nil
@@ -315,17 +323,28 @@ func (c *Cmd) Clone() *Cmd {
 	return &clone
 }
 
-// SetInputsFn registers a producer for c.Inputs that runs the first time
-// any reader (AllInputs, AllInputsContains, InputsLen, MaterializeInputs)
-// materializes the slice.
+// SetInputsFn registers a slice producer for c.Inputs that runs the
+// first time a reader materializes the slice.
 func (c *Cmd) SetInputsFn(fn func() []string) {
+	c.inputsSeqFn = nil
 	c.inputsFn = fn
 }
 
-// MaterializeInputs runs c.inputsFn once and assigns its result to
-// c.Inputs. After the first call, inputsFn is cleared. Call sites that
-// need to read c.Inputs as a slice (range, len, indexing, slices.Clone,
-// etc.) should call this first to ensure lazy population has run.
+// SetInputsSeq registers a seq producer for c.Inputs. The producer is
+// re-evaluated on each IterInputs / InputsLen / InputsContains call (so
+// it should be cheap; e.g. compose existing iterators rather than
+// rebuilding a slice). The seq is only materialized into c.Inputs when
+// MaterializeInputs (or a slice-only accessor like AllInputs) runs.
+func (c *Cmd) SetInputsSeq(fn func() iter.Seq[string]) {
+	c.inputsSeqFn = fn
+	c.inputsFn = nil
+	c.Inputs = nil
+}
+
+// MaterializeInputs runs the registered producer (seq or slice) once
+// and assigns its result to c.Inputs. After the first call, both
+// producers are cleared. Call sites that need to read c.Inputs as a
+// slice should call this first to ensure lazy population has run.
 func (c *Cmd) MaterializeInputs() {
 	c.materializeInputs()
 }
@@ -335,11 +354,18 @@ func (c *Cmd) MaterializeInputs() {
 // preference to direct field assignment when c.Inputs may not have been
 // materialized yet (i.e. nothing has read it since newCmd).
 func (c *Cmd) SetInputs(inputs []string) {
+	c.inputsSeqFn = nil
 	c.inputsFn = nil
 	c.Inputs = inputs
 }
 
 func (c *Cmd) materializeInputs() {
+	if c.inputsSeqFn != nil {
+		fn := c.inputsSeqFn
+		c.inputsSeqFn = nil
+		c.Inputs = slices.Collect(fn())
+		return
+	}
 	if c.inputsFn == nil {
 		return
 	}
@@ -348,10 +374,47 @@ func (c *Cmd) materializeInputs() {
 	c.Inputs = fn()
 }
 
-// InputsLen returns len(c.Inputs), forcing lazy materialization first.
+// IterInputs returns a seq over current declared inputs. If a seq
+// producer was registered via SetInputsSeq, it is re-evaluated each
+// call (the producer is expected to be cheap — typically a composition
+// of existing iterators). Otherwise the slice (after materializing the
+// slice producer if any) is yielded.
+func (c *Cmd) IterInputs() iter.Seq[string] {
+	if c.inputsSeqFn != nil {
+		return c.inputsSeqFn()
+	}
+	c.materializeInputs()
+	return slices.Values(c.Inputs)
+}
+
+// InputsLen returns the number of declared inputs. When a seq producer
+// is active it walks the seq (no slice materialization); otherwise it
+// returns len(c.Inputs) after materializing the slice producer.
 func (c *Cmd) InputsLen() int {
+	if c.inputsSeqFn != nil {
+		n := 0
+		for range c.inputsSeqFn() {
+			n++
+		}
+		return n
+	}
 	c.materializeInputs()
 	return len(c.Inputs)
+}
+
+// InputsContains reports whether p is a declared input. Short-circuits
+// on hit; when a seq producer is active no slice is materialized.
+func (c *Cmd) InputsContains(p string) bool {
+	if c.inputsSeqFn != nil {
+		for in := range c.inputsSeqFn() {
+			if in == p {
+				return true
+			}
+		}
+		return false
+	}
+	c.materializeInputs()
+	return slices.Contains(c.Inputs, p)
 }
 
 // String returns an ID of the cmd.
@@ -369,7 +432,8 @@ func (c *Cmd) InitOutputs() {
 	}
 }
 
-// AllInputs returns all inputs of the cmd.
+// AllInputs returns all inputs of the cmd as a slice (declared inputs
+// plus RSPFile, if any). Forces materialization.
 func (c *Cmd) AllInputs() []string {
 	c.materializeInputs()
 	if c.RSPFile == "" {
@@ -381,13 +445,14 @@ func (c *Cmd) AllInputs() []string {
 	return inputs
 }
 
-// AllInputsContains reports whether p is in c.Inputs.
-//
-// Intended for membership checks (e.g. sandbox validation) that should
-// not force allocation of a separate flat slice.
+// AllInputsContains reports whether p is a declared input or the
+// RSPFile. Intended for membership checks (e.g. sandbox validation)
+// that should not force allocation of a separate flat slice.
 func (c *Cmd) AllInputsContains(p string) bool {
-	c.materializeInputs()
-	return slices.Contains(c.Inputs, p)
+	if c.RSPFile != "" && p == c.RSPFile {
+		return true
+	}
+	return c.InputsContains(p)
 }
 
 // AllOutputs returns all outputs of the cmd.
@@ -580,25 +645,45 @@ func (c *Cmd) Digest(ctx context.Context, ds *digest.Store) (actionDigest digest
 
 // inputTree returns Merkle tree entries for the cmd.
 func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
-	inputs := c.AllInputs()
+	// Build a re-iterable seq that yields declared inputs plus the
+	// rspfile (if any). Avoids materializing a flat slice via
+	// AllInputs.
+	allInputsSeq := func(yield func(string) bool) {
+		for in := range c.IterInputs() {
+			if !yield(in) {
+				return
+			}
+		}
+		if c.RSPFile != "" {
+			yield(c.RSPFile)
+		}
+	}
 	if log.V(1) {
-		clog.Infof(ctx, "tree @%s %s", c.WorkspaceRoot, inputs)
+		clog.Infof(ctx, "tree @%s", c.WorkspaceRoot)
 	}
 	var rootEnts []merkletree.Entry
+	// Seq of inputs to feed to HashFS.EntriesSeq below — replaced when
+	// chroot/system-input filtering partitions the input set.
+	var inputsSeq iter.Seq[string] = allInputsSeq
 	switch {
 	case c.RemoteChroot():
 		// allow absolute path for inputs when remote chroot.
-		var rootInputs, newInputs []string
-		for _, input := range inputs {
+		// Partition once into rootInputs (non-local) and a captured
+		// localInputs slice. Partitioning beats two seq walks because
+		// the same dedup map is built each walk and the chroot path is
+		// rare enough that paying for one materialization per call is
+		// fine.
+		var rootInputs, localInputs []string
+		for input := range allInputsSeq {
 			if !filepath.IsLocal(input) {
 				if filepath.IsAbs(input) {
 					rootInputs = append(rootInputs, input)
-					continue
+				} else {
+					rootInputs = append(rootInputs, filepath.ToSlash(filepath.Join(c.WorkspaceRoot, input)))
 				}
-				rootInputs = append(rootInputs, filepath.ToSlash(filepath.Join(c.WorkspaceRoot, input)))
 				continue
 			}
-			newInputs = append(newInputs, input)
+			localInputs = append(localInputs, input)
 		}
 		if len(rootInputs) > 0 {
 			var err error
@@ -609,21 +694,26 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 			}
 			clog.Infof(ctx, "external inputs %d -> %d", len(rootInputs), len(rootEnts))
 		}
-		inputs = newInputs
+		inputsSeq = slices.Values(localInputs)
 
 	case c.UseSystemInput:
-		var newInputs []string
-		for _, input := range inputs {
-			if !filepath.IsLocal(input) {
-				continue
+		// Filter non-local inputs out. UseSystemInput is on for a
+		// large fraction of remote builds, so do this as a streaming
+		// filter (no per-step slice) and skip the legacy log line that
+		// required pre-counting.
+		inputsSeq = func(yield func(string) bool) {
+			for input := range allInputsSeq {
+				if !filepath.IsLocal(input) {
+					continue
+				}
+				if !yield(input) {
+					return
+				}
 			}
-			newInputs = append(newInputs, input)
 		}
-		clog.Infof(ctx, "drop %d system inputs -> %d", len(inputs)-len(newInputs), len(newInputs))
-		inputs = newInputs
 	}
 
-	ents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, inputs)
+	ents, err := c.HashFS.EntriesSeq(ctx, c.WorkspaceRoot, inputsSeq)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get entries for inputs in %s: %w", c.WorkspaceRoot, err)
 	}

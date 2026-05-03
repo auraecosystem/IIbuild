@@ -1339,13 +1339,12 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 	// any label is present. For the common case (no labels), cmd.Inputs is
 	// left as a lazy seq so the materialization can happen later (or never,
 	// for paths like depsCmd that re-wrap with dedupConcatSeq).
-	var hasLabel bool
-	for in := range cmd.IterInputs() {
-		if strings.Contains(in, ":") {
-			hasLabel = true
-			break
-		}
-	}
+	//
+	// When the seq producer is still active we use s.InputsIter directly
+	// instead of cmd.IterInputs so we bypass stepInputsSeq's per-walk
+	// dedup-map allocation - the label scan only needs to spot ':' and
+	// doesn't care about duplicates.
+	hasLabel := s.scanForLabel(ctx, cmd)
 	if hasLabel {
 		cmd.MaterializeInputs()
 		cmd.SetInputs(s.expandLabels(ctx, cmd.Inputs))
@@ -1353,13 +1352,42 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 
 	// Add executables to REProxyConfig.ToolchainInputs to send Linux executables from Windows.
 	if runtime.GOOS == "windows" && cmd.REProxyConfig != nil {
-		for in := range cmd.IterInputs() {
+		// Same dedup-bypass rationale as above: walking executables[in]
+		// tolerates duplicates because the executables map dedups on key.
+		for in := range s.scanInputs(ctx, cmd) {
 			if _, ok := s.globals.executables[in]; ok {
 				cmd.REProxyConfig.ToolchainInputs = append(cmd.REProxyConfig.ToolchainInputs, in)
 			}
 		}
 	}
 	return nil
+}
+
+// scanForLabel reports whether any current declared input contains a ':',
+// using the cheapest source available: the materialized cmd.Inputs slice if
+// the handler already replaced inputs (e.g. via actions.fix), otherwise the
+// raw stepDef.InputsIter that bypasses stepInputsSeq's per-walk dedup map.
+// Short-circuits on the first label.
+func (s *StepDef) scanForLabel(ctx context.Context, cmd *execute.Cmd) bool {
+	for in := range s.scanInputs(ctx, cmd) {
+		if strings.Contains(in, ":") {
+			return true
+		}
+	}
+	return false
+}
+
+// scanInputs returns a seq over current declared inputs suitable for
+// dedup-tolerant consumers (label scans, set-membership probes against an
+// already-deduped target map). When inputs are still lazy it streams the
+// raw, possibly-duplicated InputsIter; when inputs are materialized it
+// yields the slice directly. Either way the per-walk dedup map allocated
+// by stepInputsSeq is avoided.
+func (s *StepDef) scanInputs(ctx context.Context, cmd *execute.Cmd) iter.Seq[string] {
+	if cmd.HasLazyInputs() {
+		return s.InputsIter(ctx)
+	}
+	return slices.Values(cmd.Inputs)
 }
 
 // Outputs returns outputs of the step.

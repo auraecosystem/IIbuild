@@ -18,19 +18,17 @@ type ValidationResult struct {
 	UndeclaredInputs []string
 	// UndeclaredOutputs are files written that were not in declared outputs.
 	UndeclaredOutputs []string
-	// UnusedInputs are declared inputs that were never read.
-	UnusedInputs []string
 }
 
 // HasViolations returns true if any hard violations were found.
-// Unused inputs and undeclared outputs are informational warnings, not violations.
+// Undeclared outputs are informational warnings, not violations.
 func (r *ValidationResult) HasViolations() bool {
 	return len(r.UndeclaredInputs) > 0
 }
 
 // HasWarnings returns true if any informational warnings were found.
 func (r *ValidationResult) HasWarnings() bool {
-	return len(r.UndeclaredOutputs) > 0 || len(r.UnusedInputs) > 0
+	return len(r.UndeclaredOutputs) > 0
 }
 
 // Error returns a formatted message for all violations and warnings.
@@ -50,12 +48,6 @@ func (r *ValidationResult) Error() string {
 		fmt.Fprintf(&b, "  undeclared outputs (written but not in outputs):\n")
 		for _, f := range r.UndeclaredOutputs {
 			fmt.Fprintf(&b, "    + %s\n", f)
-		}
-	}
-	if len(r.UnusedInputs) > 0 {
-		fmt.Fprintf(&b, "  unused inputs (declared but never read):\n")
-		for _, f := range r.UnusedInputs {
-			fmt.Fprintf(&b, "    - %s\n", f)
 		}
 	}
 	return b.String()
@@ -90,14 +82,16 @@ func shouldIgnore(path string, ignoreRE *regexp.Regexp) bool {
 // Parameters:
 //   - observedReads: files opened during execution (from AccessRecorder),
 //     workspace-relative
-//   - declaredInputs: inputs declared by the build step, workspace-relative
+//   - isDeclaredInput: predicate reporting whether a workspace-relative
+//     path is a declared input of the action (including coverage by a
+//     declared directory prefix)
 //   - writtenFiles: files found in overlayfs upper dir, relative to out dir
 //   - declaredOutputs: outputs declared by the build step, workspace-relative
 //   - outDir: the output directory prefix (workspace-relative)
 //   - ignorePattern: optional regex for paths to ignore
 func Validate(
 	observedReads []string,
-	declaredInputs []string,
+	isDeclaredInput func(p string) bool,
 	writtenFiles []string,
 	declaredOutputs []string,
 	outDir string,
@@ -115,22 +109,6 @@ func Validate(
 
 	result := &ValidationResult{}
 
-	// Build set of declared inputs for O(1) lookup.
-	// Some declared inputs are directories (e.g. sysroot, toolchain
-	// filegroups). Collect those as prefixes so that files under
-	// them are considered declared.
-	declaredInputSet := make(map[string]bool, len(declaredInputs))
-	var declaredInputPrefixes []string
-	for _, p := range declaredInputs {
-		declaredInputSet[p] = true
-		// Heuristic: entries without a '.' in the last path
-		// component are likely directories. Also treat "." itself
-		// as a prefix (current directory).
-		if p == "." || !strings.Contains(p[strings.LastIndex(p, "/")+1:], ".") {
-			declaredInputPrefixes = append(declaredInputPrefixes, p+"/")
-		}
-	}
-
 	// Build set of declared outputs for O(1) lookup.
 	declaredOutputSet := make(map[string]bool, len(declaredOutputs))
 	for _, p := range declaredOutputs {
@@ -138,26 +116,17 @@ func Validate(
 	}
 
 	// Check observed reads against declared inputs.
-	readSet := make(map[string]bool, len(observedReads))
 	for _, path := range observedReads {
-		readSet[path] = true
 		if shouldIgnore(path, ignoreRE) {
 			continue
 		}
-		if declaredInputSet[path] || declaredOutputSet[path] {
+		if declaredOutputSet[path] {
 			continue
 		}
-		// Check if the path falls under a declared directory prefix.
-		covered := false
-		for _, prefix := range declaredInputPrefixes {
-			if strings.HasPrefix(path, prefix) {
-				covered = true
-				break
-			}
+		if isDeclaredInput(path) {
+			continue
 		}
-		if !covered {
-			result.UndeclaredInputs = append(result.UndeclaredInputs, path)
-		}
+		result.UndeclaredInputs = append(result.UndeclaredInputs, path)
 	}
 
 	// Check written files against declared outputs.
@@ -176,18 +145,7 @@ func Validate(
 		}
 	}
 
-	// Check declared inputs that were never read (unused).
-	for _, path := range declaredInputs {
-		if shouldIgnore(path, ignoreRE) {
-			continue
-		}
-		if !readSet[path] {
-			result.UnusedInputs = append(result.UnusedInputs, path)
-		}
-	}
-
 	sort.Strings(result.UndeclaredInputs)
 	sort.Strings(result.UndeclaredOutputs)
-	sort.Strings(result.UnusedInputs)
 	return result
 }

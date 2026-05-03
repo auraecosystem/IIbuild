@@ -877,6 +877,13 @@ func (s StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []string) []
 }
 
 // expandLabels expands labels in given inputs.
+//
+// Callers must pass an already-deduped slice; the only consumer is the
+// post-Handle path in StepDef.Handle, where cmd.Inputs is either the
+// materialized output of stepInputsSeq/dedupConcatSeq (both dedup) or the
+// uniqueList result set by actions.fix. When no labels are present, the
+// input is returned unchanged. When labels are present, expansion runs and
+// dedup is enforced via a local seen map for the newly added paths.
 func (s *StepDef) expandLabels(ctx context.Context, inputs []string) []string {
 	ctx, span := trace.NewSpan(ctx, "stepdef-expand-labels")
 	defer span.Close(nil)
@@ -892,7 +899,7 @@ func (s *StepDef) expandLabels(ctx context.Context, inputs []string) []string {
 		}
 	}
 	if !hasLabel {
-		return uniqueFiles(inputs)
+		return inputs
 	}
 	p := s.globals.path
 	seen := make(map[string]bool)

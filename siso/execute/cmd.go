@@ -113,7 +113,23 @@ type Cmd struct {
 
 	// Inputs are input files of the cmd, relative to WorkspaceRoot.
 	// They may be overridden by deps inputs.
+	//
+	// Filled lazily on first read via inputsFn (set by SetInputsFn);
+	// callers that need slice access (range, len, slices.Clone, etc.)
+	// should call MaterializeInputs first or use the AllInputs /
+	// AllInputsContains / InputsLen accessors. Use SetInputs to
+	// replace the slice — direct field assignment is unsafe before
+	// the lazy materializer has fired because a later read would
+	// overwrite the new value with the lazy producer's result.
+	//
+	// A Cmd is owned by a single goroutine (with Clone forcing
+	// materialization before fan-out), so the lazy producer needs no
+	// synchronization.
 	Inputs []string
+
+	// inputsFn lazily produces the initial value of Inputs. Cleared
+	// after the first materialize/SetInputs call.
+	inputsFn func() []string
 
 	// ToolInputs are tool input files of the cmd, relative to WorkspaceRoot.
 	// They are specified by the siso config, not overridden by deps.
@@ -277,7 +293,12 @@ type Cmd struct {
 // stdout/stderr buffers, output entries) is freshly initialized so the
 // two racers don't interfere with each other.
 func (c *Cmd) Clone() *Cmd {
+	// Force materialization on the source before copying so both
+	// racers observe the same Inputs slice without contending on the
+	// lazy producer.
+	c.materializeInputs()
 	clone := *c // shallow copy of all fields
+	clone.inputsFn = nil
 	// Reset mutable state so the clone is independent.
 	clone.preOutputEntries = nil
 	clone.stdoutBuffer = nil
@@ -292,6 +313,45 @@ func (c *Cmd) Clone() *Cmd {
 	// Re-initialize outfiles map from the shared Outputs slice.
 	clone.InitOutputs()
 	return &clone
+}
+
+// SetInputsFn registers a producer for c.Inputs that runs the first time
+// any reader (AllInputs, AllInputsContains, InputsLen, MaterializeInputs)
+// materializes the slice.
+func (c *Cmd) SetInputsFn(fn func() []string) {
+	c.inputsFn = fn
+}
+
+// MaterializeInputs runs c.inputsFn once and assigns its result to
+// c.Inputs. After the first call, inputsFn is cleared. Call sites that
+// need to read c.Inputs as a slice (range, len, indexing, slices.Clone,
+// etc.) should call this first to ensure lazy population has run.
+func (c *Cmd) MaterializeInputs() {
+	c.materializeInputs()
+}
+
+// SetInputs replaces c.Inputs with the given slice and prevents any
+// pending lazy materializer from later overwriting it. Use this in
+// preference to direct field assignment when c.Inputs may not have been
+// materialized yet (i.e. nothing has read it since newCmd).
+func (c *Cmd) SetInputs(inputs []string) {
+	c.inputsFn = nil
+	c.Inputs = inputs
+}
+
+func (c *Cmd) materializeInputs() {
+	if c.inputsFn == nil {
+		return
+	}
+	fn := c.inputsFn
+	c.inputsFn = nil
+	c.Inputs = fn()
+}
+
+// InputsLen returns len(c.Inputs), forcing lazy materialization first.
+func (c *Cmd) InputsLen() int {
+	c.materializeInputs()
+	return len(c.Inputs)
 }
 
 // String returns an ID of the cmd.
@@ -311,6 +371,7 @@ func (c *Cmd) InitOutputs() {
 
 // AllInputs returns all inputs of the cmd.
 func (c *Cmd) AllInputs() []string {
+	c.materializeInputs()
 	if c.RSPFile == "" {
 		return c.Inputs
 	}
@@ -318,6 +379,15 @@ func (c *Cmd) AllInputs() []string {
 	copy(inputs, c.Inputs)
 	inputs[len(inputs)-1] = c.RSPFile
 	return inputs
+}
+
+// AllInputsContains reports whether p is in c.Inputs.
+//
+// Intended for membership checks (e.g. sandbox validation) that should
+// not force allocation of a separate flat slice.
+func (c *Cmd) AllInputsContains(p string) bool {
+	c.materializeInputs()
+	return slices.Contains(c.Inputs, p)
 }
 
 // AllOutputs returns all outputs of the cmd.

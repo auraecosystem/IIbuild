@@ -1094,6 +1094,7 @@ func isCanceled(ctx context.Context, err error) bool {
 // deduplicates filenames with different cases, e.g. "Windows.h" vs "windows.h".
 // TODO(b/275452106): support Mac worker
 func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
+	cmd.MaterializeInputs()
 	// need to dedup input with different case in intermediate dir on win and mac?
 	caseInsensitive := cmd.Platform["OSFamily"] == "Windows"
 	m := make(map[string]string, len(cmd.Inputs))
@@ -1115,9 +1116,9 @@ func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 	}
 	lenAfter := len(inputs)
 	if lenBefore != lenAfter {
-		cmd.Inputs = slices.Clone(inputs)
+		cmd.SetInputs(slices.Clone(inputs))
 	} else {
-		cmd.Inputs = inputs
+		cmd.SetInputs(inputs)
 	}
 }
 

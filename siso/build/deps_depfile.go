@@ -7,6 +7,7 @@ package build
 import (
 	"context"
 	"fmt"
+	"slices"
 
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
@@ -42,6 +43,5 @@ func (depsDepfile) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]
 func (depsDepfile) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]string, error) {
 	clog.Infof(ctx, "deps= depfile=%s. no pure, no remote", step.cmd.Depfile)
 	step.cmd.Pure = false
-	step.cmd.MaterializeInputs()
-	return step.cmd.Inputs, nil
+	return slices.Collect(step.cmd.IterInputs()), nil
 }

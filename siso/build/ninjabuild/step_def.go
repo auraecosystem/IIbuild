@@ -369,45 +369,185 @@ func edgeSolibs(edge *ninjautil.Edge) iter.Seq[string] {
 }
 
 // Inputs returns inputs of the step.
+//
+// It is a thin shim over InputsIter that materializes and dedups the
+// iterator's output. Prefer InputsIter or IsDeclaredInput at call sites
+// that don't need a flat slice.
 func (s *StepDef) Inputs(ctx context.Context) []string {
 	ctx, span := trace.NewSpan(ctx, "stepdef-inputs")
 	defer span.Close(nil)
 
 	seen := make(map[string]bool)
 	var targets []string
-	globals := s.globals
-	for _, in := range s.edge.Inputs() {
-		p := globals.targetPath(in)
-		if seen[p] {
-			continue
-		}
-		seen[p] = true
-		targets = append(targets, p)
-		// Also resolve phony edges to their constituent files so
-		// that tool inputs (e.g. sysroot, compiler binaries
-		// declared via GN tool("cxx") { inputs }) are included
-		// in the step's declared inputs.
-		if inEdge, ok := in.InEdge(); ok && inEdge.IsPhony() {
-			targets = replacePhony(ctx, globals, seen, p, inEdge, s.rule.Debug, targets)
-		}
-	}
-	for p := range edgeSolibs(s.edge) {
-		if s.rule.Debug {
-			clog.Infof(ctx, "solib %s", p)
-		}
-		p := globals.path.MaybeFromRelative(ctx, p)
+	for p := range s.InputsIter(ctx) {
 		if seen[p] {
 			continue
 		}
 		seen[p] = true
 		targets = append(targets, p)
 	}
-	targets = fixInputs(ctx, s, targets, s.rule.ExcludeInputPatterns)
-	targets = append(targets, s.ToolInputs(ctx)...)
 	if s.rule.Debug {
 		clog.Infof(ctx, "targets=%q", targets)
 	}
-	return uniqueFiles(targets)
+	return targets
+}
+
+// InputsIter yields all inputs of the step, lazily walking phony chains.
+// The iterator covers direct edge inputs, recursively expanded phony
+// targets (via the cached phonyTargets), solibs, and ToolInputs.
+//
+// Yields may contain duplicates; consumers dedup as needed. Phony targets
+// that don't exist on disk and inputs matching the rule's
+// ExcludeInputPatterns are filtered before being yielded, except that
+// ToolInputs are not subject to ExcludeInputPatterns (preserving the
+// behavior of the eager Inputs() implementation).
+func (s *StepDef) InputsIter(ctx context.Context) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		keep := makeInputFilter(ctx, s)
+		globals := s.globals
+		for _, in := range s.edge.Inputs() {
+			p := globals.targetPath(in)
+			if keep(p) {
+				if !yield(p) {
+					return
+				}
+			}
+			inEdge, ok := in.InEdge()
+			if !ok || !inEdge.IsPhony() {
+				continue
+			}
+			// phonyTargets returns a shared, read-only slice cached
+			// per phony edge — no extra allocation.
+			for _, q := range phonyTargets(globals, inEdge) {
+				if keep(q) {
+					if s.rule.Debug {
+						clog.Infof(ctx, "input from ninja(phony): %s -> %s", p, q)
+					}
+					if !yield(q) {
+						return
+					}
+				}
+			}
+		}
+		for p := range edgeSolibs(s.edge) {
+			if s.rule.Debug {
+				clog.Infof(ctx, "solib %s", p)
+			}
+			p = globals.path.MaybeFromRelative(ctx, p)
+			if keep(p) {
+				if !yield(p) {
+					return
+				}
+			}
+		}
+		// ToolInputs are not subject to ExcludeInputPatterns.
+		for _, p := range s.ToolInputs(ctx) {
+			if !yield(p) {
+				return
+			}
+		}
+	}
+}
+
+// IsDeclaredInput reports whether p is a declared input of the step,
+// reachable via direct edge inputs, phony chains, ToolInputs, solibs,
+// or a declared directory prefix (i.e. some declared input q with
+// p == q+"/..."). Short-circuits on first match.
+func (s *StepDef) IsDeclaredInput(ctx context.Context, p string) bool {
+	matches := func(q string) bool {
+		if q == p {
+			return true
+		}
+		// Treat any declared input as a candidate directory prefix.
+		// Sysroot/SDK/framework directories are declared as bare
+		// paths; files under them satisfy "declared".
+		return strings.HasPrefix(p, q+"/")
+	}
+	keep := makeInputFilter(ctx, s)
+	globals := s.globals
+	for _, in := range s.edge.Inputs() {
+		q := globals.targetPath(in)
+		if keep(q) && matches(q) {
+			return true
+		}
+		inEdge, ok := in.InEdge()
+		if !ok || !inEdge.IsPhony() {
+			continue
+		}
+		for _, r := range phonyTargets(globals, inEdge) {
+			if keep(r) && matches(r) {
+				return true
+			}
+		}
+	}
+	for q := range edgeSolibs(s.edge) {
+		q = globals.path.MaybeFromRelative(ctx, q)
+		if keep(q) && matches(q) {
+			return true
+		}
+	}
+	return slices.ContainsFunc(s.ToolInputs(ctx), matches)
+}
+
+// makeInputFilter returns a per-element predicate that mirrors fixInputs.
+// It returns false for inputs that should be excluded (phony targets that
+// don't exist on disk, or names matching any ExcludeInputPatterns).
+func makeInputFilter(ctx context.Context, s *StepDef) func(string) bool {
+	excludes := s.rule.ExcludeInputPatterns
+	matchers := make([]func(string) bool, 0, len(excludes))
+	for _, e := range excludes {
+		var m func(in string) bool
+		if !strings.Contains(e, "/") {
+			if suffix, ok := strings.CutPrefix(e, "*"); ok {
+				if !strings.ContainsAny(suffix, `*?[\`) {
+					sfx := suffix
+					m = func(in string) bool {
+						return strings.HasSuffix(in, sfx)
+					}
+				}
+			}
+			if m == nil {
+				pat := e
+				m = func(in string) bool {
+					ok, _ := filepath.Match(pat, filepath.Base(in))
+					return ok
+				}
+			}
+		} else {
+			pat := e
+			m = func(in string) bool {
+				ok, _ := filepath.Match(pat, in)
+				return ok
+			}
+		}
+		matchers = append(matchers, m)
+	}
+	debug := s.rule.Debug
+	return func(in string) bool {
+		if s.globals.phony[in] {
+			_, err := s.globals.hashFS.Stat(ctx, s.globals.path.WorkspaceRoot, in)
+			if err != nil {
+				if errors.Is(err, fs.ErrNotExist) {
+					if log.V(1) {
+						clog.Infof(ctx, "input %s is phony", in)
+					}
+					return false
+				}
+				clog.Warningf(ctx, "input %s is phony: %v", in, err)
+				return false
+			}
+			clog.Infof(ctx, "input %s is phony, but exists", in)
+		}
+		for _, m := range matchers {
+			if m(in) {
+				if debug {
+					clog.Infof(ctx, "fix exclude %s", in)
+				}
+				return false
+			}
+		}
+		return true
+	}
 }
 
 // TriggerInputs returns inputs of the step that would trigger the step's action.
@@ -969,19 +1109,49 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
 	return inputs
 }
 
+// phonyTargets returns the deduplicated set of non-phony target paths
+// reachable from a phony edge by recursively expanding phony inputs.
+// The result is memoized per-edge on globals.phonyExpansion, so concurrent
+// steps that share a phony dependency (e.g. a toolchain phony pulling in
+// the entire sysroot) reuse the same slice instead of re-walking and
+// re-allocating it. The returned slice must be treated as read-only.
+func phonyTargets(globals *globals, edge *ninjautil.Edge) []string {
+	if v, ok := globals.phonyExpansion.Load(edge); ok {
+		return v.([]string)
+	}
+	seen := make(map[string]bool)
+	var out []string
+	var walk func(*ninjautil.Edge)
+	walk = func(e *ninjautil.Edge) {
+		// Use TriggerInputs (explicit + implicit) rather than Inputs so
+		// order-only deps don't get pulled into phony expansion. See
+		// ee6882bc ("siso: Enumerate phony inputs via TriggerInputs()").
+		for _, in := range e.TriggerInputs() {
+			p := globals.targetPath(in)
+			if seen[p] {
+				continue
+			}
+			seen[p] = true
+			if inEdge, ok := in.InEdge(); ok && inEdge.IsPhony() {
+				walk(inEdge)
+				continue
+			}
+			out = append(out, p)
+		}
+	}
+	walk(edge)
+	actual, _ := globals.phonyExpansion.LoadOrStore(edge, out)
+	return actual.([]string)
+}
+
 func replacePhony(ctx context.Context, globals *globals, seen map[string]bool, target string, edge *ninjautil.Edge, debug bool, inputs []string) []string {
-	for _, in := range edge.TriggerInputs() {
-		p := globals.targetPath(in)
+	for _, p := range phonyTargets(globals, edge) {
 		if seen[p] {
 			continue
 		}
 		seen[p] = true
 		if debug {
 			clog.Infof(ctx, "input from ninja(phony): %s -> %s", target, p)
-		}
-		if inEdge, ok := in.InEdge(); ok && inEdge.IsPhony() {
-			inputs = replacePhony(ctx, globals, seen, p, inEdge, debug, inputs)
-			continue
 		}
 		inputs = append(inputs, p)
 	}
@@ -1151,7 +1321,8 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 	}
 	// handler may use labels in inputs, so expand here.
 	// TODO(ukai): always need to expand labels here?
-	cmd.Inputs = s.expandLabels(ctx, cmd.Inputs)
+	cmd.MaterializeInputs()
+	cmd.SetInputs(s.expandLabels(ctx, cmd.Inputs))
 
 	// Add executables to REProxyConfig.ToolchainInputs to send Linux executables from Windows.
 	if runtime.GOOS == "windows" && cmd.REProxyConfig != nil {

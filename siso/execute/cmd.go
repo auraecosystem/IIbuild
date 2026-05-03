@@ -387,6 +387,15 @@ func (c *Cmd) IterInputs() iter.Seq[string] {
 	return slices.Values(c.Inputs)
 }
 
+// HasLazyInputs reports whether the canonical source of declared inputs is
+// still a lazy seq producer (set via SetInputsSeq) and has not yet been
+// materialized. Use this to choose between scanning a flat slice vs. asking
+// the StepDef for an undeduped raw iterator (skipping the per-walk dedup
+// map allocation that the seq producer pays).
+func (c *Cmd) HasLazyInputs() bool {
+	return c.inputsSeqFn != nil
+}
+
 // InputsLen returns the number of declared inputs. When a seq producer
 // is active it walks the seq (no slice materialization); otherwise it
 // returns len(c.Inputs) after materializing the slice producer.

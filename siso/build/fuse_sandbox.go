@@ -12,6 +12,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 	"time"
@@ -310,24 +311,25 @@ func resolveExecutable(name string) string {
 	return name
 }
 
-// appendRustInputs adds .rmeta files from the output directory as
-// declared inputs for Rust actions. rustc may read .rmeta files from
-// other toolchain output directories for cross-toolchain type
-// resolution (e.g. compiler_builtins in the default toolchain reading
-// .rmeta from clang_x64_for_rust_host_build_tools). These files are
-// not reachable via ninja graph edge walking and must be allowed
-// explicitly.
-func appendRustInputs(inputs []string, actionName, outDir string, observedReads []string) []string {
+// rustInputs returns .rmeta files from the output directory observed
+// during execution as additional allowed inputs for Rust actions. rustc
+// may read .rmeta files from other toolchain output directories for
+// cross-toolchain type resolution (e.g. compiler_builtins in the default
+// toolchain reading .rmeta from clang_x64_for_rust_host_build_tools).
+// These files are not reachable via ninja graph edge walking and must
+// be allowed explicitly.
+func rustInputs(actionName, outDir string, observedReads []string) []string {
 	if !strings.Contains(actionName, "rust") {
-		return inputs
+		return nil
 	}
 	outPrefix := outDir + "/"
+	var extras []string
 	for _, path := range observedReads {
 		if strings.HasSuffix(path, ".rmeta") && strings.HasPrefix(path, outPrefix) {
-			inputs = append(inputs, path)
+			extras = append(extras, path)
 		}
 	}
-	return inputs
+	return extras
 }
 
 func (f *fuseSandboxExecutor) Close() error {
@@ -345,25 +347,6 @@ func (f *fuseSandboxExecutor) logLocalExec(ctx context.Context, step *Step, dur 
 	if len(command) > 256 {
 		command = command[:256] + " ..."
 	}
-	// Merge both the build graph inputs and the Siso-augmented
-	// cmd.Inputs for validation. step.def.Inputs() has the ninja
-	// build graph inputs (including resolved phony targets like
-	// sysroot and compiler binaries from GN tool inputs).
-	// step.cmd.Inputs has additional inputs added by Siso's
-	// starlark config (e.g. toolchain filegroups for bindgen and
-	// rust steps). Using the union ensures both sources of truth
-	// are considered.
-	allInputs := step.def.Inputs(ctx)
-	allInputs = append(allInputs, step.cmd.Inputs...)
-	allInputs = append(allInputs, step.cmd.ToolInputs...)
-
-	// Include the response file (.rsp) if present. Ninja writes
-	// response files before running the command (for long command
-	// lines), but they aren't listed as explicit deps.
-	if step.cmd.RSPFile != "" {
-		allInputs = append(allInputs, step.cmd.RSPFile)
-	}
-
 	allOutputs := step.cmd.AllOutputs()
 	var output string
 	if len(allOutputs) > 0 {
@@ -378,15 +361,39 @@ func (f *fuseSandboxExecutor) logLocalExec(ctx context.Context, step *Step, dur 
 	// For Rust actions, rustc may read .rmeta files from other
 	// toolchain output directories (cross-toolchain type
 	// resolution). These files are not reachable via the ninja
-	// graph walk and must be allowed explicitly. We check observed
-	// reads for .rmeta files in the output directory.
-	allInputs = appendRustInputs(allInputs, step.cmd.ActionName, f.b.path.BaseDir, observedReads)
+	// graph walk and must be allowed explicitly.
+	rustExtras := rustInputs(step.cmd.ActionName, f.b.path.BaseDir, observedReads)
+
+	// Build a lazy declared-input predicate combining the ninja graph
+	// (step.def.IsDeclaredInput) with the Siso-augmented cmd.Inputs/
+	// ToolInputs/RSPFile (added by starlark config and not present in
+	// the graph). Avoids materializing a flat slice of all declared
+	// inputs per action — a major source of heap pressure on large
+	// builds.
+	isDecl := func(p string) bool {
+		if step.def.IsDeclaredInput(ctx, p) {
+			return true
+		}
+		if slices.Contains(step.cmd.ToolInputs, p) {
+			return true
+		}
+		if step.cmd.RSPFile != "" && p == step.cmd.RSPFile {
+			return true
+		}
+		if step.cmd.AllInputsContains(p) {
+			return true
+		}
+		if len(rustExtras) > 0 && slices.Contains(rustExtras, p) {
+			return true
+		}
+		return false
+	}
 
 	// Run validation.
 	ignorePattern := step.def.Binding("ignore_extra_input_pattern")
 	result := fusesandbox.Validate(
 		observedReads,
-		allInputs,
+		isDecl,
 		writtenFiles,
 		allOutputs,
 		f.b.path.BaseDir,
@@ -406,7 +413,6 @@ observed_reads: %d
 written_files: %d
 undeclared_inputs: %d
 undeclared_outputs: %d
-unused_inputs: %d
 `,
 		step, step.cmd.Pure, purity, step.cmd.Restat, dur,
 		step.cmd.ActionName, output,
@@ -414,8 +420,7 @@ unused_inputs: %d
 		len(observedReads),
 		len(writtenFiles),
 		len(result.UndeclaredInputs),
-		len(result.UndeclaredOutputs),
-		len(result.UnusedInputs))
+		len(result.UndeclaredOutputs))
 
 	if result.HasViolations() || result.HasWarnings() {
 		buf.WriteString(result.Error())

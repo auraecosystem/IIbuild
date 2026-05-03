@@ -345,7 +345,7 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 	}
 	if len(inputs) != len(step.cmd.Inputs) {
 		clog.Infof(ctx, "deps remove missing inputs %d -> %d", len(step.cmd.Inputs), len(inputs))
-		step.cmd.Inputs = inputs
+		step.cmd.SetInputs(inputs)
 	}
 	return err
 }

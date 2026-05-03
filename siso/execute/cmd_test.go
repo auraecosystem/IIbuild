@@ -100,6 +100,24 @@ func TestSetInputs_ClearsSeqProducer(t *testing.T) {
 	}
 }
 
+func TestSetInputsByHandler_SetsFlag(t *testing.T) {
+	cmd := &Cmd{}
+	if cmd.InputsSetByHandler() {
+		t.Errorf("fresh Cmd: InputsSetByHandler = true, want false")
+	}
+	cmd.SetInputs([]string{"a"})
+	if cmd.InputsSetByHandler() {
+		t.Errorf("after SetInputs: InputsSetByHandler = true, want false")
+	}
+	cmd.SetInputsByHandler([]string{"b"})
+	if !cmd.InputsSetByHandler() {
+		t.Errorf("after SetInputsByHandler: InputsSetByHandler = false, want true")
+	}
+	if got, want := cmd.Inputs, []string{"b"}; !slices.Equal(got, want) {
+		t.Errorf("Inputs = %v, want %v", got, want)
+	}
+}
+
 func TestSetInputsSeq_ClearsPriorState(t *testing.T) {
 	cmd := &Cmd{Inputs: []string{"old1", "old2"}}
 	cmd.SetInputsFn(func() []string { return []string{"fn1"} })

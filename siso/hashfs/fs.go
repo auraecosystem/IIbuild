@@ -13,6 +13,7 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
+	"iter"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -948,9 +949,15 @@ func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
 // It is currently used for deps=msvc only to workaround clang-cl issue.
 // https://github.com/llvm/llvm-project/issues/58726
 func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []string) []string {
-	availables := make([]string, 0, len(inputs))
-	needCheck := make([]string, 0, len(inputs))
-	for _, fname := range inputs {
+	return hfs.ForgetMissingsSeq(ctx, root, slices.Values(inputs))
+}
+
+// ForgetMissingsSeq is the seq-based variant of ForgetMissings: it
+// avoids requiring callers to materialize a flat input slice.
+func (hfs *HashFS) ForgetMissingsSeq(ctx context.Context, root string, inputs iter.Seq[string]) []string {
+	var availables []string
+	var needCheck []string
+	for fname := range inputs {
 		fi, err := hfs.Stat(ctx, root, fname)
 		if errors.Is(err, fs.ErrNotExist) {
 			// If it doesn't exist in hashfs,
@@ -994,8 +1001,13 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 
 // Availables returns valid inputs (i.e. exist in hashfs).
 func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []string) []string {
-	availables := make([]string, 0, len(inputs))
-	for _, fname := range inputs {
+	return hfs.AvailablesSeq(ctx, root, slices.Values(inputs))
+}
+
+// AvailablesSeq is the seq-based variant of Availables.
+func (hfs *HashFS) AvailablesSeq(ctx context.Context, root string, inputs iter.Seq[string]) []string {
+	var availables []string
+	for fname := range inputs {
 		if ctx.Err() != nil {
 			// Context canceled; return what we have so far
 			// rather than logging warnings for every
@@ -1073,14 +1085,27 @@ func (hfs *HashFS) resolveEscapingSymlink(ctx context.Context, root, fname strin
 // it won't return entries symlink escaped from root.
 // root can be an empty string "" when inputs are absolute paths.
 func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([]merkletree.Entry, error) {
+	return hfs.EntriesSeq(ctx, root, slices.Values(inputs))
+}
+
+// EntriesSeq is the seq-based variant of Entries: callers can supply a
+// re-iterable sequence and avoid materializing a flat input slice.
+// EntriesSeq walks the seq twice (once to resolve entries, once to
+// produce merkletree.Entry names), so the producer must be re-entrant.
+func (hfs *HashFS) EntriesSeq(ctx context.Context, root string, inputs iter.Seq[string]) ([]merkletree.Entry, error) {
 	ctx, span := trace.NewSpan(ctx, "fs-entries")
 	defer span.Close(nil)
 
-	ents, err := hfs.resolveInputEntries(ctx, root, inputs)
+	// Materialize once so resolveInputEntries and buildMerkletreeEntries
+	// observe the same names in the same order. The consumers below
+	// already index into a slice; doing it here keeps that contract
+	// while letting upstream callers stay slice-free.
+	names := slices.Collect(inputs)
+	ents, err := hfs.resolveInputEntries(ctx, root, names)
 	if err != nil {
 		return nil, err
 	}
-	return hfs.buildMerkletreeEntries(ctx, root, inputs, ents)
+	return hfs.buildMerkletreeEntries(ctx, root, names, ents)
 }
 
 // resolveInputEntries looks up or creates entries for each input,
@@ -1561,12 +1586,18 @@ func (hfs *HashFS) NeedFlush(ctx context.Context, workspaceRoot, fname string) b
 
 // Flush flushes cached information for files under workspaceRoot to local disk.
 func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []string) error {
+	return hfs.FlushSeq(ctx, workspaceRoot, slices.Values(files))
+}
+
+// FlushSeq is the seq-based variant of Flush: it avoids requiring
+// callers to materialize a flat input slice.
+func (hfs *HashFS) FlushSeq(ctx context.Context, workspaceRoot string, files iter.Seq[string]) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	ctx, span := trace.NewSpan(ctx, "flush")
 	defer span.Close(nil)
 	eg, ctx := errgroup.WithContext(ctx)
-	for _, file := range files {
+	for file := range files {
 		fname := makeFullpath(workspaceRoot, file)
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
 		if !ok {

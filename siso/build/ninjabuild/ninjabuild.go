@@ -14,6 +14,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"time"
 
@@ -66,6 +67,14 @@ type globals struct {
 	// executables are files that need to set executable bit on Linux worker.
 	// This field is used to upload Linux executables from Windows host.
 	executables map[string]bool
+
+	// phonyExpansion memoizes the deduplicated set of non-phony target
+	// paths reachable from a given phony edge. Without this, every step
+	// that depends on a phony chain (e.g. toolchain -> sysroot) re-walks
+	// and re-allocates the same expansion, blowing up heap when many
+	// steps init concurrently.
+	// Keyed by *ninjautil.Edge, value is []string.
+	phonyExpansion sync.Map
 }
 
 type gnTarget struct {

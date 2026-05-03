@@ -1353,21 +1353,20 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 	if cmd.HasActionResult() {
 		return nil
 	}
-	// Label resolution. The handler may have left labels in cmd.Inputs
-	// (e.g. it didn't call actions.fix and stepInputsSeq carries unresolved
-	// labels). Walk the seq once to detect; only materialize and expand if
-	// any label is present. For the common case (no labels), cmd.Inputs is
-	// left as a lazy seq so the materialization can happen later (or never,
-	// for paths like depsCmd that re-wrap with dedupConcatSeq).
-	//
-	// When the seq producer is still active we use s.InputsIter directly
-	// instead of cmd.IterInputs so we bypass stepInputsSeq's per-walk
-	// dedup-map allocation - the label scan only needs to spot ':' and
-	// doesn't care about duplicates.
-	hasLabel := s.scanForLabel(ctx, cmd)
-	if hasLabel {
-		cmd.MaterializeInputs()
-		cmd.SetInputs(s.expandLabels(ctx, cmd.Inputs))
+	// Label resolution. Labels (paths containing ':') can only enter
+	// cmd.Inputs via actions.fix(inputs=...); the original lazy
+	// stepInputsSeq yields only resolved paths from edge.Inputs / phony
+	// targets / solibs / pre-expanded ToolInputs / DepInputs. Skip the
+	// scan entirely when the handler didn't replace inputs - this is the
+	// common case (e.g. clang/cxx) and avoids a full lazy-seq walk
+	// (phony expansion + per-element keep filter) per step.
+	if cmd.InputsSetByHandler() {
+		// Walk once to detect; only materialize and expand if a label
+		// is actually present. The scan uses the materialized slice the
+		// handler set (a plain slice walk; HasLazyInputs is false here).
+		if s.scanForLabel(ctx, cmd) {
+			cmd.SetInputs(s.expandLabels(ctx, cmd.Inputs))
+		}
 	}
 
 	// Add executables to REProxyConfig.ToolchainInputs to send Linux executables from Windows.

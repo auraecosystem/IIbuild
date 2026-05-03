@@ -300,8 +300,7 @@ func (d *casDir) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrOu
 }
 
 // casFile is a virtual file node backed by a CAS blob. File contents are
-// served on demand by opening the CAS file and using splice for zero-copy
-// reads.
+// served on demand by opening the CAS file and reading via writev.
 type casFile struct {
 	fs.Inode
 	pool    *fdPool
@@ -423,6 +422,14 @@ func MountCASFS(mountpoint string) (*CASRoot, *fuse.Server, error) {
 			// which avoids round-trips from overlayfs checking for
 			// user.overlay.opaque on lower-layer directories.
 			DisableXAttrs: true,
+			// Disable the splice zero-copy optimization for FUSE reads.
+			// Each splice operation allocates two kernel pipe buffers
+			// (~1 MiB each); under heavy parallel reads the cumulative
+			// pipe memory exceeds the per-user soft limit
+			// (pipe-user-pages-soft, typically 64 MiB), causing
+			// "fcntl: operation not permitted" errors. The writev
+			// fallback is negligibly slower for a build system.
+			DisableSplice: true,
 			// Use 1 MiB buffers to reduce kernel-userspace round-trips
 			// for large file reads.
 			MaxWrite:     1 << 20,

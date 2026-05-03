@@ -138,6 +138,16 @@ type Cmd struct {
 	// after the first materialize/SetInputs call.
 	inputsFn func() []string
 
+	// inputsSetByHandler is true when a Starlark handler explicitly
+	// replaced declared inputs via actions.fix(inputs=...). Internal
+	// SetInputs callers (deps.go, exec_local.go, builder.go, lazyInputs
+	// back-fill, etc.) do not set this. The post-Handle label scan in
+	// StepDef.Handle uses this to skip work when the lazy stepInputsSeq
+	// is still the canonical source - that seq yields only resolved
+	// paths (edge.Inputs / phony targets / solibs / pre-expanded
+	// ToolInputs / DepInputs) and never label syntax.
+	inputsSetByHandler bool
+
 	// ToolInputs are tool input files of the cmd, relative to WorkspaceRoot.
 	// They are specified by the siso config, not overridden by deps.
 	// (or inputs would be deps + tool inputs).
@@ -357,6 +367,23 @@ func (c *Cmd) SetInputs(inputs []string) {
 	c.inputsSeqFn = nil
 	c.inputsFn = nil
 	c.Inputs = inputs
+}
+
+// SetInputsByHandler is SetInputs plus a flag that a Starlark handler
+// (specifically actions.fix(inputs=...)) was the one that replaced the
+// declared inputs. The post-Handle label scan only runs when this flag
+// is set, since the original lazy stepInputsSeq cannot yield labels.
+// Use only from Starlark handler bindings; all other call sites should
+// use SetInputs.
+func (c *Cmd) SetInputsByHandler(inputs []string) {
+	c.SetInputs(inputs)
+	c.inputsSetByHandler = true
+}
+
+// InputsSetByHandler reports whether SetInputsByHandler has been called
+// (i.e. the Starlark handler used actions.fix(inputs=...)).
+func (c *Cmd) InputsSetByHandler() bool {
+	return c.inputsSetByHandler
 }
 
 func (c *Cmd) materializeInputs() {

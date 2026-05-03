@@ -12,6 +12,8 @@ import (
 
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
+
+	"go.chromium.org/build/siso/execute"
 )
 
 func sliceSeq(xs []string) func() iter.Seq[string] {
@@ -328,5 +330,76 @@ func TestLazyInputs_String(t *testing.T) {
 	li := newLazyInputs(sliceSeq([]string{"a", "b"}))
 	if s := fmt.Sprintf("%v", li); s == "" {
 		t.Errorf("String() empty")
+	}
+}
+
+// TestLazyInputs_BackfillsCmd verifies that materialize(), when bound to a
+// Cmd, populates cmd.Inputs and clears the lazy producer so subsequent
+// consumers don't re-walk the seq.
+func TestLazyInputs_BackfillsCmd(t *testing.T) {
+	want := []string{"a", "b", "c"}
+
+	var cmd execute.Cmd
+	cmd.SetInputsSeq(func() iter.Seq[string] { return sliceSeq(want)() })
+
+	li := newLazyInputsForCmd(&cmd)
+
+	// Trigger materialization through the dominant path (Index).
+	if got, w := string(li.Index(1).(starlark.String)), "b"; got != w {
+		t.Errorf("Index(1)=%q, want %q", got, w)
+	}
+
+	if got := cmd.Inputs; !slices.Equal(got, want) {
+		t.Errorf("cmd.Inputs after materialize=%v, want %v", got, want)
+	}
+
+	// A subsequent IterInputs must use the cached slice, not re-invoke a
+	// lazy producer.
+	walks := 0
+	cmd2 := execute.Cmd{}
+	cmd2.SetInputsSeq(func() iter.Seq[string] {
+		walks++
+		return sliceSeq([]string{"x"})()
+	})
+	li2 := newLazyInputsForCmd(&cmd2)
+	_ = li2.Index(0)
+	if walks != 1 {
+		t.Errorf("first materialize: walks=%d, want 1", walks)
+	}
+	// IterInputs after materialize should hit the slice path, not the seq.
+	for range cmd2.IterInputs() {
+	}
+	if walks != 1 {
+		t.Errorf("after IterInputs over backfilled cmd: walks=%d, want 1", walks)
+	}
+}
+
+// TestLazyInputs_BackfillViaBinary verifies the dominant `cmd.inputs +
+// extras` path also populates cmd.Inputs.
+func TestLazyInputs_BackfillViaBinary(t *testing.T) {
+	want := []string{"a", "b"}
+	var cmd execute.Cmd
+	cmd.SetInputsSeq(func() iter.Seq[string] { return sliceSeq(want)() })
+
+	li := newLazyInputsForCmd(&cmd)
+	rhs := starlark.NewList([]starlark.Value{starlark.String("c")})
+
+	// Calling Len then Binary - Len walks the seq once to compute length,
+	// then materialize() walks again. Binary uses the cached materialized
+	// slice via appendStarlarkIter -> Iterate -> materializedIter once
+	// elems is populated. To force materialization (and back-fill) before
+	// Binary, hit Index first the way simple/copy does.
+	_ = li.Index(0)
+
+	v, err := li.Binary(syntax.PLUS, rhs, starlark.Left)
+	if err != nil {
+		t.Fatalf("Binary: %v", err)
+	}
+	gotList := collectStarlark(t, v.(starlark.Iterable))
+	if !slices.Equal(gotList, []string{"a", "b", "c"}) {
+		t.Errorf("Binary result=%v", gotList)
+	}
+	if got := cmd.Inputs; !slices.Equal(got, want) {
+		t.Errorf("cmd.Inputs after backfill=%v, want %v", got, want)
 	}
 }

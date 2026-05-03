@@ -1013,6 +1013,13 @@ func (c *Cmd) ActionResult() (*rpb.ActionResult, bool) {
 	return c.actionResult, c.cachedResult
 }
 
+// HasActionResult reports whether SetActionResult has been called. Use this
+// for cheap "did the handler finish via actions.exit" checks that don't need
+// the proto itself.
+func (c *Cmd) HasActionResult() bool {
+	return c.actionResult != nil
+}
+
 // SetRemoteFallbackResult sets remote action failed result and remote error of the cmd, which ended up with local fallback.
 func (c *Cmd) SetRemoteFallbackResult(result *rpb.ActionResult, err error) {
 	c.remoteFallbackResult = result

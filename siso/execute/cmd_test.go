@@ -6,6 +6,8 @@ package execute
 
 import (
 	"context"
+	"iter"
+	"slices"
 	"testing"
 	"time"
 
@@ -17,6 +19,131 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
+
+func sliceSeq(s []string) iter.Seq[string] {
+	return func(yield func(string) bool) {
+		for _, v := range s {
+			if !yield(v) {
+				return
+			}
+		}
+	}
+}
+
+func TestInputsAccessors_Slice(t *testing.T) {
+	cmd := &Cmd{Inputs: []string{"a", "b", "c"}}
+	if got, want := cmd.InputsLen(), 3; got != want {
+		t.Errorf("InputsLen() = %d, want %d", got, want)
+	}
+	if got, want := cmd.InputsContains("b"), true; got != want {
+		t.Errorf("InputsContains(b) = %v, want %v", got, want)
+	}
+	if got, want := cmd.InputsContains("z"), false; got != want {
+		t.Errorf("InputsContains(z) = %v, want %v", got, want)
+	}
+	if got, want := slices.Collect(cmd.IterInputs()), []string{"a", "b", "c"}; !slices.Equal(got, want) {
+		t.Errorf("IterInputs() = %v, want %v", got, want)
+	}
+}
+
+func TestInputsAccessors_Seq(t *testing.T) {
+	src := []string{"a", "b", "c"}
+	cmd := &Cmd{}
+	cmd.SetInputsSeq(func() iter.Seq[string] { return sliceSeq(src) })
+
+	if got, want := cmd.InputsLen(), 3; got != want {
+		t.Errorf("InputsLen() = %d, want %d", got, want)
+	}
+	// Seq producer must still be active after a length walk.
+	if cmd.inputsSeqFn == nil {
+		t.Errorf("InputsLen materialized the seq producer; want it preserved")
+	}
+	if cmd.Inputs != nil {
+		t.Errorf("InputsLen materialized into Inputs; got %v, want nil", cmd.Inputs)
+	}
+
+	if got, want := cmd.InputsContains("b"), true; got != want {
+		t.Errorf("InputsContains(b) = %v, want %v", got, want)
+	}
+	if got, want := cmd.InputsContains("z"), false; got != want {
+		t.Errorf("InputsContains(z) = %v, want %v", got, want)
+	}
+	if cmd.inputsSeqFn == nil {
+		t.Errorf("InputsContains materialized the seq producer; want it preserved")
+	}
+
+	if got, want := slices.Collect(cmd.IterInputs()), []string{"a", "b", "c"}; !slices.Equal(got, want) {
+		t.Errorf("IterInputs() = %v, want %v", got, want)
+	}
+	if cmd.inputsSeqFn == nil {
+		t.Errorf("IterInputs materialized the seq producer; want it preserved")
+	}
+
+	cmd.MaterializeInputs()
+	if cmd.inputsSeqFn != nil {
+		t.Errorf("MaterializeInputs did not clear inputsSeqFn")
+	}
+	if got, want := cmd.Inputs, []string{"a", "b", "c"}; !slices.Equal(got, want) {
+		t.Errorf("after Materialize, Inputs = %v, want %v", got, want)
+	}
+}
+
+func TestSetInputs_ClearsSeqProducer(t *testing.T) {
+	cmd := &Cmd{}
+	cmd.SetInputsSeq(func() iter.Seq[string] { return sliceSeq([]string{"old"}) })
+	cmd.SetInputs([]string{"x", "y"})
+	if cmd.inputsSeqFn != nil {
+		t.Errorf("SetInputs did not clear inputsSeqFn")
+	}
+	if got, want := slices.Collect(cmd.IterInputs()), []string{"x", "y"}; !slices.Equal(got, want) {
+		t.Errorf("IterInputs after SetInputs = %v, want %v", got, want)
+	}
+}
+
+func TestSetInputsSeq_ClearsPriorState(t *testing.T) {
+	cmd := &Cmd{Inputs: []string{"old1", "old2"}}
+	cmd.SetInputsFn(func() []string { return []string{"fn1"} })
+	cmd.SetInputsSeq(func() iter.Seq[string] { return sliceSeq([]string{"seq1", "seq2"}) })
+	if cmd.inputsFn != nil {
+		t.Errorf("SetInputsSeq did not clear inputsFn")
+	}
+	if cmd.Inputs != nil {
+		t.Errorf("SetInputsSeq did not clear Inputs slice")
+	}
+	if got, want := slices.Collect(cmd.IterInputs()), []string{"seq1", "seq2"}; !slices.Equal(got, want) {
+		t.Errorf("IterInputs = %v, want %v", got, want)
+	}
+}
+
+func TestMaterializeInputs_FromSliceProducer(t *testing.T) {
+	cmd := &Cmd{}
+	cmd.SetInputsFn(func() []string { return []string{"a", "b"} })
+	cmd.MaterializeInputs()
+	if cmd.inputsFn != nil {
+		t.Errorf("MaterializeInputs did not clear inputsFn")
+	}
+	if got, want := cmd.Inputs, []string{"a", "b"}; !slices.Equal(got, want) {
+		t.Errorf("Inputs = %v, want %v", got, want)
+	}
+}
+
+func TestAllInputsContains_RSPFile(t *testing.T) {
+	cmd := &Cmd{RSPFile: "rsp"}
+	cmd.SetInputsSeq(func() iter.Seq[string] { return sliceSeq([]string{"a", "b"}) })
+	if !cmd.AllInputsContains("rsp") {
+		t.Errorf("AllInputsContains(rsp) = false; want true")
+	}
+	if !cmd.AllInputsContains("a") {
+		t.Errorf("AllInputsContains(a) = false; want true")
+	}
+	if cmd.AllInputsContains("z") {
+		t.Errorf("AllInputsContains(z) = true; want false")
+	}
+	// Membership probe must not have materialized.
+	if cmd.inputsSeqFn == nil {
+		t.Errorf("AllInputsContains materialized the seq producer; want it preserved")
+	}
+}
 
 func TestCanonicalizeDir(t *testing.T) {
 	for _, tc := range []struct {

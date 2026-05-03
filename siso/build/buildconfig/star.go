@@ -57,7 +57,7 @@ func packCmd(cmd *execute.Cmd, expandedInputs func() []string) (*starlarkstruct.
 		cmdFieldDir:           starlark.String(cmd.WorkDir),
 		cmdFieldWorkspaceRoot: starlark.String(cmd.WorkspaceRoot),
 		cmdFieldDeps:          starlark.String(cmd.Deps),
-		cmdFieldInputs:        newLazyInputs(cmd.IterInputs),
+		cmdFieldInputs:        newLazyInputsForCmd(cmd),
 		cmdFieldToolInputs:    packList(cmd.ToolInputs),
 		cmdFieldExpandedInputs: starlark.NewBuiltin(cmdFieldExpandedInputs, func(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 			log.V(1).Infof("cmd.expanded_inputs")

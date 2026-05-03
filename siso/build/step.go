@@ -61,8 +61,14 @@ type StepDef interface {
 	// Rspfile returns workspace relative rspfile path, or empty if not set.
 	Rspfile(context.Context) string
 
-	// Inputs returns inputs of the step.
-	Inputs(context.Context) []string
+	// InputsIter yields all inputs of the step, lazily walking phony
+	// chains. Yields may contain duplicates; consumers dedup as needed.
+	InputsIter(context.Context) iter.Seq[string]
+
+	// IsDeclaredInput reports whether p is a declared input of the step,
+	// reachable via direct edge inputs, phony chains, ToolInputs, solibs,
+	// or a declared directory prefix. Short-circuits on hit.
+	IsDeclaredInput(context.Context, string) bool
 
 	// TriggerInputs returns inputs of the step that would trigger
 	// the step's action.  no order-only.
@@ -516,16 +522,17 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 	}
 
 	cmd := &execute.Cmd{
-		ID:                      stepDef.String(),
-		Desc:                    stepDescription(stepDef),
-		ActionName:              stepDef.ActionName(),
-		Args:                    b.argTab.InternSlice(stepDef.Args(ctx)),
-		RSPFile:                 stepDef.Rspfile(ctx),
-		RSPFileContent:          []byte(stepDef.Binding("rspfile_content")),
-		CmdHash:                 stepManifest.cmdHash,
-		WorkspaceRoot:           b.path.WorkspaceRoot, // use step binding?
-		WorkDir:                 b.path.BaseDir,
-		Inputs:                  stepInputs(ctx, stepDef),
+		ID:             stepDef.String(),
+		Desc:           stepDescription(stepDef),
+		ActionName:     stepDef.ActionName(),
+		Args:           b.argTab.InternSlice(stepDef.Args(ctx)),
+		RSPFile:        stepDef.Rspfile(ctx),
+		RSPFileContent: []byte(stepDef.Binding("rspfile_content")),
+		CmdHash:        stepManifest.cmdHash,
+		WorkspaceRoot:  b.path.WorkspaceRoot, // use step binding?
+		WorkDir:        b.path.BaseDir,
+		// Inputs is filled lazily on first AllInputs/AllInputsContains/
+		// InputsLen call. See SetInputsFn below.
 		ToolInputs:              stepDef.ToolInputs(ctx),
 		Outputs:                 stepManifest.outputs,
 		EdgeHash:                stepManifest.edgeHash,
@@ -584,6 +591,11 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		cmd.Platform["dockerRuntime"] = "runsc"
 	}
 	cmd.InitOutputs()
+	// Defer inputs materialization to first read. Many steps never
+	// call AllInputs/InputsLen (e.g. fast remote-cache hits with the
+	// sandbox disabled), so this avoids per-step allocation of a
+	// potentially large declared-input slice.
+	cmd.SetInputsFn(func() []string { return stepInputs(ctx, stepDef) })
 
 	if experiments.Enabled("oom-score-adj", "Set oom_score_adj=1000 on local exec") {
 		score := 1000 // OOM_SCORE_ADJ_MAX. likely to be killed by OOM
@@ -620,7 +632,7 @@ func execTimeout(ctx context.Context, d string) time.Duration {
 func stepInputs(ctx context.Context, stepDef StepDef) []string {
 	seen := make(map[string]bool)
 	var inputs []string
-	for _, in := range stepDef.Inputs(ctx) {
+	for in := range stepDef.InputsIter(ctx) {
 		if seen[in] {
 			continue
 		}

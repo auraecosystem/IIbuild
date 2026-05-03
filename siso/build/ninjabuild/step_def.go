@@ -416,9 +416,9 @@ func (s *StepDef) InputsIter(ctx context.Context) iter.Seq[string] {
 			if !ok || !inEdge.IsPhony() {
 				continue
 			}
-			// phonyTargets returns a shared, read-only slice cached
-			// per phony edge — no extra allocation.
-			for _, q := range phonyTargets(globals, inEdge) {
+			// phonyTargets resolves cached []*Node back to paths on
+			// the fly via globals.targetPath - no per-step alloc.
+			for q := range phonyTargets(globals, inEdge) {
 				if keep(q) {
 					if s.rule.Debug {
 						clog.Infof(ctx, "input from ninja(phony): %s -> %s", p, q)
@@ -474,7 +474,7 @@ func (s *StepDef) IsDeclaredInput(ctx context.Context, p string) bool {
 		if !ok || !inEdge.IsPhony() {
 			continue
 		}
-		for _, r := range phonyTargets(globals, inEdge) {
+		for r := range phonyTargets(globals, inEdge) {
 			if keep(r) && matches(r) {
 				return true
 			}
@@ -1116,43 +1116,63 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []string {
 	return inputs
 }
 
-// phonyTargets returns the deduplicated set of non-phony target paths
+// phonyTargets returns a seq over the deduplicated non-phony target paths
 // reachable from a phony edge by recursively expanding phony inputs.
-// The result is memoized per-edge on globals.phonyExpansion, so concurrent
-// steps that share a phony dependency (e.g. a toolchain phony pulling in
-// the entire sysroot) reuse the same slice instead of re-walking and
-// re-allocating it. The returned slice must be treated as read-only.
-func phonyTargets(globals *globals, edge *ninjautil.Edge) []string {
-	if v, ok := globals.phonyExpansion.Load(edge); ok {
-		return v.([]string)
+//
+// The cached value is []*ninjautil.Node (8 B/entry) rather than []string
+// (16 B/entry, plus all the overhead of holding string headers separate
+// from the canonical interned path); the seq resolves nodes back to paths
+// on iteration via globals.targetPath, which is itself an O(1) map lookup
+// already populated for every walked node. On a Chromium 'all' build this
+// halves the steady-state cost of the phony cache (was ~2.6 GB).
+//
+// The cache is shared across all steps; concurrent expansions for the same
+// phony edge reuse the same []*Node slice via sync.Map.LoadOrStore. The
+// returned seq is safe to walk concurrently and must be treated as
+// referencing read-only state.
+func phonyTargets(globals *globals, edge *ninjautil.Edge) iter.Seq[string] {
+	nodes := phonyNodes(globals, edge)
+	return func(yield func(string) bool) {
+		for _, n := range nodes {
+			if !yield(globals.targetPath(n)) {
+				return
+			}
+		}
 	}
-	seen := make(map[string]bool)
-	var out []string
+}
+
+// phonyNodes returns the cached []*ninjautil.Node expansion for a phony
+// edge, computing and storing it on first call.
+func phonyNodes(globals *globals, edge *ninjautil.Edge) []*ninjautil.Node {
+	if v, ok := globals.phonyExpansion.Load(edge); ok {
+		return v.([]*ninjautil.Node)
+	}
+	seen := make(map[*ninjautil.Node]bool)
+	var out []*ninjautil.Node
 	var walk func(*ninjautil.Edge)
 	walk = func(e *ninjautil.Edge) {
 		// Use TriggerInputs (explicit + implicit) rather than Inputs so
 		// order-only deps don't get pulled into phony expansion. See
 		// ee6882bc ("siso: Enumerate phony inputs via TriggerInputs()").
 		for _, in := range e.TriggerInputs() {
-			p := globals.targetPath(in)
-			if seen[p] {
+			if seen[in] {
 				continue
 			}
-			seen[p] = true
+			seen[in] = true
 			if inEdge, ok := in.InEdge(); ok && inEdge.IsPhony() {
 				walk(inEdge)
 				continue
 			}
-			out = append(out, p)
+			out = append(out, in)
 		}
 	}
 	walk(edge)
 	actual, _ := globals.phonyExpansion.LoadOrStore(edge, out)
-	return actual.([]string)
+	return actual.([]*ninjautil.Node)
 }
 
 func replacePhony(ctx context.Context, globals *globals, seen map[string]bool, target string, edge *ninjautil.Edge, debug bool, inputs []string) []string {
-	for _, p := range phonyTargets(globals, edge) {
+	for p := range phonyTargets(globals, edge) {
 		if seen[p] {
 			continue
 		}

@@ -15,7 +15,6 @@ import (
 	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
-	log "github.com/golang/glog"
 	"google.golang.org/protobuf/proto"
 	"google.golang.org/protobuf/types/known/timestamppb"
 
@@ -318,14 +317,21 @@ func (b *Builder) cacheWrite(ctx context.Context, step *Step) {
 func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "prepare-local-inputs")
 	defer span.Close(nil)
-	inputs := step.cmd.AllInputs()
-	span.SetAttr("inputs", len(inputs))
 	start := time.Now()
-	if log.V(1) {
-		clog.Infof(ctx, "prepare-local-inputs %d", len(inputs))
+	// Walk declared inputs as a seq plus the rspfile (if any). Avoids
+	// materializing a flat slice through cmd.AllInputs.
+	flushSeq := func(yield func(string) bool) {
+		for in := range step.cmd.IterInputs() {
+			if !yield(in) {
+				return
+			}
+		}
+		if step.cmd.RSPFile != "" {
+			yield(step.cmd.RSPFile)
+		}
 	}
-	err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, inputs)
-	clog.Infof(ctx, "prepare-local-inputs %d %s: %v", len(inputs), time.Since(start), err)
+	err := b.hashFS.FlushSeq(ctx, step.cmd.WorkspaceRoot, flushSeq)
+	clog.Infof(ctx, "prepare-local-inputs %s: %v", time.Since(start), err)
 	if errors.Is(err, context.Canceled) {
 		return err
 	}
@@ -334,17 +340,19 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 	// but need to remove missing inputs from cmd.Inputs
 	// because we'll record header inputs for deps=msvc in deps log.
 	// TODO: b/322712783 - minimize local disk check.
+	lenBefore := step.cmd.InputsLen()
+	var inputs []string
 	if step.cmd.Deps == "msvc" {
 		// we need to check this against local disk, not hashfs.
 		// because command may add/remove files that are not
 		// known in ninja build graph.
-		inputs = b.hashFS.ForgetMissings(ctx, step.cmd.WorkspaceRoot, step.cmd.Inputs)
+		inputs = b.hashFS.ForgetMissingsSeq(ctx, step.cmd.WorkspaceRoot, step.cmd.IterInputs())
 	} else {
 		// if deps is not "msvc", just check against hashfs.
-		inputs = b.hashFS.Availables(ctx, step.cmd.WorkspaceRoot, step.cmd.Inputs)
+		inputs = b.hashFS.AvailablesSeq(ctx, step.cmd.WorkspaceRoot, step.cmd.IterInputs())
 	}
-	if len(inputs) != len(step.cmd.Inputs) {
-		clog.Infof(ctx, "deps remove missing inputs %d -> %d", len(step.cmd.Inputs), len(inputs))
+	if len(inputs) != lenBefore {
+		clog.Infof(ctx, "deps remove missing inputs %d -> %d", lenBefore, len(inputs))
 		step.cmd.SetInputs(inputs)
 	}
 	return err

@@ -7,6 +7,7 @@ package ninjabuild
 import (
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"testing"
 
@@ -473,5 +474,217 @@ build target1: __rule ../../source1.cc target2.h target3.h
 	sort.Strings(want)
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("ExpandedInputs: diff -want +got:\n%s", diff)
+	}
+}
+
+// dedupSlice is a small local helper used by parity tests.
+func dedupSlice(in []string) []string {
+	seen := make(map[string]bool, len(in))
+	out := make([]string, 0, len(in))
+	for _, s := range in {
+		if seen[s] {
+			continue
+		}
+		seen[s] = true
+		out = append(out, s)
+	}
+	return out
+}
+
+// TestInputsIterParity verifies InputsIter yields the same multiset (after
+// dedup) as Inputs() across a range of fixtures: simple inputs, phony
+// expansion, solibs, and tool inputs.
+func TestInputsIterParity(t *testing.T) {
+	ctx := t.Context()
+	state := ninjautil.NewState()
+	p := ninjautil.NewManifestParser(state)
+	dir := t.TempDir()
+	fname := filepath.Join(dir, "build.ninja")
+	err := os.WriteFile(fname, []byte(`
+rule __rule
+  command = ....
+
+rule solink
+  command = ....
+
+build ./libfoo.so ./libfoo.so.TOC: solink
+build ./tool: __rule | ./libfoo.so.TOC
+   solibs = ./libfoo.so
+
+# A phony chain: toolchain -> sysroot_phony -> sysroot/file{1,2}.h
+build ../../sysroot_phony: phony ../../sysroot/file1.h ../../sysroot/file2.h
+build ../../toolchain: phony ../../sysroot_phony ../../bin/clang
+
+build target1: __rule ../../source1 | ../../toolchain ./tool
+`), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Load(ctx, fname); err != nil {
+		t.Fatal(err)
+	}
+	hashFS, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	setupFile := func(name string) {
+		full := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+			t.Fatalf("MkdirAll(%q)=%v", name, err)
+		}
+		if err := os.WriteFile(full, nil, 0644); err != nil {
+			t.Fatalf("WriteFile(%q)=%v", name, err)
+		}
+	}
+	for _, f := range []string{
+		"source1",
+		"sysroot/file1.h",
+		"sysroot/file2.h",
+		"bin/clang",
+		"out/Default/libfoo.so",
+		"out/Default/libfoo.so.TOC",
+		"out/Default/tool",
+	} {
+		setupFile(f)
+	}
+	graph := &Graph{
+		visited: make(map[*ninjautil.Edge]*build.Edge),
+		globals: &globals{
+			nstate: state,
+			path:   build.NewPath(dir, "out/Default"),
+			hashFS: hashFS,
+			stepConfig: &StepConfig{
+				Rules: []*StepRule{
+					{
+						Name:       "rule1",
+						ActionName: "__rule",
+						ActionOuts: []string{"./target1"},
+						Inputs:     []string{"tool/extra"},
+					},
+				},
+			},
+			targetPaths: make([]string, state.NumNodes()),
+			edgeRules:   make([]edgeRuleHolder, state.NumNodes()),
+		},
+	}
+	if err := graph.globals.stepConfig.Init(ctx); err != nil {
+		t.Fatal(err)
+	}
+	node, ok := state.LookupNodeByPath("target1")
+	if !ok {
+		t.Fatal("target1 not found")
+	}
+	edge, ok := node.InEdge()
+	if !ok {
+		t.Fatal("target1 has no edge")
+	}
+	s := graph.newStepDef(ctx, edge, nil)
+	s.EnsureRule(ctx)
+
+	gotInputs := s.Inputs(ctx)
+	gotIter := slices.Collect(s.InputsIter(ctx))
+	gotIterDedup := dedupSlice(gotIter)
+
+	sort.Strings(gotInputs)
+	sort.Strings(gotIterDedup)
+	if diff := cmp.Diff(gotInputs, gotIterDedup); diff != "" {
+		t.Errorf("InputsIter parity: diff -Inputs +InputsIter(dedup):\n%s", diff)
+	}
+}
+
+// TestIsDeclaredInput exercises direct, phony-chain, ToolInput,
+// directory-prefix, and miss cases.
+func TestIsDeclaredInput(t *testing.T) {
+	ctx := t.Context()
+	state := ninjautil.NewState()
+	p := ninjautil.NewManifestParser(state)
+	dir := t.TempDir()
+	fname := filepath.Join(dir, "build.ninja")
+	err := os.WriteFile(fname, []byte(`
+rule __rule
+  command = ....
+
+build ../../sysroot_phony: phony ../../sysroot ../../bin/clang
+build target1: __rule ../../source1.cc | ../../sysroot_phony
+`), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := p.Load(ctx, fname); err != nil {
+		t.Fatal(err)
+	}
+	hashFS, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	setupFile := func(name string) {
+		full := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+			t.Fatalf("MkdirAll(%q)=%v", name, err)
+		}
+		if err := os.WriteFile(full, nil, 0644); err != nil {
+			t.Fatalf("WriteFile(%q)=%v", name, err)
+		}
+	}
+	for _, f := range []string{
+		"source1.cc",
+		"sysroot",
+		"bin/clang",
+		"toolchain_inputs/foo.h",
+		"toolchain_inputs/sub/bar.h",
+	} {
+		setupFile(f)
+	}
+	graph := &Graph{
+		visited: make(map[*ninjautil.Edge]*build.Edge),
+		globals: &globals{
+			nstate: state,
+			path:   build.NewPath(dir, "out/Default"),
+			hashFS: hashFS,
+			stepConfig: &StepConfig{
+				Rules: []*StepRule{
+					{
+						Name:       "rule1",
+						ActionName: "__rule",
+						ActionOuts: []string{"./target1"},
+						Inputs:     []string{"toolchain_inputs/foo.h", "toolchain_inputs"},
+					},
+				},
+			},
+			targetPaths: make([]string, state.NumNodes()),
+			edgeRules:   make([]edgeRuleHolder, state.NumNodes()),
+		},
+	}
+	if err := graph.globals.stepConfig.Init(ctx); err != nil {
+		t.Fatal(err)
+	}
+	node, ok := state.LookupNodeByPath("target1")
+	if !ok {
+		t.Fatal("target1 not found")
+	}
+	edge, ok := node.InEdge()
+	if !ok {
+		t.Fatal("target1 has no edge")
+	}
+	s := graph.newStepDef(ctx, edge, nil)
+	s.EnsureRule(ctx)
+
+	for _, tc := range []struct {
+		name string
+		path string
+		want bool
+	}{
+		{"direct edge input", "source1.cc", true},
+		{"phony-chain leaf", "bin/clang", true},
+		{"directory prefix", "sysroot/usr/include/stdio.h", true},
+		{"tool input exact", "toolchain_inputs/foo.h", true},
+		{"tool input directory prefix", "toolchain_inputs/sub/bar.h", true},
+		{"miss", "src/secret.h", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := s.IsDeclaredInput(ctx, tc.path); got != tc.want {
+				t.Errorf("IsDeclaredInput(%q) = %v, want %v", tc.path, got, tc.want)
+			}
+		})
 	}
 }

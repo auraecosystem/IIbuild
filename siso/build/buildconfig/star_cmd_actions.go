@@ -157,7 +157,7 @@ func starActionsFix(thread *starlark.Thread, fn *starlark.Builtin, args starlark
 		}
 	}
 	if inputsValue != nil {
-		c.cmd.SetInputs(uniqueList(inputs))
+		c.cmd.SetInputsByHandler(uniqueList(inputs))
 	}
 	if toolInputsValue != nil {
 		c.cmd.ToolInputs = uniqueList(toolInputs)

@@ -44,6 +44,7 @@ func packCmd(cmd *execute.Cmd, expandedInputs func() []string) (*starlarkstruct.
 	if err != nil {
 		return nil, err
 	}
+	cmd.MaterializeInputs()
 	return starlarkstruct.FromStringDict(starlark.String("cmd"), map[string]starlark.Value{
 		cmdFieldArgs:          packTuple(cmd.Args),
 		cmdFieldEnvs:          envs,

@@ -1326,17 +1326,35 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 	if err != nil {
 		return err
 	}
-	// handler may use labels in inputs, so expand here.
-	// TODO(ukai): always need to expand labels here?
-	cmd.MaterializeInputs()
-	cmd.SetInputs(s.expandLabels(ctx, cmd.Inputs))
+	// If the handler called actions.exit, the step is short-circuited and
+	// nothing downstream will read cmd.Inputs - skip the label-resolution
+	// materialize entirely. This covers the bulk of simple/copy and
+	// simple/stamp steps.
+	if cmd.HasActionResult() {
+		return nil
+	}
+	// Label resolution. The handler may have left labels in cmd.Inputs
+	// (e.g. it didn't call actions.fix and stepInputsSeq carries unresolved
+	// labels). Walk the seq once to detect; only materialize and expand if
+	// any label is present. For the common case (no labels), cmd.Inputs is
+	// left as a lazy seq so the materialization can happen later (or never,
+	// for paths like depsCmd that re-wrap with dedupConcatSeq).
+	var hasLabel bool
+	for in := range cmd.IterInputs() {
+		if strings.Contains(in, ":") {
+			hasLabel = true
+			break
+		}
+	}
+	if hasLabel {
+		cmd.MaterializeInputs()
+		cmd.SetInputs(s.expandLabels(ctx, cmd.Inputs))
+	}
 
 	// Add executables to REProxyConfig.ToolchainInputs to send Linux executables from Windows.
 	if runtime.GOOS == "windows" && cmd.REProxyConfig != nil {
-		var ok bool
-		for _, in := range cmd.Inputs {
-			_, ok = s.globals.executables[in]
-			if ok {
+		for in := range cmd.IterInputs() {
+			if _, ok := s.globals.executables[in]; ok {
 				cmd.REProxyConfig.ToolchainInputs = append(cmd.REProxyConfig.ToolchainInputs, in)
 			}
 		}

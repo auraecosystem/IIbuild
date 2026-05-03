@@ -10,6 +10,8 @@ import (
 
 	"go.starlark.net/starlark"
 	"go.starlark.net/syntax"
+
+	"go.chromium.org/build/siso/execute"
 )
 
 // lazyInputs is a starlark.Sequence backed by a re-iterable iter.Seq[string]
@@ -31,6 +33,12 @@ import (
 type lazyInputs struct {
 	produce func() iter.Seq[string]
 
+	// cmd, if non-nil, is back-filled via SetInputs the first time
+	// materialize() runs. This collapses the lazy producer into a flat
+	// slice on cmd so downstream consumers (post-Handle label scan,
+	// depsExpandInputs, etc.) don't re-walk the underlying seq.
+	cmd *execute.Cmd
+
 	// Cached materialization. elems is non-nil after the first call to
 	// materialize(); length is set once known (-1 = unknown).
 	elems  []starlark.Value
@@ -42,20 +50,33 @@ func newLazyInputs(produce func() iter.Seq[string]) *lazyInputs {
 	return &lazyInputs{produce: produce, length: -1}
 }
 
+func newLazyInputsForCmd(cmd *execute.Cmd) *lazyInputs {
+	return &lazyInputs{produce: cmd.IterInputs, cmd: cmd, length: -1}
+}
+
 // materialize collects the seq into l.elems exactly once and returns it.
+// As a side effect it back-fills cmd.Inputs via SetInputs so subsequent
+// consumers of cmd don't re-walk the seq.
 func (l *lazyInputs) materialize() []starlark.Value {
 	if l.elems != nil {
 		return l.elems
 	}
-	var result []starlark.Value
+	var strs []string
 	if l.length >= 0 {
-		result = make([]starlark.Value, 0, l.length)
+		strs = make([]string, 0, l.length)
 	}
 	for s := range l.produce() {
-		result = append(result, starlark.String(s))
+		strs = append(strs, s)
 	}
-	l.elems = result
-	l.length = len(result)
+	elems := make([]starlark.Value, len(strs))
+	for i, s := range strs {
+		elems[i] = starlark.String(s)
+	}
+	l.elems = elems
+	l.length = len(strs)
+	if l.cmd != nil {
+		l.cmd.SetInputs(strs)
+	}
 	return l.elems
 }
 

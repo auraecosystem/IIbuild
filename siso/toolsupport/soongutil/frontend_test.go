@@ -43,10 +43,13 @@ func (f fakeStepDef) Binding(name string) string {
 	return ""
 }
 
-func (fakeStepDef) Depfile(context.Context) string         { return "" }
-func (fakeStepDef) Rspfile(context.Context) string         { return "" }
-func (fakeStepDef) Inputs(context.Context) []string        { return nil }
-func (fakeStepDef) TriggerInputs(context.Context) []string { return nil }
+func (fakeStepDef) Depfile(context.Context) string { return "" }
+func (fakeStepDef) Rspfile(context.Context) string { return "" }
+func (fakeStepDef) InputsIter(context.Context) iter.Seq[string] {
+	return func(yield func(string) bool) {}
+}
+func (fakeStepDef) IsDeclaredInput(context.Context, string) bool { return false }
+func (fakeStepDef) TriggerInputs(context.Context) []string       { return nil }
 func (fakeStepDef) DepInputs(context.Context) (iter.Seq[string], error) {
 	return func(yield func(string) bool) {}, nil
 }

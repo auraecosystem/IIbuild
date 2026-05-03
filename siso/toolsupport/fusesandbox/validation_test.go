@@ -11,10 +11,36 @@ import (
 	"github.com/google/go-cmp/cmp"
 )
 
+// declaredFn returns a predicate that matches the same semantics as the
+// previous declaredInputs slice + directory-prefix heuristic: an entry
+// without a '.' in its last path component is treated as a directory
+// prefix.
+func declaredFn(declared []string) func(string) bool {
+	exact := make(map[string]bool, len(declared))
+	var prefixes []string
+	for _, p := range declared {
+		exact[p] = true
+		if p == "." || !strings.Contains(p[strings.LastIndex(p, "/")+1:], ".") {
+			prefixes = append(prefixes, p+"/")
+		}
+	}
+	return func(path string) bool {
+		if exact[path] {
+			return true
+		}
+		for _, pfx := range prefixes {
+			if strings.HasPrefix(path, pfx) {
+				return true
+			}
+		}
+		return false
+	}
+}
+
 func TestValidatePure(t *testing.T) {
 	result := Validate(
 		[]string{"src/a.cc", "src/a.h"},
-		[]string{"src/a.cc", "src/a.h"},
+		declaredFn([]string{"src/a.cc", "src/a.h"}),
 		[]string{"obj/a.o"},
 		[]string{"out/Release/obj/a.o"},
 		"out/Release",
@@ -28,7 +54,7 @@ func TestValidatePure(t *testing.T) {
 func TestValidateUndeclaredInput(t *testing.T) {
 	result := Validate(
 		[]string{"src/a.cc", "src/a.h", "src/secret.h"},
-		[]string{"src/a.cc", "src/a.h"},
+		declaredFn([]string{"src/a.cc", "src/a.h"}),
 		[]string{"obj/a.o"},
 		[]string{"out/Release/obj/a.o"},
 		"out/Release",
@@ -40,15 +66,12 @@ func TestValidateUndeclaredInput(t *testing.T) {
 	if len(result.UndeclaredOutputs) != 0 {
 		t.Errorf("UndeclaredOutputs = %v, want empty", result.UndeclaredOutputs)
 	}
-	if len(result.UnusedInputs) != 0 {
-		t.Errorf("UnusedInputs = %v, want empty", result.UnusedInputs)
-	}
 }
 
 func TestValidateUndeclaredOutput(t *testing.T) {
 	result := Validate(
 		[]string{"src/a.cc"},
-		[]string{"src/a.cc"},
+		declaredFn([]string{"src/a.cc"}),
 		[]string{"obj/a.o", "obj/a.dwo"},
 		[]string{"out/Release/obj/a.o"},
 		"out/Release",
@@ -59,24 +82,10 @@ func TestValidateUndeclaredOutput(t *testing.T) {
 	}
 }
 
-func TestValidateUnusedInput(t *testing.T) {
-	result := Validate(
-		[]string{"src/a.cc"},
-		[]string{"src/a.cc", "src/unused.h"},
-		[]string{"obj/a.o"},
-		[]string{"out/Release/obj/a.o"},
-		"out/Release",
-		"",
-	)
-	if got, want := result.UnusedInputs, []string{"src/unused.h"}; !cmp.Equal(got, want) {
-		t.Errorf("UnusedInputs = %v, want %v", got, want)
-	}
-}
-
 func TestValidateIgnorePatterns(t *testing.T) {
 	result := Validate(
 		[]string{"src/a.cc", "src/__pycache__/foo.pyc", "src/gen/__jinja2_.cache"},
-		[]string{"src/a.cc"},
+		declaredFn([]string{"src/a.cc"}),
 		nil,
 		nil,
 		"out/Release",
@@ -90,7 +99,7 @@ func TestValidateIgnorePatterns(t *testing.T) {
 func TestValidateIgnoreCustomPattern(t *testing.T) {
 	result := Validate(
 		[]string{"src/a.cc", "src/generated/foo.stamp"},
-		[]string{"src/a.cc"},
+		declaredFn([]string{"src/a.cc"}),
 		nil,
 		nil,
 		"out/Release",
@@ -107,7 +116,7 @@ func TestValidateDirectoryInput(t *testing.T) {
 	// "build/linux/sysroot/usr/include/stdio.h".
 	result := Validate(
 		[]string{"src/a.cc", "build/linux/sysroot/usr/include/stdio.h", "third_party/llvm/bin/clang"},
-		[]string{"src/a.cc", "build/linux/sysroot", "third_party/llvm"},
+		declaredFn([]string{"src/a.cc", "build/linux/sysroot", "third_party/llvm"}),
 		[]string{"obj/a.o"},
 		[]string{"out/Release/obj/a.o"},
 		"out/Release",
@@ -123,7 +132,7 @@ func TestValidateReadingOwnOutput(t *testing.T) {
 	// (e.g., incremental linking) should not flag it.
 	result := Validate(
 		[]string{"src/a.cc", "out/Release/obj/a.o"},
-		[]string{"src/a.cc"},
+		declaredFn([]string{"src/a.cc"}),
 		[]string{"obj/a.o"},
 		[]string{"out/Release/obj/a.o"},
 		"out/Release",
@@ -137,7 +146,7 @@ func TestValidateReadingOwnOutput(t *testing.T) {
 func TestValidateErrorFormat(t *testing.T) {
 	result := Validate(
 		[]string{"src/a.cc", "src/extra.h"},
-		[]string{"src/a.cc", "src/unused.h"},
+		declaredFn([]string{"src/a.cc", "src/unused.h"}),
 		[]string{"obj/surprise.o"},
 		[]string{},
 		"out/Release",
@@ -147,7 +156,7 @@ func TestValidateErrorFormat(t *testing.T) {
 	if err == "" {
 		t.Fatal("expected non-empty error")
 	}
-	for _, want := range []string{"undeclared inputs", "src/extra.h", "undeclared outputs", "surprise.o", "unused inputs", "src/unused.h"} {
+	for _, want := range []string{"undeclared inputs", "src/extra.h", "undeclared outputs", "surprise.o"} {
 		if !strings.Contains(err, want) {
 			t.Errorf("Error() missing %q:\n%s", want, err)
 		}

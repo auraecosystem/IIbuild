@@ -70,8 +70,7 @@ func (gcc depsGCC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.Cm
 	if len(params.Sources) == 0 {
 		// If ExtractScanDepsParams doesn't return Sources, such action uses inputs from ninja build file directly, as the action doesn't need include scanning.
 		// e.g. clang modules, rust and etc.
-		cmd.MaterializeInputs()
-		inputs = slices.Clone(cmd.Inputs)
+		inputs = slices.Collect(cmd.IterInputs())
 	}
 	// include files detected by command line. i.e. sanitaizer ignore lists.
 	// These would not be in depsfile, different from Sources.

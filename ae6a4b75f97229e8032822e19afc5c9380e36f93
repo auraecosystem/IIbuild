@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "548b4146_78e39d74",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-05-04T18:39:27Z",
+      "side": 1,
+      "message": "@ukai@google.com I just pushed an update to resolve some code conflicts from the latest change from @nerima@google.com - please let me know if there is any issue running with Google RBE with the latest version (I don\u0027t have a way to check this).  Thanks!",
+      "parentUuid": "b16819a9_40919ffa",
+      "revId": "ae6a4b75f97229e8032822e19afc5c9380e36f93",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "dae1df15_decf9194",
         "filename": "/COMMIT_MSG",
         "patchSetId": 1

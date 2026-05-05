@@ -114,7 +114,7 @@ type Cmd struct {
 
 	// Inputs are input files of the cmd, relative to WorkspaceRoot.
 	// They may be overridden by deps inputs.
-	Inputs []path.Path
+	Inputs path.Set
 
 	// ToolInputs are tool input files of the cmd, relative to WorkspaceRoot.
 	// They are specified by the siso config, not overridden by deps.
@@ -122,7 +122,7 @@ type Cmd struct {
 	// These are expected to be toolchain input files, not by specified
 	// by build deps, nor in deps log.
 	// deprecated: use scandeps.step_inputs to filter step inputs.
-	ToolInputs []path.Path
+	ToolInputs path.Set
 
 	// TreeInputs are precomputed subtree inputs of the cmd.
 	TreeInputs []merkletree.TreeEntry
@@ -133,12 +133,12 @@ type Cmd struct {
 	UseSystemInput bool
 
 	// Outputs are output files of the cmd, relative to WorkspaceRoot.
-	Outputs []path.Path
+	Outputs path.Set
 
 	// ReconcileOutputdirs are output directories where the cmd would
 	// modify files/dirs, invisible to build graph.
 	// They are relative to ExecRoot.
-	ReconcileOutputdirs []path.Path
+	ReconcileOutputdirs path.Set
 
 	// ExecRootInJailDir is an absolute path of jail to capture outputs
 	// after sandbox execution.
@@ -156,12 +156,12 @@ type Cmd struct {
 	// AuxiliaryLogOutputFiles are output files that siso explicitly logs digest of
 	// but doesn't download to disk or record in hashfs time.
 	// They are relative to WorkspaceRoot.
-	AuxiliaryLogOutputFiles []path.Path
+	AuxiliaryLogOutputFiles path.Set
 
 	// AuxiliaryLogOutputDirs are output directories that siso explicitly logs digest of
 	// but doesn't download to disk or record in hashfs time.
 	// They are relative to WorkspaceRoot.
-	AuxiliaryLogOutputDirs []path.Path
+	AuxiliaryLogOutputDirs path.Set
 
 	// If Restat is true,
 	// output files may be used only for inputs. i.e.
@@ -305,32 +305,28 @@ func (c *Cmd) String() string {
 // c.Outputs will be recorded as outputs of the command in hashfs
 // in RecordOutputs or RecordOutputsFromLocal.
 func (c *Cmd) InitOutputs() {
-	c.outfiles = make(map[path.Path]bool)
-	for _, out := range c.Outputs {
+	c.outfiles = make(map[path.Path]bool, c.Outputs.Len())
+	for out := range c.Outputs.All() {
 		c.outfiles[out] = true
 	}
 }
 
-// AllInputs returns all inputs of the cmd.
-func (c *Cmd) AllInputs() []path.Path {
+// AllInputs returns all inputs of the cmd, including RSPFile if set.
+// The result preserves Inputs's uniqueness invariant.
+func (c *Cmd) AllInputs() path.Set {
 	if c.RSPFile == "" {
 		return c.Inputs
 	}
-	inputs := make([]path.Path, len(c.Inputs)+1)
-	copy(inputs, c.Inputs)
-	inputs[len(inputs)-1] = c.RSPFile
-	return inputs
+	return c.Inputs.With(c.RSPFile)
 }
 
-// AllOutputs returns all outputs of the cmd.
-func (c *Cmd) AllOutputs() []path.Path {
+// AllOutputs returns all outputs of the cmd, including the depfile if
+// set. The result preserves Outputs's uniqueness invariant.
+func (c *Cmd) AllOutputs() path.Set {
 	if c.Depfile == "" {
 		return c.Outputs
 	}
-	outputs := make([]path.Path, len(c.Outputs)+1)
-	copy(outputs, c.Outputs)
-	outputs[len(outputs)-1] = c.Depfile
-	return outputs
+	return c.Outputs.With(c.Depfile)
 }
 
 // remoteArgsWithWrapper returns arguments to the remote command.
@@ -512,10 +508,14 @@ func (c *Cmd) Digest(ctx context.Context, ds *digest.Store) (actionDigest digest
 
 // inputTree returns Merkle tree entries for the cmd.
 func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
-	inputs := c.AllInputs()
+	allInputs := c.AllInputs()
 	if log.V(1) {
-		clog.Infof(ctx, "tree @%s %s", c.WorkspaceRoot, inputs)
+		clog.Infof(ctx, "tree @%s %s", c.WorkspaceRoot, allInputs)
 	}
+	// inputs is a working slice that may be filtered (RemoteChroot
+	// drops absolute paths, UseSystemInput drops external paths).
+	// Take Slice() since the filter pass produces a fresh []Path.
+	inputs := allInputs.Slice()
 	var rootEnts []merkletree.Entry
 	switch {
 	case c.RemoteChroot():
@@ -535,8 +535,9 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 		}
 		if len(rootInputs) > 0 {
 			var err error
+			// rootInputs is a filtered subset of unique inputs.
 			// use "" as root as rootInputs are absolute paths.
-			rootEnts, err = c.HashFS.Entries(ctx, "", rootInputs)
+			rootEnts, err = c.HashFS.Entries(ctx, "", path.SetFromUniqueSlice(rootInputs))
 			if err != nil {
 				return nil, fmt.Errorf("failed to get entries for remote chroot inputs: %w", err)
 			}
@@ -556,7 +557,9 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 		inputs = newInputs
 	}
 
-	ents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, inputs)
+	// inputs is either allInputs.Slice() (already unique) or
+	// newInputs (a filtered subset of the same).
+	ents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, path.SetFromUniqueSlice(inputs))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get entries for inputs in %s: %w", c.WorkspaceRoot, err)
 	}
@@ -584,8 +587,10 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	}
 
 	// Retrieve Merkle tree entries from HashFS.
+	// reins is built from c.RemoteInputs map keys (unique by
+	// definition) and only sorted, so uniqueness carries over.
 	sort.Slice(reins, func(i, j int) bool { return reins[i] < reins[j] })
-	reents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, reins)
+	reents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, path.SetFromUniqueSlice(reins))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get entries for remote inputs in %s: %w", c.WorkspaceRoot, err)
 	}
@@ -780,13 +785,13 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 		return res
 	}
 
-	outFiles = make([]string, 0, len(c.Outputs)+1+len(c.AuxiliaryLogOutputFiles))
-	outFiles = process(outFiles, c.AllOutputs()...)
-	outFiles = process(outFiles, c.AuxiliaryLogOutputFiles...)
+	outFiles = make([]string, 0, c.Outputs.Len()+1+c.AuxiliaryLogOutputFiles.Len())
+	outFiles = process(outFiles, c.AllOutputs().Slice()...)
+	outFiles = process(outFiles, c.AuxiliaryLogOutputFiles.Slice()...)
 	sort.Strings(outFiles)
 
-	outDirs = make([]string, 0, len(c.AuxiliaryLogOutputDirs))
-	outDirs = process(outDirs, c.AuxiliaryLogOutputDirs...)
+	outDirs = make([]string, 0, c.AuxiliaryLogOutputDirs.Len())
+	outDirs = process(outDirs, c.AuxiliaryLogOutputDirs.Slice()...)
 	sort.Strings(outDirs)
 	args, err := c.remoteArgsWithWrapper()
 	if err != nil {
@@ -869,10 +874,10 @@ func (c *Cmd) RemoteFallbackResult() (*rpb.ActionResult, error) {
 // IsAuxiliary checks if the name is an auxiliary output.
 // name and AuxiliaryLogOutputFiles/Dirs are workspace relative paths.
 func (c *Cmd) IsAuxiliary(name path.Path) bool {
-	if slices.Contains(c.AuxiliaryLogOutputFiles, name) {
+	if c.AuxiliaryLogOutputFiles.Contains(name) {
 		return true
 	}
-	if slices.Contains(c.AuxiliaryLogOutputDirs, name) {
+	if c.AuxiliaryLogOutputDirs.Contains(name) {
 		return true
 	}
 	return false
@@ -996,7 +1001,7 @@ func (c *Cmd) RecordOutputs(ctx context.Context, ds hashfs.DataSource, now time.
 
 // RecordAuxiliaryOutputDigests computes and records auxiliary logs.
 func (c *Cmd) RecordAuxiliaryOutputDigests(ctx context.Context, result *rpb.ActionResult) {
-	if len(c.AuxiliaryLogOutputFiles) == 0 && len(c.AuxiliaryLogOutputDirs) == 0 {
+	if c.AuxiliaryLogOutputFiles.IsEmpty() && c.AuxiliaryLogOutputDirs.IsEmpty() {
 		return
 	}
 	if result == nil {
@@ -1046,7 +1051,9 @@ func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root string, 
 		if len(names) == 0 {
 			return nil, nil
 		}
-		return hfs.RetrieveUpdateEntriesFromLocal(ctx, root, names), nil
+		// dents has unique names per directory; the filter loop
+		// preserves uniqueness.
+		return hfs.RetrieveUpdateEntriesFromLocal(ctx, root, path.SetFromUniqueSlice(names)), nil
 	}
 	ents, err := entriesFromLocalDir(dir)
 	if err != nil {
@@ -1084,8 +1091,8 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 	}
 
 	var output path.Path
-	if len(c.Outputs) > 0 {
-		output = c.Outputs[0]
+	if c.Outputs.Len() > 0 {
+		output = c.Outputs.At(0)
 	}
 	ret := make([]hashfs.UpdateEntry, 0, len(entries))
 	// Set cmdhash, updatedTime.
@@ -1126,11 +1133,11 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	if c.ExecRootInJailDir != "" {
 		// TODO: reconcile output dirs?
-		outputs := slices.Clone(c.Outputs)
+		outputs := c.Outputs
 		if c.Depfile != "" && !c.outfiles[c.Depfile] {
-			outputs = append(outputs, c.Depfile)
+			outputs = c.Outputs.With(c.Depfile)
 		}
-		for _, output := range outputs {
+		for output := range outputs.All() {
 			outputInJail := filepath.Join(c.ExecRootInJailDir, string(output))
 			outputAbs := filepath.Join(c.WorkspaceRoot, string(output))
 			if log.V(1) {
@@ -1143,14 +1150,14 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		}
 
 	}
-	for _, dir := range c.ReconcileOutputdirs {
+	for dir := range c.ReconcileOutputdirs.All() {
 		c.HashFS.ForgetMissingsInDir(ctx, c.WorkspaceRoot, dir)
 	}
 	var additionalOutputs []path.Path
 	if c.Depfile != "" && !c.outfiles[c.Depfile] {
 		additionalOutputs = append(additionalOutputs, c.Depfile)
 	}
-	for _, out := range c.Outputs {
+	for out := range c.Outputs.All() {
 		if !c.outfiles[out] {
 			additionalOutputs = append(additionalOutputs, out)
 		}
@@ -1165,7 +1172,10 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 			}
 			return 0
 		})
-		entries := c.HashFS.RetrieveUpdateEntriesFromLocal(ctx, c.WorkspaceRoot, additionalOutputs)
+		// additionalOutputs is at most one entry (c.Depfile, when not
+		// already in c.outfiles); the inner loop never appends because
+		// c.outfiles is the key set of c.Outputs by construction.
+		entries := c.HashFS.RetrieveUpdateEntriesFromLocal(ctx, c.WorkspaceRoot, path.SetFromUniqueSlice(additionalOutputs))
 		entries = c.computeOutputEntries(entries, now, nil)
 		err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
 		if err != nil {
@@ -1185,7 +1195,10 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		}
 		return 0
 	})
-	entries := c.HashFS.RetrieveUpdateEntriesFromLocal(ctx, c.WorkspaceRoot, outs)
+	// outs comes from iterating c.outfiles map keys (unique by
+	// definition) and is only sorted, so uniqueness carries over.
+	outsPaths := path.SetFromUniqueSlice(outs)
+	entries := c.HashFS.RetrieveUpdateEntriesFromLocal(ctx, c.WorkspaceRoot, outsPaths)
 	entries = c.computeOutputEntries(entries, now, c.CmdHash)
 	err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
 	if err != nil {
@@ -1211,7 +1224,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		for _, ent := range c.preOutputEntries {
 			pre[ent.Name] = ent
 		}
-		ents := c.HashFS.RetrieveUpdateEntries(ctx, c.WorkspaceRoot, outs)
+		ents := c.HashFS.RetrieveUpdateEntries(ctx, c.WorkspaceRoot, outsPaths)
 		// log restat mtime updated same content, which would
 		// differ in mtime-less build.
 		// TODO: remove when mtime-based build is deprecated.

@@ -40,7 +40,7 @@ func (b *Builder) setupRSP(ctx context.Context, step *Step) error {
 		_, lerr := b.hashFS.OS.Lstat(ctx, filepath.Join(step.cmd.WorkspaceRoot, string(rsp)))
 		if herr == nil && errors.Is(lerr, fs.ErrNotExist) {
 			clog.Warningf(ctx, "unexpected rsp remove detected %q", rsp)
-			b.hashFS.Forget(ctx, step.cmd.WorkspaceRoot, []path.Path{rsp})
+			b.hashFS.Forget(ctx, step.cmd.WorkspaceRoot, path.SetOf(rsp))
 			_, herr := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, rsp)
 			if !errors.Is(herr, fs.ErrNotExist) {
 				clog.Warningf(ctx, "forget, but hashfs detect %q? %v", rsp, herr)
@@ -63,7 +63,7 @@ func (b *Builder) teardownRSP(ctx context.Context, step *Step) {
 		// setupRSP creates rsp file in hashFS memory, but it might not be flushed to disk
 		// if the command was not executed locally (e.g. cache hit).
 		// So we need to explicitly flush it to disk here to keep it.
-		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []path.Path{rsp})
+		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, path.SetOf(rsp))
 		if err != nil {
 			clog.Warningf(ctx, "failed to flush %s: %v", rsp, err)
 			if !errors.Is(err, context.Canceled) {

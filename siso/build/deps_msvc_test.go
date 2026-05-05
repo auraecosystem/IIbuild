@@ -44,19 +44,16 @@ func TestDescMSVCDepsAfterRun(t *testing.T) {
 		def: fakeStepDef{},
 		cmd: &execute.Cmd{
 			Args: []string{"clang-cl.exe", "/showIncludes", "/TP", "../../base/foo.cc"},
-			Inputs: []path.Path{
+			// scandeps may add unnecessary headers from a different
+			// branch of ifdef, etc.
+			Inputs: path.SetOf(
 				"out/siso/clang-cl.exe",
 				"base/foo.cc",
-				// These headers will be added by scandeps,
-				// which may add unnecessary headers from
-				// difference branch of ifdef, etc.
 				"base/foo.h",
 				"base/bar.h",
 				"v1/foo.h",
-			},
-			Outputs: []path.Path{
-				"foo.obj",
-			},
+			),
+			Outputs: path.SetOf("foo.obj"),
 			Deps: "msvc",
 		},
 	}

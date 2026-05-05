@@ -21,6 +21,7 @@ import (
 
 	"go.chromium.org/build/siso/o11y/clog"
 	sisopath "go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/strset"
 )
 
 // scanner is a C++ dependency scanner per request.
@@ -217,17 +218,15 @@ func (s *scanner) setMacros(macros map[string]string) {
 }
 
 func (s *scanner) updateMacros(macros map[string][]string) {
+	seen := strset.Acquire()
+	defer strset.Release(seen)
 	for k, vs := range macros {
-		seen := make(map[string]bool)
-		for _, v := range s.macros[k] {
-			seen[v] = true
-		}
+		seen.Reset()
+		seen.AddAll(s.macros[k])
 		for _, v := range vs {
-			if seen[v] {
-				continue
+			if seen.Add(v) {
+				s.macros[k] = append(s.macros[k], v)
 			}
-			seen[v] = true
-			s.macros[k] = append(s.macros[k], v)
 		}
 	}
 }

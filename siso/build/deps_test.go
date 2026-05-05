@@ -48,28 +48,22 @@ func TestDepsExpandInputs(t *testing.T) {
 	}
 	step := &Step{
 		def: &fakeStepDef{
-			expandedInputs: func(context.Context) []path.Path {
-				return []path.Path{
+			expandedInputs: func(context.Context) path.Set {
+				return path.SetOf(
 					"components/file1",
 					"components/file2",
-				}
+				)
 			},
 		},
 		cmd: &execute.Cmd{
-			Inputs: []path.Path{
-				"components:label",
-				"non-existing-file",
-			},
+			Inputs: path.SetOf("components:label", "non-existing-file"),
 		},
 	}
 	depsExpandInputs(ctx, b, step)
 
 	// expanded and no label and no existing file
-	want := []path.Path{
-		"components/file1",
-		"components/file2",
-	}
-	if diff := cmp.Diff(step.cmd.Inputs, want); diff != "" {
+	want := path.SetOf("components/file1", "components/file2")
+	if diff := cmp.Diff(step.cmd.Inputs.Slice(), want.Slice()); diff != "" {
 		t.Errorf("depsExpandInputs: diff -want +got:\n%s", diff)
 	}
 }

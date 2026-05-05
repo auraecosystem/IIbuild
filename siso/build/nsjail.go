@@ -17,7 +17,6 @@ import (
 
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
-	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/toolsupport/nsjailutil"
 )
 
@@ -76,8 +75,8 @@ func (n *nsjailExecutor) Close() error {
 func (n *nsjailExecutor) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
 	fsys := n.b.hashFS.FileSystem(ctx, "/")
 	req := n.req
-	req.Inputs = path.Strings(cmd.AllInputs())
-	req.Outputs = path.Strings(cmd.AllOutputs())
+	req.Inputs = cmd.AllInputs().Strings()
+	req.Outputs = cmd.AllOutputs().Strings()
 	jail, err := nsjailutil.New(ctx, fsys, req)
 	if err != nil {
 		return err
@@ -91,7 +90,7 @@ func (n *nsjailExecutor) Run(ctx context.Context, cmd *execute.Cmd) (err error) 
 		return fmt.Errorf("failed to setup nsjail: %w", err)
 	}
 	// phony_output would have no cmd.Outputs, so no need to capture outputs in jail.
-	if len(cmd.Outputs) > 0 {
+	if !cmd.Outputs.IsEmpty() {
 		newCmd.ExecRootInJailDir = jail.ExecRoot()
 	}
 	clog.Infof(ctx, "run %q", newCmd.Args)
@@ -111,8 +110,8 @@ func (n *nsjailExecutor) logLocalExec(ctx context.Context, step *Step, dur time.
 	}
 	allOutputs := step.cmd.AllOutputs()
 	var output string
-	if len(allOutputs) > 0 {
-		output = string(allOutputs[0])
+	if allOutputs.Len() > 0 {
+		output = string(allOutputs.At(0))
 	}
 	var buf bytes.Buffer
 	fmt.Fprintf(&buf, `cmd: %s pure:%t/nsjail restat:%t %s

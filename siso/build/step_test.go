@@ -21,7 +21,7 @@ type fakeStepDef struct {
 	actionName     string
 	command        string
 	outputs        []path.Path
-	expandedInputs func(context.Context) []path.Path
+	expandedInputs func(context.Context) path.Set
 }
 
 func (f fakeStepDef) String() string { return fmt.Sprintf("%#v", f) }
@@ -47,24 +47,24 @@ func (f fakeStepDef) Binding(b string) string {
 func (f fakeStepDef) Depfile(context.Context) path.Path { return "" }
 func (f fakeStepDef) Rspfile(context.Context) path.Path { return "" }
 
-func (fakeStepDef) Inputs(context.Context) []path.Path        { return nil }
-func (fakeStepDef) TriggerInputs(context.Context) []path.Path { return nil }
+func (fakeStepDef) Inputs(context.Context) path.Set        { return path.Set{} }
+func (fakeStepDef) TriggerInputs(context.Context) path.Set { return path.Set{} }
 
 func (fakeStepDef) DepInputs(context.Context) (iter.Seq[path.Path], error) {
 	return func(yield func(path.Path) bool) {}, nil
 }
 
-func (fakeStepDef) DepsBaseInputs(ctx context.Context, inputs []path.Path) []path.Path {
+func (fakeStepDef) DepsBaseInputs(ctx context.Context, inputs path.Set) path.Set {
 	return inputs
 }
 
-func (fakeStepDef) ToolInputs(context.Context) []path.Path { return nil }
-func (fakeStepDef) ExpandedCaseSensitives(ctx context.Context, in []path.Path) []path.Path {
+func (fakeStepDef) ToolInputs(context.Context) path.Set { return path.Set{} }
+func (fakeStepDef) ExpandedCaseSensitives(ctx context.Context, in path.Set) path.Set {
 	return in
 }
-func (f fakeStepDef) ExpandedInputs(ctx context.Context) []path.Path {
+func (f fakeStepDef) ExpandedInputs(ctx context.Context) path.Set {
 	if f.expandedInputs == nil {
-		return nil
+		return path.Set{}
 	}
 	return f.expandedInputs(ctx)
 }
@@ -72,18 +72,18 @@ func (f fakeStepDef) ExpandedInputs(ctx context.Context) []path.Path {
 func (fakeStepDef) RemoteInputs() map[path.Path]path.Path { return nil }
 func (fakeStepDef) REProxyConfig() *execute.REProxyConfig { return &execute.REProxyConfig{} }
 
-func (fakeStepDef) CheckInputDeps(context.Context, []path.Path) (bool, error) { return false, nil }
+func (fakeStepDef) CheckInputDeps(context.Context, path.Set) (bool, error) { return false, nil }
 
 func (fakeStepDef) Handle(context.Context, *execute.Cmd) error { return nil }
 
-func (f fakeStepDef) Outputs(context.Context) []path.Path {
-	return f.outputs
+func (f fakeStepDef) Outputs(context.Context) path.Set {
+	return path.SetFromUniqueSlice(f.outputs)
 }
 
-func (fakeStepDef) AuxiliaryLogOutputFiles(context.Context) []path.Path { return nil }
-func (fakeStepDef) AuxiliaryLogOutputDirs(context.Context) []path.Path  { return nil }
+func (fakeStepDef) AuxiliaryLogOutputFiles(context.Context) path.Set { return path.Set{} }
+func (fakeStepDef) AuxiliaryLogOutputDirs(context.Context) path.Set  { return path.Set{} }
 
-func (fakeStepDef) LocalOutputs(context.Context) []path.Path { return nil }
+func (fakeStepDef) LocalOutputs(context.Context) path.Set { return path.Set{} }
 func (fakeStepDef) Pure() bool                               { return false }
 func (fakeStepDef) Platform() map[string]string              { return nil }
 func (fakeStepDef) Sandbox() map[string]string               { return nil }

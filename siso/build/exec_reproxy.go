@@ -111,7 +111,7 @@ func (b *Builder) execReproxy(ctx context.Context, step *Step) error {
 func allowWriteOutputs(ctx context.Context, cmd *execute.Cmd) error {
 	ctx, span := trace.NewSpan(ctx, "allow-write-outputs")
 	defer span.Close(nil)
-	for _, out := range cmd.Outputs {
+	for out := range cmd.Outputs.All() {
 		fname := filepath.Join(cmd.WorkspaceRoot, string(out))
 		fi, err := os.Lstat(fname)
 		if errors.Is(err, fs.ErrNotExist) {

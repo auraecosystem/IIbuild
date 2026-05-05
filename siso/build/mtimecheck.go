@@ -164,7 +164,7 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 			}
 		}
 		if len(localOutputs) > 0 {
-			err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, path.PathsFromClean(localOutputs))
+			err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, path.SetFromCleanStrings(localOutputs))
 			if err != nil {
 				clog.Infof(ctx, "need: no local outputs %q: %v", localOutputs, err)
 				span.SetAttr("run-reason", "missing-local-outputs")
@@ -318,13 +318,12 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 	return lastIn, inmtime, nil
 }
 
-func appendSeq(ins []path.Path, iter func(func(path.Path) bool)) func(yield func(path.Path) bool) {
-	// ins should be unique inputs.
-	// iter (deps log) should also be unique inputs,
-	// but input in iter may be duplicated with input in ins.
-	seen := make(map[path.Path]bool, len(ins))
+func appendSeq(ins path.Set, iter func(func(path.Path) bool)) func(yield func(path.Path) bool) {
+	// ins is unique by type. iter (deps log) should also be unique
+	// inputs, but inputs in iter may be duplicated with ins.
+	seen := make(map[path.Path]bool, ins.Len())
 	return func(yield func(path.Path) bool) {
-		for _, in := range ins {
+		for in := range ins.All() {
 			seen[in] = true
 			if !yield(in) {
 				return

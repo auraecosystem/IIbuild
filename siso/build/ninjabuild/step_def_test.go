@@ -49,7 +49,7 @@ func TestStepExpandLabels(t *testing.T) {
 		"component/a/1",
 		"component/a/2",
 	}
-	if diff := cmp.Diff(want, got); diff != "" {
+	if diff := cmp.Diff(want, got.Slice()); diff != "" {
 		t.Errorf("s.expandLabels(...): diff -want +got:\n%s", diff)
 	}
 }
@@ -143,12 +143,12 @@ build target1: __rule target2 | ../../source1 || target3
 		}
 	}
 	s := newStepDef("target1")
-	got := path.Strings(s.Inputs(ctx))
+	got := s.Inputs(ctx).Strings()
 	want := []string{"out/Default/target2", "source1", "out/Default/target3", "source0"}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Inputs: diff -want +got:\n%s", diff)
 	}
-	got = path.Strings(s.ExpandedInputs(ctx))
+	got = s.ExpandedInputs(ctx).Strings()
 	sort.Strings(got)
 	sort.Strings(want)
 	if diff := cmp.Diff(want, got); diff != "" {
@@ -263,12 +263,12 @@ build target1: __rule ../../source1 foo.stamp foo.a
 		}
 	}
 	s := newStepDef("target1")
-	got := path.Strings(s.Inputs(ctx))
+	got := s.Inputs(ctx).Strings()
 	want := []string{"source1", "out/Default/foo.stamp", "out/Default/foo.a", "source0"}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Inputs: diff -want +got:\n%s", diff)
 	}
-	got = path.Strings(s.ExpandedInputs(ctx))
+	got = s.ExpandedInputs(ctx).Strings()
 	want = []string{"source1", "source2", "out/Default/foo.a", "source3", "source4", "source0"}
 	sort.Strings(got)
 	sort.Strings(want)
@@ -355,12 +355,12 @@ build foo.h: __rule | ./protoc
 		}
 	}
 	s := newStepDef("foo.h")
-	got := path.Strings(s.Inputs(ctx))
+	got := s.Inputs(ctx).Strings()
 	want := []string{"out/Default/protoc"}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Inputs: diff -want +got:\n%s", diff)
 	}
-	got = path.Strings(s.ExpandedInputs(ctx))
+	got = s.ExpandedInputs(ctx).Strings()
 	want = []string{
 		"out/Default/protoc",
 		"out/Default/libc++.so",
@@ -463,12 +463,12 @@ build target1: __rule ../../source1.cc target2.h target3.h
 		}
 	}
 	s := newStepDef("target1")
-	got := path.Strings(s.Inputs(ctx))
+	got := s.Inputs(ctx).Strings()
 	want := []string{"source1.cc", "out/Default/target2.h", "out/Default/target3.h"}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Inputs: diff -want +got:\n%s", diff)
 	}
-	got = path.Strings(s.ExpandedInputs(ctx))
+	got = s.ExpandedInputs(ctx).Strings()
 	want = []string{"source1.cc", "out/Default/target2.h", "out/Default/target3.h", "out/Default/target4.h"}
 	sort.Strings(got)
 	sort.Strings(want)

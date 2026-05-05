@@ -217,7 +217,7 @@ func (m *StepMetric) init(ctx context.Context, b *Builder, step *Step, stepStart
 	m.StepID = step.def.String()
 	m.Rule = step.def.RuleName()
 	m.Action = step.def.ActionName()
-	for _, o := range step.def.Outputs(ctx) {
+	for o := range step.def.Outputs(ctx).All() {
 		m.Outputs = append(m.Outputs, b.path.MaybeToRelative(ctx, string(o)))
 	}
 	m.GNTarget = step.def.Binding("gn_target")
@@ -228,7 +228,7 @@ func (m *StepMetric) init(ctx context.Context, b *Builder, step *Step, stepStart
 
 func (m *StepMetric) done(ctx context.Context, step *Step, buildStart time.Time) {
 	m.WeightedDuration = IntervalMetric(step.getWeightedDuration())
-	m.Inputs = len(step.cmd.Inputs)
+	m.Inputs = step.cmd.Inputs.Len()
 
 	m.CmdHash = base64.StdEncoding.EncodeToString(step.cmd.CmdHash)
 	m.Digest = step.cmd.ActionDigest().String()

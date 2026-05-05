@@ -33,26 +33,6 @@ func preprocCmd(ctx context.Context, b *Builder, step *Step) error {
 	return nil
 }
 
-func uniqueFiles(inputsList ...[]string) []string {
-	seen := make(map[string]bool)
-	var inputs []string
-	for _, ins := range inputsList {
-		for _, in := range ins {
-			if in == "" {
-				continue
-			}
-			if seen[in] {
-				continue
-			}
-			seen[in] = true
-			inputs = append(inputs, in)
-		}
-	}
-	r := make([]string, len(inputs))
-	copy(r, inputs)
-	return r
-}
-
 func (b *Builder) expandInputs(ctx context.Context, inputs []string) []string {
 	m := b.graph.InputDeps(ctx)
 	v := make(map[string]bool)

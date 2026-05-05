@@ -175,15 +175,9 @@ func TestEntriesFromResult_Auxiliary(t *testing.T) {
 
 	cmd := &Cmd{
 		WorkDir: "out/Default",
-		Outputs: []path.Path{
-			"out/Default/main.o",
-		},
-		AuxiliaryLogOutputFiles: []path.Path{
-			"out/Default/aux.d",
-		},
-		AuxiliaryLogOutputDirs: []path.Path{
-			"out/Default/aux_dir",
-		},
+		Outputs: path.SetOf("out/Default/main.o"),
+		AuxiliaryLogOutputFiles: path.SetOf("out/Default/aux.d"),
+		AuxiliaryLogOutputDirs:  path.SetOf("out/Default/aux_dir"),
 		outfiles: map[path.Path]bool{
 			"out/Default/main.o": true,
 		},

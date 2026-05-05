@@ -11,6 +11,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -19,6 +20,7 @@ import (
 
 	"go.chromium.org/build/siso/o11y/clog"
 	sisopath "go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/strset"
 	pb "go.chromium.org/build/siso/toolsupport/ciderutil/proto"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 	"go.chromium.org/build/siso/toolsupport/shutil"
@@ -29,7 +31,7 @@ func (a *ideAnalyzer) analyzeJava(ctx context.Context, edge *ninjautil.Edge, res
 	clog.Infof(ctx, "analyze java %s", result.SourceFilePath)
 	started := time.Now()
 	deps := map[string]*pb.BuildableUnit{}
-	seen := make(map[string]bool)
+	seen := strset.New(0)
 	depIDs, err := a.appendIndirectJavaBuildableUnits(ctx, edge, deps, seen)
 	if err != nil {
 		result.Status = &pb.AnalysisResult_Status{
@@ -54,15 +56,14 @@ func (a *ideAnalyzer) analyzeJava(ctx context.Context, edge *ninjautil.Edge, res
 	return result, deps
 }
 
-func (a *ideAnalyzer) appendIndirectJavaBuildableUnits(ctx context.Context, edge *ninjautil.Edge, buildableUnits map[string]*pb.BuildableUnit, seen map[string]bool) ([]string, error) {
-	if seen[edge.Outputs()[0].Path()] {
+func (a *ideAnalyzer) appendIndirectJavaBuildableUnits(ctx context.Context, edge *ninjautil.Edge, buildableUnits map[string]*pb.BuildableUnit, seen *strset.Set) ([]string, error) {
+	if !seen.Add(edge.Outputs()[0].Path()) {
 		return nil, nil
 	}
-	seen[edge.Outputs()[0].Path()] = true
 	clog.Infof(ctx, "check edge for %q", edge.Outputs()[0].Path())
 	isFinalCommand := len(buildableUnits) == 0
 	var nextEdges []*ninjautil.Edge
-	depIDseen := map[string]bool{}
+	depIDseen := strset.New(0)
 	for _, in := range edge.Inputs() {
 		if _, ok := buildableUnits[in.Path()]; ok {
 			continue
@@ -82,7 +83,7 @@ func (a *ideAnalyzer) appendIndirectJavaBuildableUnits(ctx context.Context, edge
 				SourceFilePaths: []string{in.Path()},
 			}
 			buildableUnits[in.Path()] = bu
-			depIDseen[in.Path()] = true
+			depIDseen.Add(in.Path())
 		}
 	}
 	for _, edge := range nextEdges {
@@ -90,14 +91,9 @@ func (a *ideAnalyzer) appendIndirectJavaBuildableUnits(ctx context.Context, edge
 		if err != nil {
 			return nil, err
 		}
-		for _, dep := range deps {
-			depIDseen[dep] = true
-		}
+		depIDseen.AddAll(deps)
 	}
-	var depIDs []string
-	for dep := range depIDseen {
-		depIDs = append(depIDs, dep)
-	}
+	depIDs := slices.Clone(depIDseen.All())
 	sort.Strings(depIDs)
 	need := needJavaBuildableUnit(edge)
 	if !need {

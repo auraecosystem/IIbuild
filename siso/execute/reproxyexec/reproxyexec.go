@@ -215,7 +215,7 @@ func createRequest(ctx context.Context, cmd *execute.Cmd, execTimeout, reclientT
 		}
 	}
 	// cmd.AllInputs are already checked
-	inputs = append(inputs, path.Strings(cmd.AllInputs())...)
+	inputs = append(inputs, cmd.AllInputs().Strings()...)
 
 	// Propagate InputRootAbsolutePath to Reproxy.
 	inputRoot, ok := cmd.Platform["InputRootAbsolutePath"]
@@ -241,7 +241,7 @@ func createRequest(ctx context.Context, cmd *execute.Cmd, execTimeout, reclientT
 			Inputs: inputs,
 		},
 		Output: &cpb.OutputSpec{
-			OutputFiles: path.Strings(cmd.AllOutputs()),
+			OutputFiles: cmd.AllOutputs().Strings(),
 		},
 		Args:             args,
 		ExecutionTimeout: int32(execTimeout.Seconds()),

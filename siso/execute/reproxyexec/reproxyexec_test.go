@@ -82,8 +82,8 @@ func TestRun_Unauthenticated(t *testing.T) {
 		WorkDir:       "out/siso",
 		HashFS:        hashFS,
 		Args:          []string{"../../third_party/llvm-build/Release+Asserts/bin/clang++", "-c", "../../base/base.cc", "-o", "obj/base/base.o"},
-		Inputs:        []path.Path{"base/base.cc", "third_party/llvm-build/Release+Asserts/bin/clang++"},
-		Outputs:       []path.Path{"out/siso/obj/base/base.o"},
+		Inputs:        path.SetOf("base/base.cc", "third_party/llvm-build/Release+Asserts/bin/clang++"),
+		Outputs:       path.SetOf("out/siso/obj/base/base.o"),
 		REProxyConfig: &execute.REProxyConfig{
 			ExecStrategy: "remote_local_fallback",
 			Labels: map[string]string{
@@ -158,8 +158,8 @@ func TestRun_RemoteSuccess(t *testing.T) {
 		WorkDir:       "out/siso",
 		HashFS:        hashFS,
 		Args:          []string{"../../third_party/llvm-build/Release+Asserts/bin/clang++", "-c", "../../base/base.cc", "-o", "obj/base/base.o"},
-		Inputs:        []path.Path{"base/base.cc", "third_party/llvm-build/Release+Asserts/bin/clang++"},
-		Outputs:       []path.Path{"out/siso/obj/base/base.o"},
+		Inputs:        path.SetOf("base/base.cc", "third_party/llvm-build/Release+Asserts/bin/clang++"),
+		Outputs:       path.SetOf("out/siso/obj/base/base.o"),
 		REProxyConfig: &execute.REProxyConfig{
 			ExecStrategy: "remote_local_fallback",
 			Labels: map[string]string{
@@ -184,7 +184,7 @@ func TestRun_RemoteSuccess(t *testing.T) {
 	}
 
 	// Check if the output digests are taken from RunResponse.
-	entries, err := hashFS.Entries(ctx, dir, []path.Path{"out/siso/obj/base/base.o"})
+	entries, err := hashFS.Entries(ctx, dir, path.SetOf("out/siso/obj/base/base.o"))
 	if err != nil {
 		t.Errorf("hashFS.Entries()=%v; want nil", err)
 	}
@@ -261,8 +261,8 @@ func TestRun_LocalFallback(t *testing.T) {
 		WorkDir:       "out/siso",
 		HashFS:        hashFS,
 		Args:          []string{"../../third_party/llvm-build/Release+Asserts/bin/clang++", "-c", "../../base/base.cc", "-o", "obj/base/base.o"},
-		Inputs:        []path.Path{"base/base.cc", "third_party/llvm-build/Release+Asserts/bin/clang++"},
-		Outputs:       []path.Path{"out/siso/obj/base/base.o"},
+		Inputs:        path.SetOf("base/base.cc", "third_party/llvm-build/Release+Asserts/bin/clang++"),
+		Outputs:       path.SetOf("out/siso/obj/base/base.o"),
 		REProxyConfig: &execute.REProxyConfig{
 			ExecStrategy: "remote_local_fallback",
 			Labels: map[string]string{
@@ -283,7 +283,7 @@ func TestRun_LocalFallback(t *testing.T) {
 	// HashFS may or may not reads out/siso/obj/base/base.o to calculate the digest at this point.
 
 	// Check the output digests.
-	entries, err := hashFS.Entries(ctx, dir, []path.Path{"out/siso/obj/base/base.o"})
+	entries, err := hashFS.Entries(ctx, dir, path.SetOf("out/siso/obj/base/base.o"))
 	if err != nil {
 		t.Errorf("hashFS.Entries()=%v; want nil", err)
 	}

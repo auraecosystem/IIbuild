@@ -278,7 +278,7 @@ func doBuild(ctx context.Context, graph *Graph, bopts build.Options, nopts RunNi
 		bopts.ResultstoreUploader.HashFS = bopts.HashFS
 		bopts.ResultstoreUploader.REAPIClient = bopts.REAPIClient
 
-		ents, err := bopts.HashFS.Entries(ctx, bopts.Path.AbsBase(), []sisopath.Path{sisopath.New(filepath.Join(stateDir, ".siso_config")), sisopath.New(filepath.Join(stateDir, ".siso_filegroups"))})
+		ents, err := bopts.HashFS.Entries(ctx, bopts.Path.AbsBase(), sisopath.SetOf(sisopath.New(filepath.Join(stateDir, ".siso_config")), sisopath.New(filepath.Join(stateDir, ".siso_filegroups"))))
 		if err != nil {
 			return stats, err
 		}

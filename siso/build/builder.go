@@ -794,8 +794,8 @@ loop:
 					buf := make([]byte, size)
 					buf = buf[:runtime.Stack(buf, false)]
 					var out string
-					if outs := step.def.Outputs(ctx); len(outs) > 0 {
-						out = string(outs[0])
+					if outs := step.def.Outputs(ctx); !outs.IsEmpty() {
+						out = string(outs.At(0))
 					} else {
 						out = fmt.Sprintf("%p", step)
 					}
@@ -909,7 +909,7 @@ func (b *Builder) uploadBuildNinja(ctx context.Context) {
 	started := time.Now()
 	inputs := b.graph.Filenames()
 	inputs = append(inputs, "args.gn")
-	ents, err := b.hashFS.Entries(ctx, b.path.AbsBase(), sisopath.PathsFromClean(inputs))
+	ents, err := b.hashFS.Entries(ctx, b.path.AbsBase(), sisopath.SetFromCleanStrings(inputs))
 	if err != nil {
 		clog.Warningf(ctx, "failed to get build files entries: %v", err)
 		return
@@ -975,8 +975,8 @@ func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
 	}
 
 	// Remove prefixed working directory path from Outputs.
-	outputs := make([]string, 0, len(s.cmd.Outputs))
-	for _, output := range s.cmd.Outputs {
+	outputs := make([]string, 0, s.cmd.Outputs.Len())
+	for output := range s.cmd.Outputs.All() {
 		outputs = append(outputs, string(output.TrimPrefix(s.cmd.WorkDir)))
 	}
 	ninjautil.WriteNinjaLogEntries(ctx, b.ninjaLogWriter, start, end, s.endTime, outputs, s.cmd.Args)
@@ -998,7 +998,7 @@ func stepLogEntry(ctx context.Context, logger *clog.Logger, step *Step, duration
 		Request: &http.Request{
 			Method: http.MethodPost,
 			URL: &url.URL{
-				Path: path.Join("/step", step.def.ActionName(), string(step.def.Outputs(ctx)[0])),
+				Path: path.Join("/step", step.def.ActionName(), string(step.def.Outputs(ctx).At(0))),
 			},
 		},
 		Status: httpStatus,
@@ -1103,9 +1103,9 @@ func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 		clear(m)
 		caseInsensitiveDedupMapPool.Put(m)
 	}()
-	lenBefore := len(cmd.Inputs)
-	inputs := cmd.Inputs[:0]
-	for _, input := range cmd.Inputs {
+	src := cmd.Inputs.Slice()
+	out := make([]sisopath.Path, 0, len(src))
+	for _, input := range src {
 		key := sisopath.FromClean(strings.ToLower(string(input)))
 		if s, found := m[key]; found {
 			if log.V(1) {
@@ -1114,13 +1114,10 @@ func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 			continue
 		}
 		m[key] = input
-		inputs = append(inputs, input)
+		out = append(out, input)
 	}
-	lenAfter := len(inputs)
-	if lenBefore != lenAfter {
-		cmd.Inputs = slices.Clone(inputs)
-	} else {
-		cmd.Inputs = inputs
+	if len(out) != len(src) {
+		cmd.Inputs = sisopath.SetFromSlice(out)
 	}
 }
 
@@ -1139,33 +1136,38 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		return nil
 	}
 
-	span.SetAttr("outputs", len(outputs))
+	span.SetAttr("outputs", outputs.Len())
 	if step.cmd.Depfile != "" {
 		switch step.cmd.Deps {
 		case "gcc", "msvc":
 			// for deps=gcc,msvc, ninja will record it in
 			// deps log and remove depfile.
 		default:
-			outputs = append(outputs, step.cmd.Depfile)
+			outputs = outputs.With(step.cmd.Depfile)
 		}
 	}
 
 	defLocalOutputs := step.def.LocalOutputs(ctx)
-	span.SetAttr("outputs-local", len(defLocalOutputs))
-	seen := sisopath.NewPathSet(len(defLocalOutputs) + len(outputs))
-	var localOutputs []sisopath.Path
-	for _, o := range defLocalOutputs {
+	span.SetAttr("outputs-local", defLocalOutputs.Len())
+	seen := sisopath.AcquireSetBuilder()
+	defer sisopath.ReleaseSetBuilder(seen)
+	// localOutputs collects the dedup'd subset of outputs that
+	// should be flushed locally. Uniqueness is established by the
+	// seen.Add gate above each append, so the slice is wrapped
+	// zero-copy with SetFromUniqueSlice at the Flush call.
+	localOutputs := make([]sisopath.Path, 0, defLocalOutputs.Len()+outputs.Len())
+	for o := range defLocalOutputs.All() {
 		if !seen.Add(o) {
 			continue
 		}
 		localOutputs = append(localOutputs, o)
 	}
 
-	clog.Infof(ctx, "outputs %d->%d", len(outputs), len(localOutputs))
+	clog.Infof(ctx, "outputs %d->%d", outputs.Len(), len(localOutputs))
 	defOutputs := step.def.Outputs(ctx)
 	// need to check against step.cmd.Outputs, not step.def.Outputs, since
 	// handler may add to step.cmd.Outputs.
-	for _, out := range outputs {
+	for out := range outputs.All() {
 		if !seen.Add(out) {
 			continue
 		}
@@ -1194,7 +1196,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			b.targets.Store(outs, targetState{
 				dirtyErr: err,
 			})
-			reqOut := slices.Contains(defOutputs, out)
+			reqOut := defOutputs.Contains(out)
 			if reqOut {
 				if experiments.Enabled("ignore-missing-outputs", "") {
 					b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, out)
@@ -1219,7 +1221,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		})
 	}
 	if len(localOutputs) > 0 {
-		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, localOutputs)
+		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, sisopath.SetFromUniqueSlice(localOutputs))
 		if err != nil {
 			return fmt.Errorf("%w: %w", errFlushOutput, err)
 		}
@@ -1266,24 +1268,25 @@ var errFlushOutput = errors.New("failed to flush outputs to local")
 func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "update-deps")
 	defer span.Close(nil)
-	if len(step.cmd.Outputs) == 0 {
+	if step.cmd.Outputs.IsEmpty() {
 		clog.Warningf(ctx, "update deps: no outputs")
 		return nil
 	}
-	outputPath, err := step.cmd.Outputs[0].Rel(step.cmd.WorkDir)
+	primary := step.cmd.Outputs.At(0)
+	outputPath, err := primary.Rel(step.cmd.WorkDir)
 	if err != nil {
-		clog.Warningf(ctx, "update deps: failed to get rel %s,%s: %v", step.cmd.WorkDir, step.cmd.Outputs[0], err)
+		clog.Warningf(ctx, "update deps: failed to get rel %s,%s: %v", step.cmd.WorkDir, primary, err)
 		return nil
 	}
 	output := string(outputPath)
-	fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, step.cmd.Outputs[0])
+	fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, primary)
 	if err != nil {
-		clog.Warningf(ctx, "update deps: missing outputs %s: %v", step.cmd.Outputs[0], err)
+		clog.Warningf(ctx, "update deps: missing outputs %s: %v", primary, err)
 		return nil
 	}
-	ents, err := b.hashFS.Entries(ctx, step.cmd.WorkspaceRoot, []sisopath.Path{step.cmd.Outputs[0]})
+	ents, err := b.hashFS.Entries(ctx, step.cmd.WorkspaceRoot, sisopath.SetOf(primary))
 	if err != nil || len(ents) == 0 {
-		clog.Warningf(ctx, "update deps: failed to get output entry %q %d: %v", step.cmd.Outputs[0], len(ents), err)
+		clog.Warningf(ctx, "update deps: failed to get output entry %q %d: %v", primary, len(ents), err)
 		return nil
 	}
 	deps, err := depsAfterRun(ctx, b, step)
@@ -1297,11 +1300,15 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 	clog.Infof(ctx, "update deps=%s: %s %s %d updated:%t pure:%t/%t->true", step.cmd.Deps, output, base64.StdEncoding.EncodeToString(step.cmd.CmdHash), len(deps), updated, step.cmd.Pure, step.cmd.Pure)
 	span.SetAttr("deps", len(deps))
 	span.SetAttr("updated", updated)
-	canonicalizedDeps := make([]sisopath.Path, 0, len(deps))
+	// deps from the parser may have duplicates (depfile syntax
+	// allows them). Build a Set so depsFixCmd consumes a unique
+	// list and ExpandedCaseSensitives can skip its internal dedup.
+	canonicalized := sisopath.AcquireSetBuilder()
+	defer sisopath.ReleaseSetBuilder(canonicalized)
 	for _, dep := range deps {
-		canonicalizedDeps = append(canonicalizedDeps, sisopath.New(b.path.MaybeFromRelative(ctx, dep)))
+		canonicalized.Add(sisopath.New(b.path.MaybeFromRelative(ctx, dep)))
 	}
-	depsFixCmd(ctx, b, step, canonicalizedDeps)
+	depsFixCmd(ctx, b, step, canonicalized.Build())
 	return nil
 }
 

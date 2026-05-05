@@ -12,7 +12,6 @@ import (
 	"io/fs"
 	"path/filepath"
 	"runtime"
-	"slices"
 	"strings"
 	"time"
 
@@ -33,7 +32,7 @@ type depsProcessor interface {
 
 	// fix step.cmd and returns deps inputs.
 	// paths are workspace relative.
-	DepsCmd(context.Context, *Builder, *Step) ([]path.Path, error)
+	DepsCmd(context.Context, *Builder, *Step) (path.Set, error)
 
 	// collects deps after cmd run.
 	// paths are relative to the out dir.
@@ -68,16 +67,18 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 		}
 	}
 
-	oldlen := len(step.cmd.Inputs)
 	expanded := step.def.ExpandedInputs(ctx)
 	// seen records every path we've looked at, including ones
 	// rejected by the label filter or a failed stat; that way a
 	// duplicate in step.cmd.Inputs or expanded does not cause a
-	// second stat syscall on a path we already rejected.
-	seen := path.AcquirePathSet()
-	defer path.ReleasePathSet(seen)
-	inputs := make([]path.Path, 0, oldlen+len(expanded))
-	for _, in := range step.cmd.Inputs {
+	// second stat syscall on a path we already rejected. inputs
+	// collects survivors as a plain slice; uniqueness is the
+	// invariant of the seen.Add gate above each append, so the
+	// slice is wrapped zero-copy with SetFromUniqueSlice.
+	seen := path.AcquireSetBuilder()
+	defer path.ReleaseSetBuilder(seen)
+	inputs := make([]path.Path, 0, step.cmd.Inputs.Len()+expanded.Len())
+	for in := range step.cmd.Inputs.All() {
 		if !seen.Add(in) {
 			continue
 		}
@@ -99,7 +100,7 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 		}
 		inputs = append(inputs, in)
 	}
-	for _, in := range expanded {
+	for in := range expanded.All() {
 		if !seen.Add(in) {
 			continue
 		}
@@ -109,14 +110,13 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 		}
 		inputs = append(inputs, in)
 	}
-	clog.Infof(ctx, "deps expands %d -> %d", len(step.cmd.Inputs), len(inputs))
-	step.cmd.Inputs = inputs
+	clog.Infof(ctx, "deps expands %d -> %d", step.cmd.Inputs.Len(), len(inputs))
+	step.cmd.Inputs = path.SetFromUniqueSlice(inputs)
 }
 
 // depsFixCmd checks the purity of the command by checking step inputs and deps.
-func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps []path.Path) {
-	depPaths := step.def.ExpandedCaseSensitives(ctx, deps)
-	err := checkDepsExist(ctx, b, depPaths)
+func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps path.Set) {
+	err := checkDepsExist(ctx, b, step.def.ExpandedCaseSensitives(ctx, deps))
 	if err != nil {
 		clog.Warningf(ctx, "check deps exist: %v", err)
 		step.cmd.Pure = false
@@ -137,12 +137,12 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 		baseInputs := step.def.DepsBaseInputs(ctx, step.cmd.ToolInputs)
 		depsIns, err := ds.DepsCmd(ctx, b, step)
 		depsInPaths := step.def.ExpandedCaseSensitives(ctx, depsIns)
-		ps := path.AcquirePathSet()
-		ps.AddAll(baseInputs)
-		ps.AddAll(depsInPaths)
-		inputs := slices.Clone(ps.Paths())
-		path.ReleasePathSet(ps)
-		clog.Infof(ctx, "%s-deps %d %s: %v", step.cmd.Deps, len(inputs), time.Since(start), err)
+		ps := path.AcquireSetBuilder()
+		ps.Merge(baseInputs)
+		ps.Merge(depsInPaths)
+		inputs := ps.Build()
+		path.ReleaseSetBuilder(ps)
+		clog.Infof(ctx, "%s-deps %d %s: %v", step.cmd.Deps, inputs.Len(), time.Since(start), err)
 		if err != nil {
 			return err
 		}
@@ -177,19 +177,19 @@ func depsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error)
 	return deps, nil
 }
 
-func checkDepsExist(ctx context.Context, b *Builder, depsIns []path.Path) error {
+func checkDepsExist(ctx context.Context, b *Builder, depsIns path.Set) error {
 	ctx, span := trace.NewSpan(ctx, "check-deps-exist")
 	defer span.Close(nil)
 
-	span.SetAttr("deps-inputs", len(depsIns))
+	span.SetAttr("deps-inputs", depsIns.Len())
 	entries, err := b.hashFS.Entries(ctx, b.path.WorkspaceRoot, depsIns)
 	if err != nil {
 		return fmt.Errorf("failed to get entries: %w", err)
 	}
-	if len(entries) < len(depsIns) {
+	if len(entries) < depsIns.Len() {
 		// if deps inputs disappeared, it would be problematic to use the depsIns.
 		// don't use .siso_deps, but fallback to scandeps to collect actual include files.
-		return fmt.Errorf("missing files in deps %d: %w", len(depsIns)-len(entries), fs.ErrNotExist)
+		return fmt.Errorf("missing files in deps %d: %w", depsIns.Len()-len(entries), fs.ErrNotExist)
 	}
 
 	return nil
@@ -197,7 +197,7 @@ func checkDepsExist(ctx context.Context, b *Builder, depsIns []path.Path) error 
 
 func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
 	// need to write depfile on disk even if output_local_strategy skips downloading. b/355099718
-	err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, []path.Path{step.cmd.Depfile})
+	err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, path.SetOf(step.cmd.Depfile))
 	if err != nil {
 		return fmt.Errorf("failed to fetch depfile %q: %w", step.cmd.Depfile, err)
 	}
@@ -216,7 +216,7 @@ func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
 func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error {
 	// TODO: implement check that deps output (target in depfile "<target>: <dependencyList>") matches build graph's output.
 
-	if len(step.cmd.Outputs) == 0 {
+	if step.cmd.Outputs.IsEmpty() {
 		return fmt.Errorf("check deps: no cmd outputs")
 	}
 	var checkInputs []path.Path
@@ -233,7 +233,7 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 			if relocatableReq {
 				clog.Warningf(ctx, "check deps: abs path in deps %s: platform=%v", dep, platform)
 				if platform != nil {
-					return fmt.Errorf("absolute path in deps %q of %q: use input_root_absolute_path=true for %q (siso config: %s): %w", dep, step, step.cmd.Outputs[0], step.def.RuleName(), errNotRelocatable)
+					return fmt.Errorf("absolute path in deps %q of %q: use input_root_absolute_path=true for %q (siso config: %s): %w", dep, step, step.cmd.Outputs.At(0), step.def.RuleName(), errNotRelocatable)
 				}
 			}
 			continue
@@ -245,14 +245,14 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 			// file may be read by handler and not found
 			// and generated after that (e.g. gn_logs.txt)
 			// forget and check again.
-			b.hashFS.Forget(ctx, b.path.WorkspaceRoot, []path.Path{input})
+			b.hashFS.Forget(ctx, b.path.WorkspaceRoot, path.SetOf(input))
 			fi, err = b.hashFS.Stat(ctx, b.path.WorkspaceRoot, input)
 		}
 		if err != nil {
 			return fmt.Errorf("deps input %q not exist: %w", dep, err)
 		}
 		// input should not be output.
-		if slices.Contains(step.cmd.Outputs, input) {
+		if step.cmd.Outputs.Contains(input) {
 			return fmt.Errorf("deps input %q is output", dep)
 		}
 		if len(fi.CmdHash()) == 0 {
@@ -267,7 +267,9 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 		checkInputs = append(checkInputs, input)
 	}
 	if experiments.Enabled("check-deps", "") || experiments.Enabled("fail-on-bad-deps", "") {
-		unknownBadDep, err := step.def.CheckInputDeps(ctx, checkInputs)
+		// deps slice may carry duplicates from the depfile parser;
+		// wrap once at the contract boundary.
+		unknownBadDep, err := step.def.CheckInputDeps(ctx, path.SetFromSlice(checkInputs))
 		if err != nil {
 			clog.Warningf(ctx, "deps error: %v", err)
 			if unknownBadDep && experiments.Enabled("fail-on-bad-deps", "") {

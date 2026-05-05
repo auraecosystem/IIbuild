@@ -158,19 +158,19 @@ func starActionsFix(thread *starlark.Thread, fn *starlark.Builtin, args starlark
 		}
 	}
 	if inputsValue != nil {
-		c.cmd.Inputs = path.NewPaths(uniqueList(inputs))
+		c.cmd.Inputs = path.SetFromStrings(inputs)
 	}
 	if toolInputsValue != nil {
-		c.cmd.ToolInputs = path.NewPaths(uniqueList(toolInputs))
+		c.cmd.ToolInputs = path.SetFromStrings(toolInputs)
 	}
 	if outputsValue != nil {
-		c.cmd.Outputs = path.NewPaths(uniqueList(outputs))
+		c.cmd.Outputs = path.SetFromStrings(outputs)
 	}
 	if auxiliaryLogOutputFilesValue != nil {
-		c.cmd.AuxiliaryLogOutputFiles = path.NewPaths(uniqueList(auxiliaryLogOutputFiles))
+		c.cmd.AuxiliaryLogOutputFiles = path.SetFromStrings(auxiliaryLogOutputFiles)
 	}
 	if auxiliaryLogOutputDirsValue != nil {
-		c.cmd.AuxiliaryLogOutputDirs = path.NewPaths(uniqueList(auxiliaryLogOutputDirs))
+		c.cmd.AuxiliaryLogOutputDirs = path.SetFromStrings(auxiliaryLogOutputDirs)
 	}
 	if cmdArgsValue != nil {
 		c.cmd.Args = cmdArgs
@@ -185,7 +185,7 @@ func starActionsFix(thread *starlark.Thread, fn *starlark.Builtin, args starlark
 		}
 	}
 	if reconcileOutputdirs != nil {
-		c.cmd.ReconcileOutputdirs = path.NewPaths(reconcileOutputdirs)
+		c.cmd.ReconcileOutputdirs = path.SetFromStrings(reconcileOutputdirs)
 	}
 	return starlark.None, nil
 }
@@ -243,7 +243,7 @@ func starActionsCopy(thread *starlark.Thread, fn *starlark.Builtin, args starlar
 		var files []string
 		files, err = actionsCopyRecursively(c.ctx, c.cmd, src, dst, time.Now(), c.cmd.CmdHash, c.cmd.EdgeHash, ignoreMissingIntermediates)
 		if err == nil && len(files) > 0 {
-			err = c.cmd.HashFS.Flush(c.ctx, c.cmd.WorkspaceRoot, path.PathsFromClean(files))
+			err = c.cmd.HashFS.Flush(c.ctx, c.cmd.WorkspaceRoot, path.SetFromCleanStrings(files))
 		}
 	} else {
 		err = c.cmd.HashFS.Copy(c.ctx, c.cmd.WorkspaceRoot, path.New(src), path.New(dst), time.Now(), c.cmd.CmdHash, c.cmd.EdgeHash)

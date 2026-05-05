@@ -600,10 +600,10 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	var deads []string
 	dir := path.New(g.globals.path.AbsBase())
 	genFiles := g.globals.hashFS.PreviouslyGeneratedFiles()
-	for _, genFile := range genFiles {
+	for genFile := range genFiles.All() {
 		rel, err := genFile.Rel(dir)
 		if err != nil {
-			return len(deads), len(genFiles), err
+			return len(deads), genFiles.Len(), err
 		}
 		if !filepath.IsLocal(string(rel)) {
 			// genFile may not be in out dir via symlink dir,
@@ -616,21 +616,21 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 			deads = append(deads, string(rel))
 			err := g.globals.hashFS.Remove(ctx, string(dir), rel)
 			if err != nil {
-				return len(deads), len(genFiles), err
+				return len(deads), genFiles.Len(), err
 			}
 			clog.Infof(ctx, "deadfile %s", rel)
 		}
 	}
 	var err error
 	if len(deads) > 0 {
-		err = g.globals.hashFS.Flush(ctx, string(dir), path.PathsFromClean(deads))
+		err = g.globals.hashFS.Flush(ctx, string(dir), path.SetFromCleanStrings(deads))
 	}
 	if err != nil {
-		clog.Warningf(ctx, "cleandead %d/%d %s: %v", len(deads), len(genFiles), time.Since(started), err)
+		clog.Warningf(ctx, "cleandead %d/%d %s: %v", len(deads), genFiles.Len(), time.Since(started), err)
 	} else {
-		clog.Infof(ctx, "cleandead %d/%d %s", len(deads), len(genFiles), time.Since(started))
+		clog.Infof(ctx, "cleandead %d/%d %s", len(deads), genFiles.Len(), time.Since(started))
 	}
-	return len(deads), len(genFiles), err
+	return len(deads), genFiles.Len(), err
 }
 
 // isDead reports fname is dead generated file or not.

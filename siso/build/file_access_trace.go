@@ -12,6 +12,7 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -22,6 +23,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/strset"
 	"go.chromium.org/build/siso/toolsupport/straceutil"
 )
 
@@ -94,8 +96,8 @@ func (f *fileTraceExecutor) checkTrace(ctx context.Context, step *Step, dur time
 		command = command[:256] + "..."
 	}
 	// TODO: collect files in precomputed trees too.
-	allInputs := path.Strings(step.cmd.AllInputs())
-	allOutputs := path.Strings(step.cmd.AllOutputs())
+	allInputs := step.cmd.AllInputs().Strings()
+	allOutputs := step.cmd.AllOutputs().Strings()
 	var output string
 	if len(allOutputs) > 0 {
 		output = allOutputs[0]
@@ -304,7 +306,13 @@ func filesDiff(ctx context.Context, b *Builder, x, opts, y []string, ignorePatte
 		}
 	}
 	sort.Strings(dels)
-	return uniqueFiles(adds), uniqueFiles(dels), uniqueFiles(platforms), errs
+	dedup := func(xs []string) []string {
+		s := strset.Acquire()
+		defer strset.Release(s)
+		s.AddAll(xs)
+		return slices.Clone(s.All())
+	}
+	return dedup(adds), dedup(dels), dedup(platforms), errs
 }
 
 func depsImpureCheck(step *Step, command string) error {

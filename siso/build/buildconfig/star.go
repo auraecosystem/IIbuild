@@ -13,7 +13,6 @@ import (
 	"go.starlark.net/starlarkstruct"
 
 	"go.chromium.org/build/siso/execute"
-	"go.chromium.org/build/siso/path"
 )
 
 const (
@@ -51,14 +50,14 @@ func packCmd(cmd *execute.Cmd, expandedInputs func() []string) (*starlarkstruct.
 		cmdFieldDir:           starlark.String(string(cmd.WorkDir)),
 		cmdFieldWorkspaceRoot: starlark.String(cmd.WorkspaceRoot),
 		cmdFieldDeps:          starlark.String(cmd.Deps),
-		cmdFieldInputs:        packList(path.Strings(cmd.Inputs)),
-		cmdFieldToolInputs:    packList(path.Strings(cmd.ToolInputs)),
+		cmdFieldInputs:        packList(cmd.Inputs.Strings()),
+		cmdFieldToolInputs:    packList(cmd.ToolInputs.Strings()),
 		cmdFieldExpandedInputs: starlark.NewBuiltin(cmdFieldExpandedInputs, func(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 			log.V(1).Infof("cmd.expanded_inputs")
 			return packList(expandedInputs()), nil
 		}),
 		cmdFieldRSPFileContent: starlark.Bytes(cmd.RSPFileContent),
-		cmdFieldOutputs:        packList(path.Strings(cmd.Outputs)),
+		cmdFieldOutputs:        packList(cmd.Outputs.Strings()),
 	}), nil
 }
 
@@ -112,24 +111,3 @@ func unpackList(v starlark.Value) ([]string, error) {
 	return list, nil
 }
 
-// uniqueList returns a list that doesn't contain duplicate items.
-func uniqueList(inputsList ...[]string) []string {
-	seen := make(map[string]bool)
-	var inputs []string
-	for _, ins := range inputsList {
-		for _, in := range ins {
-			if in == "" {
-				continue
-			}
-			if seen[in] {
-				continue
-			}
-			seen[in] = true
-			inputs = append(inputs, in)
-		}
-	}
-	// make a backing array of slice small enough.
-	r := make([]string, len(inputs))
-	copy(r, inputs)
-	return r
-}

@@ -210,8 +210,8 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, in
 		stderr:   stderr,
 	}
 	var output string
-	if len(cmd.Outputs) > 0 {
-		output = string(cmd.Outputs[0])
+	if cmd.Outputs.Len() > 0 {
+		output = string(cmd.Outputs.At(0))
 	}
 	if after, ok := strings.CutPrefix(output, string(cmd.WorkDir)+"/"); ok {
 		output = "./" + after

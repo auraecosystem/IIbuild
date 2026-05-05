@@ -452,7 +452,7 @@ func (ies *initialEntryStates) prepare(ctx context.Context, state *pb.State) {
 
 // updateFromDisk updates file entries from *pb.State and local disk
 // and returns previouslyGeneratedFiles and taintedFiles.
-func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]path.Path, []string, error) {
+func (ies *initialEntryStates) updateFromDisk(ctx context.Context) (path.Set, []string, error) {
 	started := time.Now()
 	eg, ctx := errgroup.WithContext(ctx)
 	eg.SetLimit(runtimex.NumCPU())
@@ -472,7 +472,7 @@ func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]path.Path,
 	}
 	err := eg.Wait()
 	if err != nil {
-		return nil, nil, err
+		return path.Set{}, nil, err
 	}
 	var previouslyGeneratedFiles []path.Path
 	var taintedFiles []string
@@ -486,7 +486,9 @@ func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]path.Path,
 		}
 	}
 	clog.Infof(ctx, "update from disk %s", time.Since(started))
-	return previouslyGeneratedFiles, taintedFiles, nil
+	// ies.alloc has one entry per Name; the loop appends each Name
+	// at most once, so the slice is already unique.
+	return path.SetFromUniqueSlice(previouslyGeneratedFiles), taintedFiles, nil
 
 }
 
@@ -933,7 +935,7 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 		}
 		hfs.setStateCh <- nil
 	}()
-	clog.Infof(ctx, "load state done: %s tainted:%d prevGenerated:%d %s", initial.info(), len(hfs.taintedFiles), len(hfs.previouslyGeneratedFiles), time.Since(start))
+	clog.Infof(ctx, "load state done: %s tainted:%d prevGenerated:%d %s", initial.info(), len(hfs.taintedFiles), hfs.previouslyGeneratedFiles.Len(), time.Since(start))
 	return nil
 }
 

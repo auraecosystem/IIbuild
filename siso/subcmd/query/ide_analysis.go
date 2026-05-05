@@ -30,6 +30,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	sisopath "go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/scandeps"
+	"go.chromium.org/build/siso/strset"
 	pb "go.chromium.org/build/siso/toolsupport/ciderutil/proto"
 	"go.chromium.org/build/siso/toolsupport/gccutil"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
@@ -423,7 +424,7 @@ func (a *ideAnalyzer) analyzeCPP(ctx context.Context, edge *ninjautil.Edge, resu
 		// Includes are passed through verbatim. They are used as-is
 		// for `#include "pathname.h"` resolution and must not be
 		// canonicalized.
-		Includes:   sisopath.PathsFromClean(params.Includes),
+		Includes:   sisopath.SetFromCleanStrings(params.Includes).Slice(),
 		Dirs:       canonicalizeAll(params.Dirs),
 		QuoteDirs:  canonicalizeAll(params.QuoteDirs),
 		Frameworks: canonicalizeAll(params.Frameworks),
@@ -503,13 +504,12 @@ func (a *ideAnalyzer) buildableUnit(ctx context.Context, edge *ninjautil.Edge, l
 	outPath := edge.Outputs()[0].Path()
 	clog.Infof(ctx, "buildableUnit for %s: lang=%s", outPath, language)
 
-	seen := make(map[string]bool)
+	seen := strset.New(0)
 	var sourceFiles []string
 	for _, in := range edge.Inputs() {
-		if seen[in.Path()] {
+		if !seen.Add(in.Path()) {
 			continue
 		}
-		seen[in.Path()] = true
 		_, ok := in.InEdge()
 		if ok {
 			clog.Infof(ctx, "generated source file: %s", in.Path())

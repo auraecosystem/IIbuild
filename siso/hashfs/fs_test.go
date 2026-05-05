@@ -420,7 +420,7 @@ func BenchmarkStat(b *testing.B) {
 	setupFiles(b, dir, map[string]string{
 		fname: "",
 	})
-	hfs.Forget(ctx, dir, []path.Path{path.Path(fname)})
+	hfs.Forget(ctx, dir, path.SetOf(path.Path(fname)))
 
 	b.Run("emptyfile", func(b *testing.B) {
 		b.ReportAllocs()
@@ -477,7 +477,7 @@ func TestStatAllocs(t *testing.T) {
 	setupFiles(t, dir, map[string]string{
 		fname: "",
 	})
-	hfs.Forget(ctx, dir, []path.Path{path.Path(fname)})
+	hfs.Forget(ctx, dir, path.SetOf(path.Path(fname)))
 
 	t.Run("emptyfile", func(t *testing.T) {
 		num := 1000
@@ -711,7 +711,7 @@ func TestUpdate_FromLocal(t *testing.T) {
 		t.Fatalf("Stat(ctx, %q,%q)=%v; want %v", dir, fname, err, fs.ErrNotExist)
 	}
 
-	pre := hfs.RetrieveUpdateEntries(ctx, dir, []path.Path{path.Path(fname)})
+	pre := hfs.RetrieveUpdateEntries(ctx, dir, path.SetOf(path.Path(fname)))
 
 	setupFiles(t, dir, map[string]string{
 		fname: "",
@@ -729,7 +729,7 @@ func TestUpdate_FromLocal(t *testing.T) {
 	h.Write([]byte("command line"))
 	cmdhash := h.Sum(nil)
 
-	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, []path.Path{path.Path(fname)})
+	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, path.SetOf(path.Path(fname)))
 	entries := computeUpdateEntries(pre, post, false, now, cmdhash)
 	err = hfs.Update(ctx, dir, entries)
 	if err != nil {
@@ -806,7 +806,7 @@ func TestUpdate_FromLocal_update(t *testing.T) {
 	if err != nil {
 		t.Fatalf("Stat(ctx, %q,%q)=%v; want nil", dir, fname, err)
 	}
-	pre := hfs.RetrieveUpdateEntries(ctx, dir, []path.Path{path.Path(fname)})
+	pre := hfs.RetrieveUpdateEntries(ctx, dir, path.SetOf(path.Path(fname)))
 
 	if pre[0].Entry.Data.Digest().IsZero() {
 		t.Fatalf("digest for %s is zero?", pre[0].Entry.Data.Digest())
@@ -819,7 +819,7 @@ func TestUpdate_FromLocal_update(t *testing.T) {
 	h := sha256.New()
 	h.Write([]byte("command line"))
 	cmdhash := h.Sum(nil)
-	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, []path.Path{path.Path(fname)})
+	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, path.SetOf(path.Path(fname)))
 	now := time.Now()
 	entries := computeUpdateEntries(pre, post, false, now, cmdhash)
 	err = hfs.Update(ctx, dir, entries)
@@ -827,12 +827,12 @@ func TestUpdate_FromLocal_update(t *testing.T) {
 		t.Errorf("Update(ctx, %q, {%q}, %v, cmdhash)=%v; want nil err", dir, fname, now, err)
 	}
 
-	pre = hfs.RetrieveUpdateEntries(ctx, dir, []path.Path{path.Path(fname)})
+	pre = hfs.RetrieveUpdateEntries(ctx, dir, path.SetOf(path.Path(fname)))
 	time.Sleep(1 * time.Microsecond)
 	setupFiles(t, dir, map[string]string{
 		fname: "2",
 	})
-	post = hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, []path.Path{path.Path(fname)})
+	post = hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, path.SetOf(path.Path(fname)))
 	now = time.Now()
 	entries = computeUpdateEntries(pre, post, false, now, cmdhash)
 	err = hfs.Update(ctx, dir, entries)
@@ -840,7 +840,7 @@ func TestUpdate_FromLocal_update(t *testing.T) {
 		t.Errorf("Update(ctx, %q, {%q}, %v, cmdhash)=%v; want nil err", dir, fname, now, err)
 	}
 
-	ents, err := hfs.Entries(ctx, dir, []path.Path{path.Path(fname)})
+	ents, err := hfs.Entries(ctx, dir, path.SetOf(path.Path(fname)))
 	if err != nil || len(ents) != 1 {
 		t.Fatalf("enties %d, %v: want 1, nil", len(ents), err)
 	}
@@ -919,7 +919,7 @@ func TestUpdate_FromLocal_Restat_update(t *testing.T) {
 	if !errors.Is(err, fs.ErrNotExist) {
 		t.Fatalf("Stat(ctx, %q,%q)=%v; want %v", dir, fname, err, fs.ErrNotExist)
 	}
-	pre := hfs.RetrieveUpdateEntries(ctx, dir, []path.Path{path.Path(fname)})
+	pre := hfs.RetrieveUpdateEntries(ctx, dir, path.SetOf(path.Path(fname)))
 
 	setupFiles(t, dir, map[string]string{
 		fname: "",
@@ -936,7 +936,7 @@ func TestUpdate_FromLocal_Restat_update(t *testing.T) {
 	h := sha256.New()
 	h.Write([]byte("command line"))
 	cmdhash := h.Sum(nil)
-	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, []path.Path{path.Path(fname)})
+	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, path.SetOf(path.Path(fname)))
 	entries := computeUpdateEntries(pre, post, true, now, cmdhash)
 	err = hfs.Update(ctx, dir, entries)
 	if err != nil {
@@ -1019,7 +1019,7 @@ func TestUpdate_FromLocal_Restat_noupdate(t *testing.T) {
 	if err != nil {
 		t.Fatalf("lstat(%q)=%v; want nil", fullname, err)
 	}
-	pre := hfs.RetrieveUpdateEntries(ctx, dir, []path.Path{path.Path(fname)})
+	pre := hfs.RetrieveUpdateEntries(ctx, dir, path.SetOf(path.Path(fname)))
 
 	time.Sleep(1 * time.Microsecond)
 	now := time.Now()
@@ -1029,7 +1029,7 @@ func TestUpdate_FromLocal_Restat_noupdate(t *testing.T) {
 	h := sha256.New()
 	h.Write([]byte("command line"))
 	cmdhash := h.Sum(nil)
-	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, []path.Path{path.Path(fname)})
+	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, path.SetOf(path.Path(fname)))
 	entries := computeUpdateEntries(pre, post, true, now, cmdhash)
 	err = hfs.Update(ctx, dir, entries)
 	if err != nil {
@@ -1099,7 +1099,7 @@ func TestUpdate_FromLocal_Dir(t *testing.T) {
 
 	outname := "out/siso/gen/foo.stamp"
 	outdirname := "out/siso/gen"
-	pre := hfs.RetrieveUpdateEntries(ctx, dir, []path.Path{path.Path(outname), path.Path(outdirname)})
+	pre := hfs.RetrieveUpdateEntries(ctx, dir, path.SetOf(path.Path(outname), path.Path(outdirname)))
 
 	setupFiles(t, dir, map[string]string{
 		outname: "",
@@ -1109,7 +1109,7 @@ func TestUpdate_FromLocal_Dir(t *testing.T) {
 	cmdhash := h.Sum(nil)
 	now := time.Now()
 
-	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, []path.Path{path.Path(outname), path.Path(outdirname)})
+	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, path.SetOf(path.Path(outname), path.Path(outdirname)))
 	entries := computeUpdateEntries(pre, post, false, now, cmdhash)
 	err = hfs.Update(ctx, dir, entries)
 	if err != nil {
@@ -1219,13 +1219,13 @@ func TestUpdate_FromLocal_AbsSymlink(t *testing.T) {
 
 	outname := "out/siso/sdk/xcode_links/x.app/Info.plist"
 
-	pre := hfs.RetrieveUpdateEntries(ctx, dir, []path.Path{path.Path(outname)})
+	pre := hfs.RetrieveUpdateEntries(ctx, dir, path.SetOf(path.Path(outname)))
 	h := sha256.New()
 	h.Write([]byte("command line"))
 	cmdhash := h.Sum(nil)
 	now := time.Now()
 
-	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, []path.Path{path.Path(outname)})
+	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, path.SetOf(path.Path(outname)))
 	entries := computeUpdateEntries(pre, post, true, now, cmdhash)
 	err = hfs.Update(ctx, dir, entries)
 	if err != nil {
@@ -1372,12 +1372,12 @@ func TestUpdate_FromLocal_NonLocalSymlink(t *testing.T) {
 	}()
 
 	outname := "out/siso/sdk/xcode_links/x.app/Info.plist"
-	pre := hfs.RetrieveUpdateEntries(ctx, dir, []path.Path{path.Path(outname)})
+	pre := hfs.RetrieveUpdateEntries(ctx, dir, path.SetOf(path.Path(outname)))
 	h := sha256.New()
 	h.Write([]byte("command line"))
 	cmdhash := h.Sum(nil)
 	now := time.Now()
-	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, []path.Path{path.Path(outname)})
+	post := hfs.RetrieveUpdateEntriesFromLocal(ctx, dir, path.SetOf(path.Path(outname)))
 	entries := computeUpdateEntries(pre, post, true, now, cmdhash)
 	err = hfs.Update(ctx, dir, entries)
 	if err != nil {
@@ -1734,7 +1734,7 @@ func TestFlusTohHardlink(t *testing.T) {
 		t.Fatalf("hashFS.Copy(ctx, dir, %q, %q, now, cmdhash)=%v; want nil err", "chrome/VERSION", "out/siso/chronet/VERSION", err)
 	}
 	t.Logf("flush out/siso/cronet/VERSION")
-	err = hashFS.Flush(ctx, dir, []path.Path{"out/siso/cronet/VERSION"})
+	err = hashFS.Flush(ctx, dir, path.SetOf("out/siso/cronet/VERSION"))
 	if err != nil {
 		t.Fatalf("hashFS.Flush(ctx, dir, %q)=%v; want nil err", "out/siso/cronet/VERSION", err)
 	}
@@ -1817,7 +1817,7 @@ func TestFlushHardlinkSameSource(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	err = hashFS.Flush(ctx, dir, []path.Path{"subdir/hardlink"})
+	err = hashFS.Flush(ctx, dir, path.SetOf("subdir/hardlink"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1861,7 +1861,7 @@ func TestXattr(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer hashFS.Close(ctx)
-		ents, err := hashFS.Entries(ctx, dir, []path.Path{path.Path(file)})
+		ents, err := hashFS.Entries(ctx, dir, path.SetOf(path.Path(file)))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1881,7 +1881,7 @@ func TestXattr(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer hashFS.Close(ctx)
-	ents, err := hashFS.Entries(ctx, dir, []path.Path{path.Path(file)})
+	ents, err := hashFS.Entries(ctx, dir, path.SetOf(path.Path(file)))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2070,7 +2070,7 @@ func TestMkdirFlush(t *testing.T) {
 				t.Fatalf("Stat(ctx, dir, %q)=%v, %v; want nil err", name, fi, err)
 			}
 			mtime := fi.ModTime()
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, path.SetOf(path.Path(name)))
 			if err != nil {
 				t.Fatalf("Flush(ctx, dir, {%q})=%v; want nil err", name, err)
 			}
@@ -2136,7 +2136,7 @@ func TestMkdirFlush_mtime(t *testing.T) {
 	if fi.ModTime().Equal(lfi.ModTime()) {
 		t.Errorf("fi.mtime=%v should not equal to lfi.modtime=%v", fi.ModTime(), lfi.ModTime())
 	}
-	err = hfs.Flush(ctx, dir, []path.Path{path.Path(dirname)})
+	err = hfs.Flush(ctx, dir, path.SetOf(path.Path(dirname)))
 	if err != nil {
 		t.Errorf("flush(ctx, %q, {%q})=%v; want nil err", dir, dirname, err)
 	}
@@ -2171,7 +2171,7 @@ func TestWriteEmptyFlush(t *testing.T) {
 			if !mtime.Equal(now) {
 				t.Errorf("mtime %v != %v", mtime, now)
 			}
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, path.SetOf(path.Path(name)))
 			switch name {
 			case "empty-dir", "subdir":
 				if err == nil {
@@ -2229,7 +2229,7 @@ func TestWriteDataFlush(t *testing.T) {
 			if !mtime.Equal(now) {
 				t.Errorf("mtime %v != %v", mtime, now)
 			}
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, path.SetOf(path.Path(name)))
 			switch name {
 			case "empty-dir", "subdir":
 				if err == nil {
@@ -2326,7 +2326,7 @@ func TestUpdate_WithLocalFlush(t *testing.T) {
 			if !mtime.Equal(now) {
 				t.Errorf("mtime %v != %v", mtime, now)
 			}
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, path.SetOf(path.Path(name)))
 			if err != nil {
 				t.Fatalf("Flush(ctx, dir, {%q})=%v; want nil err", name, err)
 			}
@@ -2386,7 +2386,7 @@ func TestSymlinkFlush(t *testing.T) {
 			if !mtime.Equal(now) {
 				t.Errorf("mtime %v != %v", mtime, now)
 			}
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, path.SetOf(path.Path(name)))
 			switch name {
 			case "subdir":
 				if err == nil {
@@ -2425,7 +2425,7 @@ func TestRemoveFlush(t *testing.T) {
 			if !errors.Is(err, fs.ErrNotExist) {
 				t.Fatalf("Stat(ctx, dir, %q)=%v, %v; want %v", name, fi, err, fs.ErrNotExist)
 			}
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, path.SetOf(path.Path(name)))
 			if name == "subdir" {
 				if err == nil {
 					t.Errorf("Flush(ctx, dir, {%q})=%v; want %v", name, err, syscall.ENOTEMPTY)
@@ -2476,7 +2476,7 @@ func TestEntries_Symlink(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	ents, err := hashFS.Entries(ctx, dir, []path.Path{"dir", "symlink_dir", "dir/foo", "symlink_dir/foo"})
+	ents, err := hashFS.Entries(ctx, dir, path.SetOf("dir", "symlink_dir", "dir/foo", "symlink_dir/foo"))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2524,7 +2524,7 @@ func TestEntries_EscapedSymlink(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		ents, err := hashFS.Entries(ctx, root, []path.Path{path.Path(name)})
+		ents, err := hashFS.Entries(ctx, root, path.SetOf(path.Path(name)))
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -2555,7 +2555,7 @@ func TestEntries_EscapedSymlink(t *testing.T) {
 	entMap["subdir/file"] = createFile(workspaceRoot, "subdir/file", "subdir/file")
 	createSymlink(workspaceRoot, "subdir/localSymlink", "../file")
 
-	ents, err := hashFS.Entries(ctx, workspaceRoot, []path.Path{
+	ents, err := hashFS.Entries(ctx, workspaceRoot, path.SetOf(
 		"absEscapedSymlink",
 		"absEscapedSymlinkDir",
 		"absEscapedSymlinkDir/file",
@@ -2568,7 +2568,7 @@ func TestEntries_EscapedSymlink(t *testing.T) {
 		"localSymlink",
 		"subdir/file",
 		"subdir/localSymlink",
-	})
+	))
 	if err != nil {
 		t.Fatalf("hashFS.Entries()=%v; want nil err", err)
 	}
@@ -2616,7 +2616,7 @@ func TestEntries_NonExistentIntermediateDirectory(t *testing.T) {
 
 	dir := t.TempDir()
 
-	ents, err := hfs.Entries(ctx, dir, []path.Path{path.Path("not_exist_dir")})
+	ents, err := hfs.Entries(ctx, dir, path.SetOf(path.Path("not_exist_dir")))
 	if err != nil {
 		t.Fatalf("hfs.Entries(ctx, _, _)=_, %v; want nil err", err)
 	}
@@ -2629,7 +2629,7 @@ func TestEntries_NonExistentIntermediateDirectory(t *testing.T) {
 		t.Errorf("hfs.Stat(ctx, %q, %q)=_, %v; want %v", dir, "not_exist_dir/foo", err, fs.ErrNotExist)
 	}
 
-	ents, err = hfs.Entries(ctx, dir, []path.Path{path.Path("not_exist_dir")})
+	ents, err = hfs.Entries(ctx, dir, path.SetOf(path.Path("not_exist_dir")))
 	if err != nil {
 		t.Fatalf("hfs.Entries(ctx, _, _)=_, %v; want nil err", err)
 	}
@@ -2677,7 +2677,7 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 		if err != nil {
 			t.Errorf("hfs.Write %q: %v", rspFile, err)
 		}
-		err = hfs.Flush(ctx, srcDir, []path.Path{path.Path(rspFile)})
+		err = hfs.Flush(ctx, srcDir, path.SetOf(path.Path(rspFile)))
 		if err != nil {
 			t.Errorf("hfs.Flush %q: %v", rspFile, err)
 		}
@@ -2708,7 +2708,7 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 			t.Errorf("Stat %q: %v", rspFile, err)
 		}
 		// force compute digest.
-		_, err = hfs.Entries(ctx, srcDir, []path.Path{path.Path(rspFile)})
+		_, err = hfs.Entries(ctx, srcDir, path.SetOf(path.Path(rspFile)))
 		if err != nil {
 			t.Errorf("Entries %q: %v", rspFile, err)
 		}
@@ -2727,7 +2727,7 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 		if !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("os.Lstat %q: %v", rspFile, err)
 		}
-		hfs.Forget(ctx, srcDir, []path.Path{path.Path(rspFile)})
+		hfs.Forget(ctx, srcDir, path.SetOf(path.Path(rspFile)))
 		_, err = hfs.Stat(ctx, srcDir, path.Path(rspFile))
 		if !errors.Is(err, fs.ErrNotExist) {
 			t.Errorf("Stat %q: %v; want fs.ErrNotExist", rspFile, err)
@@ -2736,7 +2736,7 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 		if err != nil {
 			t.Errorf("hfs.Write %q: %v", rspFile, err)
 		}
-		err = hfs.Flush(ctx, srcDir, []path.Path{path.Path(rspFile)})
+		err = hfs.Flush(ctx, srcDir, path.SetOf(path.Path(rspFile)))
 		if err != nil {
 			t.Errorf("hfs.Flush %q: %v", rspFile, err)
 		}

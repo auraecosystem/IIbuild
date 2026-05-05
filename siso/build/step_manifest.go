@@ -30,8 +30,8 @@ type stepManifest struct {
 }
 
 func newStepManifest(ctx context.Context, stepDef StepDef) *stepManifest {
-	inputs := stepDef.TriggerInputs(ctx)
-	outputs := stepDef.Outputs(ctx)
+	inputs := stepDef.TriggerInputs(ctx).Slice()
+	outputs := stepDef.Outputs(ctx).Slice()
 	var extra []string
 	if sandbox := stepDef.Sandbox(); len(sandbox) > 0 {
 		extra = append(extra, "sandbox")

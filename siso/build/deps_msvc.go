@@ -41,7 +41,7 @@ func (msvc depsMSVC) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.C
 	}
 	// set include dirs + sysroots to ToolInputs
 	// Inputs will be overridden by deps log data.
-	newCmd.ToolInputs = append(newCmd.ToolInputs, path.PathsFromClean(inputs)...)
+	newCmd.ToolInputs = newCmd.ToolInputs.Concat(path.SetFromCleanStrings(inputs))
 	return newCmd, nil
 }
 
@@ -66,7 +66,7 @@ func (msvc depsMSVC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.
 	if len(params.Sources) == 0 {
 		// If ExtractScanDepsParams doesn't return Sources, such action uses inputs from ninja build file directly, as the action doesn't need include scanning.
 		// e.g. clang modules, rust and etc.
-		inputs = path.Strings(cmd.Inputs)
+		inputs = cmd.Inputs.Strings()
 	}
 	// Include files detected by command line. i.e. sanitizer ignore lists.
 	// These would not be in depsfile, different from Sources.
@@ -133,7 +133,7 @@ func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]str
 	// so records cmd.Inputs used for the same basename.
 	// cmd.Inputs may include unnecessary inputs that may break
 	// confirm no-op b/307834469
-	for _, in := range step.cmd.Inputs {
+	for in := range step.cmd.Inputs.All() {
 		ins := string(in)
 		if !basenames[filepath.Base(ins)] {
 			// include basename matched files only.
@@ -176,14 +176,14 @@ func (depsMSVC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]str
 			deps = append(deps, arg)
 		}
 	}
-	clog.Infof(ctx, "deps-for-msvc stdout=%d stderr=%d -> deps=%d inputs=%d extra=%q", len(step.cmd.Stdout()), len(step.cmd.Stderr()), len(deps), len(step.cmd.Inputs), filteredOutput)
+	clog.Infof(ctx, "deps-for-msvc stdout=%d stderr=%d -> deps=%d inputs=%d extra=%q", len(step.cmd.Stdout()), len(step.cmd.Stderr()), len(deps), step.cmd.Inputs.Len(), filteredOutput)
 	return deps, nil
 }
 
-func (msvc depsMSVC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]path.Path, error) {
+func (msvc depsMSVC) DepsCmd(ctx context.Context, b *Builder, step *Step) (path.Set, error) {
 	depsIns, err := msvc.depsInputs(ctx, b, step)
 	if err != nil {
-		return nil, err
+		return path.Set{}, err
 	}
 	if step.def.Binding("use_remote_exec_wrapper") == "" && b.reapiclient != nil {
 		// no need to upload precomputed subtree in inputs
@@ -191,11 +191,11 @@ func (msvc depsMSVC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]pat
 		// b/283867642
 		inputs, err := msvc.fixCmdInputs(ctx, b, step.cmd)
 		if err != nil {
-			return nil, err
+			return path.Set{}, err
 		}
 		depsIns = append(depsIns, inputs...)
 	}
-	return path.PathsFromClean(depsIns), err
+	return path.SetFromCleanStrings(depsIns), err
 }
 
 func (msvc depsMSVC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]string, error) {
@@ -409,7 +409,7 @@ func CreateScanDepsRequestMSVC(ctx context.Context, p *Path, params scandepspara
 	sources := canonicalizeAll(params.Sources)
 	// no need to canonicalize path for Includes.
 	// it should be used as is for `#include "pathname.h"`
-	includes := path.PathsFromClean(params.Includes)
+	includes := path.SetFromCleanStrings(params.Includes).Slice()
 	// Also canonicalize Files for the caller (used outside the Request).
 	for i, s := range params.Files {
 		params.Files[i] = string(canonicalize(s))

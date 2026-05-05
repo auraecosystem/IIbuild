@@ -87,7 +87,7 @@ type HashFS struct {
 	loaded atomic.Bool
 
 	// holds generated files (full path) in previous builds.
-	previouslyGeneratedFiles []path.Path
+	previouslyGeneratedFiles path.Set
 
 	// holds tainted files
 	taintedFiles []string
@@ -309,10 +309,10 @@ func (hfs *HashFS) IsClean(buildTargets []string) bool {
 
 // PreviouslyGeneratedFiles returns a list of generated files
 // (i.e. has cmdhash) in the previous builds.
-// It will reset internal data, so next call will return nil
-func (hfs *HashFS) PreviouslyGeneratedFiles() []path.Path {
+// It will reset internal data, so next call will return empty Set.
+func (hfs *HashFS) PreviouslyGeneratedFiles() path.Set {
 	p := hfs.previouslyGeneratedFiles
-	hfs.previouslyGeneratedFiles = nil
+	hfs.previouslyGeneratedFiles = path.Set{}
 	return p
 }
 
@@ -880,8 +880,8 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root string, name path.Path) e
 }
 
 // Forget forgets cached entry for inputs under root.
-func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []path.Path) {
-	for _, fname := range inputs {
+func (hfs *HashFS) Forget(ctx context.Context, root string, inputs path.Set) {
+	for fname := range inputs.All() {
 		fullname := makeFullpath(root, fname)
 		hfs.directory.delete(ctx, fullname)
 	}
@@ -944,10 +944,10 @@ func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root string, dir pat
 // if it doesn't exist on local disk, and returns valid inputs.
 // It is currently used for deps=msvc only to workaround clang-cl issue.
 // https://github.com/llvm/llvm-project/issues/58726
-func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []path.Path) []path.Path {
-	availables := make([]path.Path, 0, len(inputs))
-	needCheck := make([]path.Path, 0, len(inputs))
-	for _, fname := range inputs {
+func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs path.Set) path.Set {
+	availables := make([]path.Path, 0, inputs.Len())
+	needCheck := make([]path.Path, 0, inputs.Len())
+	for fname := range inputs.All() {
 		fi, err := hfs.Stat(ctx, root, fname)
 		if errors.Is(err, fs.ErrNotExist) {
 			// If it doesn't exist in hashfs,
@@ -986,18 +986,20 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []pat
 	if err != nil {
 		clog.Warningf(ctx, "forget missings: %v", err)
 	}
-	return availables
+	// availables is a filtered subset of inputs (already unique),
+	// produced by walking inputs once; uniqueness carries over.
+	return path.SetFromUniqueSlice(availables)
 }
 
 // Availables returns valid inputs (i.e. exist in hashfs).
-func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []path.Path) []path.Path {
-	availables := make([]path.Path, 0, len(inputs))
-	for _, fname := range inputs {
+func (hfs *HashFS) Availables(ctx context.Context, root string, inputs path.Set) path.Set {
+	availables := make([]path.Path, 0, inputs.Len())
+	for fname := range inputs.All() {
 		if ctx.Err() != nil {
 			// Context canceled; return what we have so far
 			// rather than logging warnings for every
 			// remaining input.
-			return availables
+			return path.SetFromUniqueSlice(availables)
 		}
 		_, err := hfs.Stat(ctx, root, fname)
 		if errors.Is(err, fs.ErrNotExist) {
@@ -1008,7 +1010,8 @@ func (hfs *HashFS) Availables(ctx context.Context, root string, inputs []path.Pa
 		}
 		availables = append(availables, fname)
 	}
-	return availables
+	// availables is a filtered subset of unique inputs.
+	return path.SetFromUniqueSlice(availables)
 }
 
 // escapesRoot reports whether path lies outside the workspace rooted
@@ -1069,7 +1072,7 @@ func (hfs *HashFS) resolveEscapingSymlink(ctx context.Context, root string, fnam
 // Entries gets merkletree entries for inputs at root.
 // it won't return entries symlink escaped from root.
 // root can be an empty string "" when inputs are absolute paths.
-func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []path.Path) ([]merkletree.Entry, error) {
+func (hfs *HashFS) Entries(ctx context.Context, root string, inputs path.Set) ([]merkletree.Entry, error) {
 	ctx, span := trace.NewSpan(ctx, "fs-entries")
 	defer span.Close(nil)
 
@@ -1083,11 +1086,11 @@ func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []path.Path)
 // resolveInputEntries looks up or creates entries for each input,
 // kicks off concurrent digest computation for regular files that
 // need it, and waits for all digests to finish before returning.
-func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs []path.Path) ([]*entry, error) {
-	ents := make([]*entry, 0, len(inputs))
+func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs path.Set) ([]*entry, error) {
+	ents := make([]*entry, 0, inputs.Len())
 	var wg sync.WaitGroup
 	var nwait int
-	for _, input := range inputs {
+	for input := range inputs.All() {
 		fname := makeFullpath(root, input)
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
 		if ok {
@@ -1147,10 +1150,10 @@ func (hfs *HashFS) startDigest(ctx context.Context, fname string, e *entry, wg *
 // buildMerkletreeEntries converts resolved entries to merkletree format,
 // filtering entries with errors and resolving symlinks that escape root.
 // inputs are the original relative paths (used for merkletree entry names).
-func (hfs *HashFS) buildMerkletreeEntries(ctx context.Context, root string, inputs []path.Path, ents []*entry) ([]merkletree.Entry, error) {
-	entries := make([]merkletree.Entry, 0, len(inputs))
+func (hfs *HashFS) buildMerkletreeEntries(ctx context.Context, root string, inputs path.Set, ents []*entry) ([]merkletree.Entry, error) {
+	entries := make([]merkletree.Entry, 0, inputs.Len())
 	for i, e := range ents {
-		fname := inputs[i]
+		fname := inputs.At(i)
 		d := e.digest()
 		if e.err != nil || (d.IsZero() && !e.isSymlink() && !e.isDirectory()) {
 			// TODO(b/435555841): hard fail instead
@@ -1411,7 +1414,7 @@ func (hfs *HashFS) updateMtimeIfNeeded(ctx context.Context, fname string, e *ent
 }
 
 // RetrieveUpdateEntries gets UpdateEntry for fnames at root.
-func (hfs *HashFS) RetrieveUpdateEntries(ctx context.Context, root string, fnames []path.Path) []UpdateEntry {
+func (hfs *HashFS) RetrieveUpdateEntries(ctx context.Context, root string, fnames path.Set) []UpdateEntry {
 	ctx, span := trace.NewSpan(ctx, "fs-update-entries")
 	defer span.Close(nil)
 	ents, err := hfs.Entries(ctx, root, fnames)
@@ -1445,13 +1448,13 @@ func (hfs *HashFS) RetrieveUpdateEntries(ctx context.Context, root string, fname
 // It won't wait for digest calculation for entries, so UpdateEntry's Entry
 // will be nil.
 // It will forget recorded enties when err (doesn't exist or so).
-func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root string, fnames []path.Path) []UpdateEntry {
+func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root string, fnames path.Set) []UpdateEntry {
 	ctx, span := trace.NewSpan(ctx, "fs-update-entries-from-local")
 	defer span.Close(nil)
 
-	ents := make([]UpdateEntry, 0, len(fnames))
+	ents := make([]UpdateEntry, 0, fnames.Len())
 	// invalidate hashfs cache for all fnames and its missing parents.
-	for _, fname := range fnames {
+	for fname := range fnames.All() {
 		// Check context before modifying hashfs.  In racing mode
 		// the context may be canceled when the remote side wins,
 		// and proceeding with a canceled context would delete
@@ -1557,13 +1560,13 @@ func (hfs *HashFS) NeedFlush(ctx context.Context, workspaceRoot string, fname pa
 }
 
 // Flush flushes cached information for files under workspaceRoot to local disk.
-func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []path.Path) error {
+func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files path.Set) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	ctx, span := trace.NewSpan(ctx, "flush")
 	defer span.Close(nil)
 	eg, ctx := errgroup.WithContext(ctx)
-	for _, file := range files {
+	for file := range files.All() {
 		fname := makeFullpath(workspaceRoot, file)
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
 		if !ok {

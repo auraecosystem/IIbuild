@@ -9,7 +9,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"slices"
 	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
@@ -20,6 +19,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	sisopath "go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
@@ -284,14 +284,14 @@ func (b *Builder) cacheWrite(ctx context.Context, step *Step) {
 func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "prepare-local-inputs")
 	defer span.Close(nil)
-	inputs := step.cmd.AllInputs()
-	span.SetAttr("inputs", len(inputs))
+	allInputs := step.cmd.AllInputs()
+	span.SetAttr("inputs", allInputs.Len())
 	start := time.Now()
 	if log.V(1) {
-		clog.Infof(ctx, "prepare-local-inputs %d", len(inputs))
+		clog.Infof(ctx, "prepare-local-inputs %d", allInputs.Len())
 	}
-	err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, inputs)
-	clog.Infof(ctx, "prepare-local-inputs %d %s: %v", len(inputs), time.Since(start), err)
+	err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, allInputs)
+	clog.Infof(ctx, "prepare-local-inputs %d %s: %v", allInputs.Len(), time.Since(start), err)
 	if errors.Is(err, context.Canceled) {
 		return err
 	}
@@ -300,18 +300,19 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 	// but need to remove missing inputs from cmd.Inputs
 	// because we'll record header inputs for deps=msvc in deps log.
 	// TODO: b/322712783 - minimize local disk check.
+	var filtered sisopath.Set
 	if step.cmd.Deps == "msvc" {
 		// we need to check this against local disk, not hashfs.
 		// because command may add/remove files that are not
 		// known in ninja build graph.
-		inputs = b.hashFS.ForgetMissings(ctx, step.cmd.WorkspaceRoot, step.cmd.Inputs)
+		filtered = b.hashFS.ForgetMissings(ctx, step.cmd.WorkspaceRoot, step.cmd.Inputs)
 	} else {
 		// if deps is not "msvc", just check against hashfs.
-		inputs = b.hashFS.Availables(ctx, step.cmd.WorkspaceRoot, step.cmd.Inputs)
+		filtered = b.hashFS.Availables(ctx, step.cmd.WorkspaceRoot, step.cmd.Inputs)
 	}
-	if len(inputs) != len(step.cmd.Inputs) {
-		clog.Infof(ctx, "deps remove missing inputs %d -> %d", len(step.cmd.Inputs), len(inputs))
-		step.cmd.Inputs = inputs
+	if filtered.Len() != step.cmd.Inputs.Len() {
+		clog.Infof(ctx, "deps remove missing inputs %d -> %d", step.cmd.Inputs.Len(), filtered.Len())
+		step.cmd.Inputs = filtered
 	}
 	return err
 }
@@ -322,7 +323,7 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "capture-local-outputs")
 	defer span.Close(nil)
-	span.SetAttr("outputs", len(step.cmd.Outputs))
+	span.SetAttr("outputs", step.cmd.Outputs.Len())
 	result, _ := step.cmd.ActionResult()
 	if result.GetExitCode() != 0 {
 		return nil
@@ -334,10 +335,10 @@ func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 
 	defOutputs := step.def.Outputs(ctx)
 
-	for _, out := range step.cmd.Outputs {
+	for out := range step.cmd.Outputs.All() {
 		_, err := step.cmd.HashFS.Stat(ctx, step.cmd.WorkspaceRoot, out)
 		if err != nil {
-			required := slices.Contains(defOutputs, out)
+			required := defOutputs.Contains(out)
 			if !required {
 				clog.Warningf(ctx, "ignore missing outputs %s: %v", out, err)
 				continue
@@ -362,8 +363,8 @@ func (b *Builder) logLocalExec(ctx context.Context, step *Step, dur time.Duratio
 	}
 	allOutputs := step.cmd.AllOutputs()
 	var output string
-	if len(allOutputs) > 0 {
-		output = string(allOutputs[0])
+	if allOutputs.Len() > 0 {
+		output = string(allOutputs.At(0))
 	}
 	var buf bytes.Buffer
 	fmt.Fprintf(&buf, `cmd: %s pure:%t/unknown restat:%t %s

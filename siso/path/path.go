@@ -301,7 +301,7 @@ func JoinRoot(root string, rel Path) Path {
 	return p
 }
 
-// Strings converts a slice of Paths to a slice of strings.
+// Strings converts a slice of Set to a slice of strings.
 // The string values are shared, not copied.
 func Strings(ps []Path) []string {
 	ss := make([]string, len(ps))
@@ -311,25 +311,3 @@ func Strings(ps []Path) []string {
 	return ss
 }
 
-// NewPaths converts a slice of (possibly unnormalized) strings to a
-// slice of Paths, normalizing each through New. Use this for input
-// from outside the codebase (Starlark, scandeps results, user-typed
-// include arguments).
-func NewPaths(ss []string) []Path {
-	ps := make([]Path, len(ss))
-	for i, s := range ss {
-		ps[i] = New(s)
-	}
-	return ps
-}
-
-// PathsFromClean converts a slice of already-normalized strings to a
-// slice of Paths without re-cleaning. The caller asserts each element
-// is forward-slash-separated and clean. If unsure, use NewPaths.
-func PathsFromClean(ss []string) []Path {
-	ps := make([]Path, len(ss))
-	for i, s := range ss {
-		ps[i] = Path(s)
-	}
-	return ps
-}

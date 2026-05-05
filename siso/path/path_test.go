@@ -292,27 +292,6 @@ func TestJoinRoot(t *testing.T) {
 	}
 }
 
-func TestNewPaths(t *testing.T) {
-	got := NewPaths([]string{"foo/./bar", "a//b", "c"})
-	want := []Path{"foo/bar", "a/b", "c"}
-	for i, w := range want {
-		if got[i] != w {
-			t.Errorf("NewPaths()[%d] = %q, want %q", i, got[i], w)
-		}
-	}
-}
-
-func TestPathsFromClean(t *testing.T) {
-	// Inputs are taken verbatim, no normalization.
-	got := PathsFromClean([]string{"foo/bar", "a/b/c"})
-	want := []Path{"foo/bar", "a/b/c"}
-	for i, w := range want {
-		if got[i] != w {
-			t.Errorf("PathsFromClean()[%d] = %q, want %q", i, got[i], w)
-		}
-	}
-}
-
 func TestMapKey(t *testing.T) {
 	// Verify Path works as a map key.
 	m := map[Path]int{

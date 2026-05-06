@@ -89,6 +89,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "198262b6_b4b54b5a",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 626,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-06T23:25:08Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "919ef88c_592f6041",
+      "revId": "a746f499e293358b5cd35f32d7c9aa850bda1a23",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d56ca5f3_69bc968b",
@@ -154,6 +172,24 @@
       "writtenOn": "2026-05-06T23:20:36Z",
       "side": 1,
       "message": "This doesn\u0027t have the retrying functionality that `getWithByteStream` does, but maybe that\u0027s fine for now.",
+      "revId": "a746f499e293358b5cd35f32d7c9aa850bda1a23",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "72fc27e8_3be1247b",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 216,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-06T23:25:08Z",
+      "side": 1,
+      "message": "I\u0027ll look into that for a follow-on CL.",
+      "parentUuid": "f49f6c34_27365b89",
       "revId": "a746f499e293358b5cd35f32d7c9aa850bda1a23",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

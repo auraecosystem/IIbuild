@@ -16,6 +16,23 @@
       "message": "This approach will cause issues for racing strategy, since the Ninja file also uses a suffix of `.tmp`.  We need to address that in a follow-on CL.",
       "revId": "a746f499e293358b5cd35f32d7c9aa850bda1a23",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d7bc723d_91720056",
+        "filename": "siso/o11y/trace/span_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-06T23:09:13Z",
+      "side": 1,
+      "message": "Before this change, there was a lint error.",
+      "revId": "a746f499e293358b5cd35f32d7c9aa850bda1a23",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

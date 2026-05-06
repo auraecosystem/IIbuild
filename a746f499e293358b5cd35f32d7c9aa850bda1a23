@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2c057af1_9c070acd",
+        "filename": "siso/build/data_source.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-06T23:14:43Z",
+      "side": 1,
+      "message": "I don\u0027t see this defined anywhere, are you missing a file?",
+      "revId": "a746f499e293358b5cd35f32d7c9aa850bda1a23",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "32dcc09d_020ed789",
         "filename": "siso/hashfs/entry.go",
         "patchSetId": 2
@@ -14,6 +31,23 @@
       "writtenOn": "2026-05-06T23:08:22Z",
       "side": 1,
       "message": "This approach will cause issues for racing strategy, since the Ninja file also uses a suffix of `.tmp`.  We need to address that in a follow-on CL.",
+      "revId": "a746f499e293358b5cd35f32d7c9aa850bda1a23",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d56ca5f3_69bc968b",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 633,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-06T23:14:43Z",
+      "side": 1,
+      "message": "I\u0027m not sure this is going to help much, if a rename failed, a remove probably will too.",
       "revId": "a746f499e293358b5cd35f32d7c9aa850bda1a23",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

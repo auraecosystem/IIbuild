@@ -5,7 +5,6 @@
 package trace
 
 import (
-	"context"
 	"testing"
 )
 
@@ -18,7 +17,7 @@ func TestSpan_ID_Nil(t *testing.T) {
 }
 
 func TestTracer_Enabled(t *testing.T) {
-	ctx := context.Background()
+	ctx := t.Context()
 
 	// 1. Nil tracer should be disabled safely
 	var nilTracer *Tracer

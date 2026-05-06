@@ -82,6 +82,11 @@ func CheckManifest(ctx context.Context, filename string, buildPath *build.Path, 
 	}()
 
 	nstate := ninjautil.NewState()
+	defer func() {
+		if cerr := nstate.Close(); cerr != nil {
+			clog.Warningf(ctx, "check build ninja: release manifest mmaps: %v", cerr)
+		}
+	}()
 	p := ninjautil.NewManifestParser(nstate)
 	err := p.LoadSingle(ctx, filename)
 	if err != nil {

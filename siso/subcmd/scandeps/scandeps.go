@@ -153,6 +153,11 @@ func (c *Command) createRequestFromTarget(ctx context.Context, buildPath *build.
 	if err != nil {
 		return scandeps.Request{}, fmt.Errorf("failed to load %s: %w", buildNinjaPath, err)
 	}
+	defer func() {
+		if cerr := nstate.Close(); cerr != nil {
+			clog.Warningf(ctx, "release manifest mmaps: %v", cerr)
+		}
+	}()
 
 	node, ok := nstate.LookupNodeByPath(c.targetName)
 	if !ok {

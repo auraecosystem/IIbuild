@@ -626,6 +626,16 @@ func (e *entry) flushWrite(ctx context.Context, fname string, osfs *osfs.OSFS, s
 	tmpname := filepath.Join(filepath.Dir(fname), "."+filepath.Base(fname)+".tmp")
 	ctx, cancel := digest.ContextWithTimeout(ctx, e.d)
 	defer cancel()
+
+	var success bool
+	defer func() {
+		if !success {
+			if err := osfs.Remove(ctx, tmpname); err != nil && !errors.Is(err, fs.ErrNotExist) {
+				clog.Warningf(ctx, "failed to remove stale temp download file %s: %v", tmpname, err)
+			}
+		}
+	}()
+
 	err := retry.Do(ctx, func() error {
 		return osfs.WriteDigestData(ctx, tmpname, e.src, e.mode, timeout)
 	})
@@ -640,5 +650,9 @@ func (e *entry) flushWrite(ctx context.Context, fname string, osfs *osfs.OSFS, s
 		}
 	}
 	clog.Infof(ctx, "flush %s %s from source %s", fname, d, srcname)
-	return osfs.Rename(ctx, tmpname, fname)
+	err = osfs.Rename(ctx, tmpname, fname)
+	if err == nil {
+		success = true
+	}
+	return err
 }

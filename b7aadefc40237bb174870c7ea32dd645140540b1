@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ade8e078_5c7ea9f9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-06T22:22:00Z",
+      "side": 1,
+      "message": "This change allows Soong to disable tracing, reducing the memory needs of Siso during builds.",
+      "revId": "b7aadefc40237bb174870c7ea32dd645140540b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

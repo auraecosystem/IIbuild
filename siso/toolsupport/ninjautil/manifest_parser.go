@@ -6,6 +6,7 @@ package ninjautil
 
 import (
 	"context"
+	"errors"
 	"fmt"
 
 	"golang.org/x/sync/errgroup"
@@ -59,9 +60,8 @@ func (p *ManifestParser) Load(ctx context.Context, fname string) error {
 	p.eg.Go(func() error {
 		return p.loadFile(ctx, fname)
 	})
-	err := p.eg.Wait()
-	if err != nil {
-		return err
+	if err := p.eg.Wait(); err != nil {
+		return p.releaseOnError(err)
 	}
 	p.state.nodes = p.state.nodeMap.freeze(ctx)
 	for _, edge := range p.state.edges {
@@ -73,6 +73,15 @@ func (p *ManifestParser) Load(ctx context.Context, fname string) error {
 		}
 	}
 	return nil
+}
+
+// releaseOnError releases manifest mmaps registered before a parse failure
+// and joins any munmap error onto the parse error.
+func (p *ManifestParser) releaseOnError(err error) error {
+	if cerr := p.state.Close(); cerr != nil {
+		return errors.Join(err, fmt.Errorf("release manifest mmaps after parse error: %w", cerr))
+	}
+	return err
 }
 
 func (p *ManifestParser) loadFile(ctx context.Context, fname string) error {
@@ -120,9 +129,8 @@ func (p *ManifestParser) LoadSingle(ctx context.Context, fname string) error {
 		}
 		return fp.parseFile(ctx, fname)
 	})
-	err := p.eg.Wait()
-	if err != nil {
-		return err
+	if err := p.eg.Wait(); err != nil {
+		return p.releaseOnError(err)
 	}
 	p.state.nodes = p.state.nodeMap.freeze(ctx)
 	for _, edge := range p.state.edges {

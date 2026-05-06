@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "32dcc09d_020ed789",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 626,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-06T23:08:22Z",
+      "side": 1,
+      "message": "This approach will cause issues for racing strategy, since the Ninja file also uses a suffix of `.tmp`.  We need to address that in a follow-on CL.",
+      "revId": "a746f499e293358b5cd35f32d7c9aa850bda1a23",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

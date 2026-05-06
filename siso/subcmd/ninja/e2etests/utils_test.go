@@ -323,6 +323,9 @@ func setupBuild(ctx context.Context, t *testing.T, dir string, fsopt hashfs.Opti
 	}
 
 	graph := ninjabuild.NewGraph(ctx, "build.ninja", nstate, config, path, hashFS, stepConfig, depsLog)
+	if err := nstate.Close(); err != nil {
+		t.Fatal(err)
+	}
 
 	cachestore, err := build.NewLocalCache(".siso_cache")
 	if err != nil {

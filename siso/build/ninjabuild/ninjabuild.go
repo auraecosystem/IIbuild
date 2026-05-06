@@ -242,6 +242,7 @@ func (g *Graph) StateDir() string {
 // Reload reloads hashfs, filegroups and build.ninja.
 func (g *Graph) Reload(ctx context.Context) error {
 	stateDir := g.globals.stepConfig.StateDir
+	var newState *ninjautil.State
 	eg, ctx := errgroup.WithContext(ctx)
 	eg.Go(func() error {
 		// need to refresh cached entries as `gn gen` updated files
@@ -255,12 +256,24 @@ func (g *Graph) Reload(ctx context.Context) error {
 	})
 	eg.Go(func() error {
 		var err error
-		g.globals.nstate, err = Load(ctx, g.fname, g.globals.path)
+		newState, err = Load(ctx, g.fname, g.globals.path)
 		return err
 	})
 	err := eg.Wait()
 	if err != nil {
+		if newState != nil {
+			if cerr := newState.Close(); cerr != nil {
+				clog.Warningf(ctx, "reload: close replacement state: %v", cerr)
+			}
+		}
 		return err
+	}
+	oldState := g.globals.nstate
+	g.globals.nstate = newState
+	if oldState != nil {
+		if cerr := oldState.Close(); cerr != nil {
+			clog.Warningf(ctx, "reload: close previous state: %v", cerr)
+		}
 	}
 	g.reset(ctx)
 	return nil

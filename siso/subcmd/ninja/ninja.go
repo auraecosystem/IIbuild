@@ -614,6 +614,9 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	}
 	spin.Stop(nil)
 	graph := ninjabuild.NewGraph(ctx, c.fname, nstate, config, buildPath, hashFS, stepConfig, localDepsLog)
+	if err := nstate.Close(); err != nil {
+		clog.Warningf(ctx, "release manifest mmaps: %v", err)
+	}
 
 	// Set last failure targets if necessary, and remove the last failed targets file unconditionally.
 	if c.fastLastFailure && !c.clobber {

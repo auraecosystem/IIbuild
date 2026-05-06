@@ -776,8 +776,16 @@ func (s *WebuiServer) handleOutdirListTargets(w http.ResponseWriter, r *http.Req
 		p.SetWd(outdirInfo.path)
 		err = p.Load(r.Context(), outdirInfo.manifestPath)
 		if err != nil {
+			if cerr := state.Close(); cerr != nil {
+				fmt.Fprintf(os.Stderr, "close replacement state: %v\n", cerr)
+			}
 			s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to load manifest: %v", err), w, r)
 			return
+		}
+		if outdirInfo.ninjaState != nil {
+			if cerr := outdirInfo.ninjaState.Close(); cerr != nil {
+				fmt.Fprintf(os.Stderr, "close previous state: %v\n", cerr)
+			}
 		}
 		outdirInfo.ninjaState = state
 		outdirInfo.manifestMtime = stat.ModTime()

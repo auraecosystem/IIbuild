@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "135a3c45_6fd3ba42",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-07T05:08:10Z",
+      "side": 1,
+      "message": "The comments are \"a bit\" verbose... could you try to make them more concise?\n\nCould you add BUG\u003d505555536 to the commit message?",
+      "revId": "d47de52d40eaff5fa8f0b655fee6e02001a2bf20",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

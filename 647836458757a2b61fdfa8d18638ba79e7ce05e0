@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0b7ebf1b_87d3a0ea",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-07T23:54:03Z",
+      "side": 1,
+      "message": "Let me check that. It got kind of confusing will all the different callers.",
+      "parentUuid": "f5920944_4dcb187d",
+      "range": {
+        "startLine": 85,
+        "startChar": 0,
+        "endLine": 89,
+        "endChar": 4
+      },
+      "revId": "647836458757a2b61fdfa8d18638ba79e7ce05e0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4311f7cb_229f6449",
         "filename": "siso/toolsupport/ninjautil/file_parser.go",
         "patchSetId": 2

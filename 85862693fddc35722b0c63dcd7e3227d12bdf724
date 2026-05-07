@@ -16,6 +16,24 @@
       "message": "ah, it logs performance metrics, so I don\u0027t think it\u0027s good to disable this...",
       "revId": "85862693fddc35722b0c63dcd7e3227d12bdf724",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "457ac8f7_8d391c38",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-07T03:41:18Z",
+      "side": 1,
+      "message": "This CL doesn\u0027t disable tracing: it makes it so that Soong *can* disable tracing. If tracing is enabled, then the logging of all the Lstat calls and (IIRC) pool operations causes the step data to hit 40 GB.  With this change (and crrev.com/c/7822738), Android can enable native reapi.\n\nI agree that we want tracing enabled, but that should be done only after the memory load of tracing can be significantly reduced.",
+      "parentUuid": "194fed37_e8491667",
+      "revId": "85862693fddc35722b0c63dcd7e3227d12bdf724",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f5920944_4dcb187d",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-07T11:01:18Z",
+      "side": 1,
+      "message": "I think we need to release the manifest mmap before rebuilding it and can\u0027t use a \"defer\" here:\n\nOn Windows when CheckManifest actually rebuilds build.ninja, this defer keeps the read-only mmap of filename alive while rebuildManifest runs the generator that rewrites or renames that same file. Active mapped views can make that rewrite fail with a sharing/ERROR_USER_MAPPED_FILE error.\n\nSince NewGraph is already expected to work after State.Close, we can close the state immediately after graph creation and before calling rebuildManifest instead of waiting for function exit.",
+      "range": {
+        "startLine": 85,
+        "startChar": 0,
+        "endLine": 89,
+        "endChar": 4
+      },
+      "revId": "647836458757a2b61fdfa8d18638ba79e7ce05e0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4311f7cb_229f6449",
+        "filename": "siso/toolsupport/ninjautil/file_parser.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-07T11:01:18Z",
+      "side": 1,
+      "message": "Registering every manifest buffer on State means successful loads now require a Close in long-lived callers:\n- The initial ninja path closes its state, so that\u0027s fine.\n- Graph.Reload loads a replacement state after ErrManifestModified without closing it, we need to fix that.\n- The webui target-list cache replaces outdirInfo.ninjaState on mtime changes without closing old/new states. Each reload leaves full manifest mappings alive until process exit and keeps those files mapped on Windows.",
+      "range": {
+        "startLine": 117,
+        "startChar": 1,
+        "endLine": 117,
+        "endChar": 21
+      },
+      "revId": "647836458757a2b61fdfa8d18638ba79e7ce05e0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

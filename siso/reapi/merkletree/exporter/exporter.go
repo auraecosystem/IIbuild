@@ -12,6 +12,8 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strconv"
+	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"golang.org/x/sync/errgroup"
@@ -27,21 +29,31 @@ import (
 // Client is an interface to access CAS.
 type Client interface {
 	Get(context.Context, digest.Digest, string) ([]byte, error)
+	BatchGet(context.Context, []digest.Digest) (map[digest.Digest][]byte, error)
+	ByteStreamReadThreshold() int64
 	FetchTree(context.Context, string, digest.Digest, *digest.Store) (*rpb.Directory, error)
 }
 
 // Exporter is an exporter.
 type Exporter struct {
-	client Client
-	eg     errgroup.Group
-	sema   *semaphore.Semaphore
+	client  Client
+	eg      errgroup.Group
+	sema    *semaphore.Semaphore
+	dirSema *semaphore.Semaphore
 }
 
 // New creates new exporter.
 func New(client Client) *Exporter {
+	concurrency := runtimex.NumCPU() * 10
+	if env := os.Getenv("SISO_FETCH_CONCURRENCY"); env != "" {
+		if v, err := strconv.Atoi(env); err == nil {
+			concurrency = v
+		}
+	}
 	return &Exporter{
-		client: client,
-		sema:   semaphore.New("exporter", runtimex.NumCPU()),
+		client:  client,
+		sema:    semaphore.New("exporter", concurrency),
+		dirSema: semaphore.New("exporter-dir", concurrency),
 	}
 }
 
@@ -58,6 +70,8 @@ func (e *Exporter) Export(ctx context.Context, dir string, d digest.Digest, w io
 }
 
 func (e *Exporter) exportDir(ctx context.Context, dir string, d digest.Digest, w io.Writer) error {
+	fmt.Printf("exportDir start: %s %s\n", dir, d)
+	defer fmt.Printf("exportDir end: %s %s\n", dir, d)
 	clog.Infof(ctx, "export dir: %s %s", dir, d)
 	if w == nil {
 		err := os.MkdirAll(dir, 0755)
@@ -67,7 +81,9 @@ func (e *Exporter) exportDir(ctx context.Context, dir string, d digest.Digest, w
 	} else if dir != "." && dir != "" {
 		fmt.Fprintf(w, "%s\t%s\tdirectory\n", dir, d)
 	}
+	t0 := time.Now()
 	b, err := e.client.Get(ctx, d, dir)
+	fmt.Printf("client.Get dir end: %s %s took %s\n", dir, d, time.Since(t0))
 	if err != nil {
 		return err
 	}
@@ -76,16 +92,60 @@ func (e *Exporter) exportDir(ctx context.Context, dir string, d digest.Digest, w
 	if err != nil {
 		return fmt.Errorf("failed to unmarshal dir for %s from %s: %w", dir, d, err)
 	}
+	threshold := e.client.ByteStreamReadThreshold()
+	var smallFiles []digest.Digest
+	var smallFileNames []string
+	var smallFileExecs []bool
+
 	for _, f := range curdir.Files {
+		d := digest.FromProto(f.Digest)
+		if d.SizeBytes < threshold && w == nil {
+			smallFiles = append(smallFiles, d)
+			smallFileNames = append(smallFileNames, f.Name)
+			smallFileExecs = append(smallFileExecs, f.IsExecutable)
+		} else {
+			e.eg.Go(func() error {
+				return e.sema.Do(ctx, func(ctx context.Context) error {
+					return e.exportFile(ctx, filepath.Join(dir, f.Name), d, f.IsExecutable, w)
+				})
+			})
+		}
+	}
+
+	if len(smallFiles) > 0 {
 		e.eg.Go(func() error {
 			return e.sema.Do(ctx, func(ctx context.Context) error {
-				return e.exportFile(ctx, filepath.Join(dir, f.Name), digest.FromProto(f.Digest), f.IsExecutable, w)
+				res, err := e.client.BatchGet(ctx, smallFiles)
+				if err != nil {
+					return err
+				}
+				for i, d := range smallFiles {
+					fname := filepath.Join(dir, smallFileNames[i])
+					b, ok := res[d]
+					if !ok {
+						return fmt.Errorf("failed to get %s from batch response", d)
+					}
+					mode := os.FileMode(0644)
+					if smallFileExecs[i] {
+						mode = os.FileMode(0755)
+					}
+					err = os.WriteFile(fname, b, mode)
+					if err != nil {
+						return err
+					}
+					err = os.Chmod(fname, mode)
+					if err != nil {
+						return err
+					}
+				}
+				return nil
 			})
 		})
 	}
 	for _, subdir := range curdir.Directories {
 		e.eg.Go(func() error {
-			return e.sema.Do(ctx, func(ctx context.Context) error {
+			return e.dirSema.Do(ctx, func(ctx context.Context) error {
+				fmt.Printf("active files: %d, dirs: %d\n", e.sema.NumServs(), e.dirSema.NumServs())
 				return e.exportDir(ctx, filepath.Join(dir, subdir.Name), digest.FromProto(subdir.Digest), w)
 			})
 		})
@@ -106,6 +166,8 @@ func (e *Exporter) exportDir(ctx context.Context, dir string, d digest.Digest, w
 }
 
 func (e *Exporter) exportFile(ctx context.Context, fname string, d digest.Digest, isExecutable bool, w io.Writer) error {
+	fmt.Printf("exportFile start: %s %s\n", fname, d)
+	defer fmt.Printf("exportFile end: %s %s\n", fname, d)
 	clog.Infof(ctx, "file:%s %s x:%t", fname, d, isExecutable)
 	if w != nil {
 		if isExecutable {
@@ -115,7 +177,9 @@ func (e *Exporter) exportFile(ctx context.Context, fname string, d digest.Digest
 		}
 		return nil
 	}
+	t0 := time.Now()
 	b, err := e.client.Get(ctx, d, fname)
+	fmt.Printf("client.Get file end: %s %s took %s\n", fname, d, time.Since(t0))
 	if err != nil {
 		return err
 	}

@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
@@ -137,5 +138,94 @@ func TestBuild_Depfile_AsOutput(t *testing.T) {
 	}
 	if stats.Done != stats.Total || stats.Local != 1 || stats.Total != 1 {
 		t.Errorf("done=%d total=%d local=%d; want done=1 total=1 local=1 %#v", stats.Done, stats.Total, stats.Local, stats)
+	}
+}
+
+func TestBuild_Depfile_SandboxedRestriction(t *testing.T) {
+	if !runInSubProcess(t) {
+		return
+	}
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	// Initialize workspace from testdata folder.
+	setupFiles(t, dir, t.Name(), nil)
+
+	runNinjaTest := func(t *testing.T) (build.Stats, error) {
+		t.Helper()
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{
+			StateFile: ".siso_fs_state",
+		})
+		defer cleanup()
+		return ninjabuild.Run(ctx, graph, opt, nil, ninjabuild.RunNinjaOpts{})
+	}
+
+	t.Logf("-- attempting to build with sandboxed restriction active")
+	stats, err := runNinjaTest(t)
+
+	if err == nil {
+		t.Fatalf("expected failure due to undeclared dependency, but got nil")
+	}
+
+	if !strings.Contains(err.Error(), `sandboxed action has depfile that adds a dependency that is not listed in its inputs: "../../undeclared.h"`) {
+		t.Errorf("unexpected error message: %v", err)
+	} else {
+		t.Logf("successfully validated error was thrown: %v", err)
+	}
+	if stats.Done != 2 || stats.Local != 1 || stats.Total != 2 {
+		t.Errorf("done=%d total=%d local=%d; want done=2 total=2 local=1 %#v", stats.Done, stats.Total, stats.Local, stats)
+	}
+}
+
+func TestBuild_Depfile_SandboxedRestriction_FirstRunWithoutSandboxing(t *testing.T) {
+	if !runInSubProcess(t) {
+		return
+	}
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	// Initialize workspace from testdata folder.
+	setupFiles(t, dir, t.Name(), nil)
+
+	runNinjaTest := func(t *testing.T) (build.Stats, error) {
+		t.Helper()
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{
+			StateFile: ".siso_fs_state",
+		})
+		defer cleanup()
+		return ninjabuild.Run(ctx, graph, opt, nil, ninjabuild.RunNinjaOpts{})
+	}
+
+	t.Logf("-- attempting to build with sandboxed restriction active")
+	stats, err := runNinjaTest(t)
+
+	if err != nil {
+		t.Fatalf("expected first build to succeed, got: %v", err)
+	}
+
+	// Now remove sandbox_disabled from ninja file:
+	ninjaFilePath := filepath.Join(dir, "out/siso/build.ninja")
+	content, err := os.ReadFile(ninjaFilePath)
+	if err != nil {
+		t.Fatalf("failed to read ninja file: %v", err)
+	}
+	newContent := strings.ReplaceAll(string(content), "sandbox_disabled = true", "")
+	if err := os.WriteFile(ninjaFilePath, []byte(newContent), 0644); err != nil {
+		t.Fatalf("failed to write ninja file: %v", err)
+	}
+
+	_, err = runNinjaTest(t)
+
+	if err == nil {
+		t.Fatalf("expected failure due to undeclared dependency, but got nil")
+	}
+
+	if !strings.Contains(err.Error(), `sandboxed action has depfile that adds a dependency that is not listed in its inputs: "../../undeclared.h"`) {
+		t.Errorf("unexpected error message: %v", err)
+	} else {
+		t.Logf("successfully validated error was thrown: %v", err)
+	}
+	if stats.Done != 2 || stats.Local != 1 || stats.Total != 2 {
+		t.Errorf("done=%d total=%d local=%d; want done=2 total=2 local=1 %#v", stats.Done, stats.Total, stats.Local, stats)
 	}
 }

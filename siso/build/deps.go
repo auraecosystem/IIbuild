@@ -211,6 +211,16 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 	if len(step.cmd.Outputs) == 0 {
 		return fmt.Errorf("check deps: no cmd outputs")
 	}
+
+	var ninjaInputs map[string]bool
+	if step.sandboxed {
+		expInputs := step.def.ExpandedInputs(ctx)
+		ninjaInputs = make(map[string]bool, len(expInputs))
+		for _, in := range expInputs {
+			ninjaInputs[in] = true
+		}
+	}
+
 	var checkInputs []string
 
 	platform := step.cmd.Platform
@@ -232,6 +242,9 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 		}
 		// all dep (== inputs) should exist just after step ran.
 		input := b.path.MaybeFromRelative(ctx, dep)
+		if step.sandboxed && !ninjaInputs[input] {
+			return fmt.Errorf("sandboxed action has depfile that adds a dependency that is not listed in its inputs: %q (%q). When sandboxing, depfiles can only be used to promote order-only deps to implicit deps", dep, input)
+		}
 		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, input)
 		if errors.Is(err, fs.ErrNotExist) {
 			// file may be read by handler and not found

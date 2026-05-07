@@ -68,6 +68,7 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 			}
 		}()
 		step.metrics.Sandbox = true
+		step.sandboxed = true
 
 	case "file-access-trace":
 		traceExecutor, err := newFileTraceExecutor(ctx, b, executor)
@@ -76,6 +77,7 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 		}
 		executor = traceExecutor
 		logLocalExec = traceExecutor.logLocalExec
+		step.sandboxed = true
 	case "":
 		// no sandbox. ignore
 	default:

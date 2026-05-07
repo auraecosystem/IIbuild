@@ -27,6 +27,7 @@ import (
 	"go.chromium.org/build/siso/subcmd/fetch"
 	"go.chromium.org/build/siso/subcmd/fscmd"
 	"go.chromium.org/build/siso/subcmd/isolate"
+	"go.chromium.org/build/siso/subcmd/measurecas"
 	"go.chromium.org/build/siso/subcmd/metricscmd"
 	"go.chromium.org/build/siso/subcmd/ninja"
 	"go.chromium.org/build/siso/subcmd/ninjafrontend"
@@ -253,6 +254,7 @@ Use "siso flags" to display all flags.
 
 	subcommands.Register(recall.Cmd(authOpts), "reapi")
 	subcommands.Register(fetch.Cmd(authOpts), "reapi")
+	subcommands.Register(measurecas.Cmd(authOpts), "reapi")
 	subcommands.Register(isolate.Cmd(authOpts), "reapi")
 	subcommands.Register(proxy.Cmd(authOpts), "reapi")
 

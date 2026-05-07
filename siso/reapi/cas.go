@@ -314,6 +314,80 @@ func (c *Client) GetReader(ctx context.Context, d digest.Digest, name string) (i
 	return c.newDecoder(r, d)
 }
 
+// BatchGet fetches contents of multiple blobs from CAS by digests.
+// It uses BatchReadBlobs RPC.
+func (c *Client) BatchGet(ctx context.Context, digests []digest.Digest) (map[digest.Digest][]byte, error) {
+	if c == nil {
+		return nil, fmt.Errorf("reapi is not configured")
+	}
+	if len(digests) == 0 {
+		return nil, nil
+	}
+
+	ctx, span := trace.NewSpan(ctx, "reapi-batch-get")
+	defer span.Close(nil)
+	span.SetAttr("digests", len(digests))
+
+	casClient := rpb.NewContentAddressableStorageClient(c.casConn)
+	ret := make(map[digest.Digest][]byte)
+
+	const maxBatchDigests = 100
+	const maxBatchBytes = 4 * 1024 * 1024
+
+	for len(digests) > 0 {
+		batchSize := 0
+		batchCount := 0
+		for i, d := range digests {
+			if batchCount >= maxBatchDigests || (batchSize > 0 && int64(batchSize)+d.SizeBytes > maxBatchBytes) {
+				break
+			}
+			batchSize += int(d.SizeBytes)
+			batchCount = i + 1
+		}
+
+		batch := digests[:batchCount]
+		digests = digests[batchCount:]
+
+		reqpb := make([]*rpb.Digest, 0, len(batch))
+		for _, d := range batch {
+			reqpb = append(reqpb, d.Proto())
+		}
+
+		var resp *rpb.BatchReadBlobsResponse
+		err := retry.Do(ctx, func() error {
+			var err error
+			resp, err = casClient.BatchReadBlobs(ctx, &rpb.BatchReadBlobsRequest{
+				InstanceName: c.opt.Instance,
+				Digests:      reqpb,
+			})
+			return err
+		})
+		if err != nil {
+			return nil, fmt.Errorf("failed to read blobs batch: %w", err)
+		}
+
+		for _, res := range resp.Responses {
+			d := digest.FromProto(res.Digest)
+			st := status.FromProto(res.GetStatus())
+			if st.Code() != codes.OK {
+				clog.Warningf(ctx, "Failed to read blob %s in batch: %v", d, st)
+				continue
+			}
+			ret[d] = res.Data
+		}
+	}
+
+	return ret, nil
+}
+
+// ByteStreamReadThreshold returns the threshold for ByteStream read.
+func (c *Client) ByteStreamReadThreshold() int64 {
+	if c == nil {
+		return 0
+	}
+	return c.opt.ByteStreamReadThreshold
+}
+
 // getWithBatchReadBlobs fetches the content of blob using BatchReadBlobs rpc of CAS.
 func (c *Client) getWithBatchReadBlobs(ctx context.Context, d digest.Digest, name string) ([]byte, error) {
 	started := time.Now()

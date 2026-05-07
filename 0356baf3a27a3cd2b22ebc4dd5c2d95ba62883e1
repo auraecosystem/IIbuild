@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7e312072_68dd3598",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-07T05:06:13Z",
+      "side": 1,
+      "message": "Could you add BUG\u003d505555536 to the commit message?",
+      "revId": "0356baf3a27a3cd2b22ebc4dd5c2d95ba62883e1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

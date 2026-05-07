@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "20b8822a_1615cb09",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-07T02:51:56Z",
+      "side": 1,
+      "message": "I benchmarked your change. Looks great.\n\n```\n| Input        | Version  | ns/op | B/op  | allocs/op | Speedup |\n| ------------ | -------- | ----- | ----- | --------- | ------- |\n| No escapes   | Original | 127.2 |   248 |         5 | —       |\n| With escapes | Original | 140.3 |   248 |         5 | —       |\n| No escapes   | Final    |   2.8 |     0 |         0 | 45x     |\n| With escapes | Final    |  39.9 |    96 |         1 | 3.5x    |\n```\n\nWould you mind extending the ui_test.go with a benchmark test? This is the one I used:\n\n```\n$ git apply \u003c\u003c\u0027EOF\u0027\ndiff --git a/siso/ui/ui_test.go b/siso/ui/ui_test.go\nindex c5268367..101be382 100644\n--- a/siso/ui/ui_test.go\n+++ b/siso/ui/ui_test.go\n@@ -27,10 +27,27 @@ func TestStripANSIEscapeCodes(t *testing.T) {\n                        in:   \"\\033[1maffixmgr.cxx:286:15: \\033[0m\\033[0;1;35mwarning: \\033[0m\\033[1musing the result... [-Wparentheses]\\033[0m\",\n                        want: \"affixmgr.cxx:286:15: warning: using the result... [-Wparentheses]\",\n                },\n+               {\n+                       in:   \"plain text with no escapes\",\n+                       want: \"plain text with no escapes\",\n+               },\n        } {\n-               got :\u003d ui.StripANSIEscapeCodes(tc.in)\n-               if got !\u003d tc.want {\n-                       t.Errorf(\"ui.StripANSIEscapeCodes(%q)\u003d%q; want\u003d%q\", tc.in, got, tc.want)\n+               if got, want :\u003d ui.StripANSIEscapeCodes(tc.in), tc.want; got !\u003d want {\n+                       t.Errorf(\"ui.StripANSIEscapeCodes(%q)\u003d%q; want\u003d%q\", tc.in, got, want)\n                }\n        }\n }\n+\n+func BenchmarkStripANSIEscapeCodes_NoEscape(b *testing.B) {\n+       s :\u003d \"affixmgr.cxx:286:15: warning: using the result... [-Wparentheses]\"\n+       for b.Loop() {\n+               ui.StripANSIEscapeCodes(s)\n+       }\n+}\n+\n+func BenchmarkStripANSIEscapeCodes_WithEscape(b *testing.B) {\n+       s :\u003d \"\\033[1maffixmgr.cxx:286:15: \\033[0m\\033[0;1;35mwarning: \\033[0m\\033[1musing the result... [-Wparentheses]\\033[0m\"\n+       for b.Loop() {\n+               ui.StripANSIEscapeCodes(s)\n+       }\n+}\nEOF\n```",
+      "revId": "e3deb95ba0bc64c319bd34c4d723f4eef1e979da",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "64faaa61_f5900d96",
+        "filename": "siso/ui/ui.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 233,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-07T02:51:56Z",
+      "side": 1,
+      "message": "```suggestion\n\tif !strings.Contains(s, \"\\033\") {\n```",
+      "range": {
+        "startLine": 233,
+        "startChar": 4,
+        "endLine": 233,
+        "endChar": 36
+      },
+      "revId": "e3deb95ba0bc64c319bd34c4d723f4eef1e979da",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

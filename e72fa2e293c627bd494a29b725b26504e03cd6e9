@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef5e794e_2c54822e",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-08T07:33:04Z",
+      "side": 1,
+      "message": "fi.Symlinks is only set if it uses hashfs.FileSystem.Stat.\n\nb.hashfS.Stat works like lstat.",
+      "revId": "e72fa2e293c627bd494a29b725b26504e03cd6e9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

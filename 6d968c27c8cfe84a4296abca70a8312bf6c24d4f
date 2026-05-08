@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "18fc51a7_6487ef80",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 216,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-08T07:26:38Z",
+      "side": 1,
+      "message": "can use step.metrics.Sandbox  ?",
+      "revId": "6d968c27c8cfe84a4296abca70a8312bf6c24d4f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5d40fb37_4b1de3bf",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-08T07:26:38Z",
+      "side": 1,
+      "message": "unnecessary?\nit just checks file access, but enforcing.",
+      "revId": "6d968c27c8cfe84a4296abca70a8312bf6c24d4f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4e3a0edb_97b59aa2",
+        "filename": "siso/subcmd/ninja/e2etests/depfile_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-08T07:26:38Z",
+      "side": 1,
+      "message": "test error semantics, not error message?\ngo/go-style/decisions#test-error-semantics",
+      "revId": "6d968c27c8cfe84a4296abca70a8312bf6c24d4f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

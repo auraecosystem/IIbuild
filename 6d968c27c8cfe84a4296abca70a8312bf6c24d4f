@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "21cf232f_eb70ba40",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 216,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-08T18:10:04Z",
+      "side": 1,
+      "message": "Changed in response to the other comment.",
+      "parentUuid": "18fc51a7_6487ef80",
+      "revId": "6d968c27c8cfe84a4296abca70a8312bf6c24d4f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5d40fb37_4b1de3bf",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "edf07b54_c8a93a8b",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-08T18:10:04Z",
+      "side": 1,
+      "message": "I didn\u0027t want to use the nsjail sandbox in tests because that would require vendoring in nsjail somehow. I added a sandbox option so this can be turned on for file-access-trace just for the test, let me know what you think.",
+      "parentUuid": "5d40fb37_4b1de3bf",
+      "revId": "6d968c27c8cfe84a4296abca70a8312bf6c24d4f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4e3a0edb_97b59aa2",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-05-08T07:26:38Z",
       "side": 1,
       "message": "test error semantics, not error message?\ngo/go-style/decisions#test-error-semantics",
+      "revId": "6d968c27c8cfe84a4296abca70a8312bf6c24d4f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "50bd88bc_d60b8226",
+        "filename": "siso/subcmd/ninja/e2etests/depfile_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-08T18:10:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4e3a0edb_97b59aa2",
       "revId": "6d968c27c8cfe84a4296abca70a8312bf6c24d4f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

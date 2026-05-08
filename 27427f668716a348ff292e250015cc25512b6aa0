@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "045d73fa_d23e9026",
+        "filename": "siso/subcmd/query/inputs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 204,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-08T07:09:13Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by autoreview issue finding: If the target is reached via multiple paths (e.g. `A -\u003e pathTo` and `B -\u003e pathTo`), it will print the path again before the `seen[target]` check returns. However, it won\u0027t find *all* paths because intermediate nodes are marked as seen.\n\nTo consistently print exactly one path (the first one found) and to avoid unnecessarily traversing the inputs of `pathTo`, consider moving this block *after* the `g.seen[target]` check and returning early:\n\n```go\n\tif g.seen[target] {\n\t\treturn nil\n\t}\n\tg.seen[target] \u003d true\n\n\t// If we reached the path_to target, print the tracked path.\n\tif g.pathTo !\u003d \"\" \u0026\u0026 target \u003d\u003d g.pathTo {\n\t\tfmt.Fprintln(g.w, strings.Join(g.currentPath, \" -\u003e \"))\n\t\treturn nil\n\t}\n```",
+      "range": {
+        "startLine": 204,
+        "startChar": 0,
+        "endLine": 204,
+        "endChar": 0
+      },
+      "revId": "27427f668716a348ff292e250015cc25512b6aa0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "374f8d11_44cc493c",
+        "filename": "siso/subcmd/query/inputs_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-08T07:09:13Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by autoreview issue finding: It might be helpful to add another test case showing that `-direct -path_to` does *not* trace through intermediate real targets (e.g. if `b.stamp` was not phony, `d` would not be found), as this clarifies the intended behavior of combining these two flags.\n\nIt might be helpful to add another test case showing that `-direct -path_to` does *not* trace through intermediate real targets (e.g. if `b.stamp` was not phony, `d` would not be found), as this clarifies the intended behavior of combining these two flags.",
+      "range": {
+        "startLine": 54,
+        "startChar": 0,
+        "endLine": 54,
+        "endChar": 0
+      },
+      "revId": "27427f668716a348ff292e250015cc25512b6aa0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

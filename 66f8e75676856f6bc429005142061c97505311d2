@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "00842732_2f35d202",
+        "filename": "siso/subcmd/query/inputs.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-08T12:20:29Z",
+      "side": 1,
+      "message": "Can you add a help for `-path_to`?",
+      "revId": "66f8e75676856f6bc429005142061c97505311d2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2c612853_028c1cfd",
+        "filename": "siso/subcmd/query/inputs.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-08T12:20:29Z",
+      "side": 1,
+      "message": "Is this different from `siso query digraph`?",
+      "range": {
+        "startLine": 66,
+        "startChar": 0,
+        "endLine": 66,
+        "endChar": 94
+      },
+      "revId": "66f8e75676856f6bc429005142061c97505311d2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

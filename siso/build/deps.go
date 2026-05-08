@@ -87,7 +87,9 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 				continue
 			}
 		}
-		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil {
+		// Stat fails for dangling symlinks because it resolves targets.
+		// If intermediate symlinks exist, keep the link itself as a valid dependency.
+		if fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil && len(fi.Symlinks()) == 0 {
 			clog.Warningf(ctx, "deps stat error %s: %v", in, err)
 			continue
 		}
@@ -98,7 +100,9 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 			continue
 		}
 		seen[in] = true
-		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil {
+		// Stat fails for dangling symlinks because it resolves targets.
+		// If intermediate symlinks exist, keep the link itself as a valid dependency.
+		if fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil && len(fi.Symlinks()) == 0 {
 			clog.Warningf(ctx, "deps stat error %s: %v", in, err)
 			continue
 		}
@@ -240,7 +244,9 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 			b.hashFS.Forget(ctx, b.path.WorkspaceRoot, []string{input})
 			fi, err = b.hashFS.Stat(ctx, b.path.WorkspaceRoot, input)
 		}
-		if err != nil {
+		// Stat fails for dangling symlinks because it resolves targets.
+		// If intermediate symlinks exist, keep the link itself as a valid dependency.
+		if err != nil && len(fi.Symlinks()) == 0 {
 			return fmt.Errorf("deps input %q not exist: %w", dep, err)
 		}
 		// input should not be output.

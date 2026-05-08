@@ -488,8 +488,10 @@ func (sc StepConfig) ExpandInputs(ctx context.Context, p *build.Path, hashFS *ha
 		}
 		seen[path] = true
 		if !strings.Contains(path, ":") {
-			_, err := hashFS.Stat(ctx, p.WorkspaceRoot, path)
-			if err != nil {
+			fi, err := hashFS.Stat(ctx, p.WorkspaceRoot, path)
+			// Stat fails for dangling symlinks because it resolves targets.
+			// If intermediate symlinks exist, keep the link itself as a valid dependency.
+			if err != nil && len(fi.Symlinks()) == 0 {
 				if _, loaded := knownMissingInputs.LoadOrStore(path, true); !loaded {
 					// TODO(b/271783311): hard error for bad config
 					clog.Warningf(ctx, "missing inputs %s", path)
@@ -510,8 +512,10 @@ func (sc StepConfig) ExpandInputs(ctx context.Context, p *build.Path, hashFS *ha
 					paths = append(paths, dep)
 					continue
 				}
-				_, err := hashFS.Stat(ctx, p.WorkspaceRoot, dep)
-				if err != nil {
+				fi, err := hashFS.Stat(ctx, p.WorkspaceRoot, dep)
+				// Stat fails for dangling symlinks because it resolves targets.
+				// If intermediate symlinks exist, keep the link itself as a valid dependency.
+				if err != nil && len(fi.Symlinks()) == 0 {
 					if _, loaded := knownMissingInputs.LoadOrStore(depPathPair{dep, path}, true); !loaded {
 						clog.Warningf(ctx, "missing file in input-dep %s (from %s): %v", dep, path, err)
 					}

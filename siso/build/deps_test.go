@@ -41,6 +41,13 @@ func TestDepsExpandInputs(t *testing.T) {
 	setupFile("components/file1")
 	setupFile("components/file2")
 
+	// Create a dangling symlink inside dir
+	danglingLink := "components/dangling_link"
+	err = os.Symlink("missing_target", filepath.Join(dir, danglingLink))
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	b := &Builder{
 		hashFS: hfs,
 		path:   NewPath(dir, "out/siso"),
@@ -51,6 +58,7 @@ func TestDepsExpandInputs(t *testing.T) {
 				return []string{
 					"components/file1",
 					"components/file2",
+					danglingLink,
 				}
 			},
 		},
@@ -58,13 +66,15 @@ func TestDepsExpandInputs(t *testing.T) {
 			Inputs: []string{
 				"components:label",
 				"non-existing-file",
+				danglingLink,
 			},
 		},
 	}
 	depsExpandInputs(ctx, b, step)
 
-	// expanded and no label and no existing file
+	// expanded and no label, no non-existing file, but dangling symlink must be kept
 	want := []string{
+		danglingLink,
 		"components/file1",
 		"components/file2",
 	}

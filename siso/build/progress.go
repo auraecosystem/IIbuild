@@ -462,7 +462,7 @@ func (p *progress) report(format string, args ...any) {
 	if msg == "" {
 		msg = fmt.Sprintf(format, args...)
 	}
-	ui.Default.PrintLines(msg)
+	ui.Default.PrintLines(msg + "\n\n")
 	p.mu.Lock()
 	p.ts = time.Now()
 	p.mu.Unlock()

@@ -462,7 +462,13 @@ func (p *progress) report(format string, args ...any) {
 	if msg == "" {
 		msg = fmt.Sprintf(format, args...)
 	}
-	ui.Default.PrintLines(msg)
+	// PrintLines/writeLinesMaxWidth strips one trailing "\n" before
+	// writing, so pass "\n\n" to ensure the printed message ends on a
+	// fresh line. Without this a concurrent writer such as the parent
+	// goroutine's "loading build.ninja..." spinner can append to the
+	// same line, producing "build start: Ready 1 Pending 1loading
+	// build.ninja......".
+	ui.Default.PrintLines(msg + "\n\n")
 	p.mu.Lock()
 	p.ts = time.Now()
 	p.mu.Unlock()

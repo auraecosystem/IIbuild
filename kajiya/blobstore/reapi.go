@@ -44,10 +44,22 @@ func (c *ContentAddressableStorage) Command(cmdDigest digest.Digest) (*repb.Comm
 }
 
 // Directory reads a Directory message with the given digest from the CAS.
+// It validates that all FileNode and DirectoryNode entries have non-nil
+// Digest fields, as required by the REAPI specification.
 func (c *ContentAddressableStorage) Directory(dirDigest digest.Digest) (*repb.Directory, error) {
 	dir := &repb.Directory{}
 	if err := c.proto(dirDigest, dir); err != nil {
 		return nil, fmt.Errorf("failed to get Directory message from CAS: %w", err)
+	}
+	for _, f := range dir.GetFiles() {
+		if f.GetDigest() == nil {
+			return nil, fmt.Errorf("FileNode %q in directory %s has nil digest", f.GetName(), dirDigest)
+		}
+	}
+	for _, d := range dir.GetDirectories() {
+		if d.GetDigest() == nil {
+			return nil, fmt.Errorf("DirectoryNode %q in directory %s has nil digest", d.GetName(), dirDigest)
+		}
 	}
 	return dir, nil
 }

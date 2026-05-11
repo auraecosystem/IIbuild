@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "97e57360_26e7d9a1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4832204
+      },
+      "writtenOn": "2026-05-11T16:58:37Z",
+      "side": 1,
+      "message": "Hi, I\u0027m packaging siso for Debian (RFP #1051557). \n\nI\u0027ve submitted a CL adding a troff man page. \nThe text is taken directly from the source code\u0027s Synopsis() strings and docs/environment_variables.md. \n\nThis would help Linux Distributions to reuse the man page.\nCould you please have a look?\n\nhttps://bugs-devel.debian.org/cgi-bin/bugreport.cgi?bug\u003d1051557",
+      "revId": "3ac572102669a104f90d2f0ab85ee2c424432d95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

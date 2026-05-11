@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "251f5cc5_c8360d01",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-11T07:22:05Z",
+      "side": 1,
+      "message": "LGTM to unblocking this CL. Please feel free to close the comment to follow up it later.",
+      "revId": "38e3f62df7d972657c29babfe7b11f8e8c316dd9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

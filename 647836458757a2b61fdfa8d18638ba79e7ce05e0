@@ -48,6 +48,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "64d4e238_2fdad684",
+        "filename": "siso/build/ninjabuild/build_ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-11T02:48:58Z",
+      "side": 1,
+      "message": "I changed it so callers don\u0027t need to call Close anymore. We munmap right after parsing. I also benched against Chrome because Chrome has many small ninja files vs the few large ones on Android. Changed the minimum buffer alloc size so it works out on both platforms.",
+      "parentUuid": "0b7ebf1b_87d3a0ea",
+      "range": {
+        "startLine": 85,
+        "startChar": 0,
+        "endLine": 89,
+        "endChar": 4
+      },
+      "revId": "647836458757a2b61fdfa8d18638ba79e7ce05e0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4311f7cb_229f6449",

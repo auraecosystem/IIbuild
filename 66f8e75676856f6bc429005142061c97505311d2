@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "10061935_2744c947",
+        "filename": "siso/subcmd/query/inputs.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-11T05:12:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "00842732_2f35d202",
+      "revId": "66f8e75676856f6bc429005142061c97505311d2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2c612853_028c1cfd",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-05-08T12:20:29Z",
       "side": 1,
       "message": "Is this different from `siso query digraph`?",
+      "range": {
+        "startLine": 66,
+        "startChar": 0,
+        "endLine": 66,
+        "endChar": 94
+      },
+      "revId": "66f8e75676856f6bc429005142061c97505311d2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "41851713_a7db31a5",
+        "filename": "siso/subcmd/query/inputs.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-11T05:12:46Z",
+      "side": 1,
+      "message": "`siso query digraph` seems not including dependency path information between `unit_tests` and `obj/ash/public/mojom/accelerator_actions_shared_cpp_sources/accelerator_actions.mojom-shared.o`.\n\n```\n$ siso query digraph -C out/UTRlinux_chromium_chromeos_asan_rel_ng/ unit_tests | go run golang.org/x/tools/cmd/digraph@latest somepath  obj/ash/public/mojom/accelerator_actions_shared_cpp_sources/accelerator_actions.mojom-shared.o unit_tests  \ngo: downloading golang.org/x/tools v0.45.0\ngo: golang.org/x/tools@v0.45.0 requires go \u003e\u003d 1.25.0; switching to go1.25.10\ngo: downloading go1.25.10 (linux/amd64)\ndigraph: no path from \"obj/ash/public/mojom/accelerator_actions_shared_cpp_sources/accelerator_actions.mojom-shared.o\" to \"unit_tests\"\nexit status 1\n```\n\nBut `siso query inputs` with `-path_to` shows the dependency for the path.\n\n```\n$ siso query inputs -direct -C out/UTRlinux_chromium_chromeos_asan_rel_ng/ -path_to obj/ash/public/mojom/accelerator_actions_shared_cpp_sources/accelerator_actions.mojom-shared.o unit_tests  \nunit_tests -\u003e obj/ash/public/mojom/accelerator_actions_shared_cpp_sources/accelerator_actions.mojom-shared.o\nunit_tests -\u003e phony/chrome/browser/media/webrtc/webrtc.linkdeps -\u003e phony/chrome/browser/profiles/profile.linkdeps -\u003e phony/extensions/browser/browser_context_keyed_service_factories.linkdeps -\u003e phony/extensions/browser/api/api_keyed_service_factories.linkdeps -\u003e phony/extensions/browser/api/feedback_private/feedback_private.linkdeps -\u003e phony/ash/public/mojom/mojom.linkdeps -\u003e phony/ash/public/mojom/mojom_shared.linkdeps -\u003e phony/ash/public/mojom/mojom_shared_cpp_sources.linkdeps -\u003e phony/ash/public/mojom/accelerator_actions_shared_cpp_sources.linkdeps -\u003e obj/ash/public/mojom/accelerator_actions_shared_cpp_sources/accelerator_actions.mojom-shared.o\n```\n\nI\u0027m not sure why `siso query digraph` doesn\u0027t show the path, but `siso query inputs` with `-path_to` is also easier than using digraph to get dependency path.",
+      "parentUuid": "2c612853_028c1cfd",
       "range": {
         "startLine": 66,
         "startChar": 0,

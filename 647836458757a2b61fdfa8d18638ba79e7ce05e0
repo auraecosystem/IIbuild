@@ -93,6 +93,30 @@
       },
       "revId": "647836458757a2b61fdfa8d18638ba79e7ce05e0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "117c4190_ab300b13",
+        "filename": "siso/toolsupport/ninjautil/file_parser.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-11T03:50:57Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4311f7cb_229f6449",
+      "range": {
+        "startLine": 117,
+        "startChar": 1,
+        "endLine": 117,
+        "endChar": 21
+      },
+      "revId": "647836458757a2b61fdfa8d18638ba79e7ce05e0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

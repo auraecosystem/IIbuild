@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4390eb2_fad8aafd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-11T05:12:16Z",
+      "side": 1,
+      "message": "how it would change the UI?\nbefore/after?",
+      "revId": "590f93096f98c8e844e810fc37d5d85ab8a3330f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

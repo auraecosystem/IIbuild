@@ -52,6 +52,29 @@
       "parentUuid": "838916a2_a3eb6ebc",
       "revId": "590f93096f98c8e844e810fc37d5d85ab8a3330f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4f12678c_9988d72d",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 465,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-11T05:27:56Z",
+      "side": 1,
+      "message": "Why do we need two `\\n` instead of just one to fix the issue?",
+      "range": {
+        "startLine": 465,
+        "startChar": 29,
+        "endLine": 465,
+        "endChar": 35
+      },
+      "revId": "590f93096f98c8e844e810fc37d5d85ab8a3330f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

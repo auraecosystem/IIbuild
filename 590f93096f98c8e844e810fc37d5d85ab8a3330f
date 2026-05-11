@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0a3ed67c_a2d1db77",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 4
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-11T05:53:12Z",
+      "side": 1,
+      "message": "OK. So the spinner dropping down was pre-existing. \nProbably cleaner just to disable that whole spinner. \nI have a WIP branch to refactor the UI writes to have one owner, that would be the real fix. I\u0027ll do that soon.",
+      "parentUuid": "08b4748d_4034823b",
+      "revId": "590f93096f98c8e844e810fc37d5d85ab8a3330f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "4f12678c_9988d72d",
         "filename": "siso/build/progress.go",
         "patchSetId": 4
@@ -67,6 +85,30 @@
       "writtenOn": "2026-05-11T05:27:56Z",
       "side": 1,
       "message": "Why do we need two `\\n` instead of just one to fix the issue?",
+      "range": {
+        "startLine": 465,
+        "startChar": 29,
+        "endLine": 465,
+        "endChar": 35
+      },
+      "revId": "590f93096f98c8e844e810fc37d5d85ab8a3330f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8afa011a_c30904e2",
+        "filename": "siso/build/progress.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 465,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-11T05:53:12Z",
+      "side": 1,
+      "message": "Because one gets eaten. But I want to abandon this. Will reply above.",
+      "parentUuid": "4f12678c_9988d72d",
       "range": {
         "startLine": 465,
         "startChar": 29,

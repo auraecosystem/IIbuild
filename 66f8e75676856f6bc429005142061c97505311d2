@@ -81,6 +81,30 @@
       },
       "revId": "66f8e75676856f6bc429005142061c97505311d2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "31384de7_80919ed5",
+        "filename": "siso/subcmd/query/inputs.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 66,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-11T07:21:13Z",
+      "side": 1,
+      "message": "It seems the order of the targets wasn\u0027t correct.\n\ne.g.\n```\n\u003e siso query digraph -C out/linux_chromium_chromeos_asan_rel_ng/ unit_tests | digraph somepath unit_tests obj/ash/public/mojom/accelerator_actions_shared_cpp_sources/accelerator_actions.mojom-shared.o\nunit_tests obj/ash/public/mojom/accelerator_actions_shared_cpp_sources/accelerator_actions.mojom-shared.o\n```\n\nI\u0027m not against to implement our own path explore. But, it would be good if it has an extra benefit like displaying the edge type (explicit vs implicit vs order-only ...).\n\nBtw, I think the feature is same with `digraph allpaths`. But it prints so many paths. Do you know what are different? I guess `siso query digraph` traverses different edges from `siso query inputs -path_to`.\n\n```\n❯ siso query digraph -C out/linux_chromium_chromeos_asan_rel_ng/ unit_tests | digraph allpaths unit_tests obj/ash/public/mojom/accelerator_actions_shared_cpp_sources/accelerator_actions.mojom-shared.o\nobj/apps/libapps.a obj/ash/app_list/model/libapp_list_model.a\nobj/apps/libapps.a obj/ash/app_menu/libapp_menu.a\nobj/apps/libapps.a obj/ash/keyboard/ui/libui.a\nobj/apps/libapps.a obj/ash/libash.a\nobj/apps/libapps.a obj/ash/public/cpp/libash_public_cpp.a\nobj/apps/libapps.a obj/ash/quick_pair/feature_status_tracker/libfeature_status_tracker.a\nobj/apps/libapps.a obj/ash/quick_pair/keyed_service/libkeyed_service.a\nobj/apps/libapps.a obj/ash/webui/eche_app_ui/libsystem_info_provider.a\nobj/apps/libapps.a obj/chromeos/ash/components/boca/libboca.a\nobj/apps/libapps.a obj/chromeos/ash/components/fwupd/libfwupd.a\nobj/apps/libapps.a obj/chromeos/ash/components/hid_detection/libhid_detection.a\nobj/apps/libapps.a obj/chromeos/ash/components/phonehub/libphonehub.a\nobj/apps/libapps.a obj/chromeos/ash/services/assistant/public/cpp/libassistant_service_public.a\nobj/apps/libapps.a obj/components/desks_storage/libdesks_storage_lib.a\n...\n```",
+      "parentUuid": "41851713_a7db31a5",
+      "range": {
+        "startLine": 66,
+        "startChar": 0,
+        "endLine": 66,
+        "endChar": 94
+      },
+      "revId": "66f8e75676856f6bc429005142061c97505311d2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

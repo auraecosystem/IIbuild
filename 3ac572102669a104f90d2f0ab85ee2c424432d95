@@ -39,6 +39,30 @@
       },
       "revId": "3ac572102669a104f90d2f0ab85ee2c424432d95",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "26dcea7d_37ecdc3a",
+        "filename": "siso/docs/siso.1",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 4832204
+      },
+      "writtenOn": "2026-05-12T02:25:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "52d4ed5a_86603f1f",
+      "range": {
+        "startLine": 1,
+        "startChar": 14,
+        "endLine": 1,
+        "endChar": 18
+      },
+      "revId": "3ac572102669a104f90d2f0ab85ee2c424432d95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

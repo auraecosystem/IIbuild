@@ -16,6 +16,29 @@
       "message": "Hi, I\u0027m packaging siso for Debian (RFP #1051557). \n\nI\u0027ve submitted a CL adding a troff man page. \nThe text is taken directly from the source code\u0027s Synopsis() strings and docs/environment_variables.md. \n\nThis would help Linux Distributions to reuse the man page.\nCould you please have a look?\n\nhttps://bugs-devel.debian.org/cgi-bin/bugreport.cgi?bug\u003d1051557",
       "revId": "3ac572102669a104f90d2f0ab85ee2c424432d95",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52d4ed5a_86603f1f",
+        "filename": "siso/docs/siso.1",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-12T01:43:45Z",
+      "side": 1,
+      "message": "Why not 2026?",
+      "range": {
+        "startLine": 1,
+        "startChar": 14,
+        "endLine": 1,
+        "endChar": 18
+      },
+      "revId": "3ac572102669a104f90d2f0ab85ee2c424432d95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

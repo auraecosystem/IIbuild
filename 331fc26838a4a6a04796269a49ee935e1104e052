@@ -16,6 +16,24 @@
       "message": "This seems at risk of drifting when subcommands/flags/docs change.\n\nGN autogenerates their reference page (see https://gn.googlesource.com/gn/+/main/docs/reference.md), perhaps it would be better for Siso to have something similar?\n\nDoes blocking this CL hold anything significant up?",
       "revId": "331fc26838a4a6a04796269a49ee935e1104e052",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "475be0ef_b714aa41",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4832204
+      },
+      "writtenOn": "2026-05-12T02:33:08Z",
+      "side": 1,
+      "message": "Thanks both,\n\n This was requested during Debian packaging review.  The Debian package can maintain its own man page regardless, so blocking this CL doesn\u0027t hold anything up, although having it provided by upstream (here) is preferred.\n\n Auto-generation would be indeed the best option, happy to help with that if you\u0027d prefer. This static file could serve as a starting point for the format and structure.",
+      "parentUuid": "53516205_b6a3c411",
+      "revId": "331fc26838a4a6a04796269a49ee935e1104e052",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

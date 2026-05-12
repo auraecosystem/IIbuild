@@ -165,17 +165,12 @@ func (gcc depsGCC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]strin
 	if err != nil {
 		return nil, err
 	}
-	if step.def.Binding("use_remote_exec_wrapper") == "" && b.reapiclient != nil {
-		// no need to upload precomputed subtree in inputs
-		// when remote exec wrapper is used or not using reapi.
-		// b/283867642
-		inputs, err := gcc.fixCmdInputs(ctx, b, step.cmd)
-		if err != nil {
-			return nil, err
-		}
-		depsIns = append(depsIns, inputs...)
+	inputs, err := gcc.fixCmdInputs(ctx, b, step.cmd)
+	if err != nil {
+		return nil, err
 	}
 	gcc.fixForSplitDwarf(ctx, step.cmd)
+	depsIns = append(depsIns, inputs...)
 	return depsIns, err
 }
 

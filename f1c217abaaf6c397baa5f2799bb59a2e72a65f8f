@@ -16,6 +16,24 @@
       "message": "I think it\u0027s better to check *.dwo in outputs if -gsplit-dwarf is specified.\nOtherwise, build failed mysteriously?\n\nand experiment flag to add *.dwo for backward compatibility in case we need to merge siso in older branch?",
       "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dac3fdcd_0780f0ab",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-12T06:18:48Z",
+      "side": 1,
+      "message": "I feel having such check specific to dwo files is still technical debt in siso. Currently GN generates ninja files which have .dwo files as outputs of compiles, siso should notice missing outputs if those are not generated?\n\n\u003e and experiment flag to add *.dwo for backward compatibility in case we need to merge siso in older branch?\n\nHmm, I\u0027d like to merge build config fix as well in older branch in that case.",
+      "parentUuid": "c183e1b3_2466a974",
+      "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

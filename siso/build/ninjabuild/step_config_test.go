@@ -65,6 +65,13 @@ func TestStepConfigExpandInputs(t *testing.T) {
 		}
 	}
 
+	// Create a dangling symlink in tdir
+	danglingLink := "foo/dangling_link"
+	err = os.Symlink("missing_target", filepath.Join(tdir, danglingLink))
+	if err != nil {
+		t.Fatal(err)
+	}
+
 	p := build.NewPath(tdir, "out/Default")
 	hashFS, err := hashfs.New(ctx, hashfs.Option{})
 	if err != nil {
@@ -79,6 +86,7 @@ func TestStepConfigExpandInputs(t *testing.T) {
 				"foo/baz",
 				"base/base.h",
 				"base/extra",
+				danglingLink,
 			},
 			"component:component": {
 				"component/a:a",
@@ -96,6 +104,7 @@ func TestStepConfigExpandInputs(t *testing.T) {
 		"out/Default/gen/out",
 		"component:component",
 		"extra/file",
+		danglingLink,
 	})
 
 	want := []string{
@@ -105,6 +114,7 @@ func TestStepConfigExpandInputs(t *testing.T) {
 		"component/b",
 		"foo/bar",
 		"foo/baz",
+		"foo/dangling_link",
 		"out/Default/gen/libfoo.so",
 		"out/Default/gen/out",
 	}

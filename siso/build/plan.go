@@ -635,6 +635,10 @@ func (s *scheduler) mark(ctx context.Context, graph Graph, target Target, next S
 		// resolve symlink for source file.
 		fsys := s.hashFS.FileSystem(ctx, s.path.WorkspaceRoot)
 		_, err = fsys.Stat(fname)
+		if errors.Is(err, fs.ErrNotExist) {
+			// Ignore target resolution error for dangling symlinks since the symlink itself exists
+			err = nil
+		}
 	}
 	if err != nil {
 		var neededBy string

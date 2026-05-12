@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c80ece55_df571c60",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 349,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-12T07:36:47Z",
+      "side": 1,
+      "message": "allocate buf with d.SizeBytes and ReadFull?",
+      "revId": "a1106ce45addc0fdc812c0f737e89f9cef25f0b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

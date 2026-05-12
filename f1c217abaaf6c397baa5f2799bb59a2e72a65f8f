@@ -70,6 +70,24 @@
       "parentUuid": "d33ee89f_fb4278c8",
       "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "040d668f_92ceb927",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-12T07:02:45Z",
+      "side": 1,
+      "message": "how about incremental build? (some *.o has *.dwo, but other misses *.dwo or so)\n\nI like clear failure mode.",
+      "parentUuid": "6cb1bbb4_05b63779",
+      "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

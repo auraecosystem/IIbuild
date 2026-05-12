@@ -1,0 +1,237 @@
+.\" Copyright 2026 The Chromium Authors
+.\" Use of this source code is governed by a BSD-style license that can be
+.\" found in the LICENSE file.
+.TH SISO 1 "May 2026" "siso" "User Commands"
+.SH NAME
+siso \- Ninja-compatible build system optimized for remote execution
+.SH SYNOPSIS
+.B siso
+[\fIflags\fR] [\fIcommand\fR] [\fIarguments\fR]
+.SH DESCRIPTION
+.B siso
+is a build tool that aims to significantly speed up Chromium and Android
+build.
+It is a drop-in replacement for Ninja.
+It runs build actions on RBE natively.
+It avoids stat, disk and network I/O as much as possible.
+It reduces CPU usage and memory consumption.
+.SH EXAMPLES
+.TP
+.B siso ninja -C out/Default
+.SH OPTIONS
+.TP
+.B \-credential_helper \fIpath\fR
+path to a credential helper.
+see https://github.com/EngFlow/credential-helper-spec/blob/main/spec.md
+.br
+"luci-auth" uses luci-auth.
+.br
+"gcloud" uses gcloud.
+.br
+"google-application-default" or "" uses Google Application Default Credentials.
+.br
+"mTLS" disables per RPC credentials.
+.br
+environment variable SISO_CREDENTIAL_HELPER sets default value.
+.TP
+.B \-version
+print version
+.TP
+.B \-pprof_addr \fIaddress\fR
+listen address for "go tool pprof". e.g. "localhost:6060"
+.TP
+.B \-cpuprofile \fIfile\fR
+write cpu profile to this file
+.TP
+.B \-memprofile \fIfile\fR
+write memory profile to this file
+.TP
+.B \-mutexprofile \fIfile\fR
+write mutex profile to this file
+.TP
+.B \-blockprofile \fIfile\fR
+write block profile to this file
+.TP
+.B \-blockprof_rate \fIrate\fR
+block profile rate
+.TP
+.B \-mutexprof_frac \fIfraction\fR
+mutex profile fraction
+.TP
+.B \-trace \fIfile\fR
+go trace output for "go tool trace"
+.SH COMMANDS
+.TP
+.B ninja
+build the requests targets as ninja
+.TP
+.B recall
+recall action
+.TP
+.B fetch
+fetch contents
+.TP
+.B isolate
+isolate uploads and computes tree digests
+.TP
+.B proxy
+proxy RE-API service
+.TP
+.B fs
+command group to access siso hashfs data
+.TP
+.B metrics
+command group to analyze siso_metrics.json
+.TP
+.B ps
+display running steps of ninja build
+.TP
+.B query
+command group to query ninja build graph
+.TP
+.B report
+report siso logs
+.TP
+.B webui
+starts the experimental webui
+.TP
+.B auth\-check
+prints current auth status
+.TP
+.B login
+login to siso system
+.TP
+.B logout
+logout from siso system
+.TP
+.B ninjafrontend
+ninjafrontend reader
+.TP
+.B sandbox
+run in sandbox
+.TP
+.B scandeps
+run scandeps
+.TP
+.B collector
+OTEL collector daemon
+.TP
+.B install\-helper
+helper tool to install executable
+.TP
+.B version
+prints the executable version
+.PP
+Use
+.B siso help
+to display commands.
+Use
+.B siso help \fIcommand\fR
+for more information about a command.
+Use
+.B siso flags
+to display all flags.
+.SH ENVIRONMENT
+.TP
+.B SISO_CREDENTIAL_HELPER
+sets the default value of \-credential_helper.
+It specifies a path to a credential helper program.
+See https://github.com/EngFlow/credential-helper-spec/blob/main/spec.md
+.TP
+.B SISO_PROJECT
+sets the default value of \-\-project, to specify Google Cloud Project.
+.TP
+.B SISO_REAPI_INSTANCE
+sets the default value of \-reapi_instance, to specify RE API instance name.
+.TP
+.B SISO_REAPI_ADDRESS
+sets the default value of \-reapi_address, to specify RE API service address.
+.TP
+.B SISO_REAPI_CAS_ADDRESS
+sets the default value of \-reapi_cas_address, to specify RE API content
+addressable storage service address.
+.TP
+.B SISO_LIMITS
+can control siso's resource semaphore.
+Comma separated key value pairs in the form of key=value.
+.br
+step: maximum number of concurrent steps.
+.br
+preproc: maximum number of concurrent preprocesses.
+.br
+scandeps: maximum number of concurrent scandeps.
+.br
+local: maximum number of concurrent local executions.
+.br
+fastlocal: maximum number of local executions when local is idle
+even if step is remote executable.
+.br
+startlocal: maximum initial steps to run locally
+even if step is remote executable.
+.br
+remote: maximum number of concurrent remote executions.
+.br
+rewrap: maximum number of concurrent use_remote_exec_wrapper steps.
+.br
+cache: maximum number of concurrent exec cache lookups.
+.br
+thread: maximum number of threads.
+.br
+e.g. SISO_LIMITS=local=10,remote=100
+.TP
+.B SISO_FSMONITOR
+a path of file system monitoring tool.
+Currently watchman is supported. (experimental).
+.TP
+.B SISO_EXPERIMENTS
+comma separated feature names.
+.TP
+.B SISO_BUILD_ID
+sets the default value of \-\-build_id, to identify the build process.
+Used for tool_invocation_id of remote apis, and build_id label of
+Cloud logging resources.
+.TP
+.B SISO_COLLECTOR_ADDRESS
+sets the default value of \-\-collector_address.
+.TP
+.B NO_COLOR
+disable colored text output. See https://no-color.org/
+.TP
+.B TERM
+used to detect smart terminal.
+"dumb" or "dumb-emacs-ansi" are not smart terminal.
+.TP
+.B RBE_service_no_security
+sets the default value of \-reapi_insecure, when using RE API with no
+authentication. (reclient compat)
+.TP
+.B RBE_tls_client_auth_cert\fR, \fBRBE_tls_client_auth_key
+sets the default values of \-reapi_tls_client_auth_cert and
+\-reapi_tls_client_auth_key, when to use mTLS authentication.
+(reclient compat)
+.TP
+.B RBE_tls_ca_cert
+sets the default value of \-reapi_tls_ca_cert to specify Root CA
+Certificates file. (reclient compat)
+.TP
+.B NINJA_CORE_MULTIPLIER\fR, \fBNINJA_CORE_LIMIT
+used to define default of rewrap's limit. (reclient compat)
+.TP
+.B RBE_remote_disabled
+used to decide offline mode or not. (reclient compat)
+.TP
+.B RBE_metrics_project
+sets the default value of \-metrics_project, to specify Google Cloud
+Project for cloud monitoring. (reclient compat)
+.TP
+.B RBE_metrics_labels
+sets the default value of \-metrics_labels, which is comma separated
+arbitrary key value pairs in the form key=value to be added for cloud
+monitoring metrics. (reclient compat)
+.SH SEE ALSO
+.BR ninja (1)
+.PP
+Full documentation is available at
+.I https://chromium.googlesource.com/build/+/refs/heads/main/siso/
+.SH AUTHORS
+The Chromium Authors.

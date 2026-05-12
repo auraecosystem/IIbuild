@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "08b9bab4_d7bb0ed4",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-12T06:45:04Z",
+      "side": 1,
+      "message": "might want to report many inputs detected?",
+      "revId": "71641dd413cea72ef393c46a9e56525e4b4af5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9864d89e_87f9c80b",
+        "filename": "siso/subcmd/ninja/e2etests/depfile_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 168,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-12T06:45:04Z",
+      "side": 1,
+      "message": "got before want?\ngo/go-style/decisions#got-before-want",
+      "revId": "71641dd413cea72ef393c46a9e56525e4b4af5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b9e032ba_5f3e3613",
+        "filename": "siso/subcmd/ninja/e2etests/depfile_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 205,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-12T06:45:04Z",
+      "side": 1,
+      "message": "got before want?",
+      "revId": "71641dd413cea72ef393c46a9e56525e4b4af5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aff7c85c_cef65df5",
+        "filename": "siso/subcmd/ninja/e2etests/depfile_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 212,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-12T06:45:04Z",
+      "side": 1,
+      "message": "you can use modifyFile (in util_test.go) ?",
+      "revId": "71641dd413cea72ef393c46a9e56525e4b4af5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

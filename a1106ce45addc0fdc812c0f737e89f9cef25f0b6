@@ -16,6 +16,24 @@
       "message": "allocate buf with d.SizeBytes and ReadFull?",
       "revId": "a1106ce45addc0fdc812c0f737e89f9cef25f0b6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8f87df7a_21939f94",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 349,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-05-12T10:17:36Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c80ece55_df571c60",
+      "revId": "a1106ce45addc0fdc812c0f737e89f9cef25f0b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

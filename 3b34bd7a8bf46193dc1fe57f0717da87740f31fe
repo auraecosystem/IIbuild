@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "499e15b3_3d04916b",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-12T07:11:12Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c309a488_4fe4ae21",
+      "range": {
+        "startLine": 106,
+        "startChar": 7,
+        "endLine": 106,
+        "endChar": 15
+      },
+      "revId": "3b34bd7a8bf46193dc1fe57f0717da87740f31fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6d214310_12293944",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-05-07T02:01:48Z",
       "side": 1,
       "message": "It seems that Kajiya\u0027s implementation uses bfs, so the parent is always returned before the children? Should we mock it to simulate the out-of-ordering scenario?",
+      "range": {
+        "startLine": 40,
+        "startChar": 22,
+        "endLine": 40,
+        "endChar": 26
+      },
+      "revId": "3b34bd7a8bf46193dc1fe57f0717da87740f31fe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b2ef097e_c2877a7d",
+        "filename": "siso/reapi/walkdir_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-12T07:11:12Z",
+      "side": 1,
+      "message": "I think out-of-order is captured by subdir1 and subdir2/subdir2.1 (both only has file1, so the same *rpb.Directory).",
+      "parentUuid": "6d214310_12293944",
       "range": {
         "startLine": 40,
         "startChar": 22,

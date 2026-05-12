@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c183e1b3_2466a974",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-12T06:10:22Z",
+      "side": 1,
+      "message": "I think it\u0027s better to check *.dwo in outputs if -gsplit-dwarf is specified.\nOtherwise, build failed mysteriously?\n\nand experiment flag to add *.dwo for backward compatibility in case we need to merge siso in older branch?",
+      "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

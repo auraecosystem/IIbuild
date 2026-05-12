@@ -88,6 +88,24 @@
       "parentUuid": "6cb1bbb4_05b63779",
       "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a186913_0915369c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-12T08:32:24Z",
+      "side": 1,
+      "message": "maybe .o and .dwo mismatch causes dump_sym crash?\n(.o is downloaded, but .dwo not downloaded so previous version of .dwo is used)",
+      "parentUuid": "040d668f_92ceb927",
+      "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

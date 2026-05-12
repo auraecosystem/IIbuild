@@ -180,15 +180,15 @@ func TestBuild_Trace_remote(t *testing.T) {
 				t.Errorf("no pid in traceEvents[%d] %v", i, v)
 				continue
 			}
-			if int(pid) != localPID {
-				t.Errorf("pid of %s: %d; want %d", name, int(pid), localPID)
+			if int(pid) != preprocPID && int(pid) != localPID {
+				t.Errorf("pid of %s: %d; want %d or %d", name, int(pid), preprocPID, localPID)
 			}
 		}
 	}
 	want := map[string]int{
 		"process_name":                9,
 		"out/siso/gen/remote/foo.out": 3, // preproc, remote-exec and rbe
-		"out/siso/gen/local/foo.out":  1,
+		"out/siso/gen/local/foo.out":  2, // preproc and local-exec
 		"thread_name":                 1,
 	}
 	if diff := cmp.Diff(want, names); diff != "" {
@@ -280,7 +280,7 @@ func TestBuild_Trace_reproxy(t *testing.T) {
 		t.Fatalf("traceEvents is not array: %v", v)
 	}
 	names := make(map[string]int)
-	var localPID, remotePID int
+	var localPID, preprocPID, remotePID int
 	for i, v := range events {
 		ev, ok := v.(map[string]any)
 		if !ok {
@@ -324,6 +324,8 @@ func TestBuild_Trace_reproxy(t *testing.T) {
 			}
 			t.Logf("-- process_name:%s = %d", pname, int(pid))
 			switch pname {
+			case "preproc":
+				preprocPID = int(pid)
 			case "local-exec":
 				localPID = int(pid)
 			case "remote-exec":
@@ -346,15 +348,15 @@ func TestBuild_Trace_reproxy(t *testing.T) {
 				t.Errorf("no pid in traceEvents[%d] %v", i, v)
 				continue
 			}
-			if int(pid) != localPID {
-				t.Errorf("pid of %s: %d; want %d", name, int(pid), localPID)
+			if int(pid) != preprocPID && int(pid) != localPID {
+				t.Errorf("pid of %s: %d; want %d or %d", name, int(pid), preprocPID, localPID)
 			}
 		}
 	}
 	want := map[string]int{
 		"process_name":                9,
 		"out/siso/gen/remote/foo.out": 1, // remote-exec only
-		"out/siso/gen/local/foo.out":  1,
+		"out/siso/gen/local/foo.out":  2, // preproc and local-exec
 	}
 	if diff := cmp.Diff(want, names); diff != "" {
 		t.Errorf("event names diff -want +got:\n%s", diff)

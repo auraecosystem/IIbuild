@@ -7,18 +7,20 @@ package build
 import (
 	"context"
 	"time"
+
+	"go.chromium.org/build/siso/o11y/clog"
 )
 
 func (b *Builder) allowRemote(step *Step) bool {
 	// Criteria for remote executable:
 	// - Allow remote if available and command has platform property.
-	return (b.remoteExec != nil && len(step.cmd.Platform) > 0)
+	return b.remoteExec != nil && len(step.cmd.Platform) > 0
 }
 
 func (b *Builder) allowREProxy(step *Step) bool {
 	// Criteria for REProxy:
 	// - Allow reproxy if available and command has reproxy config set.
-	return (b.reproxyExec.Enabled() && step.cmd.REProxyConfig != nil)
+	return b.reproxyExec.Enabled() && step.cmd.REProxyConfig != nil
 }
 
 func (b *Builder) runStrategy(step *Step) func(context.Context, *Step) error {
@@ -45,10 +47,9 @@ func (b *Builder) runReproxy(ctx context.Context, step *Step) error {
 }
 
 func (b *Builder) runLocal(ctx context.Context, step *Step) error {
-	// preproc performs scandeps to list up all inputs, so
-	// we can flush these inputs before local execution.
-	// but we already flushed generated *.h etc, no need to
-	// preproc for local run.
+	if err := preprocCmd(ctx, b, step); err != nil {
+		clog.Warningf(ctx, "failed to preprocess command: %v", err)
+	}
 	dedupInputs(ctx, step.cmd)
 	// TODO: use local cache?
 	return b.execLocal(ctx, step)

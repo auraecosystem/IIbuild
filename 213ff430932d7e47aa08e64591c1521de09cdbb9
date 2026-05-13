@@ -16,6 +16,24 @@
       "message": "failed in windows as not clean.\n`path !\u003d filepath.ToSlash(filepath.Clean(path))` ?",
       "revId": "213ff430932d7e47aa08e64591c1521de09cdbb9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "516423d0_1a2fafcb",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 243,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-13T06:37:42Z",
+      "side": 1,
+      "message": "Thanks, good idea!",
+      "parentUuid": "047f78e5_51e139d2",
+      "revId": "213ff430932d7e47aa08e64591c1521de09cdbb9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

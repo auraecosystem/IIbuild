@@ -46,9 +46,8 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 	}
 	phase := stepLocalRun
 	var executor execute.Executor = b.localExec
-	logLocalExec := b.logLocalExec
 
-	switch sandbox, sandboxOption := selectSandbox(ctx, step); sandbox {
+	switch sandbox, sandboxOption := b.selectSandbox(ctx, step); sandbox {
 	case "nsjail":
 		stateMessagePrefix = "nsjail "
 		nsjailExecutor, err := newNSJailExecutor(ctx, b, executor, sandboxOption)
@@ -56,7 +55,6 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 			return fmt.Errorf("unable to perform nsjail: %w", err)
 		}
 		executor = nsjailExecutor
-		logLocalExec = nsjailExecutor.logLocalExec
 		defer func() {
 			if retErr != nil {
 				clog.Warningf(ctx, "failed to run nsjail: %v", retErr)
@@ -79,12 +77,21 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 			return fmt.Errorf("unable to perform file-access-trace: %w", err)
 		}
 		executor = traceExecutor
-		logLocalExec = traceExecutor.logLocalExec
 		// Normally, file-access-trace doesn't do any enforcement. But it's the more
 		// convenient sandbox to use in tests, so we allow enabling depfile enforcement.
 		if sandboxOption["enforce_depfile_only_promotes"] == "true" {
 			step.enforceDepfileOnlyPromotes = true
 		}
+	case "two-phase-caching":
+		twoPhaseCachingExecutor, err := b.tapFactory.New(ctx, b, executor)
+		if err != nil {
+			return fmt.Errorf("unable to perform tap: %w", err)
+		}
+		executor = twoPhaseCachingExecutor
+		if sandboxOption["enforce_depfile_only_promotes"] == "true" {
+			step.enforceDepfileOnlyPromotes = true
+		}
+
 	case "":
 		// no sandbox. ignore
 	default:
@@ -136,6 +143,12 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 		return err
 	})
 	if !errors.Is(err, context.Canceled) {
+		logLocalExec := b.logLocalExec
+		if le, ok := executor.(interface {
+			logLocalExec(context.Context, *Step, time.Duration) error
+		}); ok {
+			logLocalExec = le.logLocalExec
+		}
 		lerr := logLocalExec(ctx, step, dur)
 		if err == nil {
 			err = lerr
@@ -159,10 +172,13 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 	// so no need to flush.
 }
 
-func selectSandbox(ctx context.Context, step *Step) (string, map[string]string) {
+func (b *Builder) selectSandbox(ctx context.Context, step *Step) (string, map[string]string) {
 	sandbox := step.def.Sandbox()
 	if sandbox["backend"] != "" {
 		return sandbox["backend"], sandbox
+	}
+	if b.allowTwoPhaseCaching(step) {
+		return "two-phase-caching", nil
 	}
 	enableTrace := experiments.Enabled("file-access-trace", "enable file access-trace")
 	if !enableTrace {
@@ -185,20 +201,26 @@ func selectSandbox(ctx context.Context, step *Step) (string, map[string]string) 
 	return "file-access-trace", nil
 }
 
+func (b *Builder) allowCacheWrite(step *Step) bool {
+	// Cache write must be enabled
+	if b.reapiclient == nil || !b.reCacheEnableWrite {
+		return false
+	}
+	// step must have pure inputs/outputs
+	if !step.cmd.Pure {
+		return false
+	}
+	// Upload if remotable steps or two phase caching
+	return b.allowRemote(step) || b.allowTwoPhaseCaching(step)
+}
+
 // Uploads and sets local execution result in RE if builder is trusted
 // Note: currently does not work with layered cache and blocks on digest calculation
 // Note: local step does not fail if cache-write fails but error and metrics are logged
 func (b *Builder) cacheWrite(ctx context.Context, step *Step) {
-	// Cache write must be enabled and step must have pure inputs/outputs
-	if b.reapiclient == nil || !b.reCacheEnableWrite || !step.cmd.Pure {
+	if !b.allowCacheWrite(step) {
 		return
 	}
-
-	// Upload only remotable steps
-	if !b.allowRemote(step) {
-		return
-	}
-
 	err := func() error {
 		ctx, span := trace.NewSpan(ctx, "cache-write")
 		defer span.Close(nil)

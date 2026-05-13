@@ -472,7 +472,7 @@ func (c *Cmd) Digest(ctx context.Context, ds *digest.Store) (actionDigest digest
 	}
 	treeDuration = time.Since(started)
 
-	commandDigest, err = c.commandDigest(ctx, ds)
+	commandDigest, err = c.CommandDigest(ctx, ds)
 	if err != nil {
 		return digest.Digest{}, fmt.Errorf("failed to build command for %s: %w", c, err)
 	}
@@ -763,8 +763,8 @@ func (c *Cmd) remoteExecutionPlatform() *rpb.Platform {
 	return platform
 }
 
-// commandDigest constructs the digest of the command line.
-func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Digest, error) {
+// CommandDigest constructs the digest of the command line.
+func (c *Cmd) CommandDigest(ctx context.Context, ds *digest.Store) (digest.Digest, error) {
 	var outFiles, outDirs []string
 	process := func(res []string, paths ...string) []string {
 		for _, out := range paths {

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f5b5bfc_64a7716d",
+        "filename": "siso/main.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-13T02:31:59Z",
+      "side": 1,
+      "message": "it\u0027s technically unrelated to this CL, but I noticed that we used fatal here but used error below line 181, which seems inconsistent, it would be nice to keep them the same.",
+      "range": {
+        "startLine": 172,
+        "startChar": 7,
+        "endLine": 172,
+        "endChar": 13
+      },
+      "revId": "4a8cfd3f852f7e720db1ee724e2a6dfc9361a12c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

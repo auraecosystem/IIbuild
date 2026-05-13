@@ -16,6 +16,24 @@
       "message": "test fails with kajiya API change (when go workspace enabled) ?",
       "revId": "0bc90d60e5cd991c80d53c2d58fb0ee992e7cae6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "456bd284_2e1b189b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-13T06:09:48Z",
+      "side": 1,
+      "message": "Yes, I\u0027ll fix it when we bump the version of kajiya in Siso\u0027s go.mod.",
+      "parentUuid": "84cdeb6c_bcd444dc",
+      "revId": "0bc90d60e5cd991c80d53c2d58fb0ee992e7cae6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

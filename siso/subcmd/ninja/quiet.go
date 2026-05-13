@@ -8,6 +8,7 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"strings"
 	"time"
 
 	"go.chromium.org/build/siso/build"
@@ -37,7 +38,13 @@ func (quietUI) BuildFinished() {}
 
 var _ ui.UI = quietUI{}
 
-func (quietUI) PrintLines(...string) {}
+func (quietUI) PrintLines(lines ...string) {
+	for _, line := range lines {
+		if strings.Contains(line, "ninja: no work to do.") {
+			fmt.Fprintf(os.Stdout, "%s", line)
+		}
+	}
+}
 func (ui quietUI) NewSpinner() ui.Spinner {
 	return &quietSpinner{
 		heartbeatPeriod: ui.heartbeatPeriod,

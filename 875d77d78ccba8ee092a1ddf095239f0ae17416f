@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2536b561_2f50dbe0",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-13T07:20:28Z",
+      "side": 1,
+      "message": "To be clear, I\u0027m not strongly attached to this. I don\u0027t use Go workspaces myself and so far didn\u0027t have a clear case where I would have thought \"Ah.. if only this were a Go workspace, then everything would be so much easier\".\n\nI just think we need to decide whether we want the build repo to be a Go workspace, then we probably need this CL. Or we don\u0027t, that\u0027s also fine, then we should remove the CQ step \"generate go.work\", because it is currently not possible to satisfy both requirements at the same time (CLs have to work with Go workspace AND without Go workspace).",
+      "parentUuid": "8aa4bd35_5a4916e4",
+      "revId": "875d77d78ccba8ee092a1ddf095239f0ae17416f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c038a903_c6965616",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 3

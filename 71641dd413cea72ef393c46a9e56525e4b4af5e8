@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "12149bd5_7ccbe03f",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-13T01:22:48Z",
+      "side": 1,
+      "message": "you can use errors.As, or errors.AsType ?\nor implement Is method?\nhttps://pkg.go.dev/errors#Is\n\nfyi",
+      "parentUuid": "ba1d7b87_2c49f402",
+      "revId": "71641dd413cea72ef393c46a9e56525e4b4af5e8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9864d89e_87f9c80b",

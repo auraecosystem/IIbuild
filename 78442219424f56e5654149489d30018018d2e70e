@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e2f269a6_c436f816",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-13T01:26:30Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8260742b_45bc28cc",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 92
+      },
+      "revId": "78442219424f56e5654149489d30018018d2e70e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "016c2339_c7ade9de",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-05-12T10:21:11Z",
       "side": 1,
       "message": "I\u0027m not super familiar with the flow, but I noticed that in APIVersion, c.capabilities is put between a lock, is there any risk of similar racing here?",
+      "range": {
+        "startLine": 613,
+        "startChar": 10,
+        "endLine": 613,
+        "endChar": 22
+      },
+      "revId": "78442219424f56e5654149489d30018018d2e70e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e2a2940d_cb4ed58a",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 613,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-13T01:26:30Z",
+      "side": 1,
+      "message": "it is called after Init is called, but protect by mu.",
+      "parentUuid": "016c2339_c7ade9de",
       "range": {
         "startLine": 613,
         "startChar": 10,

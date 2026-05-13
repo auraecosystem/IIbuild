@@ -22,6 +22,30 @@
       },
       "revId": "fa379f42c3db17730521193f42194ad5a5535226",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fbb3ec70_ec446e4a",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-13T02:03:57Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "00392cb6_3f0d7804",
+      "range": {
+        "startLine": 74,
+        "startChar": 11,
+        "endLine": 74,
+        "endChar": 13
+      },
+      "revId": "fa379f42c3db17730521193f42194ad5a5535226",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

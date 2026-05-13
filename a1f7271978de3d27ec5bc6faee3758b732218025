@@ -16,6 +16,24 @@
       "message": "why do we want to do this?",
       "revId": "a1f7271978de3d27ec5bc6faee3758b732218025",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0918e56c_db4b0486",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 7
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-13T06:09:20Z",
+      "side": 1,
+      "message": "REAPI doesn\u0027t require specifying a container image. It\u0027s a valid use case, even though it\u0027s not a usual one.\n\nI believe even RBE supports actions without a sandbox / container, although most instances will be configured to not allow it.",
+      "parentUuid": "dfcde5e9_c19e74da",
+      "revId": "a1f7271978de3d27ec5bc6faee3758b732218025",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

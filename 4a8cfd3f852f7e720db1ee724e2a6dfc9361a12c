@@ -22,6 +22,30 @@
       },
       "revId": "4a8cfd3f852f7e720db1ee724e2a6dfc9361a12c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d8cefc5f_59f8143c",
+        "filename": "siso/main.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 172,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-13T05:13:24Z",
+      "side": 1,
+      "message": "Yeah, thanks for spotting that! I think the right behavior is:\n- If it\u0027s at the beginning of the build, fail fast with log.Fatalf so the user can fix it (otherwise they waste time running a build when the profiler wasn\u0027t working).\n- If it\u0027s at the end of the build, warn via log.Errorf but don\u0027t fail - if just one of the profiles failed, the rest of the results might still be valuable, better to not hard fail.\n\nI fixed it now.",
+      "parentUuid": "9f5b5bfc_64a7716d",
+      "range": {
+        "startLine": 172,
+        "startChar": 7,
+        "endLine": 172,
+        "endChar": 13
+      },
+      "revId": "4a8cfd3f852f7e720db1ee724e2a6dfc9361a12c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

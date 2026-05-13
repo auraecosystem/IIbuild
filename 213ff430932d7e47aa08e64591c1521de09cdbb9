@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "047f78e5_51e139d2",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 243,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-13T02:08:50Z",
+      "side": 1,
+      "message": "failed in windows as not clean.\n`path !\u003d filepath.ToSlash(filepath.Clean(path))` ?",
+      "revId": "213ff430932d7e47aa08e64591c1521de09cdbb9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "84cdeb6c_bcd444dc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 8
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-13T02:18:58Z",
+      "side": 1,
+      "message": "test fails with kajiya API change (when go workspace enabled) ?",
+      "revId": "0bc90d60e5cd991c80d53c2d58fb0ee992e7cae6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

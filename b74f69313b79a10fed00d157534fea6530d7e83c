@@ -16,6 +16,24 @@
       "message": "can use os.MkdirAll here?",
       "revId": "b74f69313b79a10fed00d157534fea6530d7e83c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ec7dd492_b7d30057",
+        "filename": "kajiya/blobstore/local.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-13T06:45:17Z",
+      "side": 1,
+      "message": "Yeah, but I don\u0027t think it\u0027s necessary here (we create the parent directory above in line 44), so I usually prefer normal os.Mkdir.",
+      "parentUuid": "e8d73327_b4b4f906",
+      "revId": "b74f69313b79a10fed00d157534fea6530d7e83c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

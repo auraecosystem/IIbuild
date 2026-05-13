@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "8aa4bd35_5a4916e4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-13T07:08:39Z",
+      "side": 1,
+      "message": "Yes, the doc says \"generally inadvisable\" and then below that it says:\n\n\"That said, there are some cases where committing a go.work file makes sense. For example, when the modules in a repository are developed exclusively with each other but not together with external modules, there may not be a reason the developer would want to use a different combination of modules in a workspace. In that case, the module author should ensure the individual modules are tested and released properly.\"",
+      "parentUuid": "5c88aa6c_1351e00f",
+      "revId": "875d77d78ccba8ee092a1ddf095239f0ae17416f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c038a903_c6965616",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 3

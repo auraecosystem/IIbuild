@@ -72,6 +72,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "38398633_1171d3ff",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1543417
+      },
+      "writtenOn": "2026-05-13T17:21:59Z",
+      "side": 1,
+      "message": "Good point. This seems to be the exact code location: http://cs/h/chromium/chromium/tools/build/+/5d9e48b3b3015580190e3e6a884f6e7d034c1b00:recipes/recipe_modules/chromium/api.py?l\u003d581-593\n\nCL updated.\nThanks!",
+      "parentUuid": "246f159c_ff997100",
+      "revId": "785896100573c5dbacf5d55e34800ab24001900b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2ad628b9_0202f8c9",
@@ -85,6 +103,24 @@
       "writtenOn": "2026-05-11T20:48:12Z",
       "side": 1,
       "message": "Hey guys, could you please take a look if this is the right approach? Hoping to get some advices from you experts. Thanks :D)",
+      "revId": "785896100573c5dbacf5d55e34800ab24001900b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffd4a155_daec9d96",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1543417
+      },
+      "writtenOn": "2026-05-13T17:21:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2ad628b9_0202f8c9",
       "revId": "785896100573c5dbacf5d55e34800ab24001900b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

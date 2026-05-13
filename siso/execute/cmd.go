@@ -694,6 +694,15 @@ func (c *Cmd) canonicalizeTrees(cdir string, trees []merkletree.TreeEntry) []mer
 	return trees
 }
 
+// CanonicalWorkDir returns canonicalized work dir.
+func (c *Cmd) CanonicalWorkDir() string {
+	dir := c.WorkDir
+	if c.CanonicalizeDir {
+		dir = c.canonicalDir()
+	}
+	return dir
+}
+
 // canonicalDir computes a canonical dir of the working directory.
 func (c *Cmd) canonicalDir() string {
 	if c.WorkDir == "" || c.WorkDir == "." {
@@ -790,10 +799,7 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 	if err != nil {
 		return digest.Digest{}, err
 	}
-	dir := c.WorkDir
-	if c.CanonicalizeDir {
-		dir = c.canonicalDir()
-	}
+	dir := c.CanonicalWorkDir()
 	if c.RemoteChroot() {
 		dir = filepath.ToSlash(filepath.Join(c.WorkspaceRoot, dir))[1:]
 	}

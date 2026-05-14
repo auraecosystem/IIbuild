@@ -9,6 +9,7 @@ import (
 	"errors"
 	"time"
 
+	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -60,6 +61,9 @@ func (b *Builder) execRemoteRun(uploadCtx, execCtx context.Context, step *Step) 
 			step.setPhase(stepOutput)
 			step.metrics.IsRemote = true
 			result, cached := step.cmd.ActionResult()
+			if !cached {
+				b.updateREStat(result, err)
+			}
 			if err == nil && !validateRemoteActionResult(result) {
 				clog.Errorf(ctx, "no outputs in action result. retry without cache lookup. b/350360391")
 				res := cmdOutput(ctx, cmdOutputResultRETRY, step.cmd, b.reapiclient.Instance(), step.def.Binding("command"), step.def.RuleName(), err)
@@ -71,6 +75,9 @@ func (b *Builder) execRemoteRun(uploadCtx, execCtx context.Context, step *Step) 
 				step.setPhase(stepOutput)
 				step.metrics.IsRemote = true
 				result, cached = step.cmd.ActionResult()
+				if !cached {
+					b.updateREStat(result, err)
+				}
 				if err == nil && !validateRemoteActionResult(result) {
 					clog.Errorf(ctx, "no outputs in action result again. b/350360391")
 				}
@@ -111,6 +118,33 @@ func (b *Builder) execRemoteRun(uploadCtx, execCtx context.Context, step *Step) 
 		}
 		return err
 	})
+}
+
+func (b *Builder) updateREStat(result *rpb.ActionResult, err error) {
+	md := result.GetExecutionMetadata()
+	if md == nil {
+		return
+	}
+	var queueDur, workerDur, inputDur, execDur, outputDur time.Duration
+	if t := md.GetWorkerStartTimestamp(); t != nil {
+		queueDur = t.AsTime().Sub(md.GetQueuedTimestamp().AsTime())
+	}
+	if t := md.GetWorkerCompletedTimestamp(); t != nil {
+		workerDur = t.AsTime().Sub(md.GetWorkerStartTimestamp().AsTime())
+	}
+	if t := md.GetInputFetchCompletedTimestamp(); t != nil {
+		inputDur = t.AsTime().Sub(md.GetInputFetchStartTimestamp().AsTime())
+	}
+	if t := md.GetExecutionCompletedTimestamp(); t != nil {
+		execDur = t.AsTime().Sub(md.GetExecutionStartTimestamp().AsTime())
+	}
+	if t := md.GetOutputUploadCompletedTimestamp(); t != nil {
+		outputDur = t.AsTime().Sub(md.GetOutputUploadStartTimestamp().AsTime())
+	}
+	b.reStatMu.Lock()
+	defer b.reStatMu.Unlock()
+	b.reSchedStat.Update(queueDur, workerDur, err != nil)
+	b.reWorkerStat.Update(inputDur+outputDur, execDur, err != nil)
 }
 
 func (b *Builder) execRemote(ctx context.Context, step *Step) error {

@@ -21,6 +21,22 @@ func (b *Builder) allowREProxy(step *Step) bool {
 	return (b.reproxyExec.Enabled() && step.cmd.REProxyConfig != nil)
 }
 
+func (b *Builder) allowTwoPhaseCaching(step *Step) bool {
+	if !experiments.Enabled("two-phase-caching", "") {
+		return false
+	}
+	if b.actionCacheMap == nil {
+		return false
+	}
+	if b.tapFactory == nil {
+		return false
+	}
+	if step.def.Binding("impure") == "true" {
+		return false
+	}
+	return true
+}
+
 func (b *Builder) runStrategy(step *Step) func(context.Context, *Step) error {
 	// Check criteria for allowRemote and allowREProxy
 	// If the command doesn't meet either criteria, fallback to local.
@@ -32,6 +48,8 @@ func (b *Builder) runStrategy(step *Step) func(context.Context, *Step) error {
 		return b.runRacing
 	case step.cmd.Pure && b.allowRemote(step):
 		return b.runRemote
+	case b.allowTwoPhaseCaching(step):
+		return b.runTwoPhaseCaching
 	default:
 		return b.runLocal
 	}

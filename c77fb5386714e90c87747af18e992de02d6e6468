@@ -16,6 +16,24 @@
       "message": "Please leave a comment how it will be used.\n\ne.g. \"When check manifest is done including regenerating manifest, it\u0027s ready to start loading Ninja files. This channel is used to start ninja loading\"",
       "revId": "c77fb5386714e90c87747af18e992de02d6e6468",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4b64302b_af79b957",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 439,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-14T09:09:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "85869dfa_6d5f4583",
+      "revId": "c77fb5386714e90c87747af18e992de02d6e6468",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

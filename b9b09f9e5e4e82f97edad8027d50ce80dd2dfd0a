@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f4ded695_ad6e8f21",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-14T06:26:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b29f061e_eb4fd659",
+      "revId": "b9b09f9e5e4e82f97edad8027d50ce80dd2dfd0a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "aed8c182_d2973f19",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-05-07T04:41:15Z",
       "side": 1,
       "message": "What about instead setting the default value for digestXattrName to \"\" unless ofs.onCog or ofs.onArtFS? That way, people who are experimenting with other file systems that publish these xattrs would be able to set it explicitly.",
+      "range": {
+        "startLine": 377,
+        "startChar": 8,
+        "endLine": 377,
+        "endChar": 23
+      },
+      "revId": "b9b09f9e5e4e82f97edad8027d50ce80dd2dfd0a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9fbef3ef_a100b934",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 377,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-14T06:26:17Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "aed8c182_d2973f19",
       "range": {
         "startLine": 377,
         "startChar": 8,

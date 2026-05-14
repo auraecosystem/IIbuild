@@ -47,6 +47,7 @@ var knownExperiments = map[string]string{
 	"prepare-header-only":          "",
 	"racing":                       "",
 	"simulate-remote-cache-misses": "",
+	"two-phase-caching":            "",
 }
 
 type experimentFeature struct {

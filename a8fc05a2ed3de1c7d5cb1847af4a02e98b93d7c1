@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5c5f261d_5a5a997c",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 131,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-14T01:18:56Z",
+      "side": 1,
+      "message": "it seems that the code is assuming if a start time is set, then a queued time is guaranteed to be set as well, is that true? is it better to double check both are not nil?",
+      "range": {
+        "startLine": 129,
+        "startChar": 0,
+        "endLine": 131,
+        "endChar": 2
+      },
+      "revId": "a8fc05a2ed3de1c7d5cb1847af4a02e98b93d7c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "689ab3e7_4549f081",
+        "filename": "siso/sync/semaphore/stats.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-14T01:18:56Z",
+      "side": 1,
+      "message": "T",
+      "range": {
+        "startLine": 22,
+        "startChar": 4,
+        "endLine": 22,
+        "endChar": 5
+      },
+      "revId": "a8fc05a2ed3de1c7d5cb1847af4a02e98b93d7c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f57469fe_bff2b927",
+        "filename": "siso/sync/semaphore/stats.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-14T01:18:56Z",
+      "side": 1,
+      "message": "the comment seems unnecessary give that it\u0027s internal to the semaphore package",
+      "range": {
+        "startLine": 93,
+        "startChar": 0,
+        "endLine": 93,
+        "endChar": 26
+      },
+      "revId": "a8fc05a2ed3de1c7d5cb1847af4a02e98b93d7c1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

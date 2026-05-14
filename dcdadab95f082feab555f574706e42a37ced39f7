@@ -16,6 +16,24 @@
       "message": "need to fail if it is source?\nhttp://b/469500408 [siso]: dangling symlink behavior is different from ninja",
       "revId": "dcdadab95f082feab555f574706e42a37ced39f7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "378fec47_f78b1a2b",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 639,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-14T09:29:30Z",
+      "side": 1,
+      "message": "Nice catch!\n\nBy the way, in https://crrev.com/c/7455466 you added TestBuild_SymlinkSourceDangling as a regression test - why doesn\u0027t that fail?",
+      "parentUuid": "c5c13394_bcf9ed70",
+      "revId": "dcdadab95f082feab555f574706e42a37ced39f7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

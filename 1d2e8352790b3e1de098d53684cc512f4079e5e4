@@ -43,6 +43,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "cbc7b285_322e7d37",
+        "filename": "siso/reapi/stream_drain.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 4832879
+      },
+      "writtenOn": "2026-05-14T01:46:04Z",
+      "side": 1,
+      "message": "If I understand correctly, then drain would need to call cancel if it receives the timeout so the stream is actually cancelled?\nThen drain() would be much more complex because it needs to listen to the context and do the cancellation.",
+      "parentUuid": "fd64ec9c_d62f0e0b",
+      "revId": "1d2e8352790b3e1de098d53684cc512f4079e5e4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "a8afbad7_816f7523",
         "filename": "siso/reapi/stream_drain.go",
         "patchSetId": 6
@@ -54,6 +72,24 @@
       "writtenOn": "2026-04-23T06:58:26Z",
       "side": 1,
       "message": "log if it takes too long time to get done closed?",
+      "revId": "1d2e8352790b3e1de098d53684cc512f4079e5e4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "406b93e6_4061722b",
+        "filename": "siso/reapi/stream_drain.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 4832879
+      },
+      "writtenOn": "2026-05-14T01:46:04Z",
+      "side": 1,
+      "message": "Is it OK to measure time inside the function and if exceeds N seconds print a log?",
+      "parentUuid": "a8afbad7_816f7523",
       "revId": "1d2e8352790b3e1de098d53684cc512f4079e5e4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

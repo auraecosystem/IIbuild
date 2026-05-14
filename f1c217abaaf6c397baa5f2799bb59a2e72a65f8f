@@ -124,6 +124,24 @@
       "parentUuid": "2a186913_0915369c",
       "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "73e4fbdd_7d4200d7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-14T08:38:38Z",
+      "side": 1,
+      "message": "ok to remove adding *.dwo, but I prefer adding code to check *.dwo if -gsplit-dwarf is set, as it is good error checking like depfile check, and otherwise it\u0027s hard to detect and get strange error in later.",
+      "parentUuid": "97abc7ae_f88c3b91",
+      "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

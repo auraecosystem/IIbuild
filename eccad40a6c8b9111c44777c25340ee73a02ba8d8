@@ -16,6 +16,24 @@
       "message": "we need to call Release after Build?\ncan\u0027t we make Release idempotent (so nop once Release is called) and called automatically in Build?",
       "revId": "eccad40a6c8b9111c44777c25340ee73a02ba8d8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f0fe5255_958f0825",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 886,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-14T06:30:42Z",
+      "side": 1,
+      "message": "I changed it to defer() so it\u0027s easier to use. I like your idea of Release() inside Build(), but the error case in tree_input.go:158 would not be caught since it returns before Build().",
+      "parentUuid": "2dadb485_7f466bca",
+      "revId": "eccad40a6c8b9111c44777c25340ee73a02ba8d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

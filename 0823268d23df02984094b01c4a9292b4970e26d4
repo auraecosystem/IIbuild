@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c249b0cd_0f868305",
+        "filename": "kajiya/execution/localexec/executor.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-14T01:50:44Z",
+      "side": 1,
+      "message": "nit: include allowHostFS to be consistent? Or maybe just delete the parameter wise documentation and update the comment to focus more on the intent of the method to make it the comment easier to maintain?",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 44,
+        "endChar": 80
+      },
+      "revId": "0823268d23df02984094b01c4a9292b4970e26d4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

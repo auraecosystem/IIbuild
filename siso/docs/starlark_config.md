@@ -139,6 +139,8 @@ to register handlers and step configs.
        * a dict for config properties. used for resultstore if enabled.
        * key: property key
        * value: property value
+     * `remote_default`
+       * a bool for default value of remote execution for step rules.
      * `platforms`
        * key: platform reference name. "default" is used by default.
        * value: a dict of [platform properties](https://developers.google.com/remote-build-execution/docs/remote-execution-properties)
@@ -229,7 +231,7 @@ to register handlers and step configs.
              content is not changed (like ninja's restat, but not use mtime).
           * `platform_ref`: reference to platform properties
           * `platform`: additional platform properties
-          * `remote`: use remote exec or not
+          * `remote`: use remote exec or not (if not set, uses `remote_default` in `step_config`)
           * `remote_wrapper`: a wrapper command used in remote execution
           * `remote_command`: args[0] will be replaced with remote_command.
           * `remote_inputs`

@@ -100,7 +100,7 @@ type StepRule struct {
 	Platform map[string]string `json:"platform,omitempty"`
 
 	// Remote marks the step is remote executable.
-	Remote bool `json:"remote,omitempty"`
+	Remote *bool `json:"remote,omitempty"`
 	// RemoteWrapper is a wrapper used in remote execution.
 	// TODO: put RemoteWrapper in Platform["siso:remote_wrapper"]
 	RemoteWrapper string `json:"remote_wrapper,omitempty"`
@@ -217,6 +217,9 @@ type StepConfig struct {
 	// Properties are config properties.
 	// Used for resultstore if enabled.
 	Properties map[string]string `json:"properties,omitempty"`
+
+	// RemoteDefault indicates the default value of remote for step rules.
+	RemoteDefault bool `json:"remote_default,omitempty"`
 
 	// Platforms specifies platform properties.
 	Platforms map[string]map[string]string `json:"platforms,omitempty"`
@@ -404,7 +407,10 @@ loop:
 		rule := *c
 		rule.actionRE = nil
 		opt := rule.OutputsMap[outConfig]
-		if rule.Remote {
+		if rule.Remote == nil {
+			rule.Remote = &sc.RemoteDefault
+		}
+		if *rule.Remote {
 			if len(rule.Platform) == 0 {
 				rule.Platform = make(map[string]string)
 			}
@@ -469,7 +475,13 @@ loop:
 		return rule, !c.Impure
 	}
 	clog.Infof(ctx, "miss actionName:%q out:%q args0:%q", actionName, out, args0)
-	return StepRule{}, false
+	rule := StepRule{
+		Remote: &sc.RemoteDefault,
+	}
+	if sc.RemoteDefault && len(sc.Platforms["default"]) > 0 {
+		rule.Platform = maps.Clone(sc.Platforms["default"])
+	}
+	return rule, false
 }
 
 type depPathPair struct{ dep, path string }

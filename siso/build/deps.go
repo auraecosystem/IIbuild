@@ -180,6 +180,24 @@ func depsAfterRun(ctx context.Context, b *Builder, step *Step) ([]string, error)
 	return deps, nil
 }
 
+func depsClean(ctx context.Context, b *Builder, step *Step, err error) {
+	switch step.cmd.Deps {
+	case "gcc":
+		// don't remove depfile if it is used as output.
+		if slices.Contains(step.cmd.Outputs, step.cmd.Depfile) {
+			return
+		}
+		if err != nil {
+			clog.Warningf(ctx, "preserve depfile=%q: %v", step.cmd.Depfile, err)
+			return
+		}
+		if !b.keepDepfile {
+			b.hashFS.Remove(ctx, step.cmd.WorkspaceRoot, step.cmd.Depfile)
+		}
+		b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []string{step.cmd.Depfile})
+	}
+}
+
 func checkDepsExist(ctx context.Context, b *Builder, depsIns []string) error {
 	ctx, span := trace.NewSpan(ctx, "check-deps-exist")
 	defer span.Close(nil)

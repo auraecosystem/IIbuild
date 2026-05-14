@@ -34,6 +34,24 @@
       "parentUuid": "2dadb485_7f466bca",
       "revId": "eccad40a6c8b9111c44777c25340ee73a02ba8d8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e908f447_0dfc06b1",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 886,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-14T06:32:05Z",
+      "side": 1,
+      "message": "If you see how to do it let me know I will refactor again. I had a quick glance and maybe we could make this operation not error at all.. but I would need to investigate more what kind of refactor that would be.",
+      "parentUuid": "f0fe5255_958f0825",
+      "revId": "eccad40a6c8b9111c44777c25340ee73a02ba8d8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

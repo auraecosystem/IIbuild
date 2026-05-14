@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "935b4b38_1748cc3a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-14T08:44:00Z",
+      "side": 1,
+      "message": "{\n  \"name\": \"default\",\n  \"action\" \".*\",\n  \"remote\": True,\n },\n \n at the end doesn\u0027t work?",
+      "revId": "5b5c789855d7c22211475663463e8a8645fd828b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

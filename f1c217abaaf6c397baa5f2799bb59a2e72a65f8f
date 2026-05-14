@@ -142,6 +142,24 @@
       "parentUuid": "97abc7ae_f88c3b91",
       "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "75c0baa8_75df4afe",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-14T09:30:22Z",
+      "side": 1,
+      "message": "Discussed offline: an issue with missing .dwo is very difficult to detect since it may happen at a later step. It\u0027s also not good to modify outputs unconditionally. So, it might be better to include .dwo to \"remote\" outputs depending on `-gsplit-dwarf`. If RBE returns .dwo, but the build manifest is missing it. It causes an error like \"unknown outputs are detected\" or something. This also improves the accuracy of build graph, while still preventing the error like b/511878434. \nIt might be too complicated. I would like to hear @tikuta@chromium.org\u0027s opinion about it. WDYT?",
+      "parentUuid": "73e4fbdd_7d4200d7",
+      "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -106,6 +106,24 @@
       "parentUuid": "040d668f_92ceb927",
       "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "97abc7ae_f88c3b91",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-14T08:36:29Z",
+      "side": 1,
+      "message": "Keeping the backward compatible for old branches isn\u0027t a good reason to keep the unnecessary code. We rarely update the Siso versions in the release branches. Even if we have to do that, we can cherry pick GN version/GN config change instead.\n\nI understand the concern for the failure mode. However, it means that we can\u0027t remove the code at all. \nDownloading outputs silently without the build system knowing about it is also problematic in general, because the freshness of unknown outputs isn\u0027t guaranteed. So, I rather want to try to make the GN deps correct and improve the failure mode.",
+      "parentUuid": "2a186913_0915369c",
+      "revId": "f1c217abaaf6c397baa5f2799bb59a2e72a65f8f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

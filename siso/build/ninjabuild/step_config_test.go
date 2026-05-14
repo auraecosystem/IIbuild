@@ -158,12 +158,60 @@ build build.ninja: phony
 			{
 				Name:          "clang-coverage/cxx",
 				CommandPrefix: "python3.exe ../../build/toolchain/clang_code_coverage_wrapper.py",
-				Remote:        true,
+				Remote:        func() *bool { b := true; return &b }(),
 			},
 		},
 	}
 	rule, ok := sc.Lookup(ctx, path, edge)
-	if !ok || !rule.Remote {
+	if !ok || rule.Remote == nil || !*rule.Remote {
 		t.Errorf("Lookup(ctx, path, edge)=%v, %v; want (rule.Remote, true)", rule, ok)
+	}
+}
+
+func TestStepConfigLookup_RemoteDefault(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+	path := build.NewPath(dir, "out/siso")
+	err := os.MkdirAll(filepath.Join(dir, "out/siso"), 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = os.WriteFile(filepath.Join(dir, "out/siso/build.ninja"), []byte(`
+rule cxx
+  command = clang++ -c ${in} -o ${out}
+
+build obj/foo.o: cxx ../../foo.cc
+`), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+	state := ninjautil.NewState()
+	p := ninjautil.NewManifestParser(state)
+	err = p.Load(ctx, filepath.Join(dir, "out/siso/build.ninja"))
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	node, ok := state.LookupNodeByPath("obj/foo.o")
+	if !ok {
+		t.Fatalf("obj/foo.o not found in build.ninja")
+	}
+	edge, ok := node.InEdge()
+	if !ok {
+		t.Fatalf("no inEdge for obj/foo.o")
+	}
+
+	sc := StepConfig{
+		RemoteDefault: true,
+		Rules: []*StepRule{
+			{
+				Name:          "cxx",
+				CommandPrefix: "clang++",
+			},
+		},
+	}
+	rule, ok := sc.Lookup(ctx, path, edge)
+	if !ok || rule.Remote == nil || !*rule.Remote {
+		t.Errorf("Lookup(ctx, path, edge)=%v, %v; want (*rule.Remote, true)", rule, ok)
 	}
 }

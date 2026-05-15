@@ -119,9 +119,13 @@ func (t *TermUI) msg(s string) string {
 // that don't start with \n.
 func (t *TermUI) PrintLines(msgs ...string) {
 	var buf bytes.Buffer
-	// Hide the cursor for the redraw. Terminals flush partial output
-	// mid Write, so without this the cursor is visible as it paints
-	// the new frame row by row. ui.Cleanup() restores it on exit.
+	// Begin synchronized output (DEC 2026) so terminals that support
+	// it commit the redraw atomically. Unsupported terminals ignore
+	// the escape.
+	buf.WriteString("\033[?2026h")
+	// Hide the cursor for the redraw and leave it hidden across
+	// ticks: re-showing every tick resets the cursor blink state and
+	// flickers in place. ui.Cleanup() restores it on exit.
 	buf.WriteString("\033[?25l")
 	if len(msgs) > 0 && msgs[0] == "\n" {
 		msgs = msgs[1:]
@@ -148,15 +152,15 @@ func (t *TermUI) PrintLines(msgs ...string) {
 		msgs[i] = t.msg(msgs[i])
 	}
 	writeLinesMaxWidth(&buf, msgs, t.Width())
-	buf.WriteString("\033[?25h")
+	buf.WriteString("\033[?2026l")
 	os.Stdout.Write(buf.Bytes())
 }
 
-// Cleanup restores terminal state owned by TermUI. Currently it
-// shows the cursor in case the program exits between PrintLines'
-// hide and show writes.
+// Cleanup restores terminal state owned by TermUI: shows the cursor
+// (PrintLines hides it for the whole run) and ends any in flight
+// synchronized output block.
 func (t *TermUI) Cleanup() {
-	fmt.Fprint(os.Stdout, "\033[?25h")
+	fmt.Fprint(os.Stdout, "\033[?25h\033[?2026l")
 }
 
 // NewSpinner returns a terminal-based spinner.

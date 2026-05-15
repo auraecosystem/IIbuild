@@ -119,6 +119,10 @@ func (t *TermUI) msg(s string) string {
 // that don't start with \n.
 func (t *TermUI) PrintLines(msgs ...string) {
 	var buf bytes.Buffer
+	// Hide the cursor for the redraw. Terminals flush partial output
+	// mid Write, so without this the cursor is visible as it paints
+	// the new frame row by row. ui.Cleanup() restores it on exit.
+	buf.WriteString("\033[?25l")
 	if len(msgs) > 0 && msgs[0] == "\n" {
 		msgs = msgs[1:]
 	} else {
@@ -144,7 +148,15 @@ func (t *TermUI) PrintLines(msgs ...string) {
 		msgs[i] = t.msg(msgs[i])
 	}
 	writeLinesMaxWidth(&buf, msgs, t.Width())
+	buf.WriteString("\033[?25h")
 	os.Stdout.Write(buf.Bytes())
+}
+
+// Cleanup restores terminal state owned by TermUI. Currently it
+// shows the cursor in case the program exits between PrintLines'
+// hide and show writes.
+func (t *TermUI) Cleanup() {
+	fmt.Fprint(os.Stdout, "\033[?25h")
 }
 
 // NewSpinner returns a terminal-based spinner.

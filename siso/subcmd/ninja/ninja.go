@@ -302,6 +302,9 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	defer signals.HandleInterrupt(ctx, func() {
 		cancel(errInterrupted{})
 	})()
+	// Restore the cursor in case PrintLines is interrupted between
+	// its hide and show writes.
+	defer ui.Cleanup()
 
 	buildPath, doneLock, resetCrashOutput, err := c.setup(ctx)
 	if err != nil {

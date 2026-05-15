@@ -85,6 +85,15 @@ func IsTerminal() bool {
 	return ok
 }
 
+// Cleanup restores any terminal state the default UI may have left
+// modified (e.g. a hidden cursor). Safe to call when the default UI
+// is not a terminal.
+func Cleanup() {
+	if t, ok := Default.(*TermUI); ok {
+		t.Cleanup()
+	}
+}
+
 func writeLinesMaxWidth(buf *bytes.Buffer, msgs []string, width int) {
 	for i, msg := range msgs {
 		if msg == "" {

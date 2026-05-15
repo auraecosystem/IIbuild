@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "618ff564_8a8ad831",
+        "filename": "siso/ui/termui.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-15T08:38:28Z",
+      "side": 1,
+      "message": "When a terminal subcommand that calls `PrintLines` does not go through `ninja.Run` (for example `siso ps`, `siso isolate`, or `siso report`), this now hides the cursor but never calls `ui.Cleanup()`. The common `ui.Restore()` path does not show the cursor either.\n\nThose commands can leave the user\u0027s shell with an invisible cursor after a normal exit, so the cleanup needs to be wired into the common UI teardown or the cursor should be restored per call.\n\nExample repro: Run `siso report -C out/debug` with Siso built at this commit. After Siso exits, the cursor is invisible.\n\nFYI, can\u0027t reproduce this with the Fish shell due to https://github.com/fish-shell/fish-shell/commit/c1fbe237c98bf95a03915db32a0c8316eba80ac5, but worked every time when using zsh (tested in KDE Konsole and Alacritty).",
+      "revId": "801b6ae91d73b4df40f96722a552beda66b2bb2d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

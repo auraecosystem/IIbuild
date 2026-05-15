@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "642b6875_7d980bd2",
+        "filename": "kajiya/execution/localexec/executor.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-15T06:27:06Z",
+      "side": 1,
+      "message": "IIUC, the executor is responsible for unmounting and cleaning up the resources, but if something fails here, then the mount point might leak, maybe move this to be before the mount logic above?",
+      "range": {
+        "startLine": 114,
+        "startChar": 0,
+        "endLine": 121,
+        "endChar": 2
+      },
+      "revId": "9592a4b57a0f23bb35dcb647604e4eb6d62a1692",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e2644d3e_15df7827",
+        "filename": "kajiya/execution/localexec/fusefs.go",
+        "patchSetId": 21
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-15T06:27:06Z",
+      "side": 1,
+      "message": "Should we bound this in case it runs out fds? is it practically possible?",
+      "range": {
+        "startLine": 59,
+        "startChar": 1,
+        "endLine": 59,
+        "endChar": 55
+      },
+      "revId": "9592a4b57a0f23bb35dcb647604e4eb6d62a1692",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

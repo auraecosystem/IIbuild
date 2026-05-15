@@ -34,6 +34,24 @@
       "parentUuid": "c5c13394_bcf9ed70",
       "revId": "dcdadab95f082feab555f574706e42a37ced39f7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2a00e131_48df1c45",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 639,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-15T07:08:46Z",
+      "side": 1,
+      "message": "That\u0027s a great question, I investigated a little bit, and the reason why it didn\u0027t fail with this change is that the TestBuild_SymlinkSourceDangling test only asserted if err \u003d\u003d nil, and before this change, it was \"MissingSourceError with no known rule to make it\", and after this change, the dangling symlink passed the mark and went into scheduling to run the step, but because the dangling symlink: tools/action.py isn\u0027t mounted successfully, the error becomes \"No such file or directory (exit\u003d2)\"\n\nTo make the tests more reliable, we should explicitly assert MissingSourceError.\n\nAdditionally, I investigated the reason behind this issue, it\u0027s very unfortunate that even though this should be the more desired behavior, multiple parts of aosp codebase depend on the legacy behavior, and dangling symlink can\u0027t be supported without some fixes and migrations, so I\u0027m going to drop this change and instead refactor the tests to dynamically create dangling symlinks instead of using ones that are checked into the codebase.\n\nI\u0027ve repurposed this CL to fix the test.",
+      "parentUuid": "378fec47_f78b1a2b",
+      "revId": "dcdadab95f082feab555f574706e42a37ced39f7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

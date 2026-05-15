@@ -504,8 +504,9 @@ func (c *Client) UploadAll(ctx context.Context, ds *digest.Store) (numUploaded i
 			// forget this digest, so next will try to upload again.
 			c.knownDigests.CompareAndDelete(d, uop)
 		}
-		clog.Infof(ctx, "upload all: blobs=%d -> {uploaded=%d, found=%d, pending=%d, skipped=%d}, timing: {find_missing=%s, upload=%s, wait_pending=%s}: %v",
+		clog.Infof(ctx, "upload all: blobs=%d -> {uploaded=%d, found=%d, pending=%d, skipped=%d}, inflight_peak={batch=%d, stream=%d}, timing: {find_missing=%s, upload=%s, wait_pending=%s}: %v",
 			len(blobs), len(newBlobs), len(foundBlobs), len(pendingBlobs), skippedBlobs,
+			c.maxInflightBatch.Load(), c.maxInflightStream.Load(),
 			durFindMissing.Round(time.Microsecond),
 			durUpload.Round(time.Microsecond),
 			durWaitPending.Round(time.Microsecond),
@@ -731,6 +732,14 @@ func (c *Client) uploadWithBatchUpdateBlobs(ctx context.Context, digests []diges
 
 // processBatchUpdateBlobsReq sends one BatchUpdateBlobs RPC and reconciles the response.
 func (c *Client) processBatchUpdateBlobsReq(ctx context.Context, casClient rpb.ContentAddressableStorageClient, batchReq *rpb.BatchUpdateBlobsRequest, uploads map[digest.Digest]*uploadOp, ds *digest.Store, missingBlobs *missingBlobs) error {
+	inflight := c.inflightBatch.Add(1)
+	for {
+		max := c.maxInflightBatch.Load()
+		if inflight <= max || c.maxInflightBatch.CompareAndSwap(max, inflight) {
+			break
+		}
+	}
+	defer c.inflightBatch.Add(-1)
 	var batchResp *rpb.BatchUpdateBlobsResponse
 	checkBlobs := make(map[digest.Digest]bool)
 	for _, req := range batchReq.Requests {
@@ -949,6 +958,14 @@ func (c *Client) uploadWithByteStream(ctx context.Context, digests []digest.Dige
 
 // streamOneBlob uploads one blob via ByteStream; errors go to addMissing, not propagated.
 func (c *Client) streamOneBlob(ctx context.Context, bsClient bpb.ByteStreamClient, d digest.Digest, uploads map[digest.Digest]*uploadOp, ds *digest.Store, addMissing func(missingBlob)) {
+	inflight := c.inflightStream.Add(1)
+	for {
+		max := c.maxInflightStream.Load()
+		if inflight <= max || c.maxInflightStream.CompareAndSwap(max, inflight) {
+			break
+		}
+	}
+	defer c.inflightStream.Add(-1)
 	started := time.Now()
 	data, ok := ds.Get(d)
 	if !ok {

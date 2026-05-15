@@ -17,6 +17,7 @@ import (
 	"path"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
@@ -273,6 +274,14 @@ type Client struct {
 	zstdDecoderPool *sync.Pool
 
 	m *iometrics.IOMetrics
+
+	// In-flight RPC counters for diagnostics; reported in the "upload all"
+	// log line at the end of each UploadAll. Useful for spotting capacity
+	// problems and to confirm parallel dispatch is firing as configured.
+	inflightBatch     atomic.Int64
+	inflightStream    atomic.Int64
+	maxInflightBatch  atomic.Int64
+	maxInflightStream atomic.Int64
 }
 
 // serviceConfig is gRPC service config for RE API.

@@ -13,6 +13,7 @@ import (
 	"path"
 	"strconv"
 	"strings"
+	"time"
 
 	pb "google.golang.org/genproto/googleapis/bytestream"
 
@@ -41,10 +42,26 @@ func Open(ctx context.Context, c pb.ByteStreamClient, resourceName string) (*Rea
 	if err != nil {
 		return nil, err
 	}
-	return &Reader{
-		rd: rd,
-	}, nil
+	r := &Reader{
+		rd:       rd,
+		ctx:      ctx,
+		resname:  resourceName,
+		created:  time.Now(),
+		lastRecv: time.Now(),
+	}
+	// Header() returns when the server sends initial metadata.
+	go func() {
+		_, herr := rd.Header()
+		clog.Infof(ctx, "bytestream-read headers=%s err=%v %s",
+			time.Since(r.created).Round(time.Microsecond), herr, r.resname)
+	}()
+	return r, nil
 }
+
+// readStallThreshold is the inter-Recv gap above which a warning is logged.
+// Tuned to be a few times the typical chunk-fetch latency so steady-state
+// reads don't spam; stalls (wedged peer, server scheduling glitch) stand out.
+const readStallThreshold = 5 * time.Second
 
 // Reader is a reader on bytestream and implements io.Reader.
 type Reader struct {
@@ -52,6 +69,13 @@ type Reader struct {
 	buf []byte
 	// size of data already read from the bytestream.
 	size int64
+
+	// Diagnostics: TTFB on first Recv + inter-Recv stall tracker.
+	ctx      context.Context
+	resname  string
+	created  time.Time
+	lastRecv time.Time
+	hasFirst bool
 }
 
 // Read reads data from bytestream.
@@ -67,6 +91,14 @@ func (r *Reader) Read(buf []byte) (int, error) {
 		return n, nil
 	}
 	resp, err := r.rd.Recv()
+	now := time.Now()
+	if !r.hasFirst {
+		r.hasFirst = true
+		clog.Infof(r.ctx, "bytestream-read first-byte=%s %s", now.Sub(r.created).Round(time.Microsecond), r.resname)
+	} else if gap := now.Sub(r.lastRecv); gap > readStallThreshold {
+		clog.Warningf(r.ctx, "bytestream-read stall recv-gap=%s after %d bytes %s", gap.Round(time.Millisecond), r.size, r.resname)
+	}
+	r.lastRecv = now
 	if err != nil {
 		return 0, err
 	}
@@ -96,12 +128,19 @@ func Create(ctx context.Context, c pb.ByteStreamClient, resourceName, name strin
 		return nil, err
 	}
 	return &Writer{
-		name:    name,
-		resname: resourceName,
-		size:    size,
-		wr:      wr,
+		name:     name,
+		resname:  resourceName,
+		size:     size,
+		wr:       wr,
+		ctx:      ctx,
+		lastSend: time.Now(),
 	}, nil
 }
+
+// writeStallThreshold is the inter-Send gap above which a warning is logged.
+// Set to the same value as readStallThreshold; either side stalling for this
+// long is unusual on a healthy connection.
+const writeStallThreshold = 5 * time.Second
 
 // Writer is a writer on bytestream, and implemnets io.Writer.
 type Writer struct {
@@ -117,6 +156,10 @@ type Writer struct {
 	// data, so Write just returns success.  Close issues
 	// CloseAndRecv and doesn't check offset.
 	ok bool
+
+	// Diagnostics: inter-Send gap tracker.
+	ctx      context.Context
+	lastSend time.Time
 }
 
 // ErrBadCommittedSize is an error when committed size doesn't match.
@@ -146,11 +189,16 @@ func (w *Writer) Write(buf []byte) (int, error) {
 	const streamBufSize = 2 * 1024 * 1024 // 2MB, since grpc default max recv size is 4MB.
 	for p < n {
 		bufsize := min(len(buf[p:]), streamBufSize)
+		sendStart := time.Now()
 		err := w.wr.Send(&pb.WriteRequest{
 			ResourceName: w.resname,
 			WriteOffset:  w.offset,
 			Data:         buf[p : p+bufsize],
 		})
+		if gap := sendStart.Sub(w.lastSend); gap > writeStallThreshold {
+			clog.Warningf(w.ctx, "bytestream-write stall send-gap=%s after %d bytes %s", gap.Round(time.Millisecond), w.offset, w.resname)
+		}
+		w.lastSend = time.Now()
 		if errors.Is(err, io.EOF) {
 			// the blob already stored in CAS.
 			w.ok = true

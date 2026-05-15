@@ -18,6 +18,7 @@ import (
 	"github.com/google/go-cmp/cmp"
 	pb "google.golang.org/genproto/googleapis/bytestream"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/metadata"
 )
 
 type stubByteStreamReadClient struct {
@@ -47,6 +48,8 @@ type stubReadClient struct {
 	c      *stubByteStreamReadClient
 	offset int
 }
+
+func (r *stubReadClient) Header() (metadata.MD, error) { return nil, nil }
 
 func (r *stubReadClient) Recv() (*pb.ReadResponse, error) {
 	if r.offset >= len(r.c.data) {
@@ -119,6 +122,8 @@ type stubWriteClient struct {
 	pb.ByteStream_WriteClient
 	c *stubByteStreamWriteClient
 }
+
+func (*stubWriteClient) Header() (metadata.MD, error) { return nil, nil }
 
 func (*stubWriteClient) Context() context.Context {
 	return context.Background()

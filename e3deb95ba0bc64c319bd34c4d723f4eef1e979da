@@ -36,6 +36,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b3549226_18e0052e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-15T04:41:00Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "59da76f6_f63cb6ec",
+      "revId": "e3deb95ba0bc64c319bd34c4d723f4eef1e979da",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "64faaa61_f5900d96",
@@ -49,6 +67,30 @@
       "writtenOn": "2026-05-07T02:51:56Z",
       "side": 1,
       "message": "```suggestion\n\tif !strings.Contains(s, \"\\033\") {\n```",
+      "range": {
+        "startLine": 233,
+        "startChar": 4,
+        "endLine": 233,
+        "endChar": 36
+      },
+      "revId": "e3deb95ba0bc64c319bd34c4d723f4eef1e979da",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7e32fc43_f16f0d1d",
+        "filename": "siso/ui/ui.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 233,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-15T04:41:00Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "64faaa61_f5900d96",
       "range": {
         "startLine": 233,
         "startChar": 4,

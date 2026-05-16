@@ -113,7 +113,9 @@ func NewStepConfig(ctx context.Context, config *buildconfig.Config, p *build.Pat
 		return nil, err
 	}
 	stepConfig := &StepConfig{}
-	err = json.Unmarshal([]byte(s), stepConfig)
+	dec := json.NewDecoder(strings.NewReader(s))
+	dec.DisallowUnknownFields()
+	err = dec.Decode(stepConfig)
 	if err != nil {
 		clog.Errorf(ctx, "Failed to parse init output:\n%s", s)
 		return nil, fmt.Errorf("failed to parse init output: %w", err)

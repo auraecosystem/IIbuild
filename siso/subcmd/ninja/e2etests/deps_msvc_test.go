@@ -24,15 +24,12 @@ import (
 )
 
 func TestBuild_DepsMSVC(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	ctx := t.Context()
 	dir := tempDir(t)
+	name := t.Name()
 
-	func() {
-		t.Logf("first build")
-		setupFiles(t, dir, t.Name(), nil)
+	if !t.Run("first_build", func(t *testing.T) {
+		setupFiles(t, dir, name, nil)
 		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{})
 		defer cleanup()
 
@@ -40,12 +37,20 @@ func TestBuild_DepsMSVC(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	}()
+	}) {
+		return
+	}
 
-	func() {
-		t.Logf("first_check_deps")
-		depsLog, cleanup := openDepsLog(ctx, t, dir)
-		defer cleanup()
+	if !t.Run("first_check_deps", func(t *testing.T) {
+		depsLog, err := ninjabuild.NewDepsLog(ctx, filepath.Join(dir, "out/siso/.siso_deps"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := depsLog.Close(); err != nil {
+				t.Errorf("depsLog.Close=%v", err)
+			}
+		}()
 		deps, mtime, err := depsLog.RetrievePaths(ctx, "foo.o")
 		if err != nil {
 			t.Fatalf(`depsLog.RetrievePaths(ctx, "foo.o")=%v, %v, %v; want nil err`, deps, mtime, err)
@@ -58,11 +63,12 @@ func TestBuild_DepsMSVC(t *testing.T) {
 		if diff := cmp.Diff(want, deps); diff != "" {
 			t.Errorf("deps for foo.o: diff -want +got:\n%s", diff)
 		}
-	}()
+	}) {
+		return
+	}
 
-	func() {
-		t.Logf("second build")
-		setupFiles(t, dir, t.Name()+"_second", []string{"base/other.h"})
+	if !t.Run("second_build", func(t *testing.T) {
+		setupFiles(t, dir, name+"_second", []string{"base/other.h"})
 		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{})
 		defer cleanup()
 
@@ -70,12 +76,20 @@ func TestBuild_DepsMSVC(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	}()
+	}) {
+		return
+	}
 
-	func() {
-		t.Logf("second_check_deps")
-		depsLog, cleanup := openDepsLog(ctx, t, dir)
-		defer cleanup()
+	t.Run("second_check_deps", func(t *testing.T) {
+		depsLog, err := ninjabuild.NewDepsLog(ctx, filepath.Join(dir, "out/siso/.siso_deps"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := depsLog.Close(); err != nil {
+				t.Errorf("depsLog.Close=%v", err)
+			}
+		}()
 		deps, mtime, err := depsLog.RetrievePaths(ctx, "foo.o")
 		if err != nil {
 			t.Fatalf(`depsLog.RetrievePaths(ctx, "foo.o")=%v, %v, %v; want nil err`, deps, mtime, err)
@@ -88,18 +102,16 @@ func TestBuild_DepsMSVC(t *testing.T) {
 		if diff := cmp.Diff(want, deps); diff != "" {
 			t.Errorf("deps for foo.o: diff -want +got:\n%s", diff)
 		}
-	}()
+	})
 }
 
 func TestBuild_DepsMSVC_Reproxy(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	ctx := t.Context()
 	dir := tempDir(t)
-	func() {
-		t.Logf("first build")
-		setupFiles(t, dir, t.Name(), nil)
+	name := t.Name()
+
+	if !t.Run("first_build", func(t *testing.T) {
+		setupFiles(t, dir, name, nil)
 		s := reproxytest.NewServer(ctx, t, &reproxytest.Fake{
 			RunCommandFunc: func(ctx context.Context, req *pb.RunRequest) (*pb.RunResponse, error) {
 				err := os.WriteFile(filepath.Join(dir, "out/siso/foo.o"), nil, 0644)
@@ -133,12 +145,20 @@ Note: including file:   ../../base/other.h
 		if err != nil {
 			t.Fatal(err)
 		}
-	}()
+	}) {
+		return
+	}
 
-	func() {
-		t.Logf("first_check_deps")
-		depsLog, cleanup := openDepsLog(ctx, t, dir)
-		defer cleanup()
+	if !t.Run("first_check_deps", func(t *testing.T) {
+		depsLog, err := ninjabuild.NewDepsLog(ctx, filepath.Join(dir, "out/siso/.siso_deps"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := depsLog.Close(); err != nil {
+				t.Errorf("depsLog.Close=%v", err)
+			}
+		}()
 		deps, mtime, err := depsLog.RetrievePaths(ctx, "foo.o")
 		if err != nil {
 			t.Fatalf(`depsLog.RetrievePaths(ctx, "foo.o")=%v, %v, %v; want nil err`, deps, mtime, err)
@@ -151,11 +171,12 @@ Note: including file:   ../../base/other.h
 		if diff := cmp.Diff(want, deps); diff != "" {
 			t.Errorf("deps for foo.o: diff -want +got:\n%s", diff)
 		}
-	}()
+	}) {
+		return
+	}
 
-	func() {
-		t.Logf("second build")
-		setupFiles(t, dir, t.Name()+"_second", []string{"base/other.h"})
+	if !t.Run("second_build", func(t *testing.T) {
+		setupFiles(t, dir, name+"_second", []string{"base/other.h"})
 		s := reproxytest.NewServer(ctx, t, &reproxytest.Fake{
 			RunCommandFunc: func(ctx context.Context, req *pb.RunRequest) (*pb.RunResponse, error) {
 				err := os.WriteFile(filepath.Join(dir, "out/siso/foo.o"), nil, 0644)
@@ -189,12 +210,20 @@ Note: including file:   ../../base/other2.h
 		if err != nil {
 			t.Fatal(err)
 		}
-	}()
+	}) {
+		return
+	}
 
-	func() {
-		t.Logf("second_check_deps")
-		depsLog, cleanup := openDepsLog(ctx, t, dir)
-		defer cleanup()
+	t.Run("second_check_deps", func(t *testing.T) {
+		depsLog, err := ninjabuild.NewDepsLog(ctx, filepath.Join(dir, "out/siso/.siso_deps"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := depsLog.Close(); err != nil {
+				t.Errorf("depsLog.Close=%v", err)
+			}
+		}()
 		deps, mtime, err := depsLog.RetrievePaths(ctx, "foo.o")
 		if err != nil {
 			t.Fatalf(`depsLog.RetrievePaths(ctx, "foo.o")=%v, %v, %v; want nil err`, deps, mtime, err)
@@ -207,15 +236,13 @@ Note: including file:   ../../base/other2.h
 		if diff := cmp.Diff(want, deps); diff != "" {
 			t.Errorf("deps for foo.o: diff -want +got:\n%s", diff)
 		}
-	}()
+	})
 }
 
 func TestBuild_DepsMSVC_fastlocal(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	ctx := t.Context()
 	dir := tempDir(t)
+	name := t.Name()
 
 	limits := build.DefaultLimits(ctx)
 	testLimits := limits
@@ -223,9 +250,8 @@ func TestBuild_DepsMSVC_fastlocal(t *testing.T) {
 	build.SetDefaultForTest(testLimits)
 	defer build.SetDefaultForTest(limits)
 
-	func() {
-		t.Logf("first build")
-		setupFiles(t, dir, t.Name(), nil)
+	if !t.Run("first_build", func(t *testing.T) {
+		setupFiles(t, dir, name, nil)
 		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{})
 		defer cleanup()
 		opt.REAPIClient = &reapi.Client{}
@@ -235,12 +261,20 @@ func TestBuild_DepsMSVC_fastlocal(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	}()
+	}) {
+		return
+	}
 
-	func() {
-		t.Logf("first_check_deps")
-		depsLog, cleanup := openDepsLog(ctx, t, dir)
-		defer cleanup()
+	if !t.Run("first_check_deps", func(t *testing.T) {
+		depsLog, err := ninjabuild.NewDepsLog(ctx, filepath.Join(dir, "out/siso/.siso_deps"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := depsLog.Close(); err != nil {
+				t.Errorf("depsLog.Close=%v", err)
+			}
+		}()
 		deps, mtime, err := depsLog.RetrievePaths(ctx, "foo.o")
 		if err != nil {
 			t.Fatalf(`depsLog.RetrievePaths(ctx, "foo.o")=%v, %v, %v; want nil err`, deps, mtime, err)
@@ -253,11 +287,12 @@ func TestBuild_DepsMSVC_fastlocal(t *testing.T) {
 		if diff := cmp.Diff(want, deps); diff != "" {
 			t.Errorf("deps for foo.o: diff -want +got:\n%s", diff)
 		}
-	}()
+	}) {
+		return
+	}
 
-	func() {
-		t.Logf("second build")
-		setupFiles(t, dir, t.Name()+"_second", []string{"base/other.h"})
+	if !t.Run("second_build", func(t *testing.T) {
+		setupFiles(t, dir, name+"_second", []string{"base/other.h"})
 		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{})
 		defer cleanup()
 		opt.REAPIClient = &reapi.Client{}
@@ -267,12 +302,20 @@ func TestBuild_DepsMSVC_fastlocal(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-	}()
+	}) {
+		return
+	}
 
-	func() {
-		t.Logf("second_check_deps")
-		depsLog, cleanup := openDepsLog(ctx, t, dir)
-		defer cleanup()
+	t.Run("second_check_deps", func(t *testing.T) {
+		depsLog, err := ninjabuild.NewDepsLog(ctx, filepath.Join(dir, "out/siso/.siso_deps"))
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := depsLog.Close(); err != nil {
+				t.Errorf("depsLog.Close=%v", err)
+			}
+		}()
 		deps, mtime, err := depsLog.RetrievePaths(ctx, "foo.o")
 		if err != nil {
 			t.Fatalf(`depsLog.RetrievePaths(ctx, "foo.o")=%v, %v, %v; want nil err`, deps, mtime, err)
@@ -285,14 +328,11 @@ func TestBuild_DepsMSVC_fastlocal(t *testing.T) {
 		if diff := cmp.Diff(want, deps); diff != "" {
 			t.Errorf("deps for foo.o: diff -want +got:\n%s", diff)
 		}
-	}()
+	})
 }
 
 // regression test for b/322270122
 func TestBuild_DepsMSVC_InstallerRC(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	ctx := t.Context()
 	dir := tempDir(t)
 

@@ -22,9 +22,6 @@ import (
 //   - Upload results of local execution back to RE
 //   - Use the locally uploaded cache-write for future remote cache hits
 func TestBuild_CacheWrite(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	ctx := t.Context()
 
 	allOutputs := []string{
@@ -51,11 +48,13 @@ func TestBuild_CacheWrite(t *testing.T) {
 	}
 	ds.Cache = ds.Client.CacheStore()
 
+	name := t.Name()
+
 	// Setup isolated new ninja runs with global RE
 	runNinjaTest := func(t *testing.T, isRemote bool) (build.Stats, error) {
 		t.Helper()
 		dir := tempDir(t)
-		setupFiles(t, dir, t.Name(), nil)
+		setupFiles(t, dir, name, nil)
 		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{
 			StateFile:   ".siso_fs_state",
 			OutputLocal: func(context.Context, string) bool { return true },
@@ -91,24 +90,28 @@ func TestBuild_CacheWrite(t *testing.T) {
 	}
 
 	// In the first build all action should fallback to local execution
-	t.Logf("-- first build")
-	stats, err := runNinjaTest(t, false)
-	if err != nil {
-		t.Fatalf("ninja err: %v", err)
-	}
-	if stats.Done != stats.Total || stats.Local != 4 || stats.CacheHit != 0 || stats.CacheWrite != 4 || stats.Remote != 0 {
-		t.Errorf("done=%d,local=%d,cache=%d,cache-write=%d(err:%d),remote=%d; want done=%d,local=%d,cache=%d,cache-write=%d(err:%d),remote=%d",
-			stats.Done, stats.Local, stats.CacheHit, stats.CacheWrite, stats.CacheWriteErr, stats.Remote, stats.Total, 4, 0, 0, 4, 0)
+	if !t.Run("first_build", func(t *testing.T) {
+		stats, err := runNinjaTest(t, false)
+		if err != nil {
+			t.Fatalf("ninja err: %v", err)
+		}
+		if stats.Done != stats.Total || stats.Local != 4 || stats.CacheHit != 0 || stats.CacheWrite != 4 || stats.Remote != 0 {
+			t.Errorf("done=%d,local=%d,cache=%d,cache-write=%d(err:%d),remote=%d; want done=%d,local=%d,cache=%d,cache-write=%d(err:%d),remote=%d",
+				stats.Done, stats.Local, stats.CacheHit, stats.CacheWrite, stats.CacheWriteErr, stats.Remote, stats.Total, 4, 0, 0, 4, 0)
+		}
+	}) {
+		return
 	}
 
 	// In the second build all action should have remote cache hits available
-	t.Logf("-- second build should have local result in remote cache")
-	stats, err = runNinjaTest(t, true)
-	if err != nil {
-		t.Fatalf("ninja err: %v", err)
-	}
-	if stats.Done != stats.Total || stats.Local != 0 || stats.CacheHit != 4 || stats.CacheWrite != 0 || stats.Remote != 0 {
-		t.Errorf("done=%d,local=%d,cache=%d,cache-write=%d(err:%d),remote=%d; want done=%d,local=%d,cache=%d,cache-write=%d(err:%d),remote=%d",
-			stats.Done, stats.Local, stats.CacheHit, stats.CacheWrite, stats.CacheWriteErr, stats.Remote, stats.Total, 0, 4, 0, 0, 0)
-	}
+	t.Run("second_build_uses_cache", func(t *testing.T) {
+		stats, err := runNinjaTest(t, true)
+		if err != nil {
+			t.Fatalf("ninja err: %v", err)
+		}
+		if stats.Done != stats.Total || stats.Local != 0 || stats.CacheHit != 4 || stats.CacheWrite != 0 || stats.Remote != 0 {
+			t.Errorf("done=%d,local=%d,cache=%d,cache-write=%d(err:%d),remote=%d; want done=%d,local=%d,cache=%d,cache-write=%d(err:%d),remote=%d",
+				stats.Done, stats.Local, stats.CacheHit, stats.CacheWrite, stats.CacheWriteErr, stats.Remote, stats.Total, 0, 4, 0, 0, 0)
+		}
+	})
 }

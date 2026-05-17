@@ -18,9 +18,6 @@ import (
 )
 
 func TestBuild_MissingInputDir(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	ctx := t.Context()
 	dir := tempDir(t)
 

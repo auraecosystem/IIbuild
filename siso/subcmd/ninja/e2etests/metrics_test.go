@@ -23,9 +23,6 @@ import (
 )
 
 func TestBuild_Metrics(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	ctx := t.Context()
 	dir := tempDir(t)
 

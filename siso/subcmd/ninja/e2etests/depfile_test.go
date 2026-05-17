@@ -23,9 +23,6 @@ import (
 )
 
 func TestBuild_Depfile_OutputLocalMinimum(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -117,9 +114,6 @@ func TestBuild_Depfile_OutputLocalMinimum(t *testing.T) {
 }
 
 func TestBuild_Depfile_AsOutput(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	ctx := t.Context()
 	dir := tempDir(t)
 
@@ -143,9 +137,6 @@ func TestBuild_Depfile_AsOutput(t *testing.T) {
 }
 
 func TestBuild_Depfile_SandboxedRestriction(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	if runtime.GOOS != "linux" {
 		t.Skip("skip: no sandbox support on non-linux")
 		return
@@ -179,9 +170,6 @@ func TestBuild_Depfile_SandboxedRestriction(t *testing.T) {
 }
 
 func TestBuild_Depfile_SandboxedRestriction_FirstRunWithoutSandboxing(t *testing.T) {
-	if !runInSubProcess(t) {
-		return
-	}
 	if runtime.GOOS != "linux" {
 		t.Skip("skip: no sandbox support on non-linux")
 		return

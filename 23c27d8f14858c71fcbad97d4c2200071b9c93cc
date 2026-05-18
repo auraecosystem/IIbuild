@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7988ae5b_dee48c3e",
+        "filename": "kajiya/blobstore/layout.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 21,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-18T05:40:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a7bba193_54b116cd",
+      "revId": "23c27d8f14858c71fcbad97d4c2200071b9c93cc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "56963bb8_1958a1ef",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-05-18T04:12:51Z",
       "side": 1,
       "message": "I assume 64 comes from a hex string of a sha256? In that case maybe we can use this constant? https://cs.opensource.google/go/go/+/refs/tags/go1.26.3:src/crypto/sha256/sha256.go;l\u003d22",
+      "revId": "23c27d8f14858c71fcbad97d4c2200071b9c93cc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "105363a4_17a6157f",
+        "filename": "kajiya/blobstore/layout.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-18T05:40:13Z",
+      "side": 1,
+      "message": "Yeah, true, the plain `64` is a bit weird. I made digest.hashHexLen public and used that one, so it will continue to work even if we change the hash function and forget this.",
+      "parentUuid": "56963bb8_1958a1ef",
       "revId": "23c27d8f14858c71fcbad97d4c2200071b9c93cc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

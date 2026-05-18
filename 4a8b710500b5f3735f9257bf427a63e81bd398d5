@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "82fddcc4_0ee43da6",
+        "filename": "kajiya/actioncache/local.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-18T05:40:13Z",
+      "side": 1,
+      "message": "Generally yes, but the `blobstore` package has its own implementation of both methods. I don\u0027t want to merge the Action Cache and the CAS too much, because the Action Cache is not a CAS. The exact behavior differs in slight ways in some details.\n\nI can revisit this once we have some quiet time how it can be refactored.",
+      "parentUuid": "b82e55eb_9795c118",
+      "revId": "4a8b710500b5f3735f9257bf427a63e81bd398d5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "101d50bf_0764fb34",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-05-18T04:29:02Z",
       "side": 1,
       "message": "do this before for loop (so no need to mkdir when moving non-sharded to sharded) ?",
+      "revId": "4a8b710500b5f3735f9257bf427a63e81bd398d5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e099ee88_af68c791",
+        "filename": "kajiya/blobstore/layout.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-18T05:40:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "101d50bf_0764fb34",
       "revId": "4a8b710500b5f3735f9257bf427a63e81bd398d5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

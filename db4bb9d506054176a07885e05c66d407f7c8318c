@@ -181,6 +181,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a0569476_94d21d6c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-18T04:48:58Z",
+      "side": 1,
+      "message": "\u003e I think (re)introducing a whole package and a caching mechanism for the NumCPU value is a bit much complexity if there\u0027s only a single caller in the entire code base.\n\nOkay, we\u0027ve been talking past each other in this thread.\n\nThe primary contentions I\u0027m seeing are the extra wrapper function that caches the value in an int, followed by the creation of a new package to wrap it.\n\nI can see the reasoning for the former to go.\n\nAs for the latter I don\u0027t see this as strongly objectionable:\n\n```\nmemory\n|_ memory_darwin.go\n|_ memory_linux.go\n|_ memory_other.go\n|_ memory_windows.go\n|_ memory.go\ncpu\n|_ cpu_unix.go\n|_ cpu_windows.go\ninvocation.go\nmachine.go\nmetadata.go\n```\n\nIn any case, I\u0027ll let this CL be the incremental introduction of logging logical cores, and I agree to having `GOMAXPROCS(0)` logged as a followup.",
+      "parentUuid": "5e2377b7_66f74f7d",
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5c804678_cea9d99c",
         "filename": "siso/build/metadata/machine.go",
         "patchSetId": 1

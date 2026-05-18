@@ -215,6 +215,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4a8512a1_c0f6cf3c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-18T05:13:42Z",
+      "side": 1,
+      "message": "\u003e I\u0027d ask: Why is that its own package if it\u0027s a single function per file? Maybe we should rename the package and put all the machine-info specific code into it?\n\nI missed this comment.\n\nUpon further thought we know that physical cores will be a followup, so a `package cpu` specifically will have more functions introduced and won\u0027t forever stay a dedicated single-function package.\n\nBut I can understand if there\u0027s a preference to not have `cpu` and `memory` be separate packages because of the implication that we\u0027d have one for every single machine spec we log",
+      "parentUuid": "b2949a7f_3c83d92d",
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5c804678_cea9d99c",

@@ -62,6 +62,29 @@
       },
       "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0b407a40_ee4e1b85",
+        "filename": "siso/build/metadata/runtimex/runtimex_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-05-18T04:24:23Z",
+      "side": 1,
+      "message": "Can we create it right when we check it? It will also justify `n` more.",
+      "range": {
+        "startLine": 17,
+        "startChar": 1,
+        "endLine": 17,
+        "endChar": 23
+      },
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

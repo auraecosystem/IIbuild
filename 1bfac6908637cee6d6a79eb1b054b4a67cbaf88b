@@ -22,6 +22,91 @@
       },
       "revId": "1bfac6908637cee6d6a79eb1b054b4a67cbaf88b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cdb3e4e3_9651f873",
+        "filename": "kajiya/blobstore/layout.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T05:55:17Z",
+      "side": 1,
+      "message": "do we need this?",
+      "revId": "1bfac6908637cee6d6a79eb1b054b4a67cbaf88b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0986a2b1_6bb1c322",
+        "filename": "kajiya/blobstore/layout.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T05:55:17Z",
+      "side": 1,
+      "message": "no need to remove shardDirs?",
+      "revId": "1bfac6908637cee6d6a79eb1b054b4a67cbaf88b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db03965d_706822bf",
+        "filename": "kajiya/blobstore/local_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T05:55:17Z",
+      "side": 1,
+      "message": "can merge into above for loop?",
+      "revId": "1bfac6908637cee6d6a79eb1b054b4a67cbaf88b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "67be7aea_1a346bda",
+        "filename": "kajiya/blobstore/local_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 101,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T05:55:17Z",
+      "side": 1,
+      "message": "can merge into above for loop?",
+      "revId": "1bfac6908637cee6d6a79eb1b054b4a67cbaf88b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8dc98712_8bcb6047",
+        "filename": "kajiya/blobstore/local_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 220,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T05:55:17Z",
+      "side": 1,
+      "message": "can merge into above for loop?",
+      "revId": "1bfac6908637cee6d6a79eb1b054b4a67cbaf88b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -125,6 +125,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "629bdaae_e045900c",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-18T04:41:10Z",
+      "side": 1,
+      "message": "I think we want to record the CPU count used for the build logic. So, it is `runtime.GOMAXPROCS(0)` everywhere, right? TBH, I don\u0027t know if GOMAXPROCS() deals with the \u003e64 cores on Windows, though.",
+      "parentUuid": "2840084d_298ebde7",
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5c804678_cea9d99c",

@@ -35,6 +35,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fa8123a5_01ae2432",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-18T04:28:37Z",
+      "side": 1,
+      "message": "Note that this is being restored for a completely different use case i.e. understanding machine specs, whereas the linked CL would take into account overrides for actual builds eg if siso was invoked with `GOMAXPROCS\u003d2 siso ninja -C out/Default`\n\nI happened to spot the package before syncing after the deletion and noticed its relevance to what we\u0027re trying to do here so felt it more appropriate to restore rather than reinvent the wheel",
+      "parentUuid": "99a9a13c_3ca8269d",
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5c804678_cea9d99c",

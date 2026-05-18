@@ -20,6 +20,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "aa95fe99_493de341",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-18T04:26:53Z",
+      "side": 1,
+      "message": "Can we just call `runtime.NumCPU()` once instead of bringing back the package?",
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5c804678_cea9d99c",
         "filename": "siso/build/metadata/machine.go",
         "patchSetId": 1

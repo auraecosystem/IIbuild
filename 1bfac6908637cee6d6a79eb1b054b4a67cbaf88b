@@ -138,6 +138,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "10d2eb63_6083b33f",
+        "filename": "kajiya/blobstore/layout.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-18T06:15:20Z",
+      "side": 1,
+      "message": "Yes, but that\u0027s what the code does, right? Do you mean we should hard-fail when the directory isn\u0027t empty after moving all files that look like blobs out of it?\n\nOr, sorry, maybe it\u0027s confusing because the var is called `shardPath` and not `shardDir`? I can rename it.",
+      "parentUuid": "36368c02_0f714a02",
+      "revId": "1bfac6908637cee6d6a79eb1b054b4a67cbaf88b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "db03965d_706822bf",
         "filename": "kajiya/blobstore/local_test.go",
         "patchSetId": 7

@@ -16,6 +16,23 @@
       "message": "hmm, unnecessary blank line after most of the lines?",
       "revId": "2ba01d1eb8e03dd9a9ff26129ddb483ecef02dbd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "111ba59a_fa40863a",
+        "filename": "kajiya/blobstore/local_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T03:16:45Z",
+      "side": 1,
+      "message": "prefer verification and use t.Errorf at caller side with appropriate failure message?\ngo/go-style/decisions#assert",
+      "revId": "2ba01d1eb8e03dd9a9ff26129ddb483ecef02dbd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

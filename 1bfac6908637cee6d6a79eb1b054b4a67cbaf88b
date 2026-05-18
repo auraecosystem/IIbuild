@@ -120,6 +120,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "36368c02_0f714a02",
+        "filename": "kajiya/blobstore/layout.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T06:11:41Z",
+      "side": 1,
+      "message": "when sharded -\u003e flat, better to remove shard dir?",
+      "parentUuid": "6f3e8713_6b8ba1bd",
+      "revId": "1bfac6908637cee6d6a79eb1b054b4a67cbaf88b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "db03965d_706822bf",
         "filename": "kajiya/blobstore/local_test.go",
         "patchSetId": 7

@@ -55,6 +55,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "a461dd23_de5142b3",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-18T04:33:30Z",
+      "side": 1,
+      "message": "Ah, on Windows you might want to call the platform-specific function that we had in `os_windows.go`, but we could do this in machine info gathering code, rather than having this whole package with only one caller?\n\nAlso, maybe we should log the value of `runtime.GOMAXPROCS(0)` in addition to the number of logical cores that the CPU has in its hardware, because that might not be what we can actually use as a process (because GOMAXPROCS might have been manually reduced by the user, or we\u0027re running in a container that has less CPUs available than what the hardware has).",
+      "parentUuid": "aa95fe99_493de341",
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5c804678_cea9d99c",
         "filename": "siso/build/metadata/machine.go",
         "patchSetId": 1

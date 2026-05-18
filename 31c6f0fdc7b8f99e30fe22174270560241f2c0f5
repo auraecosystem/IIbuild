@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bffcd7aa_568fe2f4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 11
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T06:31:58Z",
+      "side": 1,
+      "message": "FAIL\tgo.chromium.org/build/kajiya/execution/localexec [build failed]\n# go.chromium.org/build/kajiya/execution/localexec [go.chromium.org/build/kajiya/execution/localexec.test]\nexecution/localexec/fusefs_test.go:101:41: too many arguments in call to blobstore.New\n\thave (context.Context, string, bool)\n\twant (context.Context, string)\n\t\n?",
+      "revId": "31c6f0fdc7b8f99e30fe22174270560241f2c0f5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

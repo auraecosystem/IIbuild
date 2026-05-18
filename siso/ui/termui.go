@@ -119,6 +119,10 @@ func (t *TermUI) msg(s string) string {
 // that don't start with \n.
 func (t *TermUI) PrintLines(msgs ...string) {
 	var buf bytes.Buffer
+	// Begin synchronized output (DEC 2026) so terminals that support
+	// it commit the redraw atomically. Unsupported terminals ignore
+	// the escape.
+	buf.WriteString("\033[?2026h")
 	if len(msgs) > 0 && msgs[0] == "\n" {
 		msgs = msgs[1:]
 	} else {
@@ -144,6 +148,7 @@ func (t *TermUI) PrintLines(msgs ...string) {
 		msgs[i] = t.msg(msgs[i])
 	}
 	writeLinesMaxWidth(&buf, msgs, t.Width())
+	buf.WriteString("\033[?2026l")
 	os.Stdout.Write(buf.Bytes())
 }
 

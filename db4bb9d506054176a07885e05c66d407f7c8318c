@@ -163,6 +163,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c266c3d6_c9cd907a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-18T04:45:41Z",
+      "side": 1,
+      "message": "\u003e I don\u0027t know if GOMAXPROCS() deals with the \u003e64 cores on Windows, though.\n\nI think it doesn\u0027t matter if it does, because GOMAXPROCS is the real value of maximum concurrency that the Go runtime uses. It can be less, more, or equal to the number of logical cores.\n\nIf we want to log that information, then that\u0027s the number, even if Go would have a bug and limit it to 64 on Windows, right?\n\nI think we should probably log all of these:\n- number of physical cores\n- number of logical cores (if !\u003d physical, it means that Hyper-Threading is disabled on that CPU)\n- value of GOMAXPROCS(0) (\u003d\u003d what Go really uses)",
+      "parentUuid": "b78209a4_9a35f0ba",
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5c804678_cea9d99c",
         "filename": "siso/build/metadata/machine.go",
         "patchSetId": 1

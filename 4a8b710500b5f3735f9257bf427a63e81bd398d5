@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b82e55eb_9795c118",
+        "filename": "kajiya/actioncache/local.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T04:29:02Z",
+      "side": 1,
+      "message": "better to be this and path method are in blobstore package, as it\u0027s function of layout of blobstore?",
+      "revId": "4a8b710500b5f3735f9257bf427a63e81bd398d5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "101d50bf_0764fb34",
+        "filename": "kajiya/blobstore/layout.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 70,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T04:29:02Z",
+      "side": 1,
+      "message": "do this before for loop (so no need to mkdir when moving non-sharded to sharded) ?",
+      "revId": "4a8b710500b5f3735f9257bf427a63e81bd398d5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

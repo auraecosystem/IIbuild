@@ -109,6 +109,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "5e2377b7_66f74f7d",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-18T04:39:20Z",
+      "side": 1,
+      "message": "I think (re)introducing a whole package and a caching mechanism for the NumCPU value is a bit much complexity if there\u0027s only a single caller in the entire code base.\n\nThink about it like this: If this weren\u0027t a pre-existing package and you had to write this from scratch, would you also create a new package `runtimex` right at this point to abstract the logic like this? Or would you just handle this locally in the code that you\u0027re writing that needs it?",
+      "parentUuid": "2840084d_298ebde7",
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5c804678_cea9d99c",
         "filename": "siso/build/metadata/machine.go",
         "patchSetId": 1

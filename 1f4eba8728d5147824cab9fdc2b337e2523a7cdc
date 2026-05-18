@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ebf05acf_60c3d689",
+        "filename": "siso/build/buildconfig/checkout.star",
+        "patchSetId": 9
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-18T06:07:12Z",
+      "side": 0,
+      "message": "Please remove the references in siso/docs/starlark_config.md",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 29
+      },
+      "revId": "1f4eba8728d5147824cab9fdc2b337e2523a7cdc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

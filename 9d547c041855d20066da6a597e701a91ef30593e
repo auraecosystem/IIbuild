@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "15a400d3_984f3ccb",
+        "filename": "kajiya/blobstore/layout.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-18T03:05:48Z",
+      "side": 1,
+      "message": "gofmt failed ?\nhttps://logs.chromium.org/logs/infra/buildbucket/cr-buildbucket/8681500089184717553/+/u/presubmit/stdout",
+      "revId": "9d547c041855d20066da6a597e701a91ef30593e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

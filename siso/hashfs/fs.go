@@ -1103,6 +1103,7 @@ func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs 
 				ready := !e.d.IsZero()
 				e.mu.RUnlock()
 				if !ready {
+					clog.Infof(ctx, "start digest %q", fname)
 					hfs.startDigest(ctx, fname, e, &wg)
 					nwait++
 				}
@@ -1125,6 +1126,7 @@ func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs 
 			continue
 		}
 		ents = append(ents, ee)
+		clog.Infof(ctx, "start digest new file %q", fname)
 		hfs.startDigest(ctx, fname, ee, &wg)
 		nwait++
 	}

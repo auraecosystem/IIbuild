@@ -89,6 +89,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2cef19d6_b0dd4ee1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-18T04:37:22Z",
+      "side": 1,
+      "message": "Oh I got inb4\u0027d\n\n\u003e we could do this in machine info gathering code\n\nCan I argue that as a nit? That\u0027d inevitably need a _windows.go and _unix.go so the most we\u0027re saving is maybe the `runtimex.go` file\n\nThere\u0027s already a subpackage here called `memory` with platform-specific variations, so I could propose a middle-ground of renaming `runtimex` to `cpu`.",
+      "parentUuid": "2840084d_298ebde7",
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5c804678_cea9d99c",

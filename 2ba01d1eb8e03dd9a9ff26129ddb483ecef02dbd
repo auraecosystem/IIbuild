@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "62d6fc2d_531a8dc6",
+        "filename": "kajiya/blobstore/layout.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 2,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-18T03:50:10Z",
+      "side": 1,
+      "message": "Yeah, `golangci-lint fmt ./...` on Windows somehow messed it up 😞 Fixed.",
+      "parentUuid": "5e6e11c6_db841886",
+      "revId": "2ba01d1eb8e03dd9a9ff26129ddb483ecef02dbd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "111ba59a_fa40863a",

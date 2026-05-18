@@ -145,6 +145,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b78209a4_9a35f0ba",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-18T04:41:59Z",
+      "side": 1,
+      "message": "\u003e There\u0027s already a subpackage here called memory with platform-specific variations\n\nI\u0027d ask: Why is that its own package if it\u0027s a single function per file? Maybe we should rename the package and put all the machine-info specific code into it?",
+      "parentUuid": "5e2377b7_66f74f7d",
+      "revId": "db4bb9d506054176a07885e05c66d407f7c8318c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "5c804678_cea9d99c",
         "filename": "siso/build/metadata/machine.go",
         "patchSetId": 1

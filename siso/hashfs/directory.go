@@ -552,4 +552,5 @@ func (d *directory) delete(ctx context.Context, fname string) {
 	}
 	name := filepath.Base(fname)
 	dir.m.Delete(name)
+	clog.Infof(ctx, "delete %q", fname)
 }

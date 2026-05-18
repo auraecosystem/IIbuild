@@ -217,6 +217,10 @@ type Builder struct {
 	cacheSema *semaphore.Semaphore
 	cache     *Cache
 
+	// two phase caching
+	actionCacheMap actionCacheMap
+	tapFactory     tapFactory
+
 	explainWriter        io.Writer
 	ninjaLogWriter       io.Writer
 	failureSummaryWriter io.Writer
@@ -435,6 +439,22 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	}
 	if experiments.Enabled("ignore-missing-out-in-depfile", "ignore missing out error in depfile") {
 		makeutil.IgnoreMissingOut = true
+	}
+	if experiments.Enabled("two-phase-caching", "") {
+		// TODO: reads/write flag?
+		cacheDir, err := os.UserCacheDir()
+		if err != nil {
+			return nil, err
+		}
+		b.actionCacheMap = localActionCacheMap{
+			dir:         filepath.Join(cacheDir, "siso/action_cache_map"),
+			reapiclient: b.reapiclient,
+		}
+		tf, err := newExternalTapFactory()
+		if err != nil {
+			return nil, err
+		}
+		b.tapFactory = tf
 	}
 	return b, nil
 }

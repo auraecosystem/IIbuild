@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5f60a66_93108e44",
+        "filename": "siso/reapi/bytestreamio/bytestreamio.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 99,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-18T01:02:55Z",
+      "side": 1,
+      "message": "Do you already see this warning logs when you run a build on your machine locally?",
+      "revId": "8ee30c586f8f19738501dee5eb8d110a4bfaf801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "16fcc43a_85ce62ed",
@@ -14,6 +31,29 @@
       "writtenOn": "2026-05-15T09:07:23Z",
       "side": 1,
       "message": "When the upload is slow because `w.wr.Send` itself blocks (for example due to gRPC flow control or a wedged server, the case this logging is meant to expose), this check never fires: `gap` is calculated from `sendStart` taken before the blocking call, and `lastSend` is then reset after the call returns, so even a multi-minute `Send` - especially on the last chunk - produces no stall log.\n\nIdea: Measure the duration after `Send` or use a timer before resetting `lastSend` so these stalls are observable.",
+      "revId": "8ee30c586f8f19738501dee5eb8d110a4bfaf801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9d73408c_b9d7d3af",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 284,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-18T01:02:55Z",
+      "side": 1,
+      "message": "There are batch read/stream read, too. Why not tracking them?",
+      "range": {
+        "startLine": 281,
+        "startChar": 0,
+        "endLine": 284,
+        "endChar": 31
+      },
       "revId": "8ee30c586f8f19738501dee5eb8d110a4bfaf801",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

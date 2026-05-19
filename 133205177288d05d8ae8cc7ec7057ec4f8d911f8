@@ -1,0 +1,150 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e8bfa3a_e0a3a826",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-19T07:16:29Z",
+      "side": 1,
+      "message": "added or adds?",
+      "range": {
+        "startLine": 9,
+        "startChar": 28,
+        "endLine": 9,
+        "endChar": 31
+      },
+      "revId": "133205177288d05d8ae8cc7ec7057ec4f8d911f8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ab1e377b_f2e29726",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 3
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-19T07:16:29Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by autoreview issue finding: Consider adding punctuation here, such as a colon: `Once landed:`",
+      "range": {
+        "startLine": 89,
+        "startChar": 0,
+        "endLine": 89,
+        "endChar": 0
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "31d22f22_3ac5d85a",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "siso/docs/development.md",
+              "range": {
+                "startLine": 89,
+                "startChar": 0,
+                "endLine": 90,
+                "endChar": 0
+              },
+              "replacement": "2.  Once landed:\n"
+            }
+          ]
+        }
+      ],
+      "revId": "133205177288d05d8ae8cc7ec7057ec4f8d911f8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ecd43dc_c12b380e",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 3
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-19T07:16:29Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by autoreview issue finding: Nit: \"Make sure the build and tests pass with `GOWORK\u003doff`.\"",
+      "range": {
+        "startLine": 92,
+        "startChar": 0,
+        "endLine": 92,
+        "endChar": 0
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "5219ffb2_18e2b399",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "siso/docs/development.md",
+              "range": {
+                "startLine": 92,
+                "startChar": 0,
+                "endLine": 93,
+                "endChar": 0
+              },
+              "replacement": "       Make sure the build and tests pass with `GOWORK\u003doff`.\n"
+            }
+          ]
+        }
+      ],
+      "revId": "133205177288d05d8ae8cc7ec7057ec4f8d911f8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b303553c_6814c694",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 3
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-19T07:16:29Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by autoreview issue finding: Nit: \"Create a CL for the `go.mod` and `go.sum` changes.\"",
+      "range": {
+        "startLine": 94,
+        "startChar": 0,
+        "endLine": 94,
+        "endChar": 0
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "ca4abf0d_463fe83d",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "siso/docs/development.md",
+              "range": {
+                "startLine": 94,
+                "startChar": 0,
+                "endLine": 95,
+                "endChar": 0
+              },
+              "replacement": "    3. Create a CL for the `go.mod` and `go.sum` changes.\n"
+            }
+          ]
+        }
+      ],
+      "revId": "133205177288d05d8ae8cc7ec7057ec4f8d911f8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

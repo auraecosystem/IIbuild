@@ -46,6 +46,30 @@
       },
       "revId": "5c28497bf2a6e5b60945f8e8df24b0e5a6d32b83",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0a4a645_76d43c18",
+        "filename": "kajiya/main.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-19T06:55:12Z",
+      "side": 1,
+      "message": "Yep! Nice, thanks for checking!",
+      "parentUuid": "6faa16ec_e0c1261a",
+      "range": {
+        "startLine": 62,
+        "startChar": 76,
+        "endLine": 62,
+        "endChar": 150
+      },
+      "revId": "5c28497bf2a6e5b60945f8e8df24b0e5a6d32b83",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

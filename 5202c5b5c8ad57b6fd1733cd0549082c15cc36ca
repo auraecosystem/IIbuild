@@ -54,6 +54,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ada4e610_f80d7863",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T07:53:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f50cc7ba_48f51b20",
+      "revId": "5202c5b5c8ad57b6fd1733cd0549082c15cc36ca",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "46aac957_ddff0551",
@@ -115,6 +133,30 @@
       "side": 1,
       "message": "That sounds implicit to me. And it\u0027s not documented anywhere. When someone refactor about it, it can easily cause a regression.",
       "parentUuid": "038d666f_13e2d95c",
+      "range": {
+        "startLine": 113,
+        "startChar": 17,
+        "endLine": 113,
+        "endChar": 30
+      },
+      "revId": "5202c5b5c8ad57b6fd1733cd0549082c15cc36ca",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f7f7cef1_98fd388f",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T07:53:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cceba515_f80071b4",
       "range": {
         "startLine": 113,
         "startChar": 17,

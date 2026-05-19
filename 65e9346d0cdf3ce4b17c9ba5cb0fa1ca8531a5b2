@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "10226dfb_50d2b4c1",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-19T08:44:02Z",
+      "side": 1,
+      "message": "I can handle it at the recipe side by setting two env vars, and delete the old one later. So, let\u0027s not keep them in the Siso codebase.",
+      "range": {
+        "startLine": 19,
+        "startChar": 0,
+        "endLine": 19,
+        "endChar": 57
+      },
+      "revId": "65e9346d0cdf3ce4b17c9ba5cb0fa1ca8531a5b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2e1ff683_907abdeb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-19T08:44:02Z",
+      "side": 1,
+      "message": "same here.",
+      "range": {
+        "startLine": 22,
+        "startChar": 0,
+        "endLine": 22,
+        "endChar": 53
+      },
+      "revId": "65e9346d0cdf3ce4b17c9ba5cb0fa1ca8531a5b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a8649119_89e5af27",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-19T08:44:02Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Spellchecker: \"optionaly\" is a possible misspelling of \"optionally\".\n\nTo bypass Spellchecker, ...\n\n\"optionaly\" is a possible misspelling of \"optionally\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER",
+      "range": {
+        "startLine": 49,
+        "startChar": 8,
+        "endLine": 49,
+        "endChar": 17
+      },
+      "revId": "65e9346d0cdf3ce4b17c9ba5cb0fa1ca8531a5b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

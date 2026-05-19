@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9a54a976_b36abcf7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-19T05:24:22Z",
+      "side": 1,
+      "message": "Are there still 4 flags? Can you list up all related flags and env vars?",
+      "revId": "5202c5b5c8ad57b6fd1733cd0549082c15cc36ca",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "46aac957_ddff0551",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-19T05:24:22Z",
+      "side": 1,
+      "message": "Does it make sense to switch on/off flags for exec and cas by arguments explicitly?\ne.g. RegisterFlags(..., casOnly)",
+      "range": {
+        "startLine": 113,
+        "startChar": 17,
+        "endLine": 113,
+        "endChar": 30
+      },
+      "revId": "5202c5b5c8ad57b6fd1733cd0549082c15cc36ca",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

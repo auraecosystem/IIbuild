@@ -7,4 +7,4 @@
 //
 //	go/cartfs
 //	sso://tbi-internal/artfs - source code
-package artfsutil
+package cartfsutil

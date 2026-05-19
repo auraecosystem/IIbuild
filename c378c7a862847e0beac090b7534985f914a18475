@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9c1775b2_c82606e5",
+        "filename": "kajiya/execution/model/action.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T06:18:47Z",
+      "side": 1,
+      "message": "any reason not using status.Errorf ?\nhttps://pkg.go.dev/google.golang.org/grpc/status",
+      "revId": "c378c7a862847e0beac090b7534985f914a18475",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0f16b1cc_bc88d565",
+        "filename": "kajiya/execution/service.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T06:18:47Z",
+      "side": 1,
+      "message": "any case we get status error here, as it doesn\u0027t call any grpc to the further backend?",
+      "revId": "c378c7a862847e0beac090b7534985f914a18475",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

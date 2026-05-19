@@ -22,6 +22,30 @@
       },
       "revId": "5c28497bf2a6e5b60945f8e8df24b0e5a6d32b83",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6faa16ec_e0c1261a",
+        "filename": "kajiya/main.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-19T06:52:42Z",
+      "side": 1,
+      "message": "I wasn\u0027t sure if the Go flags library automatically prints the default value, too, but just confirmed it:\n\n```\n$ kajiya -help\n[...]\n  -sandbox string\n        sandbox strategy to use (one of: files, overlayfs, nested-overlayfs, fuse) (default \"files\")\n[...]\n```\n\nI think that should be good enough, wdyt?",
+      "parentUuid": "c6995633_f05c8680",
+      "range": {
+        "startLine": 62,
+        "startChar": 76,
+        "endLine": 62,
+        "endChar": 150
+      },
+      "revId": "5c28497bf2a6e5b60945f8e8df24b0e5a6d32b83",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

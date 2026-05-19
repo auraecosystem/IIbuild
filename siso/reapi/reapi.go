@@ -122,8 +122,10 @@ func (o *Option) RegisterFlags(fs *flag.FlagSet, envs map[string]string) {
 		addr = "remotebuildexecution.googleapis.com:443"
 	}
 	fs.StringVar(&o.Address, o.Prefix+"_address", addr, "reapi address"+purpose)
-	cas_addr := envs["SISO_REAPI_CAS_ADDRESS"]
-	fs.StringVar(&o.CASAddress, o.Prefix+"_cas_address", cas_addr, "reapi cas address"+purpose+" (if empty, share conn with "+o.Prefix+"_address)")
+	if !strings.Contains(o.Prefix, "cas") {
+		casAddr := envs["SISO_REAPI_CAS_ADDRESS"]
+		fs.StringVar(&o.CASAddress, o.Prefix+"_cas_address", casAddr, "reapi cas address"+purpose+" (if empty, share conn with "+o.Prefix+"_address)")
+	}
 	instance, ok := envs["SISO_REAPI_INSTANCE"]
 	if !ok {
 		instance = "default_instance"

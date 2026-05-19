@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0590e802_23c20810",
+        "filename": "siso/build/ninjabuild/step_config_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 246,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-19T18:59:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "67399cba_10b6de64",
+      "revId": "4eec3c4285c58ce5d44a3b321ee4c1b3d4b3767b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4406de99_b12aae84",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-05-19T06:45:45Z",
       "side": 1,
       "message": "better to show it with t.Logf ?",
+      "revId": "4eec3c4285c58ce5d44a3b321ee4c1b3d4b3767b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "deb21ae4_4a93b22c",
+        "filename": "siso/build/ninjabuild/step_config_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 271,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-19T18:59:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4406de99_b12aae84",
       "revId": "4eec3c4285c58ce5d44a3b321ee4c1b3d4b3767b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "31b75e11_9343eb9b",
+        "filename": "siso/build/ninjabuild/step_config_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 293,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-19T18:59:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a9b2b303_e3cbb2f8",
+      "revId": "4eec3c4285c58ce5d44a3b321ee4c1b3d4b3767b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c2841a41_7e946fc6",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-05-19T06:45:45Z",
       "side": 1,
       "message": "better to show it with t.Logf ?",
+      "revId": "4eec3c4285c58ce5d44a3b321ee4c1b3d4b3767b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a565486d_4f5d8fb4",
+        "filename": "siso/build/ninjabuild/step_config_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 318,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-19T18:59:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c2841a41_7e946fc6",
       "revId": "4eec3c4285c58ce5d44a3b321ee4c1b3d4b3767b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

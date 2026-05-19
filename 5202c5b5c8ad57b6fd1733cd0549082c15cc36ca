@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f50cc7ba_48f51b20",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-19T07:17:20Z",
+      "side": 1,
+      "message": "Can you add them to the description + the corresponding env vars for them?",
+      "parentUuid": "2d6d2861_936cba97",
+      "revId": "5202c5b5c8ad57b6fd1733cd0549082c15cc36ca",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "46aac957_ddff0551",
         "filename": "siso/reapi/reapi.go",
         "patchSetId": 1
@@ -73,6 +91,30 @@
       "side": 1,
       "message": "I think prefix checking is fine to avoid flags like -cas_cas_address ....",
       "parentUuid": "46aac957_ddff0551",
+      "range": {
+        "startLine": 113,
+        "startChar": 17,
+        "endLine": 113,
+        "endChar": 30
+      },
+      "revId": "5202c5b5c8ad57b6fd1733cd0549082c15cc36ca",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cceba515_f80071b4",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 113,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-05-19T07:17:20Z",
+      "side": 1,
+      "message": "That sounds implicit to me. And it\u0027s not documented anywhere. When someone refactor about it, it can easily cause a regression.",
+      "parentUuid": "038d666f_13e2d95c",
       "range": {
         "startLine": 113,
         "startChar": 17,

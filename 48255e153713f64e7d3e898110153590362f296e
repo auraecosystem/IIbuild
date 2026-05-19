@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6bf375e7_529d555f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T06:39:47Z",
+      "side": 1,
+      "message": "not sure it\u0027s good when updating siso and config separately, as it\u0027s hard to update them atomically.\n\nthat\u0027s why siso saves decoded config in .siso_config, so we can check it is expected config.",
+      "revId": "48255e153713f64e7d3e898110153590362f296e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

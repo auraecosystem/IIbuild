@@ -602,7 +602,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 	stat := b.Stats()
 	if stat.Total == 0 {
 		clog.Infof(ctx, "nothing to build for %q", args)
-		ui.Default.PrintLines(ninjaNoWorkToDo)
+		fmt.Print(ninjaNoWorkToDo)
 		return nil
 	}
 
@@ -662,7 +662,7 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 		}
 		clog.Infof(ctx, "build %s %s: %v", time.Since(started), time.Since(b.start), err)
 		if stat.Skipped == stat.Total {
-			ui.Default.PrintLines(ninjaNoWorkToDo)
+			fmt.Print(ninjaNoWorkToDo)
 			return
 		}
 		fsstat := b.hashFS.OS.Stats()

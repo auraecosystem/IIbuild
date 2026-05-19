@@ -22,6 +22,30 @@
       },
       "revId": "1f4eba8728d5147824cab9fdc2b337e2523a7cdc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a7cb02f7_5b85efcd",
+        "filename": "siso/build/buildconfig/checkout.star",
+        "patchSetId": 9
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-19T06:14:10Z",
+      "side": 0,
+      "message": "Oh, thanks! I missed those...\n\nFixed!",
+      "parentUuid": "ebf05acf_60c3d689",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 5,
+        "endChar": 29
+      },
+      "revId": "1f4eba8728d5147824cab9fdc2b337e2523a7cdc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

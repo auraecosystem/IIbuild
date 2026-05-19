@@ -16,6 +16,24 @@
       "message": "better to fix builder.go to use fmt.Println(ninjaNoWorkToDo) ?",
       "revId": "306f50bc4997fe65a56f7c6b87a1c7091ae2632e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7f5fd5be_8d5b9dd6",
+        "filename": "siso/subcmd/ninja/quiet.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 1543417
+      },
+      "writtenOn": "2026-05-19T16:49:02Z",
+      "side": 1,
+      "message": "Done. Thanks :D)",
+      "parentUuid": "1d65f0f1_88d787b3",
+      "revId": "306f50bc4997fe65a56f7c6b87a1c7091ae2632e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

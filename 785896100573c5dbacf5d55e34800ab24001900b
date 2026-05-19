@@ -140,6 +140,24 @@
       "message": "there is 2 cases that no work to do.\n- \"ninja: no work to do\" - read build.ninja and checks all targets are clean\n- \"Everything is up-to-date\" - read .siso_fs_state and all files are clean.\n\nNo need to print to stdout here too?",
       "revId": "785896100573c5dbacf5d55e34800ab24001900b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f8d83bc5_745aca51",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 666,
+      "author": {
+        "id": 1543417
+      },
+      "writtenOn": "2026-05-19T16:49:02Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6370663f_bba10d4d",
+      "revId": "785896100573c5dbacf5d55e34800ab24001900b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

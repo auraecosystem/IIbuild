@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fcfe32cf_fa3bfd21",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-19T00:20:46Z",
+      "side": 1,
+      "message": "I believe that this is the only thing blocking us from turning on racing for local builds.",
+      "revId": "b4f3bc854f09a4cc99c436463c905cb4f9b3f69b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

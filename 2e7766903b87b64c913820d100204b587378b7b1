@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0625f3b9_2ff617a6",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T07:13:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a93e25cc_ad3865c4",
+      "range": {
+        "startLine": 10,
+        "startChar": 51,
+        "endLine": 10,
+        "endChar": 57
+      },
+      "revId": "2e7766903b87b64c913820d100204b587378b7b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "71ea1c88_4864562e",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-05-19T07:02:37Z",
       "side": 1,
       "message": "incompatible?",
+      "range": {
+        "startLine": 13,
+        "startChar": 41,
+        "endLine": 13,
+        "endChar": 52
+      },
+      "revId": "2e7766903b87b64c913820d100204b587378b7b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5d86d043_515f6098",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T07:13:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "71ea1c88_4864562e",
       "range": {
         "startLine": 13,
         "startChar": 41,
@@ -88,6 +136,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2c1cb2ae_361de3bb",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T07:13:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a3313b3d_df4d0ce4",
+      "range": {
+        "startLine": 88,
+        "startChar": 4,
+        "endLine": 88,
+        "endChar": 7
+      },
+      "revId": "2e7766903b87b64c913820d100204b587378b7b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "02deeaf4_6c052674",
@@ -101,6 +173,30 @@
       "writtenOn": "2026-05-19T07:02:37Z",
       "side": 1,
       "message": "Drop this space?",
+      "range": {
+        "startLine": 92,
+        "startChar": 7,
+        "endLine": 92,
+        "endChar": 8
+      },
+      "revId": "2e7766903b87b64c913820d100204b587378b7b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aa237bf8_af8f1090",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T07:13:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "02deeaf4_6c052674",
       "range": {
         "startLine": 92,
         "startChar": 7,
@@ -168,6 +264,30 @@
           ]
         }
       ],
+      "revId": "2e7766903b87b64c913820d100204b587378b7b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "386e182b_e54faa99",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T07:13:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "12a64425_7e7ea5d8",
+      "range": {
+        "startLine": 86,
+        "startChar": 0,
+        "endLine": 93,
+        "endChar": 52
+      },
       "revId": "2e7766903b87b64c913820d100204b587378b7b1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

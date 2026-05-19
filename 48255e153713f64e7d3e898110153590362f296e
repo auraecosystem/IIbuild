@@ -34,6 +34,24 @@
       "parentUuid": "6bf375e7_529d555f",
       "revId": "48255e153713f64e7d3e898110153590362f296e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "931f8569_f639f103",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-19T08:30:43Z",
+      "side": 1,
+      "message": "I\u0027m afraid it would make rollback unsafe or need more careful.\n\nhow about check main.star has `strict \u003d true` (i.e. after loaded, check globals[\"strict\"] ) and DisallowUnknownFields if strict?",
+      "parentUuid": "49c48033_c5360da4",
+      "revId": "48255e153713f64e7d3e898110153590362f296e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

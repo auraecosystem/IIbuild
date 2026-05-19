@@ -1,0 +1,175 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a93e25cc_ad3865c4",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-19T07:02:37Z",
+      "side": 1,
+      "message": "possible?",
+      "range": {
+        "startLine": 10,
+        "startChar": 51,
+        "endLine": 10,
+        "endChar": 57
+      },
+      "revId": "2e7766903b87b64c913820d100204b587378b7b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "71ea1c88_4864562e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-19T07:02:37Z",
+      "side": 1,
+      "message": "incompatible?",
+      "range": {
+        "startLine": 13,
+        "startChar": 41,
+        "endLine": 13,
+        "endChar": 52
+      },
+      "revId": "2e7766903b87b64c913820d100204b587378b7b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a3313b3d_df4d0ce4",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 88,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-19T07:02:37Z",
+      "side": 1,
+      "message": "kajiya API?",
+      "range": {
+        "startLine": 88,
+        "startChar": 4,
+        "endLine": 88,
+        "endChar": 7
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "5e24b338_96dd2a03",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "siso/docs/development.md",
+              "range": {
+                "startLine": 88,
+                "startChar": 0,
+                "endLine": 89,
+                "endChar": 0
+              },
+              "replacement": "    kajiya API is incompatible. In this case, add `No-WithoutGoWork` CL footer.\n"
+            }
+          ]
+        }
+      ],
+      "revId": "2e7766903b87b64c913820d100204b587378b7b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "02deeaf4_6c052674",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-19T07:02:37Z",
+      "side": 1,
+      "message": "Drop this space?",
+      "range": {
+        "startLine": 92,
+        "startChar": 7,
+        "endLine": 92,
+        "endChar": 8
+      },
+      "revId": "2e7766903b87b64c913820d100204b587378b7b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12a64425_7e7ea5d8",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-19T07:02:37Z",
+      "side": 1,
+      "message": "NIT: Capitalize the start of the bullet point.",
+      "range": {
+        "startLine": 86,
+        "startChar": 0,
+        "endLine": 93,
+        "endChar": 52
+      },
+      "fixSuggestions": [
+        {
+          "fixId": "86365f6c_85f3e726",
+          "description": "prompt_to_edit API",
+          "replacements": [
+            {
+              "path": "siso/docs/development.md",
+              "range": {
+                "startLine": 86,
+                "startChar": 0,
+                "endLine": 87,
+                "endChar": 0
+              },
+              "replacement": "1.  Create a CL for kajiya change and siso change.\n"
+            },
+            {
+              "path": "siso/docs/development.md",
+              "range": {
+                "startLine": 90,
+                "startChar": 0,
+                "endLine": 91,
+                "endChar": 0
+              },
+              "replacement": "    1. In siso, run `go get go.chromium.org/build/kajiya@latest` to update\n"
+            },
+            {
+              "path": "siso/docs/development.md",
+              "range": {
+                "startLine": 93,
+                "startChar": 0,
+                "endLine": 94,
+                "endChar": 0
+              },
+              "replacement": "    3.  Create a CL for `go.mod` and `go.sum` change.\n"
+            }
+          ]
+        }
+      ],
+      "revId": "2e7766903b87b64c913820d100204b587378b7b1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

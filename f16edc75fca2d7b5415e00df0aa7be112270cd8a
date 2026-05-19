@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "da4a155f_7b66c7cb",
+        "filename": "siso/docs/development.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-05-19T07:02:37Z",
+      "side": 0,
+      "message": "Better to keep this for second CL verification?",
+      "range": {
+        "startLine": 88,
+        "startChar": 49,
+        "endLine": 89,
+        "endChar": 30
+      },
+      "revId": "f16edc75fca2d7b5415e00df0aa7be112270cd8a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

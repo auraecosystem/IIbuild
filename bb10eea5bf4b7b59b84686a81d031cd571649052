@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "d76ac33d_d40d00e6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-20T04:59:04Z",
+      "side": 1,
+      "message": "what behavior do you want to test?",
+      "parentUuid": "fa3618d8_8445fba5",
+      "revId": "bb10eea5bf4b7b59b84686a81d031cd571649052",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ce73a55b_7501d3b3",
         "filename": "siso/subcmd/ninja/config.go",
         "patchSetId": 1
@@ -31,6 +49,30 @@
       "writtenOn": "2026-05-20T04:52:02Z",
       "side": 1,
       "message": "typo: cartfs?\n```suggestion\n\tflagSet.StringVar(\u0026c.cartfsEndpoint, \"cartfs_endpoint\", \"localhost:65001\", \"cartfs server endpoint\")\n```",
+      "range": {
+        "startLine": 260,
+        "startChar": 77,
+        "endLine": 260,
+        "endChar": 83
+      },
+      "revId": "bb10eea5bf4b7b59b84686a81d031cd571649052",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "08f1427e_1fcc724e",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 260,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-20T04:59:04Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ce73a55b_7501d3b3",
       "range": {
         "startLine": 260,
         "startChar": 77,

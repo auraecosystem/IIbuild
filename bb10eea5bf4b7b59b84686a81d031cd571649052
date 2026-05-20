@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fa3618d8_8445fba5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-20T04:52:02Z",
+      "side": 1,
+      "message": "I think this looks good. Do you have an idea how we could test this feature without needing a real CartFS server running and mounted?",
+      "revId": "bb10eea5bf4b7b59b84686a81d031cd571649052",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ce73a55b_7501d3b3",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 260,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-20T04:52:02Z",
+      "side": 1,
+      "message": "typo: cartfs?\n```suggestion\n\tflagSet.StringVar(\u0026c.cartfsEndpoint, \"cartfs_endpoint\", \"localhost:65001\", \"cartfs server endpoint\")\n```",
+      "range": {
+        "startLine": 260,
+        "startChar": 77,
+        "endLine": 260,
+        "endChar": 83
+      },
+      "revId": "bb10eea5bf4b7b59b84686a81d031cd571649052",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

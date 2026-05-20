@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9b0dc6af_0665ef14",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-20T23:24:09Z",
+      "side": 1,
+      "message": "This change adds exec_strategy remote_local_fallback to the racing implementation.\n\nSpecifically, if we are not running with `--strict_remote` and:\n- the remote contestant finishes first, and\n- failed\n\nThen we wait for the local action to finish and use that result.",
+      "revId": "d40fe895887284f0d911e32a2643fa3d3407ebc3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

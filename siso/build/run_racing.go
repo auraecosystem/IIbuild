@@ -7,6 +7,8 @@ package build
 import (
 	"context"
 	"errors"
+	"fmt"
+	"sync/atomic"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -14,6 +16,7 @@ import (
 
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
+	"go.chromium.org/build/siso/reapi/digest"
 )
 
 type raceResultType int
@@ -100,21 +103,19 @@ func (b *Builder) runRacing(ctx context.Context, step *Step) error {
 		ch <- raceResult{resultType: raceLocal, err: err}
 	}()
 
-	// Wait for the first non-canceled result.
-	winner := <-ch
-	if winner.resultType == raceCanceled {
-		// First result was a cancellation (e.g. couldn't acquire
-		// semaphore, or gRPC canceled from shared CAS upload).
-		// Wait for the second result instead.
-		winner = <-ch
-		// Both goroutines have now sent their results;
-		// defer raceCancel() handles cleanup.
-	} else {
-		// Cancel the loser.
-		raceCancel()
-		// Wait for the second goroutine to finish before returning,
-		// so we don't leak goroutines that hold semaphore slots.
-		<-ch
+	winner, err := coordinateRace(ctx, ch, raceCancel, b.strictRemote, b.maxFallbackAllowed, &b.numFallback,
+		func() digest.Digest { return step.cmd.ActionDigest() },
+		func(remoteErr error) error {
+			b.progressStepFallback(step)
+			step.metrics.Fallback = true
+			ar, _ := step.cmd.ActionResult()
+			step.cmd.SetRemoteFallbackResult(ar, remoteErr)
+			step.cmd.AuxiliaryOutputDigests = nil
+			return nil
+		},
+	)
+	if err != nil {
+		return err
 	}
 
 	switch winner.resultType {
@@ -140,7 +141,11 @@ func (b *Builder) runRacing(ctx context.Context, step *Step) error {
 		step.metrics.RacingWinner = "local"
 		step.metrics.IsRemote = false
 		step.metrics.IsLocal = true
-		clog.Infof(ctx, "racing: local won")
+		if step.metrics.Fallback {
+			clog.Infof(ctx, "racing: local fallback finished")
+		} else {
+			clog.Infof(ctx, "racing: local won")
+		}
 		if winner.err != nil {
 			return winner.err
 		}
@@ -180,4 +185,56 @@ func isContextCanceledErr(err error) bool {
 		return se.GRPCStatus().Code() == codes.Canceled
 	}
 	return false
+}
+
+func coordinateRace(
+	ctx context.Context,
+	ch <-chan raceResult,
+	raceCancel context.CancelFunc,
+	strictRemote bool,
+	maxFallbackAllowed int64,
+	numFallback *atomic.Int64,
+	actionDigest func() digest.Digest,
+	onFallback func(err error) error,
+) (raceResult, error) {
+	first := <-ch
+	if first.resultType == raceCanceled {
+		// First result was a cancellation (e.g. couldn't acquire
+		// semaphore, or gRPC canceled from shared CAS upload).
+		// Wait for the second result instead.
+		winner := <-ch
+		return winner, nil
+	}
+
+	if first.resultType == raceRemote && first.err != nil && !strictRemote {
+		// Remote failed, and strict remote is NOT enabled.
+		// Check if fallback is allowed.
+		if n := numFallback.Add(1); n >= maxFallbackAllowed {
+			clog.Warningf(ctx, "racing: remote failed but too many fallbacks: %v", first.err)
+			raceCancel()
+			<-ch
+			return raceResult{}, fmt.Errorf("remote-exec %w", TooManyFallbackError{
+				Action:    actionDigest(),
+				Fallbacks: n,
+				Limit:     maxFallbackAllowed,
+				Err:       first.err,
+			})
+		}
+		clog.Infof(ctx, "racing: remote failed: %v. fallback to local", first.err)
+		if err := onFallback(first.err); err != nil {
+			raceCancel()
+			<-ch
+			return raceResult{}, err
+		}
+		// Wait for local to finish.
+		second := <-ch
+		return second, nil
+	}
+
+	// Cancel the loser.
+	raceCancel()
+	// Wait for the second goroutine to finish before returning,
+	// so we don't leak goroutines that hold semaphore slots.
+	<-ch
+	return first, nil
 }

@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "44915d9d_d9299690",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-20T04:54:44Z",
+      "side": 1,
+      "message": "might not need to have two \\n? I think just one is ok now.",
+      "revId": "6ddce406584fb23f308eb3080f11f7ff4b3bc1b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0b27aed3_8526cbab",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 605,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-20T04:54:44Z",
+      "side": 1,
+      "message": "we might need \"\\r\" before ninjaNoWorkToDo?",
+      "revId": "6ddce406584fb23f308eb3080f11f7ff4b3bc1b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "137a07e5_6d743d86",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 665,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-20T04:54:44Z",
+      "side": 1,
+      "message": "ditto.",
+      "revId": "6ddce406584fb23f308eb3080f11f7ff4b3bc1b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

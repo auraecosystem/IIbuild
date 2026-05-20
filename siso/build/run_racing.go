@@ -7,6 +7,7 @@ package build
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -22,6 +23,7 @@ const (
 	raceRemote raceResultType = iota
 	raceLocal
 	raceCanceled
+	raceRemoteFallback
 )
 
 type raceResult struct {
@@ -87,6 +89,32 @@ func (b *Builder) runRacing(ctx context.Context, step *Step) error {
 			ch <- raceResult{resultType: raceCanceled, err: err}
 			return
 		}
+		if err != nil && !b.strictRemote {
+			if n := b.numFallback.Add(1); n >= b.maxFallbackAllowed {
+				clog.Warningf(ctx, "racing: remote failed but too many fallbacks: %v", err)
+				ch <- raceResult{
+					resultType: raceRemote,
+					err: fmt.Errorf("remote-exec %w", TooManyFallbackError{
+						Action:    step.cmd.ActionDigest(),
+						Fallbacks: n,
+						Limit:     b.maxFallbackAllowed,
+						Err:       err,
+					}),
+				}
+				return
+			}
+			clog.Infof(ctx, "racing: remote failed: %v. fallback to local", err)
+			b.progressStepFallback(step)
+			step.metrics.Fallback = true
+			res := cmdOutput(ctx, cmdOutputResultFALLBACK, step.cmd, b.reapiclient.Instance(), step.def.Binding("command"), step.def.RuleName(), err)
+			b.logOutput(res, false)
+			ar, _ := step.cmd.ActionResult()
+			step.cmd.SetRemoteFallbackResult(ar, err)
+			step.cmd.AuxiliaryOutputDigests = nil
+
+			ch <- raceResult{resultType: raceRemoteFallback, err: err}
+			return
+		}
 		ch <- raceResult{resultType: raceRemote, err: err}
 	}()
 
@@ -101,20 +129,29 @@ func (b *Builder) runRacing(ctx context.Context, step *Step) error {
 	}()
 
 	// Wait for the first non-canceled result.
-	winner := <-ch
-	if winner.resultType == raceCanceled {
+	first := <-ch
+
+	// Determine the winner.
+	var winner raceResult
+	switch first.resultType {
+	case raceCanceled:
 		// First result was a cancellation (e.g. couldn't acquire
 		// semaphore, or gRPC canceled from shared CAS upload).
 		// Wait for the second result instead.
 		winner = <-ch
 		// Both goroutines have now sent their results;
 		// defer raceCancel() handles cleanup.
-	} else {
+	case raceRemoteFallback:
+		// Remote failed, and we are falling back to local.
+		// Do not cancel local, wait for it to finish.
+		winner = <-ch
+	default:
 		// Cancel the loser.
 		raceCancel()
 		// Wait for the second goroutine to finish before returning,
 		// so we don't leak goroutines that hold semaphore slots.
 		<-ch
+		winner = first
 	}
 
 	switch winner.resultType {
@@ -140,7 +177,11 @@ func (b *Builder) runRacing(ctx context.Context, step *Step) error {
 		step.metrics.RacingWinner = "local"
 		step.metrics.IsRemote = false
 		step.metrics.IsLocal = true
-		clog.Infof(ctx, "racing: local won")
+		if step.metrics.Fallback {
+			clog.Infof(ctx, "racing: local fallback finished")
+		} else {
+			clog.Infof(ctx, "racing: local won")
+		}
 		if winner.err != nil {
 			return winner.err
 		}

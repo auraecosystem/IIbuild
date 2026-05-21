@@ -38,6 +38,7 @@ import (
 	"go.chromium.org/build/siso/o11y/monitoring"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi/digest"
+	_ "go.chromium.org/build/siso/reapi/lb/skipfull" // registers "skip_full_rr" LB policy
 	"go.chromium.org/build/siso/reapi/retry"
 	"go.chromium.org/build/siso/version"
 )
@@ -290,7 +291,7 @@ type Client struct {
 // https://github.com/bazelbuild/bazel/blob/7.1.1/src/main/java/com/google/devtools/build/lib/remote/RemoteRetrier.java#L47
 var serviceConfig = `
 {
-	"loadBalancingConfig": [{"round_robin":{}}],
+	"loadBalancingConfig": [{"skip_full_rr":{}}],
 	"methodConfig": [
 	  {
 		"name": [

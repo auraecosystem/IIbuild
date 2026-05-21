@@ -16,6 +16,23 @@
       "message": "Without this change, `lunch cheetah-trunk_staging-userdebug; SOONG_SISO_RACING\u003dtrue m droid` fails, due to missing inputs on the remote.\n\nWith this change, if we look at the timings for `lunch cheetah-trunk_staging-userdebug; m droid`:\n- `SOONG_SISO_RACING\u003dfalse` took 2736 seconds (45m36s)\n- `SOONG_SISO_RACING\u003dtrue` took 1463 seconds (24m24s)\n\nThis represents a 44% speed up.",
       "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "86ed7151_551b10bb",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-21T04:23:49Z",
+      "side": 1,
+      "message": "why not local fallback handling here?",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -20,6 +20,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4920ae81_70940ed9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-21T07:35:07Z",
+      "side": 1,
+      "message": "Mhm.. I liked that the original runRacing function was readable from top to bottom. I\u0027m not a fan of the `coordinateRace` function with so many parameters, and that the fallback conditions are different between racing and pure remote execution.\n\nCould you try the following?\n\n1) In run_remote.go, lines 95 to 162 [1] (excluding the `errors.Is(err, errRemoteExecDisabled)` case) contain the existing logic that determines \"should this be allowed to fallback to local execution?\". If we extract this into a `remoteErrAllowsFallback(ctx context.Context, step *Step, err error) (bool, string, error)` above the `runRemote` function in run_remote.go, then we can call that logic from `runRemote` which cleans it up as a nice side-effect, and also call it from `runRacing`.\n\n2) In `runRacing`, all I think we then probably have to do is turn the `if winner.resultType \u003d\u003d raceCanceled { ... } else { ... }` into a switch with `case winner.resultType \u003d\u003d raceCanceled` for the existing first case, `default` for the existing `else` branch, and an additional case in the middle: `case winner.resultType \u003d\u003d raceRemote \u0026\u0026 winner.err !\u003d nil`.\n\nThat handles the case when a remotely executed action finished early, but with a failure. Then we check:\n\n- What does our extracted helper in run_remote.go say to the `winner.err` error: Can we do local fallback? If not, this is a hard error, cancel local execution and bail out.\n- If we increment the `numFallback` atomic int, are we now over the `maxFallbackAllowed` limit? If yes, hard error, cancel and return a `TooManyFallbackError`.\n- Wait for the local execution to finish. Check if it was canceled - if yes, the user probably canceled the build. Return the original remote error, because that\u0027s more interesting.\n- If we get to this point, local execution succeeded, so we just need to wire up a few things, following the existing logic from remote_run.go lines 171 to 179 [2].\n\n[1] https://source.chromium.org/chromium/build/+/main:siso/build/run_remote.go;l\u003d95-162;drc\u003d0c4754add8e65548d413d47c39e640069f1fc5ee\n\n[2] https://source.chromium.org/chromium/build/+/main:siso/build/run_remote.go;l\u003d171-179;drc\u003d0c4754add8e65548d413d47c39e640069f1fc5ee",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "86ed7151_551b10bb",
         "filename": "siso/build/run_racing.go",
         "patchSetId": 2

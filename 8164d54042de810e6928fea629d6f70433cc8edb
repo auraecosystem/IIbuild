@@ -69,6 +69,24 @@
       "parentUuid": "9f755f5c_70a24f14",
       "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f1b4f58a_d7527a31",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-21T05:22:47Z",
+      "side": 1,
+      "message": "\u003e limiting parallelism are controlled in execRemoteRun or execLocal?\n\nThe two steps (`step` and it\u0027s clone `stepLocal`) are both queued independently, subject to their respective parallelism.\n\n\u003e fallback is needed after execRemoteRun, and not after execLocal?\n\nThe only case that Android cares about is when the remote execution fails. The two cases I know of are:\n\n1. Toolchain does not support the flags (I believe it is pantherlake that the RBE clang thinks is an invalid Intel architecture.  The answer from the reclient team is \"switch to Siso\u0027s native REAPI, we\u0027re not updating the rewrapper code\".)\n2. We didn\u0027t run clang scandeps, and therefore missed some dependencies.  In order to make the transition to Siso not block on declaring those dependencies, we depend on fallback to local to save us.\n\nPhrased simply, the \"remote_local_fallback\" strategy exists, but \"local_remote_fallback\" doesn\u0027t.  This change makes Racing behave like \"remote_local_fallback\", except that it just queues both and lets the fastest one win.\n\n\u003e and better to share fallback handling in runRemote?\n\nThe fallback code in runRemote would run the local action a *second* time (using `step`), while it may already be running locally (using `stepLocal`).\n\n\u003e coordinateRace seems more complicated.\n\nIt\u0027s definitely different, and racing is inherently more complicated than \"remote_local_fallback\", because it is asynchronous.  On the other hand, the logic in coordinateRace is very straightforward here:\n\n- collect the first of the two racing steps to finish.\n- If the winner was actually canceled, then the actual winner is the other one.\n- If remote won, but it had an error (and we are not doing `--strict_remote`), then log the fallback, and the actual winner is the local (other) run.\n- Otherwise, cancel the (presumably still running) step.",
+      "parentUuid": "db8bac05_f99e1f97",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

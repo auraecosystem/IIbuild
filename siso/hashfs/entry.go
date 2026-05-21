@@ -197,6 +197,7 @@ func (e *entry) compute(ctx context.Context, fname string) error {
 	ch := make(chan result, 1)
 	go func() {
 		data, err := localDigest(ctx, e.src, fname)
+		clog.Infof(ctx, "localDigest %s: %v", fname, err)
 		ch <- result{data, err}
 	}()
 

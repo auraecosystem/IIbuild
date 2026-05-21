@@ -51,6 +51,24 @@
       "parentUuid": "86ed7151_551b10bb",
       "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "db8bac05_f99e1f97",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-21T05:06:17Z",
+      "side": 1,
+      "message": "limiting parallelism are controlled in execRemoteRun or execLocal?\nand fallback is needed after execRemoteRun, and not after execLocal?\n\ncoordinateRace seems more complicated.\n\nand better to share fallback handling in runRemote?",
+      "parentUuid": "9f755f5c_70a24f14",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

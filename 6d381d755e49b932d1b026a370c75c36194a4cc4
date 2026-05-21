@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a9f2ab14_a03086b8",
+        "filename": "siso/subcmd/man/man_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 4832204
+      },
+      "writtenOn": "2026-05-21T14:01:56Z",
+      "side": 1,
+      "message": "When testing this:\n\nthe want string here has \"Siso is a Ninja-compatible...\" but writeMan outputs \"Ninja-compatible...\" (without the \"Siso is a\" prefix).\n\n```\ncd siso\ngo test ./subcmd/man/  \n--- FAIL: TestGenerateMan (0.00s)\n    man_test.go:109: GenerateMan diff -want +got:\n          strings.Join({\n                \".TH SISO 1 \\\"\\\" \\\"Siso Manual\\\"\\n.SH NAME\\nsiso \\\\-\",\n        -       \" Siso is a\",\n                \" Ninja-compatible build system optimized for remote execution.\\n.\",\n                \"SH SYNOPSIS\\n.B siso\\n[\\\\fIglobal flags\\\\fR]\\n.I command\\n[\\\\fIargument\",\n                ... // 968 identical bytes\n          }, \"\")\nFAIL\nFAIL    go.chromium.org/build/siso/subcmd/man   0.019s\nFAIL\n```",
+      "revId": "6d381d755e49b932d1b026a370c75c36194a4cc4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ae5a455_b1a4194c",
+        "filename": "siso/subcmd/man/man_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 105,
+      "author": {
+        "id": 4832204
+      },
+      "writtenOn": "2026-05-21T14:01:56Z",
+      "side": 1,
+      "message": "LGTM, this is great! Minor suggestion: consider adding SEE ALSO and AUTHOR sections at the end, conventional for man pages. Feel free to add it as it is, as it is minor improvement.\n\nSomething like:\n                                                                                                                                            \n.SH SEE ALSO  \n.BR ninja (1)\n                                                                                                                                            \n.SH AUTHOR\nThe Chromium Authors",
+      "revId": "6d381d755e49b932d1b026a370c75c36194a4cc4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -13,8 +13,8 @@ import (
 	"path/filepath"
 	"time"
 
-	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	log "github.com/golang/glog"
+	rpb "go.chromium.org/build/remote-apis/remote/execution/v2"
 	"go.starlark.net/starlark"
 	"go.starlark.net/starlarkstruct"
 

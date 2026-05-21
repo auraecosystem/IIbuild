@@ -14,8 +14,8 @@ import (
 	"sync"
 	"testing"
 
-	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"github.com/klauspost/compress/zstd"
+	rpb "go.chromium.org/build/remote-apis/remote/execution/v2"
 	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/siso/reapi/digest"

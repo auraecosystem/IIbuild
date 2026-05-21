@@ -8,9 +8,9 @@ import (
 	"path/filepath"
 	"testing"
 
-	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	"github.com/golang/glog"
 	"github.com/google/go-cmp/cmp"
+	rpb "go.chromium.org/build/remote-apis/remote/execution/v2"
 	"google.golang.org/protobuf/testing/protocmp"
 
 	"go.chromium.org/build/siso/reapi/digest"

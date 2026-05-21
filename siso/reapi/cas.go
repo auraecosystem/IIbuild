@@ -22,10 +22,10 @@ import (
 	"sync"
 	"time"
 
-	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	log "github.com/golang/glog"
 	"github.com/google/uuid"
 	"github.com/klauspost/compress/zstd"
+	rpb "go.chromium.org/build/remote-apis/remote/execution/v2"
 	"golang.org/x/sync/errgroup"
 	xsemaphore "golang.org/x/sync/semaphore"
 	bpb "google.golang.org/genproto/googleapis/bytestream"

@@ -9,8 +9,8 @@ import (
 	"context"
 	"log/slog"
 
-	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
 	semverpb "github.com/bazelbuild/remote-apis/build/bazel/semver"
+	repb "go.chromium.org/build/remote-apis/remote/execution/v2"
 	"google.golang.org/grpc"
 
 	"go.chromium.org/build/kajiya/server"

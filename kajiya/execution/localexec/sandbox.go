@@ -12,7 +12,7 @@ import (
 	"os"
 	"path/filepath"
 
-	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
+	repb "go.chromium.org/build/remote-apis/remote/execution/v2"
 	errpb "google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/protobuf/proto"
 

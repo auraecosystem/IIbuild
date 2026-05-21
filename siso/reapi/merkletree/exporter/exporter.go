@@ -14,7 +14,7 @@ import (
 	"path/filepath"
 	"runtime"
 
-	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
+	rpb "go.chromium.org/build/remote-apis/remote/execution/v2"
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
 

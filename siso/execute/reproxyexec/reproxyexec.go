@@ -21,7 +21,7 @@ import (
 	cpb "github.com/bazelbuild/remote-apis-sdks/go/api/command"
 	"github.com/bazelbuild/remote-apis-sdks/go/pkg/command"
 	"github.com/bazelbuild/remote-apis-sdks/go/pkg/retry"
-	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
+	rpb "go.chromium.org/build/remote-apis/remote/execution/v2"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"

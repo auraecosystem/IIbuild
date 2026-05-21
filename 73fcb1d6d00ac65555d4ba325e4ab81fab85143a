@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fa26f0fe_6c06b7df",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-21T02:30:00Z",
+      "side": 1,
+      "message": "Because `DialOptions` installs this handler for every REAPI RPC, ignoring `RPCTagInfo.FullMethodName` here means `recordStages` emits timings for CAS, ActionCache, Execute, and ByteStream.Write calls into the `bytestream.read.*` histograms whenever they receive a payload. Under normal builds, those non-read RPCs will pollute TTFB and `body_download` data.\n\nCould we store the method in `rpcState` and call `recordStages` only for `/google.bytestream.ByteStream/Read`? We could still count active streams for others, if we want to.",
+      "range": {
+        "startLine": 106,
+        "startChar": 0,
+        "endLine": 108,
+        "endChar": 1
+      },
+      "revId": "73fcb1d6d00ac65555d4ba325e4ab81fab85143a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "927f46e8_fa005f94",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-21T02:30:00Z",
+      "side": 1,
+      "message": "When cloud monitoring is initialized with version/custom labels, this helper records the new ByteStream histograms without `staticMetricLabels`, unlike the existing action/build exporters.\n\nThe resulting series then lack `siso_version`, `os_family`, and caller-supplied labels, so dashboards or filters that assume those labels on all metrics will miss these points.\n\nCould we pass `metric.WithAttributes(staticMetricLabels...)` on the records and on the new gauge observations?",
+      "range": {
+        "startLine": 170,
+        "startChar": 1,
+        "endLine": 170,
+        "endChar": 31
+      },
+      "revId": "73fcb1d6d00ac65555d4ba325e4ab81fab85143a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

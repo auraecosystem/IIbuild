@@ -9,7 +9,7 @@ import (
 	"fmt"
 	"io"
 
-	rpb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
+	rpb "go.chromium.org/build/remote-apis/remote/execution/v2"
 	bpb "google.golang.org/genproto/googleapis/bytestream"
 
 	"go.chromium.org/build/siso/o11y/clog"

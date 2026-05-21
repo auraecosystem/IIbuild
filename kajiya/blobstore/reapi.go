@@ -7,7 +7,7 @@ package blobstore
 import (
 	"fmt"
 
-	repb "github.com/bazelbuild/remote-apis/build/bazel/remote/execution/v2"
+	repb "go.chromium.org/build/remote-apis/remote/execution/v2"
 	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/kajiya/digest"

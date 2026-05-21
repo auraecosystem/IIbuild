@@ -34,6 +34,24 @@
       "parentUuid": "53516205_b6a3c411",
       "revId": "331fc26838a4a6a04796269a49ee935e1104e052",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2cc395c6_b5483b3b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-21T06:19:40Z",
+      "side": 1,
+      "message": "Thanks for the context - sorry for missing the OP, that gave me a better understanding of what\u0027s going on as well.\n\nLooking into automatic generation I see a ninja manpage generated with https://www.gnu.org/software/help2man/, and as for what exists in the Go space seems like https://github.com/muesli/mango is used by charmbracelet stuff e.g. https://github.com/charmbracelet/glow/blob/53788271b387c23b20b0db69fea2fd552593623b/man_cmd.go and https://github.com/charmbracelet/gum/blob/52589883138950bf9132b1227d0ab16ba4fd989f/man/command.go\n\nBut a DIY approach seems like not overly complex either, especially since `muesli/mango` doesn\u0027t have an adapter for `google/subcommands`. I just uploaded https://crrev.com/c/7867164, would love your review on that.",
+      "parentUuid": "475be0ef_b714aa41",
+      "revId": "331fc26838a4a6a04796269a49ee935e1104e052",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

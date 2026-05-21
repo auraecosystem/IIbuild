@@ -228,6 +228,12 @@ type measuringReader struct {
 	ops   int64
 	bytes int64
 	dur   time.Duration
+
+	// firstByteFired closes on the first Read that returns n > 0.
+	// Used by the pre-first-byte watchdog in WriteDigestData to stand
+	// down once data has started flowing.
+	firstByteFired chan struct{}
+	firstByteOnce  sync.Once
 }
 
 func (r *measuringReader) Read(buf []byte) (int, error) {
@@ -238,6 +244,9 @@ func (r *measuringReader) Read(buf []byte) (int, error) {
 	r.ops++
 	r.bytes += int64(n)
 	r.dur += time.Since(start)
+	if n > 0 && r.firstByteFired != nil {
+		r.firstByteOnce.Do(func() { close(r.firstByteFired) })
+	}
 	return n, err
 }
 
@@ -295,14 +304,43 @@ func (w *measuringWriter) bytesPerSec() float64 {
 	return float64(w.bytes) / w.dur.Seconds()
 }
 
+// FirstByteTimeout is the per-call budget for the first response byte
+// to arrive on a ByteStream Read. Pre-first-byte stalls are by far the
+// dominant pathology under stream-cap saturation: a cancelled, freshly
+// reopened read almost always lands on a different subconn / backend
+// mapping and completes promptly, so we want to cancel them quickly
+// while leaving mid-stream stalls under the longer existing watchdog.
+// Set to 0 to disable.
+var FirstByteTimeout = 5 * time.Second
+
 // WriteDigestData writes digest source into the named file.
 func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.Source, perm fs.FileMode, timeout time.Duration) error {
 	started := time.Now()
 	var n int64
 	var rd measuringReader
+	rd.firstByteFired = make(chan struct{})
 	var wr measuringWriter
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(context.Canceled)
+
+	// Pre-first-byte watchdog. Fires only if the first non-empty
+	// Read has not arrived by FirstByteTimeout; the existing "no ops
+	// in timeout" watchdog below covers mid-stream stalls. We snapshot
+	// the package-level FirstByteTimeout here so concurrent writers
+	// (e.g. tests) cannot race the goroutine's read.
+	if fbt := FirstByteTimeout; fbt > 0 {
+		go func() {
+			select {
+			case <-rd.firstByteFired:
+				return
+			case <-ctx.Done():
+				return
+			case <-time.After(fbt):
+				cancel(status.Errorf(codes.Aborted, "no first byte in %s: %s", fbt, time.Since(started)))
+			}
+		}()
+	}
+
 	go func() {
 		// watchdog for reader.
 		// if no operations in timeout, abort the operations.

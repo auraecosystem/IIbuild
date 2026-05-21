@@ -133,6 +133,10 @@ type StepMetric struct {
 	// this includes the time to process the hit.
 	CacheTime IntervalMetric `json:"cache,omitempty"`
 
+	TwoPhaseCachingKey string `json:"two_phase_caching_key,omitempty"`
+	// Number of actions checked for two phase caching.
+	TwoPhaseCachingActions int `json:"two_phase_caching_actions,omitempty"`
+
 	// RunTime is the total duration of the action execution, including
 	// overhead such as uploading / downloading files. Semaphore waiting time
 	// (namely execution semaphores like localSema, remoteSema, rewrapSema, etc)

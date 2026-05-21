@@ -265,14 +265,14 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 		if !ok {
 			v, loaded := d.m.LoadOrStore(fname, e)
 			if !loaded {
-				if log.V(8) {
+				if log.V(1) {
 					// lv is to reduce the number of memory allocations when variables are escaping to heap.
 					lv := struct {
 						origFname string
 						d         *directory
 						fname     string
 					}{pe.origFname, d, fname}
-					clog.Infof(ctx, "store %s -> %p %s", lv.origFname, lv.d, lv.fname)
+					clog.Infof(ctx, "store %s -> %p %s: %v", lv.origFname, lv.d, lv.fname, e.err)
 				}
 				return e, "", nil
 			}
@@ -430,7 +430,7 @@ func storeNextDir(ctx context.Context, d *directory, pe pathElements, elem strin
 			return subdir, target, false
 		}
 		deleted := d.m.CompareAndDelete(elem, dent)
-		if log.V(9) {
+		if log.V(1) {
 			// lv is to reduce the number of memory allocations when variables are escaping to heap.
 			lv := struct {
 				origFname, elem string
@@ -482,6 +482,9 @@ func storeNextDir(ctx context.Context, d *directory, pe pathElements, elem strin
 	if !notExistEntry {
 		err = nil
 	}
+	if log.V(1) {
+		clog.Infof(ctx, "store next dir %q %q: %v", pe.origFname, elem, err)
+	}
 	lready := make(chan bool, 1)
 	lready <- true
 	newDent := &entry{
@@ -524,7 +527,7 @@ func storeNextDir(ctx context.Context, d *directory, pe pathElements, elem strin
 		target = dent.target
 	}
 	subdir := dent.getDir()
-	if log.V(9) {
+	if log.V(1) {
 		// lv is to reduce the number of memory allocations when variables are escaping to heap.
 		lv := struct {
 			origFname, elem string
@@ -552,4 +555,5 @@ func (d *directory) delete(ctx context.Context, fname string) {
 	}
 	name := filepath.Base(fname)
 	dir.m.Delete(name)
+	clog.Infof(ctx, "delete %q", fname)
 }

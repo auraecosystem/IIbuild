@@ -33,6 +33,24 @@
       "message": "why not local fallback handling here?",
       "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f755f5c_70a24f14",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-21T04:59:23Z",
+      "side": 1,
+      "message": "Because both the remote and the local versions of the step are scheduled in parallel, but waiting for tokens in their pool, it felt cleaner to limit the parallelism to \"run this step [remote or local]\", and handle determining the winner/loser in the parent thread where we don\u0027t have to worry as much about mutual exclusion.\n\nThat is, the go func in lines 83-94 *only* uses (the remote) `step`, and the go func in lines 97-104 *only* uses `localStep`.  Separating `coordinateRace` into it\u0027s own explicit function helps make the logic about \"when do we fallback?\" a bit more clear.",
+      "parentUuid": "86ed7151_551b10bb",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

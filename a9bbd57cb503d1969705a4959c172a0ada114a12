@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8c0e3aba_86d97016",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 342,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-21T02:21:19Z",
+      "side": 1,
+      "message": "When a source\u0027s `Open` performs reads before returning, this timer can cancel work that has already received data.\n\nFor example: `GetReader` downloads small blobs via `BatchReadBlobs` inside `Open`, and compressed `ByteStream` reads consume a zstd probe in `newDecoder`; if those reads make progress but take over 5s before `Open` returns, this reports `Aborted` as a pre-first-byte stall and retries/fails downloads the existing longer timeout would have allowed.\n\nMaybe we can start the watchdog after `Open` returns, or plumb the first-byte signal into sources that read during `Open`?",
+      "range": {
+        "startLine": 331,
+        "startChar": 0,
+        "endLine": 342,
+        "endChar": 2
+      },
+      "revId": "a9bbd57cb503d1969705a4959c172a0ada114a12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

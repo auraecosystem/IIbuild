@@ -626,8 +626,16 @@ func (e *entry) flushWrite(ctx context.Context, fname string, osfs *osfs.OSFS, s
 	tmpname := filepath.Join(filepath.Dir(fname), "."+filepath.Base(fname)+".siso_tmp")
 	ctx, cancel := digest.ContextWithTimeout(ctx, e.d)
 	defer cancel()
+	// Cancel only attempt 0; retry attempts let the no-ops watchdog
+	// handle persistent slowness, avoiding cancel-retry thrash.
+	attempt := 0
 	err := retry.Do(ctx, func() error {
-		return osfs.WriteDigestData(ctx, tmpname, e.src, e.mode, timeout)
+		callCtx := ctx
+		if attempt > 0 {
+			callCtx = osfs.WithFirstByteTimeout(ctx, 0)
+		}
+		attempt++
+		return osfs.WriteDigestData(callCtx, tmpname, e.src, e.mode, timeout)
 	})
 	if err != nil {
 		return fmt.Errorf("flush tmp %s size=%d %s: %w", tmpname, d.SizeBytes, time.Since(started), err)

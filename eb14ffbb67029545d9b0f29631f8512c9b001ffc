@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dcf9db69_410861a0",
+        "filename": "siso/reapi/lb/skipfull/skipfull.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-21T02:22:36Z",
+      "side": 1,
+      "message": "When many RPCs call `Pick` concurrently, the earlier `Load() \u003c cap` filter is only a stale observation and the slot is not reserved until this `Add(1)`.\n\nIf one subconn has a little headroom while others are capped, all concurrent pickers can include that same subconn and then increment it far past `Cap`, putting the excess RPCs back into gRPC\u0027s HTTP/2 stream-wait queue - the exact amplification this policy is meant to avoid.\n\nMaybe we could use an atomic compare-and-swap reservation as part of selection, with rollback if the pick cannot be used?",
+      "range": {
+        "startLine": 124,
+        "startChar": 0,
+        "endLine": 125,
+        "endChar": 22
+      },
+      "revId": "eb14ffbb67029545d9b0f29631f8512c9b001ffc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

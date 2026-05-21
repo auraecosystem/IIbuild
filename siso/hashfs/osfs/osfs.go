@@ -25,6 +25,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/iometrics"
 	"go.chromium.org/build/siso/reapi/digest"
+	"go.chromium.org/build/siso/reapi/firstbyte"
 	"go.chromium.org/build/siso/sync/semaphore"
 )
 
@@ -295,14 +296,42 @@ func (w *measuringWriter) bytesPerSec() float64 {
 	return float64(w.bytes) / w.dur.Seconds()
 }
 
+// FirstByteTimeout is the per-call budget for the first wire-level
+// byte on the source's underlying gRPC RPC. Cancel + retry on
+// overshoot; mid-stream stalls stay under the longer no-ops watchdog.
+// Set to 0 to disable.
+var FirstByteTimeout = 5 * time.Second
+
 // WriteDigestData writes digest source into the named file.
 func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.Source, perm fs.FileMode, timeout time.Duration) error {
 	started := time.Now()
 	var n int64
 	var rd measuringReader
 	var wr measuringWriter
+	// fbSig.Fired() closes on the gRPC InPayload event (true
+	// wire-level first byte), so reads done inside Open() -- e.g.
+	// newDecoder's zstd probe -- don't affect the watchdog. Non-gRPC
+	// sources (local file, in-memory bytes) never fire but also never
+	// stall long enough to matter.
+	ctx, fbSig := firstbyte.WithSignal(ctx)
 	ctx, cancel := context.WithCancelCause(ctx)
 	defer cancel(context.Canceled)
+
+	// Snapshot FirstByteTimeout so concurrent test writers can't race
+	// the goroutine.
+	if fbt := FirstByteTimeout; fbt > 0 {
+		go func() {
+			select {
+			case <-fbSig.Fired():
+				return
+			case <-ctx.Done():
+				return
+			case <-time.After(fbt):
+				cancel(status.Errorf(codes.Aborted, "no first byte in %s: %s", fbt, time.Since(started)))
+			}
+		}()
+	}
+
 	go func() {
 		// watchdog for reader.
 		// if no operations in timeout, abort the operations.

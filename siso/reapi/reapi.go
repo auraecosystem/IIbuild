@@ -25,11 +25,13 @@ import (
 	"google.golang.org/api/option"
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/encoding/gzip"
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/metadata"
+	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
 	"go.chromium.org/build/siso/auth/cred"
@@ -617,12 +619,37 @@ func (c *Client) Proto(ctx context.Context, d digest.Digest, p proto.Message) er
 	return proto.Unmarshal(b, p)
 }
 
+// GetActionResultTimeout caps a single GetActionResult attempt.
+// Picked at the observed p95 of OK responses (~1.2s on chrome
+// cache-warm); past p95 is pathological, cancel-and-retry on a
+// fresh stream beats waiting toward the 10s service-config deadline.
+// Applied to attempt 0 only; retries run to the natural 10s deadline.
+// Set to 0 to disable.
+var GetActionResultTimeout = 1200 * time.Millisecond
+
 // GetActionResult gets the action result by the digest.
 func (c *Client) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.ActionResult, error) {
 	client := rpb.NewActionCacheClient(c.casConn)
-	result, err := client.GetActionResult(ctx, &rpb.GetActionResultRequest{
-		InstanceName: c.opt.Instance,
-		ActionDigest: d.Proto(),
+	var result *rpb.ActionResult
+	attempt := 0
+	err := retry.Do(ctx, func() error {
+		callCtx := ctx
+		if attempt == 0 && GetActionResultTimeout > 0 {
+			var cancel context.CancelFunc
+			callCtx, cancel = context.WithTimeoutCause(ctx, GetActionResultTimeout,
+				status.Error(codes.Aborted, "GetActionResult first-byte timeout"))
+			defer cancel()
+		}
+		attempt++
+		var err error
+		result, err = client.GetActionResult(callCtx, &rpb.GetActionResultRequest{
+			InstanceName: c.opt.Instance,
+			ActionDigest: d.Proto(),
+		})
+		if callCtx != ctx && callCtx.Err() != nil {
+			err = context.Cause(callCtx)
+		}
+		return err
 	})
 	c.m.OpsDone(err)
 	return result, err

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e39f11a9_f1a80c0d",
+        "filename": "kajiya/execution/localexec/recorder.go",
+        "patchSetId": 24
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-22T02:36:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cf72abfb_7588ef09",
+      "range": {
+        "startLine": 1,
+        "startChar": 13,
+        "endLine": 1,
+        "endChar": 17
+      },
+      "revId": "94ac26f2ac1db1b4e2559c965f2f0cb524f3c195",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8c986cbe_d9f31902",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4bf21ff5_13078716",
+        "filename": "kajiya/execution/localexec/recorder.go",
+        "patchSetId": 24
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-22T02:36:49Z",
+      "side": 1,
+      "message": "Thanks for the suggestion! I checked, and I think it\u0027s actually the opposite - mostly writes, rarely reads.\n\nThe `mu` mutex is locked in two places:\n- `Record()` always takes a write lock (it mutates the map on every FUSE open). It\u0027s called many times per action - once per file access (via `Lookup` and `Open`).\n- `ObservedInputs()` only reads, but it\u0027s called once at the end of the action.\n\nI ran a few micro-benchmarks with mixed read/write workloads and could measure differences between RWMutex, a plain mutex, sharded mutex, and sync.Map. But it wasn\u0027t really obvious which one is the winner in practice:\n\nFirst-store ns/store (median of 8×1s; workers \u003d GOMAXPROCS):\n\n```\nimpl     paths    cpu\u003d1   cpu\u003d4   cpu\u003d16\nMutex     1000    58.6    57.5    91.6\nMutex    10000    51.4    58.6    74.2\nMutex   100000    60.6    69.3   136.9\nSharded   1000    71.3    77.9   119.3\nSharded  10000    63.9    75.9   100.7\nSharded 100000    68.1    74.2    80.1\nSyncMap   1000    79.8    71.7    90.6\nSyncMap  10000    86.0    57.5    50.4\nSyncMap 100000   122.8    54.2    27.7\n```\n\n(Caveat: cpu\u003d16/paths\u003d1000 has ~25% goroutine-spawn overhead since per-batch work is only ~60µs vs ~16µs spawn. The cpu\u003d16/paths\u003d100000 row is the cleanest.)\n\nMy proposal: Let\u0027s keep this as is for now, because it\u0027s the simplest way. If it shows up in the profiler during real-world benchmarking later, we can test potential optimizations how they change that finding. :)",
+      "parentUuid": "8c986cbe_d9f31902",
+      "range": {
+        "startLine": 19,
+        "startChar": 12,
+        "endLine": 19,
+        "endChar": 17
+      },
+      "revId": "94ac26f2ac1db1b4e2559c965f2f0cb524f3c195",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "63ac4f92_6d00c133",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-05-18T05:55:21Z",
       "side": 1,
       "message": "2026",
+      "range": {
+        "startLine": 1,
+        "startChar": 13,
+        "endLine": 1,
+        "endChar": 17
+      },
+      "revId": "94ac26f2ac1db1b4e2559c965f2f0cb524f3c195",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b90d208_2c939a63",
+        "filename": "kajiya/execution/localexec/recorder_test.go",
+        "patchSetId": 24
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-22T02:36:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "63ac4f92_6d00c133",
       "range": {
         "startLine": 1,
         "startChar": 13,

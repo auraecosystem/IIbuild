@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "14d082d0_eb709ef4",
+        "filename": "remote-apis/patched_proto_info.md",
+        "patchSetId": 16
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T05:51:26Z",
+      "side": 1,
+      "message": "Could we copy that patch file here into the same location, too?",
+      "range": {
+        "startLine": 7,
+        "startChar": 0,
+        "endLine": 7,
+        "endChar": 103
+      },
+      "revId": "d54f85ad6bfbaf3735cb81d184a9d28b3c8e7794",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

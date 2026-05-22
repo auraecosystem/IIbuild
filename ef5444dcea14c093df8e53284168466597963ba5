@@ -1,0 +1,90 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ed59d8a_da346ef5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T06:52:02Z",
+      "side": 1,
+      "message": "I\u0027d like to make the comments in the PlatformInfo struct friendlier and more concise, like you wrote them for the CPUInfo and MemoryInfo.\n\nI don\u0027t think we need this strong, RFC-like language, all-caps words, and warnings. Yes, the format can change, we can do that whenever we need to and have an idea how to make it better. This is just some private log data that we use in our own team for debugging, not a publicly documented API or standard. It\u0027s all good, nothing is set in stone here, there\u0027s no need to shout at the reader.\n\nI added some suggested edits.",
+      "revId": "ef5444dcea14c093df8e53284168466597963ba5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fc246956_0076fbfd",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T06:52:02Z",
+      "side": 1,
+      "message": "```suggestion\n\t// Architecture is the host\u0027s architecture (uses standard GOARCH values).\n```",
+      "range": {
+        "startLine": 60,
+        "startChar": 0,
+        "endLine": 63,
+        "endChar": 92
+      },
+      "revId": "ef5444dcea14c093df8e53284168466597963ba5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4a6091d_4d7d76c0",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T06:52:02Z",
+      "side": 1,
+      "message": "Here and in other places: Can you add an empty line between the field and the comment of the next field?\n\n```suggestion\n\n\t// OS is the host\u0027s operating system (uses standard GOOS values).\n```",
+      "range": {
+        "startLine": 65,
+        "startChar": 0,
+        "endLine": 68,
+        "endChar": 90
+      },
+      "revId": "ef5444dcea14c093df8e53284168466597963ba5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "180f70c7_65dd50a5",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T06:52:02Z",
+      "side": 1,
+      "message": "```suggestion\n\n\t// OSVersion is the version of the running system.\n\t// For macOS and Windows, this is the OS version. For Linux, it\u0027s the kernel version.\n```",
+      "range": {
+        "startLine": 70,
+        "startChar": 0,
+        "endLine": 77,
+        "endChar": 72
+      },
+      "revId": "ef5444dcea14c093df8e53284168466597963ba5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "804e6258_9f644338",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-22T07:27:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fa26f0fe_6c06b7df",
+      "range": {
+        "startLine": 106,
+        "startChar": 0,
+        "endLine": 108,
+        "endChar": 1
+      },
+      "revId": "73fcb1d6d00ac65555d4ba325e4ab81fab85143a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "927f46e8_fa005f94",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-05-21T02:30:00Z",
       "side": 1,
       "message": "When cloud monitoring is initialized with version/custom labels, this helper records the new ByteStream histograms without `staticMetricLabels`, unlike the existing action/build exporters.\n\nThe resulting series then lack `siso_version`, `os_family`, and caller-supplied labels, so dashboards or filters that assume those labels on all metrics will miss these points.\n\nCould we pass `metric.WithAttributes(staticMetricLabels...)` on the records and on the new gauge observations?",
+      "range": {
+        "startLine": 170,
+        "startChar": 1,
+        "endLine": 170,
+        "endChar": 31
+      },
+      "revId": "73fcb1d6d00ac65555d4ba325e4ab81fab85143a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4ea18ee4_3ff38976",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-22T07:27:47Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "927f46e8_fa005f94",
       "range": {
         "startLine": 170,
         "startChar": 1,

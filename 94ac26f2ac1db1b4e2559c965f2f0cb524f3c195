@@ -95,6 +95,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "762a635b_f35595b9",
+        "filename": "kajiya/execution/localexec/recorder.go",
+        "patchSetId": 24
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-22T02:42:07Z",
+      "side": 1,
+      "message": "Sounds great! Thanks for the profiling and checking!",
+      "parentUuid": "4bf21ff5_13078716",
+      "range": {
+        "startLine": 19,
+        "startChar": 12,
+        "endLine": 19,
+        "endChar": 17
+      },
+      "revId": "94ac26f2ac1db1b4e2559c965f2f0cb524f3c195",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "63ac4f92_6d00c133",

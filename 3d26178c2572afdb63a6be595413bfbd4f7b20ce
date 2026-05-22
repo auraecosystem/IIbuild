@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "652f0f4b_41573dab",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T05:35:30Z",
+      "side": 1,
+      "message": "Why don\u0027t we just put this into the `OSVersion`?\n\nNow we have two different columns in the metrics:\n- `OSVersion` is only set for macOS and Windows\n- `KernelVersion` is only set for Linux\n\nWhen we query the data, we now have two different columns we need to include in a SELECT statement, visually compare, and aggregate by.\n\nIf you had added support for both columns on all operating systems, OK, I would see a point. I don\u0027t currently know why it would be important to log the Darwin or the NT kernel version, but I could totally get behind it and would feel that you had something in mind when doing it. Better to have some additional data about the machine / OS than to find out later that it would have been really helpful. I totally agree.\n\nBut at this point, this looks like needless complexity with no upside that I can see. If it ever becomes a problem and we need to log an additional \"OS version\" for Linux (something like \"Ubuntu 24.04 LTS\" or the value of GOOGLE_RELEASE in our /etc/lsb-release maybe?), we could still change it at that point, right.\n\nOK, but now that this is already in, I\u0027d suggest we add the missing implementations for OSVersion and KernelVersion for the other operating systems, so that at least we have the full data for each and can `sprintf(\"%s (%s)\", OSVersion, KernelVersion)` to get a user-friendly string to print that works across platforms.\n\nAlso, could you please not submit CLs without giving me a chance to review, if I suggested that change in the first place?",
+      "range": {
+        "startLine": 51,
+        "startChar": 0,
+        "endLine": 51,
+        "endChar": 32
+      },
+      "revId": "3d26178c2572afdb63a6be595413bfbd4f7b20ce",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

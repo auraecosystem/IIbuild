@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bb6569bb_8d5f1254",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 655,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-22T08:24:01Z",
+      "side": 1,
+      "message": "Wrapping the whole call in retry.Do makes every retriable ActionCache failure go through a second retry layer even though the gRPC method config above already retries GetActionResult on Aborted/Internal/ResourceExhausted/Unavailable/Unknown. When the backend is actually returning one of those statuses, or when GetActionResultTimeout is set to 0, one cache check can expand from the configured 5 attempts to up to 55 and log warnings on each outer retry.\n\nRecommended fix: drop retry.Do entirely and do a single conditional retry, gated on the synthetic cause.\n\n```suggestion\n\tclient :\u003d rpb.NewActionCacheClient(c.casConn)\n\treq :\u003d \u0026rpb.GetActionResultRequest{InstanceName: c.opt.Instance, ActionDigest: d.Proto()}\n\tif GetActionResultTimeout \u003e 0 {\n\t\tcause :\u003d status.Error(codes.Aborted, \"GetActionResult first-byte timeout\")\n\t\tcallCtx, cancel :\u003d context.WithTimeoutCause(ctx, GetActionResultTimeout, cause)\n\t\tresult, err :\u003d client.GetActionResult(callCtx, req)\n\t\tcancel()\n\t\tif callCtx.Err() !\u003d nil \u0026\u0026 errors.Is(context.Cause(callCtx), cause) {\n\t\t\tmonitoring.RecordCancellation(ctx, \"cache-check\", \"pre_first_byte\")\n\t\t\t// fall through to a second attempt on a fresh stream with full deadline\n\t\t} else {\n\t\t\tc.m.OpsDone(err)\n\t\t\treturn result, err\n\t\t}\n\t}\n\tresult, err :\u003d client.GetActionResult(ctx, req)\n\tc.m.OpsDone(err)\n\treturn result, err\n```",
+      "range": {
+        "startLine": 632,
+        "startChar": 0,
+        "endLine": 655,
+        "endChar": 19
+      },
+      "revId": "f0e749639919ff69bbb1c925c0408de26b80c8f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

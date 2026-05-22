@@ -22,6 +22,30 @@
       },
       "revId": "3d26178c2572afdb63a6be595413bfbd4f7b20ce",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "430939c4_b6754292",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-22T06:33:50Z",
+      "side": 1,
+      "message": "Apologies for not getting your review.\n\nI talked with @ovsienko@google.com and reverting this change on his side is fine, and I think this change should be safe to undo.\n\nSee https://crrev.com/c/7868067.",
+      "parentUuid": "652f0f4b_41573dab",
+      "range": {
+        "startLine": 51,
+        "startChar": 0,
+        "endLine": 51,
+        "endChar": 32
+      },
+      "revId": "3d26178c2572afdb63a6be595413bfbd4f7b20ce",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

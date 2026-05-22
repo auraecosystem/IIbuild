@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "214db94e_57cdea2b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-22T08:19:33Z",
+      "side": 1,
+      "message": "added e2e tests",
+      "parentUuid": "db9456f8_3092fa10",
+      "revId": "bb10eea5bf4b7b59b84686a81d031cd571649052",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ce73a55b_7501d3b3",
         "filename": "siso/subcmd/ninja/config.go",
         "patchSetId": 1

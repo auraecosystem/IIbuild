@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dc5200b9_17289866",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "I think that patchset 4 addresses the overall comments in a way that keeps `runRacing` readable, and (as you said) improves the readability of `runRemote`.\n\nPlease take a look.",
+      "revId": "3d5d6d97a1e3392f8a680e737c853e492374eadb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

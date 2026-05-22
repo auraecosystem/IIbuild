@@ -35,6 +35,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4d6b76a2_0a6d5eea",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "I bundled incrementing b.numFallback into `remoteErrAllowsFallback` and changed the name to `remoteClaimFallbackIfAllowed` to reflect that.",
+      "parentUuid": "4920ae81_70940ed9",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "86ed7151_551b10bb",
@@ -141,6 +159,42 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bfc40d37_a85d9850",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "79f5a34e_121ccfe8",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a949c143_50306c58",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e3e80371_609b966b",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0aad73dc_a4b264fd",
@@ -154,6 +208,24 @@
       "writtenOn": "2026-05-21T05:52:50Z",
       "side": 1,
       "message": "winner, err :\u003d b.coordinateRace(ctx, ch, raceCancel, step) \n\nmight be better?",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "94a2a592_ef22d3fb",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0aad73dc_a4b264fd",
       "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -175,6 +247,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "02b961fd_16d30d62",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 107,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "32b9e764_82c59568",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "195b3fec_59cab951",
@@ -188,6 +278,24 @@
       "writtenOn": "2026-05-21T05:52:50Z",
       "side": 1,
       "message": "no need to return error?",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4b91cad2_6e704bc7",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 108,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "195b3fec_59cab951",
       "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -209,6 +317,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bfbc1f14_a938ed23",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "589b0ba1_a62bd168",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4ceedc55_f94f4d5d",
@@ -222,6 +348,24 @@
       "writtenOn": "2026-05-21T05:52:50Z",
       "side": 1,
       "message": "func signature on one line\ngo/go-style/decisions#func-formatting\n\nmake it method of *Builder can reduce args?",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d5ccbc15_5d22ea13",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 190,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4ceedc55_f94f4d5d",
       "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -243,6 +387,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b9d73d01_bbdcc7af",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 209,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3bcbdabe_0ea8b07c",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "14f6073a_a9e428c3",
@@ -256,6 +418,24 @@
       "writtenOn": "2026-05-21T05:52:50Z",
       "side": 1,
       "message": "since `\tch :\u003d make(chan raceResult, 2)`, not sure it\u0027s better to wait or not..",
+      "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "03eaada5_821036bd",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 236,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-05-22T01:55:16Z",
+      "side": 1,
+      "message": "I\u0027m inclined to wait for the other routine to get canceled before we call this one complete.",
+      "parentUuid": "14f6073a_a9e428c3",
       "revId": "8164d54042de810e6928fea629d6f70433cc8edb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

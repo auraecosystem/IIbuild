@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "c9fee929_49915369",
+        "filename": "siso/build/metadata/host/os_other.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-22T03:50:57Z",
+      "side": 1,
+      "message": "Sent https://crrev.com/c/7870436",
+      "parentUuid": "eeea9a11_64eb762e",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 10,
+        "endChar": 28
+      },
+      "revId": "37a53fca6bb10453cd30dc2b0eda392d52797448",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "d326dc08_483e0358",
         "filename": "siso/build/metadata/host/os_windows.go",
         "patchSetId": 3
@@ -70,6 +94,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "169a6b20_06e439d1",
+        "filename": "siso/build/metadata/host/os_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-22T03:50:57Z",
+      "side": 1,
+      "message": "See other comment",
+      "parentUuid": "75036e2f_8cf4a623",
+      "range": {
+        "startLine": 17,
+        "startChar": 5,
+        "endLine": 17,
+        "endChar": 20
+      },
+      "revId": "37a53fca6bb10453cd30dc2b0eda392d52797448",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fa5df852_ac900a01",
@@ -83,6 +131,30 @@
       "writtenOn": "2026-05-22T03:08:09Z",
       "side": 1,
       "message": "Apparently https://pkg.go.dev/golang.org/x/sys/windows#RtlGetVersion provides a wrapper for this, so I think you could just do `version :\u003d windows.RtlGetVersion()`.",
+      "range": {
+        "startLine": 32,
+        "startChar": 0,
+        "endLine": 48,
+        "endChar": 2
+      },
+      "revId": "37a53fca6bb10453cd30dc2b0eda392d52797448",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a35621ba_60d2d767",
+        "filename": "siso/build/metadata/host/os_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-22T03:50:57Z",
+      "side": 1,
+      "message": "Sent https://crrev.com/c/7870092",
+      "parentUuid": "fa5df852_ac900a01",
       "range": {
         "startLine": 32,
         "startChar": 0,

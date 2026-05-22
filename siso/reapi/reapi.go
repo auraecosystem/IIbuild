@@ -634,10 +634,11 @@ func (c *Client) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.Act
 	attempt := 0
 	err := retry.Do(ctx, func() error {
 		callCtx := ctx
+		var deadlineCause error
 		if attempt == 0 && GetActionResultTimeout > 0 {
+			deadlineCause = status.Error(codes.Aborted, "GetActionResult first-byte timeout")
 			var cancel context.CancelFunc
-			callCtx, cancel = context.WithTimeoutCause(ctx, GetActionResultTimeout,
-				status.Error(codes.Aborted, "GetActionResult first-byte timeout"))
+			callCtx, cancel = context.WithTimeoutCause(ctx, GetActionResultTimeout, deadlineCause)
 			defer cancel()
 		}
 		attempt++
@@ -647,6 +648,9 @@ func (c *Client) GetActionResult(ctx context.Context, d digest.Digest) (*rpb.Act
 			ActionDigest: d.Proto(),
 		})
 		if callCtx != ctx && callCtx.Err() != nil {
+			if cause := context.Cause(callCtx); errors.Is(cause, deadlineCause) {
+				monitoring.RecordCancellation(ctx, "cache-check", "pre_first_byte")
+			}
 			err = context.Cause(callCtx)
 		}
 		return err

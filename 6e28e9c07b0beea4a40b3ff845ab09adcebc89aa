@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eda7c094_8fd59c2d",
+        "filename": "siso/reapi/lb/skipfull/skipfull.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-22T08:14:39Z",
+      "side": 1,
+      "message": "I think this should fix the finding below, wdyt?\n\n```suggestion\n\t\tstate :\u003d stateFor(sc)\n\t\tif i \u003e 0 {\n\t\t\tp.next.Add(i)\n\t\t}\n```",
+      "range": {
+        "startLine": 92,
+        "startChar": 0,
+        "endLine": 92,
+        "endChar": 23
+      },
+      "revId": "6e28e9c07b0beea4a40b3ff845ab09adcebc89aa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "81b3df4b_3cc8b9b1",
+        "filename": "siso/reapi/lb/skipfull/skipfull.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-22T08:14:39Z",
+      "side": 1,
+      "message": "When some but not all SubConns are at `Cap`, `next` advances only by the original start slot rather than by the SubConn that was actually selected. For example, with `[full, open, open]`, starts at `full` and at the first open both pick the first open SubConn, giving it 2/3 of picks; with `[full, full, full, open, open]`, it gets 4/5 until it hits Cap.\n\nThat is not round-robin over the non-full candidate set and keeps connections unnecessarily imbalanced in the partial-saturation case this policy is meant to handle.",
+      "range": {
+        "startLine": 87,
+        "startChar": 0,
+        "endLine": 102,
+        "endChar": 2
+      },
+      "revId": "6e28e9c07b0beea4a40b3ff845ab09adcebc89aa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -22,6 +22,30 @@
       },
       "revId": "eb14ffbb67029545d9b0f29631f8512c9b001ffc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a2addfe5_42a43879",
+        "filename": "siso/reapi/lb/skipfull/skipfull.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 125,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-05-22T07:27:58Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "dcf9db69_410861a0",
+      "range": {
+        "startLine": 124,
+        "startChar": 0,
+        "endLine": 125,
+        "endChar": 22
+      },
+      "revId": "eb14ffbb67029545d9b0f29631f8512c9b001ffc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

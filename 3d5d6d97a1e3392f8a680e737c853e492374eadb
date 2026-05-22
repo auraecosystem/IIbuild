@@ -16,6 +16,108 @@
       "message": "I think that patchset 4 addresses the overall comments in a way that keeps `runRacing` readable, and (as you said) improves the readability of `runRemote`.\n\nPlease take a look.",
       "revId": "3d5d6d97a1e3392f8a680e737c853e492374eadb",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "57b4b6fa_718c4d12",
+        "filename": "siso/build/run_racing_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 187,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-22T04:26:18Z",
+      "side": 1,
+      "message": "disjoint table test?\nhttps://g3doc.corp.google.com/company/teams/go-community/gotip/episodes/50.md?cl\u003dhead",
+      "revId": "3d5d6d97a1e3392f8a680e737c853e492374eadb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3c40b545_ef7ccbc3",
+        "filename": "siso/build/run_racing_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 189,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-22T04:26:18Z",
+      "side": 1,
+      "message": "got before want?\ngo/go-style/decisions#got-before-want",
+      "revId": "3d5d6d97a1e3392f8a680e737c853e492374eadb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e8bfe1e6_53579dcb",
+        "filename": "siso/build/run_racing_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 191,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-22T04:26:18Z",
+      "side": 1,
+      "message": "disjoint table test?",
+      "revId": "3d5d6d97a1e3392f8a680e737c853e492374eadb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fb2c2b57_64559197",
+        "filename": "siso/build/run_racing_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 194,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-22T04:26:18Z",
+      "side": 1,
+      "message": "got before want?",
+      "revId": "3d5d6d97a1e3392f8a680e737c853e492374eadb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "47e05917_475a3398",
+        "filename": "siso/build/run_racing_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 196,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-22T04:26:18Z",
+      "side": 1,
+      "message": "got before want?",
+      "revId": "3d5d6d97a1e3392f8a680e737c853e492374eadb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7ae9684b_3750f0ed",
+        "filename": "siso/build/run_racing_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 200,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-22T04:26:18Z",
+      "side": 1,
+      "message": "got before want?",
+      "revId": "3d5d6d97a1e3392f8a680e737c853e492374eadb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

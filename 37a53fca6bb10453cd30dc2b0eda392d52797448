@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eeea9a11_64eb762e",
+        "filename": "siso/build/metadata/host/os_other.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T03:08:09Z",
+      "side": 1,
+      "message": "Could we add support for Linux? Even if it\u0027s just the kernel version, it would already be very useful.",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 10,
+        "endChar": 28
+      },
+      "revId": "37a53fca6bb10453cd30dc2b0eda392d52797448",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d326dc08_483e0358",
+        "filename": "siso/build/metadata/host/os_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T03:08:09Z",
+      "side": 1,
+      "message": "Good idea to use this one instead of the deprecated `syscall`, thanks. 😊",
+      "range": {
+        "startLine": 14,
+        "startChar": 0,
+        "endLine": 14,
+        "endChar": 27
+      },
+      "revId": "37a53fca6bb10453cd30dc2b0eda392d52797448",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "75036e2f_8cf4a623",
+        "filename": "siso/build/metadata/host/os_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T03:08:09Z",
+      "side": 1,
+      "message": "It seems that golang.org/x/sys/windows already defines this type: https://pkg.go.dev/golang.org/x/sys/windows#OsVersionInfoEx",
+      "range": {
+        "startLine": 17,
+        "startChar": 5,
+        "endLine": 17,
+        "endChar": 20
+      },
+      "revId": "37a53fca6bb10453cd30dc2b0eda392d52797448",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fa5df852_ac900a01",
+        "filename": "siso/build/metadata/host/os_windows.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T03:08:09Z",
+      "side": 1,
+      "message": "Apparently https://pkg.go.dev/golang.org/x/sys/windows#RtlGetVersion provides a wrapper for this, so I think you could just do `version :\u003d windows.RtlGetVersion()`.",
+      "range": {
+        "startLine": 32,
+        "startChar": 0,
+        "endLine": 48,
+        "endChar": 2
+      },
+      "revId": "37a53fca6bb10453cd30dc2b0eda392d52797448",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

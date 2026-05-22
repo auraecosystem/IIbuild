@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "db9456f8_3092fa10",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-22T07:39:03Z",
+      "side": 1,
+      "message": "Here are the tests I\u0027d write for this commit:\n\n**`siso/toolsupport/cartfsutil/cartfs_test.go`**\n\nSpin up an in-process gRPC server implementing `cartfspb.CartfsServer` with a recording stub for `RegisterFiles`. Then cover:\n\n- **Nil-safety**: `(*Client)(nil).RegisterFiles(...)` returns `errors.ErrUnsupported`; same for a `Client` whose `Close()` already nil\u0027d `conn`. `(*Client)(nil).Close()` is a no-op.\n- **Path normalization**: Given `c.dir \u003d /tmp/cartfs`, an entry whose joined path resolves *outside* `c.dir` (e.g. `workspaceRoot\u003d/other`) is dropped - assert the server\u0027s request has zero `Registrations`.\n- **`filepath.IsLocal` rejection**: Entry name containing `..` segments that resolve under `c.dir` but aren\u0027t local - dropped.\n- **Default urgency**: Entry with `Urgency \u003d\u003d CONTENT_PULL_URGENCY_UNSPECIFIED` is sent as `CONTENT_PULL_URGENCY_ON_ACCESS`; an explicit urgency is preserved.\n- **Per-entry error fan-out**: Server returns `resp.Errors \u003d [{Path: \"a\", ErrorMessage: \"...\"}]` - only that `Registration.Err` is set; others are nil.\n- **Top-level RPC error**: Server returns an error - every passed `Registration.Err` is set to the wrapped error.\n- **Nil entries in slice** are skipped without panic.\n- **Relpath correctness**: workspaceRoot `/tmp/cartfs/sub`, entry name `foo.o` → `Path \u003d \"sub/foo.o\"`.\n\n**`siso/hashfs/fs_test.go` additions (or new `cartfs_test.go`)**\n\nUse a fake `cartfsutil.Client`-equivalent via interface extraction, or hit a small in-process gRPC server through a real `Client`:\n\n- **`cartfsRegister` skips non-files**: entries that are dirs/symlinks (`Data.IsZero()`) and `Entry \u003d\u003d nil` entries don\u0027t appear in the request; warning-log path with `from_local\u003dN not_file\u003dM` is hit.\n- **Success marks `IsLocal \u003d true`** only for the indices whose corresponding `Registration.Err` is nil (mirror of the artfsInsert behavior).\n- **Top-level error leaves `IsLocal` untouched** (note: current code uses `else` so partial successes are *also* dropped on RPC error - worth pinning this behavior with a test so a future refactor doesn\u0027t silently change it).\n- **`Update()` dispatch**: with `CartFS` set and `ArtFS` set, both `cartfsRegister` and `artfsInsert` run; with neither, neither runs (regression test for the refactor that removed the combined `CogFS || ArtFS` early-return - I verified the old gate was dead-on-CogFS-only, so this just locks it in).\n\n**Flag/setup wiring (`siso/subcmd/ninja`)**\n\nLighter-touch - probably a single table test on `setupHashFS`:\n- `cartfsDir\u003d\"\"` → `fsopt.CartFS` stays nil.\n- `cartfsDir\u003d/some/path` with default endpoint → `cartfsutil.New` is invoked. `New` does `filepath.EvalSymlinks(dir)` which will fail for a nonexistent dir - worth covering both \"dir exists\" and \"dir missing\" if the flag\u0027s intent is to fail loudly.\n\n**One thing to flag, not test**: `cartfsRegister`\u0027s \"nothing to send\" branch logs at `Warning` level (`\"cartfs register 0 from_local\u003d%d not_file\u003d%d\"`), but this is the normal steady state once everything is already local. Probably should be `Info`. Same pre-existing issue in `artfsInsert`.",
+      "parentUuid": "d76ac33d_d40d00e6",
+      "revId": "bb10eea5bf4b7b59b84686a81d031cd571649052",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "ce73a55b_7501d3b3",
         "filename": "siso/subcmd/ninja/config.go",
         "patchSetId": 1

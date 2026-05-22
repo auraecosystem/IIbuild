@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5f578962_2faf659a",
+        "filename": "kajiya/execution/bench_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-22T02:38:01Z",
+      "side": 1,
+      "message": "nit: is it worth track this err and also the one below and print them out when failed to retrieve the stderr?",
+      "range": {
+        "startLine": 165,
+        "startChar": 10,
+        "endLine": 165,
+        "endChar": 13
+      },
+      "revId": "c6399cfff3ff9906021bebc34abc0df88d8b1fb0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

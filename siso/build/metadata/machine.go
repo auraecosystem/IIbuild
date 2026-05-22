@@ -37,18 +37,11 @@ func GatherMachineInfo(ctx context.Context) MachineInfo {
 	} else {
 		clog.Warningf(ctx, "failed to get os version: %v", err)
 	}
-	kernelVersion, err := host.KernelVersion()
-	if errors.Is(err, host.ErrUnsupportedOS) {
-		kernelVersion = ""
-	} else {
-		clog.Warningf(ctx, "failed to get kernel version: %v", err)
-	}
 	return MachineInfo{
 		Platform: PlatformInfo{
-			Architecture:  runtime.GOARCH,
-			OS:            runtime.GOOS,
-			OSVersion:     osVersion,
-			KernelVersion: kernelVersion,
+			Architecture: runtime.GOARCH,
+			OS:           runtime.GOOS,
+			OSVersion:    osVersion,
 		},
 		CPU: CPUInfo{
 			BrandName:     cpuid.CPU.BrandName,
@@ -74,15 +67,15 @@ type PlatformInfo struct {
 	// It is populated with similar semantics to the "os" field in the OCI Image Configuration specification.
 	// Hence, consumers SHOULD understand values listed in the Go Language document for GOOS.
 	OS string `json:"os"`
-	// OSVersion reports the host operating system's version.
+	// OSVersion is an ARBITRARY string generally representing the version of the operating system,
+	// or some other meaningful versioning identifier of the running system.
 	//
-	// It is populated with an arbitrary version string for macOS and Windows hosts.
-	// This will be unset for Linux hosts, however this is subject to change.
+	// In the case of macOS and Windows, this will correlate to the version of the OS.
+	// For Linux, this currently will be populated with the kernel version ONLY.
+	//
+	// DO NOT RELY ON THE FORMAT OF THIS STRING REMAINING STABLE.
+	// It is populated for comparison purposes, not as a stable identifier.
 	OSVersion string `json:"os_version,omitempty"`
-	// KernelVersion reports the host operating system's kernel version.
-	//
-	// This is currently only populated for Linux hosts.
-	KernelVersion string `json:"kernel_version,omitempty"`
 }
 
 // CPUInfo reports CPU information.

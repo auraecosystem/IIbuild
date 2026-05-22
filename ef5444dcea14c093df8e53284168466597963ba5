@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2cf1c6cd_5b9718a4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-22T06:53:48Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9ed59d8a_da346ef5",
+      "revId": "ef5444dcea14c093df8e53284168466597963ba5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fc246956_0076fbfd",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-05-22T06:52:02Z",
       "side": 1,
       "message": "```suggestion\n\t// Architecture is the host\u0027s architecture (uses standard GOARCH values).\n```",
+      "range": {
+        "startLine": 60,
+        "startChar": 0,
+        "endLine": 63,
+        "endChar": 92
+      },
+      "revId": "ef5444dcea14c093df8e53284168466597963ba5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "abc78497_0945c568",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-22T06:53:48Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "fc246956_0076fbfd",
       "range": {
         "startLine": 60,
         "startChar": 0,
@@ -64,6 +106,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d407c221_c4a587b8",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-22T06:53:48Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "f4a6091d_4d7d76c0",
+      "range": {
+        "startLine": 65,
+        "startChar": 0,
+        "endLine": 68,
+        "endChar": 90
+      },
+      "revId": "ef5444dcea14c093df8e53284168466597963ba5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "180f70c7_65dd50a5",
@@ -77,6 +143,30 @@
       "writtenOn": "2026-05-22T06:52:02Z",
       "side": 1,
       "message": "```suggestion\n\n\t// OSVersion is the version of the running system.\n\t// For macOS and Windows, this is the OS version. For Linux, it\u0027s the kernel version.\n```",
+      "range": {
+        "startLine": 70,
+        "startChar": 0,
+        "endLine": 77,
+        "endChar": 72
+      },
+      "revId": "ef5444dcea14c093df8e53284168466597963ba5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6524d9e7_e4d61805",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-22T06:53:48Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "180f70c7_65dd50a5",
       "range": {
         "startLine": 70,
         "startChar": 0,

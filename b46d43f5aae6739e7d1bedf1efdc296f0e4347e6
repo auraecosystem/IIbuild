@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4384b942_72a38880",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 635,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-22T08:17:08Z",
+      "side": 1,
+      "message": "When this flush is copying from a non-gRPC source (for example a local FileSource on Linux where Clonefile is unavailable, or a local-cache hit), no `stats.InPayload` can ever fire. If that copy lasts more than 5s, the new child context is canceled, but local readers ignore it and can still finish successfully; `WriteDigestData` then converts the success into `Aborted`, causing an unnecessary full retry and possibly hitting the digest deadline.\n\nTrace of the failure mode:\n- osfs.go:339: 5s elapses, no InPayload ever fires for a local read, watchdog calls cancel(Aborted).\n- osfs.go:466: file.Read ignores ctx entirely; the io.Copy completes successfully.\n- osfs.go:400-402: if ctx.Err() !\u003d nil { err \u003d context.Cause(ctx) } overwrites the nil error with the Aborted cause — successful copy is reported as Aborted, retry.Do retries the whole thing.\n\nSo a local-file or local-cache flush that legitimately takes \u003e5s gets one false abort + a full retry every time. The benchmark data wouldn\u0027t have caught this because it measured TTFB on remote ByteStream reads, not local-file flushes.\n\nCleanest fix is at the caller: only opt in when `e.src` is known to be ByteStream-backed. Today that\u0027s basically \"not `FileSource` and not a `layeredSource` resolving to local cache.\" A simple `IsRemote()` marker (mirroring the existing `IsLocal()` on `FileSource` at `osfs.go:438`) on the remote sources would let `flushWrite` decide cleanly. Alternatively, sink the decision into `WriteDigestData` itself based on a source-type assertion, but the caller has more information.",
+      "range": {
+        "startLine": 635,
+        "startChar": 0,
+        "endLine": 635,
+        "endChar": 58
+      },
+      "revId": "b46d43f5aae6739e7d1bedf1efdc296f0e4347e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a31d75b0_9eb9e3a6",
+        "filename": "siso/reapi/firstbyte/firstbyte.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-05-22T08:17:08Z",
+      "side": 1,
+      "message": "For ByteStream reads, grpc-go emits stats.InPayload only after a complete response message has been received/decompressed, not when the first HTTP/2 DATA byte arrives. On a slow connection or with a multi-MiB first ReadResponse, bytes may be flowing before 5s while this signal is still absent, so the watchdog aborts a progressing read and forces a retry.\n\nThis needs a true transport/read-progress signal, or the watchdog should be scoped/tuned as time-to-first-message rather than wire-level first byte.",
+      "range": {
+        "startLine": 83,
+        "startChar": 0,
+        "endLine": 89,
+        "endChar": 2
+      },
+      "revId": "b46d43f5aae6739e7d1bedf1efdc296f0e4347e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

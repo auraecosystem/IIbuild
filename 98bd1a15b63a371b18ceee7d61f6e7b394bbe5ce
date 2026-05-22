@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dd26dbaa_227f8e04",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 27
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T02:38:06Z",
+      "side": 1,
+      "message": "Ah, sorry, lost the +1 vote with the latest rebase... could you please take another look?",
+      "revId": "98bd1a15b63a371b18ceee7d61f6e7b394bbe5ce",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a00af989_4a1c7f0e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 29
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-05-22T03:03:40Z",
+      "side": 1,
+      "message": "Needed to fix the `fuse_backend_unsupported.go` stub so that it compiles on macOS and Windows, too, and because that\u0027s an additional file OF COURSE Gerrit removed the +1 vote again. Sorry. 😑",
+      "revId": "018a2012142cf0ba5360e52561965a405641fbba",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

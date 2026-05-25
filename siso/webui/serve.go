@@ -149,6 +149,7 @@ type WebuiServer struct {
 	sseServer         *sseServer
 	workspaceRoot     string
 	defaultOutdir     string
+	defaultManifest   string
 	defaultOutdirRoot string
 	defaultOutdirSub  string
 	outsubs           []string
@@ -330,6 +331,7 @@ func NewServer(ctx context.Context, cfg ServerConfig) (*WebuiServer, error) {
 		sseServer:        newSseServer(),
 		workspaceRoot:    workspaceRoot,
 		defaultOutdir:    outDir,
+		defaultManifest:  cfg.ManifestPath,
 		outdirMetrics:    make(map[string]*outdirInfo),
 		port:             cfg.Port,
 	}
@@ -361,6 +363,14 @@ func NewServer(ctx context.Context, cfg ServerConfig) (*WebuiServer, error) {
 			return nil, fmt.Errorf("failed to stat outdir %s: %w", match, err)
 		}
 		if m.IsDir() {
+			// Skip directories that do not contain a build manifest or Siso state
+			if _, err := os.Stat(filepath.Join(match, "siso_metrics.json")); err != nil {
+				if _, err := os.Stat(filepath.Join(match, ".siso_deps")); err != nil {
+					if _, err := os.Stat(filepath.Join(match, "build.ninja")); err != nil {
+						continue
+					}
+				}
+			}
 			outsub, err := filepath.Rel(filepath.Join(s.workspaceRoot, defaultOutdirInfo.outRoot), match)
 			if err != nil {
 				return nil, fmt.Errorf("failed to make %s workspace relative: %w", match, err)

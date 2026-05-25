@@ -186,10 +186,15 @@ func loadOutdirInfo(workspaceRoot, outDir, manifestPath string) (*outdirInfo, er
 
 	// TODO(b/361703735): make sure this works on windows? https://chromium-review.googlesource.com/c/infra/infra/+/5803123/comment/502308d3_ac05bf91/
 	outRoot, outSub := filepath.Split(execRel)
-	if outRoot == "" || strings.Contains(outSub, "/") {
-		return nil, fmt.Errorf("outdir must match pattern `workspace/outroot/outsub`, others are not supported yet")
+	if outRoot == "" {
+		outRoot = outSub
+		outSub = "_"
+	} else {
+		if strings.Contains(outSub, "/") {
+			return nil, fmt.Errorf("outdir must match pattern `workspace/outroot/outsub`, others are not supported yet")
+		}
+		outRoot = filepath.Clean(outRoot)
 	}
-	outRoot = filepath.Clean(outRoot)
 
 	outdirInfo := &outdirInfo{
 		path:         outDir,
@@ -232,7 +237,8 @@ func loadOutdirInfo(workspaceRoot, outDir, manifestPath string) (*outdirInfo, er
 		}
 		revMetrics, err := loadBuildMetrics(revPath)
 		if err != nil {
-			return nil, fmt.Errorf("failed to load %s: %w", revPath, err)
+			fmt.Fprintf(os.Stderr, "ignoring invalid rev metrics %s: %v\n", revPath, err)
+			continue
 		}
 		outdirInfo.metrics = append(outdirInfo.metrics, revMetrics)
 	}
@@ -241,14 +247,25 @@ func loadOutdirInfo(workspaceRoot, outDir, manifestPath string) (*outdirInfo, er
 
 // getOutdirForRequest lazy-loads outdir for the request, returning cached result if possible.
 func (s *WebuiServer) getOutdirForRequest(r *http.Request) (*outdirInfo, error) {
-	abs := filepath.Join(s.workspaceRoot, r.PathValue("outroot"), r.PathValue("outsub"))
+	outroot := r.PathValue("outroot")
+	outsub := r.PathValue("outsub")
+	var abs string
+	if outsub == "_" {
+		abs = filepath.Join(s.workspaceRoot, outroot)
+	} else {
+		abs = filepath.Join(s.workspaceRoot, outroot, outsub)
+	}
 	s.metricsMu.Lock()
 	defer s.metricsMu.Unlock()
 	outdirInfo, ok := s.outdirMetrics[abs]
 	if !ok {
 		var err error
 		// TODO: support override manifest path (i.e. other than build.ninja?)
-		outdirInfo, err = loadOutdirInfo(s.workspaceRoot, abs, "build.ninja")
+		manifestPath := "build.ninja"
+		if abs == filepath.Join(s.workspaceRoot, s.defaultOutdir) {
+			manifestPath = s.defaultManifest
+		}
+		outdirInfo, err = loadOutdirInfo(s.workspaceRoot, abs, manifestPath)
 		if err != nil {
 			return nil, fmt.Errorf("couldn't load outdir %s: %w", abs, err)
 		}

@@ -1,0 +1,94 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f7508dc_cc69095b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1197444
+      },
+      "writtenOn": "2026-05-25T06:18:24Z",
+      "side": 1,
+      "message": "Ack. My apologies, that bug ID was a legacy leftover. I have filed a dedicated Siso issue under component 1241816: b/516352346 to track flat output directory support and updated the commit message to reference it.",
+      "parentUuid": "794b5d1f_fd84bd0f",
+      "revId": "812199fcbfeb3ee7e5db9aebdbdaa563011f7ad2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "274d3455_c2c54b41",
+        "filename": "siso/webui/outdir_handlers.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1197444
+      },
+      "writtenOn": "2026-05-25T06:18:24Z",
+      "side": 1,
+      "message": "Done. Refactored the variable name to be self-documenting and added a clear comment detailing why this override is necessary for flat outdir environments with custom manifest configurations (plus a TODO for future unification/refactoring). Let\u0027s follow up on the larger refactor later!",
+      "parentUuid": "ccce315a_0731d90e",
+      "revId": "812199fcbfeb3ee7e5db9aebdbdaa563011f7ad2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "23c0446a_d17d9628",
+        "filename": "siso/webui/outdir_handlers.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1197444
+      },
+      "writtenOn": "2026-05-25T06:18:24Z",
+      "side": 1,
+      "message": "Done. Refactored to set abs to a default layout join first, and then conditionally override it if mapping a flat output directory (outsub \u003d\u003d flatOutsub). Much cleaner, thank you!",
+      "parentUuid": "8631b483_517311f5",
+      "revId": "812199fcbfeb3ee7e5db9aebdbdaa563011f7ad2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "52cb475d_8ea886cb",
+        "filename": "siso/webui/outdir_handlers.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1197444
+      },
+      "writtenOn": "2026-05-25T06:18:24Z",
+      "side": 1,
+      "message": "Done. Defined a named flatOutsub constant mapping \u0027_\u0027 to represent single-level directories, and added a detailed doc comment describing why it\u0027s needed for Go\u0027s router segments.",
+      "parentUuid": "07b61986_e0b617f2",
+      "revId": "812199fcbfeb3ee7e5db9aebdbdaa563011f7ad2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5a2b7d47_9b4f51b2",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1197444
+      },
+      "writtenOn": "2026-05-25T06:18:24Z",
+      "side": 1,
+      "message": "Done. Phenomenal suggestion! I have refactored this block to utilize a single system call to os.ReadDir, checking entries using slices.ContainsFunc against a top-level sisoStateHeuristics array (declaring siso_metrics.json, .siso_deps, and build.ninja as indicators). This dramatically reduces OS filesystem hits during config discovery.",
+      "parentUuid": "978c2592_6a4fea66",
+      "revId": "812199fcbfeb3ee7e5db9aebdbdaa563011f7ad2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

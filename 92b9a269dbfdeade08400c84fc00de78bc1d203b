@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "794b5d1f_fd84bd0f",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 26,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-25T06:14:04Z",
+      "side": 1,
+      "message": "This bug doesn\u0027t seem related?",
+      "range": {
+        "startLine": 26,
+        "startChar": 0,
+        "endLine": 26,
+        "endChar": 16
+      },
+      "revId": "92b9a269dbfdeade08400c84fc00de78bc1d203b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "07b61986_e0b617f2",
         "filename": "siso/webui/outdir_handlers.go",
         "patchSetId": 1

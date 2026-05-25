@@ -22,6 +22,30 @@
       },
       "revId": "5a628fabd107bcdc8fc5fb6dd37e3772f422fbaa",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f4a270c4_e020758f",
+        "filename": "siso/subcmd/ninja/e2etests/cartfs_registration_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 138,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-25T05:37:13Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "22e384e8_4d0b9753",
+      "range": {
+        "startLine": 138,
+        "startChar": 2,
+        "endLine": 138,
+        "endChar": 7
+      },
+      "revId": "5a628fabd107bcdc8fc5fb6dd37e3772f422fbaa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

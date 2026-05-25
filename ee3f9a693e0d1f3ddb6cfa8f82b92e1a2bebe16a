@@ -1,0 +1,22 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c8ed41f1_0ec14fd9",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1197444
+      },
+      "writtenOn": "2026-05-25T06:24:19Z",
+      "side": 1,
+      "message": "Done! One-lined the anonymous callback inside slices.ContainsFunc, making it much more compact and matching standard Go practices here. Thanks!",
+      "parentUuid": "ee29e670_2a6dd592",
+      "revId": "ee3f9a693e0d1f3ddb6cfa8f82b92e1a2bebe16a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

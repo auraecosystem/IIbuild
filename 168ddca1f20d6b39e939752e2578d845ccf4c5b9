@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f92b0ac9_0e999486",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 872,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-25T03:30:31Z",
+      "side": 1,
+      "message": "I might have missed something, but I couldn\u0027t find anywhere in this CL that we close the connection, is that handled somewhere else?",
+      "range": {
+        "startLine": 872,
+        "startChar": 17,
+        "endLine": 872,
+        "endChar": 31
+      },
+      "revId": "168ddca1f20d6b39e939752e2578d845ccf4c5b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b8bea484_f0788148",
+        "filename": "siso/toolsupport/cartfsutil/cartfs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 75,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-25T03:30:31Z",
+      "side": 1,
+      "message": "what happens if there are duplicate registrations for the same file? For example, if the previous one had a error, the new registration will overwrite the error completely, should we implement some dedup logic?",
+      "range": {
+        "startLine": 75,
+        "startChar": 1,
+        "endLine": 75,
+        "endChar": 36
+      },
+      "revId": "168ddca1f20d6b39e939752e2578d845ccf4c5b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

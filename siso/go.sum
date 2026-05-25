@@ -239,8 +239,8 @@ github.com/tklauser/numcpus v0.11.0 h1:nSTwhKH5e1dMNsCdVBukSZrURJRoHbSEQjdEbY+9R
 github.com/tklauser/numcpus v0.11.0/go.mod h1:z+LwcLq54uWZTX0u/bGobaV34u6V7KNlTZejzM6/3MQ=
 github.com/yusufpapurcu/wmi v1.2.4 h1:zFUKzehAFReQwLys1b/iSMl+JQGSCSjtVqQn9bBrPo0=
 github.com/yusufpapurcu/wmi v1.2.4/go.mod h1:SBZ9tNy3G9/m5Oi98Zks0QjeHVDvuK0qfxQmPyzfmi0=
-go.chromium.org/build/kajiya v0.0.0-20260518063737-e766a3f55476 h1:pRoMNmv8C2P/7qZijnPkSUS390b2jYwLrxDHq9Pb6D4=
-go.chromium.org/build/kajiya v0.0.0-20260518063737-e766a3f55476/go.mod h1:fMT4onPKCZx0EAHsGvpzLDU7aD83ClRm/dWvVM4ECl0=
+go.chromium.org/build/kajiya v0.0.0-20260525073051-aef56a35d0f9 h1:8JmeDInaAOCgh1zfSYeVhBAKy43KjGPHBSdeNwTpOL8=
+go.chromium.org/build/kajiya v0.0.0-20260525073051-aef56a35d0f9/go.mod h1:fMT4onPKCZx0EAHsGvpzLDU7aD83ClRm/dWvVM4ECl0=
 go.chromium.org/build/remote-apis v0.0.0-20260525071113-d31648fc2dc5 h1:WfMBDDQWFRpFBsiziwG4xMPvBGzkNvtqIOEMpdJUXTQ=
 go.chromium.org/build/remote-apis v0.0.0-20260525071113-d31648fc2dc5/go.mod h1:n+j5hrijpYFFJvRD3Z+DlKZ3xM62WtZ2QprzfdGi5h4=
 go.opencensus.io v0.24.0 h1:y73uSU6J157QMP2kn2r30vwW1A2W2WFwSCGnAVxeaD0=

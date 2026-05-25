@@ -22,6 +22,30 @@
       },
       "revId": "fc89981716c67d03dd3732d802b15a684e1f46c7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b6ba822f_4884e450",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-25T03:14:43Z",
+      "side": 1,
+      "message": "just copy output of govulncheck",
+      "parentUuid": "0182aa7d_fde4f3ea",
+      "range": {
+        "startLine": 13,
+        "startChar": 4,
+        "endLine": 13,
+        "endChar": 20
+      },
+      "revId": "fc89981716c67d03dd3732d802b15a684e1f46c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

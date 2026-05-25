@@ -17,6 +17,30 @@
       "parentUuid": "706bd184_fb97a2fb",
       "revId": "868d1c858df409e5ab01e98fd29ecc8964edfbe4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9e5f55d4_fa6a638a",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 385,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-25T06:33:00Z",
+      "side": 1,
+      "message": "Revert the callback body one-liner change",
+      "parentUuid": "28a8c4b4_24ebf4fa",
+      "range": {
+        "startLine": 380,
+        "startChar": 3,
+        "endLine": 385,
+        "endChar": 4
+      },
+      "revId": "868d1c858df409e5ab01e98fd29ecc8964edfbe4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

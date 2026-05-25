@@ -17,6 +17,29 @@
       "parentUuid": "323b5a01_058b16a2",
       "revId": "fd8a7640b0fccbd30f0e2ea69aa6019ae1cc0fd8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ee29e670_2a6dd592",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 385,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-05-25T06:22:46Z",
+      "side": 1,
+      "message": "Let\u0027s oneline this.",
+      "range": {
+        "startLine": 380,
+        "startChar": 3,
+        "endLine": 385,
+        "endChar": 4
+      },
+      "revId": "fd8a7640b0fccbd30f0e2ea69aa6019ae1cc0fd8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

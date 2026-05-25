@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "22e384e8_4d0b9753",
+        "filename": "siso/subcmd/ninja/e2etests/cartfs_registration_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 138,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-25T05:36:19Z",
+      "side": 1,
+      "message": "err :\u003d?",
+      "range": {
+        "startLine": 138,
+        "startChar": 2,
+        "endLine": 138,
+        "endChar": 7
+      },
+      "revId": "5a628fabd107bcdc8fc5fb6dd37e3772f422fbaa",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

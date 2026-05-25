@@ -46,6 +46,30 @@
       },
       "revId": "fc89981716c67d03dd3732d802b15a684e1f46c7",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a79541c7_4df469e1",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-25T03:18:11Z",
+      "side": 1,
+      "message": "https://vuln.go.dev/ID/GO-2026-5026.json says\n\n```\nsummary: \"Invoking failure to reject ASCII-only Punycode-encoded labels in golang.org/x/net/idna\",\ndetails: \"The ToASCII and ToUnicode functions incorrectly accept Punycode-encoded labels that decode to an ASCII-only label. For example, ToUnicode(\"xn--example-.com\") incorrectly returns the name \"example.com\" rather than an error.\n\nThis behavior can lead to privilege escalation in programs using the idna package. For example, a program which performs privilege checks on the ASCII hostname may reject \"example.com\" but permit \"xn--example-.com\". If that program subsequently converts the ASCII hostname to Unicode, it will inadvertently permits access to the Unicode name \"example.com\".\",\n```",
+      "parentUuid": "b6ba822f_4884e450",
+      "range": {
+        "startLine": 13,
+        "startChar": 4,
+        "endLine": 13,
+        "endChar": 20
+      },
+      "revId": "fc89981716c67d03dd3732d802b15a684e1f46c7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ae2508df_afb13aab",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 872,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-25T03:41:16Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f92b0ac9_0e999486",
+      "range": {
+        "startLine": 872,
+        "startChar": 17,
+        "endLine": 872,
+        "endChar": 31
+      },
+      "revId": "168ddca1f20d6b39e939752e2578d845ccf4c5b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b8bea484_f0788148",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-05-25T03:30:31Z",
       "side": 1,
       "message": "what happens if there are duplicate registrations for the same file? For example, if the previous one had a error, the new registration will overwrite the error completely, should we implement some dedup logic?",
+      "range": {
+        "startLine": 75,
+        "startChar": 1,
+        "endLine": 75,
+        "endChar": 36
+      },
+      "revId": "168ddca1f20d6b39e939752e2578d845ccf4c5b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e1264b63_42f27646",
+        "filename": "siso/toolsupport/cartfsutil/cartfs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 75,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-25T03:41:16Z",
+      "side": 1,
+      "message": "update as local file write for the same file?",
+      "parentUuid": "b8bea484_f0788148",
       "range": {
         "startLine": 75,
         "startChar": 1,

@@ -1,0 +1,22 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f916ec9a_82ee3522",
+        "filename": "siso/webui/outdir_handlers.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1197444
+      },
+      "writtenOn": "2026-05-25T06:19:26Z",
+      "side": 1,
+      "message": "Done! Excellent catch. The old TODO and outdated comments (\u0027Always return error if loading any fails\u0027 / \u0027consider tolerate fail\u0027) are now obsolete since we do gracefully recover. I have moved and refined the target comment directly under the error handling block as a new TODO pointing to displaying the metrics error in the frontend dashboard: `// TODO(b/349287453): show error in frontend as well?`",
+      "parentUuid": "323b5a01_058b16a2",
+      "revId": "fd8a7640b0fccbd30f0e2ea69aa6019ae1cc0fd8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

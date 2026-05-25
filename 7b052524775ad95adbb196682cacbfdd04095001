@@ -1,0 +1,22 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a624c6a4_64245cae",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1197444
+      },
+      "writtenOn": "2026-05-25T06:34:48Z",
+      "side": 1,
+      "message": "Done! Reverted the callback body back to a standard multiline closure and returned the parameter name to \u0027entry\u0027 matching your exact code suggestion. The slices.ContainsFunc remains inlined under the negation if check (removing the intermediate helper variable). Compiled successfully in Patchset 6!",
+      "parentUuid": "9e5f55d4_fa6a638a",
+      "revId": "7b052524775ad95adbb196682cacbfdd04095001",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

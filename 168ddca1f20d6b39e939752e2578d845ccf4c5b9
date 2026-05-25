@@ -93,6 +93,30 @@
       },
       "revId": "168ddca1f20d6b39e939752e2578d845ccf4c5b9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f63e77a_eeaeccb4",
+        "filename": "siso/toolsupport/cartfsutil/cartfs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 75,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-25T03:45:37Z",
+      "side": 1,
+      "message": "Ah, I see. I was thinking of the scenario where we might receive duplicate entries within a single batch such as due to symlink or something, but if HashFS guarantees that entries in a single call will never contain duplicates, we don\u0027t need to worry about that.",
+      "parentUuid": "e1264b63_42f27646",
+      "range": {
+        "startLine": 75,
+        "startChar": 1,
+        "endLine": 75,
+        "endChar": 36
+      },
+      "revId": "168ddca1f20d6b39e939752e2578d845ccf4c5b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

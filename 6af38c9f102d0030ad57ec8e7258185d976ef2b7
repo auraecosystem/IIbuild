@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6db67b5b_90207c61",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-25T08:20:54Z",
+      "side": 1,
+      "message": "PTAL.\n\nnow, can build with and without go workspace.",
+      "revId": "6af38c9f102d0030ad57ec8e7258185d976ef2b7",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

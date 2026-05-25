@@ -59,6 +59,30 @@
       },
       "revId": "ee3f9a693e0d1f3ddb6cfa8f82b92e1a2bebe16a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "706bd184_fb97a2fb",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 385,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-25T06:30:01Z",
+      "side": 1,
+      "message": "```suggestion\n\t\t\tif !slices.ContainsFunc(entries, func(entry fs.DirEntry) bool {\n\t\t\t\treturn slices.Contains(sisoStateHeuristics, entry.Name())\n\t\t\t}) {\n\t\t\t\tcontinue\n\t\t\t}\n```",
+      "parentUuid": "1de7b526_a452cef9",
+      "range": {
+        "startLine": 380,
+        "startChar": 3,
+        "endLine": 385,
+        "endChar": 4
+      },
+      "revId": "ee3f9a693e0d1f3ddb6cfa8f82b92e1a2bebe16a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

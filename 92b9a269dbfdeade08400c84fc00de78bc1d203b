@@ -49,6 +49,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "323b5a01_058b16a2",
+        "filename": "siso/webui/outdir_handlers.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 240,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-05-25T06:17:54Z",
+      "side": 1,
+      "message": "This seems to partially resolve the TODO on L222 before / L227 after?\n\nShould the TODO be moved to this line reduced down to something like `// TODO(b/349287453): show error in frontend as well?`",
+      "range": {
+        "startLine": 240,
+        "startChar": 3,
+        "endLine": 240,
+        "endChar": 80
+      },
+      "revId": "92b9a269dbfdeade08400c84fc00de78bc1d203b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "8631b483_517311f5",
         "filename": "siso/webui/outdir_handlers.go",
         "patchSetId": 1

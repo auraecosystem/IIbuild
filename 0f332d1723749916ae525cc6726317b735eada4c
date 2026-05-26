@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "20a22253_048cb4d6",
+        "filename": "siso/reapi/action_cache_map.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-26T05:05:02Z",
+      "side": 1,
+      "message": "Could m.c ever be nil?",
+      "range": {
+        "startLine": 24,
+        "startChar": 36,
+        "endLine": 24,
+        "endChar": 39
+      },
+      "revId": "0f332d1723749916ae525cc6726317b735eada4c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e8e8163a_d29213f0",
+        "filename": "siso/reapi/action_cache_map.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-26T05:05:02Z",
+      "side": 1,
+      "message": "Please add more context, do you plan to add paging as the next step or are you expecting someone else to investigate this further to decide if paging is necessary?",
+      "range": {
+        "startLine": 37,
+        "startChar": 2,
+        "endLine": 37,
+        "endChar": 23
+      },
+      "revId": "0f332d1723749916ae525cc6726317b735eada4c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

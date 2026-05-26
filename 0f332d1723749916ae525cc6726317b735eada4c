@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7b7419d3_6e766ef5",
+        "filename": "siso/reapi/action_cache_map.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-26T05:11:51Z",
+      "side": 1,
+      "message": "should not use with nil *Client.",
+      "parentUuid": "20a22253_048cb4d6",
+      "range": {
+        "startLine": 24,
+        "startChar": 36,
+        "endLine": 24,
+        "endChar": 39
+      },
+      "revId": "0f332d1723749916ae525cc6726317b735eada4c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e8e8163a_d29213f0",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-05-26T05:05:02Z",
       "side": 1,
       "message": "Please add more context, do you plan to add paging as the next step or are you expecting someone else to investigate this further to decide if paging is necessary?",
+      "range": {
+        "startLine": 37,
+        "startChar": 2,
+        "endLine": 37,
+        "endChar": 23
+      },
+      "revId": "0f332d1723749916ae525cc6726317b735eada4c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ac5102ca_8607ec4b",
+        "filename": "siso/reapi/action_cache_map.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-05-26T05:11:51Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e8e8163a_d29213f0",
       "range": {
         "startLine": 37,
         "startChar": 2,

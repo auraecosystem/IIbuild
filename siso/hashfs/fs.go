@@ -697,7 +697,7 @@ func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, 
 		isChanged:   true,
 	}
 	err := hfs.commitEntry(ctx, fname, e)
-	clog.Infof(ctx, "writefile %s x:%t mtime:%s: %v", fname, isExecutable, mtime, err)
+	clog.Infof(ctx, "writefile %s x:%t mtime:%s d:%s: %v", fname, isExecutable, mtime, e.d, err)
 	return err
 }
 
@@ -822,6 +822,7 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 		}
 	}
 	if serr, ok := errors.AsType[storeRaceError](err); ok {
+		clog.Warningf(ctx, "mkdir race %s: %v", dirname, err)
 		curEntry, ok := serr.curEntry.(*entry)
 		if ok {
 			// Mkdir succeeds if cur entry is the directory and has the same cmdhash, or cur cmdhash exists but trying to add no cmdhash.
@@ -1105,6 +1106,7 @@ func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs 
 				ready := !e.d.IsZero()
 				e.mu.RUnlock()
 				if !ready {
+					clog.Infof(ctx, "start digest %q", fname)
 					hfs.startDigest(ctx, fname, e, &wg)
 					nwait++
 				}
@@ -1127,6 +1129,7 @@ func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs 
 			continue
 		}
 		ents = append(ents, ee)
+		clog.Infof(ctx, "start digest new file %q", fname)
 		hfs.startDigest(ctx, fname, ee, &wg)
 		nwait++
 	}

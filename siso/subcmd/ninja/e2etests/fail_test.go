@@ -103,8 +103,8 @@ func TestBuild_Fail_Reproxy(t *testing.T) {
 
 	var stdout, stderr bytes.Buffer
 	ui.Default = ui.LogUI{
-		Stdout: &stdout,
-		Stderr: &stderr,
+		Stdout: newConcurrentWriter(&stdout),
+		Stderr: newConcurrentWriter(&stderr),
 	}
 	t.Cleanup(func() {
 		ui.Default = ui.LogUI{}
@@ -240,8 +240,8 @@ func TestBuild_Fail_Remote(t *testing.T) {
 	}
 	var stdout, stderr bytes.Buffer
 	ui.Default = ui.LogUI{
-		Stdout: &stdout,
-		Stderr: &stderr,
+		Stdout: newConcurrentWriter(&stdout),
+		Stderr: newConcurrentWriter(&stderr),
 	}
 	t.Cleanup(func() {
 		ui.Default = ui.LogUI{}

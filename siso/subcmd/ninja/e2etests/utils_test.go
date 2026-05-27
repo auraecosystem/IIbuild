@@ -9,6 +9,7 @@ import (
 	"context"
 	"errors"
 	"flag"
+	"io"
 	"io/fs"
 	"os"
 	"os/exec"
@@ -391,5 +392,22 @@ func openDepsLog(ctx context.Context, t *testing.T, dir string) (*ninjabuild.Dep
 		for i := len(cleanups) - 1; i >= 0; i-- {
 			cleanups[i]()
 		}
+	}
+}
+
+type concurrentWriter struct {
+	mu sync.Mutex
+	w  io.Writer
+}
+
+func (w *concurrentWriter) Write(buf []byte) (int, error) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	return w.w.Write(buf)
+}
+
+func newConcurrentWriter(w io.Writer) io.Writer {
+	return &concurrentWriter{
+		w: w,
 	}
 }

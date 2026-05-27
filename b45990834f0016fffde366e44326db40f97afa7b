@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "460e85cc_d8334de0",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-27T02:27:00Z",
+      "side": 1,
+      "message": "could stpe.cmd become nil before depsClean is called?",
+      "range": {
+        "startLine": 195,
+        "startChar": 29,
+        "endLine": 195,
+        "endChar": 37
+      },
+      "revId": "b45990834f0016fffde366e44326db40f97afa7b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "84ee7421_7e835c60",
+        "filename": "siso/build/deps_gcc.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 382,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-27T02:27:00Z",
+      "side": 1,
+      "message": "gcc doesn\u0027t seem to be used?",
+      "range": {
+        "startLine": 382,
+        "startChar": 6,
+        "endLine": 382,
+        "endChar": 9
+      },
+      "revId": "b45990834f0016fffde366e44326db40f97afa7b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

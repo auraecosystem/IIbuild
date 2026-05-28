@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "46010891_3107821e",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 398,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-28T01:42:10Z",
+      "side": 1,
+      "message": "it seems that this is pretty much doing the same thing as the syncBuffer above, can we reuse it?",
+      "range": {
+        "startLine": 398,
+        "startChar": 5,
+        "endLine": 398,
+        "endChar": 21
+      },
+      "revId": "9d89b7f3c58fc2fca1a531ef962b89fb57878e56",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

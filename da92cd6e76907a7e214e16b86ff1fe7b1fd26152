@@ -18,6 +18,23 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "88ad1f48_13099fea",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4609372
+      },
+      "writtenOn": "2026-05-28T08:45:11Z",
+      "side": 1,
+      "message": "Regarding comment #111: Agreed. Including the active count in the peak observation logic is necessary to prevent the scrape race from reporting artificially low saturation values. This ensures our dashboard accurately captures transient bursts.\n\nRegarding comment #188: Option 1 (renaming the metrics) is the right approach to avoid adding unnecessary transport-level complexity while maintaining dashboard integrity. I support updating the descriptions to \"first message decoded\" to clearly define what the current implementation measures.",
+      "revId": "da92cd6e76907a7e214e16b86ff1fe7b1fd26152",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d623721f_c5ba8c45",

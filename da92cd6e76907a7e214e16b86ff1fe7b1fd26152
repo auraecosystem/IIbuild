@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8c0284ae_b8e561e5",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4609372
+      },
+      "writtenOn": "2026-05-28T08:20:55Z",
+      "side": 1,
+      "message": "o11y: Instrument ByteStream REAPI calls with OTel stats.Handler\n\nImplement comprehensive observability for ByteStream operations within the \nREAPI stack. Current TTFB metrics are insufficient to isolate bottlenecks \nin high-concurrency container environments.\n\nChanges:\n- Inject a gRPC stats.Handler into REAPI DialOptions.\n- Decompose RPC lifecycle into four measurable stages:\n  1. client_queue: Time spent in local outbound buffer.\n  2. server_setup: Connection handshake and context initialization.\n  3. server_fetch: Backend blob retrieval latency.\n  4. body_download: Throughput-limited data streaming phase.\n- Expose max_active_streams gauge to monitor saturation levels.\n- Apply constant peer_max_concurrent_streams \u003d 100 as a workaround for \n  gRPC-Go public API limitations regarding SETTINGS-frame retrieval.\n\nImpact:\nProvides pure observability with zero functional behavior changes. Enables \nimmediate isolation of network vs. processing-related stalls in production \ntelemetry dashboards.\n\nChange-Id: Iebdd3b7feba3a736ea5946b169a6d9e2b560cbbf",
+      "revId": "da92cd6e76907a7e214e16b86ff1fe7b1fd26152",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d623721f_c5ba8c45",

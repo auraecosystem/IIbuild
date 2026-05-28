@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "19577d6f_3d115e4e",
+        "filename": "siso/docs/ninja_diff.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 37,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-28T17:46:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0f6c88ab_8565d755",
+      "revId": "d2a65c45349aa7bc88354077f433d78e686f851e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5923a177_198ed9d2",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-05-22T01:20:45Z",
       "side": 1,
       "message": "better to say Ninja will fail to parse if these are used in rule?",
+      "revId": "d2a65c45349aa7bc88354077f433d78e686f851e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ee06895a_a95353d5",
+        "filename": "siso/docs/ninja_diff.md",
+        "patchSetId": 1
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-28T17:46:49Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5923a177_198ed9d2",
       "revId": "d2a65c45349aa7bc88354077f433d78e686f851e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

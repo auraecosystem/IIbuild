@@ -154,11 +154,11 @@ func (s *ScanDeps) Scan(ctx context.Context, workspaceRoot string, req Request) 
 	defer scanner.Close()
 	scanner.setMacros(req.Defines)
 
-	for _, s := range req.Includes {
-		scanner.addInclude(ctx, s)
-	}
 	for _, s := range req.Sources {
 		scanner.addSource(ctx, s)
+	}
+	for _, s := range req.Includes {
+		scanner.addInclude(ctx, s)
 	}
 	for _, dir := range req.Dirs {
 		if strings.HasSuffix(dir, ".hmap") && scanner.addHmap(ctx, dir) {

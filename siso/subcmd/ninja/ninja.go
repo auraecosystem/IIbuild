@@ -31,6 +31,7 @@ import (
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/execute"
+	"go.chromium.org/build/siso/execute/localexec"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/monitoring"
@@ -310,6 +311,11 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	}
 	defer doneLock()
 	defer resetCrashOutput()
+
+	// Start the local spawn helper now, before loading the deps log and graph,
+	// while siso's heap is still small so its one fork is cheap and it's ready
+	// before the first local action. Best-effort; no-op on non-unix.
+	localexec.Prewarm(ctx)
 
 	limits := c.computeLimits(ctx)
 	projectID := c.reopt.UpdateProjectID(c.projectID)

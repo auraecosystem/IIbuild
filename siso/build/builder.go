@@ -466,7 +466,6 @@ func (b *Builder) SemaStats() []semaphore.Stat {
 		scandeps.CPPScanSema.Stat(),
 		b.fastLocalSema.Stat(),
 		hashfs.DigestSemaphore.Stat(),
-		localexec.ForkSema.Stat(),
 		hashfs.FlushSemaphore.Stat(),
 		b.localSema.Stat(),
 		osfs.LstatSemaphore.Stat(),

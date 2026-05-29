@@ -1,0 +1,203 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+//go:build unix
+
+package localexec
+
+import (
+	"encoding/binary"
+	"fmt"
+	"io"
+	"net"
+	"os"
+	"sync"
+	"syscall"
+)
+
+// Wire protocol for the spawn helper: length-prefixed frames over one unix
+// socketpair, multiplexed by per-request id. Each frame is a fixed header + body:
+//
+//	[1] type (frameStart | frameCancel | frameResult | frameError)
+//	[8] id       (big-endian)
+//	[4] bodyLen  (big-endian)
+//	[bodyLen] body
+//
+// frameStart carries a SpawnRequest body plus the stdout/stderr write ends via
+// SCM_RIGHTS; frameResult carries an rpb.ActionResult; frameError a UTF-8 message.
+const (
+	// frameHeaderLen is type(1) + id(8) + bodyLen(4).
+	frameHeaderLen = 13
+
+	// maxFrameBody bounds body length so a corrupt prefix can't trigger a huge
+	// allocation; set well above ARG_MAX (~2 MiB) since argv+env can approach it.
+	maxFrameBody = 16 << 20 // 16 MiB
+
+	// maxFrameFDs is the most fds a frame carries (a frameStart's stdout+stderr).
+	maxFrameFDs = 2
+)
+
+const (
+	frameStart  = 1 // client -> helper: SpawnRequest body + stdout/stderr fds
+	frameCancel = 2 // client -> helper: cancel the action with this id (no body)
+	frameResult = 3 // helper -> client: marshaled rpb.ActionResult body
+	frameError  = 4 // helper -> client: UTF-8 error message body
+)
+
+// spawnConn is a framed, fd-passing transport over a unix socket. recv is called
+// by one goroutine; send may be concurrent and serializes writes.
+type spawnConn struct {
+	c   *net.UnixConn
+	wmu sync.Mutex
+
+	// recvOOB is the reused scratch buffer for the SCM_RIGHTS control message
+	// (recv has a single caller goroutine, so one buffer avoids per-frame allocs).
+	recvOOB []byte
+}
+
+func newSpawnConn(c *net.UnixConn) *spawnConn {
+	return &spawnConn{c: c, recvOOB: make([]byte, syscall.CmsgSpace(maxFrameFDs*4))}
+}
+
+func (s *spawnConn) close() error { return s.c.Close() }
+
+// send writes one frame. fds (if any) are passed via SCM_RIGHTS on the header.
+func (s *spawnConn) send(typ byte, id uint64, body []byte, fds []int) error {
+	if len(body) > maxFrameBody {
+		return fmt.Errorf("spawn: frame body too large: %d (max %d)", len(body), maxFrameBody)
+	}
+	var hdr [frameHeaderLen]byte
+	hdr[0] = typ
+	binary.BigEndian.PutUint64(hdr[1:], id)
+	binary.BigEndian.PutUint32(hdr[9:], uint32(len(body)))
+	var oob []byte
+	if len(fds) > 0 {
+		oob = syscall.UnixRights(fds...)
+	}
+	s.wmu.Lock()
+	defer s.wmu.Unlock()
+	// The fds attach to the header; the body follows on the same locked conn.
+	// A short header write desyncs the stream and can't be recovered (the fds are
+	// already attached), so fail hard.
+	n, _, err := s.c.WriteMsgUnix(hdr[:], oob, nil)
+	if err != nil {
+		return err
+	}
+	if n != len(hdr) {
+		return fmt.Errorf("spawn: short header write: %d of %d bytes", n, len(hdr))
+	}
+	if len(body) > 0 {
+		if _, err := s.c.Write(body); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// recv reads one frame, returning its type, id, body, and any passed fds. The
+// caller owns the returned files and must close them, even on error.
+func (s *spawnConn) recv() (typ byte, id uint64, body []byte, files []*os.File, err error) {
+	var hdr [frameHeaderLen]byte
+	oob := s.recvOOB
+	n, oobn, err := s.recvMsg(hdr[:], oob)
+	// Parse fds before checking err so the caller can always close them.
+	files = parseFiles(oob[:oobn])
+	if err != nil {
+		return 0, 0, nil, files, err
+	}
+	// A small header normally arrives in one recvmsg; if it was split, read the
+	// remainder as plain bytes (the fds already came with the first chunk).
+	if n < frameHeaderLen {
+		if _, err := io.ReadFull(s.c, hdr[n:]); err != nil {
+			return 0, 0, nil, files, err
+		}
+	}
+	typ = hdr[0]
+	id = binary.BigEndian.Uint64(hdr[1:])
+	bodyLen := binary.BigEndian.Uint32(hdr[9:])
+	if bodyLen > maxFrameBody {
+		return 0, 0, nil, files, fmt.Errorf("spawn: body too large: %d (max %d)", bodyLen, maxFrameBody)
+	}
+	if bodyLen > 0 {
+		body = make([]byte, bodyLen)
+		if _, err := io.ReadFull(s.c, body); err != nil {
+			return 0, 0, nil, files, err
+		}
+	}
+	return typ, id, body, files, nil
+}
+
+// recvMsg performs one recvmsg into buf. Any SCM_RIGHTS fds are made
+// close-on-exec under syscall.ForkLock so a concurrent fork+exec can't leak them
+// (darwin lacks MSG_CMSG_CLOEXEC, so net would otherwise race the helper's execs).
+func (s *spawnConn) recvMsg(buf, oob []byte) (n, oobn int, err error) {
+	rc, err := s.c.SyscallConn()
+	if err != nil {
+		return 0, 0, err
+	}
+	var recvErr error
+	ctrlErr := rc.Read(func(fd uintptr) bool {
+		syscall.ForkLock.RLock()
+		defer syscall.ForkLock.RUnlock()
+		n, oobn, _, _, recvErr = syscall.Recvmsg(int(fd), buf, oob, 0)
+		if recvErr == syscall.EAGAIN || recvErr == syscall.EWOULDBLOCK || recvErr == syscall.EINTR {
+			return false // not ready / interrupted: wait for readability and retry
+		}
+		if recvErr == nil && oobn > 0 {
+			setCloseOnExec(oob[:oobn])
+		}
+		return true
+	})
+	if ctrlErr != nil {
+		return 0, 0, ctrlErr
+	}
+	if recvErr != nil {
+		return 0, 0, recvErr
+	}
+	if n == 0 && oobn == 0 {
+		return 0, 0, io.EOF // peer closed
+	}
+	return n, oobn, nil
+}
+
+// setCloseOnExec sets FD_CLOEXEC on every fd in the SCM_RIGHTS message. The caller
+// must hold syscall.ForkLock so no fork+exec runs before the fds are protected.
+func setCloseOnExec(oob []byte) {
+	scms, err := syscall.ParseSocketControlMessage(oob)
+	if err != nil {
+		return
+	}
+	for i := range scms {
+		if scms[i].Header.Level != syscall.SOL_SOCKET || scms[i].Header.Type != syscall.SCM_RIGHTS {
+			continue
+		}
+		fds, err := syscall.ParseUnixRights(&scms[i])
+		if err != nil {
+			continue
+		}
+		for _, fd := range fds {
+			syscall.CloseOnExec(fd)
+		}
+	}
+}
+
+// parseFiles turns the SCM_RIGHTS control message in oob into *os.File handles.
+func parseFiles(oob []byte) []*os.File {
+	if len(oob) == 0 {
+		return nil
+	}
+	scms, err := syscall.ParseSocketControlMessage(oob)
+	if err != nil || len(scms) == 0 {
+		return nil
+	}
+	fds, err := syscall.ParseUnixRights(&scms[0])
+	if err != nil {
+		return nil
+	}
+	files := make([]*os.File, len(fds))
+	for i, fd := range fds {
+		files[i] = os.NewFile(uintptr(fd), fmt.Sprintf("spawn-fd-%d", i))
+	}
+	return files
+}

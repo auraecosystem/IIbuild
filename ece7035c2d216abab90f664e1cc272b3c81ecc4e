@@ -63,6 +63,30 @@
       },
       "revId": "ece7035c2d216abab90f664e1cc272b3c81ecc4e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "02345315_e139e855",
+        "filename": "siso/scandeps/scandeps.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 162,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-05-29T04:46:34Z",
+      "side": 1,
+      "message": "Do you mind answering the 2nd part of the comment? if both A and B are includes, and would it be a problem if B depends on A because it uses some macro defined in A? In that case, should B be added to the stack before A?",
+      "parentUuid": "711eaa1b_78cec041",
+      "range": {
+        "startLine": 157,
+        "startChar": 0,
+        "endLine": 162,
+        "endChar": 2
+      },
+      "revId": "ece7035c2d216abab90f664e1cc272b3c81ecc4e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

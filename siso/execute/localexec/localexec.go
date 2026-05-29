@@ -73,6 +73,14 @@ func run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
 	if len(cmd.Args) == 0 {
 		return nil, fmt.Errorf("no arguments in the command. ID: %s", cmd.ID)
 	}
+	// On unix, route the fork+exec through a small, long-lived spawn-helper
+	// process so the large-heap siso process never fork()s (see
+	// localexec_helper.go and execute/localexec/spawnhelper). Console actions
+	// (which need a real terminal) and non-unix platforms (no fork()) fall
+	// through to the direct path below.
+	if res, handled, err := runLocalViaHelper(ctx, cmd); handled {
+		return res, err
+	}
 	var done atomic.Bool
 	c := exec.CommandContext(ctx, cmd.Args[0], cmd.Args[1:]...)
 	c.Cancel = func() error {

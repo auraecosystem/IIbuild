@@ -1,0 +1,23 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package siso.execute;
+
+option go_package = "go.chromium.org/build/siso/execute/proto";
+
+// SpawnRequest is the frameStart body of the spawn-helper wire protocol: the
+// command the helper should fork+exec on siso's behalf. args, env, and dir are
+// bytes (not string) so non-UTF-8 argv/env survive the round-trip byte-for-byte
+// instead of being coerced to U+FFFD; the in-process path execs these raw, so
+// the helper path must too. stdin is always /dev/null and the stdout/stderr
+// write ends ride along the frame via SCM_RIGHTS, so they are not in the proto.
+message SpawnRequest {
+  string id = 1;
+  repeated bytes args = 2;
+  repeated bytes env = 3;
+  bytes dir = 4;
+  optional int32 oom_score_adj = 5;
+}

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6009f155_e944c1e8",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 175,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-05-29T22:09:10Z",
+      "side": 1,
+      "message": "I had never really considered this before but it seems that another difference between siso and ninja is that siso will seperate the stdout/stderr, displaying all stdout before any stderr. Which is not really correct, but unrelated to this cl.",
+      "revId": "b18cb0f263cfcc2f17a925cb211972a32dc211f6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -14,7 +14,6 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
-	"runtime"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -27,7 +26,6 @@ import (
 	"go.chromium.org/build/siso/execute"
 	epb "go.chromium.org/build/siso/execute/proto"
 	"go.chromium.org/build/siso/o11y/clog"
-	"go.chromium.org/build/siso/sync/semaphore"
 	"go.chromium.org/build/siso/ui"
 )
 
@@ -46,7 +44,16 @@ func Run(ctx context.Context, cmd *execute.Cmd) error {
 
 // Run runs a cmd.
 func (LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
-	res, err := run(ctx, cmd)
+	var res *rpb.ActionResult
+	if cmd.Console {
+		// Console actions need real stdin and output teed to the terminal, so
+		// they always run in-process rather than through the spawn helper.
+		res, err = run(ctx, cmd, cmd.StdoutWriter(), cmd.StderrWriter())
+	} else {
+		// Otherwise prefer the out-of-process spawn helper so the large-heap
+		// siso process never fork()s (a no-op direct exec on non-unix).
+		res, err = runLocalViaHelper(ctx, cmd)
+	}
 	if err != nil {
 		return err
 	}
@@ -66,13 +73,15 @@ func (LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
 	return cmd.RecordOutputsFromLocal(ctx, now)
 }
 
-// fix for http://b/278658064 windows: fork/exec: Not enough memory resources are available to process this command.
-var ForkSema = semaphore.New("fork", runtime.GOMAXPROCS(0))
-
-func run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
+// run spawns cmd in this process and waits for it, writing the child's stdout
+// and stderr to the given writers. It is used both by the direct path (writers
+// are the cmd's byte buffers) and by the spawn helper (writers are the action's
+// stdout/stderr pipe ends, so exec wires the fds straight to the child).
+func run(ctx context.Context, cmd *execute.Cmd, stdout, stderr io.Writer) (*rpb.ActionResult, error) {
 	if len(cmd.Args) == 0 {
 		return nil, fmt.Errorf("no arguments in the command. ID: %s", cmd.ID)
 	}
+
 	var done atomic.Bool
 	c := exec.CommandContext(ctx, cmd.Args[0], cmd.Args[1:]...)
 	c.Cancel = func() error {
@@ -101,8 +110,8 @@ func run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
 	}
 	c.Env = cmd.Env
 	c.Dir = filepath.Join(cmd.WorkspaceRoot, cmd.WorkDir)
-	c.Stdout = cmd.StdoutWriter()
-	c.Stderr = cmd.StderrWriter()
+	c.Stdout = stdout
+	c.Stderr = stderr
 	var consoleWG sync.WaitGroup
 	var consoleCancel func()
 	if cmd.Console {
@@ -168,10 +177,7 @@ func run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
 	s := time.Now()
 
 	var ru *epb.Rusage
-	var err error
-	err = ForkSema.Do(ctx, func(ctx context.Context) error {
-		return c.Start()
-	})
+	err := c.Start()
 	if err == nil {
 		if cmd.OOMScoreAdj != nil {
 			oomScoreAdj(ctx, c.Process.Pid, *cmd.OOMScoreAdj)

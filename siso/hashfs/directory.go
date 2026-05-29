@@ -223,6 +223,9 @@ func shouldKeep(ctx context.Context, origFname string, ee, e *entry) (*entry, bo
 			ee.updatedTime = e.updatedTime
 		}
 		ee.isChanged = e.isChanged
+		if e.src != nil {
+			ee.src = e.src
+		}
 		ee.mu.Unlock()
 		if log.V(1) {
 			// lv is to reduce the number of memory allocations when variables are escaping to heap.

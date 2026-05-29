@@ -1621,6 +1621,7 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []stri
 			// If it doesn't exist in memory, just use local disk as is.
 			continue
 		}
+		var triggerDownload bool
 		select {
 		case need := <-e.lready:
 			if !need {
@@ -1638,24 +1639,37 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []stri
 					// in .siso_fs_state since mtime doesn't match.
 					err := hfs.OS.Chtimes(ctx, fname, time.Time{}, e.mtime)
 					if errors.Is(err, fs.ErrNotExist) {
+						clog.Warningf(ctx, "flush %s local-ready but missing on disk. recovering by downloading.", fname)
+						e.lready = make(chan bool, 1)
+						e.lready <- true
+						e.local = false
+						e.mtimeUpdated = false
+						e.mu.Unlock()
+						triggerDownload = true
+					} else if err != nil {
 						e.mu.Unlock()
 						return fmt.Errorf("flush %s local-ready: %w", fname, err)
+					} else {
+						clog.Infof(ctx, "flush %s local ready mtime update: %v", fname, err)
+						if err == nil {
+							e.mtimeUpdated = false
+						}
+						e.mu.Unlock()
 					}
-					clog.Infof(ctx, "flush %s local ready mtime update: %v", fname, err)
-					if err == nil {
-						e.mtimeUpdated = false
-					}
+				} else {
+					e.mu.Unlock()
 				}
-				err := e.err
-				e.mu.Unlock()
-				if errors.Is(err, fs.ErrNotExist) || errors.Is(err, errNotRegular) {
-					clog.Warningf(ctx, "flush %s local-ready: %v", fname, err)
+				if !triggerDownload {
+					err := e.err
+					if errors.Is(err, fs.ErrNotExist) || errors.Is(err, errNotRegular) {
+						clog.Warningf(ctx, "flush %s local-ready: %v", fname, err)
+						continue
+					}
+					if err != nil {
+						return fmt.Errorf("flush %s local-ready: %w", fname, err)
+					}
 					continue
 				}
-				if err != nil {
-					return fmt.Errorf("flush %s local-ready: %w", fname, err)
-				}
-				continue
 			}
 		case <-ctx.Done():
 			return fmt.Errorf("flush wait local-ready %s: %w", fname, context.Cause(ctx))

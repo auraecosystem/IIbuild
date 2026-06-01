@@ -1,0 +1,49 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package localexec;
+
+import "google/protobuf/duration.proto";
+import "google/protobuf/timestamp.proto";
+
+option go_package = "github.com/ukai/gomax/execute/localexec/proto";
+
+message LocalExecRequest {
+  string id = 1;
+  repeated string arguments = 2;
+  repeated string environment_variables = 3;
+  string working_directory = 4;
+
+  bool need_trace = 5;
+};
+
+message LocalExecResponse {
+  int32 exit_code = 1;
+  bytes stdout_raw = 2;
+  bytes stderr_raw = 3;
+
+  LocalExecMetadata metadata = 4;
+  LocalExecTrace trace = 5;
+};
+
+message LocalExecMetadata {
+  google.protobuf.Timestamp start_timestamp = 1;
+  google.protobuf.Timestamp completed_timestamp = 2;
+
+  // rusage
+  google.protobuf.Duration utime = 3;
+  google.protobuf.Duration stime = 4;
+  int64 max_rss = 5;
+}
+
+message LocalExecTrace {
+  repeated string inputs = 1;
+  repeated string outputs = 2;
+}
+
+service LocalExecService {
+  rpc Execute(LocalExecRequest) returns (LocalExecResponse) {}
+};

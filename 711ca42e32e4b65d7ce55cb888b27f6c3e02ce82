@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3c3c8833_79d0dec6",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1062,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-01T07:11:29Z",
+      "side": 1,
+      "message": "The duration metrics also confuses me because it\u0027s not clear about the start and end.\nhttps://source.chromium.org/chromium/build/+/main:siso/build/metrics.go;l\u003d74;drc\u003db600cbb3558febbcaf33355a689244edc65bbf11\n\nI remember this duration isn\u0027t aligned with the ninjalog\u0027s start/end time, too.",
+      "range": {
+        "startLine": 1062,
+        "startChar": 85,
+        "endLine": 1062,
+        "endChar": 93
+      },
+      "revId": "711ca42e32e4b65d7ce55cb888b27f6c3e02ce82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

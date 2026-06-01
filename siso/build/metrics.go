@@ -105,6 +105,7 @@ type StepMetric struct {
 	WorkerPool    string `json:"worker_pool,omitempty"`     // worker pool that executes the action.
 
 	// DepsScanTime is the time it took in calculating deps for cmd inputs.
+	// Semaphore waiting time is included.
 	// TODO: set in reproxy mode too
 	DepsScanTime IntervalMetric `json:"depsscan,omitempty"`
 
@@ -123,6 +124,7 @@ type StepMetric struct {
 	ScandepsStartTime IntervalMetric `json:"scandeps_start,omitempty"`
 	// ScandepsTime is the duration measured from the execution strategy
 	// starting the scandeps process until the scandeps process exited.
+	// Semaphore waiting time is not included.
 	ScandepsTime IntervalMetric `json:"scandeps,omitempty"`
 
 	// CacheStartTime is the time it took since build start until

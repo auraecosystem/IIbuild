@@ -1058,6 +1058,9 @@ func stepLogEntry(ctx context.Context, logger *clog.Logger, step *Step, duration
 	if step.metrics.RunTime > 0 {
 		logEntry.Labels["run_secs"] = fmt.Sprintf("%.02f", time.Duration(step.metrics.RunTime).Seconds())
 	}
+	if step.metrics.Duration > 0 {
+		logEntry.Labels["duration_secs"] = fmt.Sprintf("%.02f", time.Duration(step.metrics.Duration).Seconds())
+	}
 	if step.metrics.ExecTime > 0 {
 		logEntry.Labels["exec_secs"] = fmt.Sprintf("%.02f", time.Duration(step.metrics.ExecTime).Seconds())
 	}

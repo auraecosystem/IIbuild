@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6be89be7_4b793168",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 32
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-01T02:27:54Z",
+      "side": 1,
+      "message": "It seems a little bit confusing to implement two phase caching as a sandbox, besides the confusion at the concept level, it seems that the implementaion also make tap and nsjail exclusive of each other, is that correct? Shouldn\u0027t we need to run tap on top of nsjail during local execution?",
+      "range": {
+        "startLine": 34,
+        "startChar": 4,
+        "endLine": 34,
+        "endChar": 34
+      },
+      "revId": "4aa6cf4e10e7bc08da3c4c0e7e4a4501bda580dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d26ca118_8cd930fc",
+        "filename": "siso/build/twophasecaching.go",
+        "patchSetId": 32
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-01T02:27:54Z",
+      "side": 1,
+      "message": "Should we name the file two_phase_caching.go to be consistent with other files in the package?",
+      "range": {
+        "startLine": 1,
+        "startChar": 0,
+        "endLine": 1,
+        "endChar": 38
+      },
+      "revId": "4aa6cf4e10e7bc08da3c4c0e7e4a4501bda580dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e3de13a6_89f9dc01",
+        "filename": "siso/build/twophasecaching.go",
+        "patchSetId": 32
+      },
+      "lineNbr": 29,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-01T02:27:54Z",
+      "side": 1,
+      "message": "It seems that this is a shared pointer that applies to the whole step life cycle? Should we keep track of the original value and restore it after the two phase cache lookup?",
+      "range": {
+        "startLine": 29,
+        "startChar": 10,
+        "endLine": 29,
+        "endChar": 25
+      },
+      "revId": "4aa6cf4e10e7bc08da3c4c0e7e4a4501bda580dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "52710e3b_0be84f33",
+        "filename": "siso/build/twophasecaching.go",
+        "patchSetId": 32
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-01T02:27:54Z",
+      "side": 1,
+      "message": "it seems that the overhead can be potentially significant in scenarios where there are more than tens of candidates and hundreds of files to check, have we done any profiling to have some estimations?",
+      "range": {
+        "startLine": 49,
+        "startChar": 18,
+        "endLine": 49,
+        "endChar": 38
+      },
+      "revId": "4aa6cf4e10e7bc08da3c4c0e7e4a4501bda580dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

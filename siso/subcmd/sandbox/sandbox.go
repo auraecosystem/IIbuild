@@ -84,6 +84,16 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 }
 
 func (c *Command) run(ctx context.Context) error {
+	// Run the command off-process in a localexec server, like a real build
+	// does (macOS fork cost). If this fails, localexec.Run falls back to
+	// in-process execution.
+	if sp, err := localexec.StartServer(ctx); err != nil {
+		clog.Warningf(ctx, "localexec server unavailable, running in-process: %v", err)
+	} else if sp != nil {
+		defer sp.Close()
+		localexec.SetDefaultClient(sp.Client)
+	}
+
 	_, workspaceRoot, outDir, err := ninjabuild.InitDir(ctx, c.outDir)
 	if err != nil {
 		return err

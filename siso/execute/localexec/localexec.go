@@ -3,6 +3,16 @@
 // found in the LICENSE file.
 
 // Package localexec implements local command execution.
+//
+// Command spawning normally happens in a separate localexec-server process
+// (see manager.go / server.go). The main siso process holds a large VM/RSS
+// (hashfs, build graph, etc.), and on macOS fork cost scales with the
+// parent's size, making in-process fork+exec extremely slow. A tiny
+// dedicated server forks cheaply. This also isolates the main process from
+// fork/exec memory pressure (http://b/278658064).
+//
+// Console actions and callers without a configured server fall back to
+// in-process spawning via run().
 package localexec
 
 import (
@@ -27,26 +37,56 @@ import (
 	"go.chromium.org/build/siso/execute"
 	epb "go.chromium.org/build/siso/execute/proto"
 	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/sync/semaphore"
 	"go.chromium.org/build/siso/ui"
 )
 
-// TODO(b/270886586): Compare local execution with/without local execution server.
-
 // WorkerName is a name used for worker of the cmd in action result.
 const WorkerName = "local"
 
-// LocalExec implements execute.Executor interface that runs commands locally.
-type LocalExec struct{}
+// DefaultExec is the executor used by the package-level Run.
+//
+// Client starts nil (in-process). SetDefaultClient installs a localexec
+// server client once at startup so package-level callers (gccutil/msvcutil
+// dep-scans, the sandbox subcommand) route through the server too.
+var DefaultExec LocalExec
+
+// SetDefaultClient installs c as the client for DefaultExec.
+//
+// It is called once at server startup, before any build step runs, so no
+// locking is needed (single writer, happens-before any package-level Run).
+func SetDefaultClient(c *Client) {
+	DefaultExec.Client = c
+}
 
 // Run runs cmd with DefaultExec.
 func Run(ctx context.Context, cmd *execute.Cmd) error {
-	return LocalExec{}.Run(ctx, cmd)
+	return DefaultExec.Run(ctx, cmd)
+}
+
+// LocalExec implements execute.Executor interface that runs commands locally.
+//
+// If Client is set, non-console commands run in the localexec server.
+// Otherwise (or for console commands) they run in-process via run().
+type LocalExec struct {
+	Client *Client
 }
 
 // Run runs a cmd.
-func (LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
-	res, err := run(ctx, cmd)
+func (e LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
+	ctx, span := trace.NewSpan(ctx, "local-exec")
+	defer span.Close(nil)
+
+	var res *rpb.ActionResult
+	if e.Client == nil || cmd.Console {
+		// in-process: package-level callers without a server, and
+		// console commands (siso's terminal/stdin and ui.Printf don't
+		// cross a gRPC boundary cleanly).
+		res, err = run(ctx, cmd)
+	} else {
+		res, err = e.Client.Execute(ctx, cmd)
+	}
 	if err != nil {
 		return err
 	}
@@ -62,11 +102,20 @@ func (LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
 		return nil
 	}
 	// TODO(b/254158307): calculate action digest if cmd is pure?
+	// Outputs are recorded here, in the process that holds HashFS (the
+	// client/main process), not in the server. Both share the machine and
+	// filesystem, and run() does c.Wait() before returning, so the outputs
+	// are already on local disk by the time we get here.
 	now := time.Now()
 	return cmd.RecordOutputsFromLocal(ctx, now)
 }
 
 // fix for http://b/278658064 windows: fork/exec: Not enough memory resources are available to process this command.
+//
+// The real limiter lives in run(), which now executes server-side for the
+// hot paths. The main process only forks for console + the no-server
+// fallback, so ForkSema.Stat() (read by build/builder.go SemaStats) reports
+// the nearly-idle main-process side.
 var ForkSema = semaphore.New("fork", runtime.GOMAXPROCS(0))
 
 func run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {

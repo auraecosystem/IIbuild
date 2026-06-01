@@ -1,0 +1,37 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+syntax = "proto3";
+
+package siso.execute.localexec;
+
+option go_package = "go.chromium.org/build/siso/execute/localexec/proto";
+
+// LocalExecRequest is a request to run a command in the localexec server.
+message LocalExecRequest {
+  string id = 1;
+  repeated string arguments = 2;
+  repeated string environment_variables = 3;
+  string working_directory = 4;
+
+  // oom_score_adj sets /proc/<pid>/oom_score_adj for the spawned process
+  // (Linux only). Unset leaves it at the default.
+  optional int32 oom_score_adj = 5;
+}
+
+// LocalExecResponse is the result of running a command.
+message LocalExecResponse {
+  // action_result is a marshaled
+  // build.bazel.remote.execution.v2.ActionResult. It carries exit code,
+  // stdout/stderr, timing, and full rusage (nested in AuxiliaryMetadata).
+  bytes action_result = 1;
+
+  // error carries a non-ExitError process error (spawn failure or
+  // cancellation). ExitError is conveyed via action_result.exit_code.
+  string error = 2;
+}
+
+service LocalExecService {
+  rpc Execute(LocalExecRequest) returns (LocalExecResponse) {}
+}

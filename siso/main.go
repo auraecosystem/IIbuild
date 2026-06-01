@@ -31,6 +31,7 @@ import (
 	"go.chromium.org/build/siso/subcmd/fetch"
 	"go.chromium.org/build/siso/subcmd/fscmd"
 	"go.chromium.org/build/siso/subcmd/isolate"
+	"go.chromium.org/build/siso/subcmd/localexecserver"
 	"go.chromium.org/build/siso/subcmd/metricscmd"
 	"go.chromium.org/build/siso/subcmd/ninja"
 	"go.chromium.org/build/siso/subcmd/ninjafrontend"
@@ -295,6 +296,7 @@ Use "siso flags" to display all flags.
 
 	subcommands.Register(collector.Cmd(authOpts, versionID), "internal-helper")
 	subcommands.Register(osfs.HelperCmd(), "internal-helper")
+	subcommands.Register(localexecserver.Cmd(), "internal-helper")
 
 	subcommands.Register(subcommands.FlagsCommand(), "command-help")
 	subcommands.Register(subcommands.HelpCommand(), "command-help")

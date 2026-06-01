@@ -188,9 +188,10 @@ type Builder struct {
 	scanDepsSema *semaphore.Prioritized
 	scanDeps     *scandeps.ScanDeps
 
-	localSema *semaphore.Prioritized
-	poolSemas map[string]*semaphore.Prioritized
-	localExec localexec.LocalExec
+	localSema       *semaphore.Prioritized
+	poolSemas       map[string]*semaphore.Prioritized
+	localExec       localexec.LocalExec
+	localExecServer *localexec.ServerProcess
 
 	rewrapSema *semaphore.Prioritized
 
@@ -298,7 +299,25 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	if opts.HashFS == nil {
 		return nil, fmt.Errorf("hash fs must be set")
 	}
+	// Start the out-of-process localexec server. All non-console command
+	// execution (build actions and gccutil/msvcutil dep-scans) forks from
+	// this tiny child instead of the large main process — the macOS fork-cost
+	// win. SetDefaultClient routes package-level callers (dep-scans) through
+	// the same server. Gated by opts.LocalExecServer so tests (whose
+	// os.Executable() is the test binary, not siso) don't spawn a child.
 	var le localexec.LocalExec
+	var localExecServer *localexec.ServerProcess
+	if sp, serr := localexec.StartServer(ctx); serr != nil {
+		// Fall back to in-process local execution (the slow macOS path).
+		// StartServer is a no-op under `go test` (testing.Testing()), so this
+		// also covers test binaries that exercise the production ninja path.
+		// See the no-server fallback in localexec.LocalExec.Run.
+		logger.Warningf("localexec server unavailable, running local exec in-process: %v", serr)
+	} else if sp != nil {
+		localExecServer = sp
+		localexec.SetDefaultClient(sp.Client)
+		le = localexec.LocalExec{Client: sp.Client}
+	}
 	var re *remoteexec.RemoteExec
 	var pe *reproxyexec.REProxyExec
 	if opts.REAPIClient != nil {
@@ -378,6 +397,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		}),
 		localSema:          semaphore.NewPrioritized("localexec", opts.Limits.Local),
 		localExec:          le,
+		localExecServer:    localExecServer,
 		rewrapSema:         semaphore.NewPrioritized("rewrap", opts.Limits.REWrap),
 		fastLocalSema:      fastLocalSema,
 		racingEnabled:      experiments.Enabled("racing", "racing mode enabled"),
@@ -442,10 +462,16 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 
 // Close cleans up the builder.
 func (b *Builder) Close() error {
-	if b.reproxyExec == nil {
-		return nil
+	var err error
+	if b.localExecServer != nil {
+		err = b.localExecServer.Close()
 	}
-	return b.reproxyExec.Close()
+	if b.reproxyExec != nil {
+		if rerr := b.reproxyExec.Close(); rerr != nil && err == nil {
+			err = rerr
+		}
+	}
+	return err
 }
 
 // Stats returns stats of the builder.

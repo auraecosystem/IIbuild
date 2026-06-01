@@ -1067,6 +1067,9 @@ func stepLogEntry(ctx context.Context, logger *clog.Logger, step *Step, duration
 	if step.metrics.QueueTime > 0 {
 		logEntry.Labels["queue_secs"] = fmt.Sprintf("%.02f", time.Duration(step.metrics.QueueTime).Seconds())
 	}
+	if step.metrics.ScandepsTime > 0 {
+		logEntry.Labels["scandeps_secs"] = fmt.Sprintf("%.02f", time.Duration(step.metrics.ScandepsTime).Seconds())
+	}
 	if step.metrics.DepsScanTime > 0 {
 		logEntry.Labels["depsscan_secs"] = fmt.Sprintf("%.02f", time.Duration(step.metrics.DepsScanTime).Seconds())
 	}

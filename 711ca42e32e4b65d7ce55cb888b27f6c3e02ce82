@@ -22,6 +22,30 @@
       },
       "revId": "711ca42e32e4b65d7ce55cb888b27f6c3e02ce82",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a1155f55_4aa4670e",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1062,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-01T08:06:15Z",
+      "side": 1,
+      "message": "Per b/516636987#comment21, ninjalog start/end time is misaligned with depsscan time.\n\nWe should log `Duration` metric if we want preproc and depsscam time included, otherwise we need to also log `scanDepsSema` wait time?",
+      "parentUuid": "3c3c8833_79d0dec6",
+      "range": {
+        "startLine": 1062,
+        "startChar": 85,
+        "endLine": 1062,
+        "endChar": 93
+      },
+      "revId": "711ca42e32e4b65d7ce55cb888b27f6c3e02ce82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

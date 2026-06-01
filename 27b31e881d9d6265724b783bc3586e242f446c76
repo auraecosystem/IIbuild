@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ed11f7af_3a9c3837",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-01T06:48:46Z",
+      "side": 1,
+      "message": "can we have e2e test for this?",
+      "revId": "27b31e881d9d6265724b783bc3586e242f446c76",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "06129b6d_176f9125",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 154,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-01T06:48:46Z",
+      "side": 1,
+      "message": "no need to use local fallback for this error?",
+      "revId": "27b31e881d9d6265724b783bc3586e242f446c76",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "766db6b2_bd9adfad",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 165,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-01T06:48:46Z",
+      "side": 1,
+      "message": "hmm, better to remove RecordOutputs from execRemoteDownload then?",
+      "revId": "27b31e881d9d6265724b783bc3586e242f446c76",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fd256602_e1423ea6",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-01T06:48:46Z",
+      "side": 1,
+      "message": "it doesn\u0027t download output files, but just records outputs in hashfs?",
+      "revId": "27b31e881d9d6265724b783bc3586e242f446c76",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

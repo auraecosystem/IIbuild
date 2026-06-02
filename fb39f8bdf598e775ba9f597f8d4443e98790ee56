@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d5000b0_63dcaa0a",
+        "filename": "siso/subcmd/ninja/e2etests/racing_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-02T01:49:40Z",
+      "side": 1,
+      "message": "better to take context.Context from caller?\n\ngo/go-style/decisions#contexts\n\u003e Helper functions, environment or test double setup, and other functions called from the test function body that require a context should have one explicitly passed.",
+      "revId": "fb39f8bdf598e775ba9f597f8d4443e98790ee56",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4dfc08bb_489b5f5a",
+        "filename": "siso/subcmd/ninja/e2etests/racing_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 122,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-02T01:49:40Z",
+      "side": 1,
+      "message": "does it work on windows?",
+      "revId": "fb39f8bdf598e775ba9f597f8d4443e98790ee56",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "779bb0c6_b1137f63",
+        "filename": "siso/subcmd/ninja/e2etests/racing_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 143,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-02T01:49:40Z",
+      "side": 1,
+      "message": "remote server won\u0027t write output on the disk.\nfor output, put it in cas and return the digest in OutputFiles.\nfor signaling, better to use chan, not writing file on disk?",
+      "revId": "fb39f8bdf598e775ba9f597f8d4443e98790ee56",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

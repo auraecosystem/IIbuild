@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "74e4f09a_6d771f23",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-02T13:47:16Z",
+      "side": 1,
+      "message": "Sorry for the late reply. But, I wonder if we should have a pcm compiler wrapper that normalize the path separators in PCM. My agent seems to prototype the wrapper successfully. So, let me upload it to see if it is a reasonable workaround until we fix clang.",
+      "revId": "628438cb16611ddeea92849c35b5c73d1b463819",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

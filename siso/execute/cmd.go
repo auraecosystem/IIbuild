@@ -184,12 +184,6 @@ type Cmd struct {
 	// SkipCacheLookup specifies it won't lookup cache in remote execution.
 	SkipCacheLookup bool
 
-	// SkipRecordOutputs skips recording outputs in hashfs after
-	// remote execution.  Used in racing mode where the caller
-	// records outputs after the race is decided to avoid hashfs
-	// races with the local goroutine's RecordOutputsFromLocal.
-	SkipRecordOutputs bool
-
 	// HashFS is a hash fs that the cmd runs on.
 	HashFS *hashfs.HashFS
 

@@ -150,6 +150,12 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 	if err != nil {
 		return err
 	}
+	if step.cmd.HashFS != nil {
+		err = step.cmd.RecordOutputsFromLocal(ctx, time.Now())
+		if err != nil {
+			return err
+		}
+	}
 	err = b.updateDeps(ctx, step)
 	if err != nil {
 		return err

@@ -58,12 +58,7 @@ func (LocalExec) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
 	if res.ExitCode != 0 {
 		return execute.ExitError{ExitCode: int(res.ExitCode)}
 	}
-	if cmd.HashFS == nil {
-		return nil
-	}
-	// TODO(b/254158307): calculate action digest if cmd is pure?
-	now := time.Now()
-	return cmd.RecordOutputsFromLocal(ctx, now)
+	return nil
 }
 
 // fix for http://b/278658064 windows: fork/exec: Not enough memory resources are available to process this command.

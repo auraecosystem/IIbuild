@@ -11,7 +11,6 @@ import (
 	"fmt"
 	"path/filepath"
 	"runtime"
-	"time"
 
 	log "github.com/golang/glog"
 
@@ -205,7 +204,6 @@ func (re *RemoteExec) ProcessResult(ctx context.Context, cmd *execute.Cmd, resul
 		}
 		return errors.New("no result")
 	}
-	now := time.Now()
 
 	// Record auxiliary outputs logs (e.g. crash reports) for debugging.
 	cmd.RecordAuxiliaryOutputDigests(ctx, result)
@@ -260,11 +258,7 @@ func (re *RemoteExec) ProcessResult(ctx context.Context, cmd *execute.Cmd, resul
 	if cmdErr != nil {
 		return cmdErr
 	}
-	// update output file only step succeeded.
-	if cmd.SkipRecordOutputs {
-		return nil
-	}
-	return cmd.RecordOutputs(ctx, cmd.HashFS.DataSource(), now)
+	return nil
 }
 
 // share it with localexec?

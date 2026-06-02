@@ -66,12 +66,6 @@ func (b *Builder) runRacing(ctx context.Context, step *Step) error {
 	// interfere with each other's mutable state.
 	localStep := step.Clone()
 
-	// Skip RecordOutputs inside remoteExec.Run so that the remote
-	// goroutine does not modify hashFS concurrently with the local
-	// goroutine's RecordOutputsFromLocal.  Outputs are recorded
-	// after the race is decided (see raceRemote case below).
-	step.cmd.SkipRecordOutputs = true
-
 	raceCtx, raceCancel := context.WithCancel(ctx)
 	defer raceCancel()
 	ch := make(chan raceResult, 2)

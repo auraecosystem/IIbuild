@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 
 	"go.chromium.org/build/siso/o11y/clog"
 )
@@ -46,6 +48,20 @@ func (f *DirFlag) RegisterFlags(fs *flag.FlagSet) {
 	fs.StringVar(&f.ConfigRepoDir, "config_repo_dir", defaultConfigRepoDir(), "config repo directory (relative to workspace)")
 }
 
+// ChdirError is an error returned when chdir fails, possibly with a hint for Windows users.
+type ChdirError struct {
+	Dir string
+	Err error
+}
+
+func (e *ChdirError) Error() string {
+	return fmt.Sprintf("failed to chdir %s: %v\nHint: The path ends with a double quote. This usually happens on Windows when a trailing backslash (\\) escapes a double quote (\\\") in command-line arguments. Try removing the trailing backslash or using a forward slash (/).", e.Dir, e.Err)
+}
+
+func (e *ChdirError) Unwrap() error {
+	return e.Err
+}
+
 // InitDir prepares the environment for a build by resolving the workspace.
 //
 // It resolves the current working directory (evaluating symlinks),
@@ -73,6 +89,9 @@ func InitDir(ctx context.Context, f DirFlag) (startDir, workspaceRoot, outDir st
 	workspaceRoot = startDir
 	err = os.Chdir(f.Dir)
 	if err != nil {
+		if runtime.GOOS == "windows" && strings.HasSuffix(f.Dir, `"`) {
+			return "", "", "", &ChdirError{Dir: f.Dir, Err: err}
+		}
 		return "", "", "", err
 	}
 	clog.Infof(ctx, "change dir to %s", f.Dir)

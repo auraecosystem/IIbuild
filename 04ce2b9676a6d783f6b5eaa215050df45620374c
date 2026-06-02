@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9468ea00_b5613aaa",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-02T06:06:23Z",
+      "side": 1,
+      "message": "hmm, better to drop \\ at the end in siso.py ?",
+      "revId": "04ce2b9676a6d783f6b5eaa215050df45620374c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

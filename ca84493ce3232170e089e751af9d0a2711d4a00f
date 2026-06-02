@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f20e2e91_726cc913",
+        "filename": "siso/reapi/cache.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-02T02:02:15Z",
+      "side": 1,
+      "message": "if r.n \u003d\u003d r.d.SizeBytes, read 1 byte and check io.EOF? if not EOF, it would be error?\nif r.n \u003c r.d.SizeBytes, ok to cancel the stream? need to drain rest?",
+      "revId": "ca84493ce3232170e089e751af9d0a2711d4a00f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e7b30fa9_efec2c1b",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 251,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-02T02:02:15Z",
+      "side": 1,
+      "message": "expect io.EOF for next read, so just read 1 byte and check io.EOF?\notherwise, it would be broken blob for the digest?",
+      "revId": "ca84493ce3232170e089e751af9d0a2711d4a00f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "576c1e5c_502cefa7",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-02T02:02:15Z",
+      "side": 1,
+      "message": "expect io.EOF here?\ndo we receive something with err\u003d\u003dnil?\nok to ignore non nil err other than io.EOF ?",
+      "revId": "ca84493ce3232170e089e751af9d0a2711d4a00f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

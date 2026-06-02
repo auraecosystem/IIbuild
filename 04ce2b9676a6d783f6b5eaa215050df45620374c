@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "23b6831a_ea393e67",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-06-02T06:19:51Z",
+      "side": 1,
+      "message": "Let me fix siso.py in https://crrev.com/c/7894035 this time.",
+      "parentUuid": "de56bb87_a945d102",
+      "range": {
+        "startLine": 13,
+        "startChar": 16,
+        "endLine": 13,
+        "endChar": 43
+      },
+      "revId": "04ce2b9676a6d783f6b5eaa215050df45620374c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "9468ea00_b5613aaa",
@@ -37,6 +61,24 @@
       "writtenOn": "2026-06-02T06:06:23Z",
       "side": 1,
       "message": "hmm, better to drop \\ at the end in siso.py ?",
+      "revId": "04ce2b9676a6d783f6b5eaa215050df45620374c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "fb776a2c_ecd7ee14",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-06-02T06:19:51Z",
+      "side": 1,
+      "message": "I see, made https://crrev.com/c/7894035 for that.",
+      "parentUuid": "9468ea00_b5613aaa",
       "revId": "04ce2b9676a6d783f6b5eaa215050df45620374c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

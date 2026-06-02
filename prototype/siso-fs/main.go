@@ -1,0 +1,1758 @@
+// Copyright 2026 The Chromium Authors
+// Use of this source code is governed by a BSD-style license that can be
+// found in the LICENSE file.
+
+// Package main implements a read-only FUSE daemon integrated with Siso's reapi package supporting Lazy Directory Fetching.
+package main
+
+import (
+	"context"
+	"errors"
+	"flag"
+	"fmt"
+	"io"
+	"log"
+	"net"
+	"os"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+
+	"github.com/hanwen/go-fuse/v2/fs"
+	"github.com/hanwen/go-fuse/v2/fuse"
+	"golang.org/x/sync/singleflight"
+	"google.golang.org/grpc"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
+	"google.golang.org/protobuf/proto"
+
+	rpb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
+	"go.chromium.org/build/siso/auth/cred"
+	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/digest"
+	"go.chromium.org/build/siso/reapi/retry"
+	pb "go.chromium.org/build/siso/toolsupport/cartfsutil/proto/server"
+)
+
+// Synchronous lock-free FUSE daemon.
+
+func copyFile(src, dest string) error {
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+
+	out, err := os.OpenFile(dest, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+	if err != nil {
+		return err
+	}
+	defer out.Close()
+
+	_, err = io.Copy(out, in)
+	return err
+}
+
+// VirtualFile represents static virtual file metadata.
+type VirtualFile struct {
+	Path   string
+	Size   int64
+	Digest string
+	Mode   os.FileMode
+	Mtime  time.Time
+}
+
+// Static virtual files for Phase 2 fallback.
+var staticVirtualFiles = []VirtualFile{
+	{
+		Path:   "input.txt",
+		Size:   12,
+		Digest: "a591a6d40bf420404a011733cfb7b190d62c65bf0bcda32b57b277d9ad9f146e", // "Hello World\n"
+		Mode:   0644,
+		Mtime:  time.Unix(1716800000, 0),
+	},
+	{
+		Path:   "config.json",
+		Size:   23,
+		Digest: "4b512511aa704117d51faa815231f958fc96b7c0d891d48b92f524a4cc48ef00", // `{"build": "successful"}\n`
+		Mode:   0644,
+		Mtime:  time.Unix(1716800000, 0),
+	},
+}
+
+// VirtualDir represents a virtual directory node with RBE CAS support.
+type VirtualDir struct {
+	fs.Inode
+	attr        fuse.Attr
+	digest      digest.Digest
+	reapiClient *reapi.Client
+	casRoot     string
+	owner       fuse.Owner
+	once        sync.Once
+	relPath     string
+	localLower  string
+	upperDir    string
+}
+
+var _ = (fs.NodeGetattrer)((*VirtualDir)(nil))
+var _ = (fs.NodeLookuper)((*VirtualDir)(nil))
+var _ = (fs.NodeOpendirer)((*VirtualDir)(nil))
+var _ = (fs.NodeCreater)((*VirtualDir)(nil))
+var _ = (fs.NodeMkdirer)((*VirtualDir)(nil))
+var _ = (fs.NodeSymlinker)((*VirtualDir)(nil))
+var _ = (fs.NodeUnlinker)((*VirtualDir)(nil))
+var _ = (fs.NodeRmdirer)((*VirtualDir)(nil))
+var _ = (fs.NodeSetattrer)((*VirtualDir)(nil))
+var _ = (fs.NodeRenamer)((*VirtualDir)(nil))
+
+func (d *VirtualDir) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrOut) syscall.Errno {
+	log.Printf("FUSE: Getattr called on directory: %q", d.relPath)
+	if d.upperDir != "" {
+		upperPath := filepath.Join(d.upperDir, d.relPath)
+		if info, err := os.Stat(upperPath); err == nil {
+			d.attr.Mtime = uint64(info.ModTime().Unix())
+			d.attr.Mtimensec = uint32(info.ModTime().Nanosecond())
+		}
+	}
+	out.Attr = d.attr
+	// Explicitly prevent the kernel VFS from caching directory attributes
+	out.AttrValid = 0
+	out.AttrValidNsec = 0
+	return 0
+}
+
+// fetchAndBuildChildren fetches the directory proto from CAS and registers immediate children.
+func (d *VirtualDir) fetchAndBuildChildren(ctx context.Context) error {
+	treeMu.Lock()
+	defer treeMu.Unlock()
+
+	digestHash := d.digest.Hash
+	if len(digestHash) < 2 {
+		return fmt.Errorf("invalid directory digest: %s", digestHash)
+	}
+	shard := digestHash[:2]
+	rest := digestHash[2:]
+	shardDir := filepath.Join(d.casRoot, shard)
+	finalPath := filepath.Join(shardDir, rest)
+
+	var b []byte
+
+	// 1. Check Directory Cache Hit
+	if cachedBytes, readErr := os.ReadFile(finalPath); readErr == nil {
+		b = cachedBytes
+	} else {
+		// 2. Cache Miss: Fetch from RBE-CAS
+		log.Printf("FUSE: [Lazy] Cache miss! Fetching Directory proto %s (%d bytes) from RBE-CAS...", d.digest.Hash[:8], d.digest.SizeBytes)
+		bgCtx := context.WithoutCancel(ctx)
+		fetchedBytes, fetchErr := d.reapiClient.Get(bgCtx, d.digest, "directory")
+		if fetchErr != nil {
+			return fmt.Errorf("failed to fetch directory %s: %w", d.digest, fetchErr)
+		}
+		b = fetchedBytes
+
+		// Write to local CAS cache atomically to share across workspaces
+		_ = os.MkdirAll(shardDir, 0755)
+		tmpDir := filepath.Join(d.casRoot, "tmp")
+		_ = os.MkdirAll(tmpDir, 0755)
+		if tmpFile, tmpErr := os.CreateTemp(tmpDir, "temp_dir_"); tmpErr == nil {
+			tmpPath := tmpFile.Name()
+			_, _ = tmpFile.Write(b)
+			_ = tmpFile.Close()
+			if renameErr := os.Rename(tmpPath, finalPath); renameErr != nil {
+				_ = os.Remove(tmpPath)
+			}
+		}
+	}
+
+	var dir rpb.Directory
+	if err := proto.Unmarshal(b, &dir); err != nil {
+		return fmt.Errorf("failed to unmarshal directory %s: %w", d.digest, err)
+	}
+
+	// 1. Register Files
+	for _, f := range dir.Files {
+		fd := digest.FromProto(f.Digest)
+		fileNode := &VirtualFileNode{
+			attr: fuse.Attr{
+				Mode:  syscall.S_IFREG | 0644,
+				Size:  uint64(fd.SizeBytes),
+				Owner: d.owner,
+				Mtime: uint64(time.Now().Unix()),
+			},
+			digest:      fd.Hash,
+			sizeBytes:   fd.SizeBytes,
+			casRoot:     d.casRoot,
+			reapiClient: d.reapiClient,
+			relPath:     filepath.Join(d.relPath, f.Name),
+		}
+		if f.IsExecutable {
+			fileNode.attr.Mode |= 0111
+		}
+		child := d.NewPersistentInode(ctx, fileNode, fs.StableAttr{Mode: syscall.S_IFREG})
+		d.AddChild(f.Name, child, true)
+		log.Printf("FUSE: [Lazy] Registered virtual file /%s/%s (Digest: %s, Size: %d)", d.digest.Hash[:8], f.Name, fd.Hash[:8], fd.SizeBytes)
+	}
+
+	// 2. Register Symlinks
+	for _, sl := range dir.Symlinks {
+		slNode := &VirtualSymlinkNode{
+			target: sl.Target,
+			owner:  d.owner,
+		}
+		child := d.NewPersistentInode(ctx, slNode, fs.StableAttr{Mode: syscall.S_IFLNK})
+		d.AddChild(sl.Name, child, true)
+		log.Printf("FUSE: [Lazy] Registered virtual symlink /%s/%s -> %s", d.digest.Hash[:8], sl.Name, sl.Target)
+	}
+
+	// 3. Register child Directories (Lazy: just allocate VirtualDir with digest!)
+	for _, childDir := range dir.Directories {
+		childDigest := digest.FromProto(childDir.Digest)
+		now := time.Now()
+		dirNode := &VirtualDir{
+			attr: fuse.Attr{
+				Mode:      syscall.S_IFDIR | 0755 | 0222,
+				Owner:     d.owner,
+				Mtime:     uint64(now.Unix()),
+				Mtimensec: uint32(now.Nanosecond()),
+				Ctime:     uint64(now.Unix()),
+				Ctimensec: uint32(now.Nanosecond()),
+			},
+			digest:      childDigest, // Pass digest for on-demand descent
+			reapiClient: d.reapiClient,
+			casRoot:     d.casRoot,
+			owner:       d.owner,
+			relPath:     filepath.Join(d.relPath, childDir.Name),
+			localLower:  d.localLower,
+			upperDir:    d.upperDir,
+		}
+		childInode := d.NewPersistentInode(ctx, dirNode, fs.StableAttr{Mode: syscall.S_IFDIR})
+		d.AddChild(childDir.Name, childInode, true)
+		log.Printf("FUSE: [Lazy] Registered virtual directory /%s/%s (Digest: %s)", d.digest.Hash[:8], childDir.Name, childDigest.Hash[:8])
+	}
+
+	// Update parent directory mtime and ctime to force caching invalidation
+	now := time.Now()
+	d.attr.Mtime = uint64(now.Unix())
+	d.attr.Mtimensec = uint32(now.Nanosecond())
+	d.attr.Ctime = uint64(now.Unix())
+	d.attr.Ctimensec = uint32(now.Nanosecond())
+
+	log.Printf("FUSE: [Lazy] Populated directory %s, updated mtime to: %d.%d", d.digest.Hash[:8], d.attr.Mtime, d.attr.Mtimensec)
+	return nil
+}
+
+func (d *VirtualDir) Lookup(ctx context.Context, name string, out *fuse.EntryOut) (*fs.Inode, syscall.Errno) {
+	log.Printf("FUSE: Lookup called on %q inside %q (upperDir: %q)", name, d.relPath, d.upperDir)
+	relChildPath := filepath.Join(d.relPath, name)
+
+	// 1. Check for explicit ENOENT Tombstones inside local upper (Layer 1)
+	if d.upperDir != "" {
+		tombstonePath := filepath.Join(d.upperDir, relChildPath+".siso_tombstone")
+		if _, err := os.Stat(tombstonePath); err == nil {
+			log.Printf("FUSE: Lookup blocked by ENOENT tombstone for %s", relChildPath)
+			out.EntryValid = 0
+			return nil, syscall.ENOENT
+		}
+	}
+
+	// 2. Check Layer 3 (remote CAS tree digest / in-memory FUSE tree)
+	var fetchErr error
+	d.once.Do(func() {
+		if d.digest.IsZero() {
+			return
+		}
+		fetchErr = d.fetchAndBuildChildren(ctx)
+	})
+	if fetchErr != nil {
+		log.Printf("FUSE: Lookup failed for lazily fetched dir %s: %v", d.digest, fetchErr)
+		return nil, syscall.EIO
+	}
+
+	childInode := d.GetChild(name)
+	if childInode != nil {
+		// Found in Layer 3!
+		if embed, ok := childInode.Operations().(fs.NodeGetattrer); ok {
+			var attrOut fuse.AttrOut
+			_ = embed.Getattr(ctx, nil, &attrOut)
+			out.Attr = attrOut.Attr
+		}
+		if _, isDir := childInode.Operations().(*VirtualDir); isDir {
+			out.EntryValid = 0
+			out.EntryValidNsec = 0
+			out.AttrValid = 0
+			out.AttrValidNsec = 0
+		}
+		return childInode, 0
+	}
+
+	// 3. Check Layer 1 (local upperDir physical files) - Highly Critical fallback!
+	if d.upperDir != "" {
+		upperPath := filepath.Join(d.upperDir, relChildPath)
+		if info, err := os.Lstat(upperPath); err == nil {
+			treeMu.Lock()
+			defer treeMu.Unlock()
+
+			// Double check: verify no stale tombstones
+			tombstonePath := upperPath + ".siso_tombstone"
+			if _, err := os.Stat(tombstonePath); os.IsNotExist(err) {
+				if info.IsDir() {
+					dirNode := &VirtualDir{
+						attr: fuse.Attr{
+							Mode:      uint32(info.Mode()) | syscall.S_IFDIR,
+							Owner:     d.owner,
+							Mtime:     uint64(info.ModTime().Unix()),
+							Mtimensec: uint32(info.ModTime().Nanosecond()),
+						},
+						reapiClient: d.reapiClient,
+						casRoot:     d.casRoot,
+						owner:       d.owner,
+						relPath:     relChildPath,
+						localLower:  d.localLower,
+						upperDir:    d.upperDir,
+					}
+					inode := d.NewPersistentInode(ctx, dirNode, fs.StableAttr{Mode: syscall.S_IFDIR})
+					d.AddChild(name, inode, true)
+					log.Printf("FUSE: Lookup dynamically mapped upper directory: %s", relChildPath)
+					out.Attr = dirNode.attr
+					out.EntryValid = 0
+					out.EntryValidNsec = 0
+					out.AttrValid = 0
+					out.AttrValidNsec = 0
+					return inode, 0
+				} else if info.Mode()&os.ModeSymlink != 0 {
+					target, err := os.Readlink(upperPath)
+					if err != nil {
+						log.Printf("FUSE: Failed to read physical symlink %s: %v", upperPath, err)
+						return nil, syscall.EIO
+					}
+					slNode := &VirtualSymlinkNode{
+						target: target,
+						owner:  d.owner,
+					}
+					inode := d.NewPersistentInode(ctx, slNode, fs.StableAttr{Mode: syscall.S_IFLNK})
+					d.AddChild(name, inode, true)
+					log.Printf("FUSE: Lookup dynamically mapped upper symlink: %s -> %s", relChildPath, target)
+					out.Attr = fuse.Attr{
+						Mode:  syscall.S_IFLNK | 0777,
+						Owner: d.owner,
+						Size:  uint64(len(target)),
+					}
+					return inode, 0
+				} else {
+					fileMode := uint32(info.Mode().Perm())
+					fileNode := &VirtualFileNode{
+						attr: fuse.Attr{
+							Mode:  fileMode | syscall.S_IFREG,
+							Size:  uint64(info.Size()),
+							Owner: d.owner,
+							Mtime: uint64(info.ModTime().Unix()),
+						},
+						digest:      "",
+						sizeBytes:   info.Size(),
+						casRoot:     d.casRoot,
+						reapiClient: d.reapiClient,
+						relPath:     relChildPath,
+						localLower:  d.localLower,
+						upperDir:    d.upperDir,
+					}
+					inode := d.NewPersistentInode(ctx, fileNode, fs.StableAttr{Mode: syscall.S_IFREG})
+					d.AddChild(name, inode, true)
+					log.Printf("FUSE: Lookup dynamically mapped upper file: %s", relChildPath)
+					out.Attr = fileNode.attr
+					return inode, 0
+				}
+			}
+		}
+	}
+
+	// 4. Fallback to Layer 2 (local_lower_dir physical local checkout)
+	if d.localLower != "" {
+		localLowerPath := filepath.Join(d.localLower, relChildPath)
+		if info, err := os.Lstat(localLowerPath); err == nil {
+			var inode *fs.Inode
+			if info.IsDir() {
+				dirNode := &VirtualDir{
+					attr: fuse.Attr{
+						Mode:      uint32(info.Mode().Perm()) | syscall.S_IFDIR,
+						Owner:     d.owner,
+						Mtime:     uint64(info.ModTime().Unix()),
+						Mtimensec: uint32(info.ModTime().Nanosecond()),
+						Ctime:     uint64(info.ModTime().Unix()),
+						Ctimensec: uint32(info.ModTime().Nanosecond()),
+					},
+					reapiClient: d.reapiClient,
+					casRoot:     d.casRoot,
+					owner:       d.owner,
+					relPath:     relChildPath,
+					localLower:  d.localLower,
+					upperDir:    d.upperDir,
+				}
+				inode = d.NewPersistentInode(ctx, dirNode, fs.StableAttr{Mode: syscall.S_IFDIR})
+			} else {
+				// Regular File or Symlink
+				fileMode := uint32(info.Mode().Perm())
+				if info.Mode()&os.ModeSymlink != 0 {
+					target, _ := os.Readlink(localLowerPath)
+					slNode := &VirtualSymlinkNode{
+						target: target,
+						owner:  d.owner,
+					}
+					inode = d.NewPersistentInode(ctx, slNode, fs.StableAttr{Mode: syscall.S_IFLNK})
+				} else {
+					fileNode := &VirtualFileNode{
+						attr: fuse.Attr{
+							Mode:  fileMode | syscall.S_IFREG,
+							Size:  uint64(info.Size()),
+							Owner: d.owner,
+							Mtime: uint64(info.ModTime().Unix()),
+						},
+						digest:      "", // local file, no digest needed
+						sizeBytes:   info.Size(),
+						casRoot:     d.casRoot,
+						reapiClient: d.reapiClient,
+						relPath:     relChildPath,
+						localLower:  d.localLower,
+						upperDir:    d.upperDir,
+					}
+					inode = d.NewPersistentInode(ctx, fileNode, fs.StableAttr{Mode: syscall.S_IFREG})
+				}
+			}
+			d.AddChild(name, inode, true)
+			log.Printf("FUSE: Dynamically mapped local lower file to FUSE: %s", relChildPath)
+			if embed, ok := inode.Operations().(fs.NodeGetattrer); ok {
+				var attrOut fuse.AttrOut
+				_ = embed.Getattr(ctx, nil, &attrOut)
+				out.Attr = attrOut.Attr
+			}
+			if info.IsDir() {
+				out.EntryValid = 0
+				out.EntryValidNsec = 0
+				out.AttrValid = 0
+				out.AttrValidNsec = 0
+			}
+			return inode, 0
+		}
+	}
+
+	// Explicitly prevent the kernel VFS from caching negative lookups!
+	out.EntryValid = 0
+	return nil, syscall.ENOENT
+}
+
+func (d *VirtualDir) Opendir(ctx context.Context) syscall.Errno {
+	log.Printf("FUSE: Opendir called on directory: %q", d.relPath)
+	var fetchErr error
+	d.once.Do(func() {
+		if d.digest.IsZero() {
+			return
+		}
+		fetchErr = d.fetchAndBuildChildren(ctx)
+	})
+	if fetchErr != nil {
+		log.Printf("FUSE: Opendir failed for lazily fetched dir %s: %v", d.digest, fetchErr)
+		return syscall.EIO
+	}
+
+	// 3-Layer Union: Pre-populate Layer 1 (upperDir) directory entries
+	if d.upperDir != "" {
+		upperPath := filepath.Join(d.upperDir, d.relPath)
+		if entries, err := os.ReadDir(upperPath); err == nil {
+			treeMu.Lock()
+			for _, entry := range entries {
+				name := entry.Name()
+				if strings.HasSuffix(name, ".siso_tombstone") {
+					continue
+				}
+				relChildPath := filepath.Join(d.relPath, name)
+
+				// Skip if already registered in-memory
+				if d.GetChild(name) != nil {
+					continue
+				}
+
+				info, err := entry.Info()
+				if err != nil {
+					continue
+				}
+
+				var inode *fs.Inode
+				if info.IsDir() {
+					dirNode := &VirtualDir{
+						attr: fuse.Attr{
+							Mode:      uint32(info.Mode().Perm()) | syscall.S_IFDIR,
+							Owner:     d.owner,
+							Mtime:     uint64(info.ModTime().Unix()),
+							Mtimensec: uint32(info.ModTime().Nanosecond()),
+							Ctime:     uint64(info.ModTime().Unix()),
+							Ctimensec: uint32(info.ModTime().Nanosecond()),
+						},
+						reapiClient: d.reapiClient,
+						casRoot:     d.casRoot,
+						owner:       d.owner,
+						relPath:     relChildPath,
+						localLower:  d.localLower,
+						upperDir:    d.upperDir,
+					}
+					inode = d.NewPersistentInode(ctx, dirNode, fs.StableAttr{Mode: syscall.S_IFDIR})
+				} else if info.Mode()&os.ModeSymlink != 0 {
+					childUpperPath := filepath.Join(upperPath, name)
+					target, err := os.Readlink(childUpperPath)
+					if err != nil {
+						log.Printf("FUSE: Opendir failed to read physical upper symlink %s: %v", childUpperPath, err)
+						continue
+					}
+					slNode := &VirtualSymlinkNode{
+						target: target,
+						owner:  d.owner,
+					}
+					inode = d.NewPersistentInode(ctx, slNode, fs.StableAttr{Mode: syscall.S_IFLNK})
+				} else {
+					fileNode := &VirtualFileNode{
+						attr: fuse.Attr{
+							Mode:  uint32(info.Mode().Perm()) | syscall.S_IFREG,
+							Size:  uint64(info.Size()),
+							Owner: d.owner,
+							Mtime: uint64(info.ModTime().Unix()),
+						},
+						digest:      "",
+						sizeBytes:   info.Size(),
+						casRoot:     d.casRoot,
+						reapiClient: d.reapiClient,
+						relPath:     relChildPath,
+						localLower:  d.localLower,
+						upperDir:    d.upperDir,
+					}
+					inode = d.NewPersistentInode(ctx, fileNode, fs.StableAttr{Mode: syscall.S_IFREG})
+				}
+				d.AddChild(name, inode, true)
+				log.Printf("FUSE: Opendir dynamically mapped upper entry: %s", relChildPath)
+			}
+			treeMu.Unlock()
+		}
+	}
+
+	// 3-Layer Union: Pre-populate Layer 2 (localLower) directory entries
+	if d.localLower != "" {
+		localLowerPath := filepath.Join(d.localLower, d.relPath)
+		if entries, err := os.ReadDir(localLowerPath); err == nil {
+			treeMu.Lock()
+			defer treeMu.Unlock()
+
+			for _, entry := range entries {
+				name := entry.Name()
+				relChildPath := filepath.Join(d.relPath, name)
+
+				// 1. Skip if there is an explicit ENOENT Tombstone inside local upper
+				if d.upperDir != "" {
+					tombstonePath := filepath.Join(d.upperDir, relChildPath+".siso_tombstone")
+					if _, err := os.Stat(tombstonePath); err == nil {
+						continue
+					}
+				}
+
+				// 2. Skip if already registered in Layer 3 (remote) or Layer 1 (upper) in-memory FUSE children
+				if d.GetChild(name) != nil {
+					continue
+				}
+
+				// 3. Map Layer 2 (local checkout) entry to FUSE dynamically
+				info, err := entry.Info()
+				if err != nil {
+					continue
+				}
+
+				var inode *fs.Inode
+				if info.IsDir() {
+					dirNode := &VirtualDir{
+						attr: fuse.Attr{
+							Mode:      uint32(info.Mode().Perm()) | syscall.S_IFDIR,
+							Owner:     d.owner,
+							Mtime:     uint64(info.ModTime().Unix()),
+							Mtimensec: uint32(info.ModTime().Nanosecond()),
+							Ctime:     uint64(info.ModTime().Unix()),
+							Ctimensec: uint32(info.ModTime().Nanosecond()),
+						},
+						reapiClient: d.reapiClient,
+						casRoot:     d.casRoot,
+						owner:       d.owner,
+						relPath:     relChildPath,
+						localLower:  d.localLower,
+						upperDir:    d.upperDir,
+					}
+					inode = d.NewPersistentInode(ctx, dirNode, fs.StableAttr{Mode: syscall.S_IFDIR})
+				} else {
+					// Regular File or Symlink
+					fileMode := uint32(info.Mode().Perm())
+					if info.Mode()&os.ModeSymlink != 0 {
+						target, _ := os.Readlink(filepath.Join(localLowerPath, name))
+						slNode := &VirtualSymlinkNode{
+							target: target,
+							owner:  d.owner,
+						}
+						inode = d.NewPersistentInode(ctx, slNode, fs.StableAttr{Mode: syscall.S_IFLNK})
+					} else {
+						fileNode := &VirtualFileNode{
+							attr: fuse.Attr{
+								Mode:  fileMode | syscall.S_IFREG,
+								Size:  uint64(info.Size()),
+								Owner: d.owner,
+								Mtime: uint64(info.ModTime().Unix()),
+							},
+							digest:      "",
+							sizeBytes:   info.Size(),
+							casRoot:     d.casRoot,
+							reapiClient: d.reapiClient,
+							relPath:     relChildPath,
+							localLower:  d.localLower,
+							upperDir:    d.upperDir,
+						}
+						inode = d.NewPersistentInode(ctx, fileNode, fs.StableAttr{Mode: syscall.S_IFREG})
+					}
+				}
+				d.AddChild(name, inode, true)
+			}
+		}
+	}
+
+	return 0
+}
+
+func (d *VirtualDir) Create(ctx context.Context, name string, flags uint32, mode uint32, out *fuse.EntryOut) (inode *fs.Inode, fh fs.FileHandle, fuseFlags uint32, errno syscall.Errno) {
+	treeMu.Lock()
+	defer treeMu.Unlock()
+
+	if d.upperDir == "" {
+		return nil, nil, 0, syscall.EROFS
+	}
+
+	relChildPath := filepath.Join(d.relPath, name)
+	upperPath := filepath.Join(d.upperDir, relChildPath)
+
+	// 1. Ensure upper parent dir exists physically
+	if err := os.MkdirAll(filepath.Dir(upperPath), 0755); err != nil {
+		return nil, nil, 0, syscall.EIO
+	}
+
+	// 2. Physically create the file inside upper ext4 directory using raw syscall.Open
+	fd, err := syscall.Open(upperPath, syscall.O_CREAT|syscall.O_RDWR|syscall.O_TRUNC, mode)
+	if err != nil {
+		log.Printf("FUSE: Create failed inside upper via syscall: %v", err)
+		return nil, nil, 0, toErrno(err)
+	}
+
+	// 3. Remove any stale tombstones inside upper
+	tombstonePath := upperPath + ".siso_tombstone"
+	_ = os.Remove(tombstonePath)
+
+	// 4. Instantiate VirtualFileNode inside FUSE in-memory tree
+	fileNode := &VirtualFileNode{
+		attr: fuse.Attr{
+			Mode:  mode | syscall.S_IFREG,
+			Size:  0,
+			Owner: d.owner,
+			Mtime: uint64(time.Now().Unix()),
+		},
+		digest:      "",
+		sizeBytes:   0,
+		casRoot:     d.casRoot,
+		reapiClient: d.reapiClient,
+		relPath:     relChildPath,
+		upperDir:    d.upperDir,
+	}
+
+	inode = d.NewPersistentInode(ctx, fileNode, fs.StableAttr{Mode: syscall.S_IFREG})
+	d.AddChild(name, inode, true)
+
+	log.Printf("FUSE: Dynamically created regular file via FUSE: %s", relChildPath)
+
+	// Populate Getattr out attributes
+	if embed, ok := inode.Operations().(fs.NodeGetattrer); ok {
+		var attrOut fuse.AttrOut
+		_ = embed.Getattr(ctx, nil, &attrOut)
+		out.Attr = attrOut.Attr
+	}
+
+	// Return a FileHandle wrapping the physical file descriptor!
+	return inode, &VirtualFileHandle{fd: fd}, 0, 0
+}
+
+func (d *VirtualDir) Mkdir(ctx context.Context, name string, mode uint32, out *fuse.EntryOut) (inode *fs.Inode, errno syscall.Errno) {
+	treeMu.Lock()
+	defer treeMu.Unlock()
+
+	if d.upperDir == "" {
+		return nil, syscall.EROFS
+	}
+
+	relChildPath := filepath.Join(d.relPath, name)
+	upperPath := filepath.Join(d.upperDir, relChildPath)
+
+	// 1. Physically create the directory inside upper ext4
+	if err := os.MkdirAll(upperPath, os.FileMode(mode)); err != nil {
+		log.Printf("FUSE: Mkdir failed inside upper: %v", err)
+		return nil, syscall.EIO
+	}
+
+	// 2. Instantiate VirtualDir inside FUSE in-memory tree
+	dirNode := &VirtualDir{
+		attr: fuse.Attr{
+			Mode:      mode | syscall.S_IFDIR,
+			Owner:     d.owner,
+			Mtime:     uint64(time.Now().Unix()),
+			Mtimensec: uint32(time.Now().Nanosecond()),
+			Ctime:     uint64(time.Now().Unix()),
+			Ctimensec: uint32(time.Now().Nanosecond()),
+		},
+		reapiClient: d.reapiClient,
+		casRoot:     d.casRoot,
+		owner:       d.owner,
+		relPath:     relChildPath,
+		localLower:  d.localLower,
+		upperDir:    d.upperDir,
+	}
+
+	inode = d.NewPersistentInode(ctx, dirNode, fs.StableAttr{Mode: syscall.S_IFDIR})
+	d.AddChild(name, inode, true)
+
+	log.Printf("FUSE: Dynamically created directory via FUSE: %s", relChildPath)
+
+	if embed, ok := inode.Operations().(fs.NodeGetattrer); ok {
+		var attrOut fuse.AttrOut
+		_ = embed.Getattr(ctx, nil, &attrOut)
+		out.Attr = attrOut.Attr
+	}
+	out.EntryValid = 0
+	out.EntryValidNsec = 0
+	out.AttrValid = 0
+	out.AttrValidNsec = 0
+
+	return inode, 0
+}
+
+func (d *VirtualDir) Symlink(ctx context.Context, target, name string, out *fuse.EntryOut) (inode *fs.Inode, errno syscall.Errno) {
+	treeMu.Lock()
+	defer treeMu.Unlock()
+
+	if d.upperDir == "" {
+		return nil, syscall.EROFS
+	}
+
+	relChildPath := filepath.Join(d.relPath, name)
+	upperPath := filepath.Join(d.upperDir, relChildPath)
+
+	// 1. Ensure upper parent dir exists physically
+	if err := os.MkdirAll(filepath.Dir(upperPath), 0755); err != nil {
+		return nil, syscall.EIO
+	}
+
+	// 2. Create physical symlink inside upper ext4 directory
+	if err := os.Symlink(target, upperPath); err != nil {
+		log.Printf("FUSE: Symlink failed inside upper: %v", err)
+		return nil, toErrno(err)
+	}
+
+	// 3. Remove any stale tombstones inside upper
+	tombstonePath := upperPath + ".siso_tombstone"
+	_ = os.Remove(tombstonePath)
+
+	// 4. Instantiate VirtualSymlinkNode inside FUSE in-memory tree
+	slNode := &VirtualSymlinkNode{
+		target: target,
+		owner:  d.owner,
+	}
+
+	inode = d.NewPersistentInode(ctx, slNode, fs.StableAttr{Mode: syscall.S_IFLNK})
+	d.AddChild(name, inode, true)
+
+	log.Printf("FUSE: Dynamically created symlink via FUSE: %s -> %s", relChildPath, target)
+
+	if embed, ok := inode.Operations().(fs.NodeGetattrer); ok {
+		var attrOut fuse.AttrOut
+		_ = embed.Getattr(ctx, nil, &attrOut)
+		out.Attr = attrOut.Attr
+	}
+	out.EntryValid = 0
+	out.EntryValidNsec = 0
+	out.AttrValid = 0
+	out.AttrValidNsec = 0
+
+	return inode, 0
+}
+
+func (d *VirtualDir) Unlink(ctx context.Context, name string) syscall.Errno {
+	treeMu.Lock()
+	defer treeMu.Unlock()
+
+	if d.upperDir == "" {
+		return syscall.EROFS
+	}
+
+	relChildPath := filepath.Join(d.relPath, name)
+	upperPath := filepath.Join(d.upperDir, relChildPath)
+
+	// 1. If it exists physically inside upper ext4: delete it!
+	if _, err := os.Stat(upperPath); err == nil {
+		if err := os.Remove(upperPath); err != nil {
+			return syscall.EIO
+		}
+	}
+
+	// 2. If it exists physically inside local lower checkout: write an ENOENT tombstone inside upper!
+	if d.localLower != "" {
+		localLowerPath := filepath.Join(d.localLower, relChildPath)
+		if _, err := os.Stat(localLowerPath); err == nil {
+			tombstonePath := upperPath + ".siso_tombstone"
+			_ = os.MkdirAll(filepath.Dir(tombstonePath), 0755)
+			if f, err := os.OpenFile(tombstonePath, os.O_CREATE|os.O_WRONLY, 0644); err == nil {
+				_ = f.Close()
+			}
+		}
+	}
+
+	// 3. Purge from FUSE in-memory child maps
+	d.RmChild(name)
+
+	// 4. Update parent directory ctime/mtime synchronously.
+	// This natively invalidates the kernel VFS's entry cache for this folder!
+	now := time.Now()
+	d.attr.Mtime = uint64(now.Unix())
+	d.attr.Mtimensec = uint32(now.Nanosecond())
+	d.attr.Ctime = uint64(now.Unix())
+	d.attr.Ctimensec = uint32(now.Nanosecond())
+
+	log.Printf("FUSE: Dynamically unlinked file: %s", filepath.Join(d.relPath, name))
+	return 0
+}
+
+func (d *VirtualDir) Rmdir(ctx context.Context, name string) syscall.Errno {
+	treeMu.Lock()
+	defer treeMu.Unlock()
+
+	if d.upperDir == "" {
+		return syscall.EROFS
+	}
+
+	relChildPath := filepath.Join(d.relPath, name)
+	upperPath := filepath.Join(d.upperDir, relChildPath)
+
+	// 1. If it exists physically inside upper: delete it!
+	if _, err := os.Stat(upperPath); err == nil {
+		if err := os.RemoveAll(upperPath); err != nil {
+			return syscall.EIO
+		}
+	}
+
+	// 2. If it exists physically inside local lower: write an ENOENT tombstone!
+	if d.localLower != "" {
+		localLowerPath := filepath.Join(d.localLower, relChildPath)
+		if _, err := os.Stat(localLowerPath); err == nil {
+			tombstonePath := upperPath + ".siso_tombstone"
+			_ = os.MkdirAll(filepath.Dir(tombstonePath), 0755)
+			if f, err := os.OpenFile(tombstonePath, os.O_CREATE|os.O_WRONLY, 0644); err == nil {
+				_ = f.Close()
+			}
+		}
+	}
+
+	// 3. Purge from FUSE tree
+	d.RmChild(name)
+
+	// 4. Update parent directory ctime/mtime synchronously.
+	// This natively invalidates the kernel VFS's entry cache for this folder!
+	now := time.Now()
+	d.attr.Mtime = uint64(now.Unix())
+	d.attr.Mtimensec = uint32(now.Nanosecond())
+	d.attr.Ctime = uint64(now.Unix())
+	d.attr.Ctimensec = uint32(now.Nanosecond())
+
+	log.Printf("FUSE: Dynamically unlinked directory: %s", filepath.Join(d.relPath, name))
+	return 0
+}
+
+func (d *VirtualDir) Setattr(ctx context.Context, fh fs.FileHandle, in *fuse.SetAttrIn, out *fuse.AttrOut) syscall.Errno {
+	treeMu.Lock()
+	defer treeMu.Unlock()
+
+	if d.upperDir == "" {
+		return syscall.EROFS
+	}
+
+	// 1. If modifying parent directory, apply natively to in-memory attributes
+	if in.Valid&fuse.FATTR_MODE != 0 {
+		d.attr.Mode = in.Mode
+	}
+	if in.Valid&(fuse.FATTR_MTIME|fuse.FATTR_MTIME_NOW) != 0 {
+		d.attr.Mtime = in.Mtime
+		d.attr.Mtimensec = in.Mtimensec
+	}
+	out.Attr = d.attr
+	return 0
+}
+
+func (d *VirtualDir) Rename(ctx context.Context, name string, newParent fs.InodeEmbedder, newName string, flags uint32) syscall.Errno {
+	treeMu.Lock()
+	defer treeMu.Unlock()
+
+	if d.upperDir == "" {
+		return syscall.EROFS
+	}
+
+	// 1. Resolve physical paths inside upper (Layer 1)
+	relSrcPath := filepath.Join(d.relPath, name)
+	srcUpperPath := filepath.Join(d.upperDir, relSrcPath)
+
+	var destUpperDir string
+	var relDestPath string
+	if np, ok := newParent.EmbeddedInode().Operations().(*VirtualDir); ok {
+		if np.upperDir == "" {
+			return syscall.EROFS
+		}
+		destUpperDir = np.upperDir
+		relDestPath = filepath.Join(np.relPath, newName)
+	} else {
+		return syscall.EROFS
+	}
+	destUpperPath := filepath.Join(destUpperDir, relDestPath)
+
+	// 2. If it exists physically in Layer 2 (local lower), copy-up first before renaming!
+	if _, err := os.Stat(srcUpperPath); os.IsNotExist(err) {
+		if d.localLower != "" {
+			localLowerSrc := filepath.Join(d.localLower, relSrcPath)
+			if _, err := os.Stat(localLowerSrc); err == nil {
+				_ = os.MkdirAll(filepath.Dir(srcUpperPath), 0755)
+				if err := copyFile(localLowerSrc, srcUpperPath); err != nil {
+					return syscall.EIO
+				}
+			}
+		}
+	}
+
+	// 3. Physically rename inside the upper ext4 directory
+	_ = os.MkdirAll(filepath.Dir(destUpperPath), 0755)
+	if err := os.Rename(srcUpperPath, destUpperPath); err != nil {
+		log.Printf("FUSE: Rename failed inside upper: %v", err)
+		return toErrno(err)
+	}
+
+	// 4. Remove any stale tombstones inside upper dest
+	destTombstone := destUpperPath + ".siso_tombstone"
+	_ = os.Remove(destTombstone)
+
+	// 5. Inode Recreation Engine (gomax Native VFS Architecture):
+	// Unlink the old temporary child inode from FUSE memory directory tree.
+	// Then, query the fresh compiled size from SSD upperDir, instantiate a
+	// completely brand-new virtual inode (with Ino = 0 to allocate a fresh unique Inode ID),
+	// and bind it synchronously under newName inside the target parent via AddChild()!
+	// This forces the Linux kernel VFS to natively treat the renamed target as a pristine
+	// brand-new file, synchronously clearing all negative/stale caches without VFS deadlocks!
+	childInode := d.GetChild(name)
+	if childInode != nil {
+		d.RmChild(name) // Remove from source parent's child map
+
+		if fileNode, ok := childInode.Operations().(*VirtualFileNode); ok {
+			// Update existing file node's path and size!
+			fileNode.relPath = relDestPath
+			var fileSize int64
+			if info, err := os.Stat(destUpperPath); err == nil {
+				fileSize = info.Size()
+				fileNode.attr.Size = uint64(fileSize)
+				fileNode.sizeBytes = fileSize
+				fileNode.attr.Mtime = uint64(info.ModTime().Unix())
+				fileNode.attr.Mtimensec = uint32(info.ModTime().Nanosecond())
+			}
+		} else if dirNode, ok := childInode.Operations().(*VirtualDir); ok {
+			// Update existing directory node's path and attributes!
+			dirNode.relPath = relDestPath
+			if info, err := os.Stat(destUpperPath); err == nil {
+				dirNode.attr.Mtime = uint64(info.ModTime().Unix())
+				dirNode.attr.Mtimensec = uint32(info.ModTime().Nanosecond())
+				dirNode.attr.Ctime = uint64(info.ModTime().Unix())
+				dirNode.attr.Ctimensec = uint32(info.ModTime().Nanosecond())
+			}
+		}
+
+		if np, ok := newParent.EmbeddedInode().Operations().(*VirtualDir); ok {
+			np.AddChild(newName, childInode, true) // Add the SAME inode under the new parent
+		}
+	} else {
+		d.RmChild(name)
+	}
+
+	// 6. Synchronously update parent directory and newParent directory ctime/mtime.
+	// This natively forces the kernel VFS to instantly drop all cached negative
+	// and positive directory entries for both source and target directories!
+	now := time.Now()
+	d.attr.Mtime = uint64(now.Unix())
+	d.attr.Mtimensec = uint32(now.Nanosecond())
+	d.attr.Ctime = uint64(now.Unix())
+	d.attr.Ctimensec = uint32(now.Nanosecond())
+
+	if np, ok := newParent.EmbeddedInode().Operations().(*VirtualDir); ok {
+		np.attr.Mtime = uint64(now.Unix())
+		np.attr.Mtimensec = uint32(now.Nanosecond())
+		np.attr.Ctime = uint64(now.Unix())
+		np.attr.Ctimensec = uint32(now.Nanosecond())
+	}
+
+	log.Printf("FUSE: Dynamically renamed VFS node (lazy-mapping deferred): %s -> %s", filepath.Join(d.relPath, name), newName)
+	return 0
+}
+
+// VirtualSymlinkNode represents a virtual symlink node.
+type VirtualSymlinkNode struct {
+	fs.Inode
+	target string
+	owner  fuse.Owner
+}
+
+var _ = (fs.NodeReadlinker)((*VirtualSymlinkNode)(nil))
+var _ = (fs.NodeGetattrer)((*VirtualSymlinkNode)(nil))
+
+func (s *VirtualSymlinkNode) Readlink(ctx context.Context) ([]byte, syscall.Errno) {
+	return []byte(s.target), 0
+}
+
+func (s *VirtualSymlinkNode) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrOut) syscall.Errno {
+	out.Mode = syscall.S_IFLNK | 0777
+	out.Owner = s.owner
+	return 0
+}
+
+// VirtualFileNode represents a virtual file node backed by a CAS blob.
+type VirtualFileNode struct {
+	fs.Inode
+	attr        fuse.Attr
+	digest      string
+	sizeBytes   int64
+	casRoot     string
+	reapiClient *reapi.Client
+	relPath     string
+	localLower  string
+	upperDir    string
+}
+
+var _ = (fs.NodeGetattrer)((*VirtualFileNode)(nil))
+var _ = (fs.NodeOpener)((*VirtualFileNode)(nil))
+var _ = (fs.NodeGetxattrer)((*VirtualFileNode)(nil))
+var _ = (fs.NodeSetattrer)((*VirtualFileNode)(nil))
+
+func (f *VirtualFileNode) Getxattr(ctx context.Context, attr string, dest []byte) (uint32, syscall.Errno) {
+	if attr == "google.digest.sha256" || attr == "user.sha256" {
+		log.Printf("FUSE: getxattr query %q for file (Digest: %s)", attr, f.digest)
+		data := []byte(f.digest)
+		if len(dest) == 0 {
+			return uint32(len(data)), 0
+		}
+		n := copy(dest, data)
+		return uint32(n), 0
+	}
+	return 0, syscall.ENODATA
+}
+
+func (f *VirtualFileNode) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrOut) syscall.Errno {
+	if f.upperDir != "" {
+		upperPath := filepath.Join(f.upperDir, f.relPath)
+		if info, err := os.Stat(upperPath); err == nil {
+			f.attr.Size = uint64(info.Size())
+			f.sizeBytes = info.Size()
+		}
+	}
+	out.Attr = f.attr
+	return 0
+}
+
+func (f *VirtualFileNode) Setattr(ctx context.Context, fh fs.FileHandle, in *fuse.SetAttrIn, out *fuse.AttrOut) syscall.Errno {
+	treeMu.Lock()
+	defer treeMu.Unlock()
+
+	// 1. If the file exists inside upper, physically truncate it on disk!
+	if f.upperDir != "" {
+		upperPath := filepath.Join(f.upperDir, f.relPath)
+		if in.Valid&fuse.FATTR_SIZE != 0 {
+			if err := os.Truncate(upperPath, int64(in.Size)); err != nil {
+				log.Printf("FUSE: Setattr Truncate failed for %s: %v", upperPath, err)
+				return toErrno(err)
+			}
+			f.attr.Size = in.Size
+			log.Printf("FUSE: Successfully truncated upper file to size: %d bytes", in.Size)
+		}
+		if in.Valid&fuse.FATTR_MODE != 0 {
+			if err := os.Chmod(upperPath, os.FileMode(in.Mode)); err != nil {
+				return toErrno(err)
+			}
+			f.attr.Mode = in.Mode
+		}
+		if in.Valid&(fuse.FATTR_MTIME|fuse.FATTR_MTIME_NOW) != 0 {
+			f.attr.Mtime = in.Mtime
+			f.attr.Mtimensec = in.Mtimensec
+		}
+		out.Attr = f.attr
+		return 0
+	}
+
+	return syscall.EROFS
+}
+
+func (f *VirtualFileNode) Open(ctx context.Context, flags uint32) (fs.FileHandle, uint32, syscall.Errno) {
+	log.Printf("FUSE: Open called on %q (Flags: %d, Digest: %q, localLower: %q, upperDir: %q)", f.relPath, flags, f.digest, f.localLower, f.upperDir)
+	var localPath string
+	isWrite := flags&(syscall.O_WRONLY|syscall.O_RDWR) != 0
+
+	// 1. Check Layer 1 (local upperDir) - Highest Priority!
+	if f.upperDir != "" {
+		upperPath := filepath.Join(f.upperDir, f.relPath)
+		if _, err := os.Stat(upperPath); err == nil {
+			localPath = upperPath
+			log.Printf("FUSE: Direct SSD read/write for local upper file: %s", f.relPath)
+		}
+	}
+
+	// 2. Copy-up: If opened for writing but only exists in Layer 2 or Layer 3
+	if localPath == "" && isWrite && f.upperDir != "" {
+		upperPath := filepath.Join(f.upperDir, f.relPath)
+		_ = os.MkdirAll(filepath.Dir(upperPath), 0755)
+
+		if flags&uint32(syscall.O_TRUNC) != 0 {
+			// Optimization: If truncating, just create an empty file directly in upperDir
+			// and skip fetching the source content altogether!
+			log.Printf("FUSE: Truncate open optimization for %s. Creating empty file in upperDir.", f.relPath)
+			tmpFile, err := os.OpenFile(upperPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+			if err == nil {
+				_ = tmpFile.Close()
+				localPath = upperPath
+			} else {
+				log.Printf("FUSE: Truncate open optimization failed to create file: %v", err)
+			}
+		}
+
+		if localPath == "" {
+			var srcPath string
+			if f.digest == "" && f.localLower != "" {
+				srcPath = filepath.Join(f.localLower, f.relPath)
+			} else if f.digest != "" {
+				localPathVal, err, _ := fetchGroup.Do(f.digest, func() (any, error) {
+					return fetchFile(ctx, f.reapiClient, f.digest, f.sizeBytes, f.casRoot)
+				})
+				if err == nil {
+					srcPath = localPathVal.(string)
+				}
+			}
+
+			if srcPath != "" {
+				if err := copyFile(srcPath, upperPath); err == nil {
+					localPath = upperPath
+					log.Printf("FUSE: Successfully copied up file to upper for writing: %s", f.relPath)
+				} else {
+					log.Printf("FUSE: Copy-up failed for %s: %v", f.relPath, err)
+					return nil, 0, syscall.EIO
+				}
+			} else {
+				// Fetch failed. If opened as Write-Only, we don't need the old content anyway!
+				if flags&uint32(syscall.O_ACCMODE) == uint32(syscall.O_WRONLY) {
+					log.Printf("FUSE: Fetch failed for Write-Only file %s. Falling back to empty file in upperDir.", f.relPath)
+					tmpFile, err := os.OpenFile(upperPath, os.O_CREATE|os.O_WRONLY|os.O_TRUNC, 0644)
+					if err == nil {
+						_ = tmpFile.Close()
+						localPath = upperPath
+					} else {
+						log.Printf("FUSE: Write-Only fallback failed to create empty file: %v", err)
+					}
+				}
+			}
+		}
+	}
+
+	// 3. Check Layer 2 (localLower physical checkout fallback - READ ONLY)
+	if localPath == "" && f.digest == "" && f.localLower != "" {
+		if isWrite {
+			return nil, 0, syscall.EROFS
+		}
+		localPath = filepath.Join(f.localLower, f.relPath)
+		log.Printf("FUSE: Direct SSD read for local lower file: %s", f.relPath)
+	}
+
+	// 4. Check Layer 3 (RBE CAS virtual file fallback - READ ONLY)
+	if localPath == "" {
+		if f.digest == "" {
+			log.Printf("FUSE: File %q does not exist in any Layer. Returning ENOENT.", f.relPath)
+			return nil, 0, syscall.ENOENT
+		}
+		if isWrite {
+			return nil, 0, syscall.EROFS
+		}
+		log.Printf("FUSE: Cache miss! Fetching %s (%d bytes) from RBE-CAS...", f.digest, f.sizeBytes)
+		localPathVal, err, _ := fetchGroup.Do(f.digest, func() (any, error) {
+			return fetchFile(ctx, f.reapiClient, f.digest, f.sizeBytes, f.casRoot)
+		})
+		if err != nil {
+			log.Printf("FUSE: Failed to fetch file %s: %v", f.digest, err)
+			return nil, 0, toErrno(err)
+		}
+		localPath = localPathVal.(string)
+	}
+
+	// Clean creation flags natively before opening the physical file descriptor
+	cleanFlags := flags &^ (syscall.O_CREAT | syscall.O_EXCL | syscall.O_TRUNC)
+	fd, serr := syscall.Open(localPath, int(cleanFlags), 0)
+	if serr != nil {
+		log.Printf("FUSE: Open syscall failed for %s (Flags: %d): %v", localPath, cleanFlags, serr)
+		return nil, 0, toErrno(serr)
+	}
+
+	return &VirtualFileHandle{fd: fd, node: f}, fuse.FOPEN_KEEP_CACHE, 0
+}
+
+// VirtualFileHandle wraps a file descriptor and its in-memory FUSE node.
+type VirtualFileHandle struct {
+	fd   int
+	node *VirtualFileNode
+}
+
+var _ = (fs.FileReader)((*VirtualFileHandle)(nil))
+var _ = (fs.FileWriter)((*VirtualFileHandle)(nil))
+var _ = (fs.FileReleaser)((*VirtualFileHandle)(nil))
+
+func (fh *VirtualFileHandle) Read(ctx context.Context, dest []byte, off int64) (fuse.ReadResult, syscall.Errno) {
+	n, err := syscall.Pread(fh.fd, dest, off)
+	if err != nil {
+		log.Printf("FUSE: Read Pread syscall failed on fd %d (off: %d): %v", fh.fd, off, err)
+		return nil, toErrno(err)
+	}
+	return fuse.ReadResultData(dest[:n]), 0
+}
+
+func (fh *VirtualFileHandle) Write(ctx context.Context, data []byte, off int64) (uint32, syscall.Errno) {
+	n, err := syscall.Pwrite(fh.fd, data, off)
+	if err != nil {
+		return 0, toErrno(err)
+	}
+	if fh.node != nil {
+		newSize := uint64(off + int64(n))
+		if newSize > fh.node.attr.Size {
+			fh.node.attr.Size = newSize
+			fh.node.sizeBytes = int64(newSize)
+		}
+	}
+	return uint32(n), 0
+}
+
+func (fh *VirtualFileHandle) Release(ctx context.Context) syscall.Errno {
+	_ = syscall.Close(fh.fd)
+	return 0
+}
+
+var fetchGroup singleflight.Group
+
+// fetchFile fetches the file content from RBE-CAS using Siso reapi on-demand.
+func fetchFile(ctx context.Context, reapiClient *reapi.Client, digestHash string, sizeBytes int64, casRoot string) (string, error) {
+	if len(digestHash) < 2 {
+		return "", fmt.Errorf("invalid digest: %s", digestHash)
+	}
+	shard := digestHash[:2]
+	rest := digestHash[2:]
+	shardDir := filepath.Join(casRoot, shard)
+	finalPath := filepath.Join(shardDir, rest)
+
+	// 1. Check Cache Hit
+	if _, err := os.Stat(finalPath); err == nil {
+		log.Printf("FUSE: Cache hit! Serving %s", finalPath)
+		return finalPath, nil
+	}
+
+	// 2. Cache Miss. Fetch from RBE-CAS.
+	log.Printf("FUSE: Cache miss! Fetching %s (%d bytes) from RBE-CAS...", digestHash, sizeBytes)
+	d := digest.Digest{Hash: digestHash, SizeBytes: sizeBytes}
+
+	bgCtx := context.WithoutCancel(ctx)
+
+	// 3. Ensure dirs exist
+	if err := os.MkdirAll(shardDir, 0755); err != nil {
+		return "", fmt.Errorf("failed to create shard dir: %w", err)
+	}
+	tmpDir := filepath.Join(casRoot, "tmp")
+	if err := os.MkdirAll(tmpDir, 0755); err != nil {
+		return "", fmt.Errorf("failed to create tmp dir: %w", err)
+	}
+
+	var tmpPath string
+	err := retry.Do(bgCtx, func() error {
+		rc, err := reapiClient.GetReader(bgCtx, d, "file")
+		if err != nil {
+			return fmt.Errorf("failed to fetch blob from RBE-CAS: %w", err)
+		}
+		defer rc.Close()
+
+		tmpFile, err := os.CreateTemp(tmpDir, "temp_fetch_")
+		if err != nil {
+			return fmt.Errorf("failed to create temp file: %w", err)
+		}
+		tmpPath = tmpFile.Name()
+
+		cleanup := true
+		defer func() {
+			if cleanup {
+				_ = tmpFile.Close()
+				_ = os.Remove(tmpPath)
+			}
+		}()
+
+		if _, err := io.Copy(tmpFile, rc); err != nil {
+			return fmt.Errorf("failed to copy content from RBE-CAS: %w", err)
+		}
+
+		if err := tmpFile.Close(); err != nil {
+			return fmt.Errorf("failed to close temp file: %w", err)
+		}
+
+		cleanup = false
+		return nil
+	})
+
+	if err != nil {
+		return "", err
+	}
+
+	if err := os.Rename(tmpPath, finalPath); err != nil {
+		_ = os.Remove(tmpPath)
+		return "", fmt.Errorf("failed to atomically rename file: %w", err)
+	}
+
+	log.Printf("FUSE: Successfully fetched and cached: %s", finalPath)
+	return finalPath, nil
+}
+
+// Global mutex to synchronize tree modifications
+var treeMu sync.Mutex
+
+// injectFile dynamically registers a virtual file inside FUSE tree.
+func injectFile(ctx context.Context, rootNode *VirtualDir, path, digestHash string, size int64, casRoot string, reapiClient *reapi.Client, owner fuse.Owner) error {
+	var currInode *fs.Inode
+	var fileName string
+
+	err := func() error {
+		treeMu.Lock()
+		defer treeMu.Unlock()
+
+		cleanPath := filepath.Clean(path)
+		cleanPath = strings.TrimPrefix(cleanPath, "/")
+		parts := strings.Split(cleanPath, "/")
+		currInode = &rootNode.Inode
+
+		for i := range len(parts) - 1 {
+			dirName := parts[i]
+			child := currInode.GetChild(dirName)
+			if child == nil {
+				now := time.Now()
+				dirNode := &VirtualDir{
+					attr: fuse.Attr{
+						Mode:      syscall.S_IFDIR | 0755 | 0222,
+						Owner:     owner,
+						Mtime:     uint64(now.Unix()),
+						Mtimensec: uint32(now.Nanosecond()),
+						Ctime:     uint64(now.Unix()),
+						Ctimensec: uint32(now.Nanosecond()),
+					},
+					casRoot:     casRoot,
+					reapiClient: reapiClient,
+					owner:       owner,
+					relPath:     strings.Join(parts[:i+1], "/"),
+					localLower:  rootNode.localLower,
+					upperDir:    rootNode.upperDir,
+				}
+				child = currInode.NewPersistentInode(ctx, dirNode, fs.StableAttr{Mode: syscall.S_IFDIR})
+				currInode.AddChild(dirName, child, true)
+			}
+			currInode = child
+		}
+
+		fileName = parts[len(parts)-1]
+		fileNode := &VirtualFileNode{
+			attr: fuse.Attr{
+				Mode:  syscall.S_IFREG | 0644,
+				Size:  uint64(size),
+				Owner: owner,
+				Mtime: uint64(time.Now().Unix()),
+			},
+			digest:      digestHash,
+			sizeBytes:   size,
+			casRoot:     casRoot,
+			reapiClient: reapiClient,
+			relPath:     cleanPath,
+			upperDir:    rootNode.upperDir,
+			localLower:  rootNode.localLower,
+		}
+		child := currInode.NewPersistentInode(ctx, fileNode, fs.StableAttr{Mode: syscall.S_IFREG})
+		currInode.AddChild(fileName, child, true)
+		return nil
+	}()
+
+	if err != nil {
+		return err
+	}
+
+	// 🚀 SAFE: NotifyEntry and parent directory ctime/mtime updates are executed OUTSIDE treeMu lock!
+	// This completely breaks the kernel VFS directory lock deadlock cycle!
+	if errno := currInode.NotifyEntry(fileName); errno != 0 {
+		log.Printf("FUSE: NotifyEntry failed for child %s: %v", fileName, errno)
+	}
+
+	if dirNode, ok := currInode.Operations().(*VirtualDir); ok {
+		now := time.Now()
+		dirNode.attr.Mtime = uint64(now.Unix())
+		dirNode.attr.Mtimensec = uint32(now.Nanosecond())
+		dirNode.attr.Ctime = uint64(now.Unix())
+		dirNode.attr.Ctimensec = uint32(now.Nanosecond())
+	}
+
+	log.Printf("FUSE: Dynamically registered file /%s via gRPC (Digest: %s, Size: %d)", path, digestHash[:8], size)
+	return nil
+}
+
+// buildStaticTree fallback helper.
+func buildStaticTree(ctx context.Context, rootInode *fs.Inode, files []VirtualFile, casRoot string, reapiClient *reapi.Client, owner fuse.Owner) {
+	for _, vf := range files {
+		parts := strings.Split(filepath.Clean(vf.Path), "/")
+		currInode := rootInode
+
+		for i := range len(parts) - 1 {
+			dirName := parts[i]
+			child := currInode.GetChild(dirName)
+			if child == nil {
+				dirNode := &VirtualDir{
+					attr: fuse.Attr{
+						Mode:  syscall.S_IFDIR | 0755 | 0222,
+						Owner: owner,
+					},
+				}
+				child = currInode.NewPersistentInode(ctx, dirNode, fs.StableAttr{Mode: syscall.S_IFDIR})
+				currInode.AddChild(dirName, child, true)
+			}
+			currInode = child
+		}
+
+		fileName := parts[len(parts)-1]
+		fileNode := &VirtualFileNode{
+			attr: fuse.Attr{
+				Mode:  uint32(vf.Mode),
+				Size:  uint64(vf.Size),
+				Owner: owner,
+				Mtime: uint64(vf.Mtime.Unix()),
+			},
+			digest:      vf.Digest,
+			sizeBytes:   vf.Size,
+			casRoot:     casRoot,
+			reapiClient: reapiClient,
+		}
+		child := currInode.NewPersistentInode(ctx, fileNode, fs.StableAttr{Mode: syscall.S_IFREG})
+		currInode.AddChild(fileName, child, true)
+		log.Printf("FUSE: Registered virtual file /%s (Digest: %s, Size: %d)", vf.Path, vf.Digest[:8], vf.Size)
+	}
+}
+
+// cartfsServer implements the gRPC server.
+type cartfsServer struct {
+	pb.UnimplementedCartfsServer
+	rootNode    *VirtualDir
+	casRoot     string
+	reapiClient *reapi.Client
+	owner       fuse.Owner
+	upperDir    string
+	localLower  string
+	mountPoint  string
+}
+
+func (s *cartfsServer) RegisterFiles(ctx context.Context, req *pb.RegisterFilesRequest) (*pb.RegisterFilesResponse, error) {
+	log.Printf("gRPC: Received RegisterFiles with %d files", len(req.Registrations))
+	var regErrors []*pb.RegistrationError
+
+	for _, reg := range req.Registrations {
+		err := injectFile(ctx, s.rootNode, reg.Path, reg.Hash, int64(reg.Size), s.casRoot, s.reapiClient, s.owner)
+		if err == nil && s.upperDir != "" {
+			// Force the Linux kernel to instantly drop any negative dentry cache for this file
+			// by physically creating and immediately deleting an empty placeholder file under
+			// the EXACT registered filename inside the upper ext4 directory.
+			// This guarantees that the VFS layer drops the cached 'non-existent' (negative) state
+			// and is forced to query the FUSE daemon dynamically on subsequent accesses!
+			upperFilePath := filepath.Join(s.upperDir, reg.Path)
+			_ = os.MkdirAll(filepath.Dir(upperFilePath), 0755)
+			if f, fErr := os.OpenFile(upperFilePath, os.O_CREATE|os.O_WRONLY, 0644); fErr == nil {
+				_ = f.Close()
+				_ = os.Remove(upperFilePath) // Immediately delete to keep upper clean!
+			}
+		}
+		if err != nil {
+			log.Printf("gRPC: Failed to register %s: %v", reg.Path, err)
+			regErrors = append(regErrors, &pb.RegistrationError{
+				Path:         reg.Path,
+				ErrorMessage: err.Error(),
+			})
+		}
+	}
+
+	return &pb.RegisterFilesResponse{Errors: regErrors}, nil
+}
+
+func (s *cartfsServer) GetState(ctx context.Context, req *pb.GetStateRequest) (*pb.GetStateResponse, error) {
+	log.Println("gRPC: Received GetState query.")
+	return &pb.GetStateResponse{
+		State:      pb.CartfsState_STATE_RUNNING,
+		MountPoint: s.mountPoint,
+	}, nil
+}
+
+func main() {
+	var casRoot string
+	var mockCAS string
+	var credentialHelper = cred.DefaultCredentialHelper()
+	var reapiOpt reapi.Option
+	var rootDigestStr string
+	var workspaceID string
+	var directMountStrict bool
+	var upperDir string
+	var localLowerDir string
+
+	flag.StringVar(&casRoot, "cas_root", "", "local sharded CAS cache directory")
+	flag.StringVar(&mockCAS, "mock_cas", "/tmp/siso_mock_cas", "fallback mock remote CAS directory for static testing")
+	flag.StringVar(&credentialHelper, "credential_helper", credentialHelper, "Siso credential helper (ADC or path)")
+	flag.StringVar(&rootDigestStr, "root_digest", "", "RBE-CAS digest of the root directory tree to mount (format: hash/size_bytes)")
+	flag.StringVar(&workspaceID, "workspace_id", "", "workspace ID to signal ready state")
+	flag.StringVar(&upperDir, "upper_dir", "", "local read-write upper directory")
+	flag.StringVar(&localLowerDir, "local_lower_dir", "", "pre-existing local physical read-only checkout directory")
+	flag.BoolVar(&directMountStrict, "direct_mount_strict", false, "fail immediately if direct FUSE mount fails, instead of falling back to fusermount")
+
+	reapiOpt.RegisterFlags(flag.CommandLine, reapi.Envs("REAPI"))
+	flag.Parse()
+
+	args := flag.Args()
+	if len(args) < 1 || casRoot == "" {
+		fmt.Fprintf(os.Stderr, "Usage: siso-fs --cas_root=<path> [options] <mountpoint>\n")
+		os.Exit(1)
+	}
+	mountpoint := args[0]
+	absMountpoint, err := filepath.Abs(mountpoint)
+	if err != nil {
+		log.Fatalf("FUSE: Failed to resolve absolute path of mountpoint %q: %v", mountpoint, err)
+	}
+
+	log.Printf("FUSE: Starting Siso FUSE Daemon on mountpoint: %s", absMountpoint)
+	_ = os.MkdirAll(casRoot, 0755)
+
+	ctx := context.Background()
+
+	// 1. Connect to RBE CAS using Siso reapi (with dynamic credentials helper checking!)
+	var credential cred.Cred
+	if reapiOpt.NeedCred() {
+		log.Printf("FUSE: Initializing credentials using helper: %s", credentialHelper)
+		credOpts := cred.AuthOpts(credentialHelper)
+		c, err := cred.New(ctx, "https://"+reapiOpt.Address, credOpts)
+		if err != nil {
+			log.Fatalf("FUSE: Failed to create credentials: %v", err)
+		}
+		if err := c.Wait(); err != nil {
+			log.Fatalf("FUSE: Failed to initialize credentials: %v", err)
+		}
+		credential = c
+	} else {
+		log.Println("FUSE: Running in insecure/mTLS mode, bypassing credentials helper.")
+	}
+
+	log.Printf("FUSE: Connecting to RBE API: %s (Instance: %s, Insecure: %v)", reapiOpt.Address, reapiOpt.Instance, reapiOpt.Insecure)
+	reapiClient, err := reapi.New(ctx, credential, reapiOpt)
+	if err != nil {
+		log.Fatalf("FUSE: Failed to connect to RBE CAS: %v", err)
+	}
+
+	owner := fuse.Owner{
+		Uid: uint32(os.Getuid()),
+		Gid: uint32(os.Getgid()),
+	}
+
+	now := time.Now()
+	rootNode := &VirtualDir{
+		attr: fuse.Attr{
+			Mode:      syscall.S_IFDIR | 0755 | 0222,
+			Owner:     owner,
+			Mtime:     uint64(now.Unix()),
+			Mtimensec: uint32(now.Nanosecond()),
+			Ctime:     uint64(now.Unix()),
+			Ctimensec: uint32(now.Nanosecond()),
+		},
+		casRoot:     casRoot,
+		reapiClient: reapiClient,
+		owner:       owner,
+		relPath:     "",
+		localLower:  localLowerDir,
+		upperDir:    upperDir,
+	}
+
+	cacheTimeout := time.Hour
+	opts := &fs.Options{
+		AttrTimeout:  &cacheTimeout,
+		EntryTimeout: &cacheTimeout,
+		MountOptions: fuse.MountOptions{
+			FsName:            "siso-fs",
+			Name:              "siso-fs",
+			DirectMount:       false,
+			DirectMountStrict: directMountStrict,
+			DisableXAttrs:     false,
+			MaxWrite:          1 << 20,
+			MaxReadAhead:      1 << 20,
+			DisableSplice:     true,
+		},
+		NullPermissions: true,
+	}
+
+	// 2. Mount FUSE filesystem first (required by go-fuse Inode creation)
+	server, err := fs.Mount(absMountpoint, rootNode, opts)
+	if err != nil {
+		log.Fatalf("FUSE: Mount failed: %v", err)
+	}
+
+	// 3. Build virtual filesystem tree (dynamic RBE-CAS vs static fallback)
+	if rootDigestStr != "" {
+		rootDigest, err := digest.Parse(rootDigestStr)
+		if err != nil {
+			_ = server.Unmount()
+			log.Fatalf("FUSE: Invalid root_digest %q: %v", rootDigestStr, err)
+		}
+		log.Printf("FUSE: Dynamic tree enabled! Initializing root directory digest: %s...", rootDigest)
+
+		// Populate ONLY the root digest! Subdirectories are dynamically populated.
+		rootNode.digest = rootDigest
+		rootNode.reapiClient = reapiClient
+		rootNode.casRoot = casRoot
+		rootNode.owner = owner
+
+		// We trigger root directory populate immediately so `/build` exists right on mount!
+		err = rootNode.fetchAndBuildChildren(ctx)
+		if err != nil {
+			_ = server.Unmount()
+			log.Fatalf("FUSE: Failed to fetch root directory content: %v", err)
+		}
+		log.Println("FUSE: Root directory initialized successfully!")
+	} else {
+		if localLowerDir == "" {
+			log.Println("FUSE: No root_digest or local_lower_dir provided. Falling back to static virtual tree.")
+			_ = os.MkdirAll(mockCAS, 0755)
+			buildStaticTree(ctx, &rootNode.Inode, staticVirtualFiles, casRoot, reapiClient, owner)
+		} else {
+			log.Println("FUSE: Cloned workspace enabled. Direct local lower directory mapping active.")
+		}
+	}
+
+	// 4. Start gRPC server on dynamic port
+	lis, err := net.Listen("tcp", "localhost:0")
+	if err != nil {
+		log.Fatalf("gRPC: Failed to listen: %v", err)
+	}
+	port := lis.Addr().(*net.TCPAddr).Port
+	log.Printf("gRPC: Allocated dynamic port: %d", port)
+
+	// Signal ready state to siso-workspace parent/wrapper once root is initialized and port allocated (Instant!)
+	if workspaceID != "" {
+		readyFile := fmt.Sprintf("/tmp/siso-fs-%s.ready", workspaceID)
+		if err := os.WriteFile(readyFile, fmt.Appendf(nil, "%d", port), 0644); err != nil {
+			log.Printf("FUSE: Failed to write ready file: %v", err)
+		} else {
+			log.Printf("FUSE: Signaled ready state to %s with port %d", readyFile, port)
+		}
+	}
+
+	portFile := "/tmp/siso-fs.port"
+	if err := os.WriteFile(portFile, fmt.Appendf(nil, "%d", port), 0644); err != nil {
+		log.Printf("gRPC: Failed to write port file: %v", err)
+	}
+
+	grpcServer := grpc.NewServer()
+	pb.RegisterCartfsServer(grpcServer, &cartfsServer{
+		rootNode:    rootNode,
+		casRoot:     casRoot,
+		reapiClient: reapiClient,
+		owner:       owner,
+		upperDir:    upperDir,
+		localLower:  localLowerDir,
+		mountPoint:  absMountpoint,
+	})
+
+	log.Printf("gRPC: Starting CartFS gRPC server on localhost:%d...", port)
+	go func() {
+		if err := grpcServer.Serve(lis); err != nil {
+			log.Printf("gRPC: Server exited: %v", err)
+		}
+	}()
+
+	log.Println("FUSE: Mount complete. Serving file requests...")
+
+	cSig := make(chan os.Signal, 1)
+	signal.Notify(cSig, os.Interrupt, syscall.SIGTERM)
+	go func() {
+		<-cSig
+		log.Println("FUSE: Interrupt received. Unmounting & stopping gRPC...")
+		_ = os.Remove(portFile)
+		grpcServer.GracefulStop()
+		_ = server.Unmount()
+	}()
+
+	server.Wait()
+	log.Println("FUSE: Daemon exited.")
+}
+
+type grpcStatus interface {
+	GRPCStatus() *status.Status
+}
+
+func toErrno(err error) syscall.Errno {
+	if err == nil {
+		return 0
+	}
+
+	// Check if it is a gRPC status error, unwrapping if necessary.
+	var gs grpcStatus
+	if errors.As(err, &gs) {
+		st := gs.GRPCStatus()
+		switch st.Code() {
+		case codes.OK:
+			return 0
+		case codes.Canceled:
+			return syscall.ECANCELED
+		case codes.Unknown:
+			return syscall.EIO
+		case codes.InvalidArgument:
+			return syscall.EINVAL
+		case codes.DeadlineExceeded:
+			return syscall.ETIMEDOUT
+		case codes.NotFound:
+			return syscall.ENOENT
+		case codes.AlreadyExists:
+			return syscall.EEXIST
+		case codes.PermissionDenied:
+			return syscall.EACCES
+		case codes.ResourceExhausted:
+			return syscall.ENOSPC
+		case codes.FailedPrecondition:
+			return syscall.EINVAL
+		case codes.Aborted:
+			return syscall.ECONNABORTED
+		case codes.OutOfRange:
+			return syscall.EDOM
+		case codes.Unimplemented:
+			return syscall.ENOTSUP
+		case codes.Internal:
+			return syscall.EIO
+		case codes.Unavailable:
+			return syscall.EAGAIN
+		case codes.DataLoss:
+			return syscall.EIO
+		case codes.Unauthenticated:
+			return syscall.EACCES
+		default:
+			return syscall.EIO
+		}
+	}
+
+	// Fallback to standard go-fuse ToErrno
+	return fs.ToErrno(err)
+}

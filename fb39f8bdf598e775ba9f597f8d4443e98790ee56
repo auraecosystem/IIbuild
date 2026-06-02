@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "08e45195_25738daf",
+        "filename": "siso/subcmd/ninja/e2etests/racing_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-06-02T04:56:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2d5000b0_63dcaa0a",
+      "revId": "fb39f8bdf598e775ba9f597f8d4443e98790ee56",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4dfc08bb_489b5f5a",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d00a6f23_3fb00b43",
+        "filename": "siso/subcmd/ninja/e2etests/racing_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 122,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-06-02T04:56:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4dfc08bb_489b5f5a",
+      "revId": "fb39f8bdf598e775ba9f597f8d4443e98790ee56",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "779bb0c6_b1137f63",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-06-02T01:49:40Z",
       "side": 1,
       "message": "remote server won\u0027t write output on the disk.\nfor output, put it in cas and return the digest in OutputFiles.\nfor signaling, better to use chan, not writing file on disk?",
+      "revId": "fb39f8bdf598e775ba9f597f8d4443e98790ee56",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8ee3dcc0_fc40c700",
+        "filename": "siso/subcmd/ninja/e2etests/racing_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 143,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-06-02T04:56:28Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "779bb0c6_b1137f63",
       "revId": "fb39f8bdf598e775ba9f597f8d4443e98790ee56",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

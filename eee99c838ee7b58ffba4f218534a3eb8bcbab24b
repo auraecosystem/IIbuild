@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "260f4edd_d0174224",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 1075,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-02T07:31:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7ed0a873_bcd78aea",
+      "range": {
+        "startLine": 1073,
+        "startChar": 0,
+        "endLine": 1075,
+        "endChar": 2
+      },
+      "revId": "eee99c838ee7b58ffba4f218534a3eb8bcbab24b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "01cedd48_84245acd",
@@ -37,6 +61,24 @@
       "writtenOn": "2026-06-02T06:40:11Z",
       "side": 1,
       "message": "It should be warned that this measurement isn\u0027t aligned with the action start time.",
+      "revId": "eee99c838ee7b58ffba4f218534a3eb8bcbab24b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6ddb5973_c1556b15",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-02T07:31:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "01cedd48_84245acd",
       "revId": "eee99c838ee7b58ffba4f218534a3eb8bcbab24b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

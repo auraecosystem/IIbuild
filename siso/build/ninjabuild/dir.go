@@ -10,6 +10,8 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 
 	"go.chromium.org/build/siso/o11y/clog"
 )
@@ -73,6 +75,9 @@ func InitDir(ctx context.Context, f DirFlag) (startDir, workspaceRoot, outDir st
 	workspaceRoot = startDir
 	err = os.Chdir(f.Dir)
 	if err != nil {
+		if runtime.GOOS == "windows" && strings.HasSuffix(f.Dir, `"`) {
+			return "", "", "", fmt.Errorf("failed to chdir %s: %w\nHint: The path ends with a double quote. This usually happens on Windows when a trailing backslash (\\) escapes a double quote (\\\") in command-line arguments. Try removing the trailing backslash or using a forward slash (/).", f.Dir, err)
+		}
 		return "", "", "", err
 	}
 	clog.Infof(ctx, "change dir to %s", f.Dir)

@@ -1,6 +1,29 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "de56bb87_a945d102",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-02T06:08:56Z",
+      "side": 1,
+      "message": "Hmm, is it a bad idea to trim this?",
+      "range": {
+        "startLine": 13,
+        "startChar": 16,
+        "endLine": 13,
+        "endChar": 43
+      },
+      "revId": "04ce2b9676a6d783f6b5eaa215050df45620374c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "9468ea00_b5613aaa",
@@ -14,6 +37,29 @@
       "writtenOn": "2026-06-02T06:06:23Z",
       "side": 1,
       "message": "hmm, better to drop \\ at the end in siso.py ?",
+      "revId": "04ce2b9676a6d783f6b5eaa215050df45620374c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dfd6234b_f3c362cf",
+        "filename": "siso/build/ninjabuild/dir.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-02T06:08:56Z",
+      "side": 1,
+      "message": "nit: does `ChdirErrorOnWin` make more sense?",
+      "range": {
+        "startLine": 51,
+        "startChar": 3,
+        "endLine": 51,
+        "endChar": 13
+      },
       "revId": "04ce2b9676a6d783f6b5eaa215050df45620374c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

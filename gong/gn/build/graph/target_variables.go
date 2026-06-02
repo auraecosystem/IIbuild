@@ -254,6 +254,9 @@ type StringListValue struct {
 func (f StringListValue) value() resolve.Value {
 	return f.origin
 }
+func (l StringListValue) values() iter.Seq[resolve.Value] {
+	return l.origin.Values()
+}
 func (StringListValue) Labels() iter.Seq[environment.LabelWithOrigin] { return nil }
 
 // LabelListValue represents a processed label list value.

@@ -46,6 +46,30 @@
       },
       "revId": "711ca42e32e4b65d7ce55cb888b27f6c3e02ce82",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ad9eed07_ae3e0875",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1062,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-02T05:56:39Z",
+      "side": 1,
+      "message": "After discussion regarding the underlying problem instead let\u0027s add `ScandepsTime` rather than `Duration`.",
+      "parentUuid": "a1155f55_4aa4670e",
+      "range": {
+        "startLine": 1062,
+        "startChar": 85,
+        "endLine": 1062,
+        "endChar": 93
+      },
+      "revId": "711ca42e32e4b65d7ce55cb888b27f6c3e02ce82",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

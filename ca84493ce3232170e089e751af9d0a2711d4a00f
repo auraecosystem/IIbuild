@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "636a5fba_cf1412f1",
+        "filename": "siso/reapi/cache.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T02:48:03Z",
+      "side": 1,
+      "message": "Agree! I stopped draining and just cancel.",
+      "parentUuid": "f20e2e91_726cc913",
+      "revId": "ca84493ce3232170e089e751af9d0a2711d4a00f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e7b30fa9_efec2c1b",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-06-02T02:02:15Z",
       "side": 1,
       "message": "expect io.EOF for next read, so just read 1 byte and check io.EOF?\notherwise, it would be broken blob for the digest?",
+      "revId": "ca84493ce3232170e089e751af9d0a2711d4a00f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "96ce4fae_aea96431",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 251,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T02:48:03Z",
+      "side": 1,
+      "message": "Agree with being more explicit and expecting the EOF. How do we want to handle the case where the stream still has data? Error out or log and move on (build will fail afterwards if the blob is corrupt.)",
+      "parentUuid": "e7b30fa9_efec2c1b",
       "revId": "ca84493ce3232170e089e751af9d0a2711d4a00f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

@@ -118,6 +118,8 @@ message FileRegistrationInfo {
     uint64 size = 3;
     // The urgency with which the content should be pulled from the remote CAS.
     ContentPullUrgency urgency = 4;
+    // Whether the file is executable.
+    bool is_executable = 5;
 }
 
 message RegisterFilesRequest {

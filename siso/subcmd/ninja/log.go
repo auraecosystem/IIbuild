@@ -226,7 +226,17 @@ func (c *Command) logSymlink(ctx context.Context) error {
 	if len(logfiles) == 0 {
 		return fmt.Errorf("no glog INFO level log files")
 	}
-	err = os.Symlink(logfiles[0], logFilename)
+	target := logfiles[0]
+	absTarget, err := filepath.Abs(target)
+	if err == nil {
+		rel, err := filepath.Rel(filepath.Dir(logFilename), absTarget)
+		if err == nil && filepath.IsLocal(rel) {
+			target = rel
+		} else {
+			target = absTarget
+		}
+	}
+	err = os.Symlink(target, logFilename)
 	if err != nil {
 		clog.Warningf(ctx, "failed to create %s: %v", logFilename, err)
 		// On Windows, it failed to create symlink.

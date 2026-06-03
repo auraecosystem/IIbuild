@@ -22,6 +22,30 @@
       },
       "revId": "755e1818fc8adc161128d8d3c00dcc0783508cd4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2b6ab424_62218e39",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 364,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T05:12:44Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "79f88efa_7b2e033b",
+      "range": {
+        "startLine": 364,
+        "startChar": 39,
+        "endLine": 364,
+        "endChar": 41
+      },
+      "revId": "755e1818fc8adc161128d8d3c00dcc0783508cd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

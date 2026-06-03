@@ -1,0 +1,205 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6da887a3_d9888e98",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T05:34:08Z",
+      "side": 1,
+      "message": "I found that there\u0027s a thing in gRPC called \"delayed pick\", which happens between `stats.Begin` and `stats.OutHeader`. Measuring that as a separate metric would allow us to correctly split the time between `Begin` and `OutHeader` into two events:\n\nBegin --\u003e DelayedPickComplete: \"waiting for a ready SubConn / transport\"\nDelayedPickComplete --\u003e OutHeader: \"waiting for client queue\"\n\nThe DelayedPickComplete only fires when there *is* a delay, so we have to take that into account. I\u0027ll add a few suggested edits. WDYT?",
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7b05d5c6_447552a8",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T05:34:08Z",
+      "side": 1,
+      "message": "```suggestion\n\tbsTTFB         metric.Float64Histogram\n\tbsPickerDelay  metric.Float64Histogram\n```",
+      "range": {
+        "startLine": 27,
+        "startChar": 0,
+        "endLine": 27,
+        "endChar": 39
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "036f3d52_ab6326d9",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T05:34:08Z",
+      "side": 1,
+      "message": "```suggestion\n\tbegin       atomic.Int64 // unix nanos at stats.Begin\n\tqueueStart  atomic.Int64 // unix nanos at Begin, reset after delayed pick completes.\n\tpickerDelay atomic.Int64\n```",
+      "range": {
+        "startLine": 57,
+        "startChar": 1,
+        "endLine": 57,
+        "endChar": 52
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9204fff2_17f541cf",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 187,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T05:34:08Z",
+      "side": 1,
+      "message": "```suggestion\n\t\ts.begin.Store(now)\n\t\ts.queueStart.Store(now)\n\tcase *stats.DelayedPickComplete:\n\t\tif begin :\u003d s.begin.Load(); begin \u003e 0 \u0026\u0026 now \u003e begin {\n\t\t\ts.pickerDelay.Store(now - begin)\n\t\t}\n\t\ts.queueStart.Store(now)\n```",
+      "range": {
+        "startLine": 187,
+        "startChar": 0,
+        "endLine": 187,
+        "endChar": 20
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bae01c1a_a09b97bd",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T05:34:08Z",
+      "side": 1,
+      "message": "```suggestion\n\tbegin :\u003d s.begin.Load()\n\tqueueStart :\u003d s.queueStart.Load()\n\tif queueStart \u003d\u003d 0 {\n\t\tqueueStart \u003d begin\n\t}\n```",
+      "range": {
+        "startLine": 203,
+        "startChar": 0,
+        "endLine": 203,
+        "endChar": 24
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b2c15bad_e12ea76b",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 213,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T05:34:08Z",
+      "side": 1,
+      "message": "```suggestion\n\tif d :\u003d s.pickerDelay.Load(); d \u003e 0 {\n\t\trecordMs(ctx, bsPickerDelay, d, perCall)\n\t}\n\tif queueStart \u003e 0 \u0026\u0026 outH \u003e 0 {\n\t\trecordMs(ctx, bsClientQueue, outH-queueStart, perCall)\n```",
+      "range": {
+        "startLine": 212,
+        "startChar": 0,
+        "endLine": 213,
+        "endChar": 51
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a96c62a2_8eb080bc",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 275,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T05:34:08Z",
+      "side": 1,
+      "message": "```suggestion\n\tbsPickerDelay, err \u003d meter.Float64Histogram(\n\t\t\"bytestream.read.picker_delay\",\n\t\tmetric.WithDescription(\"Time a ByteStream.Read RPC spent waiting for gRPC to select a ready SubConn/transport before stream allocation.\"\n\t),\n\t\tmetric.WithUnit(\"ms\"),\n\t)\n\tif err !\u003d nil {\n\t\treturn err\n\t}\n\n\tbsClientQueue, err \u003d meter.Float64Histogram(\n```",
+      "range": {
+        "startLine": 275,
+        "startChar": 0,
+        "endLine": 275,
+        "endChar": 45
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9ffdd09b_77874681",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 277,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T05:34:08Z",
+      "side": 1,
+      "message": "```suggestion\n\t\tmetric.WithDescription(\"Time between gRPC picker completion and HEADERS frame going on the wire. Non-zero values indicate the client-side stream queue (MAX_CONCURRENT_STREAMS reached).\"),\n```",
+      "range": {
+        "startLine": 277,
+        "startChar": 2,
+        "endLine": 277,
+        "endChar": 181
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "df6e442b_5efeef33",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T05:34:08Z",
+      "side": 1,
+      "message": "```suggestion\n\t\t\t\t\"bytestream.read.picker_delay\",\n\t\t\t\t\"bytestream.read.client_queue\",\n```",
+      "range": {
+        "startLine": 153,
+        "startChar": 4,
+        "endLine": 153,
+        "endChar": 35
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

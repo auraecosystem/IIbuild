@@ -46,6 +46,30 @@
       },
       "revId": "a9bbd57cb503d1969705a4959c172a0ada114a12",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b8d912e2_86b47097",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 342,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T02:50:34Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f8507fe8_140f8a9b",
+      "range": {
+        "startLine": 331,
+        "startChar": 0,
+        "endLine": 342,
+        "endChar": 2
+      },
+      "revId": "a9bbd57cb503d1969705a4959c172a0ada114a12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

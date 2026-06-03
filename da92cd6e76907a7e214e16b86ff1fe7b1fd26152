@@ -58,6 +58,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "073ea114_fb103c9c",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T02:49:44Z",
+      "side": 1,
+      "message": "Nice find!",
+      "parentUuid": "d623721f_c5ba8c45",
+      "range": {
+        "startLine": 108,
+        "startChar": 0,
+        "endLine": 111,
+        "endChar": 3
+      },
+      "revId": "da92cd6e76907a7e214e16b86ff1fe7b1fd26152",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fd38ad70_33d07ce0",
@@ -71,6 +95,30 @@
       "writtenOn": "2026-05-22T08:13:30Z",
       "side": 1,
       "message": "`stats.InPayload` is emitted after gRPC `RecvMsg` has read and unmarshaled a complete ByteStream `ReadResponse`, not for each HTTP/2 DATA frame. For large chunks, this folds first-chunk download/client delay into server_fetch/TTFB and omits it from body_download, so the dashboard can misattribute network/local delay to backend fetch.\n\nSo our metrics are misnamed:\n- bsTTFB \u003d time to first message decoded, not first byte\n- bsServerFetch \u003d backend fetch + first chunk transmission + decode\n- bsBodyDownload \u003d excludes first chunk transmission\n\nHow much this matters depends on chunk size. For RBE with ~2MB chunks at ~100MB/s, that\u0027s ~20ms folded into server_fetch that should be in body_download. Of course, if we only read with ~6 MB/s... ;)\n\nI see two options, one cheap, one expensive:\n1. Cheap: Fix the comment, rename bsTTFB → bsFirstMessage or update descriptions to say \"first message decoded\".\n2. Expensive: Hook into the HTTP/2 transport for true first-byte timing.",
+      "range": {
+        "startLine": 186,
+        "startChar": 0,
+        "endLine": 188,
+        "endChar": 36
+      },
+      "revId": "da92cd6e76907a7e214e16b86ff1fe7b1fd26152",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "52f1169d_bfba7881",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 188,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T02:49:44Z",
+      "side": 1,
+      "message": "I changed the comments but kept the metric name. RBE also has a ttfb metric name. I don\u0027t want/need to touch a lower layer than gRPC.",
+      "parentUuid": "fd38ad70_33d07ce0",
       "range": {
         "startLine": 186,
         "startChar": 0,

@@ -1070,6 +1070,12 @@ func stepLogEntry(ctx context.Context, logger *clog.Logger, step *Step, duration
 	if step.metrics.ScandepsTime > 0 {
 		logEntry.Labels["scandeps_secs"] = fmt.Sprintf("%.02f", time.Duration(step.metrics.ScandepsTime).Seconds())
 	}
+	if step.metrics.FlushInputsTime > 0 {
+		logEntry.Labels["flushinputs_secs"] = fmt.Sprintf("%.02f", time.Duration(step.metrics.FlushInputsTime).Seconds())
+	}
+	if step.metrics.FlushOutputsTime > 0 {
+		logEntry.Labels["flushoutputs_secs"] = fmt.Sprintf("%.02f", time.Duration(step.metrics.FlushOutputsTime).Seconds())
+	}
 	if step.metrics.NoExec {
 		logEntry.Labels["no_exec"] = "true"
 	}
@@ -1248,7 +1254,9 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		})
 	}
 	if len(localOutputs) > 0 {
+		start := time.Now()
 		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, localOutputs)
+		step.metrics.FlushOutputsTime = IntervalMetric(time.Since(start))
 		if err != nil {
 			return fmt.Errorf("%w: %w", errFlushOutput, err)
 		}

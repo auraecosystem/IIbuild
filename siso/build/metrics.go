@@ -138,6 +138,15 @@ type StepMetric struct {
 	// this includes the time to process the hit.
 	CacheTime IntervalMetric `json:"cache,omitempty"`
 
+	// FlushInputsTime is the time it took to flush inputs to disk required
+	// by the step.
+	FlushInputsTime IntervalMetric `json:"flush_inputs,omitempty"`
+	// FlushOutputsTime is the time it took to flush outputs to disk required
+	// by the step.
+	// These could be remote files from CAS, or local in-memory files from a
+	// step handler, etc.
+	FlushOutputsTime IntervalMetric `json:"flush_outputs,omitempty"`
+
 	// RunTime is the total duration of the action execution, including
 	// overhead such as uploading / downloading files. Semaphore waiting time
 	// (namely execution semaphores like localSema, remoteSema, rewrapSema, etc)

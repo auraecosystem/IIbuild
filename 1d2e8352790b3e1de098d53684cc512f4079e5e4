@@ -59,6 +59,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "52a2f23d_89b05d89",
+        "filename": "siso/reapi/stream_drain.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 32,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T04:58:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cbc7b285_322e7d37",
+      "revId": "1d2e8352790b3e1de098d53684cc512f4079e5e4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a8afbad7_816f7523",
@@ -90,6 +108,24 @@
       "side": 1,
       "message": "Is it OK to measure time inside the function and if exceeds N seconds print a log?",
       "parentUuid": "a8afbad7_816f7523",
+      "revId": "1d2e8352790b3e1de098d53684cc512f4079e5e4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "076b3767_2274ba7d",
+        "filename": "siso/reapi/stream_drain.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T04:58:21Z",
+      "side": 1,
+      "message": "Will convert to error in follow up.",
+      "parentUuid": "406b93e6_4061722b",
       "revId": "1d2e8352790b3e1de098d53684cc512f4079e5e4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -22,6 +22,54 @@
       },
       "revId": "0daa9a7663e4f11b953e47f173aeb77a3974befc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9cd2d4d1_7c210b6f",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 365,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T04:58:21Z",
+      "side": 1,
+      "message": "Fix applied.",
+      "parentUuid": "b5abb061_4d9b81b5",
+      "range": {
+        "startLine": 364,
+        "startChar": 1,
+        "endLine": 365,
+        "endChar": 35
+      },
+      "revId": "0daa9a7663e4f11b953e47f173aeb77a3974befc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e1ebac78_0f228268",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 365,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T04:58:21Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b5abb061_4d9b81b5",
+      "range": {
+        "startLine": 364,
+        "startChar": 1,
+        "endLine": 365,
+        "endChar": 35
+      },
+      "revId": "0daa9a7663e4f11b953e47f173aeb77a3974befc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

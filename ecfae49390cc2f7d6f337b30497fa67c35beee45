@@ -18,6 +18,23 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c7c81394_25224f9a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4835892
+      },
+      "writtenOn": "2026-06-03T05:43:06Z",
+      "side": 1,
+      "message": "Acknowledging the recent fix in commit 96e27eaf regarding metric cloning during local step racing. Now that the race condition for metric integrity is resolved, the telemetry pipeline is ensuring that local and remote step data are consistently captured in siso_metrics.json.\nThis state is ideal for enabling high-precision aggregation. I am proposing the integration of a DefaultAggregationSelector to ensure these metrics utilize Exponential Histograms, preventing data flattening and providing the resolution required for identifying fine-grained bottlenecks in ByteStream operations.\n```cpp\n// Proposed High-Resolution Histogram Alignment\n// Component: infra/build/siso/toolsupport/metricsutil/view.go\n\nimport (\n    \"go.opentelemetry.io/otel/sdk/metric\"\n    \"go.opentelemetry.io/otel/sdk/metric/aggregation\"\n)\n\nfunc DefaultAggregationSelector(kind metric.InstrumentKind) aggregation.Aggregation {\n    switch kind {\n    case metric.InstrumentKindHistogram:\n        return aggregation.ExponentialHistogram{\n            MaxBuckets: 160,\n            MaxScale:   20,\n        }\n    default:\n        return aggregation.DefaultAggregationSelector(kind)\n    }\n}\n\n```\nThis implementation ensures that the integrity of the data—now maintained by the recent racing fix—is preserved throughout the transport to the monitoring backend. I am available to assist with the integration or testing of this alignment.",
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7b05d5c6_447552a8",

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "79f88efa_7b2e033b",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 364,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-03T05:10:36Z",
+      "side": 1,
+      "message": "Sorry, in my own experimental code where I copy \u0026 pasted the line from, the arg was called `rd`, not `r`...\n\nThis should fix it:\n\n```suggestion\n\tswitch n, err :\u003d io.CopyN(io.Discard, r, 1); {\n```",
+      "range": {
+        "startLine": 364,
+        "startChar": 39,
+        "endLine": 364,
+        "endChar": 41
+      },
+      "revId": "755e1818fc8adc161128d8d3c00dcc0783508cd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

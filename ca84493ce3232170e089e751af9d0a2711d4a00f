@@ -122,6 +122,24 @@
       "message": "expect io.EOF here?\ndo we receive something with err\u003d\u003dnil?\nok to ignore non nil err other than io.EOF ?",
       "revId": "ca84493ce3232170e089e751af9d0a2711d4a00f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "602f2b36_51b00f27",
+        "filename": "siso/reapi/exec.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 120,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T04:58:48Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "576c1e5c_502cefa7",
+      "revId": "ca84493ce3232170e089e751af9d0a2711d4a00f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

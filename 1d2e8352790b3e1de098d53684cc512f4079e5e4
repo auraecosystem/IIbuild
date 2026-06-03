@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "44d46387_1dd0d9c7",
+        "filename": "siso/reapi/stream_drain.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T04:58:48Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "af110235_4fda3535",
+      "range": {
+        "startLine": 19,
+        "startChar": 0,
+        "endLine": 30,
+        "endChar": 61
+      },
+      "revId": "1d2e8352790b3e1de098d53684cc512f4079e5e4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fd64ec9c_d62f0e0b",

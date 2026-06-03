@@ -1,6 +1,29 @@
 {
   "comments": [
     {
+      "unresolved": true,
+      "key": {
+        "uuid": "9f4cb1de_ccdf6b7c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-03T08:09:54Z",
+      "side": 1,
+      "message": "This CL doesn\u0027t seem to disable fast local.\nhttps://source.chromium.org/chromium/build/+/main:siso/build/run_remote.go;l\u003d152;drc\u003dc74a9b09521abc61117b58538cdc0336cb37b182",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 10,
+        "endChar": 9
+      },
+      "revId": "628438cb16611ddeea92849c35b5c73d1b463819",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": false,
       "key": {
         "uuid": "74e4f09a_6d771f23",
@@ -32,6 +55,29 @@
       "side": 1,
       "message": "It turned out that the pcm compiler wrapper approach didn\u0027t work. When clang-cl.exe consumes a pcm with forward slashes, it fails for the mismatches. So, please ignore this comment.",
       "parentUuid": "74e4f09a_6d771f23",
+      "revId": "628438cb16611ddeea92849c35b5c73d1b463819",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "93946c1e_5f0260b4",
+        "filename": "siso/build/exec_reproxy.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 142,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-03T08:09:54Z",
+      "side": 1,
+      "message": "nit: you can just pass nil when it\u0027s reproxy mode.",
+      "range": {
+        "startLine": 142,
+        "startChar": 28,
+        "endLine": 142,
+        "endChar": 32
+      },
       "revId": "628438cb16611ddeea92849c35b5c73d1b463819",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

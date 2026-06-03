@@ -645,7 +645,9 @@ type FileRegistrationInfo struct {
 	// The size of the file in bytes.
 	Size uint64 `protobuf:"varint,3,opt,name=size,proto3" json:"size,omitempty"`
 	// The urgency with which the content should be pulled from the remote CAS.
-	Urgency       ContentPullUrgency `protobuf:"varint,4,opt,name=urgency,proto3,enum=cartfs.ContentPullUrgency" json:"urgency,omitempty"`
+	Urgency ContentPullUrgency `protobuf:"varint,4,opt,name=urgency,proto3,enum=cartfs.ContentPullUrgency" json:"urgency,omitempty"`
+	// Whether the file is executable.
+	IsExecutable  bool `protobuf:"varint,5,opt,name=is_executable,json=isExecutable,proto3" json:"is_executable,omitempty"`
 	unknownFields protoimpl.UnknownFields
 	sizeCache     protoimpl.SizeCache
 }
@@ -706,6 +708,13 @@ func (x *FileRegistrationInfo) GetUrgency() ContentPullUrgency {
 		return x.Urgency
 	}
 	return ContentPullUrgency_CONTENT_PULL_URGENCY_UNSPECIFIED
+}
+
+func (x *FileRegistrationInfo) GetIsExecutable() bool {
+	if x != nil {
+		return x.IsExecutable
+	}
+	return false
 }
 
 type RegisterFilesRequest struct {
@@ -879,12 +888,13 @@ const file_proto_server_cartfs_proto_rawDesc = "" +
 	"identifier\";\n" +
 	"\x11GetDigestResponse\x12\x12\n" +
 	"\x04hash\x18\x01 \x01(\tR\x04hash\x12\x12\n" +
-	"\x04size\x18\x02 \x01(\x04R\x04size\"\x88\x01\n" +
+	"\x04size\x18\x02 \x01(\x04R\x04size\"\xad\x01\n" +
 	"\x14FileRegistrationInfo\x12\x12\n" +
 	"\x04path\x18\x01 \x01(\tR\x04path\x12\x12\n" +
 	"\x04hash\x18\x02 \x01(\tR\x04hash\x12\x12\n" +
 	"\x04size\x18\x03 \x01(\x04R\x04size\x124\n" +
-	"\aurgency\x18\x04 \x01(\x0e2\x1a.cartfs.ContentPullUrgencyR\aurgency\"Z\n" +
+	"\aurgency\x18\x04 \x01(\x0e2\x1a.cartfs.ContentPullUrgencyR\aurgency\x12#\n" +
+	"\ris_executable\x18\x05 \x01(\bR\fisExecutable\"Z\n" +
 	"\x14RegisterFilesRequest\x12B\n" +
 	"\rregistrations\x18\x01 \x03(\v2\x1c.cartfs.FileRegistrationInfoR\rregistrations\"L\n" +
 	"\x11RegistrationError\x12\x12\n" +

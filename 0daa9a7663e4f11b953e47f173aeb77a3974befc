@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b5abb061_4d9b81b5",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 365,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T04:55:30Z",
+      "side": 1,
+      "message": "It is technically legal for a server to send ReadResponse messages with empty data, and that should not be considered an overread even after we already read all the bytes we need from the stream.\n\nUse io.CopyN into io.Discard, then we don\u0027t need the `one` variable and it also handles empty reads correctly.\n\n```suggestion\n\tswitch n, err :\u003d io.CopyN(io.Discard, rd, 1); {\n```",
+      "range": {
+        "startLine": 364,
+        "startChar": 1,
+        "endLine": 365,
+        "endChar": 35
+      },
+      "revId": "0daa9a7663e4f11b953e47f173aeb77a3974befc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

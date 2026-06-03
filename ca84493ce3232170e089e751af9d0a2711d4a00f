@@ -73,6 +73,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0e329cda_95cda1ca",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 251,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-03T04:55:30Z",
+      "side": 1,
+      "message": "I would make this a hard error, but I\u0027m also fine with keeping it as a warning if we promise to check the logs ;)",
+      "parentUuid": "96ce4fae_aea96431",
+      "revId": "ca84493ce3232170e089e751af9d0a2711d4a00f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "576c1e5c_502cefa7",
         "filename": "siso/reapi/exec.go",
         "patchSetId": 7

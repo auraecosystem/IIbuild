@@ -1248,7 +1248,9 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		})
 	}
 	if len(localOutputs) > 0 {
+		start := time.Now()
 		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, localOutputs)
+		step.metrics.FlushOutputsTime = IntervalMetric(time.Since(start))
 		if err != nil {
 			return fmt.Errorf("%w: %w", errFlushOutput, err)
 		}

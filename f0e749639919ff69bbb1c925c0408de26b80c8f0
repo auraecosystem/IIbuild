@@ -22,6 +22,30 @@
       },
       "revId": "f0e749639919ff69bbb1c925c0408de26b80c8f0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "45d45502_8b791b6a",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 655,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-03T02:51:01Z",
+      "side": 1,
+      "message": "Agree. I want to refactor the retry logic globally hopefully soon.",
+      "parentUuid": "bb6569bb_8d5f1254",
+      "range": {
+        "startLine": 632,
+        "startChar": 0,
+        "endLine": 655,
+        "endChar": 19
+      },
+      "revId": "f0e749639919ff69bbb1c925c0408de26b80c8f0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

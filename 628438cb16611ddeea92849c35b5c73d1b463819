@@ -16,6 +16,24 @@
       "message": "Sorry for the late reply. But, I wonder if we should have a pcm compiler wrapper that normalize the path separators in PCM. My agent seems to prototype the wrapper successfully. So, let me upload it to see if it is a reasonable workaround until we fix clang.",
       "revId": "628438cb16611ddeea92849c35b5c73d1b463819",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4348cda0_edf0f384",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-03T08:05:18Z",
+      "side": 1,
+      "message": "It turned out that the pcm compiler wrapper approach didn\u0027t work. When clang-cl.exe consumes a pcm with forward slashes, it fails for the mismatches. So, please ignore this comment.",
+      "parentUuid": "74e4f09a_6d771f23",
+      "revId": "628438cb16611ddeea92849c35b5c73d1b463819",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

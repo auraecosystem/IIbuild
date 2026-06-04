@@ -37,6 +37,7 @@ var FunctionMap = map[string]resolve.FunctionInfo{
 	"set_defaults":          setDefaultsFunction{},
 	"shared_library":        targetFunction{schema: &schemas.SharedLibrarySchema},
 	"static_library":        targetFunction{schema: &schemas.StaticLibrarySchema},
+	"string_hash":            stringHashFunction{},
 	"string_join":           stringJoinFunction{},
 	"string_replace":        stringReplaceFunction{},
 	"string_split":          stringSplitFunction{},

@@ -39,6 +39,48 @@
       },
       "revId": "c4b0c958a0041f4a2a3ef4d91b899ae15db2172d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f41a3c90_cfb852de",
+        "filename": "siso/build/two_phase_caching.go",
+        "patchSetId": 33
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T05:46:02Z",
+      "side": 1,
+      "message": "it would report input match, but will not cache hit at b.execRemoteCache as it would construct different input root?",
+      "parentUuid": "84fd7c2c_8aae3a6c",
+      "range": {
+        "startLine": 185,
+        "startChar": 24,
+        "endLine": 185,
+        "endChar": 31
+      },
+      "revId": "c4b0c958a0041f4a2a3ef4d91b899ae15db2172d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1f31a616_d5d708b9",
+        "filename": "siso/build/two_phase_caching.go",
+        "patchSetId": 33
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T05:46:02Z",
+      "side": 1,
+      "message": "Done.",
+      "parentUuid": "c11e43de_c0e48cb8",
+      "revId": "c4b0c958a0041f4a2a3ef4d91b899ae15db2172d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

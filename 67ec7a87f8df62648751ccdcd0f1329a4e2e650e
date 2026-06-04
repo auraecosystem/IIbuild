@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3705c1b3_2fc750e1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-06-04T06:57:51Z",
+      "side": 1,
+      "message": "This still needs work: when it is present in the build, Siso winds up sending SIGTERM to Soong, which it should not.",
+      "revId": "67ec7a87f8df62648751ccdcd0f1329a4e2e650e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

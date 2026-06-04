@@ -83,6 +83,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "927327ea_8adc7dab",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 141,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-04T06:03:32Z",
+      "side": 1,
+      "message": "As discussed offline let\u0027s go with `Materialize`.",
+      "parentUuid": "c63b24a5_abe6136b",
+      "range": {
+        "startLine": 141,
+        "startChar": 4,
+        "endLine": 141,
+        "endChar": 9
+      },
+      "revId": "8d4f10b50b2795ecd4bf92f6290a965192a5772a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f2ddf042_8fd29276",

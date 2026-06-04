@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3335d654_15cdff35",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 579,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T23:17:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "586dc344_ff91b022",
+      "range": {
+        "startLine": 579,
+        "startChar": 18,
+        "endLine": 579,
+        "endChar": 30
+      },
+      "revId": "06c1e6d55768da82e37336670f37764cebfacafe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "88feb76b_a2f91195",
@@ -37,6 +61,24 @@
       "writtenOn": "2026-06-04T18:12:07Z",
       "side": 1,
       "message": "Could we also fix it when this line isn\u0027t present in the config? I think this is similar to Yuke\u0027s comment.",
+      "revId": "06c1e6d55768da82e37336670f37764cebfacafe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "40f90e8a_a5796712",
+        "filename": "siso/subcmd/ninja/e2etests/testdata/TestBuild_Deps_SandboxPhonyExpand/build/config/siso/main.star",
+        "patchSetId": 1
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T23:17:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "88feb76b_a2f91195",
       "revId": "06c1e6d55768da82e37336670f37764cebfacafe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

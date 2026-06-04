@@ -205,16 +205,23 @@ func rotateFiles(ctx context.Context, fname string) {
 	}
 	// oldestFilename itself will be replaced with <base>.8<ext>.
 	for i := 8; i >= 0; i-- {
-		err := os.Rename(
-			fmt.Sprintf("%s.%d%s", fnameBase, i, ext),
-			fmt.Sprintf("%s.%d%s", fnameBase, i+1, ext))
-		if err != nil && !errors.Is(err, fs.ErrNotExist) {
-			clog.Warningf(ctx, "rotate %s %d->%d failed: %v", fname, i, i+1, err)
+		src := fmt.Sprintf("%s.%d%s", fnameBase, i, ext)
+		if _, err := os.Lstat(src); err == nil {
+			dst := fmt.Sprintf("%s.%d%s", fnameBase, i+1, ext)
+			if err := os.Rename(src, dst); err != nil {
+				clog.Warningf(ctx, "rotate %s %d->%d failed: %v", fname, i, i+1, err)
+			}
+		} else if !errors.Is(err, fs.ErrNotExist) {
+			clog.Warningf(ctx, "rotate %s %d check failed: %v", fname, i, err)
 		}
 	}
-	err = os.Rename(fname, fmt.Sprintf("%s.0%s", fnameBase, ext))
-	if err != nil && !errors.Is(err, fs.ErrNotExist) {
-		clog.Warningf(ctx, "rotate %s ->0 failed: %v", fname, err)
+	if _, err := os.Lstat(fname); err == nil {
+		dst := fmt.Sprintf("%s.0%s", fnameBase, ext)
+		if err := os.Rename(fname, dst); err != nil {
+			clog.Warningf(ctx, "rotate %s ->0 failed: %v", fname, err)
+		}
+	} else if !errors.Is(err, fs.ErrNotExist) {
+		clog.Warningf(ctx, "rotate %s check failed: %v", fname, err)
 	}
 }
 

@@ -1,0 +1,140 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a6a28f11_0f1802e8",
+        "filename": "siso/execute/localexec/localexec_helper.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T06:50:20Z",
+      "side": 1,
+      "message": "StartHelper?",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e68cfa2a_13a7727d",
+        "filename": "siso/execute/localexec/localexec_helper.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T06:50:20Z",
+      "side": 1,
+      "message": "no need to return error?",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6922abf5_2ed70b0a",
+        "filename": "siso/execute/localexec/localexec_helper_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T06:50:20Z",
+      "side": 1,
+      "message": "no os.Exit needed",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "54f28e42_0043a1a5",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T06:50:20Z",
+      "side": 1,
+      "message": "need to be exported?",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8fe525b4_e04dbdb2",
+        "filename": "siso/execute/localexec/spawn_server.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T06:50:20Z",
+      "side": 1,
+      "message": "better to pass WorkspaceRoot?\nit may not be . for spawn server (e.g. if user run siso in out/Default without -C) ?",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9c72666a_dbe18322",
+        "filename": "siso/execute/localexec/spawn_server.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T06:50:20Z",
+      "side": 1,
+      "message": "how raw outputs are passed back?",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a77b7b5a_2ac4c45f",
+        "filename": "siso/execute/proto/spawn.proto",
+        "patchSetId": 7
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T06:50:20Z",
+      "side": 1,
+      "message": "might be better to use anypb?",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "528ba399_04226aaa",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 317,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T06:50:20Z",
+      "side": 1,
+      "message": "better to fail if it failed to start?",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

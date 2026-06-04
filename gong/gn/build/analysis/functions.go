@@ -31,6 +31,7 @@ var FunctionMap = map[string]resolve.FunctionInfo{
 	"notneeded":             notNeededFunction{},
 	"path_exists":           pathExistsFunction{},
 	"print":                 printFunction{},
+	"read_file":             readFileFunction{},
 	"rebase_path":           rebasePathFunction{},
 	"rust_library":          targetFunction{schema: &schemas.RustLibrarySchema},
 	"set_default_toolchain": setDefaultToolchainFunction{},

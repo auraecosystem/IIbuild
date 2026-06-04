@@ -281,9 +281,9 @@ func (s *Scope) SetFunction(name string, f FunctionInfo) {
 	s.functions[name] = f
 }
 
-// valuesInCurrentScope returns an iterator over the values in the current scope
+// ValuesInCurrentScope returns an iterator over the values in the current scope
 // in sorted order.
-func (s *Scope) valuesInCurrentScope() iter.Seq2[string, Value] {
+func (s *Scope) ValuesInCurrentScope() iter.Seq2[string, Value] {
 	return func(yield func(string, Value) bool) {
 		for _, ident := range slices.Sorted(maps.Keys(s.values)) {
 			record := s.values[ident]
@@ -309,17 +309,24 @@ func (s *Scope) CheckForUnusedVars() error {
 	for _, ident := range slices.Sorted(maps.Keys(s.values)) {
 		record := s.values[ident]
 		if !record.used {
-			binary, ok := record.value.OriginNode().(*parse.BinaryOpNode)
-			if ok && binary.Op.TokenType() == syntax.TokenEqual {
-				return &UnusedVarError{
-					ident: ident,
-					// Make a nicer error message for normal var sets.
-					assignOrigin: binary.Left.LocationRange(),
+			node := record.value.OriginNode()
+			if node != nil {
+				binary, ok := node.(*parse.BinaryOpNode)
+				if ok && binary.Op.TokenType() == syntax.TokenEqual {
+					return &UnusedVarError{
+						ident: ident,
+						// Make a nicer error message for normal var sets.
+						assignOrigin: binary.Left.LocationRange(),
+					}
 				}
+			}
+			var origin syntax.LocationRange
+			if node != nil {
+				origin = node.LocationRange()
 			}
 			return &UnusedVarError{
 				ident:        ident,
-				assignOrigin: record.value.OriginNode().LocationRange(),
+				assignOrigin: origin,
 			}
 		}
 	}

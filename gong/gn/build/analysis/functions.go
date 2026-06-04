@@ -23,6 +23,8 @@ var FunctionMap = map[string]resolve.FunctionInfo{
 	"group":                 targetFunction{schema: &schemas.GroupSchema},
 	"import":                importFunction{},
 	"len":                   lenFunction{},
+	"not_needed":            notNeededFunction{},
+	"notneeded":             notNeededFunction{},
 	"path_exists":           pathExistsFunction{},
 	"print":                 printFunction{},
 	"rebase_path":           rebasePathFunction{},

@@ -277,7 +277,7 @@ func (s *Setup) fillPythonPath(flags *gn.CommonFlags) error {
 		if err != nil {
 			return err
 		}
-		s.BuildSettings.PythonPath = stringValue.String()
+		s.BuildSettings.PythonPath = stringValue.RawGNString()
 		return nil
 	}
 
@@ -325,7 +325,7 @@ func (s *Setup) fillOtherConfig() error {
 		if err != nil {
 			return err
 		}
-		extension := stringValue.String()
+		extension := stringValue.RawGNString()
 		if strings.ContainsRune(extension, filepath.Separator) {
 			return environment.BuildConfigError{
 				Msg:  "Invalid build_file_extension",

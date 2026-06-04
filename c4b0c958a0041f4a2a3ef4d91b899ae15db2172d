@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c11e43de_c0e48cb8",
+        "filename": "siso/build/two_phase_caching.go",
+        "patchSetId": 33
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-04T05:13:44Z",
+      "side": 1,
+      "message": "If a file listed in the remote `names` does not exist locally, `b.hashFS.Entries` (specifically inside `buildMerkletreeEntries`) will silently skip it and return a shorter `ents` slice (`len(ents) \u003c len(names)`). \n\nSince we only iterate over `ents` starting at line 192, we\u0027ll completely skip validating any missing local files and incorrectly return a success (cache hit), even though our local workspace is missing required inputs.\n\nWe should add a length check here to prevent false cache hits:\n```go\n\t\tif len(ents) !\u003d len(names) {\n\t\t\treturn fmt.Errorf(\"missing some entries locally (local:%d, expected:%d)\", len(ents), len(names))\n\t\t}\n```",
+      "revId": "c4b0c958a0041f4a2a3ef4d91b899ae15db2172d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "84fd7c2c_8aae3a6c",
+        "filename": "siso/build/two_phase_caching.go",
+        "patchSetId": 33
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-04T05:13:44Z",
+      "side": 1,
+      "message": "I\u0027m still not super familiar with this part of code or its context, but it seems that Entries would silently ignore non-exist files, is that correct?\n\n// TODO(b/435555841): hard fail instead\nif e.entryErrLogged.CompareAndSwap(false, true) {\n  clog.Warningf(ctx, \"missing %s data:%v target:%q: %v\", fname, e.d, e.target, e.err)\n}\n\nIf that\u0027s the case, the returned |ents| can be a subset of |names|, and additionally, we only iterate through |ents| below for checking, so that means we skip checking files that don\u0027t exist locally and still report a cache hit, is that the intended behavior?",
+      "range": {
+        "startLine": 185,
+        "startChar": 24,
+        "endLine": 185,
+        "endChar": 31
+      },
+      "revId": "c4b0c958a0041f4a2a3ef4d91b899ae15db2172d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

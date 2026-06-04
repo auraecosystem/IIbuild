@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "60a23863_7caf88ec",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-04T07:37:18Z",
+      "side": 1,
+      "message": "The same discussion here too. The `startLocal` condition should check the `strict_deps` step binding. It doesn\u0027t make sense to get affected by `SISO_EXPERIMENTS\u003dno-fallback`.",
+      "range": {
+        "startLine": 145,
+        "startChar": 15,
+        "endLine": 145,
+        "endChar": 30
+      },
+      "revId": "20173533903d7076eded3934ea8b3e664ae99527",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "642bd07d_e4fd02f7",
         "filename": "siso/build/run_remote.go",
         "patchSetId": 4
@@ -38,6 +61,30 @@
       "side": 1,
       "message": "For that case, localFallbackEnabled returns false as that checks `strict_remote` in step\u0027s binding. And we still want to avoid using fast local for the action if per rule `strict_remote` is set.",
       "parentUuid": "642bd07d_e4fd02f7",
+      "range": {
+        "startLine": 153,
+        "startChar": 12,
+        "endLine": 153,
+        "endChar": 22
+      },
+      "revId": "20173533903d7076eded3934ea8b3e664ae99527",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b68795bb_b89a2bb1",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-04T07:37:18Z",
+      "side": 1,
+      "message": "When `strict_remote` per step config is \"not\" configured, we want to keep the original behavior.\n\nBut what would happen with `SISO_EXPERIMENTS\u003dno-fallback siso ninja -fast_local` is:\n- When `SISO_EXPERIMENTS\u003dno-fallback`, `b.localFallbackEnabled(step)` should return false regardless of step config.\n- When `-fast_local` is set, we want to enable fast local (\u003d b.fastLocalSema isn\u0027t nil). \n- But `!noFallback` becomes false, so this branch is skipped. (fast local is disabled)\n\nDo I understand it correctly?",
+      "parentUuid": "a1c1d78d_d1738d67",
       "range": {
         "startLine": 153,
         "startChar": 12,

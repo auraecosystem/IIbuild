@@ -21,6 +21,7 @@ var FunctionMap = map[string]resolve.FunctionInfo{
 	"filter_include":        filterIncludeFunction{},
 	"getenv":                 getenvFunction{},
 	"get_label_info":        getLabelInfoFunction{},
+	"get_path_info":         getPathInfoFunction{},
 	"group":                 targetFunction{schema: &schemas.GroupSchema},
 	"import":                importFunction{},
 	"len":                   lenFunction{},

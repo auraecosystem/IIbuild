@@ -559,9 +559,15 @@ func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs []string) []str
 	switch s.Binding("deps") {
 	case "gcc", "msvc":
 		// always use toolInputs.
+		if s.rule.Debug {
+			clog.Infof(ctx, "deps base tool inputs: %q", toolInputs)
+		}
 		inputs = append(inputs, toolInputs...)
 		// TODO: per rule?
 		if filter := s.globals.stepConfig.Scandeps.stepInputsFilter; filter != nil {
+			if s.rule.Debug {
+				clog.Infof(ctx, "deps base input filter")
+			}
 			seen := make(map[string]bool)
 			stepInputs := s.TriggerInputs(ctx)
 			// need to expand phony targets here
@@ -571,6 +577,17 @@ func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs []string) []str
 				p := s.globals.targetPath(in)
 				if inEdge, ok := in.InEdge(); ok && inEdge.IsPhony() {
 					stepInputs = replacePhony(ctx, s.globals, seen, p, inEdge, s.rule.Debug, stepInputs)
+					if s.rule.Debug {
+						clog.Infof(ctx, "deps base input: expand phony %q", in)
+					}
+				} else {
+					if s.rule.Debug {
+						if !ok {
+							clog.Infof(ctx, "deps base inputs: ignore no inEdge %q", in)
+						} else {
+							clog.Infof(ctx, "deps base inputs: not phony %q", in)
+						}
+					}
 				}
 			}
 			seen = make(map[string]bool)

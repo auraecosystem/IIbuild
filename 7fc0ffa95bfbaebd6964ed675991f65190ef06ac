@@ -1,0 +1,142 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b6b227af_52acfd0c",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-04T14:20:54Z",
+      "side": 1,
+      "message": "can this be done with syscall.SOCK_STREAM | syscall.SOCK_CLOEXEC?",
+      "range": {
+        "startLine": 62,
+        "startChar": 0,
+        "endLine": 63,
+        "endChar": 28
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c51b5479_feab1278",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-04T14:20:54Z",
+      "side": 1,
+      "message": "Makes sense, but then should this helper have its own signal handling so that it has time to cancel the inflight actions and exit gracefully?",
+      "range": {
+        "startLine": 76,
+        "startChar": 0,
+        "endLine": 77,
+        "endChar": 76
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "49f0a947_b7848957",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-04T14:20:54Z",
+      "side": 1,
+      "message": "it seems that the outer caller already wraps the errors with a spawn helper prefix: fmt.Errorf(\"spawn helper: %w\", err), so we don\u0027t need these in this file?",
+      "range": {
+        "startLine": 81,
+        "startChar": 26,
+        "endLine": 81,
+        "endChar": 38
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "eadefab7_6b45a16e",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-04T14:20:54Z",
+      "side": 1,
+      "message": "Why is the error ignored here? When send fails, it means the socket is already dead for some reason? And in that case, is it better to fail fast instead of waiting for the timeout?",
+      "range": {
+        "startLine": 179,
+        "startChar": 2,
+        "endLine": 179,
+        "endChar": 24
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "337db8cf_0a6bd62e",
+        "filename": "siso/execute/localexec/spawn_server.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-04T14:20:54Z",
+      "side": 1,
+      "message": "if an action hangs for some reason, this will block forever and since siso is already gone, this would become an orphaned process, is it better to set a timeout and force the helper to exit?",
+      "range": {
+        "startLine": 71,
+        "startChar": 3,
+        "endLine": 71,
+        "endChar": 12
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3f25b562_bbea87b8",
+        "filename": "siso/execute/localexec/spawn_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-04T14:20:54Z",
+      "side": 1,
+      "message": "if the helper takes more than 200ms to start, then this test won\u0027t be WAI, is there a more reliable way to make sure the test is deterministic?",
+      "range": {
+        "startLine": 109,
+        "startChar": 2,
+        "endLine": 109,
+        "endChar": 36
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

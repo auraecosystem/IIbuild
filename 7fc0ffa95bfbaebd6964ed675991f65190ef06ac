@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "beddc15a_0c3d7e67",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T23:03:42Z",
+      "side": 1,
+      "message": "I wish! But unfortunately SOCK_CLOEXEC doesn\u0027t exist on macOS. Neither `syscall` nor `x/sys/unix` defines it for darwin and `socketpair()` can\u0027t set close-on-exec atomically.\n\nThe portable ForkLock + CloseOnExec dance mirrors how it\u0027s implemented in the Go standard library for Darwin: https://cs.opensource.google/go/go/+/refs/tags/go1.26.4:src/net/sys_cloexec.go",
+      "parentUuid": "b6b227af_52acfd0c",
+      "range": {
+        "startLine": 62,
+        "startChar": 0,
+        "endLine": 63,
+        "endChar": 28
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c51b5479_feab1278",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-06-04T14:20:54Z",
       "side": 1,
       "message": "Makes sense, but then should this helper have its own signal handling so that it has time to cancel the inflight actions and exit gracefully?",
+      "range": {
+        "startLine": 76,
+        "startChar": 0,
+        "endLine": 77,
+        "endChar": 76
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8261d3b6_7e0f1432",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 77,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T23:03:42Z",
+      "side": 1,
+      "message": "Yeah, let\u0027s do that. Added!",
+      "parentUuid": "c51b5479_feab1278",
       "range": {
         "startLine": 76,
         "startChar": 0,
@@ -70,6 +118,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "aa8ac482_aae10135",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T23:03:42Z",
+      "side": 1,
+      "message": "Good catch, thanks!",
+      "parentUuid": "49f0a947_b7848957",
+      "range": {
+        "startLine": 81,
+        "startChar": 26,
+        "endLine": 81,
+        "endChar": 38
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "eadefab7_6b45a16e",
@@ -83,6 +155,30 @@
       "writtenOn": "2026-06-04T14:20:54Z",
       "side": 1,
       "message": "Why is the error ignored here? When send fails, it means the socket is already dead for some reason? And in that case, is it better to fail fast instead of waiting for the timeout?",
+      "range": {
+        "startLine": 179,
+        "startChar": 2,
+        "endLine": 179,
+        "endChar": 24
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "206f6f9c_06971032",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 179,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T23:03:42Z",
+      "side": 1,
+      "message": "Good idea, let\u0027s not wait for the timeout and fail fast. :)",
+      "parentUuid": "eadefab7_6b45a16e",
       "range": {
         "startLine": 179,
         "startChar": 2,
@@ -116,6 +212,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "b592cd5c_0bf09f3f",
+        "filename": "siso/execute/localexec/spawn_server.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T23:03:42Z",
+      "side": 1,
+      "message": "`run()` cancels each child with `SIGINT` then `SIGKILL` after 1s, so normal children are reaped within ~1s and `wg.Wait()` returns.\n\nThe only way I can see how this blocks indefinitely is if a child is stuck in uninterruptible (D-state) sleep forever, but such a process can\u0027t be killed or reaped by a timeout either, so force-exiting wouldn\u0027t help; it would just orphan a child that\u0027s still modifying build outputs, which is the exact corruption this drain prevents. And if D-state hangs forever, it means something is seriously wrong with the filesystem or disk, so we\u0027re in undefined territory anyway.",
+      "parentUuid": "337db8cf_0a6bd62e",
+      "range": {
+        "startLine": 71,
+        "startChar": 3,
+        "endLine": 71,
+        "endChar": 12
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3f25b562_bbea87b8",
@@ -129,6 +249,30 @@
       "writtenOn": "2026-06-04T14:20:54Z",
       "side": 1,
       "message": "if the helper takes more than 200ms to start, then this test won\u0027t be WAI, is there a more reliable way to make sure the test is deterministic?",
+      "range": {
+        "startLine": 109,
+        "startChar": 2,
+        "endLine": 109,
+        "endChar": 36
+      },
+      "revId": "7fc0ffa95bfbaebd6964ed675991f65190ef06ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f9c0932c_874702aa",
+        "filename": "siso/execute/localexec/spawn_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T23:03:42Z",
+      "side": 1,
+      "message": "Yeah, true... I tried to make this more robust now.",
+      "parentUuid": "3f25b562_bbea87b8",
       "range": {
         "startLine": 109,
         "startChar": 2,

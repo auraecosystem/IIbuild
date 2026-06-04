@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ecac6a51_ee5978b2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T09:21:22Z",
+      "side": 1,
+      "message": "Thank you for the quick and very helpful review!",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a6a28f11_0f1802e8",
@@ -14,6 +31,24 @@
       "writtenOn": "2026-06-04T06:50:20Z",
       "side": 1,
       "message": "StartHelper?",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "935e9389_60401a70",
+        "filename": "siso/execute/localexec/localexec_helper.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T09:21:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a6a28f11_0f1802e8",
       "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -35,6 +70,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "59f5187a_0151e5a9",
+        "filename": "siso/execute/localexec/localexec_helper.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T09:21:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e68cfa2a_13a7727d",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6922abf5_2ed70b0a",
@@ -48,6 +101,24 @@
       "writtenOn": "2026-06-04T06:50:20Z",
       "side": 1,
       "message": "no os.Exit needed",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d7de938a_7dad9b66",
+        "filename": "siso/execute/localexec/localexec_helper_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T09:21:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6922abf5_2ed70b0a",
       "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -69,6 +140,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "584f14fd_73564916",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 52,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T09:21:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "54f28e42_0043a1a5",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8fe525b4_e04dbdb2",
@@ -82,6 +171,24 @@
       "writtenOn": "2026-06-04T06:50:20Z",
       "side": 1,
       "message": "better to pass WorkspaceRoot?\nit may not be . for spawn server (e.g. if user run siso in out/Default without -C) ?",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c0fd919d_5f22782a",
+        "filename": "siso/execute/localexec/spawn_server.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T09:21:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "8fe525b4_e04dbdb2",
       "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -103,6 +210,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e0757533_2cf9720c",
+        "filename": "siso/execute/localexec/spawn_server.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 150,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T09:21:22Z",
+      "side": 1,
+      "message": "As discussed, I removed the cap and truncation, because it wasn\u0027t necessary in Siso\u0027s current local execution either and we don\u0027t have valid data to set a hard cap that works in practice.",
+      "parentUuid": "9c72666a_dbe18322",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a77b7b5a_2ac4c45f",
@@ -120,6 +245,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ef163ed5_a4bcedf8",
+        "filename": "siso/execute/proto/spawn.proto",
+        "patchSetId": 7
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T09:21:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a77b7b5a_2ac4c45f",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "528ba399_04226aaa",
@@ -133,6 +276,24 @@
       "writtenOn": "2026-06-04T06:50:20Z",
       "side": 1,
       "message": "better to fail if it failed to start?",
+      "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ef8ac48f_4b410fbe",
+        "filename": "siso/subcmd/ninja/ninja.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 317,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-04T09:21:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "528ba399_04226aaa",
       "revId": "65a47e152bce99baf3026472c2a43c282df303bd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f65b4405_0de78879",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T04:55:29Z",
+      "side": 1,
+      "message": "subcmd/ninja/e2etests/local_test.go:275:2: undefined: waitForFile\n\n?\n\n+philwo, as currently refactoring for local exec server?",
+      "revId": "6db01e69cda534d9a1aeca6b4d67d9a014c0b284",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

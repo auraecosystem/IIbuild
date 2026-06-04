@@ -26,6 +26,30 @@
     {
       "unresolved": false,
       "key": {
+        "uuid": "d68c34ed_56092c38",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-06-04T06:00:25Z",
+      "side": 1,
+      "message": "Oh, thanks. Fixed.",
+      "parentUuid": "9f4cb1de_ccdf6b7c",
+      "range": {
+        "startLine": 10,
+        "startChar": 0,
+        "endLine": 10,
+        "endChar": 9
+      },
+      "revId": "628438cb16611ddeea92849c35b5c73d1b463819",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
         "uuid": "74e4f09a_6d771f23",
         "filename": "/PATCHSET_LEVEL",
         "patchSetId": 3

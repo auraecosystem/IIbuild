@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "535d67c0_d84413b0",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-04T06:07:13Z",
+      "side": 1,
+      "message": "(Please also keep http://go/siso-log-analytics updated.)",
+      "revId": "15d2c84674d32e07bf57768c51d4e6aeeda68beb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a3a8e5ed_3909c308",

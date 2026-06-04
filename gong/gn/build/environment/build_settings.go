@@ -50,6 +50,10 @@ type BuildSettings struct {
 	// PrintCallback overrides the behavior of the print() function.
 	// If nil, output will be printed to the console.
 	PrintCallback func(string)
+
+	// DefaultToolchain is the label of the default toolchain for this build.
+	// This is set during the first pass of the build config.
+	DefaultToolchain Label
 }
 
 // FullPath returns the full absolute OS path corresponding to the given

@@ -40,6 +40,13 @@ func (v *BooleanValue) CopyWithOrigin(origin parse.Node) Value {
 	}
 }
 
+// NewOriginlessBooleanValue creates a boolean value without an origin.
+func NewOriginlessBooleanValue(value bool) *BooleanValue {
+	return &BooleanValue{
+		value: value,
+	}
+}
+
 func (v *BooleanValue) RawGNString() string {
 	if v.value {
 		return "true"

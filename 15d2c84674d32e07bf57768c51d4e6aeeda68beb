@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a3a8e5ed_3909c308",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1074,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-04T06:06:52Z",
+      "side": 1,
+      "message": "nit: I expect to have a space between \"materialize\" and \"inputs\".",
+      "revId": "15d2c84674d32e07bf57768c51d4e6aeeda68beb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ea263169_7503f5b4",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 1077,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-04T06:06:52Z",
+      "side": 1,
+      "message": "same here",
+      "range": {
+        "startLine": 1077,
+        "startChar": 19,
+        "endLine": 1077,
+        "endChar": 42
+      },
+      "revId": "15d2c84674d32e07bf57768c51d4e6aeeda68beb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "642bd07d_e4fd02f7",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-04T06:05:39Z",
+      "side": 1,
+      "message": "Technically, fallback and fast local are controlled by different flags. But this change will result in disabling fast local when you disable local fallback.\n\ne.g. `SISO_EXPERIMENTS\u003dno-fallback siso ninja -fast_local`\n\nIn this example, the user would expect fast local to be enabled. So, this condition should check the siso step\u0027s `strict_deps` configuration directly.",
+      "range": {
+        "startLine": 153,
+        "startChar": 12,
+        "endLine": 153,
+        "endChar": 22
+      },
+      "revId": "20173533903d7076eded3934ea8b3e664ae99527",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

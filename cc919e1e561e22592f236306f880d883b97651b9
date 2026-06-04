@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2193a04a_bc1b4c2b",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T05:38:29Z",
+      "side": 1,
+      "message": "well, it is better to remove RecordOutputs from execRemoteDownload etc as I said, so no need to Forget?",
+      "revId": "cc919e1e561e22592f236306f880d883b97651b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

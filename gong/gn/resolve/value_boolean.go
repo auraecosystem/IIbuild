@@ -16,6 +16,14 @@ type BooleanValue struct {
 	value  bool
 }
 
+// NewOriginlessBooleanValue creates a boolean value without an origin.
+func NewOriginlessBooleanValue(value bool) *BooleanValue {
+	return &BooleanValue{
+		value: value,
+	}
+}
+
+
 func (v *BooleanValue) valueType() ValueType {
 	return ValueTypeBoolean
 }

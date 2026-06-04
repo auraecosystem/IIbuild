@@ -190,6 +190,7 @@ for all of this code.`,
 			}
 		}
 		settings.toolchainLabel = l.defaultToolchain
+		l.buildSettings.DefaultToolchain = l.defaultToolchain
 	}
 
 	return nil

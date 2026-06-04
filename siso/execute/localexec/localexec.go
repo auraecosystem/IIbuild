@@ -75,19 +75,16 @@ func run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
 	}
 	var done atomic.Bool
 	c := exec.CommandContext(ctx, cmd.Args[0], cmd.Args[1:]...)
+	prepareCmd(c)
 	c.Cancel = func() error {
 		// Cancel is called when interrupted.
 		// send interrupt signal, so cmd could perform
 		// cleanup task, such as remove temp files.
-		// note: it won't send signal on Windows, but
-		// cmd would receive CTRL_C_EVENT or CTRL_BREAK_EVENT
-		// on console process group?
-		// https://github.com/golang/go/issues/6720
 		if c.Process == nil {
 			clog.Warningf(ctx, "cancel before process start?")
 			return errors.New("cancel on not-started process")
 		}
-		err := c.Process.Signal(os.Interrupt)
+		err := interruptProcessGroup(c)
 		clog.Warningf(ctx, "send interrupt to pid=%d: %v", c.Process.Pid, err)
 		// allow 1 second for cleanup task.
 		time.Sleep(1 * time.Second)
@@ -95,7 +92,7 @@ func run(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
 			return os.ErrProcessDone
 		}
 		// still running?
-		err = c.Process.Kill()
+		err = killProcessGroup(c)
 		clog.Warningf(ctx, "send kill to pid=%d: %v", c.Process.Pid, err)
 		return err
 	}

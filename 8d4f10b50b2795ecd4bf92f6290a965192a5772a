@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ef9918da_34d22dfc",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1045,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-04T01:44:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e4718bc3_079bc98b",
+      "revId": "8d4f10b50b2795ecd4bf92f6290a965192a5772a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "71acb314_b15aa54f",
@@ -43,6 +61,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "c63b24a5_abe6136b",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 141,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-04T01:44:19Z",
+      "side": 1,
+      "message": "I don\u0027t think download would be an appropriate name given that HashFS includes files other than CAS.\n\n\"Flush\" represents what is actually being called, but I can understand if the naming is not preferable.\n\nOtherwise, \"Materialize\"?",
+      "parentUuid": "71acb314_b15aa54f",
+      "range": {
+        "startLine": 141,
+        "startChar": 4,
+        "endLine": 141,
+        "endChar": 9
+      },
+      "revId": "8d4f10b50b2795ecd4bf92f6290a965192a5772a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f2ddf042_8fd29276",
         "filename": "siso/build/run_step.go",
         "patchSetId": 1
@@ -54,6 +96,24 @@
       "writtenOn": "2026-06-03T13:14:48Z",
       "side": 1,
       "message": "Oh, this is an interesting case. It doesn\u0027t download files from CAS, but it writes outputs.",
+      "revId": "8d4f10b50b2795ecd4bf92f6290a965192a5772a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ce9ea66c_da08073a",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 177,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-04T01:44:19Z",
+      "side": 1,
+      "message": "Yes.",
+      "parentUuid": "f2ddf042_8fd29276",
       "revId": "8d4f10b50b2795ecd4bf92f6290a965192a5772a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

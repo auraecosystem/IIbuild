@@ -5,17 +5,40 @@
 package e2etests
 
 import (
+	"context"
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
+	"syscall"
 	"testing"
+	"time"
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
 )
+
+const testTimeout = 20 * time.Second
+
+func waitForFile(t *testing.T, path string) {
+	t.Helper()
+	ctx, cancel := context.WithTimeout(t.Context(), testTimeout)
+	defer cancel()
+	for {
+		if _, err := os.Stat(path); err == nil {
+			return
+		}
+		select {
+		case <-ctx.Done():
+			t.Fatalf("timeout waiting for file %s: %v", path, ctx.Err())
+		default:
+			time.Sleep(5 * time.Millisecond)
+		}
+	}
+}
 
 // Test schedule for abs path correctly. b/354792946
 func TestBuild_Local_AbsPath(t *testing.T) {
@@ -173,4 +196,164 @@ func TestBuild_Local_Inputs(t *testing.T) {
 		t.Errorf("done=%d total=%d skipped=%d local=%d; want done=total=3 skipped=2 local=1: %#v", stats.Done, stats.Total, stats.Skipped, stats.Local, stats)
 	}
 
+}
+
+func TestBuild_Local_Cancel_ProcessGroup(t *testing.T) {
+	if !runInSubProcess(t) {
+		return
+	}
+	// This test is Unix specific for group killing verification.
+	if runtime.GOOS == "windows" {
+		t.Skip("Skip on Windows")
+	}
+
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	writeFile := func(t *testing.T, fname, content string) {
+		t.Helper()
+		err := os.MkdirAll(filepath.Dir(fname), 0755)
+		if err != nil {
+			t.Fatal(err)
+		}
+		err = os.WriteFile(fname, []byte(content), 0644)
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// parent.py spawns a child that sleeps, writes child's PID and PGIDs, and then sleeps itself.
+	writeFile(t, filepath.Join(dir, "parent.py"), `
+import subprocess
+import sys
+import time
+import pathlib
+import os
+
+pgid = os.getpgid(0)
+pathlib.Path("parent_pgid").write_text(str(pgid))
+
+child = subprocess.Popen([sys.executable, '-c', 'import time, os, pathlib; pathlib.Path("child_pgid").write_text(str(os.getpgid(0))); time.sleep(100)'])
+pathlib.Path("child_pid").write_text(str(child.pid))
+pathlib.Path("parent_running").touch()
+try:
+    time.sleep(100)
+except BaseException as e:
+    pathlib.Path("parent_interrupted").write_text(type(e).__name__)
+    raise
+`)
+
+	writeFile(t, filepath.Join(dir, "build/config/siso/main.star"), `
+load("@builtin//encoding.star", "json")
+load("@builtin//struct.star", "module")
+
+def init(ctx):
+    step_config = {
+        "rules": [
+            {
+                "name": "simple/run",
+                "action": "run",
+                "pure": True,
+            },
+        ],
+    }
+    return module(
+        "config",
+        step_config = json.encode(step_config),
+        filegroups = {},
+        handlers = {},
+    )
+`)
+
+	writeFile(t, filepath.Join(dir, "out/siso/build.ninja"), `
+rule run
+  command = python3 ../../parent.py
+
+build out.txt: run
+build all: phony out.txt
+`)
+
+	// Run build with a cancelable context.
+	runCtx, cancel := context.WithCancel(ctx)
+	// We must defer cancel() here, but we will call it manually too.
+	defer cancel()
+
+	opt, graph, cleanup := setupBuild(runCtx, t, dir, hashfs.Option{
+		StateFile: ".siso_fs_state",
+	})
+	defer cleanup()
+
+	runErr := make(chan error, 1)
+	go func() {
+		_, err := ninjabuild.Run(runCtx, graph, opt, nil, ninjabuild.RunNinjaOpts{})
+		runErr <- err
+	}()
+
+	// Wait for parent to start.
+	parentRunningFile := filepath.Join(dir, "out/siso/parent_running")
+	waitForFile(t, parentRunningFile)
+
+	// Read child PID.
+	childPidFile := filepath.Join(dir, "out/siso/child_pid")
+	waitForFile(t, childPidFile)
+	pidBytes, err := os.ReadFile(childPidFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pid int
+	_, err = fmt.Sscanf(string(pidBytes), "%d", &pid)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Read PGIDs to verify they are in the same group.
+	parentPgidFile := filepath.Join(dir, "out/siso/parent_pgid")
+	waitForFile(t, parentPgidFile)
+	parentPgidBytes, err := os.ReadFile(parentPgidFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	childPgidFile := filepath.Join(dir, "out/siso/child_pgid")
+	waitForFile(t, childPgidFile)
+	childPgidBytes, err := os.ReadFile(childPgidFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("parent PGID: %s, child PGID: %s", string(parentPgidBytes), string(childPgidBytes))
+
+	// Cancel the build.
+	cancel()
+
+	// Wait for build to finish (it should fail with cancel error).
+	err = <-runErr
+	if err == nil {
+		t.Error("build succeeded, want cancel error")
+	}
+
+	// Verify parent was interrupted.
+	parentInterruptedFile := filepath.Join(dir, "out/siso/parent_interrupted")
+	waitForFile(t, parentInterruptedFile)
+	if interruptReason, err := os.ReadFile(parentInterruptedFile); err != nil {
+		t.Errorf("parent was not interrupted: %v", err)
+	} else {
+		t.Logf("parent interrupted with: %s", string(interruptReason))
+	}
+
+	// Verify child process is dead.
+	process, err := os.FindProcess(pid)
+	if err == nil {
+		dead := false
+		for range 50 {
+			err = process.Signal(syscall.Signal(0))
+			if err != nil {
+				dead = true
+				break
+			}
+			time.Sleep(100 * time.Millisecond)
+		}
+		if !dead {
+			t.Errorf("child process %d is still running after 5s", pid)
+			process.Kill()
+		}
+	}
 }

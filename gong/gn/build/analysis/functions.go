@@ -16,6 +16,7 @@ var FunctionMap = map[string]resolve.FunctionInfo{
 	"assert":                resolve.AssertFunction{},
 	"config":                configFunction{},
 	"copy":                  targetFunction{schema: &schemas.CopySchema},
+	"declare_args":          declareArgsFunction{},
 	"executable":            targetFunction{schema: &schemas.ExecutableSchema},
 	"filter_exclude":        filterExcludeFunction{},
 	"filter_include":        filterIncludeFunction{},

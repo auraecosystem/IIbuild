@@ -559,38 +559,54 @@ func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs []string) []str
 	switch s.Binding("deps") {
 	case "gcc", "msvc":
 		// always use toolInputs.
+		if s.rule.Debug {
+			clog.Infof(ctx, "deps base tool inputs: %q", toolInputs)
+		}
 		inputs = append(inputs, toolInputs...)
 		// TODO: per rule?
-		if filter := s.globals.stepConfig.Scandeps.stepInputsFilter; filter != nil {
-			seen := make(map[string]bool)
-			stepInputs := s.TriggerInputs(ctx)
-			// need to expand phony targets here
-			// but no need to include order-only deps as ExpandedInputs.
-			// TODO: use scandeps to trim down header file dependencies from build graph (indirect expanded inputs?).
-			for _, in := range s.edge.TriggerInputs() {
-				p := s.globals.targetPath(in)
-				if inEdge, ok := in.InEdge(); ok && inEdge.IsPhony() {
-					stepInputs = replacePhony(ctx, s.globals, seen, p, inEdge, s.rule.Debug, stepInputs)
-				}
-			}
-			seen = make(map[string]bool)
-			for _, in := range stepInputs {
-				in = filepath.ToSlash(in)
-				if seen[in] {
-					continue
-				}
-				seen[in] = true
-				if !filter(ctx, in, s.rule.Debug) {
-					if s.rule.Debug {
-						clog.Infof(ctx, "deps base inputs ignored: %s", in)
-					}
-					continue
-				}
+		filter := s.globals.stepConfig.Scandeps.stepInputsFilter
+		if s.rule.Debug {
+			clog.Infof(ctx, "deps base input filter")
+		}
+		seen := make(map[string]bool)
+		stepInputs := s.TriggerInputs(ctx)
+		// need to expand phony targets here
+		// but no need to include order-only deps as ExpandedInputs.
+		// TODO: use scandeps to trim down header file dependencies from build graph (indirect expanded inputs?).
+		for _, in := range s.edge.TriggerInputs() {
+			p := s.globals.targetPath(in)
+			if inEdge, ok := in.InEdge(); ok && inEdge.IsPhony() {
+				stepInputs = replacePhony(ctx, s.globals, seen, p, inEdge, s.rule.Debug, stepInputs)
 				if s.rule.Debug {
-					clog.Infof(ctx, "deps base inputs preserve %s", in)
+					clog.Infof(ctx, "deps base input: expand phony %q", in)
 				}
-				inputs = append(inputs, in)
+			} else {
+				if s.rule.Debug {
+					if !ok {
+						clog.Infof(ctx, "deps base inputs: ignore no inEdge %q", in)
+					} else {
+						clog.Infof(ctx, "deps base inputs: not phony %q", in)
+					}
+				}
 			}
+		}
+		seen = make(map[string]bool)
+		for _, in := range stepInputs {
+			in = filepath.ToSlash(in)
+			if seen[in] {
+				continue
+			}
+			seen[in] = true
+			if !filter(ctx, in, s.rule.Debug) {
+				if s.rule.Debug {
+					clog.Infof(ctx, "deps base inputs ignored: %s", in)
+				}
+				continue
+			}
+			if s.rule.Debug {
+				clog.Infof(ctx, "deps base inputs preserve %s", in)
+			}
+			inputs = append(inputs, in)
 		}
 	default:
 		inputs = s.Inputs(ctx) // use ToolInputs?

@@ -45,4 +45,6 @@ var FunctionMap = map[string]resolve.FunctionInfo{
 	"template":              templateFunction{},
 	"toolchain":             toolchainFunction{},
 	"tool":                  graph.ToolFunction{},
+	"write_file":            writeFileFunction{},
 }
+

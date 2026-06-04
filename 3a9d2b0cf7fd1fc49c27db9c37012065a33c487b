@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7417b4ec_af0e980b",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T23:38:43Z",
+      "side": 1,
+      "message": "I think we might not need this on linux too if we use spawn helper?\n\nproblem is that siso writes executable file and fork, so fd to executable file leaks to the forked process and not closed when siso tries to execute the file.\n\nwith spawn helper, siso writes executable file but not fork, so fd to executable file won\u0027t leak and guaranttees fd is closed before siso tries to execute the file.\n\nthat said, ok to keep this on linux.",
+      "revId": "3a9d2b0cf7fd1fc49c27db9c37012065a33c487b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

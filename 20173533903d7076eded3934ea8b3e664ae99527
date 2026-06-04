@@ -22,6 +22,30 @@
       },
       "revId": "20173533903d7076eded3934ea8b3e664ae99527",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a1c1d78d_d1738d67",
+        "filename": "siso/build/run_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-06-04T06:20:56Z",
+      "side": 1,
+      "message": "For that case, localFallbackEnabled returns false as that checks `strict_remote` in step\u0027s binding. And we still want to avoid using fast local for the action if per rule `strict_remote` is set.",
+      "parentUuid": "642bd07d_e4fd02f7",
+      "range": {
+        "startLine": 153,
+        "startChar": 12,
+        "endLine": 153,
+        "endChar": 22
+      },
+      "revId": "20173533903d7076eded3934ea8b3e664ae99527",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

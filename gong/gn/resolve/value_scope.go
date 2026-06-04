@@ -27,6 +27,11 @@ func NewScopeValue(s *Scope) *ScopeValue {
 	}
 }
 
+// Scope returns the underlying Scope object.
+func (v *ScopeValue) Scope() *Scope {
+	return v.scope
+}
+
 // OriginNode returns the node that made this. May be nil.
 func (v *ScopeValue) OriginNode() parse.Node {
 	return v.origin
@@ -63,7 +68,7 @@ func (v *ScopeValue) RawGNString() string {
 	}
 	var sb strings.Builder
 	sb.WriteString("{\n")
-	for ident, value := range v.scope.valuesInCurrentScope() {
+	for ident, value := range v.scope.ValuesInCurrentScope() {
 		fmt.Fprintf(&sb, "  %s = %s\n", ident, GNLiteralRvalue(value))
 	}
 	sb.WriteString("}")
@@ -72,7 +77,7 @@ func (v *ScopeValue) RawGNString() string {
 
 // Values returns an iterator over the values in the current scope.
 func (v *ScopeValue) Values() iter.Seq2[string, Value] {
-	return v.scope.valuesInCurrentScope()
+	return v.scope.ValuesInCurrentScope()
 }
 
 // starlark.Value interface.

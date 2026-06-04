@@ -16,6 +16,24 @@
       "message": "This still needs work: when it is present in the build, Siso winds up sending SIGTERM to Soong, which it should not.",
       "revId": "67ec7a87f8df62648751ccdcd0f1329a4e2e650e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "570bbc56_c2a09c00",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-06-04T07:08:41Z",
+      "side": 1,
+      "message": "My test was triggering OOM.  The SIGTERM that Soong received was from oom-kill, not siso.",
+      "parentUuid": "3705c1b3_2fc750e1",
+      "revId": "67ec7a87f8df62648751ccdcd0f1329a4e2e650e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

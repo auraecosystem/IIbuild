@@ -1,0 +1,16 @@
+static_library("foo") {
+  sources = [ "foo.cc" ]
+}
+
+static_library("bar") {
+  sources = [ "bar.cc" ]
+}
+
+group("my_group") {
+  deps = [ ":foo", ":bar" ]
+}
+
+executable("app") {
+  sources = [ "main.cc" ]
+  deps = [ ":my_group" ]
+}

@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "507ec925_986f7fe0",
+        "filename": "siso/execute/localexec/localexec_helper.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T23:35:37Z",
+      "side": 1,
+      "message": "we would replace swanHelper in test, so need this here?",
+      "revId": "6cf81a588e93ce8644d2bfbb8b706f43150566c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c71c3b9b_0087f31b",
+        "filename": "siso/execute/localexec/localexec_helper.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T23:35:37Z",
+      "side": 1,
+      "message": "new(*cmd.OOMScoreAdj)\n?",
+      "revId": "6cf81a588e93ce8644d2bfbb8b706f43150566c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c144c427_367aa4bc",
+        "filename": "siso/execute/localexec/spawn_server.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T23:35:37Z",
+      "side": 1,
+      "message": "new(req.GetOoomScoreAdj())\n?",
+      "revId": "6cf81a588e93ce8644d2bfbb8b706f43150566c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3e514dbf_2701d831",
+        "filename": "siso/execute/localexec/spawn_wire.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-04T23:35:37Z",
+      "side": 1,
+      "message": "most caller just discard error?\nbetter log error, or close the conn on error?\nit may be difficult to diagnose issue if send failed?",
+      "revId": "6cf81a588e93ce8644d2bfbb8b706f43150566c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

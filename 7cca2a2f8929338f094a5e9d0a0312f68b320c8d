@@ -34,6 +34,24 @@
       "parentUuid": "7d254622_8da58fdf",
       "revId": "7cca2a2f8929338f094a5e9d0a0312f68b320c8d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5a529548_5e34e29d",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 574,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-05T05:09:28Z",
+      "side": 1,
+      "message": "hmm, lets\u0027 include order-only for sandbox.\nPTAL",
+      "parentUuid": "a6463609_a50832b5",
+      "revId": "7cca2a2f8929338f094a5e9d0a0312f68b320c8d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

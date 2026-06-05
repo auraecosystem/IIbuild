@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "acba39d3_aaa7edb3",
+        "filename": "siso/execute/localexec/localexec_helper.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-05T02:50:14Z",
+      "side": 1,
+      "message": "Yeah, good idea, and I found way now how to safely drop this: Helper is now launched only by StartHelper instead of lazy start; runViaHelper falls back to in-process run() when none started. Dropped launchSpawnHelper, errTestNoHelper, testing import.",
+      "parentUuid": "507ec925_986f7fe0",
+      "revId": "6cf81a588e93ce8644d2bfbb8b706f43150566c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c71c3b9b_0087f31b",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-06-04T23:35:37Z",
       "side": 1,
       "message": "new(*cmd.OOMScoreAdj)\n?",
+      "revId": "6cf81a588e93ce8644d2bfbb8b706f43150566c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "57968dee_c6c89a3d",
+        "filename": "siso/execute/localexec/localexec_helper.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-05T02:50:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c71c3b9b_0087f31b",
       "revId": "6cf81a588e93ce8644d2bfbb8b706f43150566c6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "23dd1af7_29f917f6",
+        "filename": "siso/execute/localexec/spawn_server.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 127,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-05T02:50:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c144c427_367aa4bc",
+      "revId": "6cf81a588e93ce8644d2bfbb8b706f43150566c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3e514dbf_2701d831",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-06-04T23:35:37Z",
       "side": 1,
       "message": "most caller just discard error?\nbetter log error, or close the conn on error?\nit may be difficult to diagnose issue if send failed?",
+      "revId": "6cf81a588e93ce8644d2bfbb8b706f43150566c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "182dcb82_67eee4c1",
+        "filename": "siso/execute/localexec/spawn_wire.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-05T02:50:14Z",
+      "side": 1,
+      "message": "Added a new reply() helper that logs + closes conn on send failure; diagnostics go to a dedicated siso_spawn_helper log in the output dir, rotated with the other siso_* logs.",
+      "parentUuid": "3e514dbf_2701d831",
       "revId": "6cf81a588e93ce8644d2bfbb8b706f43150566c6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

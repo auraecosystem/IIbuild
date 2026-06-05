@@ -34,6 +34,24 @@
       "parentUuid": "2193a04a_bc1b4c2b",
       "revId": "cc919e1e561e22592f236306f880d883b97651b9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c85593a7_130c6f40",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-05T03:50:52Z",
+      "side": 1,
+      "message": "ah, local run modified/removed the output and not reflected it to the hashfs.\n\nhmm, can we forget only if step execution already started?",
+      "parentUuid": "65b0c9b7_50ab9031",
+      "revId": "cc919e1e561e22592f236306f880d883b97651b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

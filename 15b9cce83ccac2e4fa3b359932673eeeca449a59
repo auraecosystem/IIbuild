@@ -16,6 +16,24 @@
       "message": "no need os.Exit",
       "revId": "15b9cce83ccac2e4fa3b359932673eeeca449a59",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b1c29724_b0635242",
+        "filename": "siso/subcmd/ninja/e2etests/main_test.go",
+        "patchSetId": 14
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-05T07:27:45Z",
+      "side": 1,
+      "message": "Argghhh, sorry, and yes.",
+      "parentUuid": "83ab202c_95d56f3a",
+      "revId": "15b9cce83ccac2e4fa3b359932673eeeca449a59",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

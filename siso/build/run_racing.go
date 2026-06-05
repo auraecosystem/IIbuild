@@ -155,8 +155,10 @@ func (b *Builder) runRacing(ctx context.Context, step *Step) error {
 			return downloadErr
 		}
 
-		// The loser (local) has been canceled and drained, but it might have
-		// already deleted or modified the local output files before being killed.
+		// The loser (local) has been canceled and drained — localexec kills the
+		// action's whole process group and only returns once it is empty, so
+		// nothing is still writing — but it might have already deleted or
+		// modified the local output files before being killed.
 		// Forget the cached outputs in HashFS so that Siso doesn't assume the
 		// outputs are still "local-ready" (up-to-date) on the local disk.
 		// This forces Siso to download/verify them during b.outputs().

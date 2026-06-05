@@ -26,6 +26,8 @@ import (
 
 // cancelGrace bounds how long Run waits for a cancelled action's final result
 // before giving up on a wedged helper (a dead socket fails Run immediately).
+// Must comfortably exceed killDelay + groupExitTimeout (proctree_unix.go): a
+// cancelled action's reply arrives only after its process group is reaped.
 const cancelGrace = 10 * time.Second
 
 // spawnReply is one demultiplexed reply for a pending Run: either the "result"

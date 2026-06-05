@@ -34,6 +34,24 @@
       "parentUuid": "47f9b45f_c869d151",
       "revId": "a1be29863115b928d8ee3190329ed2f06b4351b0",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "12de96ed_bc9177d7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-06-05T07:48:30Z",
+      "side": 1,
+      "message": "So the whole idea is that all numbers are N.00, so we in any case will take at the very least 4 bytes! Nanoseconds might be a bit of an overkill over microseconds, however \n1) OTEL usese nanoseconds\n2) We can record arbitrarily fast events without ever fearing of them getting truncated.",
+      "parentUuid": "47f9b45f_c869d151",
+      "revId": "a1be29863115b928d8ee3190329ed2f06b4351b0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

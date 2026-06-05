@@ -21,6 +21,7 @@ import (
 
 	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/o11y/monitoring"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/retry"
 )
@@ -637,8 +638,14 @@ func (e *entry) flushWrite(ctx context.Context, fname string, osfs *osfs.OSFS, s
 		if attempt == 0 && !srcIsLocal {
 			callCtx = osfs.WithFirstByteTimeout(ctx, 5*time.Second)
 		}
+		isRetry := attempt > 0
 		attempt++
-		return osfs.WriteDigestData(callCtx, tmpname, e.src, e.mode, timeout)
+		start := time.Now()
+		werr := osfs.WriteDigestData(callCtx, tmpname, e.src, e.mode, timeout)
+		if isRetry {
+			monitoring.RecordRetryDuration(ctx, "bytestream-read", time.Since(start), werr)
+		}
+		return werr
 	})
 	if err != nil {
 		return fmt.Errorf("flush tmp %s size=%d %s: %w", tmpname, d.SizeBytes, time.Since(started), err)

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f1569d68_9015a961",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-05T03:00:56Z",
+      "side": 1,
+      "message": "Thank you all for the great feedback. I think this is done, but want to give it one last manual test on Linux and macOS with a Chromium and an Android build before submitting it. I\u0027ll keep this comment open as a marker until I\u0027m done with the test, then resolve and submit.\n\nOf course, let me know if you spot anything else.",
+      "revId": "39280248eaac663e6cb8f20242c5b850e396da33",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

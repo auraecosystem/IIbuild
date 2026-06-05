@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7d254622_8da58fdf",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 574,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-06-05T00:45:12Z",
+      "side": 1,
+      "message": "I\u0027m planning on making c header files order-only deps behind phonies, and let the clang depfile promote them to regular deps. Does this comment mean the order-only deps would still not be in the sandbox?",
+      "revId": "7cca2a2f8929338f094a5e9d0a0312f68b320c8d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

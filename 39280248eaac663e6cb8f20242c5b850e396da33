@@ -16,6 +16,24 @@
       "message": "Thank you all for the great feedback. I think this is done, but want to give it one last manual test on Linux and macOS with a Chromium and an Android build before submitting it. I\u0027ll keep this comment open as a marker until I\u0027m done with the test, then resolve and submit.\n\nOf course, let me know if you spot anything else.",
       "revId": "39280248eaac663e6cb8f20242c5b850e396da33",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3b4ec254_e4509636",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-05T07:03:34Z",
+      "side": 1,
+      "message": "The change worked fine in all manual tests - building \"chrome\" on macOS with default flags, building \"all\" on Linux with `-offline` on a 384 vCPU machine, and building Android.\n\nI needed to make one last change to the e2etests to prevent the fork bomb from coming back, when output_test.go invokes the \"ninja\" subcommand directly, which then tried to re-execute `os.Executable()` to launch the spawn-helper. That results in an infinite loop because `os.Executable()` is not a real Siso binary here, but instead the e2etests binary that didn\u0027t understand the spawn-helper subcommand and just ran all tests again, which execute the \"ninja\" subcommand, which then [...]\n\nFixed, but I need another +1 due to touching one more test file.",
+      "parentUuid": "f1569d68_9015a961",
+      "revId": "39280248eaac663e6cb8f20242c5b850e396da33",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

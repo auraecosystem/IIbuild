@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5a585225_7159beee",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-05T12:15:15Z",
+      "side": 1,
+      "message": "better to change field name?\nor can we distinguish float64 sec vs int64 nanosec in siso_metrics.json in consumer side?",
+      "revId": "fba4a057f7085816a8775ceac0a5a45fdcc696ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b7133af1_4c28eb7b",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-05T12:15:15Z",
+      "side": 1,
+      "message": "fix comment",
+      "revId": "fba4a057f7085816a8775ceac0a5a45fdcc696ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "00d357de_d6c233d2",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-05T12:15:15Z",
+      "side": 1,
+      "message": "int64 ofr nanoseconds?",
+      "revId": "fba4a057f7085816a8775ceac0a5a45fdcc696ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

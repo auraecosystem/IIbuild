@@ -52,6 +52,24 @@
       "parentUuid": "65b0c9b7_50ab9031",
       "revId": "cc919e1e561e22592f236306f880d883b97651b9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5ebfab5a_9b8b3e58",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-06-05T21:18:11Z",
+      "side": 1,
+      "message": "Done.  I\u0027m wondering if we want to track that time in step.metrics instead, so that it\u0027s easy to see it in `siso_metrics.json`.",
+      "parentUuid": "c85593a7_130c6f40",
+      "revId": "cc919e1e561e22592f236306f880d883b97651b9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

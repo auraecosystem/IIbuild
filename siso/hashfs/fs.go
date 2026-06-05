@@ -928,10 +928,19 @@ func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
 		}
 		needCheck = append(needCheck, fname)
 	}
+	t0 := time.Now()
 	err := ForgetMissingsSemaphore.Do(ctx, func(ctx context.Context) error {
+		acquired := time.Now()
+		if acquired.Sub(t0) > 100*time.Millisecond {
+			clog.Infof(ctx, "ForgetMissingsInDir ForgetMissingsSemaphore acquire took %s for %d checks", acquired.Sub(t0), len(needCheck))
+		}
 		for _, fname := range needCheck {
 			fullname := makeFullpath(root, fname)
+			tLstat := time.Now()
 			_, err := hfs.OS.Lstat(ctx, fullname)
+			if time.Since(tLstat) > 100*time.Millisecond {
+				clog.Infof(ctx, "ForgetMissingsInDir Lstat slow: %s took %s", fullname, time.Since(tLstat))
+			}
 			if errors.Is(err, fs.ErrNotExist) {
 				clog.Infof(ctx, "forget missing %s", fullname)
 				hfs.directory.delete(ctx, fullname)
@@ -940,6 +949,9 @@ func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
 		}
 		return nil
 	})
+	if time.Since(t0) > 500*time.Millisecond {
+		clog.Infof(ctx, "ForgetMissingsInDir total took %s (checks=%d)", time.Since(t0), len(needCheck))
+	}
 	if err != nil {
 		clog.Warningf(ctx, "forget missings in dir: %v", err)
 	}
@@ -969,16 +981,29 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 		needCheck = append(needCheck, fname)
 	}
 
+	t0 := time.Now()
 	err := ForgetMissingsSemaphore.Do(ctx, func(ctx context.Context) error {
+		acquired := time.Now()
+		if acquired.Sub(t0) > 100*time.Millisecond {
+			clog.Infof(ctx, "ForgetMissings ForgetMissingsSemaphore acquire took %s for %d checks", acquired.Sub(t0), len(needCheck))
+		}
 		for _, fname := range needCheck {
 			fullname := makeFullpath(root, fname)
+			tLstat := time.Now()
 			_, err := hfs.OS.Lstat(ctx, fullname)
+			if time.Since(tLstat) > 100*time.Millisecond {
+				clog.Infof(ctx, "ForgetMissings Lstat slow: %s took %s", fullname, time.Since(tLstat))
+			}
 			if errors.Is(err, fs.ErrNotExist) {
 				clog.Infof(ctx, "forget missing %s", fullname)
 				hfs.directory.delete(ctx, fullname)
 				continue
 			}
+			tStat := time.Now()
 			fi, err := hfs.Stat(ctx, root, fname)
+			if time.Since(tStat) > 100*time.Millisecond {
+				clog.Infof(ctx, "ForgetMissings Stat slow: %s took %s", fname, time.Since(tStat))
+			}
 			if err == nil {
 				fi.e.mu.Lock()
 				fi.e.isMissingChecked = true
@@ -988,6 +1013,9 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 		}
 		return nil
 	})
+	if time.Since(t0) > 500*time.Millisecond {
+		clog.Infof(ctx, "ForgetMissings total took %s (checks=%d)", time.Since(t0), len(needCheck))
+	}
 	if err != nil {
 		clog.Warningf(ctx, "forget missings: %v", err)
 	}
@@ -1291,10 +1319,14 @@ func (hfs *HashFS) Update(ctx context.Context, workspaceRoot string, entries []U
 	})
 
 	if hfs.opt.ArtFS != nil {
+		t0 := time.Now()
 		hfs.artfsInsert(ctx, workspaceRoot, entries)
+		clog.Infof(ctx, "artfsInsert took %s for %d entries", time.Since(t0), len(entries))
 	}
 	if hfs.opt.CartFS != nil {
+		t0 := time.Now()
 		hfs.cartfsRegister(ctx, workspaceRoot, entries)
+		clog.Infof(ctx, "cartfsRegister took %s for %d entries", time.Since(t0), len(entries))
 	}
 	for _, ent := range entries {
 		clog.Infof(ctx, "update %v", ent)
@@ -1501,6 +1533,7 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 	defer span.Close(nil)
 
 	ents := make([]UpdateEntry, 0, len(fnames))
+	t0 := time.Now()
 	// invalidate hashfs cache for all fnames and its missing parents.
 	for _, fname := range fnames {
 		// Check context before modifying hashfs.  In racing mode
@@ -1513,7 +1546,11 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 			return ents
 		}
 		fullname := makeFullpath(root, fname)
+		tLstat := time.Now()
 		lfi, err := hfs.OS.Lstat(ctx, fullname)
+		if time.Since(tLstat) > 100*time.Millisecond {
+			clog.Infof(ctx, "RetrieveUpdateEntriesFromLocal Lstat slow: %s took %s", fullname, time.Since(tLstat))
+		}
 		if errors.Is(err, fs.ErrNotExist) {
 			clog.Warningf(ctx, "missing local %s: %v", fname, err)
 			hfs.directory.delete(ctx, fullname)
@@ -1535,7 +1572,11 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 		// clear negative cache in parent directories
 		pathname := filepath.ToSlash(filepath.Dir(fullname))
 		for {
+			tParentLstat := time.Now()
 			_, lerr := hfs.OS.Lstat(ctx, pathname)
+			if time.Since(tParentLstat) > 100*time.Millisecond {
+				clog.Infof(ctx, "RetrieveUpdateEntriesFromLocal parent Lstat slow: %s took %s", pathname, time.Since(tParentLstat))
+			}
 			if lerr != nil {
 				// Can't determine on-disk state (context
 				// canceled, permission error, etc). Stop
@@ -1544,7 +1585,11 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 				// orphan children from concurrent steps.
 				break
 			}
+			tStat := time.Now()
 			_, err = hfs.Stat(ctx, "", pathname)
+			if time.Since(tStat) > 100*time.Millisecond {
+				clog.Infof(ctx, "RetrieveUpdateEntriesFromLocal Stat slow: %s took %s", pathname, time.Since(tStat))
+			}
 			if errors.Is(err, lerr) {
 				// if err matches with local err,
 				// no need to invalidate hashfs dir.
@@ -1566,10 +1611,18 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 		}
 		ents = append(ents, ent)
 	}
+	if time.Since(t0) > 500*time.Millisecond {
+		clog.Infof(ctx, "RetrieveUpdateEntriesFromLocal stage 1 took %s for %d files", time.Since(t0), len(fnames))
+	}
+	t1 := time.Now()
 	// capture hashfs for all fnames after all missing entries, parents
 	// are invalidated in the above loop.
 	for i, ent := range ents {
+		tStat := time.Now()
 		fi, err := hfs.Stat(ctx, root, ent.Name)
+		if time.Since(tStat) > 100*time.Millisecond {
+			clog.Infof(ctx, "RetrieveUpdateEntriesFromLocal stage 2 Stat slow: %s took %s", ent.Name, time.Since(tStat))
+		}
 		if err != nil {
 			clog.Warningf(ctx, "failed to stat after invalidate %s: %v", ent.Name, err)
 		} else {
@@ -1580,6 +1633,9 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 			ent.IsChanged = fi.IsChanged()
 			ents[i] = ent
 		}
+	}
+	if time.Since(t1) > 500*time.Millisecond {
+		clog.Infof(ctx, "RetrieveUpdateEntriesFromLocal stage 2 took %s for %d files", time.Since(t1), len(ents))
 	}
 	return ents
 }

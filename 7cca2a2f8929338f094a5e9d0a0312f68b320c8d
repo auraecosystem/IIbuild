@@ -52,6 +52,24 @@
       "parentUuid": "a6463609_a50832b5",
       "revId": "7cca2a2f8929338f094a5e9d0a0312f68b320c8d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0055e2a6_ec0cd249",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 574,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-05T05:35:32Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5a529548_5e34e29d",
+      "revId": "7cca2a2f8929338f094a5e9d0a0312f68b320c8d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

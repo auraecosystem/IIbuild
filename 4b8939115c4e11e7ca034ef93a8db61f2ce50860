@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dd5cbc85_01566e5a",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1701,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-05T13:07:49Z",
+      "side": 1,
+      "message": "It seems that cartfsRegister is blocking, is it worth running this concurrently with flush inside eg.Go?",
+      "range": {
+        "startLine": 1701,
+        "startChar": 6,
+        "endLine": 1701,
+        "endChar": 20
+      },
+      "revId": "4b8939115c4e11e7ca034ef93a8db61f2ce50860",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "828791e3_63405640",
+        "filename": "siso/toolsupport/cartfsutil/cartfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-05T13:07:49Z",
+      "side": 1,
+      "message": "unnecessary extra blank line?",
+      "revId": "4b8939115c4e11e7ca034ef93a8db61f2ce50860",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

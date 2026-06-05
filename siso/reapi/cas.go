@@ -322,7 +322,45 @@ func (c *Client) GetReader(ctx context.Context, d digest.Digest, name string) (i
 	if err != nil {
 		return nil, err
 	}
-	return c.newDecoder(r, d)
+	dec, err := c.newDecoder(r, d)
+	if err != nil {
+		return nil, err
+	}
+	return &sizeVerifyingReader{
+		rc:       dec,
+		expected: d.SizeBytes,
+		name:     name,
+	}, nil
+}
+
+type sizeVerifyingReader struct {
+	rc       io.ReadCloser
+	expected int64
+	read     int64
+	name     string
+}
+
+func (s *sizeVerifyingReader) Read(p []byte) (int, error) {
+	n, err := s.rc.Read(p)
+	s.read += int64(n)
+	if err == io.EOF {
+		if s.read != s.expected {
+			return n, status.Errorf(codes.Internal, "size mismatch for %s: expected %d, got %d", s.name, s.expected, s.read)
+		}
+	}
+	if errors.Is(err, io.ErrUnexpectedEOF) {
+		return n, status.Errorf(codes.Internal, "unexpected EOF for %s (read %d/%d): %v", s.name, s.read, s.expected, err)
+	}
+	if err != nil && err != io.EOF {
+		if _, ok := status.FromError(err); !ok && !errors.Is(err, context.Canceled) && !errors.Is(err, context.DeadlineExceeded) {
+			return n, status.Errorf(codes.Internal, "read error for %s: %v", s.name, err)
+		}
+	}
+	return n, err
+}
+
+func (s *sizeVerifyingReader) Close() error {
+	return s.rc.Close()
 }
 
 // getWithBatchReadBlobs fetches the content of blob using BatchReadBlobs rpc of CAS.

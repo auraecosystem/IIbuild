@@ -16,6 +16,24 @@
       "message": "I\u0027m planning on making c header files order-only deps behind phonies, and let the clang depfile promote them to regular deps. Does this comment mean the order-only deps would still not be in the sandbox?",
       "revId": "7cca2a2f8929338f094a5e9d0a0312f68b320c8d",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a6463609_a50832b5",
+        "filename": "siso/build/ninjabuild/step_def.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 574,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-05T02:50:22Z",
+      "side": 1,
+      "message": "yeah.\nwe have a plan to make it so (i.e. deps file, scandeps use to filter order-only), but it would need more work.\nadding order-only here now would cause performance regression for remote execution, since it would include lots of unnecessary files.\n\nrelated discussion: b/490906618 \nhttps://chromium-review.git.corp.google.com/c/build/+/7761382\nhttps://docs.google.com/document/d/1JiuRhnsuF_DGo3wO3U3HG6ph9ZQm-pq6bCAQsZ5QMU4/edit?resourcekey\u003d0-AFskxe775oIIbzSTyGm0rA\u0026tab\u003dt.0\n\nok to leave it TODO?",
+      "parentUuid": "7d254622_8da58fdf",
+      "revId": "7cca2a2f8929338f094a5e9d0a0312f68b320c8d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

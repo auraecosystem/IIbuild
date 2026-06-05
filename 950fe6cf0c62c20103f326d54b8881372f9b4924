@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "33453fdf_086899d6",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1175,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-05T08:59:24Z",
+      "side": 1,
+      "message": "Is it a bad idea to add the logs in `retrieveLocalOutputEntries`, `c.computeOutputEntries`, `c.HashFS.Update`? so that we don\u0027t need to add the logging repeatedly from this function.\n\nThen, we can probably get rid of the t0, t1, t2, t3.",
+      "range": {
+        "startLine": 1169,
+        "startChar": 0,
+        "endLine": 1175,
+        "endChar": 143
+      },
+      "revId": "950fe6cf0c62c20103f326d54b8881372f9b4924",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "94b794ce_13f83139",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1191,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-05T08:59:24Z",
+      "side": 1,
+      "message": "t2, t3, t4 are redantent? They can be just a `s` indicates \"start\", or just `t0` or `t`.",
+      "range": {
+        "startLine": 1191,
+        "startChar": 1,
+        "endLine": 1191,
+        "endChar": 3
+      },
+      "revId": "950fe6cf0c62c20103f326d54b8881372f9b4924",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

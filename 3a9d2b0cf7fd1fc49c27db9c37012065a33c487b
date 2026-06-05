@@ -16,6 +16,24 @@
       "message": "I think we might not need this on linux too if we use spawn helper?\n\nproblem is that siso writes executable file and fork, so fd to executable file leaks to the forked process and not closed when siso tries to execute the file.\n\nwith spawn helper, siso writes executable file but not fork, so fd to executable file won\u0027t leak and guaranttees fd is closed before siso tries to execute the file.\n\nthat said, ok to keep this on linux.",
       "revId": "3a9d2b0cf7fd1fc49c27db9c37012065a33c487b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b8474609_7f73e49a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-05T07:13:11Z",
+      "side": 1,
+      "message": "The problem is that we will get ETXTBSY on Linux when *any* process on the system has an open write handle to the file. This can happen even when using the spawn-helper, because for example:\n\n1. main flushes `foobar.exe` to disk → O_WRONLY|O_CREAT|O_TRUNC|O_CLOEXEC → i_writecount: 0→1.\n2. a goroutine hits an expired token → auth/cred needs to spawn luci-auth or gcloud → that fork() copies main\u0027s `foobar.exe` fd into the `gcloud` child (CLOEXEC only takes effect at execve, so there\u0027s a window between fork() and that).\n3. main finishes writing, closes its fd, but `gcloud` hasn\u0027t exec\u0027ed yet, so i_writecount stays \u003e 0.\n4. main asks the spawn-helper to execve(`foobar.exe`). If the `gcloud` child hasn\u0027t reached its own execve yet, deny_write_access sees i_writecount\u003d\u003d1 → ETXTBSY.\n\nTheoretically, this could even happen when any other, completely unrelated process temporarily opens one of the binaries we write to disk with a write handle (I wonder if CrowdStrike would do that...), and neither `install-helper` nor `spawn-helper` would protect against that.\n\nIt is super rare, because it\u0027s a race condition triggered only in rare cases, but it can happen and then it would cause the build to fail. I think the best fix for this would be to remove `install-helper` on Linux and instead do a bounded ETXTBSY retry-with-backoff on the exec path.\n\nThis is also what I found the Go standard library to do for its own purposes to avoid the issue, e.g. here https://cs.opensource.google/go/go/+/master:src/cmd/go/internal/base/base.go;l\u003d242-248;drc\u003d233f2ba9b2ab00735d9d7c1f694a3afeaf5ec470 or here https://cs.opensource.google/go/go/+/master:src/os/exec/lp_linux_test.go;l\u003d61-66;drc\u003d68c6a73380e82a0ea9a93c1a75ab8a38f28f3a3d.",
+      "parentUuid": "7417b4ec_af0e980b",
+      "revId": "3a9d2b0cf7fd1fc49c27db9c37012065a33c487b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

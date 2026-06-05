@@ -34,6 +34,24 @@
       "parentUuid": "7417b4ec_af0e980b",
       "revId": "3a9d2b0cf7fd1fc49c27db9c37012065a33c487b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e270f8ed_785edcf9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-05T07:27:37Z",
+      "side": 1,
+      "message": "ah, still spawn process (credential helper) from siso..",
+      "parentUuid": "b8474609_7f73e49a",
+      "revId": "3a9d2b0cf7fd1fc49c27db9c37012065a33c487b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

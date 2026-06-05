@@ -1128,6 +1128,8 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 
 // RecordOutputsFromLocal records cmd's outputs from local disk in hashfs.
 func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
+	started := time.Now()
+	clog.Infof(ctx, "RecordOutputsFromLocal start: %s", c.ID)
 	if c.ExecRootInJailDir != "" {
 		// TODO: reconcile output dirs?
 		outputs := slices.Clone(c.Outputs)
@@ -1145,10 +1147,14 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 				return err
 			}
 		}
-
+		clog.Infof(ctx, "RecordOutputsFromLocal jail rename took %s", time.Since(started))
 	}
+	t0 := time.Now()
 	for _, dir := range c.ReconcileOutputdirs {
 		c.HashFS.ForgetMissingsInDir(ctx, c.WorkspaceRoot, dir)
+	}
+	if len(c.ReconcileOutputdirs) > 0 {
+		clog.Infof(ctx, "RecordOutputsFromLocal ForgetMissingsInDir took %s", time.Since(t0))
 	}
 	var additionalFiles []string
 	if c.Depfile != "" && !c.outfiles[c.Depfile] {
@@ -1161,9 +1167,12 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	}
 	if len(additionalFiles) > 0 {
 		sort.Strings(additionalFiles)
+		t0 = time.Now()
 		entries := retrieveLocalOutputEntries(ctx, c.HashFS, c.WorkspaceRoot, additionalFiles)
+		t1 := time.Now()
 		entries = c.computeOutputEntries(entries, now, nil)
 		err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
+		clog.Infof(ctx, "RecordOutputsFromLocal additionalFiles update took %s (retrieve=%s, update=%s)", time.Since(t0), t1.Sub(t0), time.Since(t1))
 		if err != nil {
 			return fmt.Errorf("failed to update hashfs from local[additional]: %w", err)
 		}
@@ -1173,9 +1182,15 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		outs = append(outs, out)
 	}
 	sort.Strings(outs)
+	t0 = time.Now()
 	entries := retrieveLocalOutputEntries(ctx, c.HashFS, c.WorkspaceRoot, outs)
+	t1 := time.Now()
 	entries = c.computeOutputEntries(entries, now, c.CmdHash)
+	clog.Infof(ctx, "RecordOutputsFromLocal outs retrieve took %s (count=%d)", t1.Sub(t0), len(outs))
+
+	t2 := time.Now()
 	err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
+	clog.Infof(ctx, "RecordOutputsFromLocal outs update took %s", time.Since(t2))
 	if err != nil {
 		return fmt.Errorf("failed to update hashfs from local: %w", err)
 	}
@@ -1183,10 +1198,13 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	for _, ent := range entries {
 		outputs[ent.Name] = ent
 	}
+	t3 := time.Now()
+	var dirCount int
 	for _, ent := range entries {
 		if !ent.Mode.IsDir() {
 			continue
 		}
+		dirCount++
 		// If output is dir, forget non-outputs under dir and retrieve
 		// from local disk.
 		err := updateLocalOutputDir(ctx, c.HashFS, c.WorkspaceRoot, ent.Name, outputs)
@@ -1194,7 +1212,11 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 			return fmt.Errorf("failed to update hashfs from local dir %q: %w", ent.Name, err)
 		}
 	}
+	if dirCount > 0 {
+		clog.Infof(ctx, "RecordOutputsFromLocal updateLocalOutputDir took %s (dirs=%d)", time.Since(t3), dirCount)
+	}
 	if c.Restat {
+		t4 := time.Now()
 		pre := make(map[string]hashfs.UpdateEntry)
 		for _, ent := range c.preOutputEntries {
 			pre[ent.Name] = ent
@@ -1224,7 +1246,9 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 			}
 			clog.Warningf(ctx, "restat: changed but not modified %q %s %s->%s", ent.Name, ent.Entry.Data.Digest(), pent.ModTime, ent.ModTime)
 		}
+		clog.Infof(ctx, "RecordOutputsFromLocal restat check took %s", time.Since(t4))
 	}
+	clog.Infof(ctx, "RecordOutputsFromLocal completed: %s, total=%s", c.ID, time.Since(started))
 	return nil
 }
 

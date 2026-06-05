@@ -106,29 +106,40 @@ func runOnce(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
 	}
 	var done atomic.Bool
 	c := exec.CommandContext(ctx, cmd.Args[0], cmd.Args[1:]...)
-	c.Cancel = func() error {
-		// Cancel is called when interrupted.
-		// send interrupt signal, so cmd could perform
-		// cleanup task, such as remove temp files.
-		// note: it won't send signal on Windows, but
-		// cmd would receive CTRL_C_EVENT or CTRL_BREAK_EVENT
-		// on console process group?
-		// https://github.com/golang/go/issues/6720
-		if c.Process == nil {
-			clog.Warningf(ctx, "cancel before process start?")
-			return errors.New("cancel on not-started process")
+	if cmd.Console {
+		// Console actions stay in siso's foreground process group (moving them
+		// out would stop them with SIGTTIN when they read the terminal), so
+		// cancellation signals just the direct child: interrupt first so it can
+		// perform cleanup tasks such as removing temp files, then kill.
+		c.Cancel = func() error {
+			if c.Process == nil {
+				clog.Warningf(ctx, "cancel before process start?")
+				return errors.New("cancel on not-started process")
+			}
+			err := c.Process.Signal(os.Interrupt)
+			clog.Warningf(ctx, "send interrupt to pid=%d: %v", c.Process.Pid, err)
+			// allow 1 second for cleanup task.
+			time.Sleep(1 * time.Second)
+			if done.Load() {
+				return os.ErrProcessDone
+			}
+			// still running?
+			err = c.Process.Kill()
+			clog.Warningf(ctx, "send kill to pid=%d: %v", c.Process.Pid, err)
+			return err
 		}
-		err := c.Process.Signal(os.Interrupt)
-		clog.Warningf(ctx, "send interrupt to pid=%d: %v", c.Process.Pid, err)
-		// allow 1 second for cleanup task.
-		time.Sleep(1 * time.Second)
-		if done.Load() {
-			return os.ErrProcessDone
+	} else {
+		// Run the action as the leader of its own process group, so that
+		// cancellation and post-exit reaping reach every descendant, not just
+		// the direct child (no-ops on Windows).
+		setProcGroup(c)
+		c.Cancel = func() error {
+			return cancelGroup(ctx, c)
 		}
-		// still running?
-		err = c.Process.Kill()
-		clog.Warningf(ctx, "send kill to pid=%d: %v", c.Process.Pid, err)
-		return err
+		// Don't stay blocked on the stdout/stderr pipes if the action exits
+		// but a leaked background child still holds them; the deferred
+		// reapGroup below kills such children right after Wait returns.
+		c.WaitDelay = waitDelay
 	}
 	c.Env = cmd.Env
 	c.Dir = filepath.Join(cmd.WorkspaceRoot, cmd.WorkDir)
@@ -204,11 +215,24 @@ func runOnce(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, error) {
 		return c.Start()
 	})
 	if err == nil {
+		if !cmd.Console {
+			// pgid == pid because of setProcGroup. The deferred reapGroup runs
+			// on every return path once the process started, so runOnce never
+			// returns before the action's whole process tree is gone.
+			pgid := c.Process.Pid
+			defer reapGroup(ctx, pgid)
+		}
 		if cmd.OOMScoreAdj != nil {
 			oomScoreAdj(ctx, c.Process.Pid, *cmd.OOMScoreAdj)
 		}
 		err = c.Wait()
 		done.Store(true)
+		if errors.Is(err, exec.ErrWaitDelay) {
+			// The action exited successfully, but a leaked background child
+			// kept its stdout/stderr pipe open past WaitDelay. Don't misreport
+			// that as a failure; the deferred reapGroup kills the leak.
+			err = nil
+		}
 	}
 	if err == nil {
 		ru = rusage(c)

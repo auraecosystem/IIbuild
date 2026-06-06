@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f0e7ffd9_c0c983ce",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 3
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-06-06T00:12:25Z",
+      "side": 1,
+      "message": "I thought about it but the complexity doesn\u0027t really change as I still need to support legacy, so I decided to keep the names: https://critique.corp.google.com/cl/927121914",
+      "parentUuid": "5a585225_7159beee",
+      "revId": "fba4a057f7085816a8775ceac0a5a45fdcc696ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b7133af1_4c28eb7b",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0c7c190_8362732c",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-06-06T00:12:25Z",
+      "side": 1,
+      "message": "Resolved in the followup",
+      "parentUuid": "b7133af1_4c28eb7b",
+      "revId": "fba4a057f7085816a8775ceac0a5a45fdcc696ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "00d357de_d6c233d2",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-06-05T12:15:15Z",
       "side": 1,
       "message": "int64 ofr nanoseconds?",
+      "revId": "fba4a057f7085816a8775ceac0a5a45fdcc696ae",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a19a4cb8_7faa654a",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-06-06T00:12:25Z",
+      "side": 1,
+      "message": "Resolved in the followup",
+      "parentUuid": "00d357de_d6c233d2",
       "revId": "fba4a057f7085816a8775ceac0a5a45fdcc696ae",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cc38203b_264300bd",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-06T02:30:15Z",
+      "side": 1,
+      "message": "Neri told me, if some of your CAS requests are timing out not due to the machine being overloaded, bue due to the \"Some RBE CAS requests hang\" issue, then increasing the timeout might actually make it worse (because these hanging requests don\u0027t seem to recover from just waiting longer). But we can give it a try, and mine is only a guess vs. your actual result from trying it out in the Android build :)\n\nNext week, we\u0027re also going to submit Neri\u0027s adaptive flush semaphore / early cancel optimization that should solve the underlying issue from the Siso side \"once and for all\" (hopefully...)",
+      "revId": "dcc69ac78ff63c9f4adcaad90f118b4141695835",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

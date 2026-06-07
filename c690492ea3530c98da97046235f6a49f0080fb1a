@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bdbade75_3fb2e583",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-07T23:45:43Z",
+      "side": 1,
+      "message": "I think it\u0027s not good.\nfor now, we\u0027re experiencing slowness due to slow RBE-CAS by overloading.\nIn this situation, adding more concurrent requests makes RBE-CAS load higher, more tasks will be throttled, and more slower.\n\nIf RBE-CAS is not slow, then bottleneck would be disk access, and that would not become faster by such many concurrency, but would have more risk of thread exhaustion.",
+      "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

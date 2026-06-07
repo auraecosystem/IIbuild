@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "67ec122f_aea5dd5d",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 649,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-07T23:32:46Z",
+      "side": 1,
+      "message": "Overall looks good :)\n\nOnly thing I could find: I think this might miscount plain retries due to retryable gRPC errors such as `Unavailable`, if a ByteStream copy fails **before** the watchdog fires, doesn\u0027t it?\n\n`retry.Do` then still schedules attempt 1 and this branch records `reapi.retry.duration` as `call\u003dbytestream-read`, even though it wasn\u0027t the watchdog that cancelled the call.\n\nOne idea how to fix it would be to check that the actual *previous* attempt’s error is not nil and exactly the `Aborted` code that we\u0027d expect from a watchdog cancellation, instead of `attempt \u003e 0`.\n\n```suggestion\n\tretryAfterWatchdog :\u003d false\n\terr :\u003d retry.Do(ctx, func() error {\n\t\tcallCtx :\u003d ctx\n\t\tif attempt \u003d\u003d 0 \u0026\u0026 !srcIsLocal {\n\t\t\tcallCtx \u003d osfs.WithFirstByteTimeout(ctx, 5*time.Second)\n\t\t}\n\t\tattempt++\n\t\tstart :\u003d time.Now()\n\t\twerr :\u003d osfs.WriteDigestData(callCtx, tmpname, e.src, e.mode, timeout)\n\t\tif retryAfterWatchdog {\n\t\t\tmonitoring.RecordRetryDuration(ctx, \"bytestream-read\", time.Since(start), werr)\n\t\t}\n\t\tretryAfterWatchdog \u003d status.Code(werr) \u003d\u003d codes.Aborted\n\t\treturn werr\n\t})\n```\n\nWDYT?",
+      "range": {
+        "startLine": 636,
+        "startChar": 0,
+        "endLine": 649,
+        "endChar": 3
+      },
+      "revId": "dbe662d20280e6acfab7162f4c1b801d8c687705",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

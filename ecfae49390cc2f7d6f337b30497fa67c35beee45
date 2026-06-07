@@ -35,6 +35,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a7d96b98_de0accc9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-07T23:08:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6da887a3_d9888e98",
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7b05d5c6_447552a8",
@@ -48,6 +66,30 @@
       "writtenOn": "2026-06-03T05:34:08Z",
       "side": 1,
       "message": "```suggestion\n\tbsTTFB         metric.Float64Histogram\n\tbsPickerDelay  metric.Float64Histogram\n```",
+      "range": {
+        "startLine": 27,
+        "startChar": 0,
+        "endLine": 27,
+        "endChar": 39
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "396fdd32_074ca253",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-07T23:08:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7b05d5c6_447552a8",
       "range": {
         "startLine": 27,
         "startChar": 0,
@@ -81,6 +123,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7089044a_cb0117ae",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 57,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-07T23:08:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "036f3d52_ab6326d9",
+      "range": {
+        "startLine": 57,
+        "startChar": 1,
+        "endLine": 57,
+        "endChar": 52
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9204fff2_17f541cf",
@@ -94,6 +160,30 @@
       "writtenOn": "2026-06-03T05:34:08Z",
       "side": 1,
       "message": "```suggestion\n\t\ts.begin.Store(now)\n\t\ts.queueStart.Store(now)\n\tcase *stats.DelayedPickComplete:\n\t\tif begin :\u003d s.begin.Load(); begin \u003e 0 \u0026\u0026 now \u003e begin {\n\t\t\ts.pickerDelay.Store(now - begin)\n\t\t}\n\t\ts.queueStart.Store(now)\n```",
+      "range": {
+        "startLine": 187,
+        "startChar": 0,
+        "endLine": 187,
+        "endChar": 20
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "471c78c2_7eff9d48",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 187,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-07T23:08:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9204fff2_17f541cf",
       "range": {
         "startLine": 187,
         "startChar": 0,
@@ -127,6 +217,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7ed03e3f_00fe46e3",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-07T23:08:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "bae01c1a_a09b97bd",
+      "range": {
+        "startLine": 203,
+        "startChar": 0,
+        "endLine": 203,
+        "endChar": 24
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b2c15bad_e12ea76b",
@@ -140,6 +254,30 @@
       "writtenOn": "2026-06-03T05:34:08Z",
       "side": 1,
       "message": "```suggestion\n\tif d :\u003d s.pickerDelay.Load(); d \u003e 0 {\n\t\trecordMs(ctx, bsPickerDelay, d, perCall)\n\t}\n\tif queueStart \u003e 0 \u0026\u0026 outH \u003e 0 {\n\t\trecordMs(ctx, bsClientQueue, outH-queueStart, perCall)\n```",
+      "range": {
+        "startLine": 212,
+        "startChar": 0,
+        "endLine": 213,
+        "endChar": 51
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d40df90d_88e0658e",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 213,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-07T23:08:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b2c15bad_e12ea76b",
       "range": {
         "startLine": 212,
         "startChar": 0,
@@ -173,6 +311,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4c57978e_874ea081",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 275,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-07T23:08:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a96c62a2_8eb080bc",
+      "range": {
+        "startLine": 275,
+        "startChar": 0,
+        "endLine": 275,
+        "endChar": 45
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9ffdd09b_77874681",
@@ -196,6 +358,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "205b5024_3f4906b8",
+        "filename": "siso/o11y/monitoring/bytestream.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 277,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-07T23:08:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9ffdd09b_77874681",
+      "range": {
+        "startLine": 277,
+        "startChar": 2,
+        "endLine": 277,
+        "endChar": 181
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "df6e442b_5efeef33",
@@ -209,6 +395,30 @@
       "writtenOn": "2026-06-03T05:34:08Z",
       "side": 1,
       "message": "```suggestion\n\t\t\t\t\"bytestream.read.picker_delay\",\n\t\t\t\t\"bytestream.read.client_queue\",\n```",
+      "range": {
+        "startLine": 153,
+        "startChar": 4,
+        "endLine": 153,
+        "endChar": 35
+      },
+      "revId": "ecfae49390cc2f7d6f337b30497fa67c35beee45",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "418c4419_162ce81a",
+        "filename": "siso/o11y/monitoring/monitoring.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-07T23:08:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "df6e442b_5efeef33",
       "range": {
         "startLine": 153,
         "startChar": 4,

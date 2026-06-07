@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7405156e_d6990e5b",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4609372
+      },
+      "writtenOn": "2026-06-07T00:51:48Z",
+      "side": 1,
+      "message": "**Subject: Proposed architecture for modular exporter and high-resolution metrics**\nFollowing the successful migration to OpenTelemetry in commit 6934299, I propose this architectural extension to complete the decoupling of Siso from GCP-specific dependencies and ensure data integrity in the telemetry pipeline.\n### 1. Generic Monitoring Interface\nRefactoring o11y/monitoring/monitoring.go to support a modular exporter factory allows seamless switching between backends:\n```go\n// ExporterProvider defines a generic interface for telemetry backends.\ntype ExporterProvider interface {\n\tNewExporter(ctx context.Context) (metric.Exporter, error)\n}\n\n// OTLPProvider implements the interface for generic OTLP endpoints.\ntype OTLPProvider struct {\n\tEndpoint string\n}\n\nfunc (p *OTLPProvider) NewExporter(ctx context.Context) (metric.Exporter, error) {\n\treturn otlpmetrichttp.New(ctx, \n\t\totlpmetrichttp.WithEndpoint(p.Endpoint),\n\t\totlpmetrichttp.WithCompression(otlpmetrichttp.GzipCompression),\n\t)\n}\n\nfunc InitMonitoring(ctx context.Context, provider ExporterProvider) (*metric.MeterProvider, error) {\n\texporter, err :\u003d provider.NewExporter(ctx)\n\tif err !\u003d nil {\n\t\treturn nil, err\n\t}\n\tmp :\u003d metric.NewMeterProvider(\n\t\tmetric.WithReader(metric.NewPeriodicReader(exporter)),\n\t)\n\treturn mp, nil\n}\n\n```\n### 2. High-Resolution Histogram Alignment\nTo prevent data downsampling and loss of resolution in Siso build metrics, I propose updating toolsupport/metricsutil/view.go to enforce Exponential Histograms:\n```go\nfunc DefaultAggregationSelector(kind metric.InstrumentKind) aggregation.Aggregation {\n\tswitch kind {\n\tcase metric.InstrumentKindHistogram:\n\t\treturn aggregation.ExponentialHistogram{\n\t\t\tMaxBuckets: 160,\n\t\t\tMaxScale: 20,\n\t\t}\n\tdefault:\n\t\treturn aggregation.DefaultAggregationSelector(kind)\n\t}\n}\n\n```\nThis approach maintains the current OTel foundation while providing the necessary modularity for multi-cloud support and precision required for build action latency analysis.\nVíctor Obando (Nek)",
+      "revId": "b2d053d5acc85e50e962c616070ea23bcac22f2b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

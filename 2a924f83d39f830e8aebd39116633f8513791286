@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7596c705_2484979b",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 931,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-08T03:34:17Z",
+      "side": 1,
+      "message": "nit: The variable name `t0` doesn\u0027t make sense anymore since it doesn\u0027t use two separate timers anymore. You can rename it to `t` or `s` (\u003dstart) etc.",
+      "range": {
+        "startLine": 931,
+        "startChar": 1,
+        "endLine": 931,
+        "endChar": 3
+      },
+      "revId": "2a924f83d39f830e8aebd39116633f8513791286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cd2713de_7502500d",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 940,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-08T03:34:17Z",
+      "side": 1,
+      "message": "nit: same here. You can add it in Lstat for slow operations in general.",
+      "range": {
+        "startLine": 940,
+        "startChar": 20,
+        "endLine": 940,
+        "endChar": 25
+      },
+      "revId": "2a924f83d39f830e8aebd39116633f8513791286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

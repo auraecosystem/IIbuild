@@ -150,8 +150,16 @@ type StepMetric struct {
 	// (namely execution semaphores like localSema, remoteSema, rewrapSema, etc)
 	//  is not included.
 	RunTime IntervalMetric `json:"run_nanos,omitempty"`
+	// RunWaitTime is the time it took for the action execution to start running
+	// after completing pre-prep (e.g. wait for localSema, remoteSema, etc).
+	// Pre-prep means overheads like cache query, etc.
+	RunWaitTime IntervalMetric `json:"local_wait,omitempty"`
 	// QueueTime is the time it took until the worker could begin executing
-	// the action.
+	// the action. For localexec, this is the same as RunWaitTime,
+	// hence consumers should be careful that QueueTime could represent either
+	// a local or remote clock measurement, as skew and drift are not taken into
+	// account.
+	// TODO: separate remote clock metrics from local clock metrics?
 	// TODO: set in reproxy mode too
 	QueueTime IntervalMetric `json:"queue_nanos,omitempty"`
 	// ExecStartTime is set if the action was not cached, containing the time
@@ -258,7 +266,12 @@ func (m *StepMetric) done(ctx context.Context, step *Step, buildStart time.Time)
 		} else {
 			queueEnd = md.GetWorkerStartTimestamp().AsTime()
 		}
+		// TODO(b/520207778): For localexec, better to explicitly measure localSema wait
+		// time in run_local.go rather than implicit measurement with RBE proto? Not obvious.
 		m.QueueTime = IntervalMetric(queueEnd.Sub(md.GetQueuedTimestamp().AsTime()))
+		if m.IsLocal {
+			m.RunWaitTime = m.QueueTime
+		}
 		m.ExecStartTime = IntervalMetric(md.GetExecutionStartTimestamp().AsTime().Sub(buildStart))
 		m.InputFetchTime = IntervalMetric(md.GetInputFetchCompletedTimestamp().AsTime().Sub(md.GetInputFetchStartTimestamp().AsTime()))
 		m.OutputUploadTime = IntervalMetric(md.GetOutputUploadCompletedTimestamp().AsTime().Sub(md.GetOutputUploadStartTimestamp().AsTime()))

@@ -12,6 +12,7 @@ import (
 	"fmt"
 	"io/fs"
 	"os"
+	"path"
 	"path/filepath"
 	"runtime"
 	"slices"
@@ -135,6 +136,12 @@ type Cmd struct {
 	// Outputs are output files of the cmd, relative to WorkspaceRoot.
 	Outputs []string
 
+	// OutputDirs are output directories of the cmd, relative to
+	// WorkspaceRoot (the same frame as Outputs; both derive from the step's
+	// outputs, split by the trailing-slash directory marker), e.g. an untar
+	// step producing a directory tree.
+	OutputDirs []string
+
 	// ReconcileOutputdirs are output directories where the cmd would
 	// modify files/dirs, invisible to build graph.
 	ReconcileOutputdirs []string
@@ -252,11 +259,24 @@ type Cmd struct {
 	// preOutputEntries is update entries of outputs before execution.
 	preOutputEntries []hashfs.UpdateEntry
 
+	// preOutputDirs records, for restat steps, each directory output's
+	// tree digest and mtime before execution. If the tree digest is
+	// unchanged after execution, the directory output's mtime is
+	// preserved so a restat directory rewritten with identical content
+	// does not trigger downstream steps.
+	preOutputDirs map[string]preOutputDir
+
 	stdoutBuffer, stderrBuffer *bytes.Buffer
 
 	actionDigest digest.Digest
 
 	actionResult *rpb.ActionResult
+
+	// dirOutputsExpanded guards expandDirOutputs against re-entry: it
+	// mutates actionResult in place (appending a directory's flattened files
+	// and subdir nodes), and after expansion the directory nodes remain, so a
+	// second call would re-fetch each tree and double-append. Reset in Clone.
+	dirOutputsExpanded bool
 
 	// actionResult is cached result if cachedResult is true.
 	cachedResult bool
@@ -281,10 +301,12 @@ func (c *Cmd) Clone() *Cmd {
 	clone := *c // shallow copy of all fields
 	// Reset mutable state so the clone is independent.
 	clone.preOutputEntries = nil
+	clone.preOutputDirs = nil
 	clone.stdoutBuffer = nil
 	clone.stderrBuffer = nil
 	clone.actionDigest = digest.Digest{}
 	clone.actionResult = nil
+	clone.dirOutputsExpanded = false
 	clone.cachedResult = false
 	clone.remoteFallbackResult = nil
 	clone.remoteFallbackError = nil
@@ -308,6 +330,9 @@ func (c *Cmd) InitOutputs() {
 	for _, out := range c.Outputs {
 		c.outfiles[out] = true
 	}
+	for _, out := range c.OutputDirs {
+		c.outfiles[out] = true
+	}
 }
 
 // AllInputs returns all inputs of the cmd.
@@ -321,15 +346,81 @@ func (c *Cmd) AllInputs() []string {
 	return inputs
 }
 
-// AllOutputs returns all outputs of the cmd.
+// DeclaredOutputs returns the step's declared output targets: its file
+// outputs and directory outputs. It excludes the depfile, which is a
+// deps side-channel the command writes, not a build-graph output, so it
+// must not be subject to declared-output checks.
+func (c *Cmd) DeclaredOutputs() []string {
+	if len(c.OutputDirs) == 0 {
+		return c.Outputs
+	}
+	outputs := make([]string, 0, len(c.Outputs)+len(c.OutputDirs))
+	outputs = append(outputs, c.Outputs...)
+	outputs = append(outputs, c.OutputDirs...)
+	return outputs
+}
+
+// AllOutputs returns all files the command produces that siso manages on
+// disk: the declared outputs (see DeclaredOutputs) plus the depfile. Used
+// by the capture/flush/record paths; verification of declared outputs
+// should use DeclaredOutputs instead.
 func (c *Cmd) AllOutputs() []string {
+	decl := c.DeclaredOutputs()
+	if c.Depfile == "" {
+		return decl
+	}
+	// Fresh slice: decl may alias c.Outputs, so appending here must not
+	// write into c.Outputs' backing array.
+	outputs := make([]string, 0, len(decl)+1)
+	outputs = append(outputs, decl...)
+	outputs = append(outputs, c.Depfile)
+	return outputs
+}
+
+// FileOutputsWithDepfile returns the command's file outputs plus the depfile,
+// excluding directory outputs (which the upload/record paths handle separately
+// as REAPI trees). It is the set recorded as OutputFiles by the cache-write,
+// reproxy, and command-digest paths. When the command has a depfile the result
+// is a fresh slice; otherwise it aliases c.Outputs, so callers must not mutate
+// it (matching DeclaredOutputs/AllOutputs).
+func (c *Cmd) FileOutputsWithDepfile() []string {
 	if c.Depfile == "" {
 		return c.Outputs
 	}
-	outputs := make([]string, len(c.Outputs)+1)
-	copy(outputs, c.Outputs)
-	outputs[len(outputs)-1] = c.Depfile
-	return outputs
+	return append(slices.Clone(c.Outputs), c.Depfile)
+}
+
+// OutermostPaths returns the paths not nested under another path in the set:
+// a path is dropped when any of its ancestor directories (by path.Dir, using
+// forward slashes) is also present. Exact duplicates are deduped, and the
+// result preserves input order. A directory thus carries its whole subtree as
+// one unit, which both the jail-capture rename (a nested entry's source is
+// gone once its ancestor moved) and cleandead (RemoveAll on a dead root takes
+// its contents) rely on. Paths must use forward slashes.
+func OutermostPaths(paths []string) []string {
+	set := make(map[string]bool, len(paths))
+	for _, p := range paths {
+		set[p] = true
+	}
+	var out []string
+	seen := make(map[string]bool, len(paths))
+	for _, p := range paths {
+		if seen[p] {
+			continue
+		}
+		seen[p] = true
+		nested := false
+		for d := path.Dir(p); d != "." && d != "/" && d != ""; d = path.Dir(d) {
+			if set[d] {
+				nested = true
+				break
+			}
+		}
+		if !nested {
+			out = append(out, p)
+		}
+	}
+	return out
 }
 
 // remoteArgsWithWrapper returns arguments to the remote command.
@@ -577,6 +668,15 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	revm := map[string][]string{}
 	reins := make([]string, 0, len(c.RemoteInputs))
 	for r, l := range c.RemoteInputs {
+		if strings.HasSuffix(l, "/") {
+			// RemoteInputs maps a remote path to a single local file
+			// (docs/starlark_config.md). HashFS.Entries below expands a
+			// trailing-slash directory value into its files, after which
+			// this reverse map (keyed on the directory path) no longer
+			// matches the expanded entries and the remap is silently
+			// dropped. Reject directory values explicitly instead.
+			return nil, fmt.Errorf("remote_inputs value %q for %q is a directory; directory values are not supported", l, r)
+		}
 		reins = append(reins, l)
 		revm[l] = append(revm[l], r)
 	}
@@ -781,11 +881,11 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 	}
 
 	outFiles = make([]string, 0, len(c.Outputs)+1+len(c.AuxiliaryLogOutputFiles))
-	outFiles = process(outFiles, c.AllOutputs()...)
+	outFiles = process(outFiles, c.FileOutputsWithDepfile()...)
 	outFiles = process(outFiles, c.AuxiliaryLogOutputFiles...)
 	sort.Strings(outFiles)
 
-	outDirs = make([]string, 0, len(c.AuxiliaryLogOutputDirs))
+	outDirs = process(outDirs, c.OutputDirs...)
 	outDirs = process(outDirs, c.AuxiliaryLogOutputDirs...)
 	sort.Strings(outDirs)
 	args, err := c.remoteArgsWithWrapper()
@@ -848,6 +948,12 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 func (c *Cmd) SetActionResult(result *rpb.ActionResult, cached bool) {
 	c.actionResult = result
 	c.cachedResult = cached
+	// A new result replaces the one expandDirOutputs may have flattened, so
+	// its directory outputs must be flattened afresh. Without this reset a
+	// cmd whose cache probe expanded a result, then fell back to execution,
+	// would skip expansion of the fresh result and record its directory
+	// outputs as empty.
+	c.dirOutputsExpanded = false
 }
 
 // ActionResult returns the action result of the cmd.
@@ -878,6 +984,27 @@ func (c *Cmd) IsAuxiliary(name string) bool {
 	return false
 }
 
+// isOutputFile reports whether fname is a declared output or is
+// under a declared output directory. It walks up the parent path
+// components checking c.outfiles, which already contains both
+// c.Outputs and c.OutputDirs from InitOutputs.
+//
+// fname must use forward slashes. We use path.Dir (not filepath.Dir)
+// because siso stores paths as forward-slash internally and
+// filepath.Dir on Windows would normalize to backslashes, breaking
+// the c.outfiles map lookup.
+func (c *Cmd) isOutputFile(fname string) bool {
+	if c.outfiles[fname] {
+		return true
+	}
+	for dir := path.Dir(fname); dir != "." && dir != "/" && dir != ""; dir = path.Dir(dir) {
+		if c.outfiles[dir] {
+			return true
+		}
+	}
+	return false
+}
+
 // entriesFromResult returns output file entries and additional entries for the cmd and result.
 // output file entries will be recorded with cmdhash.
 // additional output file entries will be recorded without cmdhash.
@@ -887,7 +1014,7 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			continue
 		}
 		fname := filepath.ToSlash(filepath.Join(c.WorkDir, f.Path))
-		if c.IsAuxiliary(fname) && !c.outfiles[fname] {
+		if c.IsAuxiliary(fname) && !c.isOutputFile(fname) {
 			continue
 		}
 
@@ -909,7 +1036,7 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			UpdatedTime: updatedTime,
 			IsChanged:   true,
 		}
-		if !c.outfiles[fname] {
+		if !c.isOutputFile(fname) {
 			// don't set cmdhash
 			additionalEntries = append(additionalEntries, ent)
 			continue
@@ -922,7 +1049,7 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			continue
 		}
 		fname := filepath.ToSlash(filepath.Join(c.WorkDir, s.Path))
-		if c.IsAuxiliary(fname) && !c.outfiles[fname] {
+		if c.IsAuxiliary(fname) && !c.isOutputFile(fname) {
 			continue
 		}
 
@@ -944,7 +1071,7 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 	for _, d := range c.actionResult.GetOutputDirectories() {
 		// It just needs to add the directories here because it assumes that they have already been expanded by ninja State.
 		dname := filepath.ToSlash(filepath.Join(c.WorkDir, d.Path))
-		if c.IsAuxiliary(dname) && !c.outfiles[dname] {
+		if c.IsAuxiliary(dname) && !c.isOutputFile(dname) {
 			continue
 		}
 
@@ -972,10 +1099,165 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 // TODO: use this to enable restat for remote execution.
 func (c *Cmd) RecordPreOutputs(ctx context.Context) {
 	c.preOutputEntries = c.HashFS.RetrieveUpdateEntries(ctx, c.WorkspaceRoot, c.AllOutputs())
+	if !c.Restat && !c.RestatContent {
+		return
+	}
+	// Capture each directory output's tree digest and mtime before
+	// execution so RestatDirMtime can detect an unchanged directory.
+	//
+	// This is consumed only on the local-execution path
+	// (RecordOutputsFromLocal -> RestatDirMtime/restoreDirMtime). Remote
+	// dir-output restat is not wired: the remote result carries an RBE
+	// Tree digest, not siso's dirTreeDigest, and with output_local=false
+	// the produced tree is not on local disk to recompute dirTreeDigest
+	// for comparison. So a directory output produced remotely always
+	// re-triggers its consumers even on identical content. This matches
+	// siso's general "restat is local-only" stance (see TODO above).
+	for _, dir := range c.OutputDirs {
+		d, err := c.HashFS.DigestFromDisk(ctx, c.WorkspaceRoot, dir)
+		if err != nil {
+			continue // directory may not exist yet (first build)
+		}
+		fi, err := c.HashFS.Stat(ctx, c.WorkspaceRoot, dir)
+		if err != nil {
+			continue
+		}
+		if c.preOutputDirs == nil {
+			c.preOutputDirs = make(map[string]preOutputDir)
+		}
+		c.preOutputDirs[dir] = preOutputDir{digest: d, mtime: fi.ModTime()}
+	}
+}
+
+// preOutputDir is a directory output's tree digest and mtime captured
+// before execution, used by restat to detect an unchanged directory.
+type preOutputDir struct {
+	digest digest.Digest
+	mtime  time.Time
+}
+
+// RestatDirMtime reports whether the directory output dir is unchanged
+// since before execution (its tree digest matches) and, if so, returns
+// the mtime it had before execution. A restat directory output that was
+// rewritten with identical content keeps this mtime so it does not
+// trigger downstream steps. ok is false when restat does not apply or
+// the directory changed.
+func (c *Cmd) RestatDirMtime(ctx context.Context, dir string) (time.Time, bool) {
+	pre, ok := c.preOutputDirs[dir]
+	if !ok {
+		return time.Time{}, false
+	}
+	// restat_content compares content, so read every member (DirContentDigest)
+	// rather than trusting the mtime/size reuse: an action that rewrites a
+	// member with the same size and the same mtime (e.g. an extract that pins
+	// archive mtimes) must still be seen as changed. Plain restat keys on
+	// mtime, so the cheaper reuse path (DigestFromDisk) is correct there. The
+	// pre-exec baseline (RecordPreOutputs) can use reuse either way: nothing
+	// has run yet, so the cached digest is content-current.
+	var cur digest.Digest
+	var err error
+	if c.RestatContent {
+		cur, err = c.HashFS.DirContentDigest(ctx, c.WorkspaceRoot, dir)
+	} else {
+		cur, err = c.HashFS.DigestFromDisk(ctx, c.WorkspaceRoot, dir)
+	}
+	if err != nil || cur != pre.digest {
+		return time.Time{}, false
+	}
+	return pre.mtime, true
+}
+
+// restoreDirMtime sets the mtime of dir and everything under it to
+// mtime. It is best-effort: a failure only costs the restat
+// optimization (a downstream step may rebuild), not correctness.
+func (c *Cmd) restoreDirMtime(dir string, mtime time.Time) {
+	root := filepath.Join(c.WorkspaceRoot, dir)
+	_ = filepath.Walk(root, func(p string, _ fs.FileInfo, err error) error {
+		if err != nil {
+			return nil
+		}
+		_ = os.Chtimes(p, mtime, mtime)
+		return nil
+	})
+}
+
+// advanceDirMtime sets dir's own mtime to mtime (the build's now). It is the
+// counterpart to restoreDirMtime: that preserves a directory output's previous
+// mtime when its content is unchanged; this advances it when the content
+// changed, so the mtime-based output comparison marks the directory changed and
+// downstream steps rebuild. Only the directory's own mtime is set: that is what
+// the output comparison reads and what a consumer's effective-mtime walk maxes
+// over. Best-effort.
+func (c *Cmd) advanceDirMtime(dir string, mtime time.Time) {
+	root := filepath.Join(c.WorkspaceRoot, dir)
+	_ = os.Chtimes(root, mtime, mtime)
+}
+
+// expandDirOutputs flattens each directory output in the action result in
+// place: it fetches the RBE Tree referenced by the directory's TreeDigest and
+// replaces the bare directory node with the files, symlinks, and subdirectory
+// nodes it contains. Afterwards entriesFromResult records a directory output's
+// contents like any other output, whether the result came from remote
+// execution, the action cache, or reproxy. Without this only the bare directory
+// node is recorded and the directory output materializes empty.
+//
+// ds fetches the Tree blob from CAS: HashFS.DataSource() on the remote path,
+// the cache store on the cache path. A fetch/parse failure is returned (not
+// swallowed) so a directory output that cannot be materialized fails the step
+// loudly instead of silently recording an empty directory.
+func (c *Cmd) expandDirOutputs(ctx context.Context, ds hashfs.DataSource) error {
+	if c.actionResult == nil || len(c.actionResult.GetOutputDirectories()) == 0 {
+		return nil
+	}
+	if c.dirOutputsExpanded {
+		// Already expanded: the directory nodes remain in the result, so
+		// re-running would re-fetch each tree and double-append its files.
+		return nil
+	}
+	c.dirOutputsExpanded = true
+	files := c.actionResult.GetOutputFiles()
+	symlinks := c.actionResult.GetOutputSymlinks()
+	var dirs []*rpb.OutputDirectory
+	for _, d := range c.actionResult.GetOutputDirectories() {
+		dname := filepath.ToSlash(filepath.Join(c.WorkDir, d.GetPath()))
+		// Auxiliary directories are kept only for their Tree digest
+		// (logged by RecordAuxiliaryOutputDigests); they are not build
+		// graph outputs, so don't expand them. A directory that is both
+		// auxiliary and a declared output is a real output: expand it.
+		if c.IsAuxiliary(dname) && !c.isOutputFile(dname) {
+			dirs = append(dirs, d)
+			continue
+		}
+		treeDigest := digest.FromProto(d.GetTreeDigest())
+		b, err := digest.DataToBytes(ctx, digest.NewData(ds.Source(ctx, treeDigest, d.GetPath()), treeDigest))
+		if err != nil {
+			return fmt.Errorf("fetch tree for dir output %s %s: %w", d.GetPath(), treeDigest, err)
+		}
+		store := digest.NewStore()
+		root, err := reapi.ParseTree(ctx, b, store)
+		if err != nil {
+			return fmt.Errorf("parse tree for dir output %s %s: %w", d.GetPath(), treeDigest, err)
+		}
+		dfiles, dsymlinks, ddirs := merkletree.Traverse(ctx, d.GetPath(), root, store)
+		files = append(files, dfiles...)
+		symlinks = append(symlinks, dsymlinks...)
+		// Keep the root directory node and add the subdir nodes so
+		// entriesFromResult records a hashfs entry (with cmdhash) for the
+		// directory and each subdirectory.
+		dirs = append(dirs, d)
+		dirs = append(dirs, ddirs...)
+	}
+	c.actionResult.OutputFiles = files
+	c.actionResult.OutputSymlinks = symlinks
+	c.actionResult.OutputDirectories = dirs
+	return nil
 }
 
 // RecordOutputs records cmd's outputs from action result in hashfs.
 func (c *Cmd) RecordOutputs(ctx context.Context, ds hashfs.DataSource, now time.Time) error {
+	if err := c.expandDirOutputs(ctx, ds); err != nil {
+		return fmt.Errorf("failed to expand directory outputs: %w", err)
+	}
 	entries, additionalEntries := c.entriesFromResult(ctx, ds, now)
 	clog.Infof(ctx, "output entries %d+%d", len(entries), len(additionalEntries))
 	entries = c.computeOutputEntries(entries, now, c.CmdHash)
@@ -1024,7 +1306,18 @@ func retrieveLocalOutputEntries(ctx context.Context, hfs *hashfs.HashFS, root st
 	return hfs.RetrieveUpdateEntriesFromLocal(ctx, root, inputs)
 }
 
-func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root, dir string, outputs map[string]hashfs.UpdateEntry) (err error) {
+// updateLocalOutputDir records the contents of a locally produced
+// directory output (files and subdirectories) in hashfs. cmdhash is the
+// producing step's command hash: every entry under a declared directory
+// output is a product of that step, so it is tagged just like the
+// directory node and the file/symlink outputs recorded by entriesFrom
+// Result on the remote path. The tag is what makes the entry survive a
+// state reload as a generated output: an untagged directory is dropped by
+// initDir, and an untagged file is reconciled as a source rather than an
+// output. (ReconcileOutputdirs are handled separately via
+// ForgetMissingsInDir and never reach here, so genuine side-effect files
+// are not tagged.)
+func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root, dir string, cmdhash []byte, outputs map[string]hashfs.UpdateEntry) (err error) {
 	started := time.Now()
 	defer func() {
 		if err != nil {
@@ -1070,6 +1363,11 @@ func updateLocalOutputDir(ctx context.Context, hfs *hashfs.HashFS, root, dir str
 	if len(ents) == 0 {
 		return nil
 	}
+	// Tag every entry with the producing step's cmdhash so reload treats
+	// the subtree as generated output (see the function doc).
+	for i := range ents {
+		ents[i].CmdHash = cmdhash
+	}
 	return hfs.Update(ctx, root, ents)
 }
 
@@ -1105,6 +1403,28 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 		case c.Restat && ent.IsLocal:
 			ent.IsChanged = !pent.ModTime.Equal(ent.ModTime)
 
+		case c.RestatContent && ent.IsLocal && ent.Mode.IsDir():
+			// Directory outputs only. Local recording carries no content
+			// digest (Entry is nil from RetrieveUpdateEntriesFromLocal), so
+			// the digest comparison in the next case cannot classify the
+			// entry. For a directory output, restoreDirMtime has already
+			// reset an unchanged tree's mtimes to their pre-exec values, so
+			// fall back to the mtime comparison (as the c.Restat branch
+			// does) to honor that. Without this, an unchanged restat
+			// directory rebuilt with restat_content but no restat=1 is
+			// force-marked changed and retriggers downstream steps. (When
+			// restat=1 is also set, the c.Restat&&ent.IsLocal branch above
+			// handles local entries and we never reach here.) Local file
+			// outputs must NOT take this branch: they have no restoreDir
+			// Mtime reset, so an mtime-stable content change would be missed;
+			// they fall through to c.RestatContent below (force-changed).
+			ent.IsChanged = !pent.ModTime.Equal(ent.ModTime)
+			if ent.IsChanged {
+				ent.ModTime = updatedTime
+			} else {
+				ent.ModTime = pent.ModTime
+			}
+
 		case c.RestatContent:
 			ent.IsChanged = true
 			if pent.Entry != nil && !pent.Entry.Data.IsZero() && ent.Entry != nil && !ent.Entry.Data.IsZero() {
@@ -1126,35 +1446,50 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 	return ret
 }
 
+// renameFromJail moves a captured output from the nsjail exec root to its
+// workspace location. A directory output's destination is pre-created by
+// ensureActionOutputDirs and, on an incremental rebuild, already holds
+// the previous build's files; os.Rename of a directory onto a non-empty
+// directory fails with ENOTEMPTY, so remove the destination first and let
+// the freshly produced tree take its place. File outputs rename over
+// their destination directly.
+func renameFromJail(jailPath, destPath string) error {
+	if fi, err := os.Lstat(jailPath); err == nil && fi.IsDir() {
+		if err := os.RemoveAll(destPath); err != nil {
+			return err
+		}
+	}
+	return os.Rename(jailPath, destPath)
+}
+
 // RecordOutputsFromLocal records cmd's outputs from local disk in hashfs.
 func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	if c.ExecRootInJailDir != "" {
 		// TODO: reconcile output dirs?
-		outputs := slices.Clone(c.Outputs)
-		if c.Depfile != "" && !c.outfiles[c.Depfile] {
-			outputs = append(outputs, c.Depfile)
-		}
-		for _, output := range outputs {
+		// Rename each captured output out of the jail. OutermostPaths
+		// dedups exact duplicates (AllOutputs lists the depfile twice when it
+		// is also a declared output) and drops entries nested under a
+		// directory output: renaming the ancestor directory moves the whole
+		// subtree, so renaming a nested entry separately would fail (source
+		// already gone) or clobber a sibling already moved into the dir.
+		for _, output := range OutermostPaths(c.AllOutputs()) {
 			outputInJail := filepath.Join(c.ExecRootInJailDir, output)
 			outputAbs := filepath.Join(c.WorkspaceRoot, output)
 			if log.V(1) {
 				clog.Infof(ctx, "capture output from jail %q -> %q", outputInJail, outputAbs)
 			}
-			err := os.Rename(outputInJail, outputAbs)
-			if err != nil {
+			if err := renameFromJail(outputInJail, outputAbs); err != nil {
 				return err
 			}
 		}
-
 	}
 	for _, dir := range c.ReconcileOutputdirs {
 		c.HashFS.ForgetMissingsInDir(ctx, c.WorkspaceRoot, dir)
 	}
+	// AllOutputs already includes the depfile; the loop records it since
+	// the depfile is never in c.outfiles.
 	var additionalFiles []string
-	if c.Depfile != "" && !c.outfiles[c.Depfile] {
-		additionalFiles = append(additionalFiles, c.Depfile)
-	}
-	for _, out := range c.Outputs {
+	for _, out := range c.AllOutputs() {
 		if !c.outfiles[out] {
 			additionalFiles = append(additionalFiles, out)
 		}
@@ -1166,6 +1501,24 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
 		if err != nil {
 			return fmt.Errorf("failed to update hashfs from local[additional]: %w", err)
+		}
+	}
+	// restat: carry each directory output's content verdict in its mtime so
+	// the mtime-based output comparison below (and downstream steps) react
+	// correctly. RestatDirMtime compares the post-exec content (content-exact
+	// for restat_content) against the pre-exec snapshot:
+	//   - unchanged: restore the previous mtime, so the directory is treated
+	//     as unchanged and downstream is skipped.
+	//   - changed: advance the mtime to now, so downstream rebuilds.
+	// Done before retrieveLocalOutputEntries reads the directory's mtime.
+	for _, dir := range c.OutputDirs {
+		if _, ok := c.preOutputDirs[dir]; !ok {
+			continue // restat not applicable (no pre-exec baseline)
+		}
+		if preMtime, unchanged := c.RestatDirMtime(ctx, dir); unchanged {
+			c.restoreDirMtime(dir, preMtime)
+		} else {
+			c.advanceDirMtime(dir, now)
 		}
 	}
 	var outs []string
@@ -1189,7 +1542,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		}
 		// If output is dir, forget non-outputs under dir and retrieve
 		// from local disk.
-		err := updateLocalOutputDir(ctx, c.HashFS, c.WorkspaceRoot, ent.Name, outputs)
+		err := updateLocalOutputDir(ctx, c.HashFS, c.WorkspaceRoot, ent.Name, c.CmdHash, outputs)
 		if err != nil {
 			return fmt.Errorf("failed to update hashfs from local dir %q: %w", ent.Name, err)
 		}

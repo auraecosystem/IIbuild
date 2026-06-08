@@ -7,6 +7,7 @@ package hashfs_test
 import (
 	"bytes"
 	"compress/gzip"
+	"context"
 	"crypto/rand"
 	"crypto/sha256"
 	"encoding/base64"
@@ -529,6 +530,335 @@ func TestState_Symlink(t *testing.T) {
 			t.Errorf("target=%q; want=%q", fi.Target(), "target.1")
 		}
 	}()
+}
+
+// TestState_DirOutput_ReloadPreservesCmdHash simulates a build step
+// that produces a directory output containing a file and a nested
+// subdirectory with another file. It verifies that after save/load
+// of the hashfs state:
+//
+//  1. Every entry under the dir output (root dir, subdir, inner
+//     files) is still present in the loaded state.
+//  2. Every entry still carries the CmdHash that marks it as a
+//     generated build output. This is the invariant that gates
+//     reconciliation (initFile/initDir, handleBeforeLocal,
+//     handleAfterLocal). If this regresses, stale or tainted inner
+//     files will silently survive across builds.
+//
+// This builds the entries directly (as the remote recording path does via
+// entriesFromResult). The local recording path (RecordOutputsFromLocal ->
+// updateLocalOutputDir) is covered end to end by
+// e2etests.TestBuild_DirOutputLocalReloadCmdHash, which exercises the same
+// invariant through a real local build.
+func TestState_DirOutput_ReloadPreservesCmdHash(t *testing.T) {
+	ctx := t.Context()
+
+	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	opts := hashfs.Option{
+		StateFile:     filepath.Join(dir, ".siso_fs_state"),
+		CompressLevel: 3,
+	}
+
+	// Materialize the dir output tree on disk so state load
+	// reconciliation does not invalidate the entries due to a
+	// missing local file.
+	subdir := filepath.Join(dir, "gendir/sub")
+	if err := os.MkdirAll(subdir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	helloPath := filepath.Join(dir, "gendir/hello.txt")
+	nestedPath := filepath.Join(dir, "gendir/sub/nested.txt")
+	if err := os.WriteFile(helloPath, []byte("hello"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(nestedPath, []byte("nested"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	mtime := time.Now()
+	h := sha256.New()
+	fmt.Fprint(h, "dir output step")
+	cmdhash := h.Sum(nil)
+	actionDg := digest.FromBytes("action digest", []byte("action proto")).Digest()
+
+	helloData := digest.FromBytes("gendir/hello.txt", []byte("hello"))
+	nestedData := digest.FromBytes("gendir/sub/nested.txt", []byte("nested"))
+
+	entries := []merkletree.Entry{
+		// Root dir of the dir output (the declared ninja target).
+		{Name: "gendir"},
+		// Subdir under the dir output.
+		{Name: "gendir/sub"},
+		// File directly under the dir output.
+		{
+			Name: "gendir/hello.txt",
+			Data: helloData,
+		},
+		// File in the subdir.
+		{
+			Name: "gendir/sub/nested.txt",
+			Data: nestedData,
+		},
+	}
+
+	func() {
+		hashFS, err := hashfs.New(ctx, opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := hashFS.Close(ctx); err != nil {
+				t.Errorf("close=%v", err)
+			}
+		}()
+		if err := hashFS.WaitReady(ctx); err != nil {
+			t.Fatalf("WaitReady=%v; want nil", err)
+		}
+		if err := update(ctx, hashFS, dir, entries, mtime, cmdhash, actionDg); err != nil {
+			t.Fatalf("update=%v; want nil", err)
+		}
+	}()
+
+	// Load state from the saved file and assert every entry is
+	// present with CmdHash preserved.
+	st, err := hashfs.Load(ctx, opts)
+	if err != nil {
+		t.Fatalf("Load=%v; want nil", err)
+	}
+	m := hashfs.StateMap(st)
+	for _, rel := range []string{"gendir", "gendir/sub", "gendir/hello.txt", "gendir/sub/nested.txt"} {
+		key := filepath.ToSlash(filepath.Join(dir, rel))
+		ent, ok := m[key]
+		if !ok {
+			t.Errorf("%s entry not present after reload", rel)
+			continue
+		}
+		if !bytes.Equal(ent.CmdHash, cmdhash) {
+			t.Errorf("%s CmdHash=%x; want %x (inner dir-output entries must keep cmdhash for reconciliation)", rel, ent.CmdHash, cmdhash)
+		}
+	}
+}
+
+// TestState_DirOutput_StaleInnerFileReconcile verifies how the reload reconcile
+// treats an inner file under a dir output that was externally modified on disk
+// (its mtime now newer than the recorded state). It covers both reconcile modes:
+//
+//   - Default (KeepTainted=false): the stale entry is not trusted; a later Stat
+//     reflects the disk truth rather than the recorded mtime.
+//   - KeepTainted=true: the cmdhash tag is the signal handleBeforeLocal uses to
+//     keep the entry. A generated (cmdhash-tagged) member is kept as tainted
+//     with its mtime advanced to the disk truth and its cmdhash preserved, so it
+//     still reloads as generated output; an untagged member would be dropped.
+//     This is what makes tagging inner dir-output members with cmdhash
+//     load-bearing, complementing TestState_DirOutput_ReloadPreservesCmdHash
+//     (clean reload).
+func TestState_DirOutput_StaleInnerFileReconcile(t *testing.T) {
+	ctx := t.Context()
+
+	// setup records gendir/hello.txt as a cmdhash-tagged dir-output member,
+	// rewrites it on disk with a newer mtime (the drift the reconcile must
+	// notice), then reloads with the given KeepTainted. It returns the
+	// reconciled hashfs, the work dir, the cmdhash, and the new disk mtime.
+	setup := func(t *testing.T, keepTainted bool) (*hashfs.HashFS, string, []byte, time.Time) {
+		t.Helper()
+		dir := t.TempDir()
+		dir, err := filepath.EvalSymlinks(dir)
+		if err != nil {
+			t.Fatal(err)
+		}
+		opts := hashfs.Option{
+			StateFile:     filepath.Join(dir, ".siso_fs_state"),
+			CompressLevel: 3,
+			KeepTainted:   keepTainted,
+		}
+		if err := os.MkdirAll(filepath.Join(dir, "gendir"), 0755); err != nil {
+			t.Fatal(err)
+		}
+		innerPath := filepath.Join(dir, "gendir/hello.txt")
+		if err := os.WriteFile(innerPath, []byte("original"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		recordedMtime := time.Now().Add(-1 * time.Hour).Truncate(time.Second)
+		if err := os.Chtimes(innerPath, recordedMtime, recordedMtime); err != nil {
+			t.Fatal(err)
+		}
+
+		h := sha256.New()
+		fmt.Fprint(h, "dir output step")
+		cmdhash := h.Sum(nil)
+		actionDg := digest.FromBytes("action digest", []byte("action proto")).Digest()
+		recordedData := digest.FromBytes("gendir/hello.txt", []byte("original"))
+
+		func() {
+			hashFS, err := hashfs.New(ctx, opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer func() {
+				if err := hashFS.Close(ctx); err != nil {
+					t.Errorf("close=%v", err)
+				}
+			}()
+			if err := hashFS.WaitReady(ctx); err != nil {
+				t.Fatalf("WaitReady=%v; want nil", err)
+			}
+			if err := update(ctx, hashFS, dir, []merkletree.Entry{
+				{Name: "gendir"},
+				{Name: "gendir/hello.txt", Data: recordedData},
+			}, recordedMtime, cmdhash, actionDg); err != nil {
+				t.Fatalf("update=%v; want nil", err)
+			}
+		}()
+
+		// recordedMtime+1h, so the disk mtime is unambiguously newer.
+		newMtime := recordedMtime.Add(1 * time.Hour)
+		if err := os.WriteFile(innerPath, []byte("modified"), 0644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(innerPath, newMtime, newMtime); err != nil {
+			t.Fatal(err)
+		}
+
+		hashFS2, err := hashfs.New(ctx, opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { hashFS2.Close(ctx) })
+		if err := hashFS2.WaitReady(ctx); err != nil {
+			t.Fatalf("WaitReady=%v; want nil", err)
+		}
+		return hashFS2, dir, cmdhash, newMtime
+	}
+
+	// Default mode: the externally modified member is not trusted from stale
+	// state. A Stat reflects the disk truth (the newer mtime) rather than the
+	// recorded mtime; invalidation may also drop the entry entirely (a later
+	// Stat then reaches the OS), which is equally acceptable.
+	t.Run("DefaultInvalidates", func(t *testing.T) {
+		hashFS2, dir, _, newMtime := setup(t, false)
+		fi, err := hashFS2.Stat(ctx, dir, "gendir/hello.txt")
+		if err != nil {
+			if os.IsNotExist(err) {
+				return
+			}
+			t.Fatalf("Stat=%v; want nil or NotExist", err)
+		}
+		if !fi.ModTime().Equal(newMtime) {
+			t.Errorf("post-reload mtime=%v; want %v (disk mtime; reload must not trust the stale recorded mtime)", fi.ModTime(), newMtime)
+		}
+	})
+
+	// KeepTainted mode: the cmdhash tag keeps the generated member as tainted
+	// rather than dropping it, with its mtime advanced to the disk truth and its
+	// cmdhash preserved. An untagged member would be invalidated here, so this
+	// asserts the tag is load-bearing: a regression that lost the inner-file
+	// cmdhash would drop the entry from state and fail the CmdHash assertion.
+	t.Run("KeepTaintedPreservesCmdHash", func(t *testing.T) {
+		hashFS2, dir, cmdhash, newMtime := setup(t, true)
+		fi, err := hashFS2.Stat(ctx, dir, "gendir/hello.txt")
+		if err != nil {
+			t.Fatalf("Stat=%v; want nil (a kept-tainted generated entry must survive, not be dropped)", err)
+		}
+		if !fi.ModTime().Equal(newMtime) {
+			t.Errorf("kept-tainted mtime=%v; want %v (disk drift must be reflected)", fi.ModTime(), newMtime)
+		}
+		m := hashfs.StateMap(hashFS2.State(ctx))
+		ent, ok := m[filepath.ToSlash(filepath.Join(dir, "gendir/hello.txt"))]
+		if !ok {
+			t.Fatalf("gendir/hello.txt absent from state; a kept-tainted generated entry must survive reload")
+		}
+		if !bytes.Equal(ent.GetCmdHash(), cmdhash) {
+			t.Errorf("CmdHash=%x; want %x (the tag that keeps the member as generated output)", ent.GetCmdHash(), cmdhash)
+		}
+	})
+}
+
+// TestState_DirOutput_BuildWithoutBytesReload records a directory output
+// the way a remote step with output_local=false does: the directory's
+// files and subdirectories live only in CAS, not on local disk. Only the
+// declared output root is on disk (pre-created during scheduling). After a
+// save/reload every entry under the directory must survive as a
+// build-without-bytes record and reload unchanged; if any is dropped or
+// marked changed, a consumer's directory input looks changed and re-runs.
+func TestState_DirOutput_BuildWithoutBytesReload(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opts := hashfs.Option{
+		StateFile:   filepath.Join(dir, ".siso_fs_state"),
+		OutputLocal: func(context.Context, string) bool { return false },
+	}
+	// Only the declared output root exists on disk (ensureActionOutputDirs
+	// pre-creates it); the subtree stays in CAS.
+	if err := os.MkdirAll(filepath.Join(dir, "gendir"), 0755); err != nil {
+		t.Fatal(err)
+	}
+
+	mtime := time.Now()
+	h := sha256.New()
+	fmt.Fprint(h, "dir output step")
+	cmdhash := h.Sum(nil)
+	actionDg := digest.FromBytes("action digest", []byte("action proto")).Digest()
+
+	entries := []merkletree.Entry{
+		{Name: "gendir"},
+		{Name: "gendir/sub"},
+		{Name: "gendir/hello.txt", Data: digest.FromBytes("gendir/hello.txt", []byte("hello"))},
+		{Name: "gendir/sub/nested.txt", Data: digest.FromBytes("gendir/sub/nested.txt", []byte("nested"))},
+	}
+	want := []string{"gendir", "gendir/sub", "gendir/hello.txt", "gendir/sub/nested.txt"}
+
+	func() {
+		hashFS, err := hashfs.New(ctx, opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer func() {
+			if err := hashFS.Close(ctx); err != nil {
+				t.Errorf("close=%v", err)
+			}
+		}()
+		if err := hashFS.WaitReady(ctx); err != nil {
+			t.Fatalf("WaitReady=%v", err)
+		}
+		if err := update(ctx, hashFS, dir, entries, mtime, cmdhash, actionDg); err != nil {
+			t.Fatalf("update=%v", err)
+		}
+	}()
+
+	// Reload many times: the concurrent storeDirs store can race a parent
+	// directory against its child and orphan the subtree (the race the
+	// directory.store fix closes). That race is timing-dependent, so a
+	// single reload would catch a regression only about half the time.
+	for i := range 50 {
+		hashFS2, err := hashfs.New(ctx, opts)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := hashFS2.WaitReady(ctx); err != nil {
+			t.Fatalf("WaitReady=%v", err)
+		}
+		for _, rel := range want {
+			fi, err := hashFS2.Stat(ctx, dir, rel)
+			if err != nil {
+				t.Fatalf("reload %d: %s dropped: %v; a build-without-bytes directory output (output_local=false) must keep every entry across reload even though it is not on local disk", i, rel, err)
+			}
+			if fi.IsChanged() {
+				t.Fatalf("reload %d: %s reloaded as changed; an unchanged build-without-bytes directory output must reload not-changed so the consumer is not re-triggered", i, rel)
+			}
+		}
+		if err := hashFS2.Close(ctx); err != nil {
+			t.Errorf("reload %d: close=%v", i, err)
+		}
+	}
 }
 
 // createLargeBenchmarkState builds a protobuf state that approximates real

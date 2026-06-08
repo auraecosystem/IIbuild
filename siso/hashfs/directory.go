@@ -240,7 +240,18 @@ func shouldKeep(ctx context.Context, origFname string, ee, e *entry) (*entry, bo
 			return ee, true
 		}
 	}
-	// e should replace ee.
+	// e should replace ee. If ee is an intermediate directory (created on
+	// the fly during a store walk, or by a concurrent/earlier child store,
+	// so it has no cmdhash) and a real directory output e is landing on it,
+	// carry ee's accumulated children into e before the replace. Otherwise
+	// e's fresh empty directory would orphan them, and a directory output
+	// produced build-without-bytes has no local disk to recover them from.
+	// ee's children map is concurrent safe and e is not yet shared. (When ee
+	// already has a cmdhash it is a prior output directory being regenerated
+	// by a different action; let it be replaced so stale contents clear.)
+	if ee.getDir() != nil && e.getDir() != nil && len(ee.cmdhash) == 0 {
+		e.directory = ee.getDir()
+	}
 	return e, false
 }
 

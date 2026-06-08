@@ -10,6 +10,8 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
+	"io/fs"
+	"sync"
 	"time"
 
 	log "github.com/golang/glog"
@@ -22,6 +24,28 @@ type targetState struct {
 	dirtyErr error
 	mtime    time.Time
 	changed  bool
+}
+
+// targetMap records per-target state during a build, keyed by target path. It
+// normalizes the key (DirTargetPath) so a directory target stored as "gen/"
+// and looked up as "gen" (or vice versa) always meet under the same key. A
+// store-vs-load slash mismatch would otherwise silently miss the entry,
+// reporting a live target as missing or a referenced directory as dead, so
+// the map owns the normalization rather than every call site.
+type targetMap struct {
+	m sync.Map
+}
+
+func (t *targetMap) Store(target string, st targetState) {
+	t.m.Store(DirTargetPath(target), st)
+}
+
+func (t *targetMap) Load(target string) (targetState, bool) {
+	v, ok := t.m.Load(DirTargetPath(target))
+	if !ok {
+		return targetState{}, false
+	}
+	return v.(targetState), true
 }
 
 // needToRun checks whether step needs to run or not.
@@ -190,7 +214,8 @@ func outputMtime(ctx context.Context, b *Builder, outputs []string, restat bool)
 	var edgehash []byte
 	out0 := ""
 	for i, outPath := range outputs {
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, outPath)
+		statPath := DirTargetPath(outPath)
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, statPath)
 		if err != nil {
 			if oerr == nil {
 				out0 = outPath
@@ -216,6 +241,23 @@ func outputMtime(ctx context.Context, b *Builder, outputs []string, restat bool)
 			t = fi.UpdatedTime()
 		} else {
 			t = fi.ModTime()
+		}
+		if IsDirTarget(outPath) {
+			effectiveMtime, walkErr := dirEffectiveMtime(b.hashFS.FileSystem(ctx, b.path.WorkspaceRoot), statPath)
+			if walkErr != nil {
+				// Match file-output handling of a Stat failure: we
+				// can't determine the output's mtime, so signal
+				// not-up-to-date (outmtime becomes zero -> rebuild).
+				if oerr == nil {
+					out0 = outPath
+					oerr = walkErr
+				}
+				clog.Warningf(ctx, "walk dir output %s: %v", outPath, walkErr)
+				continue
+			}
+			if effectiveMtime.After(t) {
+				t = effectiveMtime
+			}
 		}
 		if outmtime.IsZero() {
 			outmtime = t
@@ -249,14 +291,15 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 	appendSeq(ins, depsIter)(func(in string) bool {
 		var mtime time.Time
 		var changed bool
-		v, ok := b.targets.Load(in)
+		isDir := IsDirTarget(in)
+		// b.targets normalizes the key, so a directory output stored by
+		// builder.outputs and a directory input looked up here meet under the
+		// same key. lookupPath (clean) is also what the filesystem calls below
+		// expect.
+		lookupPath := DirTargetPath(in)
+		ts, ok := b.targets.Load(in)
 		if ok {
 			// seen/phony target
-			ts, ok := v.(targetState)
-			if !ok {
-				retErr = fmt.Errorf("unexpected value in b.targets for %s: %T", in, v)
-				return false
-			}
 			if ts.dirtyErr != nil {
 				retErr = fmt.Errorf("input %s: %w", in, ts.dirtyErr)
 				return false
@@ -265,7 +308,7 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 			changed = ts.changed
 		} else {
 			fsys := b.hashFS.FileSystem(ctx, b.path.WorkspaceRoot)
-			fi, err := fsys.Stat(in)
+			fi, err := fsys.Stat(lookupPath)
 			if log.V(1) {
 				clog.Infof(ctx, "input %q -> %v", in, err)
 			}
@@ -287,13 +330,29 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 				}
 			}
 			if err != nil {
-				b.targets.Store(in, targetState{
+				b.targets.Store(lookupPath, targetState{
 					dirtyErr: err,
 				})
 				retErr = fmt.Errorf("input %s: %w", in, err)
 				return false
 			}
-			b.targets.Store(in, targetState{
+			if isDir {
+				effectiveMtime, walkErr := dirEffectiveMtime(fsys, lookupPath)
+				if walkErr != nil {
+					// Match file-input handling of a Stat failure: if we
+					// can't determine the input's state, treat it as a
+					// reason to rebuild.
+					b.targets.Store(lookupPath, targetState{
+						dirtyErr: walkErr,
+					})
+					retErr = fmt.Errorf("input %s: %w", in, walkErr)
+					return false
+				}
+				if effectiveMtime.After(mtime) {
+					mtime = effectiveMtime
+				}
+			}
+			b.targets.Store(lookupPath, targetState{
 				mtime:   mtime,
 				changed: changed,
 			})
@@ -312,6 +371,39 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 		return "", inmtime, retErr
 	}
 	return lastIn, inmtime, nil
+}
+
+// dirEffectiveMtime walks a directory recursively and returns the maximum
+// modification time across all files and subdirectories.
+//
+// inputMtime caches the result in b.targets keyed by the dir target;
+// outputMtime does not, so a directory that is both produced and consumed is
+// walked at least twice per build. With HashFS.expandDirInputs also walking
+// the tree once per consuming remote action, a Chromium-scale generated tree
+// (hundreds of thousands of files) can make these walks dominate step overhead.
+//
+// TODO(perf): cache outputMtime's walk and the tree expansion for very large
+// dir trees, and benchmark on a real checkout before landing; this path is
+// unbenchmarked on production-scale dir outputs.
+func dirEffectiveMtime(fsys fs.FS, dir string) (time.Time, error) {
+	var maxMtime time.Time
+	err := fs.WalkDir(fsys, dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		if info.ModTime().After(maxMtime) {
+			maxMtime = info.ModTime()
+		}
+		return nil
+	})
+	if err != nil {
+		return time.Time{}, fmt.Errorf("walk dir %s: %w", dir, err)
+	}
+	return maxMtime, nil
 }
 
 func appendSeq(ins []string, iter func(func(string) bool)) func(yield func(string) bool) {

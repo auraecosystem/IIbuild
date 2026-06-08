@@ -223,11 +223,15 @@ func filesDiff(ctx context.Context, b *Builder, x, opts, y []string, ignorePatte
 		stateUsed
 	)
 	seen := make(map[string]state)
+	// Normalize declared targets: a directory input keeps its trailing slash
+	// (cmd.Inputs) while a directory output is slash-stripped (cmd.OutputDirs).
+	// Strip it so both forms match the trace's slash-free relative paths and
+	// the directory-coverage walk below.
 	for _, s := range x {
-		seen[s] = stateRequired
+		seen[strings.TrimSuffix(s, "/")] = stateRequired
 	}
 	for _, s := range opts {
-		seen[s] = stateOptional
+		seen[strings.TrimSuffix(s, "/")] = stateOptional
 	}
 	var ignoreRE *regexp.Regexp
 	if ignorePattern != "" {
@@ -266,6 +270,27 @@ func filesDiff(ctx context.Context, b *Builder, x, opts, y []string, ignorePatte
 		}
 		if _, ok := seen[relname]; ok {
 			seen[relname] = stateDetected
+			continue
+		}
+		// A traced file under a declared directory target (output or input)
+		// is expected, not an extra: the directory is declared as a unit and
+		// its descendants are not enumerated separately. Mark the covering
+		// directory detected and skip the file. (A declared file can never be
+		// a path ancestor of another file, so a match here is always a
+		// directory target.)
+		if covered := func() bool {
+			for d := filepath.Dir(relname); d != "." && d != string(filepath.Separator); d = filepath.Dir(d) {
+				s, ok := seen[d]
+				if !ok {
+					continue
+				}
+				if s == stateRequired || s == stateOptional {
+					seen[d] = stateDetected
+				}
+				return true
+			}
+			return false
+		}(); covered {
 			continue
 		}
 		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, relname)

@@ -737,7 +737,17 @@ func (s *scheduler) addStep(ctx context.Context, step *Step, graph Graph, target
 		// don't add output for phony targets. https://crbug.com/1517575
 		for _, output := range step.outputs {
 			s.plan.targets[output].output = true
-			s.actionOutputDirs.ensure(targetPath(ctx, graph, output))
+			tp := targetPath(ctx, graph, output)
+			// If this directory output was a file output in a previous
+			// build, the stale file left on disk would make the MkdirAll in
+			// ensureActionOutputDirs fail ENOTDIR. Clear it first. Cheap
+			// no-op unless the kind actually changed.
+			if IsDirTarget(tp) {
+				if err := s.hashFS.ClearStaleFileForDirOutput(ctx, s.path.WorkspaceRoot, DirTargetPath(tp)); err != nil {
+					clog.Warningf(ctx, "clear stale file for dir output %s: %v", tp, err)
+				}
+			}
+			s.actionOutputDirs.ensure(tp)
 		}
 	}
 	if log.V(1) {

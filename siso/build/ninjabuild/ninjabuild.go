@@ -21,6 +21,7 @@ import (
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/buildconfig"
+	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
@@ -499,9 +500,15 @@ func (g *globals) targetPath(node *ninjautil.Node) string {
 	if p != "" {
 		return p
 	}
-	p = node.Path()
+	raw := node.Path()
+	p = raw
 	if !filepath.IsAbs(p) {
 		p = filepath.ToSlash(filepath.Join(g.path.BaseDir, p))
+	}
+	// Preserve trailing slash for directory targets.
+	// filepath.Join strips it, so re-append if the original path had it.
+	if strings.HasSuffix(raw, "/") && !strings.HasSuffix(p, "/") {
+		p += "/"
 	}
 	g.targetPaths[node.ID()] = p
 	return p
@@ -597,22 +604,37 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	var deads []string
 	dir := g.globals.path.AbsBase()
 	genFiles := g.globals.hashFS.PreviouslyGeneratedFiles()
+
+	// Normalize generated files to workspace-relative slash paths, dropping
+	// any that escape the out dir (e.g. through a symlinked directory;
+	// b/336667052).
+	rels := make([]string, 0, len(genFiles))
 	for _, genFile := range genFiles {
 		rel, err := filepath.Rel(dir, genFile)
 		if err != nil {
 			return len(deads), len(genFiles), err
 		}
 		if !filepath.IsLocal(rel) {
-			// genFile may not be in out dir via symlink dir,
-			// then we should not remove the file.
-			// b/336667052
 			clog.Warningf(ctx, "skip generated file not in out dir: %s", genFile)
 			continue
 		}
-		rel = filepath.ToSlash(rel)
+		rels = append(rels, filepath.ToSlash(rel))
+	}
+
+	// Judge only the outermost generated entries. A directory output is
+	// owned as a unit, so its contents must never be judged on their own:
+	// isDead decides the root (a node with no in/out edge is dead), and
+	// RemoveAll on a dead root takes its whole subtree with it, while a
+	// live root's contents are left in place. Sort first only for a
+	// deterministic deads order; OutermostPaths itself is order-independent.
+	slices.Sort(rels)
+	for _, rel := range execute.OutermostPaths(rels) {
 		if g.isDead(rel) {
 			deads = append(deads, rel)
-			err := g.globals.hashFS.Remove(ctx, dir, rel)
+			// RemoveAll so a dead directory output is removed together
+			// with its contents; a plain Remove would fail on a
+			// non-empty directory.
+			err := g.globals.hashFS.RemoveAll(ctx, dir, rel)
 			if err != nil {
 				return len(deads), len(genFiles), err
 			}
@@ -640,7 +662,16 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 func (g *Graph) isDead(fname string) bool {
 	n, ok := g.globals.nstate.LookupNodeByPath(fname)
 	if !ok {
-		return true
+		// Directory-output nodes are keyed with a trailing slash
+		// (e.g. "gen/"), but a generated dir entry reaches here with
+		// the slash stripped (e.g. "gen"). Retry the slash form so an
+		// input-only (or produced) dir node is recognized rather than
+		// looked up under a key that can never match, which would
+		// always report it dead and RemoveAll a still-referenced dir.
+		n, ok = g.globals.nstate.LookupNodeByPath(fname + "/")
+		if !ok {
+			return true
+		}
 	}
 	_, ok = n.InEdge()
 	outs := n.OutEdges()

@@ -509,7 +509,11 @@ func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) 
 		return func(ctx context.Context, fname string) bool {
 			// Note: d. wil be downloaded to get deps anyway,
 			// but will not be written to disk.
-			switch filepath.Ext(fname) {
+			// Strip a directory output's trailing slash so the decision
+			// does not depend on it: the same output is probed with the
+			// slash (the up-to-date flush path) and without it (the
+			// post-execution path), and filepath.Ext is slash-sensitive.
+			switch filepath.Ext(strings.TrimSuffix(fname, "/")) {
 			case ".o", ".obj", ".a", ".d", ".stamp", ".pcm":
 				return false
 			}
@@ -521,7 +525,8 @@ func initOutputLocal(outputLocalStrategy string) (func(context.Context, string) 
 			// .h,/.hxx/.hpp/.inc/.c/.cc/.cxx/.cpp/.m/.mm for gcc deps or msvc showIncludes
 			// .json/.js/.ts for tsconfig.json, .js for grit etc.
 			// .py for protobuf py etc.
-			switch filepath.Ext(fname) {
+			// Strip a directory output's trailing slash (see "greedy").
+			switch filepath.Ext(strings.TrimSuffix(fname, "/")) {
 			case ".h", ".hxx", ".hpp", ".inc", ".c", ".cc", "cxx", ".cpp", ".m", ".mm", ".json", ".js", ".ts", ".py":
 				return true
 			}

@@ -16,6 +16,24 @@
       "message": "I think it\u0027s not good.\nfor now, we\u0027re experiencing slowness due to slow RBE-CAS by overloading.\nIn this situation, adding more concurrent requests makes RBE-CAS load higher, more tasks will be throttled, and more slower.\n\nIf RBE-CAS is not slow, then bottleneck would be disk access, and that would not become faster by such many concurrency, but would have more risk of thread exhaustion.",
       "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d9e5128a_d72e2f8e",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-08T01:09:45Z",
+      "side": 1,
+      "message": "On the one hand, I agree with you - why do we need \u003e 200 parallel downloads to achieve good speed? It just feels wrong. On the other hand, we also have a high network round trip time, there are delays everywhere, and we need to request blobs in chunks via ByteStream, so it\u0027s not like we\u0027re really writing 200 parallel streams to disk as fast as the disk can do.\n\nI don\u0027t think it\u0027s great, but I also don\u0027t think anyone has found a better solution than \"just send more requests in parallel\" at the moment, given the constraints of the network and backend.\n\n\u003e we\u0027re experiencing slowness due to slow RBE-CAS by overloading.\n\nYeah, but then we need to make RBE-CAS faster, not Siso slower. :D\n\n\u003e more tasks will be throttled, and more slower.\n\nHalf of the CAS tasks are idling with 50% CPU, only the other half is getting throttled. The issue is wrong config of RBE\u0027s load balancer, not sending too many requests, and sending less requests doesn\u0027t help in this case.\n\ncrrev.com/c/7866263 implements early cancel for CAS requests if they hang due to a throttled backend task. That should help at least a bit while the LB config is getting fixed.\n\n\u003e then bottleneck would be disk access\n\nIf the bottleneck is really the disk access, I think that\u0027s great! It means we can easily make the build faster by just using faster disks.",
+      "parentUuid": "bdbade75_3fb2e583",
+      "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

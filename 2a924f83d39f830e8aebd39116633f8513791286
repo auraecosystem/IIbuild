@@ -141,6 +141,30 @@
       },
       "revId": "2a924f83d39f830e8aebd39116633f8513791286",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a901f315_b10a83d2",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 940,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-08T06:18:06Z",
+      "side": 1,
+      "message": "\u003e hfs.Stat doesn\u0027t have slowlog, so keep logs for that.\n\nWhy don\u0027t we add logs in hfs.Stat, then?",
+      "parentUuid": "daac80c2_60819495",
+      "range": {
+        "startLine": 940,
+        "startChar": 20,
+        "endLine": 940,
+        "endChar": 25
+      },
+      "revId": "2a924f83d39f830e8aebd39116633f8513791286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

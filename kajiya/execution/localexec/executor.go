@@ -46,28 +46,14 @@ type Executor struct {
 }
 
 // New creates a new Executor that uses nsjail for sandboxing on Linux.
-// baseDir is a directory used to store temporary files required during execution, such as
-// sandbox directories.
-// cas is the ContentAddressableStorage to use for fetching and uploading blobs.
 func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStrategy, allowHostFS bool, traceInputs bool) (*Executor, error) {
 	return newExecutor(baseDir, cas, sb, allowHostFS, traceInputs, true)
 }
 
-// NewUnsandboxed creates a new Executor that runs commands directly on
-// the host without nsjail sandboxing. The action's command is invoked
-// in the materialized sandbox directory using os/exec, with no
-// process-level isolation, namespace separation, or filesystem
-// containment beyond the sandbox dir itself.
+// NewUnsandboxed creates an Executor that runs commands directly on the host with no nsjail isolation.
 //
-// This is intended only for test environments where nsjail is not
-// available (for example CI runners that cannot install nsjail) and
-// where the actions are trusted (typically driven by a test fixture,
-// not arbitrary user input). Actions must not require a container
-// image, as unsandboxed mode skips the image repository. Host
-// filesystem access is inherently allowed.
-//
-// Production code should use New, which keeps the nsjail requirement
-// on Linux.
+// For test environments without nsjail, and only with trusted actions (no
+// arbitrary user input, no container image). Production code should use New.
 func NewUnsandboxed(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStrategy) (*Executor, error) {
 	return newExecutor(baseDir, cas, sb, true, false, false)
 }
@@ -87,10 +73,9 @@ func newExecutor(baseDir string, cas *blobstore.ContentAddressableStorage, sb Sa
 		return nil, fmt.Errorf("failed to create directory %q: %w", baseDir, err)
 	}
 
-	// Create the image repository. Only nsjail-mode actions can
-	// use container images, so when requireNsjail is false the
-	// image repo is unnecessary and we skip it (avoids the docker
-	// PATH lookup so tests can run on machines without docker).
+	// Create the image repository. Only nsjail-mode actions use container
+	// images, so skip it when requireNsjail is false (avoids the docker
+	// PATH lookup so tests run without docker).
 	var images *ImageRepository
 	if requireNsjail {
 		images, err = NewImageRepository(filepath.Join(baseDir, "images"))
@@ -131,10 +116,8 @@ func newExecutor(baseDir string, cas *blobstore.ContentAddressableStorage, sb Sa
 		}
 	}
 
-	// Try to find nsjail in the PATH on Linux. macOS and Windows
-	// always run unsandboxed (Execute handles this path). When
-	// requireNsjail is false (NewUnsandboxed), skip the lookup
-	// entirely so tests can run on Linux without nsjail installed.
+	// Find nsjail in the PATH on Linux. Skip the lookup when requireNsjail
+	// is false (NewUnsandboxed) so tests run without nsjail installed.
 	nsjailPath := ""
 	if runtime.GOOS == "linux" && requireNsjail {
 		nsjailPath, err = exec.LookPath("nsjail")
@@ -408,9 +391,8 @@ func deleteSandbox(dir string) {
 	// scratch space for overlayfs. It will usually be empty or only contain very few
 	// directories or marker files without any permission bits set. We need to reset them so
 	// that os.RemoveAll() below can successfully delete this dir.
-	// Note: in unsandboxed mode there is no overlay, so the "work" subdir does
-	// not exist. WalkDir then invokes the callback once with d=nil and an error
-	// for the missing root; check both before dereferencing d.
+	// In unsandboxed mode the "work" subdir does not exist, so WalkDir calls
+	// the callback once with d=nil; check err and d before dereferencing d.
 	_ = filepath.WalkDir(filepath.Join(dir, "work"), func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d == nil {
 			return nil

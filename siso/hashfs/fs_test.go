@@ -2147,6 +2147,89 @@ func TestMkdirFlush_mtime(t *testing.T) {
 	}
 }
 
+// TestFlushDir_ExpandsChildren verifies flushing a directory entry materializes
+// its children to disk, not just the directory node, so a remote directory
+// output whose contents are still in CAS lands fully for a local consumer.
+func TestFlushDir_ExpandsChildren(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+	if err := hfs.WaitReady(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	h := sha256.New()
+	h.Write([]byte("dir output step"))
+	cmdhash := h.Sum(nil)
+	now := time.Now()
+
+	mkFile := func(name, content string) hashfs.UpdateEntry {
+		return hashfs.UpdateEntry{
+			Name:        name,
+			Entry:       &merkletree.Entry{Name: name, Data: digest.FromBytes(name, []byte(content))},
+			Mode:        0644,
+			ModTime:     now,
+			CmdHash:     cmdhash,
+			UpdatedTime: now,
+			IsChanged:   true,
+		}
+	}
+	mkDir := func(name string) hashfs.UpdateEntry {
+		return hashfs.UpdateEntry{
+			Name:        name,
+			Entry:       &merkletree.Entry{Name: name},
+			Mode:        fs.ModeDir | 0755,
+			ModTime:     now,
+			CmdHash:     cmdhash,
+			UpdatedTime: now,
+			IsChanged:   true,
+		}
+	}
+	entries := []hashfs.UpdateEntry{
+		mkDir("gen"),
+		mkFile("gen/a", "AAA"),
+		mkDir("gen/sub"),
+		mkFile("gen/sub/b", "BBB"),
+	}
+	if err := hfs.Update(ctx, dir, entries); err != nil {
+		t.Fatal(err)
+	}
+
+	// Precondition: children are recorded in hashfs but not on disk.
+	for _, rel := range []string{"gen/a", "gen/sub/b"} {
+		if _, err := os.Lstat(filepath.Join(dir, rel)); err == nil {
+			t.Fatalf("precondition: %q already on disk", rel)
+		}
+	}
+
+	// Flush only the directory; its children must come with it.
+	if err := hfs.Flush(ctx, dir, []string{"gen"}); err != nil {
+		t.Fatalf("Flush(gen)=%v", err)
+	}
+
+	for _, tc := range []struct{ rel, want string }{
+		{"gen/a", "AAA"},
+		{"gen/sub/b", "BBB"},
+	} {
+		got, err := os.ReadFile(filepath.Join(dir, tc.rel))
+		if err != nil {
+			t.Errorf("flushed dir child %q not on disk: %v", tc.rel, err)
+			continue
+		}
+		if string(got) != tc.want {
+			t.Errorf("%q = %q; want %q", tc.rel, got, tc.want)
+		}
+	}
+}
+
 func TestWriteEmptyFlush(t *testing.T) {
 	ctx := t.Context()
 
@@ -2740,4 +2823,280 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 		}
 	}()
 
+}
+
+// TestDigestFromDisk_DirTree verifies DigestFromDisk on a directory is
+// content-based: identical content with a newer mtime yields the same digest,
+// and a content change yields a different one.
+func TestDigestFromDisk_DirTree(t *testing.T) {
+	ctx := t.Context()
+	root := t.TempDir()
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+	if err := hfs.WaitReady(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	write := func(rel, content string) {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("gen/a", "AAA")
+	write("gen/sub/b", "BBB")
+
+	d1, err := hfs.DigestFromDisk(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DigestFromDisk: %v", err)
+	}
+
+	// Rewrite identical content with a newer mtime.
+	write("gen/a", "AAA")
+	newer := time.Now().Add(time.Hour)
+	if err := os.Chtimes(filepath.Join(root, "gen/a"), newer, newer); err != nil {
+		t.Fatal(err)
+	}
+	d2, err := hfs.DigestFromDisk(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DigestFromDisk: %v", err)
+	}
+	if d1 != d2 {
+		t.Errorf("tree digest changed on identical content: %s != %s", d1, d2)
+	}
+
+	write("gen/a", "CHANGED")
+	d3, err := hfs.DigestFromDisk(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DigestFromDisk: %v", err)
+	}
+	if d3 == d1 {
+		t.Errorf("tree digest unchanged after content change: %s", d3)
+	}
+}
+
+// TestDigestFromDisk_DirTree_SymlinkCycle verifies a symlink resolving to an
+// ancestor (or itself) does not make dirTreeDigest recurse forever
+// (dirTreeDigest -> DigestFromDisk(resolved dir) -> dirTreeDigest overflowed
+// the goroutine stack and aborted the process).
+func TestDigestFromDisk_DirTree_SymlinkCycle(t *testing.T) {
+	ctx := t.Context()
+	root := t.TempDir()
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+	if err := hfs.WaitReady(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	gen := filepath.Join(root, "gen")
+	if err := os.MkdirAll(filepath.Join(gen, "sub"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(gen, "a"), []byte("AAA"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	// gen/loop -> gen (relative target "." resolves to loop's own dir).
+	if err := os.Symlink(".", filepath.Join(gen, "loop")); err != nil {
+		t.Fatal(err)
+	}
+	// gen/sub/up -> gen (relative target ".." resolves to the parent).
+	if err := os.Symlink("..", filepath.Join(gen, "sub", "up")); err != nil {
+		t.Fatal(err)
+	}
+
+	d, err := hfs.DigestFromDisk(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DigestFromDisk on dir with self/ancestor symlink: %v", err)
+	}
+	if d.Hash == "" {
+		t.Fatalf("DigestFromDisk returned empty digest")
+	}
+	// Deterministic across calls.
+	d2, err := hfs.DigestFromDisk(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DigestFromDisk (2nd): %v", err)
+	}
+	if d != d2 {
+		t.Errorf("tree digest not deterministic: %s != %s", d, d2)
+	}
+}
+
+// TestDigestFromDisk_DirTree_RenamedMember verifies dirTreeDigest skips a member
+// renamed/deleted on disk rather than failing the whole digest.
+//
+// Special case: the in-memory tree still lists the old name (entry.updateDir
+// adds re-stat'd names but does not prune vanished ones); an error here would
+// make RestatDirMtime silently drop the restat optimization.
+func TestDigestFromDisk_DirTree_RenamedMember(t *testing.T) {
+	ctx := t.Context()
+	root := t.TempDir()
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+	if err := hfs.WaitReady(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	gen := filepath.Join(root, "gen")
+	if err := os.MkdirAll(gen, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(gen, "a"), []byte("AAA"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(gen, "b"), []byte("BBB"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	d1, err := hfs.DigestFromDisk(ctx, root, "gen") // caches gen in hashfs
+	if err != nil {
+		t.Fatalf("DigestFromDisk: %v", err)
+	}
+
+	// Rename a -> c on disk; bump gen's mtime so hashfs refreshes its
+	// listing (which adds "c" but keeps the stale "a").
+	if err := os.Rename(filepath.Join(gen, "a"), filepath.Join(gen, "c")); err != nil {
+		t.Fatal(err)
+	}
+	// Use a distinct past mtime (a future one trips hashfs's clock
+	// guard) so hashfs re-reads gen's listing on the next access.
+	bump := time.Now().Add(-time.Hour)
+	if err := os.Chtimes(gen, bump, bump); err != nil {
+		t.Fatal(err)
+	}
+
+	d2, err := hfs.DigestFromDisk(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DigestFromDisk after rename of a member: %v (must skip vanished members, not error)", err)
+	}
+	if d2 == d1 {
+		t.Errorf("tree digest unchanged after renaming a member: %s", d2)
+	}
+}
+
+// TestDigestFromDisk_DirTree_SymlinkEscapesRoot verifies a symlink resolving
+// OUTSIDE the workspace root does not pull external content into the tree
+// digest: it hashes the link target path only, so changing the external file's
+// content leaves the directory's digest unchanged.
+func TestDigestFromDisk_DirTree_SymlinkEscapesRoot(t *testing.T) {
+	ctx := t.Context()
+	root := t.TempDir()
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outside := t.TempDir()
+	outside, err = filepath.EvalSymlinks(outside)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+	if err := hfs.WaitReady(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	ext := filepath.Join(outside, "ext.txt")
+	if err := os.WriteFile(ext, []byte("EXTERNAL-V1"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	gen := filepath.Join(root, "gen")
+	if err := os.MkdirAll(gen, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(gen, "a"), []byte("AAA"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(ext, filepath.Join(gen, "ext")); err != nil {
+		t.Fatal(err)
+	}
+
+	d1, err := hfs.DigestFromDisk(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DigestFromDisk: %v", err)
+	}
+	// Change the external file's content. DigestFromDisk reads disk
+	// truth, so if it hashed external content the digest would move.
+	if err := os.WriteFile(ext, []byte("EXTERNAL-V2-CHANGED-LONGER"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	d2, err := hfs.DigestFromDisk(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DigestFromDisk (2nd): %v", err)
+	}
+	if d1 != d2 {
+		t.Errorf("tree digest changed when only out-of-workspace content changed: %s -> %s (must not hash content outside root)", d1, d2)
+	}
+}
+
+// TestDigestFromDisk_DirTree_ExecBitChange verifies dirTreeDigest folds the
+// executable bit into the digest, so flipping a file's exec bit (no content
+// change) changes the directory's digest.
+//
+// Special case: a chmod changes ctime but not mtime, so the digest must read
+// the mode from disk truth, not a possibly-stale cached hashfs mode.
+func TestDigestFromDisk_DirTree_ExecBitChange(t *testing.T) {
+	ctx := t.Context()
+	root := t.TempDir()
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+	if err := hfs.WaitReady(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	gen := filepath.Join(root, "gen")
+	if err := os.MkdirAll(gen, 0755); err != nil {
+		t.Fatal(err)
+	}
+	script := filepath.Join(gen, "run.sh")
+	if err := os.WriteFile(script, []byte("#!/bin/sh\necho hi\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	d1, err := hfs.DigestFromDisk(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DigestFromDisk: %v", err)
+	}
+	// Flip the exec bit only; content unchanged.
+	if err := os.Chmod(script, 0755); err != nil {
+		t.Fatal(err)
+	}
+	d2, err := hfs.DigestFromDisk(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DigestFromDisk (2nd): %v", err)
+	}
+	if d1 == d2 {
+		t.Errorf("tree digest unchanged after exec-bit flip: %s (mode change not detected)", d1)
+	}
 }

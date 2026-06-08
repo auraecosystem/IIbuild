@@ -8,7 +8,9 @@ package hashfs
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -103,6 +105,13 @@ type HashFS struct {
 	// records missing outputs to make hashfs non-clean when missing
 	// outputs exists, so trigger rebuilds b/374179435
 	missingOutputs sync.Map
+
+	// dirInputCache memoizes expandDirInputs results within a build, keyed by
+	// the directory's full path -> []string of its files.
+	dirInputCache sync.Map
+	// dirInputCached gates invalidation so builds with no directory inputs pay
+	// only an atomic load.
+	dirInputCached atomic.Bool
 }
 
 // New creates a HashFS.
@@ -479,8 +488,16 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 			lfi, err := hfs.OS.Lstat(ctx, fullname)
 			switch {
 			case errors.Is(err, fs.ErrNotExist):
-				// virtually created dir in hashfs,
-				// so no need to update mtime.
+				// A build-without-bytes directory output (generated, has a
+				// cmdhash, and not-local) lives only in CAS, not on disk;
+				// return the hashfs entry. A deleted local dir output or a
+				// virtual intermediate directory stays reported missing.
+				e.mu.Lock()
+				buildWithoutBytes := !e.local && len(e.cmdhash) > 0
+				e.mu.Unlock()
+				if buildWithoutBytes {
+					return FileInfo{root: root, fname: fname, e: e}, nil
+				}
 				clog.Infof(ctx, "stat hashfs dir %s. doesn't exist in local", fullname)
 				return FileInfo{}, err
 			case errors.Is(err, context.Canceled):
@@ -697,6 +714,9 @@ func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, 
 		isChanged:   true,
 	}
 	err := hfs.commitEntry(ctx, fname, e)
+	if err == nil {
+		hfs.invalidateDirInputCache(fname)
+	}
 	clog.Infof(ctx, "writefile %s x:%t mtime:%s: %v", fname, isExecutable, mtime, err)
 	return err
 }
@@ -721,6 +741,9 @@ func (hfs *HashFS) Symlink(ctx context.Context, root, target, linkpath string, m
 		isChanged:   true,
 	}
 	err := hfs.commitEntry(ctx, linkfname, e)
+	if err == nil {
+		hfs.invalidateDirInputCache(linkfname)
+	}
 	clog.Infof(ctx, "symlink @%s %s -> %s: %v", root, linkpath, target, err)
 	return err
 }
@@ -770,6 +793,9 @@ func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.T
 		isChanged:   true,
 	}
 	err = hfs.commitEntry(ctx, dstfname, newEnt)
+	if err == nil {
+		hfs.invalidateDirInputCache(dstfname)
+	}
 	clog.Infof(ctx, "copy %s to %s: %v", srcfname, dstfname, err)
 	return err
 }
@@ -834,6 +860,7 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 	if err != nil {
 		return err
 	}
+	hfs.invalidateDirInputCache(dirname)
 	if len(cmdhash) > 0 {
 		hfs.journalEntry(ctx, dirname, e)
 	}
@@ -854,6 +881,7 @@ func (hfs *HashFS) Remove(ctx context.Context, root, fname string) error {
 		err:    fs.ErrNotExist,
 	}
 	_, err := hfs.directory.store(ctx, fname, e)
+	hfs.invalidateDirInputCache(fname)
 	clog.Infof(ctx, "remove %s: %v", fname, err)
 	return err
 }
@@ -877,10 +905,54 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 		err:    err,
 	}
 	_, err = hfs.directory.store(ctx, name, e)
+	hfs.invalidateDirInputCache(name)
 	e.mu.Lock()
 	eErr := e.err
 	e.mu.Unlock()
 	clog.Infof(ctx, "removeAll %s [%v]: %v", name, eErr, err)
+	return err
+}
+
+// ClearStaleFileForDirOutput removes name (and its hashfs subtree) when a
+// previous build left a non-directory at a path now declared a directory
+// output, so ensureActionOutputDirs' MkdirAll does not fail ENOTDIR.
+//
+// The reverse (a directory where a file output is now declared) is NOT handled:
+// a directory-valued output produced without the trailing-slash convention is
+// also recorded as a directory, so a directory entry under a non-slash target
+// is ambiguous; clearing it is the producing rule's responsibility.
+func (hfs *HashFS) ClearStaleFileForDirOutput(ctx context.Context, root, name string) error {
+	fullpath := makeFullpath(root, name)
+	stale := false
+	if e, _, _, ok := hfs.directory.lookup(ctx, fullpath); ok {
+		e.mu.Lock()
+		recorded := e.err == nil
+		isDir := recorded && e.isDirectory()
+		e.mu.Unlock()
+		switch {
+		case isDir:
+			return nil
+		case recorded:
+			stale = true
+		}
+	}
+	if !stale {
+		// No usable in-memory record (reset state, version bump, or a file
+		// produced outside siso): a non-directory on disk is still stale and
+		// would make MkdirAll fail ENOTDIR.
+		if fi, err := hfs.OS.Lstat(ctx, fullpath); err == nil && !fi.IsDir() {
+			stale = true
+		}
+	}
+	if !stale {
+		return nil
+	}
+	clog.Warningf(ctx, "directory output %s was a file in a previous build; removing stale file", name)
+	err := hfs.RemoveAll(ctx, root, name)
+	if errors.Is(err, fs.ErrNotExist) {
+		// ErrNotExist is the intended post-state here, not a failure.
+		return nil
+	}
 	return err
 }
 
@@ -889,6 +961,7 @@ func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []string) {
 	for _, fname := range inputs {
 		fullname := makeFullpath(root, fname)
 		hfs.directory.delete(ctx, fullname)
+		hfs.invalidateDirInputCache(fullname)
 	}
 }
 
@@ -896,6 +969,7 @@ func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []string) {
 // generated files/dirs by any steps and doesn't exist on local disk.
 // It is used for a step that removes files under a dir. b/350662100
 func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
+	hfs.invalidateDirInputCache(makeFullpath(root, dir))
 	inputs := []string{dir}
 	var needCheck []string
 	for len(inputs) > 0 {
@@ -976,6 +1050,7 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 			if errors.Is(err, fs.ErrNotExist) {
 				clog.Infof(ctx, "forget missing %s", fullname)
 				hfs.directory.delete(ctx, fullname)
+				hfs.invalidateDirInputCache(fullname)
 				continue
 			}
 			fi, err := hfs.Stat(ctx, root, fname)
@@ -1078,11 +1153,101 @@ func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []string) ([
 	ctx, span := trace.NewSpan(ctx, "fs-entries")
 	defer span.Close(nil)
 
+	inputs = hfs.expandDirInputs(ctx, root, inputs)
 	ents, err := hfs.resolveInputEntries(ctx, root, inputs)
 	if err != nil {
 		return nil, err
 	}
 	return hfs.buildMerkletreeEntries(ctx, root, inputs, ents)
+}
+
+// expandDirInputs replaces each trailing-slash directory-target input with the
+// files it contains, recursively, because REAPI input trees are built from
+// files. Inputs without a trailing slash are returned unchanged.
+func (hfs *HashFS) expandDirInputs(ctx context.Context, root string, inputs []string) []string {
+	hasDir := false
+	for _, in := range inputs {
+		if strings.HasSuffix(in, "/") {
+			hasDir = true
+			break
+		}
+	}
+	if !hasDir {
+		return inputs
+	}
+	fsys := hfs.FileSystem(ctx, root)
+	expanded := make([]string, 0, len(inputs))
+	for _, input := range inputs {
+		if !strings.HasSuffix(input, "/") {
+			expanded = append(expanded, input)
+			continue
+		}
+		dir := strings.TrimSuffix(input, "/")
+		cacheKey := makeFullpath(root, dir)
+		if v, ok := hfs.dirInputCache.Load(cacheKey); ok {
+			expanded = append(expanded, v.([]string)...)
+			continue
+		}
+		var files []string
+		expandDirInputsWalks.Add(1)
+		err := fs.WalkDir(fsys, dir, func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return err
+			}
+			if d.IsDir() {
+				return nil
+			}
+			files = append(files, p)
+			return nil
+		})
+		if err != nil {
+			// Fall back to the directory path so resolveInputEntries surfaces
+			// the missing/erroring entry.
+			clog.Warningf(ctx, "expand dir input %s: %v", input, err)
+			expanded = append(expanded, dir)
+			continue
+		}
+		if len(files) == 0 {
+			// Keep the bare dir so an empty directory input is still
+			// represented in the input tree. Not cached: re-walking is cheap.
+			expanded = append(expanded, dir)
+			continue
+		}
+		// files is built fresh per walk and never mutated, so it is safe to
+		// share from the cache.
+		hfs.dirInputCache.Store(cacheKey, files)
+		hfs.dirInputCached.Store(true)
+		expanded = append(expanded, files...)
+	}
+	return expanded
+}
+
+// expandDirInputsWalks counts directory-input tree walks done by
+// expandDirInputs; it backs the tests that verify the once-per-build walk.
+var expandDirInputsWalks atomic.Int64
+
+// invalidateDirInputCache drops cached directory-input expansions whose
+// directory overlaps any of the mutated full paths.
+func (hfs *HashFS) invalidateDirInputCache(fullpaths ...string) {
+	if !hfs.dirInputCached.Load() {
+		return
+	}
+	hfs.dirInputCache.Range(func(k, _ any) bool {
+		dir := k.(string)
+		for _, p := range fullpaths {
+			if p == dir || pathHasPrefix(p, dir) || pathHasPrefix(dir, p) {
+				hfs.dirInputCache.Delete(dir)
+				break
+			}
+		}
+		return true
+	})
+}
+
+// pathHasPrefix reports whether p is at or under the directory prefix
+// (component-aware: "a/b" is under "a", "a/bc" is not).
+func pathHasPrefix(p, prefix string) bool {
+	return strings.HasPrefix(p, prefix+"/")
 }
 
 // resolveInputEntries looks up or creates entries for each input,
@@ -1186,6 +1351,225 @@ func (hfs *HashFS) buildMerkletreeEntries(ctx context.Context, root string, inpu
 	return entries, nil
 }
 
+// digestFromDiskContentReads counts regular-file content reads done by
+// DigestFromDisk and digestForTree; it backs the tests that verify cached
+// digests are not redundantly re-read.
+var digestFromDiskContentReads atomic.Int64
+
+// DigestFromDisk computes the content digest of a path, reading a regular file
+// fresh from disk and returning a whole-tree digest for a directory (reusing
+// each member's cached digest when size and mtime are unchanged; use
+// DirContentDigest when that mtime/size reuse is not acceptable).
+func (hfs *HashFS) DigestFromDisk(ctx context.Context, root, fname string) (digest.Digest, error) {
+	fullname := makeFullpath(root, fname)
+	fi, err := hfs.OS.Lstat(ctx, fullname)
+	if err != nil {
+		return digest.Digest{}, err
+	}
+	if fi.IsDir() {
+		return hfs.dirTreeDigest(ctx, root, fname, true)
+	}
+	if fi.Mode()&fs.ModeSymlink != 0 {
+		target, err := hfs.OS.Readlink(ctx, fullname)
+		if err != nil {
+			return digest.Digest{}, err
+		}
+		d := digest.FromBytes(fname, []byte(target))
+		return d.Digest(), nil
+	}
+	src := hfs.OS.FileSource(fullname, fi.Size())
+	digestFromDiskContentReads.Add(1)
+	data, err := localDigest(ctx, src, fname)
+	if err != nil {
+		return digest.Digest{}, err
+	}
+	d := data.Digest()
+	// Guard on e.err == nil: a lookup through a missing ancestor returns the
+	// shared missingEntry sentinel, and writing onto it would corrupt state
+	// shared across paths.
+	if e, _, _, ok := hfs.directory.lookup(ctx, fullname); ok {
+		e.mu.Lock()
+		if e.err == nil {
+			e.d = d
+		}
+		e.mu.Unlock()
+	}
+	return d, nil
+}
+
+// DirContentDigest computes a directory's tree digest content-exactly, reading
+// every member from disk (no mtime/size reuse), for restat_content.
+func (hfs *HashFS) DirContentDigest(ctx context.Context, root, dir string) (digest.Digest, error) {
+	return hfs.dirTreeDigest(ctx, root, dir, false)
+}
+
+// digestForTree returns fname's content digest and disk-fresh mode for the
+// tree digest. The mode is always disk-fresh so an exec-bit chmod (ctime, not
+// mtime) is reflected. When reuseCache is true the cached digest is reused if
+// mtime and size match disk (restat fast path); when false the content is
+// always read (content-exact, for restat_content). A read updates the cache.
+func (hfs *HashFS) digestForTree(ctx context.Context, root, fname string, reuseCache bool) (digest.Digest, fs.FileMode, error) {
+	fullname := makeFullpath(root, fname)
+	fi, err := hfs.OS.Lstat(ctx, fullname)
+	if err != nil {
+		return digest.Digest{}, 0, err
+	}
+	mode := fi.Mode()
+	if reuseCache {
+		if e, _, _, ok := hfs.directory.lookup(ctx, fullname); ok {
+			e.mu.RLock()
+			cached, emtime, esize, eerr := e.d, e.mtime, e.size, e.err
+			e.mu.RUnlock()
+			if eerr == nil && !cached.IsZero() && esize == fi.Size() && emtime.Equal(fi.ModTime()) {
+				return cached, mode, nil
+			}
+		}
+	}
+	src := hfs.OS.FileSource(fullname, fi.Size())
+	digestFromDiskContentReads.Add(1)
+	data, err := localDigest(ctx, src, fname)
+	if err != nil {
+		return digest.Digest{}, 0, err
+	}
+	d := data.Digest()
+	if e, _, _, ok := hfs.directory.lookup(ctx, fullname); ok {
+		e.mu.Lock()
+		if e.err == nil {
+			e.d = d
+		}
+		e.mu.Unlock()
+	}
+	return d, mode, nil
+}
+
+// dirTreeDigest computes a deterministic digest for a directory by combining
+// each member's path, content digest, and mode, so it is independent of mtimes.
+// reuseCache is forwarded to digestForTree (false is content-exact).
+func (hfs *HashFS) dirTreeDigest(ctx context.Context, root, dir string, reuseCache bool) (digest.Digest, error) {
+	fsys := hfs.FileSystem(ctx, root)
+	// Sort by path explicitly: fs.WalkDir's lexical-order guarantee does not
+	// hold here because FileSystem.ReadDir does not return sorted entries.
+	type fileEntry struct {
+		relPath string
+		path    string
+		info    fs.FileInfo
+	}
+	var entries []fileEntry
+	// Hash subdirectory paths too, so a structural change (an empty subdir
+	// added/removed/renamed) is reflected in the digest. Only paths, not
+	// mtimes (a directory's mtime bumps on any child change).
+	var subdirs []string
+	dirPrefix := dir + "/"
+	err := fs.WalkDir(fsys, dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			if path != dir {
+				subdirs = append(subdirs, strings.TrimPrefix(path, dirPrefix))
+			}
+			return nil
+		}
+		info, ierr := d.Info()
+		if ierr != nil {
+			return ierr
+		}
+		if !info.Mode().IsRegular() && info.Mode().Type() != fs.ModeSymlink {
+			return nil
+		}
+		entries = append(entries, fileEntry{
+			relPath: strings.TrimPrefix(path, dirPrefix),
+			path:    path,
+			info:    info,
+		})
+		return nil
+	})
+	if err != nil {
+		return digest.Digest{}, fmt.Errorf("tree digest %s: %w", dir, err)
+	}
+	sort.Slice(entries, func(i, j int) bool {
+		return entries[i].relPath < entries[j].relPath
+	})
+	sort.Strings(subdirs)
+	h := sha256.New()
+	for _, sd := range subdirs {
+		fmt.Fprintf(h, "d\x00%s\n", sd)
+	}
+	var totalSize int64
+	for _, fe := range entries {
+		// Hash both the target path and the resolved content, so both
+		// retargeting and content changes through the symlink are detected.
+		if fe.info.Mode().Type() == fs.ModeSymlink {
+			target, lerr := hfs.OS.Readlink(ctx, filepath.Join(root, fe.path))
+			if lerr != nil {
+				if errors.Is(lerr, fs.ErrNotExist) {
+					// Member vanished between the walk and this read; skip it
+					// (see the regular-file branch below).
+					continue
+				}
+				return digest.Digest{}, fmt.Errorf("tree digest %s: readlink %s: %w", dir, fe.path, lerr)
+			}
+			fullpath := filepath.Join(root, fe.path)
+			resolved, everr := filepath.EvalSymlinks(fullpath)
+			if everr != nil {
+				// Dangling symlink: just hash the target path.
+				fmt.Fprintf(h, "l\x00%s\x00%s\n", fe.relPath, target)
+				continue
+			}
+			// The locality boundary is the digested directory, not the
+			// workspace root: its tree digest must depend only on what lives
+			// inside it. dp is relative to dir (the locality test); rp is
+			// relative to root (the disk reads below).
+			rp, rerr := filepath.Rel(root, resolved)
+			dp, derr := filepath.Rel(filepath.Join(root, dir), resolved)
+			if rerr != nil || derr != nil || !filepath.IsLocal(dp) {
+				// Resolves outside the digested directory: hash the target
+				// path only, never read external content or recurse into an
+				// external/ancestor directory. A target also inside this tree
+				// is reflected via its own walk entry.
+				fmt.Fprintf(h, "l\x00%s\x00%s\n", fe.relPath, target)
+				continue
+			}
+			// A symlink to a directory must not be followed: dirTreeDigest
+			// would recurse on a link to an ancestor/itself and overflow the
+			// stack. Its in-tree files are already hashed by the walk; hash
+			// the resolved path so a retarget is still detected.
+			if rfi, lerr := hfs.OS.Lstat(ctx, makeFullpath(root, rp)); lerr == nil && rfi.IsDir() {
+				fmt.Fprintf(h, "d\x00%s\x00%s\x00%s\n", fe.relPath, target, rp)
+				continue
+			}
+			fd, _, ferr := hfs.digestForTree(ctx, root, rp, reuseCache)
+			if ferr != nil {
+				fmt.Fprintf(h, "l\x00%s\x00%s\n", fe.relPath, target)
+				continue
+			}
+			fmt.Fprintf(h, "l\x00%s\x00%s\x00%s\n", fe.relPath, target, fd.Hash)
+			totalSize += fd.SizeBytes
+			continue
+		}
+		fd, fmode, ferr := hfs.digestForTree(ctx, root, fe.path, reuseCache)
+		if ferr != nil {
+			if errors.Is(ferr, fs.ErrNotExist) {
+				// Member renamed/deleted on disk after hashfs cached this
+				// directory's listing (updateDir adds names but never prunes
+				// vanished ones). Skip it rather than failing the whole digest.
+				continue
+			}
+			return digest.Digest{}, fmt.Errorf("tree digest %s: %w", dir, ferr)
+		}
+		// Fold in the disk-fresh exec bits: an exec-bit chmod bumps ctime not
+		// mtime, so the cached content digest stays valid but the mode change
+		// would otherwise be missed.
+		fmt.Fprintf(h, "f\x00%s\x00%s\x00%o\n", fe.relPath, fd.Hash, fmode&0111)
+		totalSize += fd.SizeBytes
+	}
+	sum := h.Sum(nil)
+	return digest.Digest{
+		Hash:      hex.EncodeToString(sum),
+		SizeBytes: totalSize,
+	}, nil
+}
+
 // UpdateEntry is an entry for Update.
 type UpdateEntry struct {
 	Name string
@@ -1268,7 +1652,10 @@ func newEntryFromUpdate(ent UpdateEntry) *entry {
 		e.target = ent.Entry.Target
 	default: // directory
 		e.mode |= fs.ModeDir
-		e.local = true
+		// Respect IsLocal like the regular-file case: a remote dir output
+		// (output_local=false) lives only in CAS and must reload as
+		// build-without-bytes, not as a missing output-needed file.
+		e.local = ent.IsLocal
 		e.directory = &directory{}
 	}
 	return e
@@ -1296,6 +1683,8 @@ func (hfs *HashFS) Update(ctx context.Context, workspaceRoot string, entries []U
 	if hfs.opt.CartFS != nil {
 		hfs.cartfsRegister(ctx, workspaceRoot, entries)
 	}
+
+	committed := make([]string, 0, len(entries))
 	for _, ent := range entries {
 		clog.Infof(ctx, "update %v", ent)
 		fname := filepath.ToSlash(filepath.Join(workspaceRoot, ent.Name))
@@ -1312,7 +1701,12 @@ func (hfs *HashFS) Update(ctx context.Context, workspaceRoot string, entries []U
 		if err := hfs.updateMtimeIfNeeded(ctx, fname, e, ent); err != nil {
 			return err
 		}
+		committed = append(committed, fname)
 	}
+	// A committed output can add a file under a cached directory input; drop
+	// the stale expansions. Batched over all committed paths so a many-output
+	// action does not rescan the cache per file.
+	hfs.invalidateDirInputCache(committed...)
 	return nil
 }
 
@@ -1607,12 +2001,67 @@ func (hfs *HashFS) NeedFlush(ctx context.Context, workspaceRoot, fname string) b
 	return hfs.opt.OutputLocal(ctx, makeFullpath(workspaceRoot, fname))
 }
 
+// expandFlushDirs expands each directory entry in files into the directory plus
+// all its descendants, so flushing a directory materializes its whole tree to
+// disk (flushDir alone only creates the directory node).
+func (hfs *HashFS) expandFlushDirs(ctx context.Context, workspaceRoot string, files []string) []string {
+	var expanded []string
+	// Dedup: a duplicate path would block the Flush loop on an already-drained
+	// e.lready channel (and can trigger a redundant second flush).
+	seen := make(map[string]bool)
+	add := func(p string) {
+		if seen[p] {
+			return
+		}
+		seen[p] = true
+		expanded = append(expanded, p)
+	}
+	// Walk the in-memory hashfs tree, not fs.WalkDir over FileSystem: the
+	// directory being flushed may not exist on local disk yet, so WalkDir's
+	// initial stat would fail to recognize it and never descend.
+	var walk func(rel string)
+	walk = func(rel string) {
+		if seen[rel] {
+			// Guards against unbounded recursion if the in-memory tree ever
+			// presents a cycle, and skips redundant re-walks.
+			return
+		}
+		add(rel)
+		dents, err := hfs.ReadDir(ctx, workspaceRoot, rel)
+		if err != nil {
+			clog.Warningf(ctx, "expand flush dir %s: %v", rel, err)
+			return
+		}
+		for _, de := range dents {
+			child := filepath.ToSlash(filepath.Join(rel, de.Name()))
+			if de.IsDir() {
+				walk(child)
+			} else {
+				add(child)
+			}
+		}
+	}
+	for _, file := range files {
+		fname := makeFullpath(workspaceRoot, file)
+		e, _, _, ok := hfs.directory.lookup(ctx, fname)
+		if !ok || !e.isDirectory() {
+			add(file)
+			continue
+		}
+		walk(file)
+	}
+	// Returning expanded (not files) also dedups a caller's duplicate paths
+	// when no directory was expanded.
+	return expanded
+}
+
 // Flush flushes cached information for files under workspaceRoot to local disk.
 func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []string) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	ctx, span := trace.NewSpan(ctx, "flush")
 	defer span.Close(nil)
+	files = hfs.expandFlushDirs(ctx, workspaceRoot, files)
 	eg, ctx := errgroup.WithContext(ctx)
 	for _, file := range files {
 		fname := makeFullpath(workspaceRoot, file)
@@ -1694,6 +2143,10 @@ func (hfs *HashFS) Refresh(ctx context.Context) error {
 	// reset loaded as it reset entry data.
 	hfs.loaded.Store(false)
 	hfs.directory = &directory{isRoot: true}
+	// The tree is rebuilt from state, so any memoized directory-input
+	// expansion is detached from it; drop the cache and its gate.
+	hfs.dirInputCache.Clear()
+	hfs.dirInputCached.Store(false)
 	err := hfs.SetState(ctx, state)
 	werr := hfs.WaitReady(ctx)
 	if err != nil {

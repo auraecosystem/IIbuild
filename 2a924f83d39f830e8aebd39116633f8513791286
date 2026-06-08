@@ -93,6 +93,30 @@
       },
       "revId": "2a924f83d39f830e8aebd39116633f8513791286",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5f356060_299f63f3",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 940,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-08T05:22:37Z",
+      "side": 1,
+      "message": "- You can also remove other logs around hfs.OS.Lstat and hfs.Stat.\n- Let\u0027s remove meaningless t0, t1 from other files, too.",
+      "parentUuid": "efb2aa8e_f1a50390",
+      "range": {
+        "startLine": 940,
+        "startChar": 20,
+        "endLine": 940,
+        "endChar": 25
+      },
+      "revId": "2a924f83d39f830e8aebd39116633f8513791286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

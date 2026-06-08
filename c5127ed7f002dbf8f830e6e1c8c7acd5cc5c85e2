@@ -22,6 +22,30 @@
       },
       "revId": "c5127ed7f002dbf8f830e6e1c8c7acd5cc5c85e2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9c45238f_1a2dcfa9",
+        "filename": "siso/reapi/cache.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-08T03:23:47Z",
+      "side": 1,
+      "message": "hmm, in case it is used concurrently? but we don\u0027t use it concurrently, so ok to drop mutex.",
+      "parentUuid": "1048dd41_9787d698",
+      "range": {
+        "startLine": 102,
+        "startChar": 0,
+        "endLine": 103,
+        "endChar": 20
+      },
+      "revId": "c5127ed7f002dbf8f830e6e1c8c7acd5cc5c85e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

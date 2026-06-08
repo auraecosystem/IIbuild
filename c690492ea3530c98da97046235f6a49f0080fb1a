@@ -34,6 +34,24 @@
       "parentUuid": "bdbade75_3fb2e583",
       "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f74e9656_42a69f31",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-08T01:14:30Z",
+      "side": 1,
+      "message": "I feel it is worse solution if current slowness is RBE throttling. it would make more RBE api server slower at the peak time until we fix RBE side...",
+      "parentUuid": "d9e5128a_d72e2f8e",
+      "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

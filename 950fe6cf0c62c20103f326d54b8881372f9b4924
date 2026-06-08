@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e22edb09_d103e2a9",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1175,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-06-08T03:17:53Z",
+      "side": 1,
+      "message": "Done, but don\u0027t introduce logs for computeOutputEntries as the function doesn\u0027t do any wait operation (I/O, mutex, channel etc).",
+      "parentUuid": "33453fdf_086899d6",
+      "range": {
+        "startLine": 1169,
+        "startChar": 0,
+        "endLine": 1175,
+        "endChar": 143
+      },
+      "revId": "950fe6cf0c62c20103f326d54b8881372f9b4924",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "94b794ce_13f83139",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-06-05T08:59:24Z",
       "side": 1,
       "message": "t2, t3, t4 are redantent? They can be just a `s` indicates \"start\", or just `t0` or `t`.",
+      "range": {
+        "startLine": 1191,
+        "startChar": 1,
+        "endLine": 1191,
+        "endChar": 3
+      },
+      "revId": "950fe6cf0c62c20103f326d54b8881372f9b4924",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "332ba3d2_4bd5a03b",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1191,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-06-08T03:17:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "94b794ce_13f83139",
       "range": {
         "startLine": 1191,
         "startChar": 1,

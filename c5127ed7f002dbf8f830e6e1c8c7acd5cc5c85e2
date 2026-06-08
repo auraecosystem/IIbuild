@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1048dd41_9787d698",
+        "filename": "siso/reapi/cache.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-08T02:43:32Z",
+      "side": 1,
+      "message": "Mhm, why do we need the mutex here now?",
+      "range": {
+        "startLine": 102,
+        "startChar": 0,
+        "endLine": 103,
+        "endChar": 20
+      },
+      "revId": "c5127ed7f002dbf8f830e6e1c8c7acd5cc5c85e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

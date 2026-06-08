@@ -48,6 +48,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "63d213f6_721be1f5",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1701,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-08T02:15:17Z",
+      "side": 1,
+      "message": "Got it, I misunderstood, I thought this is a blocking for download.",
+      "parentUuid": "f52dccfa_aeaedb9e",
+      "range": {
+        "startLine": 1701,
+        "startChar": 6,
+        "endLine": 1701,
+        "endChar": 20
+      },
+      "revId": "4b8939115c4e11e7ca034ef93a8db61f2ce50860",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "828791e3_63405640",

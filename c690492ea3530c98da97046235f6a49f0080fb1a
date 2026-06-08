@@ -52,6 +52,24 @@
       "parentUuid": "d9e5128a_d72e2f8e",
       "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a932bdbb_f3a208c2",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-06-08T13:51:25Z",
+      "side": 1,
+      "message": "When I was seeing this, racing meant that we had *LOTS* of local actions in progress, and the load average on the machine was over 500.  I believe that much of the slowness was due to the local actions, but I didn\u0027t dig into it much at the time.",
+      "parentUuid": "f74e9656_42a69f31",
+      "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

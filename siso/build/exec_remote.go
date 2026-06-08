@@ -45,6 +45,7 @@ func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *St
 	phase := stepRemoteRun
 	var reExecDur time.Duration
 	return retry.Do(ctx, func() error {
+		waitTime := time.Now()
 		step.setPhase(phase.wait())
 		err := b.remoteSema.Do(ctx, step.weight, func(ctx context.Context) error {
 			step.setPhase(phase)
@@ -53,6 +54,7 @@ func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *St
 				b.progressStepRetry(step)
 			}
 			reExecStarted := time.Now()
+			step.metrics.RunWaitTime = IntervalMetric(reExecStarted.Sub(waitTime))
 			b.actionStartedTime(step, reExecStarted)
 			clog.Infof(ctx, "step state: remote exec [%s]", phase)
 			phase = stepRetryRun

@@ -45,8 +45,34 @@ type Executor struct {
 	fuse *fuseBackend
 }
 
-// New creates a new Executor.
+// New creates a new Executor that uses nsjail for sandboxing on Linux.
+// baseDir is a directory used to store temporary files required during execution, such as
+// sandbox directories.
+// cas is the ContentAddressableStorage to use for fetching and uploading blobs.
 func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStrategy, allowHostFS bool, traceInputs bool) (*Executor, error) {
+	return newExecutor(baseDir, cas, sb, allowHostFS, traceInputs, true)
+}
+
+// NewUnsandboxed creates a new Executor that runs commands directly on
+// the host without nsjail sandboxing. The action's command is invoked
+// in the materialized sandbox directory using os/exec, with no
+// process-level isolation, namespace separation, or filesystem
+// containment beyond the sandbox dir itself.
+//
+// This is intended only for test environments where nsjail is not
+// available (for example CI runners that cannot install nsjail) and
+// where the actions are trusted (typically driven by a test fixture,
+// not arbitrary user input). Actions must not require a container
+// image, as unsandboxed mode skips the image repository. Host
+// filesystem access is inherently allowed.
+//
+// Production code should use New, which keeps the nsjail requirement
+// on Linux.
+func NewUnsandboxed(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStrategy) (*Executor, error) {
+	return newExecutor(baseDir, cas, sb, true, false, false)
+}
+
+func newExecutor(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStrategy, allowHostFS bool, traceInputs bool, requireNsjail bool) (*Executor, error) {
 	if baseDir == "" {
 		return nil, fmt.Errorf("baseDir must be set")
 	}
@@ -61,10 +87,16 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		return nil, fmt.Errorf("failed to create directory %q: %w", baseDir, err)
 	}
 
-	// Create the image repository.
-	images, err := NewImageRepository(filepath.Join(baseDir, "images"))
-	if err != nil {
-		return nil, fmt.Errorf("failed to create image repository: %w", err)
+	// Create the image repository. Only nsjail-mode actions can
+	// use container images, so when requireNsjail is false the
+	// image repo is unnecessary and we skip it (avoids the docker
+	// PATH lookup so tests can run on machines without docker).
+	var images *ImageRepository
+	if requireNsjail {
+		images, err = NewImageRepository(filepath.Join(baseDir, "images"))
+		if err != nil {
+			return nil, fmt.Errorf("failed to create image repository: %w", err)
+		}
 	}
 
 	// Remove any existing sandboxes that might have been left over from a previous run.
@@ -99,9 +131,12 @@ func New(baseDir string, cas *blobstore.ContentAddressableStorage, sb SandboxStr
 		}
 	}
 
-	// Try to find nsjail in the PATH.
+	// Try to find nsjail in the PATH on Linux. macOS and Windows
+	// always run unsandboxed (Execute handles this path). When
+	// requireNsjail is false (NewUnsandboxed), skip the lookup
+	// entirely so tests can run on Linux without nsjail installed.
 	nsjailPath := ""
-	if runtime.GOOS == "linux" {
+	if runtime.GOOS == "linux" && requireNsjail {
 		nsjailPath, err = exec.LookPath("nsjail")
 		if err != nil {
 			return nil, fmt.Errorf("🚨 required tool 'nsjail' not found in PATH")
@@ -373,7 +408,13 @@ func deleteSandbox(dir string) {
 	// scratch space for overlayfs. It will usually be empty or only contain very few
 	// directories or marker files without any permission bits set. We need to reset them so
 	// that os.RemoveAll() below can successfully delete this dir.
+	// Note: in unsandboxed mode there is no overlay, so the "work" subdir does
+	// not exist. WalkDir then invokes the callback once with d=nil and an error
+	// for the missing root; check both before dereferencing d.
 	_ = filepath.WalkDir(filepath.Join(dir, "work"), func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d == nil {
+			return nil
+		}
 		if d.IsDir() {
 			_ = os.Chmod(path, 0700)
 		}
@@ -389,6 +430,9 @@ func deleteSandbox(dir string) {
 	// If that didn't work, the action probably created a directory with restrictive
 	// permissions, so we need to walk through all directories and make them writable.
 	_ = filepath.WalkDir(dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || d == nil {
+			return nil
+		}
 		if d.IsDir() {
 			fi, err := d.Info()
 			if err != nil {

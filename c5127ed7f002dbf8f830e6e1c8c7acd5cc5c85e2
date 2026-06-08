@@ -46,6 +46,30 @@
       },
       "revId": "c5127ed7f002dbf8f830e6e1c8c7acd5cc5c85e2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f89b12f_77e4fdd1",
+        "filename": "siso/reapi/cache.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-08T04:05:41Z",
+      "side": 1,
+      "message": "Thanks, looks good!",
+      "parentUuid": "9c45238f_1a2dcfa9",
+      "range": {
+        "startLine": 102,
+        "startChar": 0,
+        "endLine": 103,
+        "endChar": 20
+      },
+      "revId": "c5127ed7f002dbf8f830e6e1c8c7acd5cc5c85e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

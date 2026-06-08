@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "859d18e1_504495e3",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 931,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-06-08T04:45:34Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7596c705_2484979b",
+      "range": {
+        "startLine": 931,
+        "startChar": 1,
+        "endLine": 931,
+        "endChar": 3
+      },
+      "revId": "2a924f83d39f830e8aebd39116633f8513791286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cd2713de_7502500d",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-06-08T03:34:17Z",
       "side": 1,
       "message": "nit: same here. You can add it in Lstat for slow operations in general.",
+      "range": {
+        "startLine": 940,
+        "startChar": 20,
+        "endLine": 940,
+        "endChar": 25
+      },
+      "revId": "2a924f83d39f830e8aebd39116633f8513791286",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "efb2aa8e_f1a50390",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 940,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-06-08T04:45:34Z",
+      "side": 1,
+      "message": "Ah, there is already slow log in Lstat, I changed the threshold there.",
+      "parentUuid": "cd2713de_7502500d",
       "range": {
         "startLine": 940,
         "startChar": 20,

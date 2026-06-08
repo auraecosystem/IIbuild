@@ -9,6 +9,7 @@ import (
 	"context"
 	"fmt"
 	"io"
+	"sync"
 
 	bpb "google.golang.org/genproto/googleapis/bytestream"
 
@@ -90,15 +91,21 @@ func (c CacheStore) Source(_ context.Context, d digest.Digest, fname string) dig
 
 type digestSourceReader struct {
 	r      io.ReadCloser
-	n      int
 	size   int64
 	c      *Client
 	cancel context.CancelFunc
+	mu     sync.Mutex
+	n      int
 }
 
 func (r *digestSourceReader) Read(buf []byte) (int, error) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
 	n, err := r.r.Read(buf)
 	r.n += n
+	if err == io.EOF && int64(r.n) != r.size {
+		err = io.ErrUnexpectedEOF
+	}
 	return n, err
 }
 

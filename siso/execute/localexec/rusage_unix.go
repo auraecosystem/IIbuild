@@ -16,8 +16,21 @@ import (
 	epb "go.chromium.org/build/siso/execute/proto"
 )
 
-func rusage(cmd *exec.Cmd) *epb.Rusage {
-	if u, ok := cmd.ProcessState.SysUsage().(*syscall.Rusage); ok {
+type rusageTracker struct {
+	cmd *exec.Cmd
+}
+
+func newRusageTracker(cmd *exec.Cmd) *rusageTracker {
+	return &rusageTracker{cmd: cmd}
+}
+
+func (t *rusageTracker) Close() {}
+
+func (t *rusageTracker) Rusage() *epb.Rusage {
+	if t.cmd.ProcessState == nil {
+		return nil
+	}
+	if u, ok := t.cmd.ProcessState.SysUsage().(*syscall.Rusage); ok {
 		return &epb.Rusage{
 			MaxRss:  u.Maxrss,
 			Majflt:  u.Majflt,

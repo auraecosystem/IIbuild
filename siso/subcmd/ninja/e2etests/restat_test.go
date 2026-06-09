@@ -10,6 +10,7 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+	"time"
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/ninjabuild"
@@ -223,6 +224,8 @@ func TestBuild_Restat_RestatContent(t *testing.T) {
 
 	func() {
 		t.Logf("third build, update base/foo.in")
+		// ensure foo.in's mtime is newer than foo.out's updated time.
+		time.Sleep(50 * time.Millisecond)
 		modifyFile(t, dir, "base/foo.in", func(buf []byte) []byte {
 			return append(buf, []byte(" modified")...)
 		})

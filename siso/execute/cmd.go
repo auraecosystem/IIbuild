@@ -260,6 +260,12 @@ type Cmd struct {
 	// mtime before execution, so an unchanged tree can keep its old mtime.
 	preOutputDirs map[string]preOutputDir
 
+	// dirRestatVerdicts records RestatDirMtime's per-directory-output decision
+	// so computeOutputEntries records the change signal from that content-exact
+	// verdict, the same way a file output's mtime is recorded, rather than
+	// re-reading the on-disk mtime.
+	dirRestatVerdicts map[string]dirRestatVerdict
+
 	stdoutBuffer, stderrBuffer *bytes.Buffer
 
 	actionDigest digest.Digest
@@ -295,6 +301,7 @@ func (c *Cmd) Clone() *Cmd {
 	// Reset mutable state so the clone is independent.
 	clone.preOutputEntries = nil
 	clone.preOutputDirs = nil
+	clone.dirRestatVerdicts = nil
 	clone.stdoutBuffer = nil
 	clone.stderrBuffer = nil
 	clone.actionDigest = digest.Digest{}
@@ -1101,6 +1108,14 @@ type preOutputDir struct {
 	mtime  time.Time
 }
 
+// dirRestatVerdict is RestatDirMtime's decision for a directory output: whether
+// its content changed, and the mtime to record (the pre-exec mtime when
+// unchanged, the build's now when changed).
+type dirRestatVerdict struct {
+	changed bool
+	mtime   time.Time
+}
+
 // RestatDirMtime reports whether directory output dir is unchanged since
 // before execution (tree digest matches) and, if so, returns its pre-exec
 // mtime. ok is false when restat does not apply or the directory changed.
@@ -1126,23 +1141,20 @@ func (c *Cmd) RestatDirMtime(ctx context.Context, dir string) (time.Time, bool) 
 	return pre.mtime, true
 }
 
-// restoreDirMtime sets dir and its whole subtree to mtime. Best-effort.
-func (c *Cmd) restoreDirMtime(dir string, mtime time.Time) {
+// restoreDirMtime sets dir and its whole subtree to mtime. Best-effort: the
+// recorded entry carries the verdict (see computeOutputEntries), so a failure
+// only risks an unnecessary rebuild, not a stale one.
+func (c *Cmd) restoreDirMtime(ctx context.Context, dir string, mtime time.Time) {
 	root := filepath.Join(c.WorkspaceRoot, dir)
 	_ = filepath.Walk(root, func(p string, _ fs.FileInfo, err error) error {
 		if err != nil {
 			return nil
 		}
-		_ = os.Chtimes(p, mtime, mtime)
+		if cerr := os.Chtimes(p, mtime, mtime); cerr != nil {
+			clog.Warningf(ctx, "restore dir mtime %s: %v", p, cerr)
+		}
 		return nil
 	})
-}
-
-// advanceDirMtime sets dir's own mtime to mtime so the output comparison sees
-// a changed directory and downstream rebuilds. Best-effort.
-func (c *Cmd) advanceDirMtime(dir string, mtime time.Time) {
-	root := filepath.Join(c.WorkspaceRoot, dir)
-	_ = os.Chtimes(root, mtime, mtime)
 }
 
 // expandDirOutputs flattens each directory output in the action result in
@@ -1332,7 +1344,15 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 		}
 		ent.UpdatedTime = updatedTime
 		pent := pre[ent.Name]
+		verdict, hasVerdict := c.dirRestatVerdicts[ent.Name]
 		switch {
+		case ent.IsLocal && ent.Mode.IsDir() && hasVerdict:
+			// Directory output under restat: record RestatDirMtime's
+			// content-exact verdict, the same way a file output's mtime is
+			// recorded, rather than re-reading the on-disk mtime.
+			ent.IsChanged = verdict.changed
+			ent.ModTime = verdict.mtime
+
 		case c.Restat && ent.IsLocal:
 			ent.IsChanged = !pent.ModTime.Equal(ent.ModTime)
 
@@ -1421,19 +1441,26 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 			return fmt.Errorf("failed to update hashfs from local[additional]: %w", err)
 		}
 	}
-	// restat: carry each directory output's content verdict in its mtime so
-	// the mtime-based comparison below reacts correctly: restore the previous
-	// mtime when unchanged (downstream skipped), advance it to now when
-	// changed. Done before retrieveLocalOutputEntries reads the mtime.
+	// restat: record each directory output's content verdict (RestatDirMtime is
+	// content-exact). computeOutputEntries marks the recorded dir entry from the
+	// verdict exactly like a file output, and updateMtimeIfNeeded stamps the
+	// directory's own disk mtime to match. For an unchanged tree, restoreDirMtime
+	// also resets the members' mtimes so the directory's effective mtime stays
+	// old (members have no file-output equivalent).
 	for _, dir := range c.OutputDirs {
 		if _, ok := c.preOutputDirs[dir]; !ok {
 			continue // restat not applicable (no pre-exec baseline)
 		}
-		if preMtime, unchanged := c.RestatDirMtime(ctx, dir); unchanged {
-			c.restoreDirMtime(dir, preMtime)
-		} else {
-			c.advanceDirMtime(dir, now)
+		preMtime, unchanged := c.RestatDirMtime(ctx, dir)
+		verdict := dirRestatVerdict{changed: !unchanged, mtime: now}
+		if unchanged {
+			verdict.mtime = preMtime
+			c.restoreDirMtime(ctx, dir, preMtime)
 		}
+		if c.dirRestatVerdicts == nil {
+			c.dirRestatVerdicts = make(map[string]dirRestatVerdict)
+		}
+		c.dirRestatVerdicts[dir] = verdict
 	}
 	var outs []string
 	for out := range c.outfiles {

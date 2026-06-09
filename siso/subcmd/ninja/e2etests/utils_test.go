@@ -242,6 +242,18 @@ func touchFile(t *testing.T, dir, name string) {
 	}
 }
 
+// readFileEq asserts the file at path has exactly the given content.
+func readFileEq(t *testing.T, path, want string) {
+	t.Helper()
+	got, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read %s: %v", path, err)
+	}
+	if string(got) != want {
+		t.Errorf("%s content = %q; want %q", path, got, want)
+	}
+}
+
 type syncBuffer struct {
 	mu  sync.Mutex
 	buf bytes.Buffer

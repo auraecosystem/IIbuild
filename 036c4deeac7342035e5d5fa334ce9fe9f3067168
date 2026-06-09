@@ -16,6 +16,24 @@
       "message": "better to use always bytes, or always KiB?",
       "revId": "036c4deeac7342035e5d5fa334ce9fe9f3067168",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4fdb19b8_6d39d00c",
+        "filename": "siso/execute/localexec/rusage_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-09T07:17:52Z",
+      "side": 1,
+      "message": "I tend to agree with the comment.\n- Is this any careful rollout to Soong? There is code in `siso/toolsupport/soongutil/frontend.go` to convert the MaxRSS on Mac.\n- I prefer just bytes. Any objection?",
+      "parentUuid": "63b45e48_40509e84",
+      "revId": "036c4deeac7342035e5d5fa334ce9fe9f3067168",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

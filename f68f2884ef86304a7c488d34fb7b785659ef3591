@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7c5d8c4c_a17808e1",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1585,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-09T04:06:41Z",
+      "side": 1,
+      "message": "nit: `visitedDirs[pathname] \u003d struct{}{}` here.",
+      "revId": "f68f2884ef86304a7c488d34fb7b785659ef3591",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

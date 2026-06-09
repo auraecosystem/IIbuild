@@ -150,6 +150,8 @@ github.com/mitchellh/copystructure v1.2.0 h1:vpKXTN4ewci03Vljg/q9QvCGUDttBOGBIa1
 github.com/mitchellh/copystructure v1.2.0/go.mod h1:qLl+cE2AmVv+CoeAwDPye/v+N2HKCj9FbZEVFJRxO9s=
 github.com/mitchellh/reflectwalk v1.0.2 h1:G2LzWKi524PWgd3mLHV8Y5k7s6XUvT0Gef6zxSIeXaQ=
 github.com/mitchellh/reflectwalk v1.0.2/go.mod h1:mSTlrgnPZtwu0c4WaC2kGObEpuNDbx0jmZXqmk4esnw=
+github.com/moby/sys/mountinfo v0.7.2 h1:1shs6aH5s4o5H2zQLn796ADW1wMrIwHsyJ2v9KouLrg=
+github.com/moby/sys/mountinfo v0.7.2/go.mod h1:1YOa8w8Ih7uW0wALDUgT1dTTSBrZ+HiBLGws92L2RU4=
 github.com/modern-go/concurrent v0.0.0-20180228061459-e0a39a4cb421/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
 github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd h1:TRLaZ9cD/w8PVh93nsPXa1VrQ6jlwL5oN8l14QlcNfg=
 github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd/go.mod h1:6dJC0mAP4ikYIbvyc7fijjWJddQyLn8Ig3JB5CqoB9Q=
@@ -227,10 +229,8 @@ github.com/tklauser/numcpus v0.11.0 h1:nSTwhKH5e1dMNsCdVBukSZrURJRoHbSEQjdEbY+9R
 github.com/tklauser/numcpus v0.11.0/go.mod h1:z+LwcLq54uWZTX0u/bGobaV34u6V7KNlTZejzM6/3MQ=
 github.com/yusufpapurcu/wmi v1.2.4 h1:zFUKzehAFReQwLys1b/iSMl+JQGSCSjtVqQn9bBrPo0=
 github.com/yusufpapurcu/wmi v1.2.4/go.mod h1:SBZ9tNy3G9/m5Oi98Zks0QjeHVDvuK0qfxQmPyzfmi0=
-go.chromium.org/build/kajiya v0.0.0-20260525075854-5ac828095bad h1:yymzw5kZrGcMLoWQyw3LZIBuwIDKIa7kAhY4cqNDoXQ=
-go.chromium.org/build/kajiya v0.0.0-20260525075854-5ac828095bad/go.mod h1:33zhuNC3HOnvFnPFJ3uR7gGiNxqen7NdsRmMxv60L2Y=
-go.chromium.org/build/remote-apis v0.0.0-20260525075854-5ac828095bad h1:SwAQBbw/wy3WqBU5sr0JN6t9cGJv967hJX+gjquNBB4=
-go.chromium.org/build/remote-apis v0.0.0-20260525075854-5ac828095bad/go.mod h1:n+j5hrijpYFFJvRD3Z+DlKZ3xM62WtZ2QprzfdGi5h4=
+go.chromium.org/build/remote-apis v0.0.0-20260604082012-633997ad07f1 h1:kDdmU9ESklUogq7tQl8ymt9UPwERLTW8LWs6dbxYBWI=
+go.chromium.org/build/remote-apis v0.0.0-20260604082012-633997ad07f1/go.mod h1:n+j5hrijpYFFJvRD3Z+DlKZ3xM62WtZ2QprzfdGi5h4=
 go.opencensus.io v0.24.0 h1:y73uSU6J157QMP2kn2r30vwW1A2W2WFwSCGnAVxeaD0=
 go.opencensus.io v0.24.0/go.mod h1:vNK8G9p7aAivkbmorf4v+7Hgx+Zs0yY+0fOtgBfjQKo=
 go.opentelemetry.io/auto/sdk v1.2.1 h1:jXsnJ4Lmnqd11kwkBV2LgLoFMZKizbCi5fNZ/ipaZ64=

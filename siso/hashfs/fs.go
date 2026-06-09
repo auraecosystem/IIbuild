@@ -8,7 +8,9 @@ package hashfs
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/base64"
+	"encoding/hex"
 	"errors"
 	"fmt"
 	"io"
@@ -1611,6 +1613,225 @@ func (hfs *HashFS) buildMerkletreeEntries(ctx context.Context, root string, inpu
 		entries = append(entries, me)
 	}
 	return entries, nil
+}
+
+// digestFromDiskContentReads counts regular-file content reads done by
+// DigestFromDisk and digestForTree; it backs the tests that verify cached
+// digests are not redundantly re-read.
+var digestFromDiskContentReads atomic.Int64
+
+// DigestFromDisk computes the content digest of a path, reading a regular file
+// fresh from disk and returning a whole-tree digest for a directory (reusing
+// each member's cached digest when size and mtime are unchanged; use
+// DirContentDigest when that mtime/size reuse is not acceptable).
+func (hfs *HashFS) DigestFromDisk(ctx context.Context, root, fname string) (digest.Digest, error) {
+	fullname := makeFullpath(root, fname)
+	fi, err := hfs.OS.Lstat(ctx, fullname)
+	if err != nil {
+		return digest.Digest{}, err
+	}
+	if fi.IsDir() {
+		return hfs.dirTreeDigest(ctx, root, fname, true)
+	}
+	if fi.Mode()&fs.ModeSymlink != 0 {
+		target, err := hfs.OS.Readlink(ctx, fullname)
+		if err != nil {
+			return digest.Digest{}, err
+		}
+		d := digest.FromBytes(fname, []byte(target))
+		return d.Digest(), nil
+	}
+	src := hfs.OS.FileSource(fullname, fi.Size())
+	digestFromDiskContentReads.Add(1)
+	data, err := localDigest(ctx, src, fname)
+	if err != nil {
+		return digest.Digest{}, err
+	}
+	d := data.Digest()
+	// Guard on e.err == nil: a lookup through a missing ancestor returns the
+	// shared missingEntry sentinel, and writing onto it would corrupt state
+	// shared across paths.
+	if e, _, _, ok := hfs.directory.lookup(ctx, fullname); ok {
+		e.mu.Lock()
+		if e.err == nil {
+			e.d = d
+		}
+		e.mu.Unlock()
+	}
+	return d, nil
+}
+
+// DirContentDigest computes a directory's tree digest content-exactly, reading
+// every member from disk (no mtime/size reuse), for restat_content.
+func (hfs *HashFS) DirContentDigest(ctx context.Context, root, dir string) (digest.Digest, error) {
+	return hfs.dirTreeDigest(ctx, root, dir, false)
+}
+
+// digestForTree returns fname's content digest and disk-fresh mode for the
+// tree digest. The mode is always disk-fresh so an exec-bit chmod (ctime, not
+// mtime) is reflected. When reuseCache is true the cached digest is reused if
+// mtime and size match disk (restat fast path); when false the content is
+// always read (content-exact, for restat_content). A read updates the cache.
+func (hfs *HashFS) digestForTree(ctx context.Context, root, fname string, reuseCache bool) (digest.Digest, fs.FileMode, error) {
+	fullname := makeFullpath(root, fname)
+	fi, err := hfs.OS.Lstat(ctx, fullname)
+	if err != nil {
+		return digest.Digest{}, 0, err
+	}
+	mode := fi.Mode()
+	if reuseCache {
+		if e, _, _, ok := hfs.directory.lookup(ctx, fullname); ok {
+			e.mu.RLock()
+			cached, emtime, esize, eerr := e.d, e.mtime, e.size, e.err
+			e.mu.RUnlock()
+			if eerr == nil && !cached.IsZero() && esize == fi.Size() && emtime.Equal(fi.ModTime()) {
+				return cached, mode, nil
+			}
+		}
+	}
+	src := hfs.OS.FileSource(fullname, fi.Size())
+	digestFromDiskContentReads.Add(1)
+	data, err := localDigest(ctx, src, fname)
+	if err != nil {
+		return digest.Digest{}, 0, err
+	}
+	d := data.Digest()
+	if e, _, _, ok := hfs.directory.lookup(ctx, fullname); ok {
+		e.mu.Lock()
+		if e.err == nil {
+			e.d = d
+		}
+		e.mu.Unlock()
+	}
+	return d, mode, nil
+}
+
+// dirTreeDigest computes a deterministic digest for a directory by combining
+// each member's path, content digest, and mode, so it is independent of mtimes.
+// reuseCache is forwarded to digestForTree (false is content-exact).
+func (hfs *HashFS) dirTreeDigest(ctx context.Context, root, dir string, reuseCache bool) (digest.Digest, error) {
+	fsys := hfs.FileSystem(ctx, root)
+	// Sort by path explicitly: fs.WalkDir's lexical-order guarantee does not
+	// hold here because FileSystem.ReadDir does not return sorted entries.
+	type fileEntry struct {
+		relPath string
+		path    string
+		info    fs.FileInfo
+	}
+	var entries []fileEntry
+	// Hash subdirectory paths too, so a structural change (an empty subdir
+	// added/removed/renamed) is reflected in the digest. Only paths, not
+	// mtimes (a directory's mtime bumps on any child change).
+	var subdirs []string
+	dirPrefix := dir + "/"
+	err := fs.WalkDir(fsys, dir, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		if d.IsDir() {
+			if path != dir {
+				subdirs = append(subdirs, strings.TrimPrefix(path, dirPrefix))
+			}
+			return nil
+		}
+		info, ierr := d.Info()
+		if ierr != nil {
+			return ierr
+		}
+		if !info.Mode().IsRegular() && info.Mode().Type() != fs.ModeSymlink {
+			return nil
+		}
+		entries = append(entries, fileEntry{
+			relPath: strings.TrimPrefix(path, dirPrefix),
+			path:    path,
+			info:    info,
+		})
+		return nil
+	})
+	if err != nil {
+		return digest.Digest{}, fmt.Errorf("tree digest %s: %w", dir, err)
+	}
+	sort.Slice(entries, func(i, j int) bool {
+		return entries[i].relPath < entries[j].relPath
+	})
+	sort.Strings(subdirs)
+	h := sha256.New()
+	for _, sd := range subdirs {
+		fmt.Fprintf(h, "d\x00%s\n", sd)
+	}
+	var totalSize int64
+	for _, fe := range entries {
+		// Hash both the target path and the resolved content, so both
+		// retargeting and content changes through the symlink are detected.
+		if fe.info.Mode().Type() == fs.ModeSymlink {
+			target, lerr := hfs.OS.Readlink(ctx, filepath.Join(root, fe.path))
+			if lerr != nil {
+				if errors.Is(lerr, fs.ErrNotExist) {
+					// Member vanished between the walk and this read; skip it
+					// (see the regular-file branch below).
+					continue
+				}
+				return digest.Digest{}, fmt.Errorf("tree digest %s: readlink %s: %w", dir, fe.path, lerr)
+			}
+			fullpath := filepath.Join(root, fe.path)
+			resolved, everr := filepath.EvalSymlinks(fullpath)
+			if everr != nil {
+				// Dangling symlink: just hash the target path.
+				fmt.Fprintf(h, "l\x00%s\x00%s\n", fe.relPath, target)
+				continue
+			}
+			// The locality boundary is the digested directory, not the
+			// workspace root: its tree digest must depend only on what lives
+			// inside it. dp is relative to dir (the locality test); rp is
+			// relative to root (the disk reads below).
+			rp, rerr := filepath.Rel(root, resolved)
+			dp, derr := filepath.Rel(filepath.Join(root, dir), resolved)
+			if rerr != nil || derr != nil || !filepath.IsLocal(dp) {
+				// Resolves outside the digested directory: hash the target
+				// path only, never read external content or recurse into an
+				// external/ancestor directory. A target also inside this tree
+				// is reflected via its own walk entry.
+				fmt.Fprintf(h, "l\x00%s\x00%s\n", fe.relPath, target)
+				continue
+			}
+			// A symlink to a directory must not be followed: dirTreeDigest
+			// would recurse on a link to an ancestor/itself and overflow the
+			// stack. Its in-tree files are already hashed by the walk; hash
+			// the resolved path so a retarget is still detected.
+			if rfi, lerr := hfs.OS.Lstat(ctx, makeFullpath(root, rp)); lerr == nil && rfi.IsDir() {
+				fmt.Fprintf(h, "d\x00%s\x00%s\x00%s\n", fe.relPath, target, rp)
+				continue
+			}
+			fd, _, ferr := hfs.digestForTree(ctx, root, rp, reuseCache)
+			if ferr != nil {
+				fmt.Fprintf(h, "l\x00%s\x00%s\n", fe.relPath, target)
+				continue
+			}
+			fmt.Fprintf(h, "l\x00%s\x00%s\x00%s\n", fe.relPath, target, fd.Hash)
+			totalSize += fd.SizeBytes
+			continue
+		}
+		fd, fmode, ferr := hfs.digestForTree(ctx, root, fe.path, reuseCache)
+		if ferr != nil {
+			if errors.Is(ferr, fs.ErrNotExist) {
+				// Member renamed/deleted on disk after hashfs cached this
+				// directory's listing (updateDir adds names but never prunes
+				// vanished ones). Skip it rather than failing the whole digest.
+				continue
+			}
+			return digest.Digest{}, fmt.Errorf("tree digest %s: %w", dir, ferr)
+		}
+		// Fold in the disk-fresh exec bits: an exec-bit chmod bumps ctime not
+		// mtime, so the cached content digest stays valid but the mode change
+		// would otherwise be missed.
+		fmt.Fprintf(h, "f\x00%s\x00%s\x00%o\n", fe.relPath, fd.Hash, fmode&0111)
+		totalSize += fd.SizeBytes
+	}
+	sum := h.Sum(nil)
+	return digest.Digest{
+		Hash:      hex.EncodeToString(sum),
+		SizeBytes: totalSize,
+	}, nil
 }
 
 // UpdateEntry is an entry for Update.

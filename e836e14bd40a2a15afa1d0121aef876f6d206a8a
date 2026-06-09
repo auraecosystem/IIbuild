@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "93e36f61_18940246",
+        "filename": "siso/subcmd/ninja/e2etests/restat_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 228,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-09T01:49:18Z",
+      "side": 1,
+      "message": "this 50ms seems a little bit too magic, and other tests could have hit similar issues in the future too. I noticed that the modifyFile util function actually already tries to sleep and ensure that the mtime is different from the old mtime, but it seems that it fails to handle the time resolution, instead of introducing explicit sleeps here, can we enhance modifyFile to handle this better?",
+      "range": {
+        "startLine": 227,
+        "startChar": 0,
+        "endLine": 228,
+        "endChar": 35
+      },
+      "revId": "e836e14bd40a2a15afa1d0121aef876f6d206a8a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

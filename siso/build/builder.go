@@ -175,8 +175,8 @@ type Builder struct {
 	plan  *plan
 	stats *stats
 
-	// record target's state.
-	targets sync.Map
+	// record target's state, keyed by clean (slash-normalized) target path.
+	targets targetMap
 
 	stepSema *semaphore.Semaphore
 
@@ -1009,10 +1009,14 @@ func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
 	}
 
 	// Remove prefixed working directory path from Outputs.
-	outputs := make([]string, 0, len(s.cmd.Outputs))
+	outputs := make([]string, 0, len(s.cmd.Outputs)+len(s.cmd.OutputDirs))
 	outDir := s.cmd.WorkDir + "/"
 	for _, output := range s.cmd.Outputs {
 		outputs = append(outputs, strings.TrimPrefix(output, outDir))
+	}
+	for _, output := range s.cmd.OutputDirs {
+		// Re-append trailing "/" to match ninja's target name convention.
+		outputs = append(outputs, strings.TrimPrefix(output, outDir)+"/")
 	}
 	ninjautil.WriteNinjaLogEntries(ctx, b.ninjaLogWriter, start, end, s.endTime, outputs, s.cmd.Args)
 }
@@ -1182,7 +1186,9 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			// for deps=gcc,msvc, ninja will record it in
 			// deps log and remove depfile.
 		default:
-			outputs = append(outputs, step.cmd.Depfile)
+			// Clone first: outputs may share cmd.Outputs' backing array
+			// (spare capacity), so a bare append could corrupt it.
+			outputs = append(slices.Clone(outputs), step.cmd.Depfile)
 		}
 	}
 
@@ -1229,7 +1235,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			b.targets.Store(out, targetState{
 				dirtyErr: err,
 			})
-			reqOut := slices.Contains(defOutputs, out)
+			reqOut := isRequiredOutput(out, defOutputs)
 			if reqOut {
 				if experiments.Enabled("ignore-missing-outputs", "") {
 					b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, out)
@@ -1253,12 +1259,76 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			changed: fi.IsChanged(),
 		})
 	}
+	// Process directory outputs. A missing dir output is treated like a
+	// missing file output: hard-fail when declared (required), warn otherwise.
+	dirFsys := b.hashFS.FileSystem(ctx, step.cmd.WorkspaceRoot)
+	var flushedDirs []string
+	for _, dir := range step.cmd.OutputDirs {
+		targetKey := dir
+		fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, dir)
+		if err != nil {
+			b.targets.Store(targetKey, targetState{
+				dirtyErr: err,
+			})
+			if isRequiredOutput(dir, defOutputs) {
+				if experiments.Enabled("ignore-missing-outputs", "") {
+					b.hashFS.AddMissingOutput(ctx, step.cmd.WorkspaceRoot, dir)
+				} else {
+					return fmt.Errorf("missing dir output %s: %w", dir, err)
+				}
+			}
+			clog.Warningf(ctx, "missing dir output %s: %v", dir, err)
+			continue
+		}
+		mtime := fi.ModTime()
+		effectiveMtime, walkErr := dirEffectiveMtime(dirFsys, dir)
+		if walkErr != nil {
+			// Can't fully read the output: hard-fail if required, else warn.
+			if isRequiredOutput(dir, defOutputs) && !experiments.Enabled("ignore-missing-outputs", "") {
+				return fmt.Errorf("walk dir output %s: %w", dir, walkErr)
+			}
+			clog.Warningf(ctx, "walk dir output %s: %v", dir, walkErr)
+		} else if effectiveMtime.After(mtime) {
+			mtime = effectiveMtime
+		}
+		b.targets.Store(targetKey, targetState{
+			mtime:   mtime,
+			changed: fi.IsChanged(),
+		})
+		// Flush only when output_local wants it. A dir output always
+		// "exists" on disk (pre-created by ensureActionOutputDirs), so an
+		// exists-on-disk fallback can't tell a materialized dir from a
+		// placeholder and would always flush, defeating output_local.
+		// Consumers materialize contents on demand instead.
+		local := b.outputLocal != nil && b.outputLocal(ctx, dir)
+		if local {
+			// Trailing slash marks a declared directory target so Flush
+			// materializes its whole tree, not just the directory node.
+			localOutputs = append(localOutputs, dir+"/")
+			flushedDirs = append(flushedDirs, dir)
+		}
+	}
 	if len(localOutputs) > 0 {
 		start := time.Now()
 		err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, localOutputs)
 		step.metrics.MaterializeOutputsTime = IntervalMetric(time.Since(start))
 		if err != nil {
 			return fmt.Errorf("%w: %w", errFlushOutput, err)
+		}
+		// Flushing files into directories bumps their mtimes on disk;
+		// re-stat the flushed dirs so hashfs records the real mtimes and
+		// does not invalidate them on reload.
+		for _, dir := range flushedDirs {
+			statErrs, walkErr := refreshDirStats(dirFsys, dir, func(path string) error {
+				_, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, path)
+				return err
+			})
+			if walkErr != nil {
+				clog.Warningf(ctx, "re-stat dir after flush %s: %v", dir, walkErr)
+			}
+			for _, se := range statErrs {
+				clog.Warningf(ctx, "re-stat dir after flush %s: stat %s: %v", dir, se.path, se.err)
+			}
 		}
 	}
 	return nil
@@ -1316,6 +1386,14 @@ func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "update-deps")
 	defer span.Close(nil)
 	if len(step.cmd.Outputs) == 0 {
+		// The deps log is keyed on a file output (DepsLogKey.Target), and the
+		// depfile flush anchors on one too. A directory-only edge has neither,
+		// so deps/depfile discovered here cannot be recorded and would be
+		// silently dropped, risking missed rebuilds. Fail loudly instead: this
+		// combination is unsupported, not a quietly-degraded mode.
+		if step.cmd.Deps != "" || step.cmd.Depfile != "" {
+			return fmt.Errorf("update deps: %s declares deps=%q depfile=%q but has only directory outputs %v; deps require a file output to key on", step, step.cmd.Deps, step.cmd.Depfile, step.cmd.OutputDirs)
+		}
 		clog.Warningf(ctx, "update deps: no outputs")
 		return nil
 	}

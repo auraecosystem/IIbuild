@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "899072c3_5519f2a1",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-09T05:24:14Z",
+      "side": 1,
+      "message": "nit: Some of the logging may make sense to keep. But will defer Takuto to decide it.",
+      "revId": "6679b3f1bb8c6966d2f78eeec59230062b7d3077",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

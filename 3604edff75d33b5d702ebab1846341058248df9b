@@ -1,0 +1,96 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "77fcbf98_13ee0d50",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 155,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-09T04:18:51Z",
+      "side": 1,
+      "message": "- Can you ask an AI agent to describe a diagram that visualize which durations cover which spans?\n- I wonder it\u0027s better to have low level overheads rather than having a high level \"local wait time\" that covers multiple bottlenecks.",
+      "range": {
+        "startLine": 153,
+        "startChar": 0,
+        "endLine": 155,
+        "endChar": 51
+      },
+      "revId": "3604edff75d33b5d702ebab1846341058248df9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fd26553c_cb151b08",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 156,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-09T04:18:51Z",
+      "side": 1,
+      "message": "The names are already misaligned. RunWaitTime vs local_wait. Please consider using the same name.",
+      "range": {
+        "startLine": 156,
+        "startChar": 0,
+        "endLine": 156,
+        "endChar": 57
+      },
+      "revId": "3604edff75d33b5d702ebab1846341058248df9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5c2119fe_a9814b89",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-09T04:18:51Z",
+      "side": 1,
+      "message": "Oh, I thought queue time isn\u0027t tracked for local execution. If it has some value, it might be unexpected.",
+      "range": {
+        "startLine": 157,
+        "startChar": 0,
+        "endLine": 163,
+        "endChar": 33
+      },
+      "revId": "3604edff75d33b5d702ebab1846341058248df9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8c894e77_621bcff8",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 163,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-09T04:18:51Z",
+      "side": 1,
+      "message": "You can drop this todo as we are dropping reproxy integration.",
+      "range": {
+        "startLine": 163,
+        "startChar": 0,
+        "endLine": 163,
+        "endChar": 33
+      },
+      "revId": "3604edff75d33b5d702ebab1846341058248df9b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

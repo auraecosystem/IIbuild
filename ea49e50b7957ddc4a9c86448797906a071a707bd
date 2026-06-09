@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "da99fd38_bc097458",
+        "filename": "gong/gn/build/ninjawriter/phony.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 240,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-09T04:34:51Z",
+      "side": 1,
+      "message": "I\u0027m not very familiar with this domain, but just to double check, it seems that this is assuming that any target with no actions is an aggregator? Is this the correct assumption?",
+      "range": {
+        "startLine": 240,
+        "startChar": 3,
+        "endLine": 240,
+        "endChar": 43
+      },
+      "revId": "ea49e50b7957ddc4a9c86448797906a071a707bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

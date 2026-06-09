@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "63b45e48_40509e84",
+        "filename": "siso/execute/localexec/rusage_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-09T07:15:02Z",
+      "side": 1,
+      "message": "better to use always bytes, or always KiB?",
+      "revId": "036c4deeac7342035e5d5fa334ce9fe9f3067168",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

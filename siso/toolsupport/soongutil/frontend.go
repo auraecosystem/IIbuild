@@ -272,7 +272,7 @@ func (f *Frontend) Errorf(format string, args ...any) {
 
 func maxRSSKB(met build.StepMetric) uint64 {
 	maxRss := met.MaxRSS
-	if met.IsLocal && runtime.GOOS == "darwin" {
+	if met.IsLocal && (runtime.GOOS == "darwin" || runtime.GOOS == "windows") {
 		return uint64(maxRss / 1024)
 	}
 	return uint64(maxRss)

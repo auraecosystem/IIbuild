@@ -109,6 +109,52 @@ func TestDirectoryLookup_Symlink(t *testing.T) {
 	}
 }
 
+// TestDigestFromDisk_DoesNotWriteMissingEntrySentinel verifies DigestFromDisk's
+// write-back does not scribble on the shared missingEntry sentinel.
+//
+// Special case: when an ancestor is recorded missing, lookup of a leaf under it
+// returns the package-global missingEntry; the write-back must be e.err-guarded.
+func TestDigestFromDisk_DoesNotWriteMissingEntrySentinel(t *testing.T) {
+	ctx := t.Context()
+	root := t.TempDir()
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := New(ctx, Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+	if err := hfs.WaitReady(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	if err := os.MkdirAll(filepath.Join(root, "anc"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "anc", "leaf"), []byte("DATA"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	// Mark the ancestor missing in hashfs (no disk change), so a lookup
+	// of anc/leaf returns the missingEntry sentinel while the leaf still
+	// exists on disk.
+	if err := hfs.Remove(ctx, root, "anc"); err != nil {
+		t.Fatal(err)
+	}
+
+	if _, err := hfs.DigestFromDisk(ctx, root, "anc/leaf"); err != nil {
+		t.Fatalf("DigestFromDisk: %v", err)
+	}
+
+	missingEntry.mu.RLock()
+	got := missingEntry.d
+	missingEntry.mu.RUnlock()
+	if got.Hash != "" {
+		t.Errorf("DigestFromDisk scribbled on the shared missingEntry sentinel: d=%v; want zero (write must be guarded by e.err)", got)
+	}
+}
+
 // TestExpandFlushDirs_DedupesNestedDirs verifies expandFlushDirs does not emit a
 // path twice for overlapping directory targets (a directory and a nested one
 // inside it); a duplicate makes the Flush loop block on a drained e.lready channel.
@@ -233,6 +279,52 @@ func TestClearStaleFileForDirOutput(t *testing.T) {
 	}
 	if exists("g") {
 		t.Errorf("stale on-disk file with no hashfs entry not removed; MkdirAll would fail ENOTDIR")
+	}
+}
+
+// TestDirTreeDigest_Structure verifies the tree digest reflects directory
+// structure, not only files: two directories with identical files differing
+// only by an EMPTY subdirectory must hash differently, else restat skips a
+// downstream step when a layout-only change appears or disappears.
+func TestDirTreeDigest_Structure(t *testing.T) {
+	ctx := t.Context()
+	root := t.TempDir()
+	root, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := New(ctx, Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+	if err := hfs.WaitReady(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	// "withempty" has the same file as "plain" plus an empty subdirectory.
+	for _, d := range []string{"withempty", "plain"} {
+		if err := os.MkdirAll(filepath.Join(root, d), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, d, "data"), []byte("DATA"), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.MkdirAll(filepath.Join(root, "withempty", "emptysub"), 0755); err != nil {
+		t.Fatal(err)
+	}
+
+	dWith, err := hfs.dirTreeDigest(ctx, root, "withempty", true)
+	if err != nil {
+		t.Fatalf("dirTreeDigest(withempty): %v", err)
+	}
+	dPlain, err := hfs.dirTreeDigest(ctx, root, "plain", true)
+	if err != nil {
+		t.Fatalf("dirTreeDigest(plain): %v", err)
+	}
+	if dWith == dPlain {
+		t.Errorf("dirTreeDigest ignores an empty subdirectory: withempty=%v == plain=%v; restat would treat a structural change as unchanged", dWith, dPlain)
 	}
 }
 

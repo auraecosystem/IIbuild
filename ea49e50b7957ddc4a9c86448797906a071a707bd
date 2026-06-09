@@ -22,6 +22,30 @@
       },
       "revId": "ea49e50b7957ddc4a9c86448797906a071a707bd",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f8851f04_cb7d1ab6",
+        "filename": "gong/gn/build/ninjawriter/phony.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 240,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-09T06:11:23Z",
+      "side": 1,
+      "message": "Yep, that\u0027s the first incremental step that makes the current writing logic more \"correct\".\n\nThe next step would be actually making more targets referred to using their `phony`, e.g. action() and copy() since they can have multiple outputs.",
+      "parentUuid": "da99fd38_bc097458",
+      "range": {
+        "startLine": 240,
+        "startChar": 3,
+        "endLine": 240,
+        "endChar": 43
+      },
+      "revId": "ea49e50b7957ddc4a9c86448797906a071a707bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

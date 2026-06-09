@@ -183,7 +183,10 @@ func (gcc depsGCC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]st
 
 func (depsGCC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string, error) {
 	var ins []string
+	phase := stepPreprocRun
+	step.setPhase(phase.wait())
 	err := b.scanDepsSema.Do(ctx, step.weight, func(ctx context.Context) error {
+		step.setPhase(phase)
 		debug := step.def.Binding("debug") == "true"
 		b.scandepsStarted(step)
 		defer b.scandepsFinish(step)

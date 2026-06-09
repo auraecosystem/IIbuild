@@ -14,7 +14,7 @@ import (
 )
 
 func preprocCmd(ctx context.Context, b *Builder, step *Step) error {
-	step.setPhase(stepPreproc)
+	step.setPhase(stepPreprocEnter)
 	err := b.preprocSema.Do(ctx, step.weight, func(ctx context.Context) error {
 		ctx, span := trace.NewSpan(ctx, "preproc")
 		defer span.Close(nil)

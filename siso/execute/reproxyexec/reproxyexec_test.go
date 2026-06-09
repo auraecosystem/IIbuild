@@ -10,6 +10,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	lpb "github.com/bazelbuild/reclient/api/log"
@@ -308,5 +309,47 @@ func TestRun_LocalFallback(t *testing.T) {
 	}
 	if !bytes.Equal(buf, testOut) {
 		t.Errorf("output content is different: got %q, want %q", buf, testOut)
+	}
+}
+
+// TestReproxyOutputSpec verifies file outputs and the depfile go to OutputFiles, and OutputDirectories stays empty (directory outputs are unsupported via reproxy).
+func TestReproxyOutputSpec(t *testing.T) {
+	cmd := &execute.Cmd{
+		Outputs: []string{"obj/a.o", "obj/b.o"},
+		Depfile: "obj/a.o.d",
+	}
+	got := reproxyOutputSpec(cmd)
+	wantFiles := []string{"obj/a.o", "obj/b.o", "obj/a.o.d"}
+	if diff := cmp.Diff(wantFiles, got.OutputFiles); diff != "" {
+		t.Errorf("OutputFiles mismatch (-want +got):\n%s", diff)
+	}
+	if len(got.OutputDirectories) != 0 {
+		t.Errorf("OutputDirectories = %v; want none (directory outputs are unsupported via reproxy)", got.OutputDirectories)
+	}
+}
+
+// TestRun_DirOutputsRejected verifies a step declaring directory outputs is rejected upfront with a clear error: reproxy cannot materialize a directory tree, so such steps must route to remote/local exec.
+func TestRun_DirOutputsRejected(t *testing.T) {
+	defer glog.Flush()
+	ctx := t.Context()
+
+	re := REProxyExec{
+		// Non-empty so Enabled() is true; the guard returns before any dial.
+		connAddress: "passthrough:///dummy",
+	}
+	err := re.Run(ctx, &execute.Cmd{
+		ID:         "stepid",
+		WorkDir:    "out/siso",
+		OutputDirs: []string{"obj/gen"},
+		REProxyConfig: &execute.REProxyConfig{
+			Labels:   map[string]string{"type": "tool"},
+			Platform: map[string]string{"OSFamily": "Linux"},
+		},
+	})
+	if err == nil {
+		t.Fatal("Run with directory outputs = nil; want an error")
+	}
+	if !strings.Contains(err.Error(), "directory outputs") {
+		t.Errorf("Run error = %q; want it to mention directory outputs", err)
 	}
 }

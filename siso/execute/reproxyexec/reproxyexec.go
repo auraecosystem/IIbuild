@@ -128,6 +128,12 @@ func (re *REProxyExec) Run(ctx context.Context, cmd *execute.Cmd) error {
 	if len(cmd.REProxyConfig.Platform) == 0 {
 		return fmt.Errorf("REProxy config has no platform")
 	}
+	// Directory outputs are not supported via reproxy: its output data source
+	// resolves blobs by local path, not digest, so the produced tree can't be
+	// fetched. Reject upfront rather than corrupt or drop the output.
+	if len(cmd.OutputDirs) > 0 {
+		return fmt.Errorf("reproxy does not support directory outputs %v", cmd.OutputDirs)
+	}
 	execTimeout := defaultExecTimeout
 	execTimeoutStr := cmd.REProxyConfig.ExecTimeout
 	if v := os.Getenv("RBE_exec_timeout"); v != "" {
@@ -192,6 +198,14 @@ func (re *REProxyExec) Run(ctx context.Context, cmd *execute.Cmd) error {
 	return err
 }
 
+// reproxyOutputSpec builds the reproxy OutputSpec: file outputs plus the
+// depfile. Dir outputs are rejected by Run, so OutputDirectories stays empty.
+func reproxyOutputSpec(cmd *execute.Cmd) *cpb.OutputSpec {
+	return &cpb.OutputSpec{
+		OutputFiles: cmd.FileOutputsWithDepfile(),
+	}
+}
+
 func createRequest(ctx context.Context, cmd *execute.Cmd, execTimeout, reclientTimeout time.Duration) (*ppb.RunRequest, error) {
 	args, err := cmd.RemoteArgs()
 	if err != nil {
@@ -240,9 +254,7 @@ func createRequest(ctx context.Context, cmd *execute.Cmd, execTimeout, reclientT
 		Input: &cpb.InputSpec{
 			Inputs: inputs,
 		},
-		Output: &cpb.OutputSpec{
-			OutputFiles: cmd.AllOutputs(),
-		},
+		Output:           reproxyOutputSpec(cmd),
 		Args:             args,
 		ExecutionTimeout: int32(execTimeout.Seconds()),
 		WorkingDirectory: cmd.WorkDir,
@@ -472,17 +484,8 @@ func setOutputsFromActionLog(actionLog *lpb.LogRecord, actionResult *rpb.ActionR
 		}
 		actionResult.OutputFiles = append(actionResult.OutputFiles, out)
 	}
-	for path, dg := range rm.GetOutputDirectoryDigests() {
-		d, err := digest.Parse(dg)
-		if err != nil {
-			return err
-		}
-		out := &rpb.OutputDirectory{
-			Path:       path,
-			TreeDigest: d.Proto(),
-		}
-		actionResult.OutputDirectories = append(actionResult.OutputDirectories, out)
-	}
+	// Dir outputs are rejected by REProxyExec.Run, so OutputDirectoryDigests
+	// are intentionally not translated into OutputDirectories here.
 	// TODO: Should handle output symlinks if they are used in Chromium builds?
 	return nil
 }

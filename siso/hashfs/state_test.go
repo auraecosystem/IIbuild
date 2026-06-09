@@ -424,6 +424,10 @@ func TestState_BadDirEntry(t *testing.T) {
 }
 
 func TestState_Symlink(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlink not available on windows")
+		return
+	}
 	ctx := t.Context()
 
 	dir := t.TempDir()

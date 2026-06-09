@@ -272,7 +272,7 @@ func TestFrontendEdgeFinishedMetrics(t *testing.T) {
 				t.Errorf("ef.GetMajorPageFaults()=%d; want=%d", ef.GetMajorPageFaults(), tc.wantMajflt)
 			}
 			var wantMaxRss uint64
-			if tc.isLocal && runtime.GOOS == "darwin" {
+			if tc.isLocal && (runtime.GOOS == "darwin" || runtime.GOOS == "windows") {
 				wantMaxRss = uint64(tc.maxRss / 1024)
 			} else {
 				wantMaxRss = uint64(tc.maxRss)
@@ -364,7 +364,7 @@ func TestFrontendEdgeCanceledMetrics(t *testing.T) {
 				t.Errorf("ef.GetMajorPageFaults()=%d; want=%d", ef.GetMajorPageFaults(), tc.wantMajflt)
 			}
 			var wantMaxRss uint64
-			if tc.isLocal && runtime.GOOS == "darwin" {
+			if tc.isLocal && (runtime.GOOS == "darwin" || runtime.GOOS == "windows") {
 				wantMaxRss = uint64(tc.maxRss / 1024)
 			} else {
 				wantMaxRss = uint64(tc.maxRss)

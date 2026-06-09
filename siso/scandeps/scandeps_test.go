@@ -309,6 +309,10 @@ func TestScanDeps_IncludeByDifferentMacroValue(t *testing.T) {
 }
 
 func TestScanDeps_Framework(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("symlink not available on windows")
+		return
+	}
 	ctx := t.Context()
 	dir := tempDir(t)
 

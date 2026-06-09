@@ -16,6 +16,7 @@ require (
 	github.com/GoogleCloudPlatform/opentelemetry-operations-go/exporter/metric v0.57.0
 	github.com/Microsoft/go-winio v0.6.2
 	github.com/bazelbuild/reclient/api v0.0.0-20240617160057-89d6134e48e5
+	github.com/bazelbuild/remote-apis v0.0.0-20260216160025-715b73f3f9e4
 	github.com/bazelbuild/remote-apis-sdks v0.0.0-20260407143901-84dfd170da83
 	github.com/golang/glog v1.2.5
 	github.com/google/go-cmp v0.7.0
@@ -28,7 +29,7 @@ require (
 	github.com/open-telemetry/opentelemetry-collector-contrib/extension/healthcheckv2extension v0.153.0
 	github.com/pkg/xattr v0.4.12
 	go.chromium.org/build/kajiya v0.0.0-20260525075854-5ac828095bad
-	go.chromium.org/build/remote-apis v0.0.0-20260525075854-5ac828095bad
+	go.chromium.org/build/remote-apis v0.0.0-20260604082012-633997ad07f1
 	go.opentelemetry.io/collector/component v1.59.0
 	go.opentelemetry.io/collector/config/configoptional v1.59.0
 	go.opentelemetry.io/collector/confmap v1.59.0
@@ -98,6 +99,7 @@ require (
 	github.com/googleapis/enterprise-certificate-proxy v0.3.16 // indirect
 	github.com/googleapis/gax-go/v2 v2.22.0 // indirect
 	github.com/grpc-ecosystem/grpc-gateway/v2 v2.29.0 // indirect
+	github.com/hanwen/go-fuse/v2 v2.10.1 // indirect
 	github.com/hashicorp/go-immutable-radix/v2 v2.1.0 // indirect
 	github.com/hashicorp/go-version v1.9.0 // indirect
 	github.com/hashicorp/golang-lru/v2 v2.0.7 // indirect
@@ -218,3 +220,8 @@ tool (
 	google.golang.org/grpc/cmd/protoc-gen-go-grpc
 	google.golang.org/protobuf/cmd/protoc-gen-go
 )
+
+// Local replace so reapitest can use kajiya's NewUnsandboxed
+// constructor (added alongside the directory-output e2e tests).
+// Drop this once a new kajiya release exposes the same symbol.
+replace go.chromium.org/build/kajiya => ../kajiya

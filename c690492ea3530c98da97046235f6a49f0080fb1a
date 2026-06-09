@@ -70,6 +70,24 @@
       "parentUuid": "f74e9656_42a69f31",
       "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f2d358b6_bd70cdbe",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-09T01:29:47Z",
+      "side": 1,
+      "message": "sounds like need to specify appropriate ninja pool for local actions?",
+      "parentUuid": "a932bdbb_f3a208c2",
+      "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

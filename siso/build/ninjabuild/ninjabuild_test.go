@@ -8,14 +8,98 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/buildconfig"
+	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/hashfs"
 )
+
+// TestLoad_RejectsNestedDirOutput verifies Load errors when one step produces
+// an output nested under another step's directory output. Only a single
+// producer of a whole directory tree is supported, not a merge of producers.
+func TestLoad_RejectsNestedDirOutput(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "out/siso"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(filepath.Join(dir, "out/siso"))
+	path := build.NewPath(dir, "out/siso")
+
+	// gendir produces the whole tree gen/; gen produces a file nested inside
+	// it. Two producers for one directory tree is unsupported.
+	manifest := `
+rule gendir
+  command = mkdir -p ${out}
+rule gen
+  command = touch ${out}
+
+build gen/: gendir
+build gen/foo.txt: gen
+build all: phony gen/ gen/foo.txt
+`
+	if err := os.WriteFile(filepath.Join(dir, "out/siso/build.ninja"), []byte(manifest), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	_, err := Load(ctx, "build.ninja", path)
+	if err == nil {
+		t.Fatal("Load succeeded; want error for an output nested under a directory output")
+	}
+	if !strings.Contains(err.Error(), "directory output") {
+		t.Errorf("Load error = %v; want it to flag the directory-output overlap", err)
+	}
+}
+
+// TestOutermostPaths_Cleandead exercises execute.OutermostPaths on cleandead inputs: a directory output must carry its whole subtree as one unit.
+func TestOutermostPaths_Cleandead(t *testing.T) {
+	for _, tc := range []struct {
+		name string
+		in   []string
+		want []string
+	}{
+		{
+			name: "directory contents not judged individually",
+			in:   []string{"gen/foo", "gen/foo/a.o", "gen/foo/sub/b.o"},
+			want: []string{"gen/foo"},
+		},
+		{
+			// A sibling file output sorts between the directory root and its
+			// contents ('.' 0x2E < '/' 0x2F); the skip prefix must not reset
+			// and expose gen/foo/a.o to individual judgement.
+			name: "interleaved sibling does not expose dir contents",
+			in:   []string{"gen/foo", "gen/foo.stamp", "gen/foo/a.o", "gen/foo/sub/b.o"},
+			want: []string{"gen/foo", "gen/foo.stamp"},
+		},
+		{
+			name: "independent siblings all judged",
+			in:   []string{"a.o", "b.o", "c.o"},
+			want: []string{"a.o", "b.o", "c.o"},
+		},
+		{
+			name: "two directory outputs side by side",
+			in:   []string{"gen/a", "gen/a/x", "gen/b", "gen/b/y"},
+			want: []string{"gen/a", "gen/b"},
+		},
+		{
+			name: "sibling with char above slash sorts after subtree",
+			in:   []string{"gen/foo", "gen/foo/a.o", "gen/foo0"},
+			want: []string{"gen/foo", "gen/foo0"},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			got := execute.OutermostPaths(tc.in)
+			if diff := cmp.Diff(tc.want, got); diff != "" {
+				t.Errorf("OutermostPaths(%v) (-want +got):\n%s", tc.in, diff)
+			}
+		})
+	}
+}
 
 func TestTargets(t *testing.T) {
 	ctx := t.Context()

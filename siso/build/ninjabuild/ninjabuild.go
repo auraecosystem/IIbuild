@@ -21,6 +21,7 @@ import (
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/buildconfig"
+	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
@@ -207,8 +208,58 @@ func Load(ctx context.Context, fname string, buildPath *build.Path) (*ninjautil.
 	if err != nil {
 		return nil, fmt.Errorf("failed to load %s: %w", fname, err)
 	}
+	if err := validateDirOutputs(state); err != nil {
+		return nil, err
+	}
 	clog.Infof(ctx, "load %s %s", fname, time.Since(started))
 	return state, nil
+}
+
+// validateDirOutputs rejects a build graph where one step's output is nested
+// under another step's directory output. A directory output is recorded as a
+// whole tree owned by its producing step (members stamped with that step's
+// cmdhash), so a second step writing inside the tree would make ownership,
+// cleandead, and incremental state ambiguous. Only the simple case is
+// supported: a single step produces the whole tree, and consumers depend on
+// the whole tree.
+func validateDirOutputs(state *ninjautil.State) error {
+	nodes := state.AllNodes()
+	type dirOutput struct {
+		path string // declared directory output, includes the trailing slash
+		edge *ninjautil.Edge
+	}
+	var dirOutputs []dirOutput
+	for _, n := range nodes {
+		edge, ok := n.InEdge()
+		if !ok {
+			continue
+		}
+		if build.IsDirTarget(n.Path()) {
+			dirOutputs = append(dirOutputs, dirOutput{path: n.Path(), edge: edge})
+		}
+	}
+	if len(dirOutputs) == 0 {
+		return nil
+	}
+	for _, n := range nodes {
+		edge, ok := n.InEdge()
+		if !ok {
+			continue
+		}
+		p := n.Path()
+		for _, d := range dirOutputs {
+			if d.edge == edge {
+				continue
+			}
+			// d.path ends in "/", so the prefix match also rejects a
+			// nested subdirectory output and never matches a sibling
+			// whose name merely shares a prefix (e.g. "gen2/" vs "gen/").
+			if p != d.path && strings.HasPrefix(p, d.path) {
+				return fmt.Errorf("output %q is produced under directory output %q by a different step; siso supports only a single step producing a whole directory tree", p, d.path)
+			}
+		}
+	}
+	return nil
 }
 
 // NewGraph creates new Graph from fname (usually "build.ninja") with stepConfig.
@@ -499,9 +550,14 @@ func (g *globals) targetPath(node *ninjautil.Node) string {
 	if p != "" {
 		return p
 	}
-	p = node.Path()
+	raw := node.Path()
+	p = raw
 	if !filepath.IsAbs(p) {
 		p = filepath.ToSlash(filepath.Join(g.path.BaseDir, p))
+	}
+	// filepath.Join strips a directory target's trailing slash; re-append it.
+	if strings.HasSuffix(raw, "/") && !strings.HasSuffix(p, "/") {
+		p += "/"
 	}
 	g.targetPaths[node.ID()] = p
 	return p
@@ -597,22 +653,33 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	var deads []string
 	dir := g.globals.path.AbsBase()
 	genFiles := g.globals.hashFS.PreviouslyGeneratedFiles()
+
+	// Normalize generated files to workspace-relative slash paths, dropping
+	// any that escape the out dir (e.g. through a symlinked directory;
+	// b/336667052).
+	rels := make([]string, 0, len(genFiles))
 	for _, genFile := range genFiles {
 		rel, err := filepath.Rel(dir, genFile)
 		if err != nil {
 			return len(deads), len(genFiles), err
 		}
 		if !filepath.IsLocal(rel) {
-			// genFile may not be in out dir via symlink dir,
-			// then we should not remove the file.
-			// b/336667052
 			clog.Warningf(ctx, "skip generated file not in out dir: %s", genFile)
 			continue
 		}
-		rel = filepath.ToSlash(rel)
+		rels = append(rels, filepath.ToSlash(rel))
+	}
+
+	// Judge only the outermost entries: a directory output is owned as a
+	// unit, so its contents must never be judged on their own. RemoveAll on
+	// a dead root takes its whole subtree. Sort only for deterministic deads.
+	slices.Sort(rels)
+	for _, rel := range execute.OutermostPaths(rels) {
 		if g.isDead(rel) {
 			deads = append(deads, rel)
-			err := g.globals.hashFS.Remove(ctx, dir, rel)
+			// RemoveAll so a dead dir output goes with its contents; a plain
+			// Remove would fail on a non-empty directory.
+			err := g.globals.hashFS.RemoveAll(ctx, dir, rel)
 			if err != nil {
 				return len(deads), len(genFiles), err
 			}
@@ -640,7 +707,13 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 func (g *Graph) isDead(fname string) bool {
 	n, ok := g.globals.nstate.LookupNodeByPath(fname)
 	if !ok {
-		return true
+		// Directory-output nodes are keyed with a trailing slash ("gen/")
+		// but reach here slash-stripped ("gen"). Retry the slash form so a
+		// referenced dir node is not reported dead and RemoveAll'd.
+		n, ok = g.globals.nstate.LookupNodeByPath(fname + "/")
+		if !ok {
+			return true
+		}
 	}
 	_, ok = n.InEdge()
 	outs := n.OutEdges()

@@ -215,7 +215,10 @@ func (msvc depsMSVC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]
 
 func (depsMSVC) scandeps(ctx context.Context, b *Builder, step *Step) ([]string, error) {
 	var ins []string
+	phase := stepPreprocRun
+	step.setPhase(phase.wait())
 	err := b.scanDepsSema.Do(ctx, step.weight, func(ctx context.Context) error {
+		step.setPhase(phase)
 		b.scandepsStarted(step)
 		defer b.scandepsFinish(step)
 		params, err := msvcutil.ExtractScanDepsParams(ctx, step.cmd.Args, step.cmd.Env, b.hashFS.FileSystem(ctx, filepath.Join(step.cmd.WorkspaceRoot, step.cmd.WorkDir)))

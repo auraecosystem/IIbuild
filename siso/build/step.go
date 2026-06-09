@@ -288,7 +288,7 @@ func (s *stepState) SetPhase(phase stepPhase) {
 	defer s.mu.Unlock()
 	s.phase = phase
 	switch phase {
-	case stepLocalWait, stepREWrapperWait, stepRemoteWait, stepFallbackWait, stepRetryWait:
+	case stepPreprocWait, stepLocalWait, stepREWrapperWait, stepRemoteWait, stepFallbackWait, stepRetryWait:
 		s.waitStart = time.Now()
 	default:
 		if !s.waitStart.IsZero() {
@@ -344,7 +344,9 @@ const (
 	stepPhaseNone stepPhase = iota
 	stepStart
 	stepHandler
-	stepPreproc
+	stepPreprocStart
+	stepPreprocWait
+	stepPreprocRun
 	stepInput
 	stepLocalWait
 	stepLocalRun
@@ -370,7 +372,10 @@ func (s stepPhase) String() string {
 		return "start"
 	case stepHandler:
 		return "handler"
-	case stepPreproc:
+	case stepPreprocWait:
+		return "wait-prep"
+	case stepPreprocStart,
+		stepPreprocRun:
 		return "prep"
 	case stepInput:
 		return "input"
@@ -409,6 +414,8 @@ func (s stepPhase) String() string {
 
 func (s stepPhase) wait() stepPhase {
 	switch s {
+	case stepPreprocRun:
+		return stepPreprocWait
 	case stepLocalRun:
 		return stepLocalWait
 	case stepREWrapperRun:

@@ -697,6 +697,32 @@ func TestRecordOutputsFromLocal_JailDepfileAlsoOutput(t *testing.T) {
 	}
 }
 
+// TestComputeOutputEntries_RestatContentLocal verifies the restat_content local mtime-suppression applies only to directory outputs.
+// A local file output must fall through to force-changed (no restoreDirMtime resets its mtime, so a mtime-stable content change would be missed); a local dir output with unchanged mtime is suppressed.
+func TestComputeOutputEntries_RestatContentLocal(t *testing.T) {
+	mtime := time.Unix(1000, 0)
+	c := &Cmd{RestatContent: true}
+	c.preOutputEntries = []hashfs.UpdateEntry{
+		{Name: "foo.o", ModTime: mtime},
+		{Name: "gen", Mode: fs.ModeDir, ModTime: mtime},
+	}
+	entries := []hashfs.UpdateEntry{
+		{Name: "foo.o", ModTime: mtime, IsLocal: true},
+		{Name: "gen", Mode: fs.ModeDir, ModTime: mtime, IsLocal: true},
+	}
+	got := c.computeOutputEntries(entries, time.Unix(2000, 0), nil)
+	byName := make(map[string]hashfs.UpdateEntry, len(got))
+	for _, e := range got {
+		byName[e.Name] = e
+	}
+	if !byName["foo.o"].IsChanged {
+		t.Errorf("restat_content local file output: IsChanged=false; want true (file outputs must not be mtime-suppressed)")
+	}
+	if byName["gen"].IsChanged {
+		t.Errorf("restat_content local dir output, unchanged mtime: IsChanged=true; want false (directory is mtime-suppressed)")
+	}
+}
+
 // TestComputeOutputEntries_DirOnlyEdgeHash is a regression test: for a dir-only
 // output (no file Outputs), the edge hash must land on the declared directory
 // entry, not on entries[0] (a flattened child file). outputMtime reads the edge
@@ -721,6 +747,44 @@ func TestComputeOutputEntries_DirOnlyEdgeHash(t *testing.T) {
 	}
 	if string(byName["out/Default/gen"].EdgeHash) != string(c.EdgeHash) {
 		t.Errorf("dir output entry EdgeHash=%q; want %q (edge hash must be on the declared dir output; otherwise outputMtime reads empty and edge changes are missed)", byName["out/Default/gen"].EdgeHash, c.EdgeHash)
+	}
+}
+
+// TestRestoreDirMtime_DoesNotFollowSymlink is a regression test: a directory
+// output may contain a symlink pointing outside it; restoreDirMtime must not
+// os.Chtimes through the link and rewrite the target's mtime.
+func TestRestoreDirMtime_DoesNotFollowSymlink(t *testing.T) {
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// An external file outside the directory output, with a known old mtime.
+	ext := filepath.Join(root, "external.txt")
+	if err := os.WriteFile(ext, []byte("x"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	extMtime := time.Now().Add(-1 * time.Hour).Truncate(time.Second)
+	if err := os.Chtimes(ext, extMtime, extMtime); err != nil {
+		t.Fatal(err)
+	}
+	// Directory output gen/ containing a symlink to that external file.
+	gen := filepath.Join(root, "gen")
+	if err := os.MkdirAll(gen, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(ext, filepath.Join(gen, "link")); err != nil {
+		t.Fatal(err)
+	}
+
+	c := &Cmd{WorkspaceRoot: root}
+	c.restoreDirMtime(t.Context(), "gen", time.Now().Add(time.Hour).Truncate(time.Second))
+
+	fi, err := os.Lstat(ext)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !fi.ModTime().Equal(extMtime) {
+		t.Errorf("external file mtime = %v; want %v unchanged (restoreDirMtime must not follow a symlink out of the dir output)", fi.ModTime(), extMtime)
 	}
 }
 

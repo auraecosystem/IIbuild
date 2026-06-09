@@ -16,6 +16,9 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 )
 
+// wantRestatStamp is stamp.out's expected content for the dir-output restat fixtures: gendir.py copies base/input "hello" into two identical members and stamp.py concatenates them.
+const wantRestatStamp = "hellohello"
+
 // Test restat=1 behavior.
 // It will skip following steps if mtime is not updated.
 // https://ninja-build.org/manual.html#:~:text=appears%20in%20commands.-,restat,-if%20present%2C%20causes
@@ -366,4 +369,195 @@ func TestBuild_RestatMultiout(t *testing.T) {
 	if x, y := first.GetUpdatedTime(), second.GetUpdatedTime(); x >= y {
 		t.Errorf("bar.out updated time %d; want < %d", x, y)
 	}
+}
+
+// TestBuild_RestatDirOutput verifies restat_content for a directory output: gendir rewrites gen/ with newer child mtimes but identical content, so the directory must be treated as unchanged and the downstream stamp.out skipped.
+func TestBuild_RestatDirOutput(t *testing.T) {
+	if !runInSubProcess(t) {
+		return
+	}
+	requirePython3(t)
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	hashfsOpts := hashfs.Option{StateFile: ".siso_fs_state"}
+
+	func() {
+		t.Logf("first build")
+		setupFiles(t, dir, t.Name(), nil)
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfsOpts)
+		defer cleanup()
+		_, err := ninjabuild.Run(ctx, graph, opt, []string{"all"}, ninjabuild.RunNinjaOpts{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		// Confirms the directory was materialized with real content, not empty.
+		if got := readFile(t, filepath.Join(dir, "out/siso/stamp.out")); got != wantRestatStamp {
+			t.Errorf("%s = %q, want %q", filepath.Join(dir, "out/siso/stamp.out"), got, wantRestatStamp)
+		}
+	}()
+
+	func() {
+		t.Logf("second build: touch base/input (same content); gendir re-runs and rewrites gen/ with newer mtimes but identical content; stamp.out must be skipped")
+		touchFile(t, dir, "base/input")
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfsOpts)
+		defer cleanup()
+		stat, err := ninjabuild.Run(ctx, graph, opt, []string{"all"}, ninjabuild.RunNinjaOpts{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if stat.Skipped != 2 { // all(phony) and stamp.out
+			t.Errorf("Skipped=%d; want 2 (all + stamp.out); stamp.out rebuilt means restat_content was defeated for the directory output", stat.Skipped)
+		}
+		// Skipped, so the content must be unchanged.
+		if got := readFile(t, filepath.Join(dir, "out/siso/stamp.out")); got != wantRestatStamp {
+			t.Errorf("%s = %q, want %q", filepath.Join(dir, "out/siso/stamp.out"), got, wantRestatStamp)
+		}
+	}()
+}
+
+// TestBuild_RestatContentDirOutput is TestBuild_RestatDirOutput with ONLY restat_content set (no ninja restat=1): an identical-content rewrite must still restat the directory and skip the downstream stamp step.
+// Without restat=1 the local dir entry's digest comparison is inert, so it must fall back to the mtime comparison restoreDirMtime set up.
+func TestBuild_RestatContentDirOutput(t *testing.T) {
+	if !runInSubProcess(t) {
+		return
+	}
+	requirePython3(t)
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	hashfsOpts := hashfs.Option{StateFile: ".siso_fs_state"}
+
+	func() {
+		t.Logf("first build")
+		setupFiles(t, dir, t.Name(), nil)
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfsOpts)
+		defer cleanup()
+		_, err := ninjabuild.Run(ctx, graph, opt, []string{"all"}, ninjabuild.RunNinjaOpts{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := readFile(t, filepath.Join(dir, "out/siso/stamp.out")); got != wantRestatStamp {
+			t.Errorf("%s = %q, want %q", filepath.Join(dir, "out/siso/stamp.out"), got, wantRestatStamp)
+		}
+	}()
+
+	func() {
+		t.Logf("second build: touch base/input (same content); gendir re-runs and rewrites gen/ with newer mtimes but identical content; stamp.out must be skipped")
+		touchFile(t, dir, "base/input")
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfsOpts)
+		defer cleanup()
+		stat, err := ninjabuild.Run(ctx, graph, opt, []string{"all"}, ninjabuild.RunNinjaOpts{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if stat.Skipped != 2 { // all(phony) and stamp.out
+			t.Errorf("Skipped=%d; want 2 (all + stamp.out); stamp.out rebuilt means restat_content alone did not restat the directory output", stat.Skipped)
+		}
+		// Skipped, so the content must be unchanged.
+		if got := readFile(t, filepath.Join(dir, "out/siso/stamp.out")); got != wantRestatStamp {
+			t.Errorf("%s = %q, want %q", filepath.Join(dir, "out/siso/stamp.out"), got, wantRestatStamp)
+		}
+	}()
+}
+
+// TestBuild_RestatDirOutput_ContentChangeRebuilds is the change-detection complement: when the directory output's content actually changes, the downstream consumer MUST rebuild (guards against always treating the dir as unchanged).
+func TestBuild_RestatDirOutput_ContentChangeRebuilds(t *testing.T) {
+	if !runInSubProcess(t) {
+		return
+	}
+	requirePython3(t)
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	hashfsOpts := hashfs.Option{StateFile: ".siso_fs_state"}
+
+	func() {
+		t.Logf("first build")
+		setupFiles(t, dir, "TestBuild_RestatContentDirOutput", nil)
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfsOpts)
+		defer cleanup()
+		_, err := ninjabuild.Run(ctx, graph, opt, []string{"all"}, ninjabuild.RunNinjaOpts{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := readFile(t, filepath.Join(dir, "out/siso/stamp.out")); got != wantRestatStamp {
+			t.Errorf("%s = %q, want %q", filepath.Join(dir, "out/siso/stamp.out"), got, wantRestatStamp)
+		}
+	}()
+
+	func() {
+		t.Logf("second build: CHANGE base/input content; gendir rewrites gen/ with DIFFERENT content; stamp.out must rebuild")
+		modifyFile(t, dir, "base/input", func(buf []byte) []byte {
+			return append(buf, []byte(" changed")...)
+		})
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfsOpts)
+		defer cleanup()
+		stat, err := ninjabuild.Run(ctx, graph, opt, []string{"all"}, ninjabuild.RunNinjaOpts{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if stat.Skipped != 1 { // only all(phony); gendir + stamp.out both rebuild
+			t.Errorf("Skipped=%d; want 1 (only all). stamp.out skipped means a changed directory output was wrongly treated as unchanged", stat.Skipped)
+		}
+		// The rebuild must reflect the new content (gen/data + gen/sub/nested,
+		// both "hello changed").
+		if got := readFile(t, filepath.Join(dir, "out/siso/stamp.out")); got != "hello changedhello changed" {
+			t.Errorf("%s = %q, want %q", filepath.Join(dir, "out/siso/stamp.out"), got, "hello changedhello changed")
+		}
+	}()
+}
+
+// TestBuild_RestatContentDirOutput_PinnedMtime guards the content-exact restat_content path: gendir pins gen/data's mtime to a constant (reproducible-archive style) and the second build changes base/input to DIFFERENT content of the SAME length, so size and mtime are both unchanged but stamp.out must still rebuild.
+// A size+mtime reuse shortcut in the directory tree digest would miss this; RestatDirMtime must read content exactly (DirContentDigest) for restat_content.
+func TestBuild_RestatContentDirOutput_PinnedMtime(t *testing.T) {
+	if !runInSubProcess(t) {
+		return
+	}
+	requirePython3(t)
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	hashfsOpts := hashfs.Option{StateFile: ".siso_fs_state"}
+
+	func() {
+		t.Logf("first build")
+		setupFiles(t, dir, t.Name(), nil)
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfsOpts)
+		defer cleanup()
+		_, err := ninjabuild.Run(ctx, graph, opt, []string{"all"}, ninjabuild.RunNinjaOpts{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		// base/input is "11"; gen/data holds it, so stamp.out is "11".
+		if got := readFile(t, filepath.Join(dir, "out/siso/stamp.out")); got != "11" {
+			t.Errorf("%s = %q, want %q", filepath.Join(dir, "out/siso/stamp.out"), got, "11")
+		}
+	}()
+
+	func() {
+		t.Logf("second build: replace base/input with different content of the SAME length; gendir rewrites gen/data with new content but pins its mtime, so size+mtime are unchanged. stamp.out must rebuild.")
+		modifyFile(t, dir, "base/input", func(buf []byte) []byte {
+			// Same-length replacement (each byte incremented) so gen/data
+			// keeps its size while its content changes.
+			out := make([]byte, len(buf))
+			for i, b := range buf {
+				out[i] = b + 1
+			}
+			return out
+		})
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfsOpts)
+		defer cleanup()
+		stat, err := ninjabuild.Run(ctx, graph, opt, []string{"all"}, ninjabuild.RunNinjaOpts{})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if stat.Skipped != 1 { // only all(phony); gendir + stamp.out both rebuild
+			t.Errorf("Skipped=%d; want 1 (only all). stamp.out skipped means a same-size/same-mtime content change in the directory output was missed (mtime/size reuse not bypassed for restat_content)", stat.Skipped)
+		}
+		// "11" incremented byte-wise becomes "22"; the rebuild must reflect it.
+		if got := readFile(t, filepath.Join(dir, "out/siso/stamp.out")); got != "22" {
+			t.Errorf("%s = %q, want %q", filepath.Join(dir, "out/siso/stamp.out"), got, "22")
+		}
+	}()
 }

@@ -209,10 +209,12 @@ func (c *Command) run(ctx context.Context) error {
 	}
 
 	e := exporter.New(client)
-	err = e.Export(ctx, "root", digest.FromProto(action.InputRootDigest), nil)
+	stats, err := e.Export(ctx, "root", digest.FromProto(action.InputRootDigest), nil)
 	if err != nil {
 		return err
 	}
+	fmt.Printf("input root %s\n", digest.FromProto(action.InputRootDigest))
+	fmt.Printf("  dirs=%d symlinks=%d files=%d %s\n", stats.NumDirs, stats.NumSymlinks, stats.NumFiles, humanReadableSize(stats.TotalBytes))
 
 	result, err := client.GetActionResult(ctx, actionDigest)
 	switch status.Code(err) {
@@ -229,6 +231,21 @@ func (c *Command) run(ctx context.Context) error {
 		return fmt.Errorf("failed to get action result of %s: %w", actionDigest, err)
 	}
 	return nil
+}
+
+func humanReadableSize(s int64) string {
+	var bytesUnit = map[int64]string{
+		1 << 10: "KiB",
+		1 << 20: "MiB",
+		1 << 30: "GiB",
+		1 << 40: "TiB",
+	}
+	for _, k := range []int64{1 << 40, 1 << 30, 1 << 20, 1 << 10} {
+		if s >= k {
+			return fmt.Sprintf("%.02f%s", float64(s)/float64(k), bytesUnit[k])
+		}
+	}
+	return fmt.Sprintf("%dB", s)
 }
 
 func (c *Command) call(ctx context.Context, reopt reapi.Option, credential cred.Cred, executeReq *rpb.ExecuteRequest) error {

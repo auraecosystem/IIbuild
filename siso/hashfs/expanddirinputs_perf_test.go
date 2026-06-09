@@ -5,7 +5,6 @@
 package hashfs
 
 import (
-	"fmt"
 	"os"
 	"path/filepath"
 	"slices"
@@ -15,42 +14,6 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
-
-// mkTreeForDigest materializes a synthetic generated-output tree under root/gen
-// with nFiles regular files across a few subdirectories.
-func mkTreeForDigest(t testing.TB, root string, nFiles int) {
-	t.Helper()
-	const dir = "gen"
-	const subdirs = 8
-	for i := range nFiles {
-		rel := filepath.Join(dir, fmt.Sprintf("sub%d", i%subdirs), fmt.Sprintf("f%d.dat", i))
-		full := filepath.Join(root, rel)
-		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(full, fmt.Appendf(nil, "content-%d-payload", i), 0644); err != nil {
-			t.Fatal(err)
-		}
-	}
-}
-
-func newDigestHashFS(t testing.TB) (*HashFS, string) {
-	t.Helper()
-	ctx := t.Context()
-	root, err := filepath.EvalSymlinks(t.TempDir())
-	if err != nil {
-		t.Fatal(err)
-	}
-	hfs, err := New(ctx, Option{})
-	if err != nil {
-		t.Fatal(err)
-	}
-	t.Cleanup(func() { hfs.Close(ctx) })
-	if err := hfs.WaitReady(ctx); err != nil {
-		t.Fatal(err)
-	}
-	return hfs, root
-}
 
 // TestExpandDirInputs_IncludesEmptySubdir is a regression test: a directory
 // input containing an empty subdirectory must expand to include that subdir, so

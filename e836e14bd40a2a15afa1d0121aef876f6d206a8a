@@ -22,6 +22,30 @@
       },
       "revId": "e836e14bd40a2a15afa1d0121aef876f6d206a8a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8a9a91b3_f4f902ac",
+        "filename": "siso/subcmd/ninja/e2etests/restat_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 228,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-09T01:54:49Z",
+      "side": 1,
+      "message": "fix modifyTime ensure file mtime is newer than current time when it calls modifyTime.",
+      "parentUuid": "93e36f61_18940246",
+      "range": {
+        "startLine": 227,
+        "startChar": 0,
+        "endLine": 228,
+        "endChar": 35
+      },
+      "revId": "e836e14bd40a2a15afa1d0121aef876f6d206a8a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

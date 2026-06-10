@@ -88,6 +88,24 @@
       "parentUuid": "a932bdbb_f3a208c2",
       "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b13e2e61_b7aebf5c",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-06-10T15:44:01Z",
+      "side": 1,
+      "message": "Almost certainly.  Evaluating the pools is definitely on our TODO list.",
+      "parentUuid": "f2d358b6_bd70cdbe",
+      "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

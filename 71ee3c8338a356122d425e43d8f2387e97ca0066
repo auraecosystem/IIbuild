@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ac681001_db49ac81",
+        "filename": "siso/hashfs/directory.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 632,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-10T02:06:00Z",
+      "side": 1,
+      "message": "If a file is already cached as missing, the lookup is expected to fail, and we would log a warning here, but it\u0027s actually harmless and nothing actionable, and if happens frequently, it could spam the logs, is it better to only log a warning when there is a real lookup failure?",
+      "range": {
+        "startLine": 632,
+        "startChar": 20,
+        "endLine": 632,
+        "endChar": 26
+      },
+      "revId": "71ee3c8338a356122d425e43d8f2387e97ca0066",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "625dea10_9e5fbf6c",
+        "filename": "siso/hashfs/directory.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 634,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-10T02:06:00Z",
+      "side": 1,
+      "message": "failed?",
+      "range": {
+        "startLine": 634,
+        "startChar": 45,
+        "endLine": 634,
+        "endChar": 50
+      },
+      "revId": "71ee3c8338a356122d425e43d8f2387e97ca0066",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

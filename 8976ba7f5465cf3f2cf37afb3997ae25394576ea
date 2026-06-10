@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "8e6d6b91_4fbdbaec",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-10T06:31:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0c915d53_1c0fc59d",
+      "range": {
+        "startLine": 103,
+        "startChar": 21,
+        "endLine": 103,
+        "endChar": 32
+      },
+      "revId": "8976ba7f5465cf3f2cf37afb3997ae25394576ea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4cfd424b_b322e9f9",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "eac4db72_c33ba330",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-10T06:31:26Z",
+      "side": 1,
+      "message": "I agree, and I\u0027d like to replace this with a better injection mechanism than going via an undocumented env var. This is only meant to be used by tests, so no user should set it.\n\nI have an idea for refactoring this, but it would change a lot of lines in this CL again - I\u0027ll send it as a follow-up if you don\u0027t mind to not add any risk to this CL.",
+      "parentUuid": "4cfd424b_b322e9f9",
+      "range": {
+        "startLine": 107,
+        "startChar": 0,
+        "endLine": 109,
+        "endChar": 3
+      },
+      "revId": "8976ba7f5465cf3f2cf37afb3997ae25394576ea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d302fe9e_61e4a55a",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-06-10T01:45:08Z",
       "side": 1,
       "message": "is \"ps\" guaranteed to be available in the PATH? if not, this command could fail to invoke ps at all, and this would have an incorrect assumption, maybe explicitly check that ps ran successfully to be more robust?",
+      "range": {
+        "startLine": 80,
+        "startChar": 0,
+        "endLine": 82,
+        "endChar": 2
+      },
+      "revId": "8976ba7f5465cf3f2cf37afb3997ae25394576ea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ed10494f_be7f3458",
+        "filename": "siso/execute/localexec/proctree_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-10T06:31:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d302fe9e_61e4a55a",
       "range": {
         "startLine": 80,
         "startChar": 0,

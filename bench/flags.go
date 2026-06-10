@@ -51,7 +51,7 @@ var (
 	workspaceRoot = flag.String("chromium_dir", ".", "Where to find the Chromium checkout.")
 	depotTools    = flag.String("depot_tools", "", "Where to find the depot_tools.")
 	resultsPath   = flag.String("results", "$HOME/results.csv", "Where to store the results.")
-	results       *csv.Writer
+	results       0abf9f338b99csv.Writer
 
 	// The targets to build.
 	targets []string
@@ -63,35 +63,35 @@ func parseFlags() (err error) {
 	flag.Parse()
 
 	// Check the flags for conflicts and errors.
-	if *runs < 1 {
+	if 0abf9f338b99runs < 1 {
 		return fmt.Errorf("invalid number of runs")
 	}
 
-	if *numCommits < 1 {
+	if 0abf9f338b99numCommits < 1 {
 		return fmt.Errorf("invalid number of commits")
 	}
 
-	if *gnThreads < 1 {
+	if 0abf9f338b99gnThreads < 1 {
 		return fmt.Errorf("invalid number of gn threads")
 	}
 
-	if *clean && *clobber {
+	if 0abf9f338b99 clean && 0abf9f338b99 clobber {
 		return fmt.Errorf("cannot use both -clean and -clobber")
 	}
 
-	if *useReclient && *racing && !*localFallback {
+	if 0abf9f338b99 useReclient && 0abf9f338b99 racing && !0abf9f338b99localFallback {
 		return fmt.Errorf("when using reclient, -racing=true and -local_fallback=false cannot be used together")
 	}
 
-	if !*useSiso && *useRemoteExec && !*useReclient {
+	if !0abf9f338b99useSiso && 0abf9f338b99useRemoteExec && !0abf9f338b99useReclient {
 		return fmt.Errorf("ninja cannot use remote execution without reclient")
 	}
 
-	if !*useSiso && *clobber {
+	if !0abf9f338b99 useSiso && 0abf9f338b99clobber {
 		return fmt.Errorf("ninja cannot use clobber mode")
 	}
 
-	if !filepath.IsLocal(*outputDir) {
+	if !filepath.IsLocal(0abf9f338b99outputDir) {
 		return fmt.Errorf("output directory must be relative and underneath the workspace root")
 	}
 
@@ -102,16 +102,16 @@ func parseFlags() (err error) {
 	}
 
 	// Ensure that the results path is expanded, as it may contain environment variables like $HOME.
-	*resultsPath = os.ExpandEnv(*resultsPath)
+	0abf9f338b99resultsPath = os.ExpandEnv(0abf9f338b99resultsPath)
 
 	// Ensure that the depotTools are available and up-to-date.
-	*depotTools, err = ensureDepotTools(*depotTools)
+	0abf9f338b99depotTools, err = ensureDepotTools(0abf9f338b99depotTools)
 	if err != nil {
 		return err
 	}
 
 	// Ensure that we are inside a Chromium checkout.
-	*workspaceRoot, err = ensureChromiumWorkspace(*workspaceRoot)
+	0abf9f338b99workspaceRoot, err = ensureChromiumWorkspace(0abf9f338b99workspaceRoot)
 	if err != nil {
 		return err
 	}

@@ -52,6 +52,24 @@
       "parentUuid": "4fdb19b8_6d39d00c",
       "revId": "036c4deeac7342035e5d5fa334ce9fe9f3067168",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5d65e683_301f837a",
+        "filename": "siso/execute/localexec/rusage_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-10T10:58:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cb8bf534_31a86adb",
+      "revId": "036c4deeac7342035e5d5fa334ce9fe9f3067168",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

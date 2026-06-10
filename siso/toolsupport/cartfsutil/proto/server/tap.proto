@@ -5,15 +5,23 @@ package cartfs;
 option go_package = "go.chromium.org/build/siso/toolsupport/cartfsutil/proto/server";
 
 message StartTapSessionRequest {
-  // The process group id to provide file tap events for.
-  int64 process_group_id = 1;
+  oneof target {
+    // The process group id to provide file tap events for.
+    int64 process_group_id = 1;
+    // Nonce used for Docker-to-host translation.
+    string nonce = 2;
+  }
 }
 
 message FinishTapSessionRequest {
-  // The process group id to stop providing tap events for.  There should be
-  // one active TapEvent stream with a matching process_group_id when this
-  // is called.
-  int64 process_group_id = 1;
+  oneof target {
+    // The process group id to stop providing tap events for.  There should be
+    // one active TapEvent stream with a matching process_group_id when this
+    // is called.
+    int64 process_group_id = 1;
+    // Nonce used for Docker-to-host translation.
+    string nonce = 2;
+  }
 }
 
 message FinishTapSessionResponse {
@@ -74,3 +82,4 @@ message TapEvent {
   string hash = 5;
   uint64 size = 6;
 }
+

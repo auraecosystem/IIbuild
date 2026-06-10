@@ -151,7 +151,7 @@ message CreateWorkspaceRequest {
     // The name of the workspace.
     string workspace_name = 4;
     // If set, will attempt to materialise from repo manifest file in the commit identified
-    // by `repo_id` and `ref_or_commit_hash`. 
+    // by `repo_id` and `ref_or_commit_hash`.
     string manifest_file_path = 5;
 
     // Workspace context fields
@@ -160,4 +160,3 @@ message CreateWorkspaceRequest {
 }
 
 message CreateWorkspaceResponse {}
-

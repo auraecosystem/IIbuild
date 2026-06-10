@@ -107,10 +107,13 @@ func (TapEventType) EnumDescriptor() ([]byte, []int) {
 
 type StartTapSessionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The process group id to provide file tap events for.
-	ProcessGroupId int64 `protobuf:"varint,1,opt,name=process_group_id,json=processGroupId,proto3" json:"process_group_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Types that are valid to be assigned to Target:
+	//
+	//	*StartTapSessionRequest_ProcessGroupId
+	//	*StartTapSessionRequest_Nonce
+	Target        isStartTapSessionRequest_Target `protobuf_oneof:"target"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *StartTapSessionRequest) Reset() {
@@ -143,21 +146,58 @@ func (*StartTapSessionRequest) Descriptor() ([]byte, []int) {
 	return file_proto_server_tap_proto_rawDescGZIP(), []int{0}
 }
 
+func (x *StartTapSessionRequest) GetTarget() isStartTapSessionRequest_Target {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
 func (x *StartTapSessionRequest) GetProcessGroupId() int64 {
 	if x != nil {
-		return x.ProcessGroupId
+		if x, ok := x.Target.(*StartTapSessionRequest_ProcessGroupId); ok {
+			return x.ProcessGroupId
+		}
 	}
 	return 0
 }
 
+func (x *StartTapSessionRequest) GetNonce() string {
+	if x != nil {
+		if x, ok := x.Target.(*StartTapSessionRequest_Nonce); ok {
+			return x.Nonce
+		}
+	}
+	return ""
+}
+
+type isStartTapSessionRequest_Target interface {
+	isStartTapSessionRequest_Target()
+}
+
+type StartTapSessionRequest_ProcessGroupId struct {
+	// The process group id to provide file tap events for.
+	ProcessGroupId int64 `protobuf:"varint,1,opt,name=process_group_id,json=processGroupId,proto3,oneof"`
+}
+
+type StartTapSessionRequest_Nonce struct {
+	// Nonce used for Docker-to-host translation.
+	Nonce string `protobuf:"bytes,2,opt,name=nonce,proto3,oneof"`
+}
+
+func (*StartTapSessionRequest_ProcessGroupId) isStartTapSessionRequest_Target() {}
+
+func (*StartTapSessionRequest_Nonce) isStartTapSessionRequest_Target() {}
+
 type FinishTapSessionRequest struct {
 	state protoimpl.MessageState `protogen:"open.v1"`
-	// The process group id to stop providing tap events for.  There should be
-	// one active TapEvent stream with a matching process_group_id when this
-	// is called.
-	ProcessGroupId int64 `protobuf:"varint,1,opt,name=process_group_id,json=processGroupId,proto3" json:"process_group_id,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// Types that are valid to be assigned to Target:
+	//
+	//	*FinishTapSessionRequest_ProcessGroupId
+	//	*FinishTapSessionRequest_Nonce
+	Target        isFinishTapSessionRequest_Target `protobuf_oneof:"target"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *FinishTapSessionRequest) Reset() {
@@ -190,12 +230,50 @@ func (*FinishTapSessionRequest) Descriptor() ([]byte, []int) {
 	return file_proto_server_tap_proto_rawDescGZIP(), []int{1}
 }
 
+func (x *FinishTapSessionRequest) GetTarget() isFinishTapSessionRequest_Target {
+	if x != nil {
+		return x.Target
+	}
+	return nil
+}
+
 func (x *FinishTapSessionRequest) GetProcessGroupId() int64 {
 	if x != nil {
-		return x.ProcessGroupId
+		if x, ok := x.Target.(*FinishTapSessionRequest_ProcessGroupId); ok {
+			return x.ProcessGroupId
+		}
 	}
 	return 0
 }
+
+func (x *FinishTapSessionRequest) GetNonce() string {
+	if x != nil {
+		if x, ok := x.Target.(*FinishTapSessionRequest_Nonce); ok {
+			return x.Nonce
+		}
+	}
+	return ""
+}
+
+type isFinishTapSessionRequest_Target interface {
+	isFinishTapSessionRequest_Target()
+}
+
+type FinishTapSessionRequest_ProcessGroupId struct {
+	// The process group id to stop providing tap events for.  There should be
+	// one active TapEvent stream with a matching process_group_id when this
+	// is called.
+	ProcessGroupId int64 `protobuf:"varint,1,opt,name=process_group_id,json=processGroupId,proto3,oneof"`
+}
+
+type FinishTapSessionRequest_Nonce struct {
+	// Nonce used for Docker-to-host translation.
+	Nonce string `protobuf:"bytes,2,opt,name=nonce,proto3,oneof"`
+}
+
+func (*FinishTapSessionRequest_ProcessGroupId) isFinishTapSessionRequest_Target() {}
+
+func (*FinishTapSessionRequest_Nonce) isFinishTapSessionRequest_Target() {}
 
 type FinishTapSessionResponse struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
@@ -456,11 +534,15 @@ var File_proto_server_tap_proto protoreflect.FileDescriptor
 
 const file_proto_server_tap_proto_rawDesc = "" +
 	"\n" +
-	"\x16proto/server/tap.proto\x12\x06cartfs\"B\n" +
-	"\x16StartTapSessionRequest\x12(\n" +
-	"\x10process_group_id\x18\x01 \x01(\x03R\x0eprocessGroupId\"C\n" +
-	"\x17FinishTapSessionRequest\x12(\n" +
-	"\x10process_group_id\x18\x01 \x01(\x03R\x0eprocessGroupId\"\x1a\n" +
+	"\x16proto/server/tap.proto\x12\x06cartfs\"f\n" +
+	"\x16StartTapSessionRequest\x12*\n" +
+	"\x10process_group_id\x18\x01 \x01(\x03H\x00R\x0eprocessGroupId\x12\x16\n" +
+	"\x05nonce\x18\x02 \x01(\tH\x00R\x05nonceB\b\n" +
+	"\x06target\"g\n" +
+	"\x17FinishTapSessionRequest\x12*\n" +
+	"\x10process_group_id\x18\x01 \x01(\x03H\x00R\x0eprocessGroupId\x12\x16\n" +
+	"\x05nonce\x18\x02 \x01(\tH\x00R\x05nonceB\b\n" +
+	"\x06target\"\x1a\n" +
 	"\x18FinishTapSessionResponse\"N\n" +
 	"\"ExcludeProcessGroupFromTapsRequest\x12(\n" +
 	"\x10process_group_id\x18\x01 \x01(\x03R\x0eprocessGroupId\"%\n" +
@@ -532,6 +614,14 @@ func init() { file_proto_server_tap_proto_init() }
 func file_proto_server_tap_proto_init() {
 	if File_proto_server_tap_proto != nil {
 		return
+	}
+	file_proto_server_tap_proto_msgTypes[0].OneofWrappers = []any{
+		(*StartTapSessionRequest_ProcessGroupId)(nil),
+		(*StartTapSessionRequest_Nonce)(nil),
+	}
+	file_proto_server_tap_proto_msgTypes[1].OneofWrappers = []any{
+		(*FinishTapSessionRequest_ProcessGroupId)(nil),
+		(*FinishTapSessionRequest_Nonce)(nil),
 	}
 	type x struct{}
 	out := protoimpl.TypeBuilder{

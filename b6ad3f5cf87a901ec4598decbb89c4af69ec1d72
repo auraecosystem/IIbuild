@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "be053146_fe018327",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 219,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-10T04:38:39Z",
+      "side": 1,
+      "message": "The weighted duration accumulates on s.state.weightedDuration, which step.state.copyExecResult moves over from the local racer clone, right? So this function appears to derive it from the local clone still?\n\nIs that intended?",
+      "range": {
+        "startLine": 217,
+        "startChar": 65,
+        "endLine": 219,
+        "endChar": 41
+      },
+      "revId": "b6ad3f5cf87a901ec4598decbb89c4af69ec1d72",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

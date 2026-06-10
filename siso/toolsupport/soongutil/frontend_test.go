@@ -9,7 +9,6 @@ import (
 	"context"
 	"fmt"
 	"iter"
-	"runtime"
 	"testing"
 	"time"
 
@@ -210,7 +209,7 @@ func TestFrontendEdgeFinishedMetrics(t *testing.T) {
 			utime:      5 * time.Second,
 			stime:      2 * time.Second,
 			majflt:     42,
-			maxRss:     102400,
+			maxRss:     102400 * 1024,
 			isLocal:    true,
 			wantUser:   5000,
 			wantSys:    2000,
@@ -221,7 +220,7 @@ func TestFrontendEdgeFinishedMetrics(t *testing.T) {
 			utime:      5 * time.Second,
 			stime:      2 * time.Second,
 			majflt:     42,
-			maxRss:     102400,
+			maxRss:     102400 * 1024,
 			isLocal:    false,
 			wantUser:   5000,
 			wantSys:    2000,
@@ -271,12 +270,7 @@ func TestFrontendEdgeFinishedMetrics(t *testing.T) {
 			if ef.GetMajorPageFaults() != tc.wantMajflt {
 				t.Errorf("ef.GetMajorPageFaults()=%d; want=%d", ef.GetMajorPageFaults(), tc.wantMajflt)
 			}
-			var wantMaxRss uint64
-			if tc.isLocal && runtime.GOOS == "darwin" {
-				wantMaxRss = uint64(tc.maxRss / 1024)
-			} else {
-				wantMaxRss = uint64(tc.maxRss)
-			}
+			wantMaxRss := uint64(tc.maxRss / 1024)
 			if ef.GetMaxRssKb() != wantMaxRss {
 				t.Errorf("ef.GetMaxRssKb()=%d; want=%d", ef.GetMaxRssKb(), wantMaxRss)
 			}
@@ -302,7 +296,7 @@ func TestFrontendEdgeCanceledMetrics(t *testing.T) {
 			utime:      5 * time.Second,
 			stime:      2 * time.Second,
 			majflt:     42,
-			maxRss:     102400,
+			maxRss:     102400 * 1024,
 			isLocal:    true,
 			wantUser:   5000,
 			wantSys:    2000,
@@ -313,7 +307,7 @@ func TestFrontendEdgeCanceledMetrics(t *testing.T) {
 			utime:      5 * time.Second,
 			stime:      2 * time.Second,
 			majflt:     42,
-			maxRss:     102400,
+			maxRss:     102400 * 1024,
 			isLocal:    false,
 			wantUser:   5000,
 			wantSys:    2000,
@@ -363,12 +357,7 @@ func TestFrontendEdgeCanceledMetrics(t *testing.T) {
 			if ef.GetMajorPageFaults() != tc.wantMajflt {
 				t.Errorf("ef.GetMajorPageFaults()=%d; want=%d", ef.GetMajorPageFaults(), tc.wantMajflt)
 			}
-			var wantMaxRss uint64
-			if tc.isLocal && runtime.GOOS == "darwin" {
-				wantMaxRss = uint64(tc.maxRss / 1024)
-			} else {
-				wantMaxRss = uint64(tc.maxRss)
-			}
+			wantMaxRss := uint64(tc.maxRss / 1024)
 			if ef.GetMaxRssKb() != wantMaxRss {
 				t.Errorf("ef.GetMaxRssKb()=%d; want=%d", ef.GetMaxRssKb(), wantMaxRss)
 			}

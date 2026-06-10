@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7d36bf23_34919206",
+        "filename": "siso/hashfs/directory.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 632,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-10T06:31:33Z",
+      "side": 1,
+      "message": "Thanks, that\u0027s true! Good finding 😊 I also removed the same warning in the \"delete\" func",
+      "parentUuid": "ac681001_db49ac81",
+      "range": {
+        "startLine": 632,
+        "startChar": 20,
+        "endLine": 632,
+        "endChar": 26
+      },
+      "revId": "71ee3c8338a356122d425e43d8f2387e97ca0066",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "625dea10_9e5fbf6c",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-06-10T02:06:00Z",
       "side": 1,
       "message": "failed?",
+      "range": {
+        "startLine": 634,
+        "startChar": 45,
+        "endLine": 634,
+        "endChar": 50
+      },
+      "revId": "71ee3c8338a356122d425e43d8f2387e97ca0066",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4ab1c261_4739ae7c",
+        "filename": "siso/hashfs/directory.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 634,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-10T06:31:33Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "625dea10_9e5fbf6c",
       "range": {
         "startLine": 634,
         "startChar": 45,

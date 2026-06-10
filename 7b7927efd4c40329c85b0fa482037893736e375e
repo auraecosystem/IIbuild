@@ -33,6 +33,23 @@
       "message": "Hi @nerima@google.com, can you review this CL when you get a chance please?  I believe it just needs a second vote.  Thanks!",
       "revId": "7b7927efd4c40329c85b0fa482037893736e375e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8bb74a13_18b4fc40",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 7
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-06-10T15:41:55Z",
+      "side": 1,
+      "message": "Hi @nerima@google.com, friendly ping could you review this change please?  Thanks!",
+      "revId": "7b7927efd4c40329c85b0fa482037893736e375e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

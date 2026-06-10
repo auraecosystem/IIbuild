@@ -21,6 +21,8 @@ type InvocationInfo struct {
 	// MetricsLabels are arbitrary labels for the build.
 	// These can include RBE metrics labels, as well as other user-defined labels.
 	MetricsLabels map[string]string `json:"metrics_labels,omitempty"`
+	// SisoExperiments are enabled experimental features.
+	SisoExperiments []string `json:"siso_experiments,omitempty"`
 	// Machine reports machine information.
 	Machine MachineInfo `json:"machine"`
 }

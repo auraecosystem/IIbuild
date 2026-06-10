@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6bdd50af_8fd6879d",
+        "filename": "siso/build/metadata/invocation.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-06-10T06:06:41Z",
+      "side": 1,
+      "message": "Alternatively we can call it enabled_experiments instead of SisoExperiments.",
+      "range": {
+        "startLine": 25,
+        "startChar": 33,
+        "endLine": 25,
+        "endChar": 49
+      },
+      "revId": "c2b70e8165a3a65c5f1b865400605076f96ace9c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

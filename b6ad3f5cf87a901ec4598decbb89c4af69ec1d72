@@ -22,6 +22,30 @@
       },
       "revId": "b6ad3f5cf87a901ec4598decbb89c4af69ec1d72",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8e185bcd_5af57678",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 219,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-10T06:44:08Z",
+      "side": 1,
+      "message": "Discussed offline",
+      "parentUuid": "be053146_fe018327",
+      "range": {
+        "startLine": 217,
+        "startChar": 65,
+        "endLine": 219,
+        "endChar": 41
+      },
+      "revId": "b6ad3f5cf87a901ec4598decbb89c4af69ec1d72",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

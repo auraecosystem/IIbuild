@@ -9,7 +9,6 @@ import (
 	"context"
 	"fmt"
 	"iter"
-	"runtime"
 	"testing"
 	"time"
 
@@ -204,28 +203,31 @@ func TestFrontendEdgeFinishedMetrics(t *testing.T) {
 		wantUser   uint32
 		wantSys    uint32
 		wantMajflt uint64
+		wantMaxRss uint64
 	}{
 		{
 			name:       "metrics_with_values_local",
 			utime:      5 * time.Second,
 			stime:      2 * time.Second,
 			majflt:     42,
-			maxRss:     102400,
+			maxRss:     102400 * 1024,
 			isLocal:    true,
 			wantUser:   5000,
 			wantSys:    2000,
 			wantMajflt: 42,
+			wantMaxRss: 102400,
 		},
 		{
 			name:       "metrics_with_values_remote",
 			utime:      5 * time.Second,
 			stime:      2 * time.Second,
 			majflt:     42,
-			maxRss:     102400,
+			maxRss:     102400 * 1024,
 			isLocal:    false,
 			wantUser:   5000,
 			wantSys:    2000,
 			wantMajflt: 42,
+			wantMaxRss: 102400,
 		},
 		{
 			name:       "metrics_empty",
@@ -237,6 +239,7 @@ func TestFrontendEdgeFinishedMetrics(t *testing.T) {
 			wantUser:   0,
 			wantSys:    0,
 			wantMajflt: 0,
+			wantMaxRss: 0,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -271,14 +274,8 @@ func TestFrontendEdgeFinishedMetrics(t *testing.T) {
 			if ef.GetMajorPageFaults() != tc.wantMajflt {
 				t.Errorf("ef.GetMajorPageFaults()=%d; want=%d", ef.GetMajorPageFaults(), tc.wantMajflt)
 			}
-			var wantMaxRss uint64
-			if tc.isLocal && runtime.GOOS == "darwin" {
-				wantMaxRss = uint64(tc.maxRss / 1024)
-			} else {
-				wantMaxRss = uint64(tc.maxRss)
-			}
-			if ef.GetMaxRssKb() != wantMaxRss {
-				t.Errorf("ef.GetMaxRssKb()=%d; want=%d", ef.GetMaxRssKb(), wantMaxRss)
+			if ef.GetMaxRssKb() != tc.wantMaxRss {
+				t.Errorf("ef.GetMaxRssKb()=%d; want=%d", ef.GetMaxRssKb(), tc.wantMaxRss)
 			}
 		})
 	}
@@ -296,28 +293,31 @@ func TestFrontendEdgeCanceledMetrics(t *testing.T) {
 		wantUser   uint32
 		wantSys    uint32
 		wantMajflt uint64
+		wantMaxRss uint64
 	}{
 		{
 			name:       "canceled_metrics_with_values_local",
 			utime:      5 * time.Second,
 			stime:      2 * time.Second,
 			majflt:     42,
-			maxRss:     102400,
+			maxRss:     102400 * 1024,
 			isLocal:    true,
 			wantUser:   5000,
 			wantSys:    2000,
 			wantMajflt: 42,
+			wantMaxRss: 102400,
 		},
 		{
 			name:       "canceled_metrics_with_values_remote",
 			utime:      5 * time.Second,
 			stime:      2 * time.Second,
 			majflt:     42,
-			maxRss:     102400,
+			maxRss:     102400 * 1024,
 			isLocal:    false,
 			wantUser:   5000,
 			wantSys:    2000,
 			wantMajflt: 42,
+			wantMaxRss: 102400,
 		},
 		{
 			name:       "canceled_metrics_empty",
@@ -329,6 +329,7 @@ func TestFrontendEdgeCanceledMetrics(t *testing.T) {
 			wantUser:   0,
 			wantSys:    0,
 			wantMajflt: 0,
+			wantMaxRss: 0,
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -363,14 +364,8 @@ func TestFrontendEdgeCanceledMetrics(t *testing.T) {
 			if ef.GetMajorPageFaults() != tc.wantMajflt {
 				t.Errorf("ef.GetMajorPageFaults()=%d; want=%d", ef.GetMajorPageFaults(), tc.wantMajflt)
 			}
-			var wantMaxRss uint64
-			if tc.isLocal && runtime.GOOS == "darwin" {
-				wantMaxRss = uint64(tc.maxRss / 1024)
-			} else {
-				wantMaxRss = uint64(tc.maxRss)
-			}
-			if ef.GetMaxRssKb() != wantMaxRss {
-				t.Errorf("ef.GetMaxRssKb()=%d; want=%d", ef.GetMaxRssKb(), wantMaxRss)
+			if ef.GetMaxRssKb() != tc.wantMaxRss {
+				t.Errorf("ef.GetMaxRssKb()=%d; want=%d", ef.GetMaxRssKb(), tc.wantMaxRss)
 			}
 			if !ef.GetCanceled() {
 				t.Errorf("ef.GetCanceled()=false; want=true")

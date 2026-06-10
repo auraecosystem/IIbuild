@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0c915d53_1c0fc59d",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-10T01:45:08Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Spellchecker: \"unparseable\" is a possible misspelling of \"unparsable\".\n\nTo bypass Spellchecker...\n\n\"unparseable\" is a possible misspelling of \"unparsable\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER",
+      "range": {
+        "startLine": 103,
+        "startChar": 21,
+        "endLine": 103,
+        "endChar": 32
+      },
+      "revId": "8976ba7f5465cf3f2cf37afb3997ae25394576ea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4cfd424b_b322e9f9",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 109,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-10T01:45:08Z",
+      "side": 1,
+      "message": "if parsing failed and it silently falls back to the default 10s, it might be a little bit surprising to the user, maybe print out a warning here to be more user friendly?",
+      "range": {
+        "startLine": 107,
+        "startChar": 0,
+        "endLine": 109,
+        "endChar": 3
+      },
+      "revId": "8976ba7f5465cf3f2cf37afb3997ae25394576ea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d302fe9e_61e4a55a",
+        "filename": "siso/execute/localexec/proctree_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-10T01:45:08Z",
+      "side": 1,
+      "message": "is \"ps\" guaranteed to be available in the PATH? if not, this command could fail to invoke ps at all, and this would have an incorrect assumption, maybe explicitly check that ps ran successfully to be more robust?",
+      "range": {
+        "startLine": 80,
+        "startChar": 0,
+        "endLine": 82,
+        "endChar": 2
+      },
+      "revId": "8976ba7f5465cf3f2cf37afb3997ae25394576ea",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

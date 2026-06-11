@@ -41,6 +41,7 @@ type logWriters struct {
 	explainWriter        io.Writer
 	localexecLogWriter   io.Writer
 	metricsJSONWriter    io.Writer
+	spansJSONWriter      io.Writer
 }
 
 // File name of siso result file.
@@ -151,6 +152,12 @@ func (c *Command) initLogWriters(ctx context.Context, buildPath *build.Path) (lo
 	dones = append(dones, done)
 
 	writers.metricsJSONWriter, done, err = c.logWriter(ctx, c.metricsJSON)
+	if err != nil {
+		return writers, nil, err
+	}
+	dones = append(dones, done)
+
+	writers.spansJSONWriter, done, err = c.logWriter(ctx, c.spansJSON)
 	if err != nil {
 		return writers, nil, err
 	}

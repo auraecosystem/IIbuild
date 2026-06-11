@@ -124,6 +124,7 @@ type NinjaFlags struct {
 	localexecLogFile   string
 	invocationJSON     string
 	metricsJSON        string
+	spansJSON          string
 	traceJSON          string
 	buildPprof         string
 
@@ -236,6 +237,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.StringVar(&c.localexecLogFile, "localexec_log", "siso_localexec", "localexec log filename (relative to -log_dir)")
 	flagSet.StringVar(&c.invocationJSON, "invocation_json", "siso_metadata.json", "invocation metadata JSON filename (relative to -log_dir)")
 	flagSet.StringVar(&c.metricsJSON, "metrics_json", "siso_metrics.json", "metrics JSON filename (relative to -log_dir)")
+	flagSet.StringVar(&c.spansJSON, "spans_json", "siso_spans.json", "spans JSON filename (relative to -log_dir)")
 	flagSet.StringVar(&c.traceJSON, "trace_json", "siso_trace.json", "trace JSON filename (relative to -log_dir)")
 	flagSet.StringVar(&c.buildPprof, "build_pprof", "siso_build.pprof", "build pprof filename (relative to -log_dir)")
 
@@ -471,6 +473,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		ExplainWriter:         logWriters.explainWriter,
 		LocalexecLogWriter:    logWriters.localexecLogWriter,
 		MetricsJSONWriter:     logWriters.metricsJSONWriter,
+		SpansJSONWriter:       logWriters.spansJSONWriter,
 		TraceExporter:         traceExporter,
 		Tracer:                tracer,
 		Pprof:                 c.buildPprof,

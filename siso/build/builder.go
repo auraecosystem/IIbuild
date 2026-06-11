@@ -100,6 +100,7 @@ type Options struct {
 	ExplainWriter        io.Writer
 	LocalexecLogWriter   io.Writer
 	MetricsJSONWriter    io.Writer
+	SpansJSONWriter      io.Writer
 	Pprof                string
 	Tracer               *trace.Tracer
 	TraceExporter        *trace.Exporter
@@ -224,6 +225,8 @@ type Builder struct {
 	failedCommandsWriter io.Writer
 	localexecLogWriter   io.Writer
 	metricsJSONWriter    io.Writer
+	spansJSONWriter      io.Writer
+	spansJSONMu          sync.Mutex
 	outputLogWriter      io.Writer
 	traceExporter        *trace.Exporter
 	tracer               *trace.Tracer
@@ -291,6 +294,10 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	mw := opts.MetricsJSONWriter
 	if mw == nil {
 		mw = io.Discard
+	}
+	sw := opts.SpansJSONWriter
+	if sw == nil {
+		sw = io.Discard
 	}
 	if err := opts.Path.Check(); err != nil {
 		return nil, err
@@ -403,6 +410,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		ninjaLogWriter:        nw,
 		localexecLogWriter:    lelw,
 		metricsJSONWriter:     mw,
+		spansJSONWriter:       sw,
 		traceExporter:         opts.TraceExporter,
 		tracer:                opts.Tracer,
 		traceStats:            newTraceStats(),
@@ -1338,7 +1346,7 @@ func (b *Builder) TraceEnabled() bool {
 	return b.tracer.Enabled() || b.traceExporter != nil || b.tracePprof.Enabled()
 }
 
-func (b *Builder) finalizeTrace(ctx context.Context, tc *trace.Context) {
+func (b *Builder) finalizeTrace(ctx context.Context, tc *trace.Context, step *Step) {
 	if tc == nil {
 		return
 	}
@@ -1346,6 +1354,79 @@ func (b *Builder) finalizeTrace(ctx context.Context, tc *trace.Context) {
 	b.traceStats.update(tc)
 	b.traceExporter.Export(ctx, tc)
 	b.tracePprof.Add(ctx, tc)
+	b.recordSpans(ctx, tc, step)
+}
+
+type LoggedSpan struct {
+	Name          string `json:"name"`
+	StartNanos    int64  `json:"start_nanos"`
+	DurationNanos int64  `json:"duration_nanos"`
+}
+
+type StepSpans struct {
+	StepID  string       `json:"step_id"`
+	Rule    string       `json:"rule"`
+	Outputs []string     `json:"outputs"`
+	Spans   []LoggedSpan `json:"spans"`
+}
+
+func shouldLogSpan(name string) bool {
+	kind, _, _ := strings.Cut(name, "/")
+	if strings.HasPrefix(kind, "step:") {
+		return true
+	}
+	if strings.HasPrefix(kind, "wait:") || strings.HasPrefix(kind, "serv:") {
+		sema := strings.TrimPrefix(strings.TrimPrefix(kind, "wait:"), "serv:")
+		switch sema {
+		case "localexec", "remoteexec", "reproxyexec", "rewrap":
+			return true
+		}
+		return false
+	}
+	switch kind {
+	case "preproc", "gcc-deps", "deps-for-msvc",
+		"cache-get", "get-action-result", "exec-remote-cache",
+		"prepare-local-inputs", "capture-local-outputs",
+		"exec-remote-download", "upload-all", "upload",
+		"exec-local", "exec-remote-execute", "exec-reproxy":
+		return true
+	}
+	return false
+}
+
+func (b *Builder) recordSpans(ctx context.Context, tc *trace.Context, step *Step) {
+	if b.spansJSONWriter == io.Discard {
+		return
+	}
+	spans := tc.Spans()
+	if len(spans) == 0 {
+		return
+	}
+	loggedSpans := make([]LoggedSpan, 0, len(spans))
+	for _, span := range spans {
+		if !shouldLogSpan(span.Name) {
+			continue
+		}
+		loggedSpans = append(loggedSpans, LoggedSpan{
+			Name:          span.Name,
+			StartNanos:    span.Start.Sub(b.start).Nanoseconds(),
+			DurationNanos: span.Duration().Nanoseconds(),
+		})
+	}
+	ss := StepSpans{
+		StepID:  step.metrics.StepID,
+		Rule:    step.metrics.Rule,
+		Outputs: step.metrics.Outputs,
+		Spans:   loggedSpans,
+	}
+	sb, err := json.Marshal(ss)
+	if err != nil {
+		clog.Warningf(ctx, "spans marshal err: %v", err)
+		return
+	}
+	b.spansJSONMu.Lock()
+	defer b.spansJSONMu.Unlock()
+	fmt.Fprintf(b.spansJSONWriter, "%s\n", sb)
 }
 
 func (b *Builder) ActiveSteps() []ActiveStepInfo {

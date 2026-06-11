@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "29f43d0e_9754fca5",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-11T03:12:05Z",
+      "side": 1,
+      "message": "hmm, but I think we don\u0027t want to use relative path if it is to /tmp/siso.*.INFO* file.",
+      "revId": "8041c2dd30415915ec74ef78c2a0ea3e3dab1576",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

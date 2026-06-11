@@ -34,6 +34,24 @@
       "parentUuid": "6b7b3a70_9d0a34bb",
       "revId": "2d5a59639aade8d85e423ba2bae716e80176bedf",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5f95f89b_b6b18e2f",
+        "filename": "siso/reapi/firstbyte/firstbyte_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-11T03:12:23Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "464f347d_98067c02",
+      "revId": "2d5a59639aade8d85e423ba2bae716e80176bedf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

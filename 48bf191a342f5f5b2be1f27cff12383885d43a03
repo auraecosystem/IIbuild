@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "df5fadd3_9d52aafc",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-06-11T20:43:51Z",
+      "side": 1,
+      "message": "These are a couple of changes to help mitigate b/521538116.",
+      "revId": "48bf191a342f5f5b2be1f27cff12383885d43a03",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

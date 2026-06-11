@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6b7b3a70_9d0a34bb",
+        "filename": "siso/reapi/firstbyte/firstbyte_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 128,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-11T02:49:23Z",
+      "side": 1,
+      "message": "test error semantics, not error message?\ngo/go-style/decisions#test-error-semantics",
+      "revId": "2d5a59639aade8d85e423ba2bae716e80176bedf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

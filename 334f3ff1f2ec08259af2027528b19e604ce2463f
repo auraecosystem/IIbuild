@@ -22,6 +22,30 @@
       },
       "revId": "334f3ff1f2ec08259af2027528b19e604ce2463f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a67706c1_c7cb5906",
+        "filename": "siso/auth/cred/cred.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 192,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-11T03:27:58Z",
+      "side": 1,
+      "message": "https://github.com/golang/oauth2/issues/262",
+      "parentUuid": "21db2281_e73975ca",
+      "range": {
+        "startLine": 192,
+        "startChar": 11,
+        "endLine": 192,
+        "endChar": 34
+      },
+      "revId": "334f3ff1f2ec08259af2027528b19e604ce2463f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

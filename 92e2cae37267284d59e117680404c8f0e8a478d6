@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0c37bcb9_6a329526",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 12
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-11T13:42:13Z",
+      "side": 1,
+      "message": "It seems to work as expected 😊\nhttps://ci.chromium.org/ui/p/chromium/builders/build/win-build-perf-developer/7606/overview\n\n\u003e {\"step_id\":\"9022b58f-48f1-4a4a-b38b-1ee39c046742\",\"rule\":\"lld-link/solink\",\"action\":\"solink\",\"outputs\":[\"chrome.dll\",\"chrome.dll.lib\",\"chrome.dll.pdb\"],\"gn_target\":\"chrome:chrome_dll\",\"prev\":\"2c0c5cd7-c7ee-4207-8e9d-1872659773e9\",\"ready_nanos\":667374385300,\"duration_nanos\":48780161900,\"weighted_duration_nanos\":48799637600,\"cmdhash\":\"Rhlab+hMj/Ji1DK1NAiB6Vvpu11Z157fcQ3LnN3Qlx8\u003d\",\"is_local\":true,\"action_start_nanos\":671107251200,\"materialize_inputs_nanos\":149660600,\"run_nanos\":45046483400,\"exec_start_nanos\":671107251200,\"exec_nanos\":33878268600,\"action_end_nanos\":716154547200,\"inputs\":48036,\"max_rss\":23228395520,\"majflt\":6250377,\"utime_nanos\":69375000000,\"stime_nanos\":252359375000}",
+      "revId": "92e2cae37267284d59e117680404c8f0e8a478d6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

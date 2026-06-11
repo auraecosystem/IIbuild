@@ -97,7 +97,15 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 			// Some timings are measured using spans instead, extrapolate those
 			// into the step metrics now.
 			if tc != nil {
+				var loggedSpans []LoggedSpan
 				for _, s := range tc.Spans() {
+					if shouldLogSpan(s.Name) {
+						loggedSpans = append(loggedSpans, LoggedSpan{
+							Name:          s.Name,
+							StartNanos:    s.Start.Sub(b.start).Nanoseconds(),
+							DurationNanos: s.Duration().Nanoseconds(),
+						})
+					}
 					switch s.Name {
 					case spanDepsCmd:
 						step.metrics.DepsScanTime = IntervalMetric(s.Start.Sub(b.start))
@@ -109,6 +117,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 						step.metrics.CacheStartTime = IntervalMetric(s.Start.Sub(b.start))
 					}
 				}
+				step.metrics.Spans = loggedSpans
 			}
 			// Other metrics.
 			stepLogEntry(ctx, logger, step, duration, retErr)
@@ -116,7 +125,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 			b.recordNinjaLogs(ctx, step)
 			b.recordCloudMonitoringActionMetrics(ctx, step, retErr)
 			b.stats.update(ctx, &step.metrics, step.cmd.Pure)
-			b.finalizeTrace(ctx, tc)
+			b.finalizeTrace(ctx, tc, step)
 			b.outputFailureSummary(ctx, step, retErr)
 			b.outputFailedCommands(ctx, step, retErr)
 		}

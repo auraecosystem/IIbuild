@@ -95,6 +95,7 @@ type Options struct {
 	ExplainWriter        io.Writer
 	LocalexecLogWriter   io.Writer
 	MetricsJSONWriter    io.Writer
+	SpansJSONWriter      io.Writer
 	Pprof                string
 	Tracer               *trace.Tracer
 	TraceExporter        *trace.Exporter
@@ -1342,7 +1343,7 @@ func (b *Builder) TraceEnabled() bool {
 	return b.tracer.Enabled() || b.traceExporter != nil || b.tracePprof.Enabled()
 }
 
-func (b *Builder) finalizeTrace(ctx context.Context, tc *trace.Context) {
+func (b *Builder) finalizeTrace(ctx context.Context, tc *trace.Context, step *Step) {
 	if tc == nil {
 		return
 	}
@@ -1350,6 +1351,30 @@ func (b *Builder) finalizeTrace(ctx context.Context, tc *trace.Context) {
 	b.traceStats.update(tc)
 	b.traceExporter.Export(ctx, tc)
 	b.tracePprof.Add(ctx, tc)
+}
+
+func shouldLogSpan(name string) bool {
+	kind, _, _ := strings.Cut(name, "/")
+	if strings.HasPrefix(kind, "step:") {
+		return true
+	}
+	// if strings.HasPrefix(kind, "wait:") || strings.HasPrefix(kind, "serv:") {
+	// 	sema := strings.TrimPrefix(strings.TrimPrefix(kind, "wait:"), "serv:")
+	// 	switch sema {
+	// 	case "localexec", "remoteexec", "reproxyexec", "rewrap":
+	// 		return true
+	// 	}
+	// 	return false
+	// }
+	// switch kind {
+	// case "preproc", "gcc-deps", "deps-for-msvc",
+	// 	"cache-get", "get-action-result", "exec-remote-cache",
+	// 	"prepare-local-inputs", "capture-local-outputs",
+	// 	"exec-remote-download", "upload-all", "upload",
+	// 	"exec-local", "exec-remote-execute", "exec-reproxy":
+	// 	return true
+	// }
+	return false
 }
 
 func (b *Builder) ActiveSteps() []ActiveStepInfo {

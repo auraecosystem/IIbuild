@@ -9,6 +9,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"strconv"
+	"strings"
 	"time"
 
 	log "github.com/golang/glog"
@@ -35,6 +36,15 @@ const (
 	spanExecRemoteCacheCheck = "exec-remote-cache-check"
 )
 
+// isMetricSpan returns whether this is a span that should be logged for metric purposes.
+func isMetricSpan(name string) bool {
+	kind, _, _ := strings.Cut(name, "/")
+	if strings.HasPrefix(kind, "step:") {
+		return true
+	}
+	return false
+}
+
 // IntervalMetric is a time duration, but serialized as nanoseconds in JSON.
 type IntervalMetric time.Duration
 
@@ -53,6 +63,13 @@ func (i *IntervalMetric) UnmarshalJSON(b []byte) error {
 	}
 	*i = IntervalMetric(time.Duration(nanosecs))
 	return nil
+}
+
+// MetricSpan is span timing logged for metric purposes.
+type MetricSpan struct {
+	Name          string `json:"name"`
+	StartNanos    int64  `json:"start_ns"`
+	DurationNanos int64  `json:"dur_ns"`
 }
 
 // StepMetric contains metrics about a build Step.
@@ -118,6 +135,8 @@ type StepMetric struct {
 	Err           bool   `json:"err,omitempty"`             // whether the action failed.
 	RemoteRetry   int    `json:"remote_retry,omitempty"`    // count of remote retry
 	WorkerPool    string `json:"worker_pool,omitempty"`     // worker pool that executes the action.
+
+	Spans []MetricSpan `json:"spans,omitempty"`
 
 	// DepsScanTime is the time it took in calculating deps for cmd inputs.
 	// Semaphore waiting time is included, which does not count towards ActionStartTime.

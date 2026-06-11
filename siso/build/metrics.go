@@ -208,6 +208,7 @@ type StepMetric struct {
 	Oublock int64          `json:"oublock,omitempty"`     // block output operations.
 	Utime   IntervalMetric `json:"utime_nanos,omitempty"` // user CPU time used for local cmd.
 	Stime   IntervalMetric `json:"stime_nanos,omitempty"` // system CPU time used for local cmd.
+	Spans   []LoggedSpan   `json:"spans,omitempty"`
 
 	skip bool // whether the step was skipped during the build.
 }
@@ -313,3 +314,10 @@ func (m *StepMetric) done(ctx context.Context, step *Step, buildStart time.Time)
 		}
 	}
 }
+
+type LoggedSpan struct {
+	Name          string `json:"name"`
+	StartNanos    int64  `json:"start_ns"`
+	DurationNanos int64  `json:"dur_ns"`
+}
+

@@ -59,26 +59,23 @@ type OSFS struct {
 // Option is an option for osfs.
 type Option struct {
 	// DigestXattrName is xattr name for digest. If empty, defaults
-	// to google.digest.sha256 on Cog/ArtFS and stays empty elsewhere;
+	// to google.digest.sha256 on Cog and stays empty elsewhere;
 	// set explicitly to opt in on other filesystems that publish it.
 	DigestXattrName string
 
 	// OnCog indicates the exec root is on the Cog filesystem.
 	// Enables a stat-before-utimes workaround for b/356987531.
 	OnCog bool
-
-	// OnArtFS indicates the exec root is on the ArtFS filesystem.
-	OnArtFS bool
 }
 
 func (o *Option) RegisterFlags(flagSet *flag.FlagSet) {
-	flagSet.StringVar(&o.DigestXattrName, "fs_digest_xattr", "", "xattr for sha256 digest; empty enables the default on Cog/ArtFS only")
+	flagSet.StringVar(&o.DigestXattrName, "fs_digest_xattr", "", "xattr for sha256 digest; empty enables the default on Cog only")
 }
 
 // New creates new OSFS.
 func New(ctx context.Context, name string, opt Option) *OSFS {
 	digestXattrName := opt.DigestXattrName
-	if digestXattrName == "" && xattr.XATTR_SUPPORTED && (opt.OnCog || opt.OnArtFS) {
+	if digestXattrName == "" && xattr.XATTR_SUPPORTED && opt.OnCog {
 		digestXattrName = defaultDigestXattr
 	}
 	if !xattr.XATTR_SUPPORTED {

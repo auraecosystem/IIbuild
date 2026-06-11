@@ -17,6 +17,7 @@ import (
 	"sync"
 
 	"golang.org/x/oauth2"
+	"golang.org/x/oauth2/google"
 	"google.golang.org/api/option"
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials"
@@ -238,6 +239,25 @@ func (c Cred) ClientOptions() []option.ClientOption {
 	return []option.ClientOption{
 		option.WithTokenSource(c.tokenSource),
 	}
+}
+
+// AuthorizationHeader returns authorization header for http request.
+func (c Cred) AuthorizationHeader(ctx context.Context) string {
+	tokenSource := c.tokenSource
+	if tokenSource != nil && c.Type == "google-application-default" {
+		adc, err := google.FindDefaultCredentials(ctx, "https://www.googleapis.com/auth/cloud-platform")
+		if err != nil {
+			clog.Warningf(ctx, "failed to get adc: %v", err)
+			return ""
+		}
+		tokenSource = adc.TokenSource
+	}
+	token, err := tokenSource.Token()
+	if err != nil {
+		clog.Warningf(ctx, "failed to get token: %v", err)
+		return ""
+	}
+	return fmt.Sprintf("Bearer %s", token.AccessToken)
 }
 
 type lazyCredWrapper struct {

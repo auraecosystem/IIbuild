@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "66b7951f_b1a677fa",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-12T01:27:16Z",
+      "side": 1,
+      "message": "Bug: b/522977774",
+      "revId": "6a3f190d3c44a54c8831da85ca359c0ab2a5d446",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ca39df1a_8c7a20fa",
+        "filename": "siso/subcmd/collector/e2e/collector_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 286,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-12T01:27:16Z",
+      "side": 1,
+      "message": "does kernel assign other port after close?\nfreePort(t) !\u003d freePort(t) ?\n\nfyi: http://shortn/_P2nnTf1627",
+      "revId": "6a3f190d3c44a54c8831da85ca359c0ab2a5d446",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -16,6 +16,52 @@
       "message": "Sorry, I know this is a huge change. I already split out the restat code because I think we might not necessarily need it but the rest I don\u0027t see how I can split it up. The upside is that it\u0027s mostly test code. There were a lot of edge cases and I added regression tests for each. \nMy hope is that this enabled Yuke to try it out with a real Android case he has so we can get some real world feedback. Currently everything is driven by e2e tests.",
       "revId": "45bcda9d7435f10bf053df5842418fecd642e5e6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "af370681_c8017e7a",
+        "filename": "siso/execute/result_outputs.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-12T08:16:29Z",
+      "side": 1,
+      "message": "My understanding is that aosp\u0027 staging dirs are huge, often containing tens of thousands of files. This should be fine for local sandboxing, but I\u0027m a little bit concerned about the future direction, if we eventually plan to execute these steps remotely, transferring those tens of thousands of files could become a major performance bottleneck and throttle CAS/RBE. @colefaust@google.com do you have any feedback on this?",
+      "range": {
+        "startLine": 61,
+        "startChar": 5,
+        "endLine": 61,
+        "endChar": 18
+      },
+      "revId": "45bcda9d7435f10bf053df5842418fecd642e5e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cfc8ae6b_c0136520",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 1335,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-12T08:16:29Z",
+      "side": 1,
+      "message": "this nested loop might potentially have significant overhead, I saw you added a perf test to benchmark, are there any key findings?",
+      "range": {
+        "startLine": 1326,
+        "startChar": 0,
+        "endLine": 1335,
+        "endChar": 3
+      },
+      "revId": "45bcda9d7435f10bf053df5842418fecd642e5e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

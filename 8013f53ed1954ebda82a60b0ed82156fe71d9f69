@@ -45,6 +45,54 @@
       },
       "revId": "8013f53ed1954ebda82a60b0ed82156fe71d9f69",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b59c7b56_ff8c9c68",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-12T01:40:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4a782d06_7bf82d0a",
+      "range": {
+        "startLine": 184,
+        "startChar": 40,
+        "endLine": 184,
+        "endChar": 47
+      },
+      "revId": "8013f53ed1954ebda82a60b0ed82156fe71d9f69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "93a5ab64_b31d3216",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 184,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-12T01:40:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1559e078_312573e9",
+      "range": {
+        "startLine": 184,
+        "startChar": 36,
+        "endLine": 184,
+        "endChar": 39
+      },
+      "revId": "8013f53ed1954ebda82a60b0ed82156fe71d9f69",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/klauspost/compress/zstd"
+	oteltrace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
@@ -27,8 +28,10 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/encoding/gzip"
+	grpcexpotel "google.golang.org/grpc/experimental/opentelemetry"
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/metadata"
+	grpcotel "google.golang.org/grpc/stats/opentelemetry"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
@@ -106,6 +109,11 @@ type Option struct {
 
 	// MaxRetries is the maximum number of retries for retriable errors.
 	MaxRetries int
+
+	// TracerProvider, when non-nil, enables grpc-native OpenTelemetry tracing:
+	// each RPC propagates its context via grpc-trace-bin for server-side
+	// recording (e.g. Dapper). Nil leaves the connection untraced.
+	TracerProvider oteltrace.TracerProvider
 }
 
 // Envs returns environment flags for reapi.
@@ -384,6 +392,17 @@ func DialOptions(keepAliveParams keepalive.ClientParameters) []grpc.DialOption {
 	return dopts
 }
 
+// tracingDialOption installs grpc-native OpenTelemetry tracing that propagates
+// each RPC's context to the server via the grpc-trace-bin header using tp.
+func tracingDialOption(tp oteltrace.TracerProvider) grpc.DialOption {
+	return grpcotel.DialOption(grpcotel.Options{
+		TraceOptions: grpcexpotel.TraceOptions{
+			TracerProvider:    tp,
+			TextMapPropagator: grpcotel.GRPCTraceBinPropagator{},
+		},
+	})
+}
+
 // New creates new remote exec API client.
 func New(ctx context.Context, cred cred.Cred, opt Option) (*Client, error) {
 	defer trace.Begin(ctx, "reapi.New").End()
@@ -434,6 +453,12 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpc
 		copts = append(copts, option.WithoutAuthentication())
 	}
 	dopts := DialOptions(opt.KeepAliveParams)
+	if opt.TracerProvider != nil {
+		// Disable the default google.golang.org/api telemetry handler so this
+		// is the sole writer of grpc-trace-bin.
+		copts = append(copts, option.WithTelemetryDisabled())
+		dopts = append(dopts, tracingDialOption(opt.TracerProvider))
+	}
 	if opt.EnableGRPCCompression {
 		dopts = append(dopts, grpc.WithDefaultCallOptions(grpc.UseCompressor(gzip.Name)))
 		if opt.CompressedBlob != 0 {

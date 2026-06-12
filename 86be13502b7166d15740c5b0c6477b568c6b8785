@@ -22,6 +22,30 @@
       },
       "revId": "86be13502b7166d15740c5b0c6477b568c6b8785",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f0b10f1c_eba855e2",
+        "filename": "siso/subcmd/ninja/e2etests/removed_artifact_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 374,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-12T10:11:53Z",
+      "side": 1,
+      "message": "I also just wondered why we need both :D\n\nBefore I go into details... here\u0027s the cleanup: https://chromium-review.googlesource.com/c/build/+/7931152",
+      "parentUuid": "b030aa50_862abe3c",
+      "range": {
+        "startLine": 374,
+        "startChar": 2,
+        "endLine": 374,
+        "endChar": 70
+      },
+      "revId": "86be13502b7166d15740c5b0c6477b568c6b8785",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"cloud.google.com/go/logging"
+	oteltrace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/grpc/status"
 
 	rpb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
@@ -135,6 +136,15 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 		ActionMnemonic:          step.def.ActionName(),
 		TargetId:                step.outputPaths[0],
 	})
+	// Carry the step's trace id as an OTel span context so the action's RBE
+	// RPCs join the step's trace server-side when tracing is enabled.
+	if tid, sid, ok := span.RawIDs(); ok {
+		ctx = oteltrace.ContextWithSpanContext(ctx, oteltrace.NewSpanContext(oteltrace.SpanContextConfig{
+			TraceID:    tid,
+			SpanID:     sid,
+			TraceFlags: oteltrace.FlagsSampled,
+		}))
+	}
 
 	if b.dryRun {
 		select {

@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/klauspost/compress/zstd"
+	oteltrace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	gtransport "google.golang.org/api/transport/grpc"
 	"google.golang.org/grpc"
@@ -27,8 +28,10 @@ import (
 	"google.golang.org/grpc/credentials"
 	"google.golang.org/grpc/credentials/insecure"
 	"google.golang.org/grpc/encoding/gzip"
+	grpcexpotel "google.golang.org/grpc/experimental/opentelemetry"
 	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/metadata"
+	grpcotel "google.golang.org/grpc/stats/opentelemetry"
 	"google.golang.org/grpc/status"
 	"google.golang.org/protobuf/proto"
 
@@ -106,6 +109,17 @@ type Option struct {
 
 	// MaxRetries is the maximum number of retries for retriable errors.
 	MaxRetries int
+
+	// TracerProvider, when non-nil, enables grpc-native OpenTelemetry tracing:
+	// each RPC propagates its context via grpc-trace-bin for server-side
+	// recording (e.g. Dapper). Nil leaves the connection untraced.
+	TracerProvider oteltrace.TracerProvider
+
+	// TraceCookie, when non-empty, is attached as the `cookie` gRPC metadata
+	// header on every RPC to this backend (to force server-side trace
+	// sampling, e.g. Dapper). Scoped to this connection so it never reaches a
+	// non-RBE gRPC service.
+	TraceCookie string
 }
 
 // Envs returns environment flags for reapi.
@@ -384,6 +398,30 @@ func DialOptions(keepAliveParams keepalive.ClientParameters) []grpc.DialOption {
 	return dopts
 }
 
+// tracingDialOption installs grpc-native OpenTelemetry tracing that propagates
+// each RPC's context to the server via the grpc-trace-bin header using tp.
+func tracingDialOption(tp oteltrace.TracerProvider) grpc.DialOption {
+	return grpcotel.DialOption(grpcotel.Options{
+		TraceOptions: grpcexpotel.TraceOptions{
+			TracerProvider:    tp,
+			TextMapPropagator: grpcotel.GRPCTraceBinPropagator{},
+		},
+	})
+}
+
+// cookieInterceptors return unary and stream client interceptors that attach
+// cookie as the `cookie` gRPC metadata header to every RPC on the connection.
+// Scoping it here keeps the (debug) cookie off any non-RBE gRPC service.
+func cookieInterceptors(cookie string) (grpc.UnaryClientInterceptor, grpc.StreamClientInterceptor) {
+	unary := func(ctx context.Context, method string, req, reply any, cc *grpc.ClientConn, invoker grpc.UnaryInvoker, opts ...grpc.CallOption) error {
+		return invoker(metadata.AppendToOutgoingContext(ctx, "cookie", cookie), method, req, reply, cc, opts...)
+	}
+	stream := func(ctx context.Context, desc *grpc.StreamDesc, cc *grpc.ClientConn, method string, streamer grpc.Streamer, opts ...grpc.CallOption) (grpc.ClientStream, error) {
+		return streamer(metadata.AppendToOutgoingContext(ctx, "cookie", cookie), desc, cc, method, opts...)
+	}
+	return unary, stream
+}
+
 // New creates new remote exec API client.
 func New(ctx context.Context, cred cred.Cred, opt Option) (*Client, error) {
 	defer trace.Begin(ctx, "reapi.New").End()
@@ -434,6 +472,16 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpc
 		copts = append(copts, option.WithoutAuthentication())
 	}
 	dopts := DialOptions(opt.KeepAliveParams)
+	if opt.TracerProvider != nil {
+		// Disable the default google.golang.org/api telemetry handler so this
+		// is the sole writer of grpc-trace-bin.
+		copts = append(copts, option.WithTelemetryDisabled())
+		dopts = append(dopts, tracingDialOption(opt.TracerProvider))
+	}
+	if opt.TraceCookie != "" {
+		unary, stream := cookieInterceptors(opt.TraceCookie)
+		dopts = append(dopts, grpc.WithChainUnaryInterceptor(unary), grpc.WithChainStreamInterceptor(stream))
+	}
 	if opt.EnableGRPCCompression {
 		dopts = append(dopts, grpc.WithDefaultCallOptions(grpc.UseCompressor(gzip.Name)))
 		if opt.CompressedBlob != 0 {

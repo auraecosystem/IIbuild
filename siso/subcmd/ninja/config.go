@@ -144,6 +144,7 @@ type NinjaFlags struct {
 	enableCloudProfiler         bool
 	cloudProfilerServiceName    string
 	enableCloudTrace            bool
+	cloudTraceDebugCookie       string
 	enableCloudMonitoring       bool
 	enableBuildNinjaFilesUpload bool
 	metricsLabels               string
@@ -264,6 +265,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.BoolVar(&c.enableCloudProfiler, "enable_cloud_profiler", false, "enable cloud profiler")
 	flagSet.StringVar(&c.cloudProfilerServiceName, "cloud_profiler_service_name", "siso", "cloud profiler service name")
 	flagSet.BoolVar(&c.enableCloudTrace, "enable_cloud_trace", false, "enable cloud trace")
+	flagSet.StringVar(&c.cloudTraceDebugCookie, "cloud_trace_debug_cookie", "", "when -enable_cloud_trace is set, send this value as the `cookie` gRPC metadata header on RBE calls to force server-side trace sampling (e.g. Dapper). Must be space-free.")
 	flagSet.BoolVar(&c.enableCloudMonitoring, "enable_cloud_monitoring", false, "enable cloud monitoring")
 	flagSet.BoolVar(&c.enableBuildNinjaFilesUpload, "enable_build_ninja_files_upload", false, "enable Build Ninja files upload to RBE-CAS")
 	flagSet.StringVar(&c.metricsLabels, "metrics_labels", os.Getenv("RBE_metrics_labels"), "comma-separated arbitrary key value pairs in the form key=value, which are added to cloud monitoring metrics and siso_metadata.json.")

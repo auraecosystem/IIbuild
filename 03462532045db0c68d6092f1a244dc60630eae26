@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "605495b6_4e6c26e3",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-12T12:04:28Z",
+      "side": 1,
+      "message": "The CQ tests of my https://crrev.com/c/7925649 failed, but this is actually a race condition in the test harness.",
+      "revId": "03462532045db0c68d6092f1a244dc60630eae26",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

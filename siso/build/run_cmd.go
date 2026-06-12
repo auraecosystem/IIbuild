@@ -89,17 +89,3 @@ func (b *Builder) scandepsFinish(step *Step) {
 		step.metrics.ScandepsTime = IntervalMetric(end - time.Duration(step.metrics.ScandepsStartTime))
 	}
 }
-
-func (b *Builder) cacheStarted(step *Step) {
-	b.actionStarted(step)
-	if step.metrics.CacheStartTime == 0 {
-		step.metrics.CacheStartTime = IntervalMetric(time.Since(b.start))
-	}
-}
-
-func (b *Builder) cacheFinish(step *Step) {
-	if step.metrics.CacheStartTime != 0 {
-		end := time.Since(b.start)
-		step.metrics.CacheTime = IntervalMetric(end - time.Duration(step.metrics.CacheStartTime))
-	}
-}

@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a684bb98_876ae5e7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 14,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-12T01:30:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "66b7951f_b1a677fa",
+      "revId": "6a3f190d3c44a54c8831da85ca359c0ab2a5d446",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "ca39df1a_8c7a20fa",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-06-12T01:27:16Z",
       "side": 1,
       "message": "does kernel assign other port after close?\nfreePort(t) !\u003d freePort(t) ?\n\nfyi: http://shortn/_P2nnTf1627",
+      "revId": "6a3f190d3c44a54c8831da85ca359c0ab2a5d446",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b1b4e326_755f4d86",
+        "filename": "siso/subcmd/collector/e2e/collector_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 286,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-12T01:30:22Z",
+      "side": 1,
+      "message": "I know what you mean. So far I didn\u0027t have problems with this, but let me read the link. Thank you!",
+      "parentUuid": "ca39df1a_8c7a20fa",
       "revId": "6a3f190d3c44a54c8831da85ca359c0ab2a5d446",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

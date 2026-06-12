@@ -33,7 +33,7 @@ import (
 
 // LstatSemaphore is a semaphore to control concurrent lstat,
 // to protect from thread exhaustion. b/365856347
-var LstatSemaphore = semaphore.New("osfs-lstat", runtime.GOMAXPROCS(0)*2)
+var LstatSemaphore = semaphore.New("osfs-lstat", runtime.GOMAXPROCS(0)*4)
 
 const writeBufSize = 96 * 1024
 
@@ -55,6 +55,9 @@ type OSFS struct {
 
 	digestXattrName string
 	onCog           bool
+
+	// LstatTimer callback is used for performance telemetry
+	LstatTimer func(fname string, totalDur, rawDur time.Duration)
 }
 
 // Option is an option for osfs.
@@ -147,14 +150,21 @@ func (ofs *OSFS) FileSource(name string, size int64) FileSource {
 func (ofs *OSFS) Lstat(ctx context.Context, fname string) (fs.FileInfo, error) {
 	started := time.Now()
 	var fi fs.FileInfo
+	var rawDur time.Duration
 	err := LstatSemaphore.Do(ctx, func(ctx context.Context) error {
 		var err error
+		rawStart := time.Now()
 		fi, err = os.Lstat(fname)
+		rawDur = time.Since(rawStart)
 		return err
 	})
+	totalDur := time.Since(started)
+	if ofs.LstatTimer != nil {
+		ofs.LstatTimer(fname, totalDur, rawDur)
+	}
 	ofs.OpsDone(err)
-	if dur := time.Since(started); dur > 1*time.Minute {
-		logSlow(ctx, fname, dur, err)
+	if totalDur > 1*time.Minute {
+		logSlow(ctx, fname, totalDur, err)
 	}
 	return fi, err
 }

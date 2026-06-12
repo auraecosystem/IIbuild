@@ -49,6 +49,10 @@ var ForgetMissingsSemaphore = semaphore.New("fs-forget", runtime.GOMAXPROCS(0)*2
 // FlushSemaphore is a semaphore to control concurrent flushes.
 var FlushSemaphore = semaphore.New("fs-flush", min(runtime.GOMAXPROCS(0)*8, 200))
 
+var statTimingOnce sync.Once
+var statTimingChan chan string
+
+
 func isExecutable(fi fs.FileInfo, fname string, m map[string]bool) bool {
 	if fi.Mode()&0111 != 0 {
 		return true
@@ -130,6 +134,29 @@ func New(ctx context.Context, opt Option) (*HashFS, error) {
 			quit:      make(chan struct{}),
 			done:      make(chan struct{}),
 		},
+	}
+	fsys.OS.LstatTimer = func(fname string, totalDur, rawDur time.Duration) {
+		logPath := os.Getenv("SISO_TELEMETRY_LOG")
+		if logPath == "" {
+			return
+		}
+		statTimingOnce.Do(func() {
+			statTimingChan = make(chan string, 500000)
+			go func() {
+				f, err := os.OpenFile(logPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+				if err != nil {
+					return
+				}
+				defer f.Close()
+				for msg := range statTimingChan {
+					fmt.Fprintln(f, msg)
+				}
+			}()
+		})
+		select {
+		case statTimingChan <- fmt.Sprintf("%s,%d,%d", fname, totalDur.Microseconds(), rawDur.Microseconds()):
+		default:
+		}
 	}
 	if opt.StateFile != "" {
 		start := time.Now()

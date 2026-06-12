@@ -49,6 +49,10 @@ var ForgetMissingsSemaphore = semaphore.New("fs-forget", runtime.GOMAXPROCS(0)*2
 // FlushSemaphore is a semaphore to control concurrent flushes.
 var FlushSemaphore = semaphore.New("fs-flush", min(runtime.GOMAXPROCS(0)*8, 200))
 
+var statTimingOnce sync.Once
+var statTimingChan chan string
+
+
 func isExecutable(fi fs.FileInfo, fname string, m map[string]bool) bool {
 	if fi.Mode()&0111 != 0 {
 		return true
@@ -130,6 +134,29 @@ func New(ctx context.Context, opt Option) (*HashFS, error) {
 			quit:      make(chan struct{}),
 			done:      make(chan struct{}),
 		},
+	}
+	fsys.OS.LstatTimer = func(fname string, totalDur, rawDur time.Duration) {
+		logPath := os.Getenv("SISO_TELEMETRY_LOG")
+		if logPath == "" {
+			return
+		}
+		statTimingOnce.Do(func() {
+			statTimingChan = make(chan string, 500000)
+			go func() {
+				f, err := os.OpenFile(logPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0644)
+				if err != nil {
+					return
+				}
+				defer f.Close()
+				for msg := range statTimingChan {
+					fmt.Fprintln(f, msg)
+				}
+			}()
+		})
+		select {
+		case statTimingChan <- fmt.Sprintf("%s,%d,%d", fname, totalDur.Microseconds(), rawDur.Microseconds()):
+		default:
+		}
 	}
 	if opt.StateFile != "" {
 		start := time.Now()
@@ -1564,8 +1591,6 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 
 	ents := make([]UpdateEntry, 0, len(fnames))
 	// invalidate hashfs cache for all fnames and its missing parents.
-	// Keep track of visited parent directories to avoid redundant Lstat/Stat/delete operations.
-	visitedDirs := make(map[string]struct{})
 	for _, fname := range fnames {
 		// Check context before modifying hashfs.  In racing mode
 		// the context may be canceled when the remote side wins,
@@ -1606,10 +1631,6 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 		// clear negative cache in parent directories
 		pathname := filepath.ToSlash(filepath.Dir(fullname))
 		for {
-			// Skip if the directory has already been processed in this call.
-			if _, ok := visitedDirs[pathname]; ok {
-				break
-			}
 			_, lerr := hfs.OS.Lstat(ctx, pathname)
 			if lerr != nil {
 				// Can't determine on-disk state (context
@@ -1620,7 +1641,6 @@ func (hfs *HashFS) RetrieveUpdateEntriesFromLocal(ctx context.Context, root stri
 				break
 			}
 			_, err = hfs.Stat(ctx, "", pathname)
-			visitedDirs[pathname] = struct{}{}
 			if errors.Is(err, lerr) {
 				// if err matches with local err,
 				// no need to invalidate hashfs dir.

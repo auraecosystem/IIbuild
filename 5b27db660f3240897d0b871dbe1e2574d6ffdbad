@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0c5f22ee_cee98eb2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-12T03:28:20Z",
+      "side": 1,
+      "message": "This seems quite tricky! It took me a while to read the bugs/code to try to understand, I\u0027m not sure I fully understood the problem, a high level question:\n\nIIUC, the issue is triggered when soong silently deletes an output file behind siso\u0027s, while one of the input files for that same step is also modified. Because of a performance optimization, when siso sees that an input has changed, it skips calling lstat on the output files, which eventually leads to an inconsistent state where the file is missing from the physical disk but still marked as local-ready in the cache.\n\nIf this is correct, then I\u0027m quite confused why is this issue specific to racing? Shouldn\u0027t the standard remote execution also hit this same flush error when it gets a cache hit and tries to update the mtime of the missing file?",
+      "revId": "5b27db660f3240897d0b871dbe1e2574d6ffdbad",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

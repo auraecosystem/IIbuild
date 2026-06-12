@@ -9,13 +9,13 @@ import (
 	"encoding/json"
 	"fmt"
 	"io"
+	"net"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strconv"
-	"strings"
 	"testing"
 	"time"
 
@@ -53,10 +53,11 @@ func buildSiso(t *testing.T) string {
 }
 
 func testCollectorTCP(t *testing.T, sisoBin string) {
-	otelPort := "4317"
+	// Bind the otlp receiver to a free port so concurrent runs don't collide.
+	otlpAddr := freeAddr(t)
 
 	// 1. Start collector
-	baseURL := startCollector(t, sisoBin, "localhost:"+otelPort, otelPort)
+	baseURL := startCollector(t, sisoBin, otlpAddr)
 
 	// 2. Verify Status
 	t.Run("Status", func(t *testing.T) {
@@ -65,7 +66,7 @@ func testCollectorTCP(t *testing.T, sisoBin string) {
 
 	// 3. Verify Config
 	t.Run("Config", func(t *testing.T) {
-		verifyConfig(t, baseURL, "localhost:4317", "tcp")
+		verifyConfig(t, baseURL, otlpAddr, "tcp")
 	})
 }
 
@@ -108,21 +109,30 @@ func testCollectorUnix(t *testing.T, sisoBin string) {
 	})
 }
 
-func startCollector(t *testing.T, sisoBin, collectorAddr string, extraPorts ...string) string {
+// startCollector launches "siso collector" with its otlp receiver on otlpAddr
+// and returns the health-check HTTP base URL once the collector is healthy.
+func startCollector(t *testing.T, sisoBin, otlpAddr string) string {
 	t.Helper()
-	healthPort := "13133"
-	killProcessOnPort(t, healthPort)
-	killProcessOnPort(t, "15154")
-	for _, p := range extraPorts {
-		killProcessOnPort(t, p)
-	}
+
+	// Pick free ports for the health and internal-metrics listeners. Their
+	// production defaults (13133/13132/15154) are fixed, so without overrides
+	// a second collector on the same host fails to bind and never reports
+	// healthy.
+	healthAddr := freeAddr(t)
+	healthGRPC := freeAddr(t)
+	metricsPort := freePort(t)
 
 	cmd := exec.Command(sisoBin, "collector",
 		"-project=test",
-		"-collector_address="+collectorAddr,
+		"-collector_address="+otlpAddr,
 		"-insecure",
 	)
-	cmd.Env = append(os.Environ(), "SISO_CREDENTIAL_HELPER=mTLS")
+	cmd.Env = append(os.Environ(),
+		"SISO_CREDENTIAL_HELPER=mTLS",
+		"SISO_COLLECTOR_HEALTH_ENDPOINT="+healthAddr,
+		"SISO_COLLECTOR_HEALTH_GRPC_ENDPOINT="+healthGRPC,
+		"SISO_COLLECTOR_METRICS_PORT="+strconv.Itoa(metricsPort),
+	)
 
 	var buf bytes.Buffer
 	cmd.Stdout = &buf
@@ -140,9 +150,9 @@ func startCollector(t *testing.T, sisoBin, collectorAddr string, extraPorts ...s
 		}
 	})
 
-	baseURL := "http://localhost:" + healthPort
+	baseURL := "http://" + healthAddr
 	if err := waitForHealth(baseURL+"/health/status", 10*time.Second); err != nil {
-		t.Fatalf("collector failed to become healthy: %v", err)
+		t.Fatalf("collector failed to become healthy: %v\noutput:\n%s", err, buf.String())
 	}
 	return baseURL
 }
@@ -172,6 +182,11 @@ func verifyStatus(t *testing.T, baseURL string) {
 	checkGolden(t, got, goldenPath)
 }
 
+// verifyConfig checks the fields of the rendered collector config that siso
+// actually controls: the otlp receiver wired from -collector_address, the
+// googlecloud exporter settings from config.yaml, and the telemetry pipelines.
+// The rest of the rendered config is upstream collector defaults and is left
+// unchecked so a dependency bump can't break this test for no real reason.
 func verifyConfig(t *testing.T, baseURL, expectedEndpoint, expectedTransport string) {
 	t.Helper()
 	resp, err := http.Get(baseURL + "/health/config")
@@ -184,46 +199,92 @@ func verifyConfig(t *testing.T, baseURL, expectedEndpoint, expectedTransport str
 		t.Fatalf("failed to read body: %v", err)
 	}
 
-	var got map[string]any
-	if err := json.Unmarshal(body, &got); err != nil {
+	var cfg struct {
+		Receivers struct {
+			OTLP struct {
+				Protocols struct {
+					GRPC struct {
+						Endpoint  string `json:"endpoint"`
+						Transport string `json:"transport"`
+					} `json:"grpc"`
+				} `json:"protocols"`
+			} `json:"otlp"`
+		} `json:"receivers"`
+		Exporters struct {
+			GoogleCloud struct {
+				Project string `json:"project"`
+				Log     struct {
+					DefaultLogName string `json:"default_log_name"`
+				} `json:"log"`
+				Metric struct {
+					Prefix string `json:"prefix"`
+				} `json:"metric"`
+			} `json:"googlecloud"`
+		} `json:"exporters"`
+		Service struct {
+			Pipelines map[string]struct {
+				Receivers []string `json:"receivers"`
+				Exporters []string `json:"exporters"`
+			} `json:"pipelines"`
+		} `json:"service"`
+	}
+	if err := json.Unmarshal(body, &cfg); err != nil {
 		t.Fatalf("failed to unmarshal config: %v", err)
 	}
 
-	// Navigate to receivers.otlp.protocols.grpc
-	receivers, ok := got["receivers"].(map[string]any)
-	if !ok {
-		t.Fatalf("config missing 'receivers'")
+	grpc := cfg.Receivers.OTLP.Protocols.GRPC
+	if grpc.Endpoint != expectedEndpoint {
+		t.Errorf("otlp endpoint = %q, want %q", grpc.Endpoint, expectedEndpoint)
 	}
-	otlp, ok := receivers["otlp"].(map[string]any)
-	if !ok {
-		t.Fatalf("config missing 'otlp'")
-	}
-	protocols, ok := otlp["protocols"].(map[string]any)
-	if !ok {
-		t.Fatalf("config missing 'protocols'")
-	}
-	grpcCfg, ok := protocols["grpc"].(map[string]any)
-	if !ok {
-		t.Fatalf("config missing 'grpc'")
+	if grpc.Transport != expectedTransport {
+		t.Errorf("otlp transport = %q, want %q", grpc.Transport, expectedTransport)
 	}
 
-	endpoint, _ := grpcCfg["endpoint"].(string)
-	transport, _ := grpcCfg["transport"].(string)
-
-	if endpoint != expectedEndpoint {
-		t.Errorf("expected endpoint %q, got %q", expectedEndpoint, endpoint)
+	gce := cfg.Exporters.GoogleCloud
+	if gce.Project != "test" {
+		t.Errorf("googlecloud project = %q, want %q", gce.Project, "test")
 	}
-	if transport != expectedTransport {
-		t.Errorf("expected transport %q, got %q", expectedTransport, transport)
+	if gce.Metric.Prefix != "workload.googleapis.com/siso" {
+		t.Errorf("googlecloud metric prefix = %q, want %q", gce.Metric.Prefix, "workload.googleapis.com/siso")
+	}
+	if gce.Log.DefaultLogName != "opentelemetry.io/collector-exported-log" {
+		t.Errorf("googlecloud log default_log_name = %q, want %q", gce.Log.DefaultLogName, "opentelemetry.io/collector-exported-log")
 	}
 
-	// Scrub to match golden
-	// Golden expects localhost:4317 and tcp
-	grpcCfg["endpoint"] = "localhost:4317"
-	grpcCfg["transport"] = "tcp"
+	// Every telemetry signal must flow otlp -> googlecloud.
+	for _, signal := range []string{"traces", "metrics", "logs"} {
+		p, ok := cfg.Service.Pipelines[signal]
+		if !ok {
+			t.Errorf("missing %q pipeline", signal)
+			continue
+		}
+		if diff := cmp.Diff([]string{"otlp"}, p.Receivers); diff != "" {
+			t.Errorf("%q pipeline receivers mismatch (-want +got):\n%s", signal, diff)
+		}
+		if diff := cmp.Diff([]string{"googlecloud"}, p.Exporters); diff != "" {
+			t.Errorf("%q pipeline exporters mismatch (-want +got):\n%s", signal, diff)
+		}
+	}
+}
 
-	goldenPath := filepath.Join("testdata", "health_config.json")
-	checkGolden(t, got, goldenPath)
+// freeAddr returns a "127.0.0.1:<port>" address whose port is currently free.
+func freeAddr(t *testing.T) string {
+	t.Helper()
+	return "127.0.0.1:" + strconv.Itoa(freePort(t))
+}
+
+// freePort asks the kernel for a free TCP port on the loopback interface. There
+// is a small window between releasing the port here and the collector binding
+// it, but ephemeral ports make a collision in that window vanishingly unlikely,
+// unlike the fixed ports the daemon defaults to.
+func freePort(t *testing.T) int {
+	t.Helper()
+	l, err := net.Listen("tcp", "127.0.0.1:0")
+	if err != nil {
+		t.Fatalf("failed to allocate free port: %v", err)
+	}
+	defer l.Close()
+	return l.Addr().(*net.TCPAddr).Port
 }
 
 func waitForHealth(url string, timeout time.Duration) error {
@@ -274,64 +335,5 @@ func checkGolden(t *testing.T, got any, goldenPath string) {
 
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Mismatch (-want +got):\n%s", diff)
-	}
-}
-
-func killProcessOnPort(t *testing.T, port string) {
-	t.Helper()
-	if runtime.GOOS == "windows" {
-		out, err := exec.Command("netstat", "-aon").Output()
-		if err != nil {
-			t.Logf("netstat failed: %v", err)
-			return
-		}
-		lines := strings.Split(string(out), "\n")
-		target := "127.0.0.1:" + port
-
-		for _, line := range lines {
-			parts := strings.Fields(line)
-			if len(parts) < 5 {
-				continue
-			}
-			// Proto Local Address Foreign Address State PID
-			// TCP    127.0.0.1:13133   0.0.0.0:0       LISTENING     34228
-			// parts[1] is local address.
-			if parts[1] == target {
-				// PID is the last element.
-				pid := parts[len(parts)-1]
-				if pid != "0" {
-					// Kill the very first non 0 process we find.
-					err := exec.Command("taskkill", "/F", "/T", "/PID", pid).Run()
-					if err != nil {
-						t.Logf("Failed to kill PID %s: %v", pid, err)
-					} else {
-						t.Logf("Killed PID %s on port %s", pid, port)
-					}
-					return
-				}
-			}
-		}
-		return
-	}
-	// lsof -t -i:PORT returns PIDs.
-	out, err := exec.Command("lsof", "-t", "-i:"+port).Output()
-	if err != nil {
-		// Likely no process found (exit code 1).
-		return
-	}
-	pidStr := strings.Fields(string(out))[0]
-
-	pid, err := strconv.Atoi(pidStr)
-	if err != nil {
-		return
-	}
-	proc, err := os.FindProcess(pid)
-	if err != nil {
-		return
-	}
-	if err := proc.Kill(); err != nil {
-		t.Logf("Failed to kill PID %d: %v", pid, err)
-	} else {
-		t.Logf("Killed PID %d on port %s", pid, port)
 	}
 }

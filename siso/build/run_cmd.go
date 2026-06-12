@@ -7,6 +7,8 @@ package build
 import (
 	"context"
 	"time"
+
+	"go.chromium.org/build/siso/o11y/trace"
 )
 
 func (b *Builder) allowRemote(step *Step) bool {
@@ -90,16 +92,11 @@ func (b *Builder) scandepsFinish(step *Step) {
 	}
 }
 
-func (b *Builder) cacheStarted(step *Step) {
+func (b *Builder) cacheStarted(ctx context.Context, step *Step) (context.Context, *trace.Span) {
 	b.actionStarted(step)
-	if step.metrics.CacheStartTime == 0 {
-		step.metrics.CacheStartTime = IntervalMetric(time.Since(b.start))
-	}
+	return trace.NewSpan(ctx, spanExecRemoteCacheRun)
 }
 
-func (b *Builder) cacheFinish(step *Step) {
-	if step.metrics.CacheStartTime != 0 {
-		end := time.Since(b.start)
-		step.metrics.CacheTime = IntervalMetric(end - time.Duration(step.metrics.CacheStartTime))
-	}
+func (b *Builder) cacheFinish(span *trace.Span, step *Step) {
+	span.Close(nil)
 }

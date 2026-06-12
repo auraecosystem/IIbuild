@@ -69,6 +69,24 @@
       "parentUuid": "ca39df1a_8c7a20fa",
       "revId": "6a3f190d3c44a54c8831da85ca359c0ab2a5d446",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5eed9c75_dca24fa0",
+        "filename": "siso/subcmd/collector/e2e/collector_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 286,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-12T02:11:20Z",
+      "side": 1,
+      "message": "Ah, maybe I misinterpreted your comment. I changed it so that we get all needed ports for the collector at once. What do you think?",
+      "parentUuid": "b1b4e326_755f4d86",
+      "revId": "6a3f190d3c44a54c8831da85ca359c0ab2a5d446",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

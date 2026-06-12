@@ -180,13 +180,13 @@ func (b *Builder) execRemote(ctx context.Context, step *Step) error {
 }
 
 func (b *Builder) execRemoteCache(ctx context.Context, step *Step) error {
-	ctx, span := trace.NewSpan(ctx, "exec-remote-cache")
+	ctx, span := trace.NewSpan(ctx, spanExecRemoteCache)
 	defer span.Close(nil)
 	var start time.Time
 	err := b.cacheSema.Do(ctx, func(ctx context.Context) error {
 		start = time.Now()
-		b.cacheStarted(step)
-		defer b.cacheFinish(step)
+		ctx, span = b.cacheStarted(ctx, step)
+		defer b.cacheFinish(span, step)
 		err := b.cache.GetActionResult(ctx, step.cmd)
 		if err != nil {
 			return err

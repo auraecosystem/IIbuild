@@ -181,6 +181,7 @@ func (o *Option) RegisterFlags(fs *flag.FlagSet, envs map[string]string) {
 	if o.Prefix == "reapi" {
 		fs.IntVar(&o.ExecutionPriority, o.Prefix+"_priority", 0, "reapi priority for action executions"+purpose+". The semantics and supported values depend on the backend")
 	}
+	fs.IntVar(&o.MaxRetries, o.Prefix+"max_retires", 10, "max retries for remote execution")
 }
 
 func isGoogleRBE(address string) bool {

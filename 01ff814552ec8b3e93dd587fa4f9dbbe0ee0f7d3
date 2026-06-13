@@ -16,6 +16,24 @@
       "message": "I independently am attempting to fix this from the soong side: ag/40381978",
       "revId": "01ff814552ec8b3e93dd587fa4f9dbbe0ee0f7d3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e703bf88_fcc157c6",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-06-13T00:57:02Z",
+      "side": 1,
+      "message": "Though Dan pointed out that we use an absolute path for the dist dir / log dir on CI, so we should probably have the change in siso anyways.",
+      "parentUuid": "220a6380_b86dedbf",
+      "revId": "01ff814552ec8b3e93dd587fa4f9dbbe0ee0f7d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

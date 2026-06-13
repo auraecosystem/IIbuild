@@ -867,19 +867,14 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			},
 			Mode: mode,
 			// ModTime must be the record time, never an mtime served by
-			// the backend (e.g. REAPI NodeProperties.mtime): the cache-hit
-			// path's self-healing for outputs removed from disk behind
-			// siso's back relies on it moving forward. A same-digest
-			// cache hit keeps the stale local-ready hashfs entry, and only
-			// the mtime change makes Flush attempt a chtimes that trips
-			// over the missing file, demoting the hit to a cache miss
-			// whose remote re-execution forgets and re-records the
-			// outputs. With an unchanged mtime, Flush would silently
-			// succeed without re-materializing the file. If served mtimes
-			// are ever honored here, the cache-hit path needs the same
-			// ForgetOutputs-before-RecordOutputs as ProcessResult (then
-			// cheap: with matching mtimes the flush is a single lstat via
-			// matchesFileInfo). (see b/522434556)
+			// the backend (e.g. REAPI NodeProperties.mtime): downstream
+			// up-to-date checks compare input against output mtimes, so a
+			// backend mtime in the past could make a fresh output look
+			// stale (or a future one mask a real change). RecordOutputs
+			// forgets the outputs before re-recording, so a stale
+			// local-ready entry for a file removed from disk behind
+			// siso's back is dropped and re-fetched from CAS by Flush.
+			// (see b/522434556)
 			ModTime:     updatedTime,
 			Action:      c.actionDigest,
 			UpdatedTime: updatedTime,
@@ -952,6 +947,14 @@ func (c *Cmd) RecordPreOutputs(ctx context.Context) {
 
 // RecordOutputs records cmd's outputs from action result in hashfs.
 func (c *Cmd) RecordOutputs(ctx context.Context, ds hashfs.DataSource, now time.Time) error {
+	// Forget the outputs before re-recording them so that a stale
+	// local-ready hashfs entry does not survive - e.g. an output removed
+	// from disk behind siso's back after .siso_fs_state was loaded, or
+	// (in racing) a file the canceled local racer modified or deleted.
+	// The re-recorded entry gets a CAS-backed source, so Flush verifies
+	// it against the local disk - rewriting a missing file from CAS,
+	// while an intact file costs a single lstat. b/522434556
+	c.HashFS.ForgetOutputs(ctx, c.WorkspaceRoot, c.AllOutputs())
 	entries, additionalEntries := c.entriesFromResult(ctx, ds, now)
 	clog.Infof(ctx, "output entries %d+%d", len(entries), len(additionalEntries))
 	entries = c.computeOutputEntries(entries, now, c.CmdHash)

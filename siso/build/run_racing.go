@@ -162,21 +162,12 @@ func (b *Builder) runRacing(ctx context.Context, step *Step) error {
 		// Download outputs and stdout/stderr now.
 		err := b.execRemoteDownload(ctx, step, nil)
 		if err == nil {
-			// The loser (local) has been canceled and drained - on cancellation
-			// localexec kills the action's whole process group and waits until it is
-			// empty, so nothing is still writing - but it might have already deleted
-			// or modified the local output files before being killed.
-			// Even when the local racer never started the command, hashFS may
-			// hold a stale local-ready entry for an output that was removed
-			// from disk behind siso's back (e.g. by a pre-build cleanup step
-			// after .siso_fs_state was loaded). b/522434556
-			// Forget the cached outputs in HashFS so that Siso doesn't assume the
-			// outputs are still "local-ready" (up-to-date) on the local disk.
-			// This forces Siso to download/verify them during b.outputs().
-			step.cmd.HashFS.ForgetOutputs(ctx, step.cmd.WorkspaceRoot, step.cmd.AllOutputs())
-
-			// Re-record the remote outputs
-			// so that updateDeps and outputs see the correct state.
+			// Re-record the remote outputs so that updateDeps and
+			// b.outputs see the correct state. RecordOutputs forgets the
+			// outputs first, which also discards anything the canceled
+			// local racer wrote to or deleted from disk before being
+			// killed, as well as a stale local-ready entry for an output
+			// removed from disk behind siso's back. b/522434556
 			err = step.cmd.RecordOutputs(ctx, step.cmd.HashFS.DataSource(), time.Now())
 		}
 		if err == nil {

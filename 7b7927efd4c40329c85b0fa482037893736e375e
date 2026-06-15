@@ -67,6 +67,24 @@
       "message": "I think this will never trigger since the code below uses ReadFull which either reads exactly `d.SizeBytes` or throws an error.",
       "revId": "7b7927efd4c40329c85b0fa482037893736e375e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5b782305_449ebb36",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 336,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-06-15T10:18:36Z",
+      "side": 1,
+      "message": "Good catch! You\u0027re right — `ReadFull` either fills the buffer exactly or returns an error, so the size check in `getWithBatchReadBlobs` was dead code. However, it also means that if the server returns data that decompresses to more than `d.SizeBytes`, `ReadFull` would silently succeed and discard the extra bytes.\n\nI\u0027ve moved the validation into `decodeForBatchRead` with a trailing read that verifies the decompressed stream is fully consumed at `d.SizeBytes`. This catches both undersized (via `ReadFull`) and oversized (via the extra read) responses.",
+      "parentUuid": "a6828ca7_b3958f8b",
+      "revId": "7b7927efd4c40329c85b0fa482037893736e375e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

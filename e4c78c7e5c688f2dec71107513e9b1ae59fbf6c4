@@ -118,6 +118,30 @@
       },
       "revId": "e4c78c7e5c688f2dec71107513e9b1ae59fbf6c4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "62988489_1c6e6e03",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-15T03:54:07Z",
+      "side": 1,
+      "message": "If I understand https://crrev.com/c/5850236 correctly, it was to avoid `runtime: program exceeds 10000-thread limit` that happened on a Reclient builder.\nhttps://ci.chromium.org/ui/p/chromium/builders/ci/Comparison%20Windows%20%28reclient%29%28CQ%29/18657/overview\n\nI wonder if the semaphore is still necessary since we aren\u0027t using Reclient anymore.\n\n\u003e (or maybe, faster disk is the simplest solution)\n\nGiven that the Windows benchmark increased from 5m to 10m, it\u0027s probably true that there was a regression on disk performance or something. However, I still don\u0027t know if this semaphore is useful, or makes it difficult for us to investigate the slow build issue.",
+      "parentUuid": "041fb026_b3255be9",
+      "range": {
+        "startLine": 36,
+        "startChar": 69,
+        "endLine": 36,
+        "endChar": 72
+      },
+      "revId": "e4c78c7e5c688f2dec71107513e9b1ae59fbf6c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3508351f_360d0ee5",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-15T01:59:14Z",
+      "side": 1,
+      "message": "better not record outputs in racing time, and just record outputs here?",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2560b9fc_68bbcba4",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 956,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-15T01:59:14Z",
+      "side": 1,
+      "message": "if we need to forget here, better to remove shouldKeep in storeEntry and always store new one?",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "25ab852b_1c1438ea",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 269,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-15T01:59:14Z",
+      "side": 1,
+      "message": "remove cmd.RecordOuptuts from here (so not recording in race) and call in caller side?\n(same for local)",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

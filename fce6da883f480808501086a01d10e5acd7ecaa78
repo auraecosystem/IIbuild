@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ac4cc8c8_4753e0b9",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 11
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-15T08:39:41Z",
+      "side": 1,
+      "message": "update docs/ninja_diff.md",
+      "revId": "fce6da883f480808501086a01d10e5acd7ecaa78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4c150bdf_bc5c8b6c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 11
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-15T08:39:41Z",
+      "side": 1,
+      "message": "what if it may be used not as a whole tree? (merge case or split case).",
+      "revId": "fce6da883f480808501086a01d10e5acd7ecaa78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dd2f5aaf_620cc6b0",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 11
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-15T08:39:41Z",
+      "side": 1,
+      "message": "reproxy integration was removed",
+      "revId": "fce6da883f480808501086a01d10e5acd7ecaa78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

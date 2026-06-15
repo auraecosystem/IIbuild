@@ -50,6 +50,23 @@
       "message": "Hi @nerima@google.com, friendly ping could you review this change please?  Thanks!",
       "revId": "7b7927efd4c40329c85b0fa482037893736e375e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a6828ca7_b3958f8b",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 336,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-15T07:00:10Z",
+      "side": 1,
+      "message": "I think this will never trigger since the code below uses ReadFull which either reads exactly `d.SizeBytes` or throws an error.",
+      "revId": "7b7927efd4c40329c85b0fa482037893736e375e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

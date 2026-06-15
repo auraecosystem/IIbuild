@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "72a577ce_8dd1a857",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 1311,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-15T09:05:32Z",
+      "side": 1,
+      "message": "Could this be a symlink? If yes, do we want to allow it? I\u0027m a little bit worried that if it\u0027s a symlink pointing to some external dir due to a misconfigured build rule or something, and this might result in surprising behavior.",
+      "range": {
+        "startLine": 1311,
+        "startChar": 25,
+        "endLine": 1311,
+        "endChar": 33
+      },
+      "revId": "a8d6e627b48c8e708664bbcc87e7702840a782dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

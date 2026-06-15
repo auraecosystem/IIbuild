@@ -99,6 +99,9 @@ func (n *nsjailExecutor) Run(ctx context.Context, cmd *execute.Cmd) (err error) 
 	if err != nil {
 		return fmt.Errorf("failed to run nsjail in %s: %w", jail.Dir(), err)
 	}
+	if err := newCmd.MoveOutputsFromJail(ctx); err != nil {
+		return fmt.Errorf("failed to move outputs from nsjail in %s: %w", jail.Dir(), err)
+	}
 	n.jail = jail
 	return nil
 }

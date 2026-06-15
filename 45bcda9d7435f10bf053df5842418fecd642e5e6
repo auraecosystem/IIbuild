@@ -65,6 +65,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "168c0119_469fc205",
+        "filename": "siso/execute/result_outputs.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-15T08:44:14Z",
+      "side": 1,
+      "message": "Sorry about the delay in response, I was trying to do a few real builds to get the accurate stats but my repo is broken and it took a few hours to sync and fix that.\n\nMy previous comment was wrong, I remembered seeing that the product directory has \u003e 50k files, which is why I made that comment, but I just did more investigations today and it turns out that most of the files are test and symbol files, here is the breakdown of the actual staging dirs that are packaged into the os image:\n- product partition: 311 files (total staging size: ~400 MB).\n- system partition: 3119 files (total staging size: ~1.4 GB).\n- vendor partition: 339 files (total staging size: ~200 MB).\n\nSo there are only about 4k files totaling over ~2 GB of data.\n\nThat said, I don\u0027t think this is a concern at all.",
+      "parentUuid": "214f3ff7_684096ff",
+      "range": {
+        "startLine": 61,
+        "startChar": 5,
+        "endLine": 61,
+        "endChar": 18
+      },
+      "revId": "45bcda9d7435f10bf053df5842418fecd642e5e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cfc8ae6b_c0136520",

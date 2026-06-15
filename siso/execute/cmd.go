@@ -864,10 +864,9 @@ func (c *Cmd) entriesFromResult(ctx context.Context, ds hashfs.DataSource, updat
 			// the backend (e.g. REAPI NodeProperties.mtime): downstream
 			// up-to-date checks compare input against output mtimes, so a
 			// backend mtime in the past could make a fresh output look
-			// stale (or a future one mask a real change). RecordOutputs
-			// forgets the outputs before re-recording, so a stale
-			// local-ready entry for a file removed from disk behind
-			// siso's back is dropped and re-fetched from CAS by Flush.
+			// stale (or a future one mask a real change). The CAS-backed
+			// entry overrides any stale local-ready entry, so a file removed
+			// from disk behind siso's back is re-fetched from CAS by Flush.
 			ModTime:     updatedTime,
 			Action:      c.actionDigest,
 			UpdatedTime: updatedTime,
@@ -940,14 +939,12 @@ func (c *Cmd) RecordPreOutputs(ctx context.Context) {
 
 // RecordOutputs records cmd's outputs from action result in hashfs.
 func (c *Cmd) RecordOutputs(ctx context.Context, ds hashfs.DataSource, now time.Time) error {
-	// Forget the outputs before re-recording them so that a stale
-	// local-ready hashfs entry does not survive - e.g. an output removed
-	// from disk behind siso's back after .siso_fs_state was loaded, or
-	// (in racing) a file the canceled local racer modified or deleted.
-	// The re-recorded entry gets a CAS-backed source, so Flush verifies
-	// it against the local disk - rewriting a missing file from CAS,
-	// while an intact file costs a single lstat.
-	c.HashFS.ForgetOutputs(ctx, c.WorkspaceRoot, c.AllOutputs())
+	// The recorded entries get a CAS-backed source and override any stale
+	// local-ready entry (e.g. an output removed from disk behind siso's back
+	// after .siso_fs_state was loaded, or a file the canceled local racer
+	// modified or deleted), so Flush verifies them against the local disk -
+	// rewriting a missing file from CAS, while an intact file costs a single
+	// lstat.
 	entries, additionalEntries := c.entriesFromResult(ctx, ds, now)
 	clog.Infof(ctx, "output entries %d+%d", len(entries), len(additionalEntries))
 	entries = c.computeOutputEntries(entries, now, c.CmdHash)

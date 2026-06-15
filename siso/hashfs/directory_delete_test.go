@@ -238,45 +238,6 @@ func TestForgetMissingsInDir_ReconcilesGeneratedDir(t *testing.T) {
 	}
 }
 
-// TestForgetOutputsDropsOutputDirChildren verifies the exact-output invalidation
-// path used after a racing remote win: declared output directories are owned by
-// the step, so stale children from the canceled local racer must be forgotten.
-func TestForgetOutputsDropsOutputDirChildren(t *testing.T) {
-	ctx := t.Context()
-	dir := t.TempDir()
-	dir, err := filepath.EvalSymlinks(dir)
-	if err != nil {
-		t.Fatal(err)
-	}
-	hfs, err := New(ctx, Option{})
-	if err != nil {
-		t.Fatalf("New: %v", err)
-	}
-	defer hfs.Close(ctx)
-
-	child := "out/sub/child"
-	cd := digest.Digest{Hash: "childhash", SizeBytes: 4}
-	err = hfs.Update(ctx, dir, []UpdateEntry{{
-		Name:    child,
-		Entry:   &merkletree.Entry{Name: child, Data: digest.NewData(nil, cd)},
-		Mode:    0o644,
-		CmdHash: []byte("cmdhash"),
-	}})
-	if err != nil {
-		t.Fatalf("Update(%q): %v", child, err)
-	}
-	childFull := filepath.ToSlash(filepath.Join(dir, child))
-	if _, _, _, ok := hfs.directory.lookup(ctx, childFull); !ok {
-		t.Fatalf("precondition: %s not in hashfs", child)
-	}
-
-	hfs.ForgetOutputs(ctx, dir, []string{"out"})
-
-	if _, _, _, ok := hfs.directory.lookup(ctx, childFull); ok {
-		t.Errorf("ForgetOutputs(out) left stale child %s reachable", child)
-	}
-}
-
 // TestRetrieveUpdateEntriesFromLocal_RemovedDirDropsChildren is a regression test
 // for the review follow-up to the Mode A guard: the child-preserving delete must
 // not be used when the exact path itself disappeared from local disk.

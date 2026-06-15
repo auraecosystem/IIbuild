@@ -377,12 +377,10 @@ func newRacingTestStep(cmd *execute.Cmd, outputs []string) *Step {
 // on a remote cache hit.
 //
 // hashfs has a local-ready entry for stubs.jar (lready closed) but the
-// file is missing on disk. On the cache hit, RecordOutputs forgets the
-// stale entry before re-recording it from the cache, so b.outputs()
-// re-materializes stubs.jar from CAS. Before ForgetOutputs was unified
-// into RecordOutputs, the cache-hit flush instead failed with chtimes
-// ENOENT, demoting the hit to a cache miss that raced and re-executed
-// remotely; it now heals directly without racing.
+// file is missing on disk. On the cache hit, RecordOutputs installs a
+// CAS-backed entry that overrides the stale local-ready one, so
+// b.outputs() re-materializes stubs.jar from CAS and the hit heals
+// directly without racing.
 func TestRunRacing_StaleLocalReadyOutput(t *testing.T) {
 	ctx := t.Context()
 	content := []byte("stubs content")
@@ -583,13 +581,13 @@ func TestRunRacing_RemoteWinFlushFailureFallsBackToLocal(t *testing.T) {
 	}
 }
 
-// TestRunRacing_RemoteWinMissingOutputFallsBackToLocal checks that when
-// the remote racer wins but its action result omits a declared output
-// (REAPI servers only return outputs the action produced), runRacing
-// falls back to local execution like runRemote does, instead of failing
-// the step with "missing outputs". The omitted output is neither in
-// hashfs nor on disk, so only a local re-run can produce it.
-func TestRunRacing_RemoteWinMissingOutputFallsBackToLocal(t *testing.T) {
+// TestRunRacing_RemoteMissingOutputFallsBackToLocal checks that when the
+// remote racer's action result omits a declared output (REAPI servers only
+// return outputs the action produced), the explicit completeness check in
+// execRemoteExecute treats the remote side as failed. runRacing then routes
+// through raceRemoteFallback and lets the local racer finish, producing the
+// omitted output, instead of failing the step with "missing outputs".
+func TestRunRacing_RemoteMissingOutputFallsBackToLocal(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("test runs /bin/sh")
 	}
@@ -639,7 +637,9 @@ func TestRunRacing_RemoteWinMissingOutputFallsBackToLocal(t *testing.T) {
 	if err != nil {
 		t.Fatalf("runRacing=%v; want nil err (local fallback)", err)
 	}
-	if got, want := step.metrics.RacingWinner, "remote"; got != want {
+	// The remote racer detects the missing output before the race resolves
+	// and falls back, so the still-running local racer becomes the winner.
+	if got, want := step.metrics.RacingWinner, "local"; got != want {
 		t.Errorf("RacingWinner=%q; want %q", got, want)
 	}
 	if !step.metrics.Fallback {

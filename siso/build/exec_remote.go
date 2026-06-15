@@ -7,6 +7,7 @@ package build
 import (
 	"context"
 	"errors"
+	"fmt"
 	"time"
 
 	"google.golang.org/grpc/codes"
@@ -48,7 +49,7 @@ func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *St
 	if b.reapiclient != nil {
 		maxRetries = b.reapiclient.MaxRetries()
 	}
-	return retry.DoWithMaxRetries(ctx, maxRetries, func() error {
+	err := retry.DoWithMaxRetries(ctx, maxRetries, func() error {
 		step.setPhase(phase.wait())
 		err := b.remoteSema.Do(ctx, step.weight, func(ctx context.Context) error {
 			step.setPhase(phase)
@@ -119,6 +120,20 @@ func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *St
 		}
 		return err
 	})
+	if err != nil {
+		return err
+	}
+	// Verify the result declares every required output. b.outputs only infers
+	// completeness afterwards via hashFS.Stat, which a stale on-disk file would
+	// silently satisfy; check explicitly here so an omitted output falls back to
+	// local (runRemote) or fails the remote racer (runRacing -> local).
+	result, _ := step.cmd.ActionResult()
+	if result.GetExitCode() == 0 && step.def.Binding("phony_output") == "" {
+		if missing := step.missingDeclaredOutputs(ctx, result); len(missing) > 0 {
+			return fmt.Errorf("%w: %v", errMissingRemoteOutputs, missing)
+		}
+	}
+	return nil
 }
 
 // execRemoteDownload downloads the results from the remote execution.
@@ -207,6 +222,16 @@ func (b *Builder) execRemoteCache(ctx context.Context, step *Step) error {
 			clog.Errorf(ctx, "no outputs in action result. ignore cache lookup. b/350360391")
 			step.cmd.SkipCacheLookup = true
 			return errors.New("no output in action result")
+		}
+		// Demote a cache hit that omits a required output to a miss so the step
+		// executes, mirroring the b/350360391 handling above. b.outputs would
+		// otherwise accept the omission whenever a stale on-disk file remains.
+		if result != nil && result.GetExitCode() == 0 && step.def.Binding("phony_output") == "" {
+			if missing := step.missingDeclaredOutputs(ctx, result); len(missing) > 0 {
+				clog.Errorf(ctx, "cache result missing declared outputs %v. ignore cache lookup.", missing)
+				step.cmd.SkipCacheLookup = true
+				return fmt.Errorf("%w: %v", errMissingRemoteOutputs, missing)
+			}
 		}
 		b.progressStepCacheHit(step)
 		step.metrics.Cached = true

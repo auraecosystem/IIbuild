@@ -121,9 +121,13 @@ func (d *directory) lookupEntry(ctx context.Context, fname string) (*entry, *dir
 
 var errRootSymlink = errors.New("symlink resolved from root")
 
-func (d *directory) store(ctx context.Context, fname string, e *entry) (*entry, error) {
+// store records entry e at fname. When override is true, an existing
+// same-digest entry is replaced rather than kept in place (see shouldKeep);
+// authoritative writes (commitEntry) pass true so a stale local-ready entry
+// is supplanted by the new CAS-backed one. Passive stat/load stores pass false.
+func (d *directory) store(ctx context.Context, fname string, e *entry, override bool) (*entry, error) {
 	for range maxSymlinks {
-		ent, resolved, err := d.storeEntry(ctx, fname, e)
+		ent, resolved, err := d.storeEntry(ctx, fname, e, override)
 		if resolved != "" {
 			if !d.isRoot {
 				if filepath.IsAbs(resolved) {
@@ -158,7 +162,11 @@ func (e storeRaceError) Error() string {
 // from ee when appropriate and logs changes.
 // Returns (entry to use, keep bool).
 // If keep is true, the returned entry should be used as-is (no swap needed).
-func shouldKeep(ctx context.Context, origFname string, ee, e *entry) (*entry, bool) {
+// When override is true, the same-digest keep-in-place short-circuit is
+// skipped so an authoritative write replaces ee with e even when they are
+// otherwise identical; cmdhash/action inheritance and the directory-merge
+// guard still apply.
+func shouldKeep(ctx context.Context, origFname string, ee, e *entry, override bool) (*entry, bool) {
 	if e == ee {
 		// if storing entry `e` is the same as stored entry `ee`, no need to update.
 		return e, true
@@ -209,7 +217,7 @@ func shouldKeep(ctx context.Context, origFname string, ee, e *entry) (*entry, bo
 			}{origFname, cmdchanged, edgechanged, actionchanged}
 			clog.Infof(ctx, "store %s: cmdchange:%t edgechanged:%t actionchange:%t", lv.origFname, lv.cmdchanged, lv.edgechanged, lv.actionchanged)
 		}
-	} else if ee.target == e.target && ee.size == e.size && ee.mode == e.mode && (e.d.IsZero() || eed == e.d) {
+	} else if !override && ee.target == e.target && ee.size == e.size && ee.mode == e.mode && (e.d.IsZero() || eed == e.d) {
 		// no change?
 
 		// if e.d is zero, it may be new local entry
@@ -244,7 +252,7 @@ func shouldKeep(ctx context.Context, origFname string, ee, e *entry) (*entry, bo
 	return e, false
 }
 
-func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*entry, string, error) {
+func (d *directory) storeEntry(ctx context.Context, fname string, e *entry, override bool) (*entry, string, error) {
 	pe := pathElements{
 		origFname: fname,
 		elems:     make([]string, 0, strings.Count(fname, "/")+1),
@@ -277,7 +285,7 @@ func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*en
 				return e, "", nil
 			}
 			ee := v.(*entry)
-			result, keep := shouldKeep(ctx, pe.origFname, ee, e)
+			result, keep := shouldKeep(ctx, pe.origFname, ee, e, override)
 			if keep {
 				return result, "", nil
 			}

@@ -118,6 +118,11 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 		b.actionStartedTime(step, started)
 		step.cmdRunTime = started
 		err := executor.Run(ctx, step.cmd)
+		if err == nil && step.cmd.HashFS != nil {
+			// Record the local outputs in hashfs. The executor has already
+			// captured any sandboxed outputs to the workspace root.
+			err = step.cmd.RecordOutputsFromLocal(ctx, time.Now())
+		}
 		dur = time.Since(started)
 		step.setPhase(stepOutput)
 		if step.cmd.Console {

@@ -54,6 +54,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c6cefae4_44098411",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-15T10:53:19Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3683ff7e_35b74d13",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2560b9fc_68bbcba4",
@@ -109,6 +127,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "01987091_6984ec25",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 956,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-15T10:53:19Z",
+      "side": 1,
+      "message": "I think that would work... almost. :)\n\nThe difference between the current `ForgetOutputs(c.AllOutputs())`, which forgets all declared outputs, and an \"override-on-store\" approach would be that the latter only touches the outputs actually present in the action result. In REAPI, an action is allowed to only send back a subset of the requested outputs. This is what we used to implement Yuke\u0027s clang-crashreport feature via the AuxiliaryLogOutputFiles.\n\nThe problem is that Siso doesn\u0027t verify or enforce that an action actually produced all the outputs we requested: validateRemoteActionResult asserts only that a successful result [has ≥1 output file](https://source.chromium.org/chromium/build/+/main:siso/build/step.go;l\u003d696-697;drc\u003dacf3226204409686c8fb0e240074febc6b48f5b4) (the b/350360391 empty-result guard). It does not compare against the requested set.\n\nb.outputs loops over step.cmd.Outputs and [does hashFS.Stat per output](https://source.chromium.org/chromium/build/+/main:siso/build/builder.go;l\u003d1173;drc\u003df6187fe06eda1e452de218ad983ffe19d84722f9). A missing required output (one in step.def.Outputs) causes `return fmt.Errorf(\"missing outputs ...\")`, which causes the step to fail. However, `hashFS.Stat` is satisfied by any pre-existing hashfs entry, even when it\u0027s stale, so this doesn\u0027t actually check that the action returned all outputs. This check is only correct if we call `ForgetOutputs` before that, which drops the stale entries, so the `hashFS.Stat`-based check does the right thing.\n\nBut: I think if we change that to actually verify that the action produced all required outputs, then this is safe and we can drop ForgetOutputs. I prepared a CL for discussion here: http://crrev.com/c/7942329 - wdyt? And should we keep it like this in this CL for now?",
+      "parentUuid": "0e7c31cb_3bfcdc7c",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "25ab852b_1c1438ea",
         "filename": "siso/execute/remoteexec/remoteexec.go",
         "patchSetId": 5
@@ -156,6 +192,24 @@
       "side": 1,
       "message": "hmm, i think we need to split RecordOutputsFromLocal to Capture (gather information about output files from local dir) and Record (sets output information into hashfs).\nhttp://crrev.com/c/7933087 still retrieves output information in RecordOutputsFromLocal?",
       "parentUuid": "efb0d76c_222f9d2b",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "035dfab3_f0128e2a",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 269,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-15T10:53:19Z",
+      "side": 1,
+      "message": "I updated the CL - is that how you had it in mind?",
+      "parentUuid": "94c0781f_cca0d0bf",
       "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

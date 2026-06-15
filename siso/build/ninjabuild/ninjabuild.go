@@ -208,8 +208,94 @@ func Load(ctx context.Context, fname string, buildPath *build.Path) (*ninjautil.
 	if err != nil {
 		return nil, fmt.Errorf("failed to load %s: %w", fname, err)
 	}
+	if err := validateDirOutputs(state); err != nil {
+		return nil, err
+	}
 	clog.Infof(ctx, "load %s %s", fname, time.Since(started))
 	return state, nil
+}
+
+// validateDirOutputs rejects a graph where one step's output is nested under
+// another step's directory output. A directory output is owned as a whole tree
+// by its producing step, so a second step writing inside it would make
+// ownership, cleandead, and incremental state ambiguous.
+func validateDirOutputs(state *ninjautil.State) error {
+	// No directory outputs: nothing to check, and no node scan.
+	dirNodes := state.DirOutputs()
+	if len(dirNodes) == 0 {
+		return nil
+	}
+	// A byte-trie of the directory-output paths keeps the scan below O(nodes):
+	// the walk diverges within a few bytes for nearly every node.
+	root := &dirTrieNode{}
+	for _, d := range dirNodes {
+		// DirOutputs only returns nodes that have a producing edge.
+		edge, _ := d.InEdge()
+		root.insert(d.Path(), edge)
+	}
+	numNodes := state.NumNodes()
+	for id := range numNodes {
+		n, ok := state.LookupNode(id)
+		if !ok {
+			continue
+		}
+		edge, ok := n.InEdge()
+		if !ok {
+			continue
+		}
+		if dirPath := root.containingDir(n.Path(), edge); dirPath != "" {
+			return fmt.Errorf("output %q is produced under directory output %q by a different step; siso supports only a single step producing a whole directory tree", n.Path(), dirPath)
+		}
+	}
+	return nil
+}
+
+// dirTrieNode is a byte-trie over directory-output paths (each ending in "/").
+// A terminal records the producing edge.
+type dirTrieNode struct {
+	b        byte
+	children []*dirTrieNode
+	edge     *ninjautil.Edge // non-nil at a node where a directory output ends
+}
+
+func (t *dirTrieNode) child(b byte) *dirTrieNode {
+	for _, c := range t.children {
+		if c.b == b {
+			return c
+		}
+	}
+	return nil
+}
+
+func (t *dirTrieNode) insert(path string, edge *ninjautil.Edge) {
+	cur := t
+	for i := range len(path) {
+		next := cur.child(path[i])
+		if next == nil {
+			next = &dirTrieNode{b: path[i]}
+			cur.children = append(cur.children, next)
+		}
+		cur = next
+	}
+	cur.edge = edge
+}
+
+// containingDir returns a directory output (path ends in "/") that strictly
+// contains p and is produced by an edge other than e, or "" if none.
+func (t *dirTrieNode) containingDir(p string, e *ninjautil.Edge) string {
+	cur := t
+	for i := range len(p) {
+		next := cur.child(p[i])
+		if next == nil {
+			return ""
+		}
+		cur = next
+		if cur.edge != nil && cur.edge != e && i+1 < len(p) {
+			// p[:i+1] reached a dir-output terminal, so it contains p.
+			return p[:i+1]
+		}
+	}
+	return ""
 }
 
 // NewGraph creates new Graph from fname (usually "build.ninja") with stepConfig.

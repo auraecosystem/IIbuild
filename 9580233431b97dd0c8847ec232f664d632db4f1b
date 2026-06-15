@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3dc24ca8_f6cca737",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-15T04:14:04Z",
+      "side": 1,
+      "message": "Agreed! After removing `SkipRecordOutputs`, the remote side records nothing during the race (the remote goroutine only runs the command; `ProcessResult` does not record). Then the remote winner records here, after the race is decided. Did I understand you correctly?",
+      "parentUuid": "3508351f_360d0ee5",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2560b9fc_68bbcba4",
         "filename": "siso/execute/cmd.go",
         "patchSetId": 5
@@ -37,6 +55,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7636091f_b674b6a7",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 956,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-15T04:14:04Z",
+      "side": 1,
+      "message": "Mhm, it would be nice to simplify it like that, but I think we need to keep the `ForgetOutputs` call and `shouldKeep`.\n\nIf we just do \"always store the new one\" in storeEntry, it could break several things:\n\n**Case 1: [directory.go:167-174](https://source.chromium.org/chromium/build/+/main:siso/hashfs/directory.go;l\u003d167-174;drc\u003d3e1e06b509cebd37879b9c48f704439b9cb0b3fd) and [directory.go:237-242](https://source.chromium.org/chromium/build/+/main:siso/hashfs/directory.go;l\u003d237-242;drc\u003d3e1e06b509cebd37879b9c48f704439b9cb0b3fd)**\n\n```\n  // old entry has cmdhash, but new entry has no cmdhash \u0026 action (not by Update*).\n  if len(ee.cmdhash) \u003e 0 \u0026\u0026 len(e.cmdhash) \u003d\u003d 0 \u0026\u0026 e.action.IsZero() {\n      e.cmdhash \u003d ee.cmdhash; e.edgehash \u003d ee.edgehash; e.action \u003d ee.action; e.local \u003d ee.local\n  }\n```\n\nOnly the recording paths (RecordOutputs/RecordOutputsFromLocal, via Update) set cmdhash+action. Plain observations - a Stat, a Mkdir, re-reading an output as another step\u0027s input - store an entry with no cmdhash.\n\nImagine if `foo.o` were a remote action recorded with cmdhash\u003dH. Later in the same build, a downstream step stats `foo.o` as its input. That stat stores a fresh entry with the right size/digest but no cmdhash. This block copies H (and action) from the old entry onto the new one before storing, so siso still knows \"foo.o was produced by command H.\" If you always overwrite and skip this, the cmdhash is gone. Next build siso can no longer match foo.o to its action, so it treats it as not-up-to-date and re-runs the step. The dir branch (L237-241) is the same protection for generated directories created via mkdir.\n\n**Case 2: `e.d.IsZero()` clause at [directory.go:212-216](https://source.chromium.org/chromium/build/+/main:siso/hashfs/directory.go;l\u003d212-216;drc\u003d3e1e06b509cebd37879b9c48f704439b9cb0b3fd)**\n\nBecause digests are lazy, a freshly-stored local entry usually has d \u003d\u003d zero (it hasn\u0027t been hashed yet). The existing entry ee may already have its digest computed. This clause says: if size/mode match and the new entry\u0027s digest is just unknown (zero), treat it as \"no change\" and keep the entry that already has the digest.\n\nAlways-overwrite replaces the computed-digest entry with a zero-digest one. Best case, we re-hash the file from disk later. Worse, in the window before re-hashing, a reader sees a zero/unknown digest - and in racing this is exactly the failure the RetrieveUpdateEntries comment [warns about](https://source.chromium.org/chromium/build/+/main:siso/hashfs/fs.go;l\u003d1509-1510;drc\u003de3caad25fed7e1a7300f2a1d1082550aaedd2576): a concurrent store stomping a freshly-produced file\u0027s entry, e.g. poisoning the cmdhash-less depfile into a spurious \"failed to get depfile.\"",
+      "parentUuid": "2560b9fc_68bbcba4",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "25ab852b_1c1438ea",
         "filename": "siso/execute/remoteexec/remoteexec.go",
         "patchSetId": 5
@@ -48,6 +84,24 @@
       "writtenOn": "2026-06-15T01:59:14Z",
       "side": 1,
       "message": "remove cmd.RecordOuptuts from here (so not recording in race) and call in caller side?\n(same for local)",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "efb0d76c_222f9d2b",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 269,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-15T04:14:04Z",
+      "side": 1,
+      "message": "Done for remote. `ProcessResult` no longer records outputs - it only downloads and places them. The caller records instead: `execRemote` records after the download, and the racing remote winner records after the race is decided (it already did this). This let me delete the `Cmd.SkipRecordOutputs` flag. Now recording simply never happens during a race, instead of being turned off by a flag. This also makes the remote path match the cache-hit path, which already records in the caller.\n\nFor the local side, I tried it too and pushed it as a follow-up http://crrev.com/c/7933087 so you can see how it looks. I think to make local recording work in the caller, the jail handling has to be split: Move the \"move outputs out of the jail\" step into a new `CaptureOutputsFromJail` (called by the nsjail executor, which knows the jail path), and the build layer then records from the workspace root. `localexec.Run` stops recording, and the `sandbox` subcommand has to call both steps itself.\n\nIt works and tests pass, but I\u0027m not sure if it\u0027s worth landing. For the remote case here, it\u0027s a clear win: It removes the SkipRecordOutputs field and made the code simpler. But the local change looks like the opposite to me: it adds a public method, adds a \"capture before record\" ordering rule spread across two files, and makes `localexec.Run` and the `sandbox` tool no longer self-contained. What do you think?",
+      "parentUuid": "25ab852b_1c1438ea",
       "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

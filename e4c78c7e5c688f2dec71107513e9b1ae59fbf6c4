@@ -70,6 +70,30 @@
       },
       "revId": "e4c78c7e5c688f2dec71107513e9b1ae59fbf6c4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ccba668c_f7b60de6",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-15T03:09:18Z",
+      "side": 1,
+      "message": "@ukai@google.com\n\nIt\u0027s always tricky to find the \"best\" semaphore size because the optimal value depends on the capacity (disk performance in this cas), workloads etc. But, limiting workloads unnecessarily is also something that we want to avoid. \n\n\u003e worse for more contention\n\nDid you observe performance regression when there are too many lstats on Windows?\n\n\u003e risk of thread exhaustion\n\nIs this something we can workaround with https://pkg.go.dev/runtime/debug#SetMaxThreads?\n\nI wonder if increasing the max threads without the lstat semaphore simplifies the situation.",
+      "parentUuid": "6127699a_773b202a",
+      "range": {
+        "startLine": 36,
+        "startChar": 69,
+        "endLine": 36,
+        "endChar": 72
+      },
+      "revId": "e4c78c7e5c688f2dec71107513e9b1ae59fbf6c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

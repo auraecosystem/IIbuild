@@ -46,6 +46,30 @@
       },
       "revId": "e4c78c7e5c688f2dec71107513e9b1ae59fbf6c4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6127699a_773b202a",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-15T02:49:01Z",
+      "side": 1,
+      "message": "In this case, disk I/O is bottleneck, so changing semaphore won\u0027t improve anymore\n(or worse for more contention, or risk of thread exhaustion).",
+      "parentUuid": "2b74b82e_2049c353",
+      "range": {
+        "startLine": 36,
+        "startChar": 69,
+        "endLine": 36,
+        "endChar": 72
+      },
+      "revId": "e4c78c7e5c688f2dec71107513e9b1ae59fbf6c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

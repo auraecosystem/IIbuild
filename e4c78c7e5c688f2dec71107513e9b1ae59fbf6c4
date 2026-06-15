@@ -22,6 +22,30 @@
       },
       "revId": "e4c78c7e5c688f2dec71107513e9b1ae59fbf6c4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2b74b82e_2049c353",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-06-15T02:46:17Z",
+      "side": 1,
+      "message": "I wanted to try doubling it first to see the trend on the builder. \n\nLocal telemetry showed that doubling it reduced Siso queue wait, but almost doubled raw OS `Lstat` latency. Increasing it further might worsen contention and degrade performance, so I started with `4 * GOMAXPROCS` first.",
+      "parentUuid": "957e64d6_59f1bba5",
+      "range": {
+        "startLine": 36,
+        "startChar": 69,
+        "endLine": 36,
+        "endChar": 72
+      },
+      "revId": "e4c78c7e5c688f2dec71107513e9b1ae59fbf6c4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -50,6 +50,24 @@
       "message": "reproxy integration was removed",
       "revId": "fce6da883f480808501086a01d10e5acd7ecaa78",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "91f2bb89_4f461e37",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 11
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-15T08:45:28Z",
+      "side": 1,
+      "message": "Yeah I noticed during rebase 😊",
+      "parentUuid": "dd2f5aaf_620cc6b0",
+      "revId": "fce6da883f480808501086a01d10e5acd7ecaa78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

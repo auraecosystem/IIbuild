@@ -1098,30 +1098,45 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 	return ret
 }
 
-// RecordOutputsFromLocal records cmd's outputs from local disk in hashfs.
-func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
-	if c.ExecRootInJailDir != "" {
-		// TODO: reconcile output dirs?
-		outputs := slices.Clone(c.Outputs)
-		if c.Depfile != "" && !c.outfiles[c.Depfile] {
-			outputs = append(outputs, c.Depfile)
+// MoveOutputsFromJail moves cmd's outputs from the nsjail exec root to the
+// workspace root. It is a no-op when the cmd did not run in a jail. The nsjail
+// executor owns this because only it knows the jail exec root and its lifetime.
+func (c *Cmd) MoveOutputsFromJail(ctx context.Context) error {
+	if c.ExecRootInJailDir == "" {
+		return nil
+	}
+	// TODO: reconcile output dirs?
+	outputs := slices.Clone(c.Outputs)
+	if c.Depfile != "" && !c.outfiles[c.Depfile] {
+		outputs = append(outputs, c.Depfile)
+	}
+	for _, output := range outputs {
+		outputInJail := filepath.Join(c.ExecRootInJailDir, output)
+		outputAbs := filepath.Join(c.WorkspaceRoot, output)
+		if log.V(1) {
+			clog.Infof(ctx, "move output from jail %q -> %q", outputInJail, outputAbs)
 		}
-		for _, output := range outputs {
-			outputInJail := filepath.Join(c.ExecRootInJailDir, output)
-			outputAbs := filepath.Join(c.WorkspaceRoot, output)
-			if log.V(1) {
-				clog.Infof(ctx, "capture output from jail %q -> %q", outputInJail, outputAbs)
-			}
-			err := os.Rename(outputInJail, outputAbs)
-			if err != nil {
-				return err
-			}
+		err := os.Rename(outputInJail, outputAbs)
+		if err != nil {
+			return err
 		}
+	}
+	return nil
+}
 
-	}
-	for _, dir := range c.ReconcileOutputdirs {
-		c.HashFS.ForgetMissingsInDir(ctx, c.WorkspaceRoot, dir)
-	}
+// LocalOutputs holds the output entries gathered from local disk by
+// CaptureOutputsFromLocal, ready to be committed by RecordOutputsFromLocal.
+// main entries carry the cmdhash; additional entries (e.g. depfile) do not.
+type LocalOutputs struct {
+	main       []hashfs.UpdateEntry
+	additional []hashfs.UpdateEntry
+}
+
+// CaptureOutputsFromLocal gathers cmd's output file entries from local disk and
+// computes their digests/metadata. It performs no hashfs writes - pass the
+// result to RecordOutputsFromLocal to commit it. Outputs produced in a sandbox
+// must already be moved to the workspace root (see MoveOutputsFromJail).
+func (c *Cmd) CaptureOutputsFromLocal(ctx context.Context, now time.Time) LocalOutputs {
 	var additionalFiles []string
 	if c.Depfile != "" && !c.outfiles[c.Depfile] {
 		additionalFiles = append(additionalFiles, c.Depfile)
@@ -1131,38 +1146,47 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 			additionalFiles = append(additionalFiles, out)
 		}
 	}
+	var out LocalOutputs
 	if len(additionalFiles) > 0 {
 		sort.Strings(additionalFiles)
 		entries := retrieveLocalOutputEntries(ctx, c.HashFS, c.WorkspaceRoot, additionalFiles)
-		entries = c.computeOutputEntries(entries, now, nil)
-		err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
-		if err != nil {
-			return fmt.Errorf("failed to update hashfs from local[additional]: %w", err)
-		}
+		out.additional = c.computeOutputEntries(entries, now, nil)
 	}
 	var outs []string
-	for out := range c.outfiles {
-		outs = append(outs, out)
+	for o := range c.outfiles {
+		outs = append(outs, o)
 	}
 	sort.Strings(outs)
 	entries := retrieveLocalOutputEntries(ctx, c.HashFS, c.WorkspaceRoot, outs)
-	entries = c.computeOutputEntries(entries, now, c.CmdHash)
-	err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
-	if err != nil {
+	out.main = c.computeOutputEntries(entries, now, c.CmdHash)
+	return out
+}
+
+// RecordOutputsFromLocal commits the local output entries gathered by
+// CaptureOutputsFromLocal into hashfs.
+func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, out LocalOutputs) error {
+	for _, dir := range c.ReconcileOutputdirs {
+		c.HashFS.ForgetMissingsInDir(ctx, c.WorkspaceRoot, dir)
+	}
+	if len(out.additional) > 0 {
+		if err := c.HashFS.Update(ctx, c.WorkspaceRoot, out.additional); err != nil {
+			return fmt.Errorf("failed to update hashfs from local[additional]: %w", err)
+		}
+	}
+	if err := c.HashFS.Update(ctx, c.WorkspaceRoot, out.main); err != nil {
 		return fmt.Errorf("failed to update hashfs from local: %w", err)
 	}
 	outputs := make(map[string]hashfs.UpdateEntry)
-	for _, ent := range entries {
+	for _, ent := range out.main {
 		outputs[ent.Name] = ent
 	}
-	for _, ent := range entries {
+	for _, ent := range out.main {
 		if !ent.Mode.IsDir() {
 			continue
 		}
 		// If output is dir, forget non-outputs under dir and retrieve
 		// from local disk.
-		err := updateLocalOutputDir(ctx, c.HashFS, c.WorkspaceRoot, ent.Name, outputs)
-		if err != nil {
+		if err := updateLocalOutputDir(ctx, c.HashFS, c.WorkspaceRoot, ent.Name, outputs); err != nil {
 			return fmt.Errorf("failed to update hashfs from local dir %q: %w", ent.Name, err)
 		}
 	}
@@ -1170,6 +1194,10 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		pre := make(map[string]hashfs.UpdateEntry)
 		for _, ent := range c.preOutputEntries {
 			pre[ent.Name] = ent
+		}
+		outs := make([]string, 0, len(out.main))
+		for _, ent := range out.main {
+			outs = append(outs, ent.Name)
 		}
 		ents := c.HashFS.RetrieveUpdateEntries(ctx, c.WorkspaceRoot, outs)
 		// log restat mtime updated same content, which would

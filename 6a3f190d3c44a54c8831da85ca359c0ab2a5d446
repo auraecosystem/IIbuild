@@ -87,6 +87,24 @@
       "parentUuid": "b1b4e326_755f4d86",
       "revId": "6a3f190d3c44a54c8831da85ca359c0ab2a5d446",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3e5f78cd_020100c7",
+        "filename": "siso/subcmd/collector/e2e/collector_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 286,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-15T02:12:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5eed9c75_dca24fa0",
+      "revId": "6a3f190d3c44a54c8831da85ca359c0ab2a5d446",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

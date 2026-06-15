@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "3683ff7e_35b74d13",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 169,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-15T04:28:59Z",
+      "side": 1,
+      "message": "yeah.",
+      "parentUuid": "3dc24ca8_f6cca737",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2560b9fc_68bbcba4",
         "filename": "siso/execute/cmd.go",
         "patchSetId": 5
@@ -73,6 +91,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0e7c31cb_3bfcdc7c",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 956,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-15T04:28:59Z",
+      "side": 1,
+      "message": "oh, I see.\n\nhow about add override flag to directory.store (so `if !override { check shouldKeep }` ) and use override\u003dtrue in commitEntry only?",
+      "parentUuid": "7636091f_b674b6a7",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "25ab852b_1c1438ea",
         "filename": "siso/execute/remoteexec/remoteexec.go",
         "patchSetId": 5
@@ -102,6 +138,24 @@
       "side": 1,
       "message": "Done for remote. `ProcessResult` no longer records outputs - it only downloads and places them. The caller records instead: `execRemote` records after the download, and the racing remote winner records after the race is decided (it already did this). This let me delete the `Cmd.SkipRecordOutputs` flag. Now recording simply never happens during a race, instead of being turned off by a flag. This also makes the remote path match the cache-hit path, which already records in the caller.\n\nFor the local side, I tried it too and pushed it as a follow-up http://crrev.com/c/7933087 so you can see how it looks. I think to make local recording work in the caller, the jail handling has to be split: Move the \"move outputs out of the jail\" step into a new `CaptureOutputsFromJail` (called by the nsjail executor, which knows the jail path), and the build layer then records from the workspace root. `localexec.Run` stops recording, and the `sandbox` subcommand has to call both steps itself.\n\nIt works and tests pass, but I\u0027m not sure if it\u0027s worth landing. For the remote case here, it\u0027s a clear win: It removes the SkipRecordOutputs field and made the code simpler. But the local change looks like the opposite to me: it adds a public method, adds a \"capture before record\" ordering rule spread across two files, and makes `localexec.Run` and the `sandbox` tool no longer self-contained. What do you think?",
       "parentUuid": "25ab852b_1c1438ea",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "94c0781f_cca0d0bf",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 269,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-15T04:28:59Z",
+      "side": 1,
+      "message": "hmm, i think we need to split RecordOutputsFromLocal to Capture (gather information about output files from local dir) and Record (sets output information into hashfs).\nhttp://crrev.com/c/7933087 still retrieves output information in RecordOutputsFromLocal?",
+      "parentUuid": "efb0d76c_222f9d2b",
       "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

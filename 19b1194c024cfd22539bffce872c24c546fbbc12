@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9632ccd1_d88225f0",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 211,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-06-15T22:04:23Z",
+      "side": 1,
+      "message": "Does this add noticable overhead to ninja file load times? Currently you\u0027re using an n^2 algorithm in validateDirOutputs, and it\u0027s not run in parallel with anything.",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

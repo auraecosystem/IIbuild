@@ -73,6 +73,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2dfd737c_8011195c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 11
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-06-15T22:04:23Z",
+      "side": 1,
+      "message": "Yeah I also think we shouldn\u0027t support \"split/merge\". I like the check in `validateDirOutputs` to enforce this.",
+      "parentUuid": "c06d3947_3ebbf8ee",
+      "revId": "fce6da883f480808501086a01d10e5acd7ecaa78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "dd2f5aaf_620cc6b0",
         "filename": "/COMMIT_MSG",
         "patchSetId": 11

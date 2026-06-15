@@ -16,6 +16,24 @@
       "message": "For debugging it would be nice to keep this log, wdyt?",
       "revId": "f6187fe06eda1e452de218ad983ffe19d84722f9",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e4f378f6_60de6bbe",
+        "filename": "siso/build/run_racing.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 190,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-15T02:21:31Z",
+      "side": 0,
+      "message": "I agree this is very helpful for debugging, but the warning is already printed by `remoteClaimFallbackIfAllowed`\u0027s fallbackReport error handler as part of `b.fallbackLocal`:\n\nhttps://source.chromium.org/chromium/build/+/main:siso/build/run_racing.go;l\u003d151;drc\u003d964c99065928a7a08f91924d333d73799472d0cf\n\nThe one thing that this message doesn\u0027t print is the \"remote won, but flush failed\" part, but because we have that `clog.Infof(ctx, \"racing: remote won\")` line that always runs here in this function, the combination of the two log messages hopefully is clear - wdyt?\n\nhttps://source.chromium.org/chromium/build/+/main:siso/build/run_remote.go;l\u003d43-49;drc\u003d633997ad07f17a700a6822c5dbca050ec5ef26e6",
+      "parentUuid": "c02f5f31_0775fd56",
+      "revId": "f6187fe06eda1e452de218ad983ffe19d84722f9",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

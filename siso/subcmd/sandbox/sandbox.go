@@ -12,6 +12,7 @@ import (
 	"flag"
 	"fmt"
 	"os"
+	"time"
 
 	"github.com/google/subcommands"
 	"google.golang.org/protobuf/encoding/prototext"
@@ -139,6 +140,12 @@ func (c *Command) run(ctx context.Context) error {
 	fmt.Printf("run %q in jail %q\n", c.cmdline, jail.Dir())
 	err = localexec.Run(ctx, cmd)
 	if err != nil {
+		return err
+	}
+	if err := cmd.CaptureOutputsFromJail(ctx); err != nil {
+		return err
+	}
+	if err := cmd.RecordOutputsFromLocal(ctx, time.Now()); err != nil {
 		return err
 	}
 	result, _ := cmd.ActionResult()

@@ -1098,27 +1098,35 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 	return ret
 }
 
-// RecordOutputsFromLocal records cmd's outputs from local disk in hashfs.
-func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
-	if c.ExecRootInJailDir != "" {
-		// TODO: reconcile output dirs?
-		outputs := slices.Clone(c.Outputs)
-		if c.Depfile != "" && !c.outfiles[c.Depfile] {
-			outputs = append(outputs, c.Depfile)
-		}
-		for _, output := range outputs {
-			outputInJail := filepath.Join(c.ExecRootInJailDir, output)
-			outputAbs := filepath.Join(c.WorkspaceRoot, output)
-			if log.V(1) {
-				clog.Infof(ctx, "capture output from jail %q -> %q", outputInJail, outputAbs)
-			}
-			err := os.Rename(outputInJail, outputAbs)
-			if err != nil {
-				return err
-			}
-		}
-
+// CaptureOutputsFromJail moves cmd's outputs from the nsjail exec root to the
+// workspace root. It is a no-op when the cmd did not run in a jail.
+func (c *Cmd) CaptureOutputsFromJail(ctx context.Context) error {
+	if c.ExecRootInJailDir == "" {
+		return nil
 	}
+	// TODO: reconcile output dirs?
+	outputs := slices.Clone(c.Outputs)
+	if c.Depfile != "" && !c.outfiles[c.Depfile] {
+		outputs = append(outputs, c.Depfile)
+	}
+	for _, output := range outputs {
+		outputInJail := filepath.Join(c.ExecRootInJailDir, output)
+		outputAbs := filepath.Join(c.WorkspaceRoot, output)
+		if log.V(1) {
+			clog.Infof(ctx, "capture output from jail %q -> %q", outputInJail, outputAbs)
+		}
+		err := os.Rename(outputInJail, outputAbs)
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+// RecordOutputsFromLocal records cmd's outputs from local disk in hashfs.
+// Outputs produced in a sandbox must already be captured to the workspace
+// root (see CaptureOutputsFromJail).
+func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	for _, dir := range c.ReconcileOutputdirs {
 		c.HashFS.ForgetMissingsInDir(ctx, c.WorkspaceRoot, dir)
 	}

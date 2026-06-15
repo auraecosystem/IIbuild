@@ -99,6 +99,11 @@ func (n *nsjailExecutor) Run(ctx context.Context, cmd *execute.Cmd) (err error) 
 	if err != nil {
 		return fmt.Errorf("failed to run nsjail in %s: %w", jail.Dir(), err)
 	}
+	// Move the outputs out of the jail to the workspace root so the caller can
+	// record them in hashfs from their real location.
+	if err := newCmd.CaptureOutputsFromJail(ctx); err != nil {
+		return fmt.Errorf("failed to capture outputs from nsjail in %s: %w", jail.Dir(), err)
+	}
 	n.jail = jail
 	return nil
 }

@@ -37,6 +37,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "92415b6e_7cd36b58",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 11
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-15T09:39:05Z",
+      "side": 1,
+      "message": "You make a good point. When I talked with @colefaust@google.com he said their use case is simple as in only one producing action and no other action creates content in there (I think your merge case?). \n\nI would define it as only one action can generate an output folder and it can only be consumed whole (mtime check on dir not individual files). \n\nFor simplicity. I mainly want to unblock their Android use-cases. \n\nI will add guards as necessary to fail if it is used in a more complicated way. What do you think?",
+      "parentUuid": "4c150bdf_bc5c8b6c",
+      "revId": "fce6da883f480808501086a01d10e5acd7ecaa78",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "dd2f5aaf_620cc6b0",
         "filename": "/COMMIT_MSG",
         "patchSetId": 11

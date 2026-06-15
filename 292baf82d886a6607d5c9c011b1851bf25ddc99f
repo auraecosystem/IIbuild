@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "5d518af0_532c65cb",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 5
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-15T09:45:56Z",
+      "side": 1,
+      "message": "The measured data should not change.\n\nThis CL is not introducing new metrics.",
+      "parentUuid": "0f7a7cc4_2737cea6",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 20,
+        "endChar": 26
+      },
+      "revId": "292baf82d886a6607d5c9c011b1851bf25ddc99f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2dd7ceab_fa84cc26",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-06-15T06:20:00Z",
       "side": 1,
       "message": "Is this action started timing aligned with `b.actionStartedSilent` added above?",
+      "range": {
+        "startLine": 217,
+        "startChar": 0,
+        "endLine": 222,
+        "endChar": 4
+      },
+      "revId": "292baf82d886a6607d5c9c011b1851bf25ddc99f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "739044aa_a9774a9a",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 222,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-15T09:45:56Z",
+      "side": 1,
+      "message": "Thanks for catching, no that wasn\u0027t. CacheStartTime becomes unset, so the span needs to be read instead.",
+      "parentUuid": "2dd7ceab_fa84cc26",
       "range": {
         "startLine": 217,
         "startChar": 0,

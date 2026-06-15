@@ -16,6 +16,23 @@
       "message": "**Subject: Proposed architecture for modular exporter and high-resolution metrics**\nFollowing the successful migration to OpenTelemetry in commit 6934299, I propose this architectural extension to complete the decoupling of Siso from GCP-specific dependencies and ensure data integrity in the telemetry pipeline.\n### 1. Generic Monitoring Interface\nRefactoring o11y/monitoring/monitoring.go to support a modular exporter factory allows seamless switching between backends:\n```go\n// ExporterProvider defines a generic interface for telemetry backends.\ntype ExporterProvider interface {\n\tNewExporter(ctx context.Context) (metric.Exporter, error)\n}\n\n// OTLPProvider implements the interface for generic OTLP endpoints.\ntype OTLPProvider struct {\n\tEndpoint string\n}\n\nfunc (p *OTLPProvider) NewExporter(ctx context.Context) (metric.Exporter, error) {\n\treturn otlpmetrichttp.New(ctx, \n\t\totlpmetrichttp.WithEndpoint(p.Endpoint),\n\t\totlpmetrichttp.WithCompression(otlpmetrichttp.GzipCompression),\n\t)\n}\n\nfunc InitMonitoring(ctx context.Context, provider ExporterProvider) (*metric.MeterProvider, error) {\n\texporter, err :\u003d provider.NewExporter(ctx)\n\tif err !\u003d nil {\n\t\treturn nil, err\n\t}\n\tmp :\u003d metric.NewMeterProvider(\n\t\tmetric.WithReader(metric.NewPeriodicReader(exporter)),\n\t)\n\treturn mp, nil\n}\n\n```\n### 2. High-Resolution Histogram Alignment\nTo prevent data downsampling and loss of resolution in Siso build metrics, I propose updating toolsupport/metricsutil/view.go to enforce Exponential Histograms:\n```go\nfunc DefaultAggregationSelector(kind metric.InstrumentKind) aggregation.Aggregation {\n\tswitch kind {\n\tcase metric.InstrumentKindHistogram:\n\t\treturn aggregation.ExponentialHistogram{\n\t\t\tMaxBuckets: 160,\n\t\t\tMaxScale: 20,\n\t\t}\n\tdefault:\n\t\treturn aggregation.DefaultAggregationSelector(kind)\n\t}\n}\n\n```\nThis approach maintains the current OTel foundation while providing the necessary modularity for multi-cloud support and precision required for build action latency analysis.\nVíctor Obando (Nek)",
       "revId": "b2d053d5acc85e50e962c616070ea23bcac22f2b",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ce1fc7c1_d3f1e1cd",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4609372
+      },
+      "writtenOn": "2026-06-15T14:32:05Z",
+      "side": 1,
+      "message": "I have reviewed the current monitoring refactor proposal for Siso. This architectural shift toward a generic interface is a significant improvement that decouples the system from specific cloud providers while enhancing testability through the ExporterProvider pattern.\nRegarding the technical implementation of the metrics, I believe the following points should be addressed for production stability:\n * **Telemetry Efficiency**: The enforcement of GzipCompression is a welcome addition to reduce network overhead.\n * **Histogram Precision**: Utilizing ExponentialHistogram is the correct approach to handle the high dynamic range of build action durations (from milliseconds to minutes) without the need for manual bucket tuning.\n * **Resource Management**: I recommend monitoring memory usage closely if MaxBuckets is set to 160 or higher, as this may impact the overhead of the build process itself.\n * **Reliability**: It is critical to pass an explicit timeout configuration to otlpmetrichttp.New to ensure that network latency or backend unavailability does not block or hang the Siso build execution.\nFor context, I plan to utilize this with a Prometheus backend and expect to track approximately 50-100 unique metrics concurrently during standard build execution. I would appreciate feedback on whether these constraints align with the current memory overhead targets for Siso.",
+      "revId": "b2d053d5acc85e50e962c616070ea23bcac22f2b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

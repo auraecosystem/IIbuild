@@ -352,6 +352,10 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	logger.Infof("correlated_invocations_id: %s", opts.JobID)
 	logger.Infof("tool_invocation_id: %s", opts.ID)
 
+	if opts.Limits.Lstat > 0 {
+		osfs.LstatSemaphore = semaphore.New("osfs-lstat", opts.Limits.Lstat)
+	}
+
 	var fastLocalSema *semaphore.Semaphore
 	if opts.Limits.FastLocal > 0 {
 		fastLocalSema = semaphore.New("fastlocal", opts.Limits.FastLocal)

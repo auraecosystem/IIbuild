@@ -48,6 +48,7 @@ type Limits struct {
 	REWrap     int
 	Cache      int
 	Thread     int
+	Lstat      int
 }
 
 var (
@@ -75,6 +76,7 @@ func DefaultLimits(ctx context.Context) Limits {
 			Remote: limitForRemote(numCPU),
 			REWrap: limitForREWrapper(ctx, numCPU),
 			Cache:  stepLimitFactor * numCPU,
+			Lstat:  numCPU * 2,
 		}
 		// On many cores machine, it would hit default max thread limit = 10000.
 		// Usually, it would require 1/3 of stepLimit threads (cache miss case?).
@@ -121,6 +123,8 @@ func DefaultLimits(ctx context.Context) Limits {
 				defaultLimits.Cache = n
 			case "thread":
 				defaultLimits.Thread = n
+			case "lstat":
+				defaultLimits.Lstat = n
 			default:
 				clog.Warningf(ctx, "unknown limits name %q", k)
 				continue

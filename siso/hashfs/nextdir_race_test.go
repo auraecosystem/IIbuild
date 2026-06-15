@@ -28,7 +28,7 @@ func TestNextDirErrNotExistRace(t *testing.T) {
 			defer wg.Done()
 			errEntry := newLocalEntry()
 			errEntry.err = fs.ErrNotExist
-			hfs.directory.store(ctx, "sysroot", errEntry)
+			hfs.directory.store(ctx, "sysroot", errEntry, false)
 		}()
 
 		// Goroutine B: Simulates filegroup B lazily creating "sysroot" as a directory
@@ -38,7 +38,7 @@ func TestNextDirErrNotExistRace(t *testing.T) {
 			defer wg.Done()
 			nestedEntry := newLocalEntry()
 			nestedEntry.err = fs.ErrNotExist
-			_, storeErr = hfs.directory.store(ctx, "sysroot/usr/lib", nestedEntry)
+			_, storeErr = hfs.directory.store(ctx, "sysroot/usr/lib", nestedEntry, false)
 		}()
 
 		wg.Wait()

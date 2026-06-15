@@ -102,6 +102,9 @@ func (b *Builder) remoteClaimFallbackIfAllowed(ctx context.Context, step *Step, 
 	if errors.Is(err, errFlushOutput) {
 		fallbackReport("fallback-on-output-error")
 	}
+	if errors.Is(err, errMissingRemoteOutputs) {
+		fallbackReport("fallback-on-missing-outputs")
+	}
 	fallbackReport("fallback-on-other")
 	if n := b.numFallback.Add(1); n >= b.maxFallbackAllowed {
 		return false, fmt.Errorf("remote-exec %w", TooManyFallbackError{

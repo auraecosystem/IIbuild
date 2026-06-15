@@ -411,7 +411,10 @@ func (hfs *HashFS) dirLookup(ctx context.Context, root, fname string) (*entry, s
 // commitEntry persists a mutation: stores the entry in the directory
 // tree, triggers digest computation, notifies observers, and journals.
 func (hfs *HashFS) commitEntry(ctx context.Context, fname string, e *entry) error {
-	ee, err := hfs.directory.store(ctx, fname, e)
+	// Authoritative write: override an existing same-digest entry so a stale
+	// local-ready entry is replaced by this CAS-backed one and Flush re-verifies
+	// it against the local disk.
+	ee, err := hfs.directory.store(ctx, fname, e, true)
 	if err != nil {
 		return err
 	}
@@ -443,7 +446,7 @@ func (hfs *HashFS) getOrCreateEntry(ctx context.Context, fname string) (*entry, 
 	if errors.Is(e.err, context.Canceled) {
 		return nil, fname, e.err
 	}
-	e, err := hfs.directory.store(ctx, fname, e)
+	e, err := hfs.directory.store(ctx, fname, e, false)
 	if err != nil {
 		clog.Warningf(ctx, "failed to store %s %s: %v", fname, e, err)
 		return nil, fname, err
@@ -565,12 +568,12 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	}
 	var err error
 	if dir != nil {
-		e, err = dir.store(ctx, filepath.Base(fullname), e)
+		e, err = dir.store(ctx, filepath.Base(fullname), e, false)
 		if errors.Is(err, errRootSymlink) {
-			e, err = hfs.directory.store(ctx, fullname, e)
+			e, err = hfs.directory.store(ctx, fullname, e, false)
 		}
 	} else {
-		e, err = hfs.directory.store(ctx, fullname, e)
+		e, err = hfs.directory.store(ctx, fullname, e, false)
 	}
 	tracer.record("store")
 	if err != nil {
@@ -858,7 +861,7 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 		updatedTime: time.Now(),
 		isChanged:   true,
 	}
-	ee, err := hfs.directory.store(ctx, dirname, e)
+	ee, err := hfs.directory.store(ctx, dirname, e, false)
 	if err == nil {
 		hfs.digester.lazyCompute(ctx, dirname, ee)
 		for _, f := range hfs.notifies {
@@ -897,7 +900,7 @@ func (hfs *HashFS) Remove(ctx context.Context, root, fname string) error {
 		lready: lready,
 		err:    fs.ErrNotExist,
 	}
-	_, err := hfs.directory.store(ctx, fname, e)
+	_, err := hfs.directory.store(ctx, fname, e, false)
 	clog.Infof(ctx, "remove %s: %v", fname, err)
 	return err
 }
@@ -920,7 +923,7 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 		lready: lready,
 		err:    err,
 	}
-	_, err = hfs.directory.store(ctx, name, e)
+	_, err = hfs.directory.store(ctx, name, e, false)
 	e.mu.Lock()
 	eErr := e.err
 	e.mu.Unlock()
@@ -933,16 +936,6 @@ func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []string) {
 	for _, fname := range inputs {
 		fullname := makeFullpath(root, fname)
 		hfs.directory.delete(ctx, fullname)
-	}
-}
-
-// ForgetOutputs forgets cached entries for exact outputs under root.
-// Unlike Forget, it drops directory subtrees because output directories are
-// owned by the step being invalidated.
-func (hfs *HashFS) ForgetOutputs(ctx context.Context, root string, outputs []string) {
-	for _, fname := range outputs {
-		fullname := makeFullpath(root, fname)
-		hfs.directory.deleteForce(ctx, fullname)
 	}
 }
 
@@ -1121,7 +1114,7 @@ func (hfs *HashFS) resolveEscapingSymlink(ctx context.Context, root, fname strin
 				clog.Infof(ctx, "tree new entry %s", name)
 			}
 			var err error
-			elink, err = hfs.directory.store(ctx, name, elink)
+			elink, err = hfs.directory.store(ctx, name, elink, false)
 			if err != nil {
 				return merkletree.Entry{}, err
 			}
@@ -1188,7 +1181,7 @@ func (hfs *HashFS) resolveInputEntries(ctx context.Context, root string, inputs 
 		if log.V(1) {
 			clog.Infof(ctx, "tree new entry %s", fname)
 		}
-		ee, err := hfs.directory.store(ctx, fname, e)
+		ee, err := hfs.directory.store(ctx, fname, e, false)
 		if err != nil {
 			// store may fail for missing dir. b/468142748
 			clog.Warningf(ctx, "entry %s %v: %v", fname, e.err, err)

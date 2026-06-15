@@ -161,8 +161,8 @@ func (b *Builder) runRacing(ctx context.Context, step *Step) error {
 			return b.fallbackLocal(ctx, step, err)
 		}
 		// Re-record the remote outputs so updateDeps and b.outputs see the
-		// correct state. RecordOutputs forgets them first, discarding any
-		// stale on-disk state left by the canceled local racer.
+		// correct state. The CAS-backed entries override any stale on-disk
+		// state left by the canceled local racer.
 		if err := step.cmd.RecordOutputs(ctx, step.cmd.HashFS.DataSource(), time.Now()); err != nil {
 			return b.fallbackLocal(ctx, step, err)
 		}

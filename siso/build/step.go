@@ -8,6 +8,7 @@ import (
 	"bytes"
 	"context"
 	"encoding/base64"
+	"errors"
 	"fmt"
 	"iter"
 	"path/filepath"
@@ -698,6 +699,39 @@ func validateRemoteActionResult(result *rpb.ActionResult) bool {
 		return false
 	}
 	return true
+}
+
+// errMissingRemoteOutputs reports that a remote action result did not declare
+// every required output of the step. It triggers a local fallback (exec/racing)
+// or a cache miss (cache), the same way other remote post-processing errors do.
+var errMissingRemoteOutputs = errors.New("remote result missing declared outputs")
+
+// missingDeclaredOutputs returns the step's required (non-auxiliary) outputs
+// that the action result does not declare. Result paths are workdir-relative;
+// def.Outputs are workspace-relative, so join before comparing (same namespace
+// as entriesFromResult / cmd.outfiles).
+func (step *Step) missingDeclaredOutputs(ctx context.Context, result *rpb.ActionResult) []string {
+	present := make(map[string]bool)
+	add := func(p string) { present[filepath.ToSlash(filepath.Join(step.cmd.WorkDir, p))] = true }
+	for _, f := range result.GetOutputFiles() {
+		add(f.GetPath())
+	}
+	for _, s := range result.GetOutputSymlinks() {
+		add(s.GetPath())
+	}
+	for _, d := range result.GetOutputDirectories() {
+		add(d.GetPath())
+	}
+	var missing []string
+	for _, out := range step.def.Outputs(ctx) {
+		if step.cmd.IsAuxiliary(out) {
+			continue
+		}
+		if !present[out] {
+			missing = append(missing, out)
+		}
+	}
+	return missing
 }
 
 type envfile struct {

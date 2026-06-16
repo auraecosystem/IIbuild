@@ -145,6 +145,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "513ccb36_8b550304",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 956,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T04:23:07Z",
+      "side": 1,
+      "message": "hmm, can we add such missing outputs in entries (by entriesFromResult) to be deleted from hashfs (rather than mark ErrNotExist) by Update?",
+      "parentUuid": "01987091_6984ec25",
+      "revId": "9580233431b97dd0c8847ec232f664d632db4f1b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "25ab852b_1c1438ea",
         "filename": "siso/execute/remoteexec/remoteexec.go",
         "patchSetId": 5

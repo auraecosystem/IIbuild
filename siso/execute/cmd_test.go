@@ -959,6 +959,10 @@ func TestOutermostPaths(t *testing.T) {
 		// its contents ('.' < '/'): "gen/foo.stamp" sorts between "gen/foo"
 		// and "gen/foo/a.o". The sibling must stay; the nested file must go.
 		{"interleaved sibling", []string{"gen/foo", "gen/foo.stamp", "gen/foo/a.o"}, []string{"gen/foo", "gen/foo.stamp"}},
+		// The mirror case: a sibling sorting AFTER the subtree (a char above
+		// '/': '0' 0x30 > '/' 0x2F) must also stay; only the nested file is
+		// dropped.
+		{"sibling sorts after subtree", []string{"gen/foo", "gen/foo/a.o", "gen/foo0"}, []string{"gen/foo", "gen/foo0"}},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			got := OutermostPaths(tc.in)

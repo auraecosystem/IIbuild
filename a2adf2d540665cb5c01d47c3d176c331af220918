@@ -63,6 +63,30 @@
       },
       "revId": "a2adf2d540665cb5c01d47c3d176c331af220918",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "73c001e4_f6cfffea",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-06-16T05:02:55Z",
+      "side": 1,
+      "message": "I actually vote for wait and run, however we can strike middle ground here: exec-remote-cache-check-wait/run, so the last part gets stripped of all siso logic. I also think that the spans need to be verbs, or nounced verbs, as it\u0027s always action. spanExecRemoteCache is not an action, but spanExecRemoteCacheCheck is.",
+      "parentUuid": "9b683541_95d6499b",
+      "range": {
+        "startLine": 27,
+        "startChar": 45,
+        "endLine": 27,
+        "endChar": 48
+      },
+      "revId": "a2adf2d540665cb5c01d47c3d176c331af220918",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

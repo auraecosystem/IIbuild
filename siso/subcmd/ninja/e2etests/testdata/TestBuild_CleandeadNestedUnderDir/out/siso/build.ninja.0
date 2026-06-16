@@ -1,0 +1,11 @@
+# build.ninja.0: pkg (dir output) + pkg/extra.txt (file, different step)
+rule mkpkg
+  command = rm -rf ${out} && mkdir -p ${out} && echo base > ${out}/base.txt
+rule writefile
+  command = echo extra > ${out}
+
+build pkg: mkpkg
+build pkg/extra.txt: writefile || pkg
+
+build all: phony pkg pkg/extra.txt
+build build.ninja: phony

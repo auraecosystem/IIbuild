@@ -1,0 +1,9 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+rule mk2
+  command = mkdir -p genA && echo x > genA/x.txt
+build genA/: mk2
+build all: phony genA/
+build build.ninja: phony

@@ -1,0 +1,8 @@
+# build.ninja.1: pkg/extra.txt step removed -> pkg/extra.txt is now a dead file
+rule mkpkg
+  command = rm -rf ${out} && mkdir -p ${out} && echo base > ${out}/base.txt
+
+build pkg: mkpkg
+
+build all: phony pkg
+build build.ninja: phony

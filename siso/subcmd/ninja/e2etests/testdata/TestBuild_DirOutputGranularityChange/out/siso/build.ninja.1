@@ -1,0 +1,6 @@
+# build.ninja.1: now only the sub-directory genA/deep/ is the declared output
+rule mk2
+  command = mkdir -p genA/deep && echo y > genA/deep/y.txt
+build genA/deep/: mk2
+build all: phony genA/deep/
+build build.ninja: phony

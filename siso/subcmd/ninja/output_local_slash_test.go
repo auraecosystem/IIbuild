@@ -8,27 +8,36 @@ import (
 	"testing"
 )
 
-// TestInitOutputLocal_DirTargetSlashInvariance checks the output_local predicate decides the same for a directory output with or without a trailing slash.
-// The flush path probes the slash form (mtimecheck.go) and the post-execution path the slash-stripped form (builder.go); a slash-sensitive predicate would flip a directory's local presence between a fresh build and a no-op rebuild.
-func TestInitOutputLocal_DirTargetSlashInvariance(t *testing.T) {
+// TestInitOutputLocal_DirDecidedAsUnit checks that a directory output (a path
+// with a trailing slash) is decided as a unit by the output_local strategy,
+// not classified by its name's file extension; a file with that extension is
+// still classified by extension. The trailing slash is the directory marker,
+// preserved by hashfs.NeedFlush, and builder and mtimecheck both probe the
+// slash form so the decision is consistent across build phases.
+func TestInitOutputLocal_DirDecidedAsUnit(t *testing.T) {
 	ctx := t.Context()
-	// Basenames whose extension each slash-sensitive strategy keys on.
-	cases := map[string][]string{
-		"greedy":  {"obj/foo.stamp", "obj/bar.o", "obj/baz.pcm"},
-		"minimum": {"gen/foo.json", "gen/bar.py", "gen/baz.h"},
+
+	greedy, err := initOutputLocal(ctx, "greedy")
+	if err != nil {
+		t.Fatal(err)
 	}
-	for strategy, dirs := range cases {
-		outputLocal, err := initOutputLocal(ctx, strategy)
-		if err != nil {
-			t.Fatalf("initOutputLocal(%q): %v", strategy, err)
-		}
-		for _, dir := range dirs {
-			stripped := outputLocal(ctx, dir)
-			slashed := outputLocal(ctx, dir+"/")
-			if stripped != slashed {
-				t.Errorf("%s: outputLocal(%q)=%t but outputLocal(%q)=%t; decision must not depend on the trailing slash",
-					strategy, dir, stripped, dir+"/", slashed)
-			}
-		}
+	// greedy keeps everything local except intermediate files.
+	if got := greedy(ctx, "obj/foo.stamp"); got {
+		t.Errorf(`greedy("obj/foo.stamp")=%t; want false (a .stamp file is an intermediate)`, got)
+	}
+	if got := greedy(ctx, "obj/foo.stamp/"); !got {
+		t.Errorf(`greedy("obj/foo.stamp/")=%t; want true (a directory output is not an intermediate file)`, got)
+	}
+
+	minimum, err := initOutputLocal(ctx, "minimum")
+	if err != nil {
+		t.Fatal(err)
+	}
+	// minimum keeps only source-like files local.
+	if got := minimum(ctx, "gen/foo.h"); !got {
+		t.Errorf(`minimum("gen/foo.h")=%t; want true (a .h file is source-like)`, got)
+	}
+	if got := minimum(ctx, "gen/foo.h/"); got {
+		t.Errorf(`minimum("gen/foo.h/")=%t; want false (a directory output is not a source file)`, got)
 	}
 }

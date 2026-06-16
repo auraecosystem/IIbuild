@@ -3,6 +3,40 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "f8e302b6_f6bfb8f2",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 371,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T05:26:56Z",
+      "side": 1,
+      "message": "can we always preserve trailing slash?",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "03947308_f23a2220",
+        "filename": "siso/build/mtimecheck.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 323,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T05:26:56Z",
+      "side": 1,
+      "message": "it would walk dir every time when dir target is used?\ncan we store effectiveMtime in hashfs?",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "9632ccd1_d88225f0",
         "filename": "siso/build/ninjabuild/ninjabuild.go",
         "patchSetId": 13
@@ -68,6 +102,108 @@
       "side": 1,
       "message": "Agree! I\u0027ll add something good.",
       "parentUuid": "d394d313_12997c72",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7b00ddba_3aa3b79f",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 673,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T05:26:56Z",
+      "side": 1,
+      "message": "what happens when output dir is not used, but see nested outputs?\n(may happen in chromium mac or ios build?)",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b7623480_10775196",
+        "filename": "siso/docs/ninja_diff.md",
+        "patchSetId": 13
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T05:26:56Z",
+      "side": 1,
+      "message": "what happens first build uses `gen/` but next build change to use `gen/subdir/` (or the other way around)?",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "49651ada_9d578cd0",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 213,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T05:26:56Z",
+      "side": 1,
+      "message": "but we want to fetch here?",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b1fc99f1_5f84fd1c",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 500,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T05:26:56Z",
+      "side": 1,
+      "message": "do we need this? all of them are considered as file, and not dir?",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e7bd8286_0bc1c754",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 513,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T05:26:56Z",
+      "side": 1,
+      "message": "do we need this? all of them are considered as file, and not dir?",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "43fd8076_40972b84",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 246,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T05:26:56Z",
+      "side": 1,
+      "message": "looks like assert?\ngo/go-style/decisions#assert",
       "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

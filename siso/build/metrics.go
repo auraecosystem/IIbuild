@@ -20,6 +20,14 @@ import (
 
 // Span names used for metric purposes.
 const (
+	// Total span for step preproc.
+	spanPreproc = "preproc"
+	// Child span of [spanPreproc] for depsCmd.
+	// This is a temporary name and is subject to change, do not rely on this.
+	spanDepsCmd = "deps-cmd"
+	// Child span of [spanDepsCmd] measuring after acquiring the scandeps semaphore.
+	spanScandepsRun = "scandeps-run"
+
 	// Total span for remote cache.
 	spanExecRemoteCache = "exec-remote-cache"
 	// Child span of [spanExecRemoteCache] measuring starting the remote cache query until it

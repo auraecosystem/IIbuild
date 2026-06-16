@@ -20,6 +20,13 @@ import (
 
 // Span names used for metric purposes.
 const (
+	// Total span for deps, including finding inputs of step, waiting for
+	// scandeps semaphore & running scandeps, post-processing results.
+	spanDepsCmd = "depscmd"
+	// Child span of [spanDepsCmd] measuring from start of scandeps until it
+	// finishes, i.e. excludes scandepsSema wait time.
+	spanDepsCmdScandeps = "depscmd-scandeps"
+
 	// Total span for remote cache.
 	spanExecRemoteCache = "exec-remote-cache"
 	// Child span of [spanExecRemoteCache] measuring starting the remote cache query until it

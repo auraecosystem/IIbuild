@@ -1,0 +1,72 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1027a380_8868f2d3",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T07:15:16Z",
+      "side": 1,
+      "message": "set this in reapi.NewContext (if tracing enabled?)",
+      "revId": "98e75b039ed125a16fc4ab97f7d51b592f37166c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5c3331bf_cebe8891",
+        "filename": "siso/reapi/tracing_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T07:15:16Z",
+      "side": 1,
+      "message": "t.Context()",
+      "revId": "98e75b039ed125a16fc4ab97f7d51b592f37166c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "644625e3_b9ce78f5",
+        "filename": "siso/reapi/tracing_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T07:15:16Z",
+      "side": 1,
+      "message": "t.Context()",
+      "revId": "98e75b039ed125a16fc4ab97f7d51b592f37166c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "aab8e941_ed67e44d",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 268,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T07:15:16Z",
+      "side": 1,
+      "message": "if it is only used in reapi, better to define flag in reapi.Option\u0027s RegisterFlags ?\nno need to check about \"space-free\"?",
+      "revId": "98e75b039ed125a16fc4ab97f7d51b592f37166c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

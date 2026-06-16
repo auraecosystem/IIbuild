@@ -1928,9 +1928,17 @@ func (noDataSource) Source(_ context.Context, d digest.Digest, fname string) dig
 	return noSource{fname}
 }
 
-// NeedFlush returns whether the fname need to be flushed based on OutputLocal option.
+// NeedFlush returns whether the fname need to be flushed based on OutputLocal
+// option. A trailing slash on fname marks a directory output and is preserved
+// so OutputLocal can decide it as a unit.
 func (hfs *HashFS) NeedFlush(ctx context.Context, workspaceRoot, fname string) bool {
-	return hfs.opt.OutputLocal(ctx, makeFullpath(workspaceRoot, fname))
+	full := makeFullpath(workspaceRoot, fname)
+	if strings.HasSuffix(fname, "/") {
+		// makeFullpath (filepath.Join) drops the trailing slash; restore the
+		// directory marker.
+		full += "/"
+	}
+	return hfs.opt.OutputLocal(ctx, full)
 }
 
 // expandFlushDirs expands each declared directory target (a path with a

@@ -220,7 +220,7 @@ func TestClassifyLocallyNeeded_Propagation(t *testing.T) {
 
 // TestClassifyLocallyNeeded_AbsoluteTargetPath guards the key form for an
 // output whose target path is already absolute: the classifier must key it via
-// hashfs.MakeFullpath (which passes absolutes through unchanged), matching how
+// hashfs.OutputLocalKey (which passes absolutes through unchanged), matching how
 // NeedFlush queries the predicate. A bare filepath.Join(root, abs) would
 // double-prefix and silently never match, so the output would be skipped.
 func TestClassifyLocallyNeeded_AbsoluteTargetPath(t *testing.T) {

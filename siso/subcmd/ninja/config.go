@@ -523,11 +523,15 @@ func initOutputLocal(ctx context.Context, outputLocalStrategy string) (func(cont
 		return func(context.Context, string) bool { return true }, nil
 	case "greedy":
 		return func(ctx context.Context, fname string) bool {
-			// Note: d. wil be downloaded to get deps anyway,
-			// but will not be written to disk.
-			// Strip a dir output's trailing slash; the same output is probed
-			// both with and without it, and filepath.Ext is slash-sensitive.
-			switch filepath.Ext(strings.TrimSuffix(fname, "/")) {
+			// A directory output (trailing slash) is decided as a unit, not by
+			// a file extension: greedy keeps every output local except
+			// intermediate files, and a directory is not an intermediate file.
+			if strings.HasSuffix(fname, "/") {
+				return true
+			}
+			// Note: .d will be downloaded to get deps anyway, but not written
+			// to disk.
+			switch filepath.Ext(fname) {
 			case ".o", ".obj", ".a", ".d", ".stamp", ".pcm":
 				return false
 			}
@@ -535,12 +539,17 @@ func initOutputLocal(ctx context.Context, outputLocalStrategy string) (func(cont
 		}, nil
 	case "minimum":
 		return func(ctx context.Context, fname string) bool {
+			// A directory output (trailing slash) is decided as a unit, not by
+			// a file extension: minimum keeps only the listed source-like files
+			// local, and a directory is not one of them.
+			if strings.HasSuffix(fname, "/") {
+				return false
+			}
 			// force to output local for inputs
 			// .h,/.hxx/.hpp/.inc/.c/.cc/.cxx/.cpp/.m/.mm for gcc deps or msvc showIncludes
 			// .json/.js/.ts for tsconfig.json, .js for grit etc.
 			// .py for protobuf py etc.
-			// Strip a directory output's trailing slash (see "greedy").
-			switch filepath.Ext(strings.TrimSuffix(fname, "/")) {
+			switch filepath.Ext(fname) {
 			case ".h", ".hxx", ".hpp", ".inc", ".c", ".cc", "cxx", ".cpp", ".m", ".mm", ".json", ".js", ".ts", ".py":
 				return true
 			}

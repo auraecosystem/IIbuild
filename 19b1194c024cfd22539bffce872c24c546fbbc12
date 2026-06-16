@@ -34,6 +34,24 @@
       "parentUuid": "9632ccd1_d88225f0",
       "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d394d313_12997c72",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 211,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-16T01:47:50Z",
+      "side": 1,
+      "message": "we want to check, otherwise user may use it accidentally and it would cause mysterious build failures.",
+      "parentUuid": "fe050fd1_182f4c97",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

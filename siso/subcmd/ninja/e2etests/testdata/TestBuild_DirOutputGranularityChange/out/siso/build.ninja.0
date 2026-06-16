@@ -1,0 +1,6 @@
+# build.ninja.0: whole-tree dir output genA/
+rule mk1
+  command = rm -rf genA && mkdir -p genA && echo x > genA/x.txt
+build genA/: mk1
+build all: phony genA/
+build build.ninja: phony

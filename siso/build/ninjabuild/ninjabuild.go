@@ -6,11 +6,13 @@
 package ninjabuild
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"fmt"
 	"maps"
 	"os"
+	"path"
 	"path/filepath"
 	"slices"
 	"strings"
@@ -21,7 +23,6 @@ import (
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/buildconfig"
-	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
@@ -687,29 +688,44 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	dir := g.globals.path.AbsBase()
 	genFiles := g.globals.hashFS.PreviouslyGeneratedFiles()
 
-	// Normalize generated files to workspace-relative slash paths, dropping
-	// any that escape the out dir (e.g. through a symlinked directory;
-	// b/336667052).
+	// Normalize generated files to workspace-relative slash paths (dropping
+	// any that escape the out dir, e.g. through a symlinked directory;
+	// b/336667052), remembering each output's producing cmdhash.
 	rels := make([]string, 0, len(genFiles))
+	cmdhashByRel := make(map[string][]byte, len(genFiles))
 	for _, genFile := range genFiles {
-		rel, err := filepath.Rel(dir, genFile)
+		rel, err := filepath.Rel(dir, genFile.Path)
 		if err != nil {
 			return len(deads), len(genFiles), err
 		}
 		if !filepath.IsLocal(rel) {
-			clog.Warningf(ctx, "skip generated file not in out dir: %s", genFile)
+			clog.Warningf(ctx, "skip generated file not in out dir: %s", genFile.Path)
 			continue
 		}
-		rels = append(rels, filepath.ToSlash(rel))
+		rel = filepath.ToSlash(rel)
+		rels = append(rels, rel)
+		cmdhashByRel[rel] = genFile.CmdHash
 	}
 
-	// Judge only the outermost entries: a directory output is owned as a
-	// unit, so its contents must never be judged on their own. RemoveAll on
-	// a dead root takes its whole subtree. Sort only for deterministic deads.
+	// Judge each generated path, except a directory output's own members: a
+	// member shares its directory's cmdhash and lives or dies with it (a dead
+	// root's RemoveAll takes the whole subtree). A foreign output that merely
+	// nests under a directory (e.g. a file written into a bundle dir by a
+	// different step) has a different cmdhash, so it is judged on its own and is
+	// still cleaned when it dies. Sort so a dead ancestor is removed before its
+	// descendants and for deterministic deads.
 	slices.Sort(rels)
-	for _, rel := range execute.OutermostPaths(rels) {
+	deadRoots := make(map[string]bool)
+	for _, rel := range rels {
+		if ownedByDirOutput(rel, cmdhashByRel) {
+			continue
+		}
+		if coveredByDeadRoot(rel, deadRoots) {
+			continue
+		}
 		if g.isDead(rel) {
 			deads = append(deads, rel)
+			deadRoots[rel] = true
 			// RemoveAll so a dead dir output goes with its contents; a plain
 			// Remove would fail on a non-empty directory.
 			err := g.globals.hashFS.RemoveAll(ctx, dir, rel)
@@ -729,6 +745,35 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 		clog.Infof(ctx, "cleandead %d/%d %s", len(deads), len(genFiles), time.Since(started))
 	}
 	return len(deads), len(genFiles), err
+}
+
+// ownedByDirOutput reports whether rel is a member of a directory output: an
+// ancestor directory was produced by the same step (same cmdhash). Such members
+// are judged together with their directory output, not individually. rel is a
+// slash path.
+func ownedByDirOutput(rel string, cmdhashByRel map[string][]byte) bool {
+	h := cmdhashByRel[rel]
+	if len(h) == 0 {
+		return false
+	}
+	for d := path.Dir(rel); d != "." && d != "/" && d != ""; d = path.Dir(d) {
+		if ah, ok := cmdhashByRel[d]; ok && bytes.Equal(ah, h) {
+			return true
+		}
+	}
+	return false
+}
+
+// coveredByDeadRoot reports whether an ancestor of rel was already removed as a
+// dead output, so rel is gone with it and need not be judged again. rel is a
+// slash path.
+func coveredByDeadRoot(rel string, deadRoots map[string]bool) bool {
+	for d := path.Dir(rel); d != "." && d != "/" && d != ""; d = path.Dir(d) {
+		if deadRoots[d] {
+			return true
+		}
+	}
+	return false
 }
 
 // isDead reports fname is dead generated file or not.

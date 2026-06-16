@@ -85,6 +85,24 @@
       "parentUuid": "a6828ca7_b3958f8b",
       "revId": "7b7927efd4c40329c85b0fa482037893736e375e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6fb066f2_2a4b3b22",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 336,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-16T05:59:40Z",
+      "side": 1,
+      "message": "That works. Thanks!",
+      "parentUuid": "5b782305_449ebb36",
+      "revId": "7b7927efd4c40329c85b0fa482037893736e375e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

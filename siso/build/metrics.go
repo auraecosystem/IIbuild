@@ -20,6 +20,15 @@ import (
 
 // Span names used for metric purposes.
 const (
+	// Total span for step preproc.
+	spanPreproc = "preproc"
+	// Child span of [spanPreproc] for deps collection.
+	// Deps collection includes time deciding, dispatching, and waiting for the
+	// processor (gcc, msvc) to finish. Hence, includes scandepsSema wait time.
+	spanDepsCollect = "deps-collect"
+	// Child span of [spanDepsCollect] measuring after acquiring the scandeps semaphore.
+	spanScandepsRun = "scandeps-run"
+
 	// Total span for remote cache.
 	spanExecRemoteCache = "exec-remote-cache"
 	// Child span of [spanExecRemoteCache] measuring starting the remote cache query until it

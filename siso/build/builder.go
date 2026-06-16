@@ -1270,7 +1270,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		// Flush only when output_local wants it (NeedFlush); otherwise
 		// consumers materialize the tree on demand. Don't test disk presence:
 		// an output_local=false dir output never lands locally.
-		local := b.hashFS.NeedFlush(ctx, step.cmd.WorkspaceRoot, dir)
+		local := b.hashFS.NeedFlush(ctx, step.cmd.WorkspaceRoot, dir+"/")
 		if local {
 			// Trailing slash marks a declared directory target so Flush
 			// materializes its whole tree, not just the directory node.

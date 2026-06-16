@@ -161,7 +161,7 @@ func (s scanState) String() string {
 // at plan finalization (add); the hashfs OutputLocal predicate reads it (the
 // OutputLocal method, backed by Has).
 //
-// Keys are hashfs.MakeFullpath form: both add and Has go through MakeFullpath,
+// Keys are hashfs.OutputLocalKey form: both add and Has go through OutputLocalKey,
 // so they agree even when a target path is itself absolute.
 //
 // Until Freeze, Has returns false. The state load predicate is consulted
@@ -186,7 +186,7 @@ func (s *LocallyNeededSet) OutputLocal(_ context.Context, path string) bool {
 	return s.Has(path)
 }
 
-// Has reports whether path (hashfs.MakeFullpath form) is locally-needed. It
+// Has reports whether path (hashfs.OutputLocalKey form) is locally-needed. It
 // returns false until the set is frozen (see the type doc); a nil set (no
 // graph strategy) returns true.
 func (s *LocallyNeededSet) Has(path string) bool {
@@ -199,7 +199,7 @@ func (s *LocallyNeededSet) Has(path string) bool {
 	return s.m[path]
 }
 
-// add records a locally-needed path (hashfs.MakeFullpath form). Single-
+// add records a locally-needed path (hashfs.OutputLocalKey form). Single-
 // threaded classifier use only, before Freeze.
 func (s *LocallyNeededSet) add(path string) {
 	s.m[path] = true
@@ -698,7 +698,7 @@ func newScheduler(ctx context.Context, opt schedulerOption) *scheduler {
 }
 
 // classifyLocallyNeeded fills s.locallyNeeded for -output_local_strategy=graph:
-// the remote outputs a local step will read, keyed in hashfs.MakeFullpath form.
+// the remote outputs a local step will read, keyed in hashfs.OutputLocalKey form.
 // The caller runs it only when locallyNeeded != nil.
 //
 // Handler-added outputs aren't in the graph yet; they fall back to the Lstat
@@ -750,14 +750,14 @@ func (s *scheduler) classifyLocallyNeeded(ctx context.Context, graph Graph) {
 			if !isRemote {
 				continue
 			}
-			// Key as NeedFlush will: MakeFullpath, not a bare Join (it
+			// Key as NeedFlush will: OutputLocalKey, not a bare Join (it
 			// handles an already-absolute target path).
 			path, err := graph.TargetPath(ctx, o)
 			if err != nil {
 				clog.Warningf(ctx, "graph classify: TargetPath for output %v: %v", o, err)
 				continue
 			}
-			set.add(hashfs.MakeFullpath(root, path))
+			set.add(hashfs.OutputLocalKey(root, path))
 		}
 		reaches[step.idnum] = anyNeeded
 	}

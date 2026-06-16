@@ -399,11 +399,20 @@ func makeFullpath(root, fname string) string {
 	return filepath.ToSlash(filepath.Join(root, fname))
 }
 
-// MakeFullpath returns the absolute, slash-cleaned path NeedFlush hands the
-// OutputLocal predicate, so callers that pre-compute predicate keys (the graph
-// classifier) use the same form.
-func MakeFullpath(root, fname string) string {
-	return makeFullpath(root, fname)
+// OutputLocalKey returns the key NeedFlush hands the OutputLocal predicate: the
+// absolute, slash-cleaned path with a directory target's trailing slash
+// preserved, so a directory output is decided as a unit. The graph classifier
+// pre-computes predicate keys through this same function, so its stored keys and
+// NeedFlush's lookups cannot drift (the trailing slash must be on both or
+// neither).
+func OutputLocalKey(root, fname string) string {
+	full := makeFullpath(root, fname)
+	if strings.HasSuffix(fname, "/") && !strings.HasSuffix(full, "/") {
+		// makeFullpath (filepath.Join) drops the trailing slash; restore the
+		// directory marker so OutputLocal sees the same form the classifier keyed.
+		full += "/"
+	}
+	return full
 }
 
 func (hfs *HashFS) dirLookup(ctx context.Context, root, fname string) (*entry, string, *directory, bool) {
@@ -1957,9 +1966,12 @@ func (noDataSource) Source(_ context.Context, d digest.Digest, fname string) dig
 	return noSource{fname}
 }
 
-// NeedFlush returns whether the fname need to be flushed based on OutputLocal option.
+// NeedFlush returns whether the fname need to be flushed based on OutputLocal
+// option. A trailing slash on fname marks a directory output and is preserved
+// (via OutputLocalKey) so OutputLocal can decide it as a unit and the key matches
+// what the graph classifier pre-computed.
 func (hfs *HashFS) NeedFlush(ctx context.Context, workspaceRoot, fname string) bool {
-	return hfs.opt.OutputLocal(ctx, makeFullpath(workspaceRoot, fname))
+	return hfs.opt.OutputLocal(ctx, OutputLocalKey(workspaceRoot, fname))
 }
 
 // expandFlushDirs expands each declared directory target (a path with a

@@ -453,7 +453,7 @@ func (ies *initialEntryStates) prepare(ctx context.Context, state *pb.State) {
 
 // updateFromDisk updates file entries from *pb.State and local disk
 // and returns previouslyGeneratedFiles and taintedFiles.
-func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]string, []string, error) {
+func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]GeneratedFile, []string, error) {
 	started := time.Now()
 	eg, ctx := errgroup.WithContext(ctx)
 	eg.SetLimit(runtime.GOMAXPROCS(0))
@@ -475,11 +475,15 @@ func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]string, []
 	if err != nil {
 		return nil, nil, err
 	}
-	var previouslyGeneratedFiles, taintedFiles []string
+	var previouslyGeneratedFiles []GeneratedFile
+	var taintedFiles []string
 	for i := range ies.alloc {
 		es := &ies.alloc[i]
 		if es.prevGenerated {
-			previouslyGeneratedFiles = append(previouslyGeneratedFiles, es.ent.Name)
+			previouslyGeneratedFiles = append(previouslyGeneratedFiles, GeneratedFile{
+				Path:    es.ent.Name,
+				CmdHash: es.ent.CmdHash,
+			})
 		}
 		if es.tainted {
 			taintedFiles = append(taintedFiles, es.ent.Name)

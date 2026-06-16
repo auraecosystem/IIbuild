@@ -87,6 +87,30 @@
       },
       "revId": "a2adf2d540665cb5c01d47c3d176c331af220918",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8019eb2a_cc0ad367",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-16T05:10:34Z",
+      "side": 1,
+      "message": "Note that the parent span does more than just checking. It checks the cache and fetches the outputs + some more. Is that considered in the naming convention? You also don\u0027t need to stick with the original span name \"exec-remote-cache\", too.",
+      "parentUuid": "73c001e4_f6cfffea",
+      "range": {
+        "startLine": 27,
+        "startChar": 45,
+        "endLine": 27,
+        "endChar": 48
+      },
+      "revId": "a2adf2d540665cb5c01d47c3d176c331af220918",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

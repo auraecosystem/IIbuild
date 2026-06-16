@@ -1272,7 +1272,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		// exists-on-disk fallback can't tell a materialized dir from a
 		// placeholder and would always flush, defeating output_local.
 		// Consumers materialize contents on demand instead.
-		local := b.hashFS.NeedFlush(ctx, step.cmd.WorkspaceRoot, dir)
+		local := b.hashFS.NeedFlush(ctx, step.cmd.WorkspaceRoot, dir+"/")
 		if local {
 			// Trailing slash marks a declared directory target so Flush
 			// materializes its whole tree, not just the directory node.

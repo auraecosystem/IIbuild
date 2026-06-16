@@ -111,6 +111,30 @@
       },
       "revId": "a2adf2d540665cb5c01d47c3d176c331af220918",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2f3075fb_b165b9a5",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 27,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-16T06:12:24Z",
+      "side": 1,
+      "message": "Let\u0027s do `check` for now since renaming is cheap too.",
+      "parentUuid": "8019eb2a_cc0ad367",
+      "range": {
+        "startLine": 27,
+        "startChar": 45,
+        "endLine": 27,
+        "endChar": 48
+      },
+      "revId": "a2adf2d540665cb5c01d47c3d176c331af220918",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

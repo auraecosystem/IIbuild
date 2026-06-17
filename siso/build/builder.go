@@ -1237,7 +1237,6 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 	}
 	// Process directory outputs. A missing dir output is treated like a
 	// missing file output: hard-fail when declared (required), warn otherwise.
-	dirFsys := b.hashFS.FileSystem(ctx, step.cmd.WorkspaceRoot)
 	for _, dir := range step.cmd.OutputDirs {
 		targetKey := dir
 		fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, dir)
@@ -1255,7 +1254,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			clog.Warningf(ctx, "missing dir output %s: %v", dir, err)
 			continue
 		}
-		mtime, walkErr := effectiveMtime(dirFsys, dir, fi.ModTime(), true)
+		mtime, walkErr := b.effectiveMtime(ctx, step.cmd.WorkspaceRoot, dir, fi.ModTime(), true)
 		if walkErr != nil {
 			// Can't fully read the output: hard-fail if required, else warn.
 			if isRequiredOutput(dir, defOutputs) && !experiments.Enabled("ignore-missing-outputs", "") {

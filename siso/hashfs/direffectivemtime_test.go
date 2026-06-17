@@ -2,7 +2,7 @@
 // Use of this source code is governed by a BSD-style license that can be
 // found in the LICENSE file.
 
-package build
+package hashfs
 
 import (
 	"errors"
@@ -33,7 +33,7 @@ func (f readDirFailFS) ReadDir(name string) ([]fs.DirEntry, error) {
 
 func (f readDirFailFS) Stat(name string) (fs.FileInfo, error) { return fs.Stat(f.inner, name) }
 
-// TestDirEffectiveMtime_WalkErrorSurfaces verifies dirEffectiveMtime surfaces (does not swallow) an error when the walk fails partway through.
+// TestDirEffectiveMtime_WalkErrorSurfaces verifies dirEffectiveMtimeWalk surfaces (does not swallow) an error when the walk fails partway through.
 func TestDirEffectiveMtime_WalkErrorSurfaces(t *testing.T) {
 	now := time.Now()
 	inner := fstest.MapFS{
@@ -45,12 +45,12 @@ func TestDirEffectiveMtime_WalkErrorSurfaces(t *testing.T) {
 	wantErr := errors.New("simulated readdir failure")
 	fsys := readDirFailFS{inner: inner, failOn: "testdir/sub", failWith: wantErr}
 
-	_, err := dirEffectiveMtime(fsys, "testdir")
+	_, err := dirEffectiveMtimeWalk(fsys, "testdir")
 	if err == nil {
-		t.Fatal("dirEffectiveMtime: nil err; want walk error surfaced, not swallowed")
+		t.Fatal("dirEffectiveMtimeWalk: nil err; want walk error surfaced, not swallowed")
 	}
 	if !errors.Is(err, wantErr) {
-		t.Errorf("dirEffectiveMtime err=%v; want wraps %v", err, wantErr)
+		t.Errorf("dirEffectiveMtimeWalk err=%v; want wraps %v", err, wantErr)
 	}
 }
 
@@ -91,15 +91,15 @@ func TestDirEffectiveMtime(t *testing.T) {
 		}
 	}
 
-	got, err := dirEffectiveMtime(os.DirFS(root), "testdir")
+	got, err := dirEffectiveMtimeWalk(os.DirFS(root), "testdir")
 	if err != nil {
-		t.Fatalf("dirEffectiveMtime: %v", err)
+		t.Fatalf("dirEffectiveMtimeWalk: %v", err)
 	}
 
 	// The newest file (sub/c.txt) is at baseTime and the directories are
 	// older, so the effective mtime must equal baseTime exactly.
 	if !got.Equal(baseTime) {
-		t.Errorf("dirEffectiveMtime = %v, want %v (newest file mtime)", got, baseTime)
+		t.Errorf("dirEffectiveMtimeWalk = %v, want %v (newest file mtime)", got, baseTime)
 	}
 }
 
@@ -117,14 +117,14 @@ func TestDirEffectiveMtime_Empty(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got, err := dirEffectiveMtime(os.DirFS(root), "emptydir")
+	got, err := dirEffectiveMtimeWalk(os.DirFS(root), "emptydir")
 	if err != nil {
-		t.Fatalf("dirEffectiveMtime: %v", err)
+		t.Fatalf("dirEffectiveMtimeWalk: %v", err)
 	}
 
 	// An empty dir has no members, so the effective mtime is the dir's own.
 	if !got.Equal(want) {
-		t.Errorf("dirEffectiveMtime = %v, want %v (the dir's own mtime)", got, want)
+		t.Errorf("dirEffectiveMtimeWalk = %v, want %v (the dir's own mtime)", got, want)
 	}
 }
 
@@ -151,9 +151,9 @@ func TestDirEffectiveMtime_NestedUpdate(t *testing.T) {
 		}
 	}
 
-	mtime1, err := dirEffectiveMtime(os.DirFS(root), "testdir")
+	mtime1, err := dirEffectiveMtimeWalk(os.DirFS(root), "testdir")
 	if err != nil {
-		t.Fatalf("dirEffectiveMtime: %v", err)
+		t.Fatalf("dirEffectiveMtimeWalk: %v", err)
 	}
 
 	newTime := time.Now().Truncate(time.Second)
@@ -166,9 +166,9 @@ func TestDirEffectiveMtime_NestedUpdate(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mtime2, err := dirEffectiveMtime(os.DirFS(root), "testdir")
+	mtime2, err := dirEffectiveMtimeWalk(os.DirFS(root), "testdir")
 	if err != nil {
-		t.Fatalf("dirEffectiveMtime: %v", err)
+		t.Fatalf("dirEffectiveMtimeWalk: %v", err)
 	}
 
 	if !mtime2.After(mtime1) {
@@ -198,9 +198,9 @@ func TestDirEffectiveMtime_FileDeletion(t *testing.T) {
 		}
 	}
 
-	mtime1, err := dirEffectiveMtime(os.DirFS(root), "testdir")
+	mtime1, err := dirEffectiveMtimeWalk(os.DirFS(root), "testdir")
 	if err != nil {
-		t.Fatalf("dirEffectiveMtime: %v", err)
+		t.Fatalf("dirEffectiveMtimeWalk: %v", err)
 	}
 
 	// Deleting a file updates the parent directory's mtime.
@@ -209,9 +209,9 @@ func TestDirEffectiveMtime_FileDeletion(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	mtime2, err := dirEffectiveMtime(os.DirFS(root), "testdir")
+	mtime2, err := dirEffectiveMtimeWalk(os.DirFS(root), "testdir")
 	if err != nil {
-		t.Fatalf("dirEffectiveMtime: %v", err)
+		t.Fatalf("dirEffectiveMtimeWalk: %v", err)
 	}
 
 	if !mtime2.After(mtime1) {
@@ -222,9 +222,9 @@ func TestDirEffectiveMtime_FileDeletion(t *testing.T) {
 func TestDirEffectiveMtime_NonExistent(t *testing.T) {
 	root := t.TempDir()
 
-	_, err := dirEffectiveMtime(os.DirFS(root), "nonexistent")
+	_, err := dirEffectiveMtimeWalk(os.DirFS(root), "nonexistent")
 	if err == nil {
-		t.Fatal("dirEffectiveMtime should return error for non-existent directory")
+		t.Fatal("dirEffectiveMtimeWalk should return error for non-existent directory")
 	}
 }
 
@@ -245,15 +245,15 @@ func mapTree(n, dirsPer int, base time.Time) fstest.MapFS {
 	return fsys
 }
 
-// BenchmarkDirEffectiveMtime measures how the per-directory tree walk scales with file count, guarding the directory-target up-to-date path against regressions.
-func BenchmarkDirEffectiveMtime(b *testing.B) {
+// BenchmarkDirEffectiveMtimeWalk measures how the per-directory tree walk scales with file count, guarding the directory-target up-to-date path against regressions.
+func BenchmarkDirEffectiveMtimeWalk(b *testing.B) {
 	base := time.Now()
 	for _, n := range []int{1_000, 10_000, 100_000} {
 		fsys := mapTree(n, 200, base)
 		b.Run(fmt.Sprintf("files=%d", n), func(b *testing.B) {
 			b.ReportAllocs()
 			for b.Loop() {
-				if _, err := dirEffectiveMtime(fsys, "root"); err != nil {
+				if _, err := dirEffectiveMtimeWalk(fsys, "root"); err != nil {
 					b.Fatal(err)
 				}
 			}

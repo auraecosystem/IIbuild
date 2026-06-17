@@ -17,6 +17,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	log "github.com/golang/glog"
@@ -155,6 +156,55 @@ func (s scanState) String() string {
 	}
 }
 
+// LocallyNeededSet records the remote outputs a local step will read, so
+// -output_local_strategy=graph materializes just those. The scheduler fills it
+// at plan finalization (add); the hashfs OutputLocal predicate reads it (the
+// OutputLocal method, backed by Has).
+//
+// Keys are hashfs.MakeFullpath form: both add and Has go through MakeFullpath,
+// so they agree even when a target path is itself absolute.
+//
+// Until Freeze, Has returns true for everything. The predicate is consulted
+// during hashfs state load (deciding whether to forget a missing/stale output
+// so its producer re-runs) before the scheduler can fill the set, so until
+// then it must match "full". Freeze then publishes the filled map.
+type LocallyNeededSet struct {
+	m     map[string]bool
+	ready atomic.Bool
+}
+
+// NewLocallyNeededSet returns an empty, not-yet-ready set.
+func NewLocallyNeededSet() *LocallyNeededSet {
+	return &LocallyNeededSet{m: make(map[string]bool)}
+}
+
+// OutputLocal is the hashfs OutputLocal predicate face. Bind it
+// (set.OutputLocal) so the predicate and the scheduler share this exact set.
+func (s *LocallyNeededSet) OutputLocal(_ context.Context, path string) bool {
+	return s.Has(path)
+}
+
+// Has reports whether path (hashfs.MakeFullpath form) is locally-needed, or
+// true if the set is not yet frozen.
+func (s *LocallyNeededSet) Has(path string) bool {
+	if s == nil || !s.ready.Load() {
+		return true
+	}
+	return s.m[path]
+}
+
+// add records a locally-needed path (hashfs.MakeFullpath form). Single-
+// threaded classifier use only, before Freeze.
+func (s *LocallyNeededSet) add(path string) {
+	s.m[path] = true
+}
+
+// Freeze publishes the map; after it, Has reads the map instead of the
+// conservative default.
+func (s *LocallyNeededSet) Freeze() {
+	s.ready.Store(true)
+}
+
 type targetInfo struct {
 	// scanState of the target.
 	scan scanState
@@ -238,6 +288,10 @@ type schedulerOption struct {
 	Prepare      bool
 	EnableTrace  bool
 	KnownWeights map[Target]int
+
+	// LocallyNeeded, if non-nil, is filled at plan finalization with the
+	// outputs a downstream local step consumes. Must be unfrozen when passed.
+	LocallyNeeded *LocallyNeededSet
 }
 
 // scheduler creates a plan.
@@ -248,6 +302,8 @@ type scheduler struct {
 	actionOutputDirs ensureActionOutputDirs
 
 	plan *plan
+
+	locallyNeeded *LocallyNeededSet
 
 	// number of steps scheduled.
 	total int
@@ -343,7 +399,7 @@ func schedule(ctx context.Context, sched *scheduler, graph Graph, args ...string
 			}
 		}
 	}
-	return sched.finish(ctx, started)
+	return sched.finish(ctx, started, graph)
 }
 
 // DependencyCycleError is error type for dependency cycle.
@@ -618,10 +674,89 @@ func newScheduler(ctx context.Context, opt schedulerOption) *scheduler {
 			targets:       targets,
 			targetsSorted: make([]Target, 0, opt.NumTargets),
 		},
+		locallyNeeded:     opt.LocallyNeeded,
 		prepare:           opt.Prepare,
 		prepareHeaderOnly: prepareHeaderOnly,
 		enableTrace:       opt.EnableTrace,
 	}
+}
+
+// classifyLocallyNeeded fills s.locallyNeeded for -output_local_strategy=graph:
+// the remote outputs a local step will read, keyed in hashfs.MakeFullpath form.
+// This materializes a local step's inputs (a compile's .o feeding a local link)
+// eagerly, spread over the compile burst, and leaves outputs nothing reads (a
+// compile's .dwo) in CAS. The caller runs it only when locallyNeeded != nil.
+//
+// Handler-added outputs aren't in the graph yet; they fall back to the Lstat
+// check in Builder.outputs.
+func (s *scheduler) classifyLocallyNeeded(ctx context.Context, graph Graph) {
+	set := s.locallyNeeded
+	var root string
+	if s.path != nil {
+		root = s.path.WorkspaceRoot
+	}
+	// Per output, in reverse topological order: an output is locally-needed
+	// if a local (non-phony, non-remote) consumer reads it from disk, if it
+	// feeds a phony/remote consumer that itself reaches a local one
+	// (reaches[c]; over-marks through remote consumers, which only wastes
+	// bandwidth), or if its step is a requested leaf. Per output, not per
+	// step, is what keeps a compile's .o while dropping its unconsumed .dwo
+	// sibling. reaches is indexed by dense Step.idnum (a slice, not a map).
+	reaches := make([]bool, s.total+1)
+	for _, primary := range slices.Backward(s.plan.targetsSorted) {
+		info := &s.plan.targets[primary]
+		step := info.step
+		if step == nil || info.edge == nil {
+			continue
+		}
+		// IsRemoteRule reads rule.Remote, zero until EnsureRule runs.
+		step.def.EnsureRule(ctx)
+		isRemote := step.def.IsRemoteRule()
+
+		// A leaf (nothing consumes its outputs) is a requested artifact.
+		leaf := true
+		for _, o := range info.edge.Outputs {
+			if len(s.plan.targets[o].waits) > 0 {
+				leaf = false
+				break
+			}
+		}
+
+		anyNeeded := false
+		for _, o := range info.edge.Outputs {
+			needed := leaf
+			for _, c := range s.plan.targets[o].waits {
+				if needed {
+					break
+				}
+				if c == nil || c.def == nil {
+					continue
+				}
+				// Local consumer, or a phony/remote one that reaches.
+				if (!c.def.IsPhony() && !c.def.IsRemoteRule()) || reaches[c.idnum] {
+					needed = true
+				}
+			}
+			if !needed {
+				continue
+			}
+			anyNeeded = true
+			if !isRemote {
+				continue
+			}
+			// Key as NeedFlush will: MakeFullpath, not a bare Join (it
+			// handles an already-absolute target path).
+			path, err := graph.TargetPath(ctx, o)
+			if err != nil {
+				clog.Warningf(ctx, "graph classify: TargetPath for output %v: %v", o, err)
+				continue
+			}
+			set.add(hashfs.MakeFullpath(root, path))
+		}
+		reaches[step.idnum] = anyNeeded
+	}
+	set.Freeze()
+	clog.Infof(ctx, "schedule: locally-needed outputs %d of %d steps", len(set.m), s.total)
 }
 
 // mark marks target (workspace relative) as source file.
@@ -657,7 +792,7 @@ func (s *scheduler) progressReport(format string, args ...any) {
 }
 
 // finish finishes the scheduling.
-func (s *scheduler) finish(ctx context.Context, started time.Time) error {
+func (s *scheduler) finish(ctx context.Context, started time.Time, graph Graph) error {
 	s.plan.mu.Lock()
 	defer s.plan.mu.Unlock()
 
@@ -695,6 +830,12 @@ func (s *scheduler) finish(ctx context.Context, started time.Time) error {
 			}
 			s.plan.addReady(step)
 		}
+	}
+
+	// graph strategy only (locallyNeeded is nil otherwise): classify
+	// locally-needed outputs before freeing targetsSorted.
+	if s.locallyNeeded != nil {
+		s.classifyLocallyNeeded(ctx, graph)
 	}
 
 	// free up s.plan.targetsSorted since it's not necessary anymore.

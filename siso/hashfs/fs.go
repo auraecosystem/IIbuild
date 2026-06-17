@@ -113,6 +113,15 @@ type HashFS struct {
 	// dirInputCached gates invalidation so builds with no directory inputs pay
 	// only an atomic load.
 	dirInputCached atomic.Bool
+
+	// dirMtimeCache memoizes a directory target's effective mtime (the max
+	// ModTime over its subtree) within a build, keyed by the directory's full
+	// path -> time.Time. A directory's own mtime does not move when a deep
+	// descendant changes, so the subtree max is what up-to-date checks need.
+	dirMtimeCache sync.Map
+	// dirMtimeCached gates invalidation so builds with no directory targets pay
+	// only an atomic load.
+	dirMtimeCached atomic.Bool
 }
 
 // New creates a HashFS.
@@ -841,7 +850,7 @@ func (hfs *HashFS) WriteFile(ctx context.Context, root, fname string, b []byte, 
 	}
 	err := hfs.commitEntry(ctx, fname, e)
 	if err == nil {
-		hfs.invalidateDirInputCache(fname)
+		hfs.invalidateDirCaches(fname)
 	}
 	clog.Infof(ctx, "writefile %s x:%t mtime:%s: %v", fname, isExecutable, mtime, err)
 	return err
@@ -868,7 +877,7 @@ func (hfs *HashFS) Symlink(ctx context.Context, root, target, linkpath string, m
 	}
 	err := hfs.commitEntry(ctx, linkfname, e)
 	if err == nil {
-		hfs.invalidateDirInputCache(linkfname)
+		hfs.invalidateDirCaches(linkfname)
 	}
 	clog.Infof(ctx, "symlink @%s %s -> %s: %v", root, linkpath, target, err)
 	return err
@@ -920,7 +929,7 @@ func (hfs *HashFS) Copy(ctx context.Context, root, src, dst string, mtime time.T
 	}
 	err = hfs.commitEntry(ctx, dstfname, newEnt)
 	if err == nil {
-		hfs.invalidateDirInputCache(dstfname)
+		hfs.invalidateDirCaches(dstfname)
 	}
 	clog.Infof(ctx, "copy %s to %s: %v", srcfname, dstfname, err)
 	return err
@@ -986,7 +995,7 @@ func (hfs *HashFS) Mkdir(ctx context.Context, root, dirname string, cmdhash, edg
 	if err != nil {
 		return err
 	}
-	hfs.invalidateDirInputCache(dirname)
+	hfs.invalidateDirCaches(dirname)
 	if len(cmdhash) > 0 {
 		hfs.journalEntry(ctx, dirname, e)
 	}
@@ -1007,7 +1016,7 @@ func (hfs *HashFS) Remove(ctx context.Context, root, fname string) error {
 		err:    fs.ErrNotExist,
 	}
 	_, err := hfs.directory.store(ctx, fname, e)
-	hfs.invalidateDirInputCache(fname)
+	hfs.invalidateDirCaches(fname)
 	clog.Infof(ctx, "remove %s: %v", fname, err)
 	return err
 }
@@ -1031,7 +1040,7 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 		err:    err,
 	}
 	_, err = hfs.directory.store(ctx, name, e)
-	hfs.invalidateDirInputCache(name)
+	hfs.invalidateDirCaches(name)
 	e.mu.Lock()
 	eErr := e.err
 	e.mu.Unlock()
@@ -1087,7 +1096,7 @@ func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []string) {
 	for _, fname := range inputs {
 		fullname := makeFullpath(root, fname)
 		hfs.directory.delete(ctx, fullname)
-		hfs.invalidateDirInputCache(fullname)
+		hfs.invalidateDirCaches(fullname)
 	}
 }
 
@@ -1105,7 +1114,7 @@ func (hfs *HashFS) ForgetOutputs(ctx context.Context, root string, outputs []str
 // generated files/dirs by any steps and doesn't exist on local disk.
 // It is used for a step that removes files under a dir. b/350662100
 func (hfs *HashFS) ForgetMissingsInDir(ctx context.Context, root, dir string) {
-	hfs.invalidateDirInputCache(makeFullpath(root, dir))
+	hfs.invalidateDirCaches(makeFullpath(root, dir))
 	inputs := []string{dir}
 	var needCheck []string
 	for len(inputs) > 0 {
@@ -1201,7 +1210,7 @@ func (hfs *HashFS) ForgetMissings(ctx context.Context, root string, inputs []str
 				// node, so it would leave a removed populated dir's children
 				// reachable.
 				hfs.directory.deleteForce(ctx, fullname)
-				hfs.invalidateDirInputCache(fullname)
+				hfs.invalidateDirCaches(fullname)
 				continue
 			}
 			fi, err := hfs.Stat(ctx, root, fname)
@@ -1400,22 +1409,90 @@ func (hfs *HashFS) expandDirInputs(ctx context.Context, root string, inputs []st
 // expandDirInputs; it backs the tests that verify the once-per-build walk.
 var expandDirInputsWalks atomic.Int64
 
-// invalidateDirInputCache drops cached directory-input expansions whose
-// directory overlaps any of the mutated full paths.
-func (hfs *HashFS) invalidateDirInputCache(fullpaths ...string) {
-	if !hfs.dirInputCached.Load() {
+// dirEffectiveMtimeWalks counts subtree walks done by DirEffectiveMtime; it
+// backs the tests that verify the cache is hit and invalidated.
+var dirEffectiveMtimeWalks atomic.Int64
+
+// DirEffectiveMtime returns the maximum ModTime over the subtree rooted at dir
+// (exec-root-relative, no trailing slash). A directory's own mtime does not move
+// when a deep descendant's content changes, so up-to-date checks need this
+// subtree aggregate. The result is memoized per build and dropped on any
+// mutation under dir (see invalidateDirCaches). On a walk error it returns the
+// error and caches nothing, so a transient read failure is not memoized as a
+// timestamp.
+func (hfs *HashFS) DirEffectiveMtime(ctx context.Context, root, dir string) (time.Time, error) {
+	cacheKey := makeFullpath(root, dir)
+	if v, ok := hfs.dirMtimeCache.Load(cacheKey); ok {
+		return v.(time.Time), nil
+	}
+	dirEffectiveMtimeWalks.Add(1)
+	maxMtime, err := dirEffectiveMtimeWalk(hfs.FileSystem(ctx, root), dir)
+	if err != nil {
+		return time.Time{}, err
+	}
+	hfs.dirMtimeCache.Store(cacheKey, maxMtime)
+	hfs.dirMtimeCached.Store(true)
+	return maxMtime, nil
+}
+
+// dirEffectiveMtimeWalk walks the subtree rooted at dir over fsys and returns
+// the maximum ModTime across every entry. It surfaces (does not swallow) a walk
+// error so callers can treat an unreadable tree as not-up-to-date.
+func dirEffectiveMtimeWalk(fsys fs.FS, dir string) (time.Time, error) {
+	var maxMtime time.Time
+	err := fs.WalkDir(fsys, dir, func(_ string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		info, err := d.Info()
+		if err != nil {
+			return err
+		}
+		if info.ModTime().After(maxMtime) {
+			maxMtime = info.ModTime()
+		}
+		return nil
+	})
+	if err != nil {
+		return time.Time{}, fmt.Errorf("walk dir %s: %w", dir, err)
+	}
+	return maxMtime, nil
+}
+
+// invalidateDirCaches drops cached directory-input expansions and cached
+// directory effective mtimes whose directory overlaps any of the mutated full
+// paths. Both caches derive from a directory's whole subtree, so a mutation at,
+// under, or above a cached directory must drop it.
+func (hfs *HashFS) invalidateDirCaches(fullpaths ...string) {
+	inputCached := hfs.dirInputCached.Load()
+	mtimeCached := hfs.dirMtimeCached.Load()
+	if !inputCached && !mtimeCached {
 		return
 	}
-	hfs.dirInputCache.Range(func(k, _ any) bool {
-		dir := k.(string)
+	overlaps := func(dir string) bool {
 		for _, p := range fullpaths {
 			if p == dir || pathHasPrefix(p, dir) || pathHasPrefix(dir, p) {
-				hfs.dirInputCache.Delete(dir)
-				break
+				return true
 			}
 		}
-		return true
-	})
+		return false
+	}
+	if inputCached {
+		hfs.dirInputCache.Range(func(k, _ any) bool {
+			if dir := k.(string); overlaps(dir) {
+				hfs.dirInputCache.Delete(dir)
+			}
+			return true
+		})
+	}
+	if mtimeCached {
+		hfs.dirMtimeCache.Range(func(k, _ any) bool {
+			if dir := k.(string); overlaps(dir) {
+				hfs.dirMtimeCache.Delete(dir)
+			}
+			return true
+		})
+	}
 }
 
 // pathHasPrefix reports whether p is at or under the directory prefix
@@ -1660,7 +1737,7 @@ func (hfs *HashFS) Update(ctx context.Context, workspaceRoot string, entries []U
 	// A committed output can add a file under a cached directory input; drop
 	// the stale expansions. Batched over all committed paths so a many-output
 	// action does not rescan the cache per file.
-	hfs.invalidateDirInputCache(committed...)
+	hfs.invalidateDirCaches(committed...)
 	return nil
 }
 
@@ -2175,9 +2252,11 @@ func (hfs *HashFS) Refresh(ctx context.Context) error {
 	hfs.loaded.Store(false)
 	hfs.directory = &directory{isRoot: true}
 	// The tree is rebuilt from state, so any memoized directory-input
-	// expansion is detached from it; drop the cache and its gate.
+	// expansion or effective mtime is detached from it; drop both and their gates.
 	hfs.dirInputCache.Clear()
 	hfs.dirInputCached.Store(false)
+	hfs.dirMtimeCache.Clear()
+	hfs.dirMtimeCached.Store(false)
 	err := hfs.SetState(ctx, state)
 	werr := hfs.WaitReady(ctx)
 	if err != nil {

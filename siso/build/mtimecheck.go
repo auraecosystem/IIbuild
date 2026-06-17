@@ -10,7 +10,6 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"io/fs"
 	"sync"
 	"time"
 
@@ -237,7 +236,7 @@ func outputMtime(ctx context.Context, b *Builder, outputs []string, restat bool)
 		} else {
 			t = fi.ModTime()
 		}
-		t, walkErr := effectiveMtime(b.hashFS.FileSystem(ctx, b.path.WorkspaceRoot), statPath, t, IsDirTarget(outPath))
+		t, walkErr := b.effectiveMtime(ctx, b.path.WorkspaceRoot, statPath, t, IsDirTarget(outPath))
 		if walkErr != nil {
 			// Can't determine the output's mtime: signal not-up-to-date.
 			if oerr == nil {
@@ -320,7 +319,7 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 				retErr = fmt.Errorf("input %s: %w", in, err)
 				return false
 			}
-			emtime, walkErr := effectiveMtime(fsys, lookupPath, mtime, isDir)
+			emtime, walkErr := b.effectiveMtime(ctx, b.path.WorkspaceRoot, lookupPath, mtime, isDir)
 			if walkErr != nil {
 				// Can't determine the input's state: treat as a rebuild reason.
 				b.targets.Store(lookupPath, targetState{
@@ -351,14 +350,14 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 	return lastIn, inmtime, nil
 }
 
-// effectiveMtime returns base for a file, or the newest mtime in the tree for
-// a directory target (a directory's own mtime ignores deep changes). On a walk
-// error it returns base and the error.
-func effectiveMtime(fsys fs.FS, statPath string, base time.Time, isDir bool) (time.Time, error) {
+// effectiveMtime returns base for a file, or max(base, subtree max-mtime) for a
+// directory target (a directory's own mtime ignores deep changes). The subtree
+// walk is memoized in hashfs. On a walk error it returns base and the error.
+func (b *Builder) effectiveMtime(ctx context.Context, root, statPath string, base time.Time, isDir bool) (time.Time, error) {
 	if !isDir {
 		return base, nil
 	}
-	eff, err := dirEffectiveMtime(fsys, statPath)
+	eff, err := b.hashFS.DirEffectiveMtime(ctx, root, statPath)
 	if err != nil {
 		return base, err
 	}
@@ -366,28 +365,6 @@ func effectiveMtime(fsys fs.FS, statPath string, base time.Time, isDir bool) (ti
 		return eff, nil
 	}
 	return base, nil
-}
-
-// dirEffectiveMtime walks a directory recursively and returns the maximum mtime across all files and subdirectories.
-func dirEffectiveMtime(fsys fs.FS, dir string) (time.Time, error) {
-	var maxMtime time.Time
-	err := fs.WalkDir(fsys, dir, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
-		}
-		info, err := d.Info()
-		if err != nil {
-			return err
-		}
-		if info.ModTime().After(maxMtime) {
-			maxMtime = info.ModTime()
-		}
-		return nil
-	})
-	if err != nil {
-		return time.Time{}, fmt.Errorf("walk dir %s: %w", dir, err)
-	}
-	return maxMtime, nil
 }
 
 func appendSeq(ins []string, iter func(func(string) bool)) func(yield func(string) bool) {

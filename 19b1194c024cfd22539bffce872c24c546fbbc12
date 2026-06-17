@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "48507a51_1eaf905e",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 13
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-17T06:45:20Z",
+      "side": 1,
+      "message": "FYI, I did a testing today with assemble_filesystem_staging_dir rule which creates a staging dir and fs_config_rule which consumes the staging dir, and it worked correctly.",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f8e302b6_f6bfb8f2",

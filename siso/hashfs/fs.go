@@ -25,6 +25,7 @@ import (
 
 	log "github.com/golang/glog"
 	"golang.org/x/sync/errgroup"
+	"golang.org/x/sync/singleflight"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -67,7 +68,8 @@ type HashFS struct {
 	notifies []NotifyFunc
 
 	// OS wraps of OS I/O operations in the HashFS.
-	OS *osfs.OSFS
+	OS           *osfs.OSFS
+	singleflight singleflight.Group
 
 	digester digester
 
@@ -554,36 +556,43 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 		return FileInfo{root: root, fname: fname, e: e}, nil
 	}
 	fullname := makeFullpath(root, fname)
-	e = newLocalEntry()
-	e.init(ctx, fullname, hfs.executables, hfs.OS)
-	tracer.record("init")
-	if log.V(1) {
-		clog.Infof(ctx, "stat new entry %s %s", fullname, e)
-	}
-	if errors.Is(e.err, context.Canceled) {
-		return FileInfo{}, e.err
-	}
-	var err error
-	if dir != nil {
-		e, err = dir.store(ctx, filepath.Base(fullname), e)
-		if errors.Is(err, errRootSymlink) {
+	ev, err, _ := hfs.singleflight.Do(fullname, func() (any, error) {
+		e := newLocalEntry()
+		e.init(ctx, fullname, hfs.executables, hfs.OS)
+		tracer.record("init")
+		if log.V(1) {
+			clog.Infof(ctx, "stat new entry %s %s", fullname, e)
+		}
+		if errors.Is(e.err, context.Canceled) {
+			return e, e.err
+		}
+		var err error
+		if dir != nil {
+			e, err = dir.store(ctx, filepath.Base(fullname), e)
+			if errors.Is(err, errRootSymlink) {
+				e, err = hfs.directory.store(ctx, fullname, e)
+			}
+		} else {
 			e, err = hfs.directory.store(ctx, fullname, e)
 		}
-	} else {
-		e, err = hfs.directory.store(ctx, fullname, e)
-	}
-	tracer.record("store")
+		tracer.record("store")
+		if err != nil {
+			clog.Warningf(ctx, "failed to store %s %s in %s: %v", fullname, e, dir, err)
+			return e, err
+		}
+		if e.err != nil {
+			return e, e.err
+		}
+		if needCompute {
+			hfs.digester.lazyCompute(ctx, fullname, e)
+			tracer.record("lazyCompute")
+		}
+		return e, nil
+	})
 	if err != nil {
-		clog.Warningf(ctx, "failed to store %s %s in %s: %v", fullname, e, dir, err)
 		return FileInfo{}, err
 	}
-	if e.err != nil {
-		return FileInfo{}, e.err
-	}
-	if needCompute {
-		hfs.digester.lazyCompute(ctx, fullname, e)
-		tracer.record("lazyCompute")
-	}
+	e = ev.(*entry)
 	return FileInfo{root: root, fname: fname, e: e}, nil
 }
 

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b8c41bae_8e21c3b2",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-17T06:06:54Z",
+      "side": 1,
+      "message": "Please document their relationship, currently it\u0027s quite implicit, it seems that Patterns if exclusive from the other two? And is it better to explicitly validate that? When an user specifies all of them, Excludes/Includes will essentially ignored silently, and this behavior might be surprising to them.",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 17,
+        "endChar": 49
+      },
+      "revId": "4330959f28fcbef479bd596d40a9d4952d1dc7c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "062b5a4e_129d1e29",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-17T06:06:54Z",
+      "side": 1,
+      "message": "Now that the new code manipulates the slice, could this result in racing?",
+      "range": {
+        "startLine": 40,
+        "startChar": 6,
+        "endLine": 40,
+        "endChar": 14
+      },
+      "revId": "4330959f28fcbef479bd596d40a9d4952d1dc7c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

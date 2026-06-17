@@ -16,6 +16,24 @@
       "message": "Hi, \n\nI think this may have inadvertently started logging to stderr or similar breaking some integrations with editors, see:\nhttp://screencast/cast/NjMzNDAzOTkyMDIxNDAxNnw5ZDIyMjQ4Zi05OQ\n\n(I can fix this by disabling cloud logging it looks like).\n\nIan",
       "revId": "2b387f35d07769b65d5c2050b1b97bda7557b16e",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "671d744a_dd33fc67",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 5
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-17T00:46:34Z",
+      "side": 1,
+      "message": "seems wrong extract URL? startTime include \u0027:\u0027, but it cut before \u0027:\u0027.",
+      "parentUuid": "357794da_bbf396b7",
+      "revId": "2b387f35d07769b65d5c2050b1b97bda7557b16e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

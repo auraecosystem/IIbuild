@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c5ab26ac_383aa24a",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-17T06:17:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b8c41bae_8e21c3b2",
+      "range": {
+        "startLine": 15,
+        "startChar": 0,
+        "endLine": 17,
+        "endChar": 49
+      },
+      "revId": "4330959f28fcbef479bd596d40a9d4952d1dc7c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "062b5a4e_129d1e29",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-06-17T06:06:54Z",
       "side": 1,
       "message": "Now that the new code manipulates the slice, could this result in racing?",
+      "range": {
+        "startLine": 40,
+        "startChar": 6,
+        "endLine": 40,
+        "endChar": 14
+      },
+      "revId": "4330959f28fcbef479bd596d40a9d4952d1dc7c6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "88615515_676a52ee",
+        "filename": "siso/build/ninjabuild/path_filter.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 40,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-17T06:17:53Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "062b5a4e_129d1e29",
       "range": {
         "startLine": 40,
         "startChar": 6,

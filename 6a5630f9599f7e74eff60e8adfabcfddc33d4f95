@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7e86d9bb_c259c236",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 561,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-06-17T08:06:38Z",
+      "side": 1,
+      "message": "Nit: To prevent sporadic flaky step failures and scattered log noise across workers, it might be worth detaching context cancellation inside the closure?",
+      "revId": "6a5630f9599f7e74eff60e8adfabcfddc33d4f95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "96aa0f2b_a16998f3",
         "filename": "siso/hashfs/fs.go",
         "patchSetId": 1
@@ -14,6 +31,30 @@
       "writtenOn": "2026-06-17T07:33:05Z",
       "side": 1,
       "message": "Does it make sense to extract this logic as a function rather than making the `stat()` method more complex?",
+      "range": {
+        "startLine": 560,
+        "startChar": 0,
+        "endLine": 590,
+        "endChar": 15
+      },
+      "revId": "6a5630f9599f7e74eff60e8adfabcfddc33d4f95",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1f349fd1_c54bd139",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 590,
+      "author": {
+        "id": 3571829
+      },
+      "writtenOn": "2026-06-17T08:06:38Z",
+      "side": 1,
+      "message": "+1",
+      "parentUuid": "96aa0f2b_a16998f3",
       "range": {
         "startLine": 560,
         "startChar": 0,

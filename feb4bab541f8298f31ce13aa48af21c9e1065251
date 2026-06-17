@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8f86316b_df5fe0ec",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-17T07:30:34Z",
+      "side": 1,
+      "message": "We should definitely need a good documentation for the functions covered by a span. I always wonder what \"depsCmd\" means and does. \n\n@ukai@google.com \nDoes \"collecting deps for a step\" sufficiently describe what it does? The \"collect\" may mean \"scanning header files\" if it\u0027s gcc or msvc.",
+      "range": {
+        "startLine": 161,
+        "startChar": 5,
+        "endLine": 161,
+        "endChar": 12
+      },
+      "revId": "feb4bab541f8298f31ce13aa48af21c9e1065251",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

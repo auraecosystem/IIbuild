@@ -35,6 +35,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ac2f3be5_47dc2833",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-06-17T12:25:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "69f667eb_2fe2e2bb",
+      "revId": "80ba58a72b447aacab0200bbff7043d9af742302",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7a8d02fa_022c28ef",
@@ -48,6 +66,24 @@
       "writtenOn": "2026-06-17T02:54:30Z",
       "side": 1,
       "message": "use expectEOF ?",
+      "revId": "80ba58a72b447aacab0200bbff7043d9af742302",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a0ed793f_bb082d9f",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 350,
+      "author": {
+        "id": 1533382
+      },
+      "writtenOn": "2026-06-17T12:25:03Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "7a8d02fa_022c28ef",
       "revId": "80ba58a72b447aacab0200bbff7043d9af742302",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

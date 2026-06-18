@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6d917f9a_585a557a",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1173866
+      },
+      "writtenOn": "2026-06-18T00:33:23Z",
+      "side": 1,
+      "message": "Hey folks, this bug shows up when an RBE CAS backend reports errors under heavy load. In reality everything would keep working but these errors poison future RBE calls and everything goes sideways after that. This fix seems architecturally correct (try anyway and let the preconditions_failed error come down if the CAS truly doesn\u0027t have the input)",
+      "revId": "e596c4bcaa249a1ca241337046c299578bc519ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -40,6 +40,12 @@ type Fake struct {
 	CAS *blobstore.ContentAddressableStorage
 
 	ExecuteFunc func(*Fake, *rpb.Action) (*rpb.ActionResult, error)
+
+	// UnaryInterceptor, if set, is installed on the fake gRPC server.
+	// Tests can use it to inject failures or delays into specific RPCs
+	// (e.g. fail BatchUpdateBlobs to simulate a CAS DeadlineExceeded)
+	// by inspecting info.FullMethod.
+	UnaryInterceptor grpc.UnaryServerInterceptor
 }
 
 // Execute runs command on fake reapi.
@@ -73,7 +79,11 @@ func newServer(ctx context.Context, t *testing.T, fake *Fake) *testServer {
 	t.Logf("fake reapi at %s", s.addr)
 
 	dir := t.TempDir()
-	serv := grpc.NewServer()
+	var sopts []grpc.ServerOption
+	if fake.UnaryInterceptor != nil {
+		sopts = append(sopts, grpc.UnaryInterceptor(fake.UnaryInterceptor))
+	}
+	serv := grpc.NewServer(sopts...)
 	s.cleanups = append(s.cleanups, func() {
 		serv.Stop()
 	})

@@ -182,35 +182,37 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 		rootDS.Set(data)
 		ds.Delete(st.d)
 		missings, err := b.reapiclient.Missing(ctx, []digest.Digest{st.d})
-		fullUpload := func(ctx context.Context) {
+		fullUpload := func(ctx context.Context) error {
 			started := time.Now()
 			// upload non-root digest first
 			n, err := b.reapiclient.UploadAll(ctx, ds)
 			if err != nil {
 				clog.Warningf(ctx, "failed to upload subtree data %s: %v", dir, err)
-				st.mu.Lock()
-				defer st.mu.Unlock()
-				st.err = err
-				return
+				return err
 			}
 			// upload root digest last.
 			m, err := b.reapiclient.UploadAll(ctx, rootDS)
 			clog.Infof(ctx, "upload subtree data %s %d+%d in %s: %v", dir, n, m, time.Since(started), err)
-			st.mu.Lock()
-			defer st.mu.Unlock()
-			st.err = err
+			return err
 		}
 		if err == nil && len(missings) == 0 {
 			clog.Infof(ctx, "subtree data is ready %s %s", dir, st.d)
 			go func() {
 				// make sure all data are uploaded in background.
+				// This is best-effort: the root digest is already
+				// in CAS so st.d is usable regardless. A failure
+				// here MUST NOT poison st.err -- later treeInput
+				// callers would otherwise drop this TreeEntry and
+				// ship remote actions with an incomplete input root.
 				ctx := context.WithoutCancel(ctx)
-				fullUpload(ctx)
+				if err := fullUpload(ctx); err != nil {
+					clog.Warningf(ctx, "background subtree upload %s failed (root already in CAS, ignoring): %v", dir, err)
+				}
 			}()
 			return
 		}
 		clog.Infof(ctx, "need to upload subtree data %s (missings=%d): %v", dir, len(missings), err)
-		fullUpload(ctx)
+		st.err = fullUpload(ctx)
 	})
 	st.mu.Lock()
 	defer st.mu.Unlock()

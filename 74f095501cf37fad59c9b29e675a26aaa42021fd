@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6666d8b6_1b364946",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 103,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-18T04:19:40Z",
+      "side": 1,
+      "message": "I realized that this field name is confusing because `depsCmd` may check deps from depsfile. Is that correct? @ukai@google.com",
+      "range": {
+        "startLine": 103,
+        "startChar": 19,
+        "endLine": 103,
+        "endChar": 31
+      },
+      "revId": "74f095501cf37fad59c9b29e675a26aaa42021fd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

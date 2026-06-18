@@ -33,6 +33,23 @@
       "message": "Ukai, Neri\nCan you take a look?",
       "revId": "e596c4bcaa249a1ca241337046c299578bc519ac",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f3a24878_4e153122",
+        "filename": "siso/build/tree_input_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-18T03:01:22Z",
+      "side": 1,
+      "message": "Long string literals within functions should not be broken for the sake of line length",
+      "revId": "e596c4bcaa249a1ca241337046c299578bc519ac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

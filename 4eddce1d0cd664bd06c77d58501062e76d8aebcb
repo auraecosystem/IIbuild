@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f108db1a_9cc8bc39",
+        "filename": "siso/reapi/cas.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 356,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-18T02:20:20Z",
+      "side": 1,
+      "message": "hmm, did you rebase correctly?\nhttps://chromium.googlesource.com/build/+/refs/heads/main/siso/reapi/cas.go#354",
+      "revId": "4eddce1d0cd664bd06c77d58501062e76d8aebcb",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

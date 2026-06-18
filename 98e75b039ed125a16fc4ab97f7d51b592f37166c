@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6a1461ee_72fc5b80",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-18T02:13:39Z",
+      "side": 1,
+      "message": "Good idea! Done.",
+      "parentUuid": "1027a380_8868f2d3",
+      "revId": "98e75b039ed125a16fc4ab97f7d51b592f37166c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5c3331bf_cebe8891",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-06-16T07:15:16Z",
       "side": 1,
       "message": "t.Context()",
+      "revId": "98e75b039ed125a16fc4ab97f7d51b592f37166c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a0f37912_7f75c40f",
+        "filename": "siso/reapi/tracing_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-18T02:13:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5c3331bf_cebe8891",
       "revId": "98e75b039ed125a16fc4ab97f7d51b592f37166c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -52,6 +88,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3d216d5d_13e60eb4",
+        "filename": "siso/reapi/tracing_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 117,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-18T02:13:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "644625e3_b9ce78f5",
+      "revId": "98e75b039ed125a16fc4ab97f7d51b592f37166c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "aab8e941_ed67e44d",
@@ -65,6 +119,24 @@
       "writtenOn": "2026-06-16T07:15:16Z",
       "side": 1,
       "message": "if it is only used in reapi, better to define flag in reapi.Option\u0027s RegisterFlags ?\nno need to check about \"space-free\"?",
+      "revId": "98e75b039ed125a16fc4ab97f7d51b592f37166c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d9c6f082_6a349748",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 268,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-18T02:13:39Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "aab8e941_ed67e44d",
       "revId": "98e75b039ed125a16fc4ab97f7d51b592f37166c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

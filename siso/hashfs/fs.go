@@ -25,6 +25,7 @@ import (
 
 	log "github.com/golang/glog"
 	"golang.org/x/sync/errgroup"
+	"golang.org/x/sync/singleflight"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
@@ -67,7 +68,8 @@ type HashFS struct {
 	notifies []NotifyFunc
 
 	// OS wraps of OS I/O operations in the HashFS.
-	OS *osfs.OSFS
+	OS           *osfs.OSFS
+	singleflight singleflight.Group
 
 	digester digester
 
@@ -554,14 +556,32 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 		return FileInfo{root: root, fname: fname, e: e}, nil
 	}
 	fullname := makeFullpath(root, fname)
-	e = newLocalEntry()
+	for {
+		ev, err, _ := hfs.singleflight.Do(fullname, func() (any, error) {
+			return hfs.statNewEntry(ctx, fullname, dir, needCompute, &tracer)
+		})
+		if ctx.Err() == nil && (errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)) {
+			// if singleflight one was canceled, but current ctx is still active, retry.
+			continue
+		}
+		if err != nil {
+			return FileInfo{}, err
+		}
+		e = ev.(*entry)
+		break
+	}
+	return FileInfo{root: root, fname: fname, e: e}, nil
+}
+
+func (hfs *HashFS) statNewEntry(ctx context.Context, fullname string, dir *directory, needCompute bool, tracer *statTracer) (*entry, error) {
+	e := newLocalEntry()
 	e.init(ctx, fullname, hfs.executables, hfs.OS)
 	tracer.record("init")
 	if log.V(1) {
 		clog.Infof(ctx, "stat new entry %s %s", fullname, e)
 	}
 	if errors.Is(e.err, context.Canceled) {
-		return FileInfo{}, e.err
+		return e, e.err
 	}
 	var err error
 	if dir != nil {
@@ -575,16 +595,16 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	tracer.record("store")
 	if err != nil {
 		clog.Warningf(ctx, "failed to store %s %s in %s: %v", fullname, e, dir, err)
-		return FileInfo{}, err
+		return e, err
 	}
 	if e.err != nil {
-		return FileInfo{}, e.err
+		return e, e.err
 	}
 	if needCompute {
 		hfs.digester.lazyCompute(ctx, fullname, e)
 		tracer.record("lazyCompute")
 	}
-	return FileInfo{root: root, fname: fname, e: e}, nil
+	return e, nil
 }
 
 // SymlinkError is an error when reading symlink file.

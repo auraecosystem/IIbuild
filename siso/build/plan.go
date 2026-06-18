@@ -662,8 +662,8 @@ func (s *scheduler) finish(ctx context.Context, started time.Time) error {
 	defer s.plan.mu.Unlock()
 
 	// Propagate and accumulate weights in reverse topological order.
-	for i := len(s.plan.targetsSorted) - 1; i >= 0; i-- {
-		t := s.plan.targetsSorted[i]
+	for _, v := range slices.Backward(s.plan.targetsSorted) {
+		t := v
 		curTarget := &s.plan.targets[t]
 		if len(curTarget.waits) == 0 {
 			curTarget.criticalPathWeight = curTarget.weight

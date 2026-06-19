@@ -457,18 +457,22 @@ func (hfs *HashFS) getOrCreateEntry(ctx context.Context, fname string) (*entry, 
 	return e, fname, nil
 }
 
-// Stat returns a FileInfo at root/fname.
-func (hfs *HashFS) Stat(ctx context.Context, root, fname string) (FileInfo, error) {
-	return hfs.stat(ctx, root, fname, true, nil, false)
+// statOpts controls optional behaviors of HashFS.stat.
+type statOpts struct {
+	needCompute         bool        // queue a digest compute for a new entry
+	dirHint             fs.DirEntry // parent ReadDir d_type; a dir skips the Lstat
+	skipDirMtimeRefresh bool        // skip dir cache-hit mtime-refresh Lstat (StatIfExists)
 }
 
-// StatIfExists is like Stat but skips the mtime-refresh Lstat on cache hits
-// for directories. Use this when only existence/type is needed, not a fresh
-// mtime/size: the entry is still populated on first touch, and cached-negative
-// entries still return ErrNotExist, but repeated checks against the same
-// cached dir avoid a per-call Lstat.
+// Stat returns a FileInfo at root/fname.
+func (hfs *HashFS) Stat(ctx context.Context, root, fname string) (FileInfo, error) {
+	return hfs.stat(ctx, root, fname, statOpts{needCompute: true})
+}
+
+// StatIfExists is like Stat but skips the dir cache-hit mtime-refresh Lstat.
+// Use when only existence/type is needed, not a fresh mtime/size.
 func (hfs *HashFS) StatIfExists(ctx context.Context, root, fname string) (FileInfo, error) {
-	return hfs.stat(ctx, root, fname, true, nil, true)
+	return hfs.stat(ctx, root, fname, statOpts{needCompute: true, skipDirMtimeRefresh: true})
 }
 
 // statTracer tracks the execution time of each step in HashFS.stat.
@@ -492,12 +496,8 @@ func (t *statTracer) record(name string) {
 }
 
 // stat looks up or creates the hashfs entry for root/fname.
-// If dirent is non-nil, it is a type hint from a parent ReadDir: when the
-// child is a directory, the per-child Lstat is skipped both on entry
-// creation (init fast path) and on cache hits.
-// If skipDirMtimeRefresh is true, cache hits on directory entries skip the
-// per-call Lstat that would otherwise refresh e.mtime from disk.
-func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute bool, dirent fs.DirEntry, skipDirMtimeRefresh bool) (FileInfo, error) {
+// See statOpts for the optional directory-Lstat short-circuits.
+func (hfs *HashFS) stat(ctx context.Context, root, fname string, opts statOpts) (FileInfo, error) {
 	var tracer statTracer
 	tracer.start = time.Now()
 	tracer.stepStart = tracer.start
@@ -522,7 +522,7 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 		clog.Infof(ctx, "stat @%s -> %s", root, fname)
 	}
 	if ok {
-		e, err := hfs.statHit(ctx, root, fname, e, dirent, skipDirMtimeRefresh, &tracer)
+		e, err := hfs.statHit(ctx, root, fname, e, opts, &tracer)
 		if err != nil {
 			return FileInfo{}, err
 		}
@@ -532,7 +532,7 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	fullname := makeFullpath(root, fname)
 	for {
 		ev, err, _ := hfs.singleflight.Do(fullname, func() (any, error) {
-			return hfs.statNewEntry(ctx, root, fname, fullname, needCompute, dirent, skipDirMtimeRefresh, &tracer)
+			return hfs.statNewEntry(ctx, root, fname, fullname, opts, &tracer)
 		})
 		if ctx.Err() == nil && (errors.Is(err, context.Canceled) || errors.Is(err, context.DeadlineExceeded)) {
 			// if singleflight one was canceled, but current ctx is still active, retry.
@@ -548,7 +548,7 @@ func (hfs *HashFS) stat(ctx context.Context, root, fname string, needCompute boo
 	return FileInfo{root: root, fname: fname, e: e}, nil
 }
 
-func (hfs *HashFS) statHit(ctx context.Context, root, fname string, e *entry, dirent fs.DirEntry, skipDirMtimeRefresh bool, tracer *statTracer) (*entry, error) {
+func (hfs *HashFS) statHit(ctx context.Context, root, fname string, e *entry, opts statOpts, tracer *statTracer) (*entry, error) {
 	e.mu.Lock()
 	err := e.err
 	e.mu.Unlock()
@@ -556,11 +556,9 @@ func (hfs *HashFS) statHit(ctx context.Context, root, fname string, e *entry, di
 		return nil, err
 	}
 	if e.isDirectory() {
-		if skipDirMtimeRefresh || (dirent != nil && dirent.IsDir()) {
-			// Skip the mtime-refresh Lstat below: either an
-			// existence-only caller opted out via StatIfExists, or the
-			// parent ReadDir's getdents64 d_type already identified this
-			// as a directory and established freshness for the scan.
+		if opts.skipDirMtimeRefresh || (opts.dirHint != nil && opts.dirHint.IsDir()) {
+			// Skip the refresh Lstat: existence-only caller, or parent
+			// ReadDir already proved dir + freshness.
 			return e, nil
 		}
 		// directory's mtime has been updated locally
@@ -606,7 +604,7 @@ func (hfs *HashFS) statHit(ctx context.Context, root, fname string, e *entry, di
 	return e, nil
 }
 
-func (hfs *HashFS) statNewEntry(ctx context.Context, root, fname, fullname string, needCompute bool, dirent fs.DirEntry, skipDirMtimeRefresh bool, tracer *statTracer) (*entry, error) {
+func (hfs *HashFS) statNewEntry(ctx context.Context, root, fname, fullname string, opts statOpts, tracer *statTracer) (*entry, error) {
 	// check again for racing singlefight statNewEntry.
 	e, fname, dir, ok := hfs.dirLookup(ctx, root, fname)
 	tracer.record("dirLookup")
@@ -614,10 +612,10 @@ func (hfs *HashFS) statNewEntry(ctx context.Context, root, fname, fullname strin
 		clog.Infof(ctx, "stat @%s -> %s", root, fname)
 	}
 	if ok {
-		return hfs.statHit(ctx, root, fname, e, dirent, skipDirMtimeRefresh, tracer)
+		return hfs.statHit(ctx, root, fname, e, opts, tracer)
 	}
 	e = newLocalEntry()
-	e.init(ctx, fullname, hfs.executables, hfs.OS, dirent)
+	e.init(ctx, fullname, hfs.executables, hfs.OS, opts.dirHint)
 	tracer.record("init")
 	if log.V(1) {
 		clog.Infof(ctx, "stat new entry %s %s", fullname, e)
@@ -642,7 +640,7 @@ func (hfs *HashFS) statNewEntry(ctx context.Context, root, fname, fullname strin
 	if e.err != nil {
 		return e, e.err
 	}
-	if needCompute {
+	if opts.needCompute {
 		hfs.digester.lazyCompute(ctx, fullname, e)
 		tracer.record("lazyCompute")
 	}

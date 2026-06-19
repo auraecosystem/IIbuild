@@ -1289,6 +1289,42 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			return fmt.Errorf("%w: %w", errFlushOutput, err)
 		}
 	}
+	// Validate the materialized directory outputs' kinds against their
+	// declarations. A dir output not materialized locally (output_local=false)
+	// is skipped by checkDirOutputKinds, which only judges what is on disk.
+	if err := b.checkDirOutputKinds(ctx, step); err != nil {
+		return err
+	}
+	return nil
+}
+
+// checkDirOutputKinds fails the step unless each declared directory output (a
+// trailing-slash target) is a real directory on disk: a symlink would tie the
+// tree to files outside the action, a regular file is the wrong kind. Non-slash
+// outputs are not checked (chromium .framework bundles are directory-valued).
+// Uses Lstat; an absent output is left to the caller's missing-output handling.
+func (b *Builder) checkDirOutputKinds(ctx context.Context, step *Step) error {
+	for _, dir := range step.cmd.OutputDirs {
+		fullpath := dir
+		if !filepath.IsAbs(fullpath) {
+			fullpath = filepath.Join(step.cmd.WorkspaceRoot, dir)
+		}
+		fi, err := b.hashFS.OS.Lstat(ctx, fullpath)
+		if errors.Is(err, fs.ErrNotExist) {
+			// Absent output: left to the caller's missing-output handling.
+			continue
+		}
+		if err != nil {
+			return fmt.Errorf("stat dir output %q: %w", dir, err)
+		}
+		mode := fi.Mode()
+		if mode&fs.ModeSymlink != 0 {
+			return fmt.Errorf("output %q is declared as a directory but the command produced a symlink; a directory output must be a real directory", dir)
+		}
+		if !mode.IsDir() {
+			return fmt.Errorf("output %q is declared as a directory but the command produced a non-directory", dir)
+		}
+	}
 	return nil
 }
 

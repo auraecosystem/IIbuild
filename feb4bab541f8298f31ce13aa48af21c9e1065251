@@ -46,6 +46,30 @@
       },
       "revId": "feb4bab541f8298f31ce13aa48af21c9e1065251",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e6996f50_1f20550f",
+        "filename": "siso/build/deps.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-19T03:27:42Z",
+      "side": 1,
+      "message": "ping",
+      "parentUuid": "968fc526_46d4c7ca",
+      "range": {
+        "startLine": 161,
+        "startChar": 5,
+        "endLine": 161,
+        "endChar": 12
+      },
+      "revId": "feb4bab541f8298f31ce13aa48af21c9e1065251",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

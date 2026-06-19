@@ -16,6 +16,24 @@
       "message": "Findings from some brief testing:\n\nThe \"check you don\u0027t build a file under a directory\" check doesn\u0027t appear to work for this ninja file, it creates a b folder with a c file in it:\n\n```\nrule touch\n    command \u003d echo \u0027touch rule\u0027 \u003e $out\n\nrule myrule\n    command \u003d cp -r a b\n\nbuild b/: myrule a/\n\nbuild b/c: touch\n```\n\nSiso will create an empty output directory before running the command, leading to surprising behavior like `cp -r a b` will cp into `b/a/` instead of just the `b` folder. I think we should remove that, we don\u0027t create empty files before running the command for file outputs.\n\nSiso does rerun the command when files are changed/added/removed in the immediate directory, but not when files in subdirectories are changed. This either needs to be fixed, or we remove the ability to use directory dependencies on source directories, only allowing directory dependencies of outputs of other actions so we can use that action\u0027s runtime as the mtime of the directory.\n\nWe need to delete output directories before running the action, we currently don\u0027t. This means if the output would rerun and produce a directory with fewer files than the last run, those files wouldn\u0027t be removed in the output.\n\nSiso should fail with an error if an output is a file in the ninja file but a directory as created by the rule, and visa versa. Should probably also fail if the output in the ninja file is a directory, but the command produced a symlink, even if the symlink is to a directory.\n\nDirectory dependencies added by depfiles don\u0027t appear to work, the action doesn\u0027t rerun when the directory changes. Probably should just deny any kind of directory dependency in depfiles.",
       "revId": "1223eb18a49f2aa07297a7314860acbb2db28419",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "897ff295_d86f79a2",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 14
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-06-19T05:05:15Z",
+      "side": 1,
+      "message": "\u003e Siso should fail with an error if an output is a file in the ninja file but a directory as created by the rule, and visa versa. \n\nThis probably has some backwards compatibility considerations actually, though we could at least do it for creating a file when a directory was expected.",
+      "parentUuid": "0573baad_0475cb1f",
+      "revId": "1223eb18a49f2aa07297a7314860acbb2db28419",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -1015,6 +1015,27 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 	return err
 }
 
+// ResetDirOutput removes a directory output (disk tree and recorded subtree)
+// and recreates it empty before its producing step runs, so a rerun emitting
+// fewer files leaves no stale members. The contents are re-recorded from disk
+// after the step executes.
+func (hfs *HashFS) ResetDirOutput(ctx context.Context, root, name string) error {
+	fullpath := makeFullpath(root, name)
+	hfs.clean.Store(false)
+	if err := os.RemoveAll(fullpath); err != nil {
+		return err
+	}
+	// Drop the recorded subtree as a unit (owned by this step), then recreate
+	// the empty directory so a command that writes into an existing directory
+	// rather than creating it still finds one.
+	hfs.directory.deleteForce(ctx, fullpath)
+	hfs.invalidateDirCaches(fullpath)
+	if err := os.MkdirAll(fullpath, 0755); err != nil {
+		return err
+	}
+	return nil
+}
+
 // ClearStaleFileForDirOutput removes name (and its hashfs subtree) when a
 // previous build left a non-directory at a path now declared a directory
 // output, so ensureActionOutputDirs' MkdirAll does not fail ENOTDIR.

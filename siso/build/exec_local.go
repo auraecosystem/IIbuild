@@ -50,6 +50,9 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 		return err
 	}
 	step.cmd.RecordPreOutputs(ctx)
+	if err := b.resetDirOutputs(ctx, step); err != nil {
+		return err
+	}
 
 	stateMessage := "local exec"
 	var stateMessagePrefix string
@@ -375,6 +378,19 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 		step.cmd.Inputs = inputs
 	}
 	return err
+}
+
+// resetDirOutputs wipes and recreates each declared directory output before the
+// command runs, so a rerun producing fewer files leaves no stale members
+// (mirroring Bazel's prepare()/deleteTree). Call after RecordPreOutputs: it
+// removes the prior tree restat compares against.
+func (b *Builder) resetDirOutputs(ctx context.Context, step *Step) error {
+	for _, dir := range step.cmd.OutputDirs {
+		if err := b.hashFS.ResetDirOutput(ctx, step.cmd.WorkspaceRoot, dir); err != nil {
+			return fmt.Errorf("reset dir output %s: %w", dir, err)
+		}
+	}
+	return nil
 }
 
 // checkLocalOutputs checks if all outputs are on local disk.

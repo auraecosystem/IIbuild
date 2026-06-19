@@ -1039,6 +1039,26 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 	return err
 }
 
+// ResetDirOutput removes a directory output (disk tree and recorded subtree)
+// before its step runs, so a rerun with fewer files leaves no stale members.
+// It does NOT recreate the dir: the action makes its own output directory (like
+// a file output), matching the REAPI worker, which makes only the parent. The
+// parent is ensured; contents are re-recorded from disk after the step runs.
+func (hfs *HashFS) ResetDirOutput(ctx context.Context, root, name string) error {
+	fullpath := makeFullpath(root, name)
+	hfs.clean.Store(false)
+	if err := os.RemoveAll(fullpath); err != nil {
+		return err
+	}
+	// Drop the recorded subtree as a unit (owned by this step).
+	hfs.directory.deleteForce(ctx, fullpath)
+	hfs.invalidateDirCaches(fullpath)
+	if err := os.MkdirAll(filepath.Dir(fullpath), 0755); err != nil {
+		return err
+	}
+	return nil
+}
+
 // ClearStaleFileForDirOutput removes name (and its hashfs subtree) when a
 // previous build left a non-directory where a directory output is now
 // declared, so the action can create its directory there.

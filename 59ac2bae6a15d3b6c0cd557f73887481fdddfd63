@@ -33,6 +33,24 @@
       "message": "nit: if it\u0027s cancelled due to losing a race, then this is completely normal, warning here doesn\u0027t seem right, maybe check the err, and use info if it\u0027s cancelled, otherwise warning?",
       "revId": "59ac2bae6a15d3b6c0cd557f73887481fdddfd63",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6f047a35_dcede7c2",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 250,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-19T10:57:15Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "63683762_95d1ad58",
+      "revId": "59ac2bae6a15d3b6c0cd557f73887481fdddfd63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

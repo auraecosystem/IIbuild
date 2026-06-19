@@ -16,6 +16,23 @@
       "message": "we\u0027re no longer use ReadAt here?",
       "revId": "8a816a9665e737e616e7316cf25644d106f73ebe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "0f5deb4b_f9e8b316",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-19T09:45:33Z",
+      "side": 1,
+      "message": "I think this CL can be abandoned, because the code that it fixed no longer exists - it was replaced with an mmapfile read in https://crrev.com/c/7806056.",
+      "revId": "8a816a9665e737e616e7316cf25644d106f73ebe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

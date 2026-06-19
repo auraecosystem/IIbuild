@@ -409,6 +409,12 @@ func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 		return nil
 	}
 
+	// Check kinds before missing-output handling, so a file or symlink where a
+	// directory was declared is reported precisely, not as a missing output.
+	if err := b.checkDirOutputKinds(ctx, step); err != nil {
+		return err
+	}
+
 	defOutputs := step.def.Outputs(ctx)
 
 	// Check declared outputs only; the depfile is not declared (updateDeps handles it).

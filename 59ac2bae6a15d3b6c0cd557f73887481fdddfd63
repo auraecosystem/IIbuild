@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "63683762_95d1ad58",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 250,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-19T09:18:04Z",
+      "side": 1,
+      "message": "nit: if it\u0027s cancelled due to losing a race, then this is completely normal, warning here doesn\u0027t seem right, maybe check the err, and use info if it\u0027s cancelled, otherwise warning?",
+      "revId": "59ac2bae6a15d3b6c0cd557f73887481fdddfd63",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

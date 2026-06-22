@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "59cc8506_de51db4f",
+        "filename": "siso/subcmd/man/man_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 4832204
+      },
+      "writtenOn": "2026-06-22T20:56:12Z",
+      "side": 1,
+      "message": "@richardwa@google.com I suspect this might have fallen under your radar. This was a minor change to make tests pass, could you have a look?",
+      "parentUuid": "a9f2ab14_a03086b8",
+      "revId": "6d381d755e49b932d1b026a370c75c36194a4cc4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "9ae5a455_b1a4194c",
         "filename": "siso/subcmd/man/man_test.go",
         "patchSetId": 2

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "04f03bfa_34f4c413",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 9
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-06-23T08:28:41Z",
+      "side": 1,
+      "message": "Per offline discussion, use `duration_ns` instead of `dur_ns`. If a more compact on-disk form is required, look into compression (or other formats like pb?)",
+      "revId": "bef11163f424fca08dc6b5cb66947431a74b00e1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

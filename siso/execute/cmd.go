@@ -236,7 +236,9 @@ type Cmd struct {
 
 	// dirOutputsExpanded guards expandDirOutputs against re-entry: it mutates
 	// actionResult in place and a second call would double-append each tree's
-	// files. Reset in Clone and SetActionResult.
+	// files. Set only after a successful expansion (a failed fetch leaves it
+	// false so a retry can still flatten the tree). Reset in Clone and
+	// SetActionResult.
 	dirOutputsExpanded bool
 
 	// actionResult is cached result if cachedResult is true.
@@ -1169,7 +1171,6 @@ func (c *Cmd) expandDirOutputs(ctx context.Context, ds hashfs.DataSource) error 
 	if c.dirOutputsExpanded {
 		return nil
 	}
-	c.dirOutputsExpanded = true
 	files := c.actionResult.GetOutputFiles()
 	symlinks := c.actionResult.GetOutputSymlinks()
 	var dirs []*rpb.OutputDirectory
@@ -1215,6 +1216,11 @@ func (c *Cmd) expandDirOutputs(ctx context.Context, ds hashfs.DataSource) error 
 	c.actionResult.OutputFiles = files
 	c.actionResult.OutputSymlinks = symlinks
 	c.actionResult.OutputDirectories = dirs
+	// Set the guard only after a successful in-place mutation. A fetch/parse
+	// failure above returns early with the guard still false, so a retry can
+	// flatten the tree instead of being short-circuited into recording an
+	// empty directory.
+	c.dirOutputsExpanded = true
 	return nil
 }
 

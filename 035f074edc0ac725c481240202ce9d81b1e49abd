@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d0f48dc6_02f436be",
+        "filename": "siso/build/ninjabuild/ninjabuild_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-23T01:48:59Z",
+      "side": 1,
+      "message": "@colefaust@google.com",
+      "revId": "035f074edc0ac725c481240202ce9d81b1e49abd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

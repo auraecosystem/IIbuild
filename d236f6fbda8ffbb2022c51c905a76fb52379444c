@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3f4c43eb_3bccbc38",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 18
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-23T01:19:07Z",
+      "side": 1,
+      "message": "Chatted offline, Neri will address the comments in a followup CL to avoid having to constantly rebasing etc.",
+      "revId": "d236f6fbda8ffbb2022c51c905a76fb52379444c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

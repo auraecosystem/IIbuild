@@ -3,6 +3,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4540adbc_55703876",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-06-23T10:34:30Z",
+      "side": 1,
+      "message": "It seems that actual code sets this semaphore at most 200 instead of at least. Is that intentional?\n\nAlso I saw siso logs like\n```\nI0623 14:27:25.073187 3698278 semaphore.go:84] 96b8390f-a6ba-4023-9256-26bb64235fa8 wait fs-flush/200 for 21.372797395s\nI0623 14:27:25.076485 3698278 semaphore.go:84] 02f60234-f13a-43af-8fba-911620d22b40 wait fs-flush/200 for 21.374210296s\nI0623 14:27:25.077258 3698278 semaphore.go:84] 7b0d665f-685f-4e63-92cf-8613c4156368 wait fs-flush/200 for 21.372203738s\nI0623 14:27:25.087982 3698278 semaphore.go:84] bf00ca8e-32fd-48df-81e8-3a523917742d wait fs-flush/200 for 21.382630459s\nI0623 14:27:25.088726 3698278 semaphore.go:84] e418c371-b8bc-4a59-a3e4-9595f63adfb2 wait fs-flush/200 for 21.382174133s\nI0623 14:27:25.090508 3698278 semaphore.go:84] 2fd439ec-0be7-4b5c-91d2-5a8c537e4b1c wait fs-flush/200 for 21.381356501s\nI0623 14:27:25.096301 3698278 semaphore.go:84] b7329289-5019-41b8-99ed-7cb64dc4dc74 wait fs-flush/200 for 21.385832768s\nI0623 14:27:25.097193 3698278 semaphore.go:84] b71f13bf-6727-42c8-b753-62e60739c001 wait fs-flush/200 for 21.385280639s\nI0623 14:27:25.099425 3698278 semaphore.go:84] 35702169-7cbe-40fc-95fe-493b2b960a81 wait fs-flush/200 for 21.386743045s\nI0623 14:27:25.105456 3698278 semaphore.go:84] 881011da-3b07-4210-a728-fe890737fdc9 wait fs-flush/200 for 21.389237479s\n```\nwhen I build chrome which may not so good for build performance?",
+      "range": {
+        "startLine": 10,
+        "startChar": 27,
+        "endLine": 10,
+        "endChar": 35
+      },
+      "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "bdbade75_3fb2e583",
         "filename": "siso/hashfs/fs.go",
         "patchSetId": 3

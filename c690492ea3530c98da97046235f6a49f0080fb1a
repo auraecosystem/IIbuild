@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "34d16fd5_71e2f003",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-23T12:39:52Z",
+      "side": 1,
+      "message": "Neri also noticed this today... but we didn\u0027t think of this change. Thank you Takuto for noticing and making the connection!! I\u0027m really sorry for missing the in retrospect obvious bug (the formula uses `min` instead of `max`, so instead of setting a minimum of 200, it caps it at 200 - the opposite of what it intended to do...)",
+      "parentUuid": "4540adbc_55703876",
+      "range": {
+        "startLine": 10,
+        "startChar": 27,
+        "endLine": 10,
+        "endChar": 35
+      },
+      "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "bdbade75_3fb2e583",
         "filename": "siso/hashfs/fs.go",
         "patchSetId": 3
@@ -127,6 +151,29 @@
       "side": 1,
       "message": "Almost certainly.  Evaluating the pools is definitely on our TODO list.",
       "parentUuid": "f2d358b6_bd70cdbe",
+      "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "7259952c_079c95c2",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 50,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-23T12:39:52Z",
+      "side": 1,
+      "message": "Now I see it: This should have been \"max\", not \"min\". Classic. 😅",
+      "range": {
+        "startLine": 50,
+        "startChar": 47,
+        "endLine": 50,
+        "endChar": 50
+      },
       "revId": "c690492ea3530c98da97046235f6a49f0080fb1a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

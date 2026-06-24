@@ -22,6 +22,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"go.chromium.org/build/siso/hashfs/flushstats"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/iometrics"
 	"go.chromium.org/build/siso/o11y/monitoring"
@@ -417,6 +418,12 @@ func (ofs *OSFS) WriteDigestData(ctx context.Context, name string, src digest.So
 	case err != nil && ctx.Err() != nil:
 		err = context.Cause(ctx)
 	}
+	// Approximation of streaming wall split: rd.dur is sum of time
+	// inside r.Read (RPC + decompress), wr.dur is sum of time inside
+	// w.Write (disk). They interleave inside io.Copy's single
+	// goroutine, so rd.dur + wr.dur is close to total flush wall.
+	_, _, rdDur := rd.stats()
+	flushstats.ObserveWriteStream(rdDur, wr.dur)
 	ofs.WriteDone(int(n), err)
 	if dur := time.Since(started); dur > 1*time.Minute {
 		name = fmt.Sprintf("%s r:%.02fop/s %.02fb/s w:%.02fop/s %.02fb/s", name, rd.opsPerSec(), rd.bytesPerSec(), wr.opsPerSec(), wr.bytesPerSec())

@@ -13,6 +13,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -31,10 +33,13 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/execute/localexec"
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/hashfs/flushstats"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/monitoring"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/reapi/rpcstats"
+	"go.chromium.org/build/siso/resource"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/toolsupport/cartfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
@@ -479,6 +484,59 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	if err := c.reopt.CheckValid(); err == nil {
 		ui.Default.Infof("use %s\n", c.reopt)
 		ctx = reapi.NewContext(ctx, nil)
+		if slices.Contains(build.EnabledExperiments(), "adaptive-flush") {
+			// Adaptive Gradient2 flush admission replaces the static
+			// hashfs.FlushSemaphore. The gate is sized from TTFB +
+			// wire-byte events on the gRPC stats stream; its initial
+			// cap matches the historical static default.
+			gate := resource.NewNetwork("fs-flush",
+				runtime.GOMAXPROCS(0)*8,          // initial
+				max(runtime.GOMAXPROCS(0)*2, 16), // floor
+				1<<20,                            // ceiling: effectively unbounded
+				runtime.GOMAXPROCS(0),            // unused by Gradient2; interface compat
+			)
+			c.fsopt.FlushGate = gate
+			defer gate.Close()
+			// Always-on summary into the build log (not a file), so
+			// the gate's operating point is visible without enabling
+			// the debug trace.
+			defer func() {
+				clog.Infof(ctx, "flush gate %q: final cap=%d peak in-flight=%d requests=%d bytes=%d",
+					gate.Name(), gate.Capacity(), gate.MaxInFlight(), gate.NumRequests(), gate.TotalBytes())
+			}()
+
+			gateHandler := resource.NewStatsHandler(gate)
+			if slices.Contains(build.EnabledExperiments(), "adaptive-flush-trace") {
+				// Debug: record per-method gRPC latency too and dump
+				// the gate's detailed trace to disk.
+				rpcRec := rpcstats.New()
+				c.reopt.StatsHandler = resource.ChainStatsHandlers(rpcRec, gateHandler)
+				defer func() {
+					f, err := os.Create("/tmp/siso_grpc_stats.txt")
+					if err != nil {
+						clog.Warningf(ctx, "dump grpc stats: create: %v", err)
+						return
+					}
+					defer f.Close()
+					rpcRec.Print(f)
+					flushstats.Dump(f)
+					gate.Dump(f)
+					if n := rpcRec.ErrorCount(codes.DeadlineExceeded); n > 0 {
+						ui.Default.Infof("grpc DeadlineExceeded attempts: %d (see /tmp/siso_grpc_stats.txt)\n", n)
+					}
+				}()
+				// cwd is already the build output dir (set by c.setup).
+				if gateCSV, err := os.Create("siso_network_gate.csv"); err == nil {
+					fmt.Fprintln(gateCSV, "ms,phase,N,in_flight_peak,ttfb_p50_ms,ttfb_p25_ms,baseline_ms,goodput_mbps,goodput_ewma_mbps,samples,p25_bucket_count,decision")
+					gate.SetTraceWriter(gateCSV)
+					defer gateCSV.Close()
+				} else {
+					clog.Warningf(ctx, "network gate trace: create: %v", err)
+				}
+			} else {
+				c.reopt.StatsHandler = gateHandler
+			}
+		}
 		reapiClient, err = reapi.New(ctx, credential, *c.reopt)
 		if err != nil {
 			return stats, err

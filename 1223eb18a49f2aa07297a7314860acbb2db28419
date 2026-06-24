@@ -34,6 +34,24 @@
       "parentUuid": "0573baad_0475cb1f",
       "revId": "1223eb18a49f2aa07297a7314860acbb2db28419",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3a60e6d1_717ca100",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 14
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "Thank you Cole for this write up! It helped me a lot.\nLet me address each. \n\n1. I rewrote the check as promised so it\u0027s fast. It also addresses your example and has a test for it [1].\n\n2. About siso pre-creating the output folder. Yes, I assumed siso would own it, but thinking about this more it\u0027s the action that creates it as the output. Also philwo@ gave me the great advice to match whatever reapi expects.\n\n3. About change detection in sub/ directories: this is fixed now thanks to a review comment by ukai@. \n\n4. I added delete before execute in a follow up commit. \n\n5. I checked and Bazel seems to do the same. Good catch. I added a kind flip test.\n\n6. Let me bring up the depfile case with @ukai.\n\n\n[1](https://chromium-review.git.corp.google.com/c/build/+/7962500/comment/d0f48dc6_02f436be/)",
+      "parentUuid": "897ff295_d86f79a2",
+      "revId": "1223eb18a49f2aa07297a7314860acbb2db28419",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

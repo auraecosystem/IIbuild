@@ -22,6 +22,30 @@
       },
       "revId": "a8d6e627b48c8e708664bbcc87e7702840a782dc",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a804cafe_27f6d9b6",
+        "filename": "siso/execute/cmd.go",
+        "patchSetId": 12
+      },
+      "lineNbr": 1311,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "Good catch! We have a test for that to not follow it.",
+      "parentUuid": "72a577ce_8dd1a857",
+      "range": {
+        "startLine": 1311,
+        "startChar": 25,
+        "endLine": 1311,
+        "endChar": 33
+      },
+      "revId": "a8d6e627b48c8e708664bbcc87e7702840a782dc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

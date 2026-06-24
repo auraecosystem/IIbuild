@@ -35,6 +35,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "105f8838_9eadef0c",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 371,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "I need to think a bit more about this. HashFS for example always removes `/` because of normalization if I recall correctly.",
+      "parentUuid": "f8e302b6_f6bfb8f2",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "03947308_f23a2220",
@@ -48,6 +66,24 @@
       "writtenOn": "2026-06-16T05:26:56Z",
       "side": 1,
       "message": "it would walk dir every time when dir target is used?\ncan we store effectiveMtime in hashfs?",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7975c5a9_6d9707cc",
+        "filename": "siso/build/mtimecheck.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 323,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "Added as a follow up.",
+      "parentUuid": "03947308_f23a2220",
       "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -123,6 +159,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d1bc160f_d611c4a2",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 211,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "3ed2c22d_ed2100ff",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7b00ddba_3aa3b79f",
@@ -136,6 +190,24 @@
       "writtenOn": "2026-06-16T05:26:56Z",
       "side": 1,
       "message": "what happens when output dir is not used, but see nested outputs?\n(may happen in chromium mac or ios build?)",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "de10690a_89424251",
+        "filename": "siso/build/ninjabuild/ninjabuild.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 673,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "Do you mean action A generates `gen/` and action B generates `gen/A` and we remove action A? \nThis will cause `RemoveAll(gen/)` currently. I can split it up to check all files one by one in a follow up to keep action B files.",
+      "parentUuid": "7b00ddba_3aa3b79f",
       "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -157,6 +229,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f510b285_a4e814e1",
+        "filename": "siso/docs/ninja_diff.md",
+        "patchSetId": 13
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "From `gen/` to `gen/subdir/` we will have files left inside `gen/` if we don\u0027t run cleandead. From `gen/subdir` to `gen` it will be clean because we erase the folder before execute. (Added in follow up commit).",
+      "parentUuid": "b7623480_10775196",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "49651ada_9d578cd0",
@@ -170,6 +260,24 @@
       "writtenOn": "2026-06-16T05:26:56Z",
       "side": 1,
       "message": "but we want to fetch here?",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e714e9d2_24d88e0e",
+        "filename": "siso/execute/remoteexec/remoteexec.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 213,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "I moved this to `RecordOutputs` since racing and cache call the same. (run_racing.go:183)\nBut you are right, we may want this here to have result filled even if we error out later. Let me check this in more detail.",
+      "parentUuid": "49651ada_9d578cd0",
       "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -191,6 +299,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "796eebfa_7794c36a",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 500,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "Agree. Changed it in a follow up.",
+      "parentUuid": "b1fc99f1_5f84fd1c",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e7bd8286_0bc1c754",
@@ -208,6 +334,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "08fff2b6_63802beb",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 513,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e7bd8286_0bc1c754",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "43fd8076_40972b84",
@@ -221,6 +365,24 @@
       "writtenOn": "2026-06-16T05:26:56Z",
       "side": 1,
       "message": "looks like assert?\ngo/go-style/decisions#assert",
+      "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "972dbaea_7ae39ba9",
+        "filename": "siso/subcmd/ninja/e2etests/utils_test.go",
+        "patchSetId": 13
+      },
+      "lineNbr": 246,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-06-24T06:14:48Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "43fd8076_40972b84",
       "revId": "19b1194c024cfd22539bffce872c24c546fbbc12",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "590b9c50_d3d74a26",
+        "filename": "siso/build/plan.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 774,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-25T12:46:16Z",
+      "side": 1,
+      "message": "The source probe optimization can leave deferred-digest builds permanently dirty for inputs that are not later digested, disabling the fast no-op path. This is a user-visible performance regression for the affected build mode.\n\nWhen `-fs_defer_digest` is enabled, source inputs that are not later read by scandeps/`Entries` now get stored only in `missing_digests`. `initialEntryStates.clean()` treats any missing digest as dirty, so `hashFS.IsClean` is false and the `-fast_nop` shortcut is skipped; because deferred mode skips saving on no-journal no-op builds, those missing digests persist for local-only inputs and subsequent no-op builds still have to load and scan the graph. The previous `Stat` call queued these digests and let the state become clean.",
+      "range": {
+        "startLine": 774,
+        "startChar": 0,
+        "endLine": 774,
+        "endChar": 64
+      },
+      "revId": "d8c91714c7b2dcc36d19eed2145b921ef2bf32b2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

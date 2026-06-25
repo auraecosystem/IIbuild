@@ -6,6 +6,7 @@
 # this file.
 /go.work
 /go.work.sum
+/gomax/
 
 # People with misconfigured global ignores:
 *.pyc

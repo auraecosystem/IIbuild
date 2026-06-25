@@ -15,6 +15,7 @@ import (
 	log "github.com/golang/glog"
 
 	epb "go.chromium.org/build/siso/execute/proto"
+	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	rbepb "go.chromium.org/build/siso/reapi/proto"
 )
@@ -34,12 +35,29 @@ const (
 	// Child span of [spanExecRemoteCache] measuring starting the remote cache query until it
 	// finishes, i.e. excludes cacheSema wait time.
 	spanExecRemoteCacheCheck = "exec-remote-cache-check"
+
+	// Total span for local inputs prepare.
+	spanPrepareLocalInputs = "prepare-local-inputs"
+	// Total span for step output processing.
+	spanProcessOutputs = "outputs"
+	// Span for postprocess if step handler exits with failure.
+	spanHandleStepExited = "handle-step-exited"
 )
 
 // shouldLogSpan returns whether this is a span that should be logged for metric purposes.
 func shouldLogSpan(name string) bool {
 	kind, _, _ := strings.Cut(name, "/")
-	return strings.HasPrefix(kind, "step:")
+	if strings.HasPrefix(kind, "step:") {
+		return true
+	}
+	switch kind {
+	case spanPrepareLocalInputs,
+		spanProcessOutputs,
+		spanHandleStepExited,
+		hashfs.SpanFlush:
+		return true
+	}
+	return false
 }
 
 // MetricSpan is span timing logged for metric purposes.
@@ -171,11 +189,17 @@ type StepMetric struct {
 
 	// MaterializeInputsTime is the time it took to materialize inputs to disk
 	// that were required by the step.
+	//
+	// Deprecated: Being migrated to spans, as this provides more granularity
+	// as to when and where the materialize is being called.
 	MaterializeInputsTime IntervalMetric `json:"materialize_inputs_nanos,omitempty"`
 	// MaterializeOutputsTime is the time it took to materialize outputs to disk
 	// by the step.
 	// These could be remote files from CAS, or local in-memory files from a
 	// step handler, etc.
+	//
+	// Deprecated: Being migrated to spans, as this provides more granularity
+	// as to when and where the materialize is being called.
 	MaterializeOutputsTime IntervalMetric `json:"materialize_outputs_nanos,omitempty"`
 
 	// Cache lookup key for two phase caching.

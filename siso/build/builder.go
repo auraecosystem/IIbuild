@@ -1151,7 +1151,7 @@ func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 // - it has an extension that requires scan deps of future steps.
 // - it is specified by OutptutLocalFunc.
 func (b *Builder) outputs(ctx context.Context, step *Step) error {
-	ctx, span := trace.NewSpan(ctx, "outputs")
+	ctx, span := trace.NewSpan(ctx, spanProcessOutputs)
 	defer span.Close(nil)
 
 	outputs := step.cmd.Outputs

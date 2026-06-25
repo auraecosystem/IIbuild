@@ -26,6 +26,16 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
+// dirstackPool reuses the path-walk stack Set and SetTree push
+// dirstate entries onto (~2.75M slice allocs per cache-cold build).
+// cap=16 holds the typical path depth.
+var dirstackPool = sync.Pool{
+	New: func() any {
+		s := make([]dirstate, 0, 16)
+		return &s
+	},
+}
+
 // MerkleTree represents a merkle tree.
 type MerkleTree struct {
 	// dirname to Directory.
@@ -175,7 +185,12 @@ func (m *MerkleTree) Set(entry Entry) error {
 	if !found {
 		m.lastDir = dirstate{}
 	}
-	var dirstack []dirstate
+	dsp := dirstackPool.Get().(*[]dirstate)
+	dirstack := (*dsp)[:0]
+	defer func() {
+		*dsp = dirstack[:0]
+		dirstackPool.Put(dsp)
+	}()
 	for {
 		name, next, found := strings.Cut(rest, "/")
 		rest = next
@@ -307,7 +322,12 @@ func (m *MerkleTree) SetTree(tentry TreeEntry) error {
 		name: ".",
 		dir:  m.RootDirectory(),
 	}
-	var dirstack []dirstate
+	dsp := dirstackPool.Get().(*[]dirstate)
+	dirstack := (*dsp)[:0]
+	defer func() {
+		*dsp = dirstack[:0]
+		dirstackPool.Put(dsp)
+	}()
 	rest := dname
 	for {
 		name, next, found := strings.Cut(rest, "/")

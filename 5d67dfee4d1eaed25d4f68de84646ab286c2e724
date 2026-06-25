@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "30656b38_52329034",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 788,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-25T12:46:24Z",
+      "side": 1,
+      "message": "The optimization can persist a digest for a stale-size prefix and suppress the existing async full-file digest computation. That can leave HashFS with an incorrect non-zero digest for a local file.\n\nWhen a cached entry\u0027s `e.size` is stale and the on-disk file has grown, `io.ReadFull` into the old-size buffer returns `nil` as soon as that prefix is filled; it does not verify EOF. This new block then stores the digest of only that prefix (or `digest.Empty` for a stale zero-size entry), so `lazyCompute` is skipped and later input-tree/state/copy paths see a non-zero but wrong digest instead of recomputing the real file digest from disk as before.\n\nCould we only set `e.d` when the read is known to cover the whole file, e.g. after confirming EOF/current size?",
+      "range": {
+        "startLine": 773,
+        "startChar": 0,
+        "endLine": 788,
+        "endChar": 2
+      },
+      "revId": "5d67dfee4d1eaed25d4f68de84646ab286c2e724",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

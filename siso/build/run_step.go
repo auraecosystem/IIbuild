@@ -197,11 +197,13 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 			return fmt.Errorf("failed to run handler for %s: %w", step, err)
 		}
 	} else if exited {
+		_, espan := trace.NewSpan(ctx, spanHandleStepExited)
 		// store handler generated outputs to local disk.
 		// better to upload to CAS, or store in fs_state?
 		clog.Infof(ctx, "outputs[handler] %d", len(step.cmd.Outputs)+len(step.cmd.OutputDirs))
 		start := time.Now()
 		err = b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, step.cmd.FlushOutputs())
+		espan.Close(nil)
 		step.metrics.MaterializeOutputsTime = IntervalMetric(time.Since(start))
 		if err == nil {
 			b.plan.completeStep(ctx, step)

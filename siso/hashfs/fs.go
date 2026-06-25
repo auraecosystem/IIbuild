@@ -44,6 +44,9 @@ import (
 // see: https://lwn.net/Articles/650786/
 const maxSymlinks = 40
 
+// SpanFlush is the name of the span referring to [HashFS.Flush].
+const SpanFlush = "flush"
+
 // ForgetMissingsSemaphore is a semaphore to control concurrent ForgetMissings.
 // os.Lstat in ForgetMissings would create lots of thread. b/325565625
 var ForgetMissingsSemaphore = semaphore.New("fs-forget", runtime.GOMAXPROCS(0)*2)
@@ -2026,7 +2029,7 @@ type flushedDirEntry struct {
 func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []string) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
-	ctx, span := trace.NewSpan(ctx, "flush")
+	ctx, span := trace.NewSpan(ctx, SpanFlush)
 	defer span.Close(nil)
 	files = hfs.expandFlushDirs(ctx, workspaceRoot, files)
 	// errgroup.WithContext cancels its derived ctx once eg.Wait returns; keep

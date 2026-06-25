@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "95c0b034_bfd9f197",
+        "filename": "siso/scandeps/fs.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 244,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-25T12:46:26Z",
+      "side": 1,
+      "message": "`setFile` is also called with `sr \u003d\u003d nil` for not-found/invalid paths. If one scan stats an include before a generated file/hashfs update makes it regular and another scan stats it after, the nil caller can win this `LoadOrStore`; the regular-file path then adopts `nil`, returns `(nil, nil)`, and `scanFile` dereferences `sr`.\n\nCould we keep negative entries from winning over a successful stat, or overwrite nil entries on the successful path?",
+      "range": {
+        "startLine": 244,
+        "startChar": 0,
+        "endLine": 244,
+        "endChar": 86
+      },
+      "revId": "9678df2f23bd24b7b93cb7cc49781e84073854e5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "10bd71dc_b07fe605",
+        "filename": "siso/scandeps/fsview.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 323,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-25T12:46:26Z",
+      "side": 1,
+      "message": "Here a scan that already proved the file exists adopts another request\u0027s in-progress `scanResult` before the file has been scanned. If the goroutine that first gets `sr.mu` has its action context canceled while waiting for `CPPScanSema`, `scanFile` stores that context error and marks the shared result done, so other live scans and later cache hits treat the header as failed/not found and can miss dependencies.\n\nContext-specific failures should evict/retry instead of being cached in the shared result.",
+      "range": {
+        "startLine": 321,
+        "startChar": 0,
+        "endLine": 323,
+        "endChar": 29
+      },
+      "revId": "9678df2f23bd24b7b93cb7cc49781e84073854e5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

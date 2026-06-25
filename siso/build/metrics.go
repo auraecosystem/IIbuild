@@ -19,7 +19,6 @@ import (
 	rbepb "go.chromium.org/build/siso/reapi/proto"
 )
 
-// Span names used for metric purposes.
 const (
 	// Total span for step preproc.
 	spanPreproc = "preproc"
@@ -34,6 +33,17 @@ const (
 	// Child span of [spanExecRemoteCache] measuring starting the remote cache query until it
 	// finishes, i.e. excludes cacheSema wait time.
 	spanExecRemoteCacheCheck = "exec-remote-cache-check"
+
+	// Total span for local inputs prepare.
+	spanPrepareLocalInputs = "prepare-local-inputs"
+	// Total span for step output processing.
+	spanProcessOutputs = "outputs"
+
+	// Span for postprocess if step handler exits with failure.
+	spanHandleStepExited = "handle-step-exited"
+
+	// Span for HashFS flushing cached information for files under workspaceRoot to local disk.
+	spanHashFSFlush = "flush"
 )
 
 // shouldLogSpan returns whether this is a span that should be logged for metric purposes.

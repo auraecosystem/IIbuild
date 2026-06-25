@@ -346,7 +346,7 @@ func (b *Builder) cacheWrite(ctx context.Context, step *Step) {
 }
 
 func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
-	ctx, span := trace.NewSpan(ctx, "prepare-local-inputs")
+	ctx, span := trace.NewSpan(ctx, spanPrepareLocalInputs)
 	defer span.Close(nil)
 	inputs := step.cmd.AllInputs()
 	span.SetAttr("inputs", len(inputs))

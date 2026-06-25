@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "68da02fe_58eb7dad",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 514,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-25T12:45:49Z",
+      "side": 1,
+      "message": "When a large file is truncated in place after f.Stat/mmapRead but before or during sha256.Sum256 (for example an editor or tool rewrites an input while Siso is scanning), touching this mapping raises SIGBUS and terminates the process. A fresh fstat only narrows the race, and the old read path did not make this race fatal.\n\nIf we want to keep mmap, the only good way I could think of is to use the `debug.SetPanicOnFault` feature to catch SIGBUS and handle it safely.\n\nWe\u0027d need to wrap the actual byte access with this mmap-fault escape hatch, then fall back to read:\n\n```\nvar errMmapFault \u003d errors.New(\"osfs: mmap fault\")\n\nfunc mmapSHA256(data []byte) (sum [sha256.Size]byte, err error) {\n      old :\u003d debug.SetPanicOnFault(true)\n      defer debug.SetPanicOnFault(old)\n\n      defer func() {\n              if r :\u003d recover(); r !\u003d nil {\n                      if _, ok :\u003d r.(runtime.Error); ok {\n                              err \u003d fmt.Errorf(\"%w: %v\", errMmapFault, r)\n                              return\n                      }\n                      panic(r)\n              }\n      }()\n\n      return sha256.Sum256(data), nil\n}\n```\n\nThen `MmapDigest` should `defer munmap(data)` immediately after successful `mmapRead`, call `mmapSHA256`, and return the error on fault. `digest.FromLocalFile` already falls back to the normal read path on any `MmapDigest` error, so the SIGBUS race becomes a recoverable miss of the mmap fast path.\n\nI would not bother with `fstat` before/after as the primary safety mechanism. It only narrows the race. `MAP_POPULATE`, `mlock`, advisory locks, and `MAP_PRIVATE` also do not give a robust snapshot against in-place truncation.\n\nFor testing, we could use a subprocess helper so the pre-fix SIGBUS fails the parent test cleanly instead of killing the whole go test process.",
+      "range": {
+        "startLine": 514,
+        "startChar": 1,
+        "endLine": 514,
+        "endChar": 25
+      },
+      "revId": "44f217e36317ba9ab935d183cd6516ba3b30c48e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "50355eb8_15c651af",
+        "filename": "siso/hashfs/osfs/osfs_test.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 306,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-25T12:45:49Z",
+      "side": 1,
+      "message": "On Windows and other `!unix` builders this subtest calls `MmapDigest` for a large file, but `mmap_other.go` always returns `errors.ErrUnsupported`, so `go test ./hashfs/osfs` fails on those supported platforms.\n\nWe should either skip this success case when mmap is unsupported, or add a Windows mmap implementation.",
+      "revId": "44f217e36317ba9ab935d183cd6516ba3b30c48e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -22,6 +22,34 @@ import (
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
+// TestDirstackPoolClearsBackingArray: Set/SetTree pool the path-walk stack.
+// Resetting to [:0] alone leaves the dirstate values (each with a
+// *rpb.Directory) in the backing array, so the pool would pin completed
+// directory trees until the next GC. The backing array must be cleared.
+func TestDirstackPoolClearsBackingArray(t *testing.T) {
+	// Drain this P's pool slot, then seed our own slice so Set round-trips
+	// through it (same goroutine, no GC between Put and Get). cap 16 exceeds
+	// the path depth, so Set does not reallocate and we inspect that array.
+	dirstackPool.Get()
+	seed := make([]dirstate, 0, 16)
+	dirstackPool.Put(&seed)
+
+	mt := New(digest.NewStore())
+	if err := mt.Set(Entry{
+		Name: "a/b/c/d/file.txt",
+		Data: digest.FromBytes("x", []byte("x")),
+	}); err != nil {
+		t.Fatalf("Set: %v", err)
+	}
+
+	got := dirstackPool.Get().(*[]dirstate)
+	for i, ds := range (*got)[:cap(*got)] {
+		if ds != (dirstate{}) {
+			t.Errorf("dirstack backing slot %d not cleared after Set: %+v; pool pins completed directories until GC", i, ds)
+		}
+	}
+}
+
 func TestSet(t *testing.T) {
 	for _, tc := range []struct {
 		Entry

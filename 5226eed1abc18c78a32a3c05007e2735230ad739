@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "41405e75_8b7187c2",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 510,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-25T12:46:20Z",
+      "side": 1,
+      "message": "The new mtime-only stat path can make digestless entries sticky, which can persist missing digests and break the clean-state fast path in deferred-digest builds.\n\nWhen a depfile/deps-log input is first seen through this no-compute path, hashfs stores a regular-file entry with an empty digest. Later `HashFS.Stat` cache hits in the same build don\u0027t consult `opts.needCompute`, so callers that previously relied on `Stat` to enqueue the digest (for example input expansion before a local action) no longer upgrade that entry; if any other output update causes state to be saved, the file is emitted in `missing_digests`. In `fs_defer_digest` mode those missing digests are not repaired on reload, leaving `HashFS.IsClean` false and disabling fast-nop for otherwise clean builds.\n\nCould we either make `Stat` upgrade zero-digest cache hits, or avoid persisting mtime-only entries that may later need a digest?",
+      "range": {
+        "startLine": 508,
+        "startChar": 0,
+        "endLine": 510,
+        "endChar": 1
+      },
+      "revId": "5226eed1abc18c78a32a3c05007e2735230ad739",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

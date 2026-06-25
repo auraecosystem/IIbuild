@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c2f39fb_76f9ae52",
+        "filename": "siso/build/builder.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1291,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-25T07:10:03Z",
+      "side": 1,
+      "message": "Don\u0027t we want to replace the MaterializeOutputsTime with a span like \"materialize-outputs\"?",
+      "range": {
+        "startLine": 1286,
+        "startChar": 0,
+        "endLine": 1291,
+        "endChar": 3
+      },
+      "revId": "39d0ec4388de966f9c6bd27ba28700c867d5dac6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c0da427d_9d3873d2",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 359,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-06-25T07:10:03Z",
+      "side": 1,
+      "message": "Same here. Don\u0027t we need a \"materialize-inputs\" span?",
+      "range": {
+        "startLine": 359,
+        "startChar": 0,
+        "endLine": 359,
+        "endChar": 71
+      },
+      "revId": "39d0ec4388de966f9c6bd27ba28700c867d5dac6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

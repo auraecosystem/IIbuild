@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4e265c38_93e950f5",
+        "filename": "siso/toolsupport/makeutil/deps.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-25T12:46:07Z",
+      "side": 1,
+      "message": "The fast path preserves token semantics, but the new slow path can cause catastrophic allocation behavior for valid depfiles containing many backslash-escaped tokens.\n\nFor depfiles with backslashes in many inputs, such as Windows paths (`c:\\...`) or escaped spaces, this grows the builder to the entire remaining depfile for every slow-path token. Since `strings.Builder.String()` returns the builder buffer, a small token near the beginning can retain a huge allocation, and many escaped tokens turn parsing into O(n²) allocation/retention.\n\nCould we grow only to the token/prefix size or drop the eager `Grow`?",
+      "range": {
+        "startLine": 139,
+        "startChar": 1,
+        "endLine": 139,
+        "endChar": 16
+      },
+      "revId": "e4ddacbe6b6330d3e79713cddbbe947ed9fc025c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

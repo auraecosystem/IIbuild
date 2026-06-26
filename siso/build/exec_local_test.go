@@ -39,6 +39,12 @@ func TestIsRequiredOutput(t *testing.T) {
 			want:       true,
 		},
 		{
+			name:       "dir output required (trailing slash on out side)",
+			out:        "obj/extracted/",
+			defOutputs: []string{"obj/extracted"},
+			want:       true,
+		},
+		{
 			name:       "dir output not in def",
 			out:        "obj/other",
 			defOutputs: []string{"obj/extracted/"},

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d8b9cb52_23fbdddc",
+        "filename": "siso/scandeps/fs_test.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-26T06:50:34Z",
+      "side": 1,
+      "message": "The production change appears sound, but the newly added test fails under a standard Go test configuration where `GOMAXPROCS` changes after package initialization.\n\nWhen the package is tested with Go\u0027s `-cpu` flag, `CPPScanSema` keeps the capacity it captured at package init, but this loop only acquires the current `GOMAXPROCS` slots. On a normal machine, `go test ./scandeps -run TestScanFileDoesNotCacheContextCancel -cpu\u003d1,2 -count\u003d1` leaves free semaphore slots, so the goroutine does not block in `WaitAcquire` and the test times out waiting for `NumWaits()`.\n\nShould we saturate the semaphore by its actual `CPPScanSema.Capacity()` instead?",
+      "range": {
+        "startLine": 49,
+        "startChar": 0,
+        "endLine": 49,
+        "endChar": 34
+      },
+      "revId": "8e6165e5657fa8bc21641ba1e9a2834d3132b513",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

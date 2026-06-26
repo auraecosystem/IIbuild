@@ -16,6 +16,23 @@
       "message": "Back from vacation. Handled the line length, ty for the review folks. Should be good to go now.",
       "revId": "804392d5fd11ec739755fd5e21cba6dd0b06afac",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "be5d9469_08cb3e88",
+        "filename": "siso/build/tree_input.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 215,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-26T00:35:14Z",
+      "side": 1,
+      "message": "no need to protect by st.mu to store st.err?",
+      "revId": "804392d5fd11ec739755fd5e21cba6dd0b06afac",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

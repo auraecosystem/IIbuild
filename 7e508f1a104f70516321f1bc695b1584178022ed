@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6d4b92b3_3ef0eab7",
+        "filename": "siso/reapi/merkletree/merkletree.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 197,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-26T06:48:49Z",
+      "side": 1,
+      "message": "The change reduces allocations but introduces new hot-path work when no stack is needed and can retain oversized pooled buffers, so the optimization has performance/memory regressions that should be addressed.\n\n1) When `lastDir` hits for sorted sibling files, or for root-level files, this call never pushes a `dirstack` entry; the pre-change code therefore allocated nothing on that path. Acquiring the pool unconditionally adds a `sync.Pool` Get/Put plus the deferred clear to one of the hottest `Set` paths, so sibling-heavy trees can regress CPU despite lower allocation volume. Could we acquire the pooled slice lazily on the first push instead?\n\n2) If a path is deeper than the initial 16 frames, `append` grows `dirstack`, and this stores the larger backing array in the global pool. Later shallow `Set`/`SetTree` calls that reuse it keep the oversized array live and clear its full capacity on every return, so one unusually deep generated path can leave persistent memory and cleanup overhead until GC drops the pool entry. Consider capping or discarding oversized stacks before `Put`.",
+      "range": {
+        "startLine": 190,
+        "startChar": 0,
+        "endLine": 197,
+        "endChar": 4
+      },
+      "revId": "7e508f1a104f70516321f1bc695b1584178022ed",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

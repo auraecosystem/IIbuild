@@ -74,8 +74,7 @@ type digestReq struct {
 }
 
 type digester struct {
-	quitEarly bool
-	q         chan digestReq
+	q chan digestReq
 
 	mu    sync.Mutex
 	queue []digestReq
@@ -109,22 +108,7 @@ func (d *digester) worker(ctx context.Context) {
 			if req.id != "" {
 				dctx = trace.NewContext(dctx, trace.New(dctx, req.id))
 			}
-			if d.quitEarly {
-				dctx, cancel := context.WithCancel(dctx)
-				go func() {
-					d.compute(dctx, req.fname, req.e)
-					cancel()
-				}()
-				select {
-				case <-d.quit:
-					cancel()
-					return
-				case <-dctx.Done():
-					// cancel called after d.compute
-				}
-			} else {
-				d.compute(dctx, req.fname, req.e)
-			}
+			d.compute(dctx, req.fname, req.e)
 
 			d.mu.Lock()
 			if len(d.queue) > 0 {
@@ -151,10 +135,6 @@ func (d *digester) stop(ctx context.Context) {
 	d.mu.Unlock()
 	close(q)
 	clog.Infof(ctx, "run pending digest chan:%d + queue:%d", len(d.q), len(d.queue))
-	if d.quitEarly {
-		clog.Infof(ctx, "finish digester early")
-		return
-	}
 	for req := range q {
 		dctx := ctx
 		if req.id != "" {

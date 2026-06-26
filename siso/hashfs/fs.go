@@ -135,10 +135,9 @@ func New(ctx context.Context, opt Option) (*HashFS, error) {
 		OS:        osfs.New(ctx, "fs", opt.OSFSOption),
 
 		digester: digester{
-			quitEarly: opt.DeferDigest,
-			q:         make(chan digestReq, 1000),
-			quit:      make(chan struct{}),
-			done:      make(chan struct{}),
+			q:    make(chan digestReq, 1000),
+			quit: make(chan struct{}),
+			done: make(chan struct{}),
 		},
 	}
 	if opt.StateFile != "" {
@@ -265,10 +264,6 @@ func (hfs *HashFS) shouldSkipSave() bool {
 	}
 	// State was never fully loaded, saving would lose data.
 	if !hfs.loaded.Load() {
-		return true
-	}
-	// Deferred-digest mode with no journal updates means no changes.
-	if hfs.opt.DeferDigest && hfs.journal.n == 0 {
 		return true
 	}
 	// Tainted files present: state may be corrupted.

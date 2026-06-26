@@ -296,8 +296,6 @@ type State struct {
 	BuildTargets *BuildTargets `protobuf:"bytes,3,opt,name=build_targets,json=buildTargets,proto3" json:"build_targets,omitempty"`
 	// files that are used as outputs, but doesn't exist.
 	MissingOutputs []string `protobuf:"bytes,4,rep,name=missing_outputs,json=missingOutputs,proto3" json:"missing_outputs,omitempty"`
-	// files that are used as inputs, but digest is still unknown.
-	MissingDigests []string `protobuf:"bytes,5,rep,name=missing_digests,json=missingDigests,proto3" json:"missing_digests,omitempty"`
 	unknownFields  protoimpl.UnknownFields
 	sizeCache      protoimpl.SizeCache
 }
@@ -360,13 +358,6 @@ func (x *State) GetMissingOutputs() []string {
 	return nil
 }
 
-func (x *State) GetMissingDigests() []string {
-	if x != nil {
-		return x.MissingDigests
-	}
-	return nil
-}
-
 var File_state_proto protoreflect.FileDescriptor
 
 const file_state_proto_rawDesc = "" +
@@ -391,13 +382,12 @@ const file_state_proto_rawDesc = "" +
 	"\x05local\x18\n" +
 	" \x01(\bR\x05local\"(\n" +
 	"\fBuildTargets\x12\x18\n" +
-	"\atargets\x18\x01 \x03(\tR\atargets\"\xea\x01\n" +
+	"\atargets\x18\x01 \x03(\tR\atargets\"\xd8\x01\n" +
 	"\x05State\x12,\n" +
 	"\aentries\x18\x01 \x03(\v2\x12.siso.hashfs.EntryR\aentries\x12!\n" +
 	"\flast_checked\x18\x02 \x01(\tR\vlastChecked\x12>\n" +
 	"\rbuild_targets\x18\x03 \x01(\v2\x19.siso.hashfs.BuildTargetsR\fbuildTargets\x12'\n" +
-	"\x0fmissing_outputs\x18\x04 \x03(\tR\x0emissingOutputs\x12'\n" +
-	"\x0fmissing_digests\x18\x05 \x03(\tR\x0emissingDigestsB)Z'go.chromium.org/build/siso/hashfs/protob\x06proto3"
+	"\x0fmissing_outputs\x18\x04 \x03(\tR\x0emissingOutputsJ\x04\b\x05\x10\x06R\x0fmissing_digestsB)Z'go.chromium.org/build/siso/hashfs/protob\x06proto3"
 
 var (
 	file_state_proto_rawDescOnce sync.Once

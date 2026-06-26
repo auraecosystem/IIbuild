@@ -8,7 +8,6 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
-	"slices"
 	"strings"
 	"testing"
 
@@ -143,15 +142,6 @@ func TestBuild_Local_Inputs(t *testing.T) {
 	}
 	if stats.Done != stats.Total || stats.Local != 2 || stats.Total != 3 {
 		t.Errorf("done=%d total=%d local=%d; want done=total=3 local=2: %#v", stats.Done, stats.Total, stats.Local, stats)
-	}
-
-	t.Logf("-- check input file is recorded in missing_digests")
-	st, err := hashfs.Load(ctx, hashfs.Option{StateFile: filepath.Join(dir, "out/siso/.siso_fs_state")})
-	if err != nil {
-		t.Fatalf("hashfs load err: %v", err)
-	}
-	if !slices.Equal(st.MissingDigests, []string{fname}) {
-		t.Errorf("missing_digests=%q; want=%q", st.MissingDigests, []string{fname})
 	}
 
 	t.Logf("-- confirm no-op")

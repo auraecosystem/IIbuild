@@ -65,8 +65,6 @@ type Option struct {
 
 	KeepTainted bool // keep manually modified generated file
 
-	DeferDigest bool // defer digest calculation to speed up nop build.
-
 	MinFlushTimeout time.Duration // minimum timeout to flush operation (>= 10s)
 
 	OSFSOption osfs.Option
@@ -89,7 +87,6 @@ func (o *Option) RegisterFlags(flagSet *flag.FlagSet) {
 	flagSet.IntVar(&o.CompressThreads, "fs_state_compression_threads", defaultCompressThreads, "number of threads to use for data compression")
 	flagSet.BoolVar(&o.UseMmap, "fs_state_mmap", true, "use memory-mapped I/O for state file reads/writes")
 	flagSet.BoolVar(&o.KeepTainted, "fs_keep_tainted", false, "keep manually modified generated file")
-	flagSet.BoolVar(&o.DeferDigest, "fs_defer_digest", false, "defer digest calculation")
 	flagSet.DurationVar(&o.MinFlushTimeout, "fs_min_flush_timeout", 30*time.Second, "minimum timeout for flush. ignored if it is shorter than 10s")
 	o.OSFSOption.RegisterFlags(flagSet)
 }
@@ -401,7 +398,6 @@ type entryState struct {
 type initialEntryStates struct {
 	alloc []entryState
 
-	missingDigests []string // missing digests in *pb.State
 	missingOutputs []string // missing outputs in *pb.State
 
 	// interfaces to be used during initialization
@@ -423,10 +419,9 @@ type initialEntryStates struct {
 	dirty atomic.Bool
 }
 
-// prepare prepares alloc/missingDigests/missingOutputs from state.
+// prepare prepares alloc/missingOutputs from state.
 func (ies *initialEntryStates) prepare(ctx context.Context, state *pb.State) {
 	started := time.Now()
-	ies.missingDigests = state.MissingDigests
 	ies.missingOutputs = state.MissingOutputs
 	ndirs := 0
 	ies.alloc = make([]entryState, len(state.Entries))
@@ -777,7 +772,7 @@ func (ies *initialEntryStates) handleAfterLocal(ctx context.Context, es *entrySt
 // clean reports whether state is clean or not.
 func (ies *initialEntryStates) clean() bool {
 	// missing outputs just makes dirty, but no need to set it in hfs.missingOutputs b/374179435
-	return ies.nnew.Load() == 0 && ies.nnotexist.Load() == 0 && ies.nfail.Load() == 0 && ies.ninvalidate.Load() == 0 && len(ies.missingOutputs) == 0 && len(ies.missingDigests) == 0
+	return ies.nnew.Load() == 0 && ies.nnotexist.Load() == 0 && ies.nfail.Load() == 0 && ies.ninvalidate.Load() == 0 && len(ies.missingOutputs) == 0
 }
 
 // storeEntries stores every entry for which keep(ftype) is true, splitting
@@ -820,25 +815,15 @@ func (ies *initialEntryStates) storeNonDirs(ctx context.Context, hfs *HashFS) er
 	})
 }
 
-// triggerDigestCalculation triggers digest calculation for missing digest files.
-func (ies *initialEntryStates) triggerDigestCalculation(ctx context.Context, hfs *HashFS) {
-	start := time.Now()
-	for _, fname := range ies.missingDigests {
-		hfs.Stat(ctx, "", fname) // access and trigger lazy digest calculation
-	}
-	clog.Infof(ctx, "set missing_digests=%d: %s", len(ies.missingDigests), time.Since(start))
-}
-
 // info returns info of the entryStates initialization.
 func (ies *initialEntryStates) info() string {
-	return fmt.Sprintf("eq:%d new:%d not-exist:%d fail:%d invalidate:%d missingOutputs:%d missingDigests:%d",
+	return fmt.Sprintf("eq:%d new:%d not-exist:%d fail:%d invalidate:%d missingOutputs:%d",
 		ies.neq.Load(),
 		ies.nnew.Load(),
 		ies.nnotexist.Load(),
 		ies.nfail.Load(),
 		ies.ninvalidate.Load(),
-		len(ies.missingOutputs),
-		len(ies.missingDigests))
+		len(ies.missingOutputs))
 }
 
 // SetState sets states to the HashFS.
@@ -926,11 +911,6 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 		}
 		hfs.loaded.Store(true)
 		clog.Infof(ctx, "set state done: clean:%t loaded:true: %s", hfs.clean.Load(), time.Since(start))
-		if hfs.opt.DeferDigest {
-			clog.Infof(ctx, "deferred stat missing_digests=%d", len(state.MissingDigests))
-		} else {
-			initial.triggerDigestCalculation(ctx, hfs)
-		}
 		hfs.setStateCh <- nil
 	}()
 	clog.Infof(ctx, "load state done: %s tainted:%d prevGenerated:%d %s", initial.info(), len(hfs.taintedFiles), len(hfs.previouslyGeneratedFiles), time.Since(start))
@@ -1267,31 +1247,14 @@ func (hfs *HashFS) State(ctx context.Context) *pb.State {
 			}
 			// need to record the entry for incremental build
 			ed := e.digest()
-			if !e.isDirectory() && !e.isSymlink() && ed.IsZero() {
-				// digest is not calculated yet?
-				if e.src == nil {
-					clog.Warningf(ctx, "wrong entry for %s?", name)
-					state.MissingDigests = append(state.MissingDigests, name)
-				} else if len(e.cmdhash) > 0 {
-					clog.Warningf(ctx, "need to calculate digest for %s: cmdhash=%v", name, e.cmdhash)
-					err := e.compute(ctx, name)
-					if err != nil {
-						clog.Warningf(ctx, "failed to calculate digest for %s: %v", name, err)
-						state.MissingDigests = append(state.MissingDigests, name)
-					} else {
-						ed = e.digest()
-						if ed.IsZero() {
-							// e.compute failed to calculate digest?
-							clog.Warningf(ctx, "compute returned nil-error, but failed to calculate digest for %s?", name)
-							state.MissingDigests = append(state.MissingDigests, name)
-						}
-					}
-				} else {
-					if log.V(1) {
-						clog.Warningf(ctx, "digest is unknown %s", name)
-					}
-					state.MissingDigests = append(state.MissingDigests, name)
+			if !e.isDirectory() && !e.isSymlink() && ed.IsZero() && len(e.cmdhash) > 0 {
+				// Generated output whose digest wasn't computed during the
+				// build (e.g. produced locally and never sent to RBE). Compute
+				// it now so the saved state records it as a regular file.
+				if err := e.compute(ctx, name); err != nil {
+					clog.Warningf(ctx, "failed to calculate digest for %s: %v", name, err)
 				}
+				ed = e.digest()
 			}
 			if !ed.IsZero() || e.isSymlink() || (!e.isDirectory() && len(e.cmdhash) > 0) {
 				e.mu.RLock()
@@ -1350,7 +1313,7 @@ func (hfs *HashFS) State(ctx context.Context) *pb.State {
 		}
 		return true
 	})
-	clog.Infof(ctx, "state %d entries token:%q buildTargets:%v: missingOutputs:%d missingDigests:%d %s", len(state.Entries), state.LastChecked, state.BuildTargets, len(state.MissingOutputs), len(state.MissingDigests), time.Since(started))
+	clog.Infof(ctx, "state %d entries token:%q buildTargets:%v: missingOutputs:%d %s", len(state.Entries), state.LastChecked, state.BuildTargets, len(state.MissingOutputs), time.Since(started))
 	return state
 }
 

@@ -1097,6 +1097,51 @@ func (hfs *HashFS) ResetDirOutput(ctx context.Context, root, name string) error 
 	return nil
 }
 
+// RemoveStaleDirMembers removes on-disk entries under the directory output dir
+// that are absent from keep, the authoritative set of workspace-relative paths
+// the new output tree contains (dir plus its members, from the action result).
+// The remote/cache path records a fresh tree (ForgetOutputs + Update) and
+// flushes it, but a flush only adds files; it never removes members the new tree
+// dropped. So a directory output that shrank across builds, materialized
+// locally, would keep the prior build's extra files on disk. Local execution
+// avoids this with ResetDirOutput's pre-run wipe; this is its remote/cache
+// counterpart. It prunes only stale entries (no wholesale wipe + re-flush), so
+// an unchanged tree pays one walk. keep must come from the action result, not a
+// disk-derived view (ReadDir re-merges the stale on-disk members via updateDir).
+func (hfs *HashFS) RemoveStaleDirMembers(ctx context.Context, root, dir string, keep map[string]bool) error {
+	dirFull := makeFullpath(root, dir)
+	err := filepath.WalkDir(dirFull, func(p string, d fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			if errors.Is(walkErr, fs.ErrNotExist) {
+				return nil // not materialized yet: nothing to prune
+			}
+			return walkErr
+		}
+		rel, relErr := filepath.Rel(root, p)
+		if relErr != nil {
+			return relErr
+		}
+		relSlash := filepath.ToSlash(rel)
+		if relSlash == dir || keep[relSlash] {
+			return nil // the directory root, or a member the new tree keeps
+		}
+		// A stale entry: remove it. RemoveAll covers a file, a symlink (the link,
+		// not its target), or a whole stale subtree; skip descending a removed dir.
+		if rmErr := os.RemoveAll(p); rmErr != nil {
+			return rmErr
+		}
+		if d.IsDir() {
+			return fs.SkipDir
+		}
+		return nil
+	})
+	if err != nil {
+		return err
+	}
+	hfs.invalidateDirCaches(dirFull)
+	return nil
+}
+
 // ClearStaleFileForDirOutput removes name (and its hashfs subtree) when a
 // previous build left a non-directory where a directory output is now
 // declared, so the action can create its directory there.

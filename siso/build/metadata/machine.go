@@ -32,11 +32,14 @@ func GatherMachineInfo(ctx context.Context) MachineInfo {
 		clog.Warningf(ctx, "failed to get machine memory: %v", err)
 	}
 	osVersion, err := host.OSVersion()
-	if errors.Is(err, host.ErrUnsupportedOS) {
-		osVersion = ""
-	} else {
+	if !errors.Is(err, host.ErrUnsupportedOS) {
 		clog.Warningf(ctx, "failed to get os version: %v", err)
 	}
+	physicalCores, logicalCores, err := host.CPUCores()
+	if err != nil {
+		clog.Warningf(ctx, "failed to get cpu cores: %v", err)
+	}
+
 	return MachineInfo{
 		Platform: PlatformInfo{
 			Architecture: runtime.GOARCH,
@@ -46,8 +49,8 @@ func GatherMachineInfo(ctx context.Context) MachineInfo {
 		CPU: CPUInfo{
 			BrandName:     cpuid.CPU.BrandName,
 			VendorString:  cpuid.CPU.VendorString,
-			LogicalCores:  cpuid.CPU.LogicalCores,
-			PhysicalCores: cpuid.CPU.PhysicalCores,
+			LogicalCores:  logicalCores,
+			PhysicalCores: physicalCores,
 		},
 		Memory: MemoryInfo{
 			Total: total,

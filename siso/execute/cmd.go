@@ -1257,6 +1257,37 @@ func (c *Cmd) checkResultOutputKinds() error {
 	return nil
 }
 
+// DirOutputKeepSet returns the workspace-relative paths the action result places
+// under the directory output dir (dir itself plus its files, subdirectories, and
+// symlinks). It is the authoritative set of members to retain when pruning stale
+// on-disk members (see HashFS.RemoveStaleDirMembers); it must come from the
+// result, not a disk-derived view. Returns nil when there is no action result to
+// derive it from, so the caller skips pruning rather than risk removing live
+// members. Call after RecordOutputs, when expandDirOutputs has flattened each
+// directory output's tree into OutputFiles.
+func (c *Cmd) DirOutputKeepSet(dir string) map[string]bool {
+	if c.actionResult == nil {
+		return nil
+	}
+	keep := map[string]bool{dir: true}
+	add := func(p string) {
+		full := filepath.ToSlash(filepath.Join(c.WorkDir, p))
+		if full == dir || strings.HasPrefix(full, dir+"/") {
+			keep[full] = true
+		}
+	}
+	for _, f := range c.actionResult.GetOutputFiles() {
+		add(f.GetPath())
+	}
+	for _, d := range c.actionResult.GetOutputDirectories() {
+		add(d.GetPath())
+	}
+	for _, s := range c.actionResult.GetOutputSymlinks() {
+		add(s.GetPath())
+	}
+	return keep
+}
+
 // RecordOutputs records cmd's outputs from action result in hashfs.
 func (c *Cmd) RecordOutputs(ctx context.Context, ds hashfs.DataSource, now time.Time) error {
 	if err := c.checkResultOutputKinds(); err != nil {

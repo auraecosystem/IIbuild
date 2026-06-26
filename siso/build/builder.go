@@ -1276,6 +1276,17 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		// an output_local=false dir output never lands locally.
 		local := b.hashFS.NeedFlush(ctx, step.cmd.WorkspaceRoot, dir+"/")
 		if local {
+			// The remote/cache result replaces the directory output as a unit
+			// (the local exec path wipes pre-run via ResetDirOutput, but this
+			// path only flushes, which adds files and never removes them). Prune
+			// on-disk members absent from the new tree (authoritative member set
+			// from the action result) so a shrunk dir output does not keep the
+			// prior build's stale files.
+			if keep := step.cmd.DirOutputKeepSet(dir); keep != nil {
+				if err := b.hashFS.RemoveStaleDirMembers(ctx, step.cmd.WorkspaceRoot, dir, keep); err != nil {
+					return fmt.Errorf("prune stale dir output %s: %w", dir, err)
+				}
+			}
 			// Trailing slash marks a declared directory target so Flush
 			// materializes its whole tree, not just the directory node.
 			localOutputs = append(localOutputs, dir+"/")

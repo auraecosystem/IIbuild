@@ -1,0 +1,18 @@
+# Copyright 2026 The Chromium Authors
+# Use of this source code is governed by a BSD-style license that can be
+# found in the LICENSE file.
+
+rule mkdir_rule
+  command = mkdir -p gen && echo a > gen/a.txt
+
+# consume produces out.txt and writes a depfile that (incorrectly) names the
+# directory output gen as a dependency. gen/ is declared order-only, the correct
+# way to depend on a directory; the depfile naming gen is what must be rejected.
+rule consume
+  command = echo out > out.txt && printf 'out.txt: gen\n' > consume.d
+  depfile = consume.d
+
+build gen/: mkdir_rule
+build out.txt: consume || gen/
+build all: phony out.txt
+build build.ninja: phony

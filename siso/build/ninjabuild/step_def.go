@@ -458,6 +458,36 @@ type depsPath struct {
 	canonpath string
 }
 
+// DirOutputDepError fails when a discovered dependency names a directory output.
+// A depfile (or deps log) entry is a bare path with no trailing slash, so siso
+// cannot tell a directory apart from a file there and would record it as a file
+// dependency whose mtime never reflects changes to the directory's contents,
+// silently under-building. Directory dependencies belong in the build graph,
+// where the trailing-slash convention marks them: declare the directory as an
+// (e.g. order-only) input so it is built first, and let the depfile list the
+// individual files actually consumed from it. Skips the membership build for the
+// common case of a graph with no directory outputs. deps are build-dir relative,
+// matching makeutil.ParseDepsFile / the deps log.
+func (s *StepDef) DirOutputDepError(ctx context.Context, deps []string) error {
+	dirNodes := s.globals.nstate.DirOutputs()
+	if len(dirNodes) == 0 {
+		return nil
+	}
+	// Node paths and depfile entries are both build-dir relative; normalize both
+	// through MaybeFromRelative so the membership test compares like with like.
+	dirSet := make(map[string]bool, len(dirNodes))
+	for _, n := range dirNodes {
+		dirSet[s.globals.path.MaybeFromRelative(ctx, strings.TrimSuffix(n.Path(), "/"))] = true
+	}
+	for _, dep := range deps {
+		p := s.globals.path.MaybeFromRelative(ctx, dep)
+		if dirSet[p] {
+			return fmt.Errorf("dependency %q is directory output %q; declare a directory dependency in the build graph (e.g. an order-only input), not a depfile", dep, p)
+		}
+	}
+	return nil
+}
+
 // depInputs returns deps inputs of the step.
 func depInputs(ctx context.Context, s *StepDef) (iter.Seq[string], error) {
 	var deps []string

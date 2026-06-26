@@ -257,6 +257,12 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 		return fmt.Errorf("check deps: no cmd outputs")
 	}
 
+	// A directory output cannot be a discovered dependency: depfile/deps-log
+	// entries are slash-less, so siso would treat it as a stale file dep.
+	if err := step.def.DirOutputDepError(ctx, deps); err != nil {
+		return err
+	}
+
 	var ninjaInputs map[string]bool
 	if step.enforceDepfileOnlyPromotes {
 		expInputs := step.def.ExpandedInputs(ctx)

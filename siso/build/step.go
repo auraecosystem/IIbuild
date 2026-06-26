@@ -74,6 +74,11 @@ type StepDef interface {
 	// if depfile or deplog is not found, returns wrapped ErrMissingDeps.
 	DepInputs(context.Context) (iter.Seq[string], error)
 
+	// DirOutputDepError returns a non-nil error if a discovered dependency
+	// (depfile or deps log entry) names a directory output, which must instead
+	// be declared in the build graph. deps are build-dir relative.
+	DirOutputDepError(context.Context, []string) error
+
 	// DepsBaseInputs returns inputs of the step, which will be combined
 	// with scandeps results (bool arg false),
 	// or will be trimmed down by scandeps results (bool arg true).

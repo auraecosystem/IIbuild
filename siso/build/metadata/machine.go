@@ -37,6 +37,19 @@ func GatherMachineInfo(ctx context.Context) MachineInfo {
 	} else {
 		clog.Warningf(ctx, "failed to get os version: %v", err)
 	}
+	physicalCores := cpuid.CPU.PhysicalCores
+	logicalCores := cpuid.CPU.LogicalCores
+
+	// Override with true counts from host package if available (e.g. on Windows)
+	if hostPhysical, hostLogical, err := host.CPUCores(); err == nil {
+		if hostPhysical > 0 {
+			physicalCores = hostPhysical
+		}
+		if hostLogical > 0 {
+			logicalCores = hostLogical
+		}
+	}
+
 	return MachineInfo{
 		Platform: PlatformInfo{
 			Architecture: runtime.GOARCH,
@@ -46,8 +59,8 @@ func GatherMachineInfo(ctx context.Context) MachineInfo {
 		CPU: CPUInfo{
 			BrandName:     cpuid.CPU.BrandName,
 			VendorString:  cpuid.CPU.VendorString,
-			LogicalCores:  cpuid.CPU.LogicalCores,
-			PhysicalCores: cpuid.CPU.PhysicalCores,
+			LogicalCores:  logicalCores,
+			PhysicalCores: physicalCores,
 		},
 		Memory: MemoryInfo{
 			Total: total,

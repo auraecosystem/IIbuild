@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b2b6ac7e_6dbe0370",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 8
+      },
+      "lineNbr": 810,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-26T06:50:28Z",
+      "side": 1,
+      "message": "The inline digest path can still persist a partial digest when the EOF probe returns a final byte together with EOF. The fix should require a zero-byte EOF probe before skipping the lazy full-file digest.\n\nIf the one-byte probe returns `n \u003e 0` together with `io.EOF` (which the `io.Reader` contract permits), the file has grown past the stale `e.size`, but this branch still stores a digest of only `buf`. That reintroduces the stale-prefix digest the new guard is trying to avoid; check that the probe read returned zero bytes before treating EOF as proof that `buf` is the whole file.",
+      "range": {
+        "startLine": 794,
+        "startChar": 0,
+        "endLine": 810,
+        "endChar": 2
+      },
+      "revId": "9c020aea821f10e483aa36e281b17f29aabdc939",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

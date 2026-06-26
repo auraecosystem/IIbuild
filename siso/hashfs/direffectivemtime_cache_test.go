@@ -268,3 +268,45 @@ func BenchmarkDirEffectiveMtime(b *testing.B) {
 	}
 	b.ReportMetric(float64(dirEffectiveMtimeWalks.Load())/float64(b.N), "walks/op")
 }
+
+// TestDirEffectiveMtime_StoreAfterInvalidate proves the store-after-invalidate
+// race is closed: if an overlapping mutation invalidates the cache AFTER a
+// read's subtree walk but BEFORE it stores the result, the stored (now-stale)
+// value must not be served. dirMtimeAfterWalkHook injects exactly that
+// interleaving deterministically. Without the generation stamp the reader stores
+// the pre-mutation max and serves it forever (an under-build); with it, the next
+// read sees the bumped generation, rejects the snapshot, and re-walks.
+func TestDirEffectiveMtime_StoreAfterInvalidate(t *testing.T) {
+	ctx := t.Context()
+	hfs, root := newDigestHashFS(t)
+	mkTreeForDigest(t, root, 5)
+
+	// Strictly newer than every os-created tree file (mtimes ~now).
+	future := time.Now().Add(time.Hour)
+	var once sync.Once
+	dirMtimeAfterWalkHook = func(string) {
+		once.Do(func() {
+			// Written after the walk read the tree but before the snapshot is
+			// stored. WriteFile invalidates the cache (bumps the box gen).
+			if err := hfs.WriteFile(ctx, root, "gen/sub0/raced", []byte("NEW"), false, future, nil, nil); err != nil {
+				t.Errorf("WriteFile in hook: %v", err)
+			}
+		})
+	}
+	t.Cleanup(func() { dirMtimeAfterWalkHook = nil })
+
+	// Cold read: its walk misses the not-yet-written raced file; the hook then
+	// writes it + invalidates; the read then stores the stale (pre-write) max.
+	if _, err := hfs.DirEffectiveMtime(ctx, root, "gen"); err != nil {
+		t.Fatalf("DirEffectiveMtime (raced): %v", err)
+	}
+	dirMtimeAfterWalkHook = nil // the verification read must not re-trigger
+
+	got, err := hfs.DirEffectiveMtime(ctx, root, "gen")
+	if err != nil {
+		t.Fatalf("DirEffectiveMtime (verify): %v", err)
+	}
+	if !got.Equal(future) {
+		t.Errorf("after a mutation raced the walk got %v; want %v (a stale snapshot was served; the store-after-invalidate window is open)", got, future)
+	}
+}

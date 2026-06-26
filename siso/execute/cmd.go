@@ -1224,8 +1224,44 @@ func (c *Cmd) expandDirOutputs(ctx context.Context, ds hashfs.DataSource) error 
 	return nil
 }
 
+// checkResultOutputKinds fails the step if a declared directory output came back
+// from the action result as a file or symlink rather than a directory. It is the
+// remote/cache-path counterpart to (*Builder).checkDirOutputKinds, which judges
+// outputs materialized on local disk: this judges the REAPI result's kinds, so a
+// kind flip is caught even when the output is not materialized locally
+// (output_local=false). It must run before expandDirOutputs, while OutputFiles
+// still holds only top-level result entries and not a directory output's
+// flattened members. Only trailing-slash outputs are in OutputDirs, so
+// chromium's directory-valued bundles declared without a slash (e.g. .framework)
+// are unaffected.
+func (c *Cmd) checkResultOutputKinds() error {
+	if c.actionResult == nil || len(c.OutputDirs) == 0 {
+		return nil
+	}
+	dirSet := make(map[string]bool, len(c.OutputDirs))
+	for _, dir := range c.OutputDirs {
+		dirSet[dir] = true
+	}
+	for _, f := range c.actionResult.GetOutputFiles() {
+		name := filepath.ToSlash(filepath.Join(c.WorkDir, f.GetPath()))
+		if dirSet[name] {
+			return fmt.Errorf("output %q is declared as a directory but the action produced a file", name)
+		}
+	}
+	for _, s := range c.actionResult.GetOutputSymlinks() {
+		name := filepath.ToSlash(filepath.Join(c.WorkDir, s.GetPath()))
+		if dirSet[name] {
+			return fmt.Errorf("output %q is declared as a directory but the action produced a symlink", name)
+		}
+	}
+	return nil
+}
+
 // RecordOutputs records cmd's outputs from action result in hashfs.
 func (c *Cmd) RecordOutputs(ctx context.Context, ds hashfs.DataSource, now time.Time) error {
+	if err := c.checkResultOutputKinds(); err != nil {
+		return err
+	}
 	if err := c.expandDirOutputs(ctx, ds); err != nil {
 		return fmt.Errorf("failed to expand directory outputs: %w", err)
 	}

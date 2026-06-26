@@ -89,6 +89,7 @@ func (fakeStepDef) Sandbox() map[string]string            { return nil }
 func (fakeStepDef) RecordDeps(context.Context, string, time.Time, digest.Digest, []string) (bool, error) {
 	return false, nil
 }
+func (fakeStepDef) DirOutputDepError(context.Context, []string) error  { return nil }
 func (fakeStepDef) RuleFix(context.Context, []string, []string) []byte { return nil }
 
 func TestStepSpanName(t *testing.T) {

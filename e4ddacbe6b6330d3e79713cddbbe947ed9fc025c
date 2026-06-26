@@ -22,6 +22,30 @@
       },
       "revId": "e4ddacbe6b6330d3e79713cddbbe947ed9fc025c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6f3d5c8c_1dfad7f2",
+        "filename": "siso/toolsupport/makeutil/deps.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 139,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-06-26T06:49:06Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4e265c38_93e950f5",
+      "range": {
+        "startLine": 139,
+        "startChar": 1,
+        "endLine": 139,
+        "endChar": 16
+      },
+      "revId": "e4ddacbe6b6330d3e79713cddbbe947ed9fc025c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

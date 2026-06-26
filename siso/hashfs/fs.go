@@ -118,13 +118,38 @@ type HashFS struct {
 
 	// dirMtimeCache memoizes a directory target's effective mtime (the max
 	// ModTime over its subtree) within a build, keyed by the directory's full
-	// path -> time.Time. A directory's own mtime does not move when a deep
+	// path -> *dirMtimeBox. A directory's own mtime does not move when a deep
 	// descendant changes, so the subtree max is what up-to-date checks need.
+	// The box carries a generation bumped by invalidateDirCaches, so a walk that
+	// raced an overlapping mutation is rejected on the next read instead of
+	// pinning a stale (too-low) mtime that would under-build the consumer.
 	dirMtimeCache sync.Map
 	// dirMtimeCached gates invalidation so builds with no directory targets pay
 	// only an atomic load.
 	dirMtimeCached atomic.Bool
 }
+
+// dirMtimeBox holds the cached effective mtime for one directory plus a
+// generation counter. invalidateDirCaches bumps gen for every box whose
+// directory overlaps a mutated path; a snapshot stamped with an older gen is
+// stale and re-walked. The box (and its gen) outlive individual snapshots, so an
+// invalidation that races a not-yet-stored walk still takes effect on the box.
+type dirMtimeBox struct {
+	gen  atomic.Uint64
+	snap atomic.Pointer[dirMtimeSnap]
+}
+
+// dirMtimeSnap is a walk result stamped with the generation observed before the
+// walk started.
+type dirMtimeSnap struct {
+	gen   uint64
+	mtime time.Time
+}
+
+// dirMtimeAfterWalkHook, when non-nil, is called between the subtree walk and
+// the snapshot store in DirEffectiveMtime. Tests set it to deterministically
+// inject an overlapping mutation+invalidation into that window.
+var dirMtimeAfterWalkHook func(cacheKey string)
 
 // New creates a HashFS.
 func New(ctx context.Context, opt Option) (*HashFS, error) {
@@ -1446,16 +1471,29 @@ var dirEffectiveMtimeWalks atomic.Int64
 // timestamp.
 func (hfs *HashFS) DirEffectiveMtime(ctx context.Context, root, dir string) (time.Time, error) {
 	cacheKey := makeFullpath(root, dir)
-	if v, ok := hfs.dirMtimeCache.Load(cacheKey); ok {
-		return v.(time.Time), nil
+	// Set the gate before the box exists so invalidateDirCaches never skips a
+	// live box; the gate only short-circuits the no-dir-targets case, never
+	// correctness.
+	hfs.dirMtimeCached.Store(true)
+	boxAny, _ := hfs.dirMtimeCache.LoadOrStore(cacheKey, &dirMtimeBox{})
+	box := boxAny.(*dirMtimeBox)
+	gen := box.gen.Load()
+	if s := box.snap.Load(); s != nil && s.gen == gen {
+		return s.mtime, nil
 	}
 	dirEffectiveMtimeWalks.Add(1)
 	maxMtime, err := dirEffectiveMtimeWalk(hfs.FileSystem(ctx, root), dir)
 	if err != nil {
 		return time.Time{}, err
 	}
-	hfs.dirMtimeCache.Store(cacheKey, maxMtime)
-	hfs.dirMtimeCached.Store(true)
+	if dirMtimeAfterWalkHook != nil {
+		dirMtimeAfterWalkHook(cacheKey)
+	}
+	// Stamp the snapshot with the generation observed BEFORE the walk. An
+	// overlapping mutation during the walk advances box.gen, so the next read
+	// sees s.gen != box.gen, rejects this snapshot, and re-walks: a walk that
+	// raced a mutation is never served as fresh, so no stale too-low mtime sticks.
+	box.snap.Store(&dirMtimeSnap{gen: gen, mtime: maxMtime})
 	return maxMtime, nil
 }
 
@@ -1510,9 +1548,12 @@ func (hfs *HashFS) invalidateDirCaches(fullpaths ...string) {
 		})
 	}
 	if mtimeCached {
-		hfs.dirMtimeCache.Range(func(k, _ any) bool {
+		// Bump the generation rather than Delete: the box must persist so a bump
+		// that races a not-yet-stored walk still invalidates its snapshot (a
+		// Delete would miss the absent key, then the stale walk would Store).
+		hfs.dirMtimeCache.Range(func(k, v any) bool {
 			if dir := k.(string); overlaps(dir) {
-				hfs.dirMtimeCache.Delete(dir)
+				v.(*dirMtimeBox).gen.Add(1)
 			}
 			return true
 		})

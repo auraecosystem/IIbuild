@@ -444,14 +444,15 @@ func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 	return nil
 }
 
-// isRequiredOutput reports whether out is a declared (required) output. It
-// matches both slash forms since defOutputs keeps a dir target's trailing
-// slash while out (from cmd.AllOutputs) has it stripped.
+// isRequiredOutput reports whether out is a declared (required) output.
+// Comparison is in canonical form (trailing slash stripped) on both sides: a
+// directory target carries the slash in def.Outputs but not in cmd.AllOutputs,
+// and the slash is a ninja-text convention, not part of the output identity.
 func isRequiredOutput(out string, defOutputs []string) bool {
-	if slices.Contains(defOutputs, out) {
-		return true
-	}
-	return slices.Contains(defOutputs, out+"/")
+	out = DirTargetPath(out)
+	return slices.ContainsFunc(defOutputs, func(d string) bool {
+		return DirTargetPath(d) == out
+	})
 }
 
 func (b *Builder) logLocalExec(ctx context.Context, step *Step, dur time.Duration) error {

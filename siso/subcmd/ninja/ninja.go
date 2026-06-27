@@ -13,6 +13,8 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -35,6 +37,7 @@ import (
 	"go.chromium.org/build/siso/o11y/monitoring"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/reapi"
+	"go.chromium.org/build/siso/resource"
 	"go.chromium.org/build/siso/signals"
 	"go.chromium.org/build/siso/toolsupport/cartfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
@@ -479,6 +482,50 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	if err := c.reopt.CheckValid(); err == nil {
 		ui.Default.Infof("use %s\n", c.reopt)
 		ctx = reapi.NewContext(ctx, nil)
+		if slices.Contains(build.EnabledExperiments(), "adaptive-flush") {
+			// Adaptive Gradient2 flush admission replaces the static
+			// hashfs.FlushSemaphore. The gate is sized from per-RPC TTFB
+			// events on the gRPC stats stream; it starts at the static
+			// gate's capacity so an enabled build is never throttled
+			// below the default before the controller's first window.
+			gate := resource.NewNetwork("fs-flush",
+				hashfs.FlushSemaphore.Capacity(), // initial: match the static gate
+				max(runtime.GOMAXPROCS(0)*2, 16), // floor
+				1<<20,                            // ceiling: effectively unbounded
+			)
+			c.fsopt.FlushGate = gate
+			defer gate.Close()
+			// Always-on summary into the build log (not a file), so
+			// the gate's operating point is visible without enabling
+			// the debug trace.
+			defer func() {
+				clog.Infof(ctx, "flush gate %q: final cap=%d peak in-flight=%d requests=%d",
+					gate.Name(), gate.Capacity(), gate.MaxInFlight(), gate.NumRequests())
+			}()
+
+			c.reopt.StatsHandler = resource.NewStatsHandler(gate)
+			if slices.Contains(build.EnabledExperiments(), "adaptive-flush-trace") {
+				// Debug: dump the gate's Gradient2 summary and write its
+				// per-tick trace CSV.
+				defer func() {
+					f, err := os.Create("/tmp/siso_flush_gate.txt")
+					if err != nil {
+						clog.Warningf(ctx, "dump flush gate stats: create: %v", err)
+						return
+					}
+					defer f.Close()
+					gate.Dump(f)
+				}()
+				// cwd is already the build output dir (set by c.setup).
+				if gateCSV, err := os.Create("siso_network_gate.csv"); err == nil {
+					fmt.Fprintln(gateCSV, "ms,N,in_flight_peak,ttfb_p50_ms,baseline_ms,samples,decision")
+					gate.SetTraceWriter(gateCSV)
+					defer gateCSV.Close()
+				} else {
+					clog.Warningf(ctx, "network gate trace: create: %v", err)
+				}
+			}
+		}
 		reapiClient, err = reapi.New(ctx, credential, *c.reopt)
 		if err != nil {
 			return stats, err

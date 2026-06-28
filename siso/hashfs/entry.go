@@ -162,6 +162,53 @@ func (e *entry) init(ctx context.Context, fname string, executables map[string]b
 	}
 }
 
+// initFromAttrs populates e from a pre-read DirEntryInfo, mirroring
+// init but skipping the Lstat that init would otherwise perform. The
+// bulk readdir path supplies everything we need (type, perm bits, size,
+// mtime); only symlinks still require an extra Readlink syscall for the
+// target.
+func (e *entry) initFromAttrs(ctx context.Context, fname string, de osfs.DirEntryInfo, executables map[string]bool, ofs *osfs.OSFS) {
+	err := waitUntilModTime(ctx, fname, de.ModTime)
+	if err != nil {
+		e.err = err
+		return
+	}
+	switch {
+	case de.Mode.IsDir():
+		if log.V(1) {
+			clog.Infof(ctx, "tree entry %s: is dir", fname)
+		}
+		e.directory = &directory{}
+		e.mode = 0644 | fs.ModeDir
+	case de.Mode.Type() == fs.ModeSymlink:
+		e.mode = 0644 | fs.ModeSymlink
+		e.target, err = ofs.Readlink(ctx, fname)
+		if err != nil {
+			e.err = err
+		}
+		if log.V(1) {
+			clog.Infof(ctx, "tree entry %s: symlink to %s: %v", fname, e.target, e.err)
+		}
+	case de.Mode.IsRegular():
+		e.mode = 0644
+		if de.Mode&0111 != 0 || executables[fname] {
+			e.mode |= 0111
+		}
+		e.size = de.Size
+		e.src = ofs.FileSource(fname, de.Size)
+	default:
+		e.err = fmt.Errorf("entry %s: %s: %w", fname, de.Mode, errNotRegular)
+		clog.Warningf(ctx, "tree entry %s: unknown filetype %s", fname, de.Mode)
+		return
+	}
+	if e.mtime.Before(de.ModTime) {
+		e.mtime = de.ModTime
+	}
+	if e.updatedTime.Before(e.mtime) {
+		e.updatedTime = e.mtime
+	}
+}
+
 func (e *entry) compute(ctx context.Context, fname string) error {
 	// Fast path: already done, errored, or nothing to compute.
 	e.mu.Lock()
@@ -274,6 +321,27 @@ func (e *entry) updateDir(ctx context.Context, hfs *HashFS, dname string) []stri
 		return nil
 	}
 	started := time.Now()
+
+	// Bulk path (Darwin): one getattrlistbulk syscall per ~100 entries
+	// returns name + type + perm + size + mtime, so we skip the
+	// Readdirnames + per-entry hfs.stat Lstat loop entirely. On non-Darwin
+	// and on Darwin filesystems without getattrlistbulk, ReadDirAttrs
+	// reports errors.ErrUnsupported and we fall through to the legacy path.
+	if attrs, rerr := hfs.OS.ReadDirAttrs(ctx, dname); rerr == nil {
+		names := e.populateDirFromAttrs(ctx, hfs, dname, attrs)
+		clog.Infof(ctx, "updateDir bulk %s %d %s -> %s: %s", dname, len(names), e.directory.mtime, fi.ModTime(), time.Since(started))
+		e.directory.mtime = fi.ModTime()
+		// if local dir is updated after hashfs update, update hashfs mtime.
+		if e.mtime.Before(e.directory.mtime) {
+			e.mtime = e.directory.mtime
+		}
+		return names
+	} else if !errors.Is(rerr, errors.ErrUnsupported) && !errors.Is(rerr, fs.ErrNotExist) {
+		clog.Warningf(ctx, "updateDir %s: readdirattrs %v; falling back", dname, rerr)
+	} else if errors.Is(rerr, fs.ErrNotExist) {
+		return nil
+	}
+
 	names, err := d.Readdirnames(-1)
 	if err != nil {
 		clog.Warningf(ctx, "updateDir %s: readdirnames %v", dname, err)
@@ -323,6 +391,44 @@ func (e *entry) updateDir(ctx context.Context, hfs *HashFS, dname string) []stri
 	// if local dir is updated after hashfs update, update hashfs mtime.
 	if e.mtime.Before(e.directory.mtime) {
 		e.mtime = e.directory.mtime
+	}
+	return names
+}
+
+// populateDirFromAttrs applies the updateDir name filters and calls
+// hfs.statFromAttrs for each retained entry, returning the list of
+// names that survived filtering (to match the legacy path's return).
+func (e *entry) populateDirFromAttrs(ctx context.Context, hfs *HashFS, dname string, attrs []osfs.DirEntryInfo) []string {
+	names := make([]string, 0, len(attrs))
+	populate := func(de osfs.DirEntryInfo) {
+		if err := hfs.statFromAttrs(ctx, dname, de.Name, de); err != nil {
+			clog.Warningf(ctx, "updateDir stat %s: %v", de.Name, err)
+		}
+	}
+	if hfs.OnCog() {
+		var wg sync.WaitGroup
+		for _, de := range attrs {
+			if strings.HasSuffix(de.Name, ".tmp") || strings.HasPrefix(de.Name, ".tempfile.") {
+				continue
+			}
+			if hfs.opt.Ignore(ctx, filepath.Join(dname, de.Name)) {
+				continue
+			}
+			names = append(names, de.Name)
+			wg.Go(func() { populate(de) })
+		}
+		wg.Wait()
+	} else {
+		for _, de := range attrs {
+			if strings.HasSuffix(de.Name, ".tmp") || strings.HasPrefix(de.Name, ".tempfile.") {
+				continue
+			}
+			if hfs.opt.Ignore(ctx, filepath.Join(dname, de.Name)) {
+				continue
+			}
+			names = append(names, de.Name)
+			populate(de)
+		}
 	}
 	return names
 }

@@ -668,6 +668,70 @@ func (hfs *HashFS) statNewEntry(ctx context.Context, root, fname, fullname strin
 	return e, nil
 }
 
+// statFromAttrs is the updateDir-loop counterpart of stat(..., needCompute=false)
+// for the bulk readdir path: it populates an entry for dname/name using the
+// pre-fetched DirEntryInfo and never calls Lstat. Used when hfs.OS.ReadDirAttrs
+// succeeded, replacing N per-entry Lstats with zero.
+func (hfs *HashFS) statFromAttrs(ctx context.Context, root, fname string, de osfs.DirEntryInfo) error {
+	if log.V(1) {
+		clog.Infof(ctx, "stat-attrs @%s %s", root, fname)
+	}
+	e, fname, dir, ok := hfs.dirLookup(ctx, root, fname)
+	if ok {
+		e.mu.Lock()
+		err := e.err
+		isDir := e.isDirectory()
+		e.mu.Unlock()
+		if err != nil {
+			return err
+		}
+		if isDir {
+			// The cached entry is a directory; refresh its mtime from the
+			// bulk attrs so locally-added files get picked up, mirroring
+			// hfs.stat's Lstat-based refresh in the legacy path.
+			fullname := makeFullpath(root, fname)
+			if err := waitUntilModTime(ctx, fullname, de.ModTime); err != nil {
+				return err
+			}
+			e.mu.Lock()
+			if e.mtime.Before(de.ModTime) {
+				e.mtime = de.ModTime
+				if e.updatedTime.Before(de.ModTime) {
+					if len(e.cmdhash) > 0 {
+						clog.Warningf(ctx, "unexpected update dir mtime %s %v; updated_time=%v", fullname, de.ModTime, e.updatedTime)
+					}
+					e.updatedTime = de.ModTime
+				}
+			}
+			e.mu.Unlock()
+		}
+		return nil
+	}
+	fullname := makeFullpath(root, fname)
+	e = newLocalEntry()
+	e.initFromAttrs(ctx, fullname, de, hfs.executables, hfs.OS)
+	if log.V(1) {
+		clog.Infof(ctx, "stat-attrs new entry %s %s", fullname, e)
+	}
+	if errors.Is(e.err, context.Canceled) {
+		return e.err
+	}
+	var err error
+	if dir != nil {
+		e, err = dir.store(ctx, filepath.Base(fullname), e)
+		if errors.Is(err, errRootSymlink) {
+			e, err = hfs.directory.store(ctx, fullname, e)
+		}
+	} else {
+		e, err = hfs.directory.store(ctx, fullname, e)
+	}
+	if err != nil {
+		clog.Warningf(ctx, "failed to store %s %s in %s: %v", fullname, e, dir, err)
+		return err
+	}
+	return e.err
+}
+
 // SymlinkError is an error when reading symlink file.
 type SymlinkError struct {
 	Path   string

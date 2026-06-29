@@ -3,6 +3,23 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "eba21d83_b3d15976",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-06-29T08:33:10Z",
+      "side": 1,
+      "message": "not only nop build faster, but normal build faster (and makes confirm no-op really slow as it calculates missing digests. b/525059887) ?",
+      "revId": "3447504cfdc338a151c8a02e07b0f3d9ea90303e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "00b06ca9_9a93187e",
         "filename": "siso/hashfs/state.go",
         "patchSetId": 1

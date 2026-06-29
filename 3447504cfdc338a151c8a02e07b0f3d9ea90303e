@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "acee9793_f15d76fd",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-06-29T08:39:28Z",
+      "side": 1,
+      "message": "Mhm, do you know good repro instructions like: \"Run siso ninja ..., then run siso ninja ..., now it\u0027s slow, but if you do the same with -fs_defer_digest then it\u0027s fast\"?\n\nI couldn\u0027t reproduce slow nop builds in my tests that I mentioned in the commit message.  I would really like to find a reproducible case of slowness that I could A/B test locally on my machine.",
+      "parentUuid": "eba21d83_b3d15976",
+      "revId": "3447504cfdc338a151c8a02e07b0f3d9ea90303e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "00b06ca9_9a93187e",
         "filename": "siso/hashfs/state.go",
         "patchSetId": 1

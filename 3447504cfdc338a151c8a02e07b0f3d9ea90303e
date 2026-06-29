@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "00b06ca9_9a93187e",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1259,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-06-29T02:06:03Z",
+      "side": 1,
+      "message": "Now that the deferred feature is removed, all generated output should have valid digest when we save, is this condition still needed?",
+      "range": {
+        "startLine": 1259,
+        "startChar": 39,
+        "endLine": 1259,
+        "endChar": 79
+      },
+      "revId": "3447504cfdc338a151c8a02e07b0f3d9ea90303e",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

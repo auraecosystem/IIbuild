@@ -377,28 +377,19 @@ func printActionResult(result *rpb.ActionResult) {
 		fmt.Printf("stderr: %v\n", result.GetStderrDigest())
 	}
 	md := result.GetExecutionMetadata()
-	queueTime := timestampSub(md.GetWorkerStartTimestamp(), md.GetQueuedTimestamp())
-	workerTime := timestampSub(md.GetWorkerCompletedTimestamp(), md.GetWorkerStartTimestamp())
-	preInputTime := timestampSub(md.GetInputFetchStartTimestamp(), md.GetWorkerStartTimestamp())
-	inputTime := timestampSub(md.GetInputFetchCompletedTimestamp(), md.GetInputFetchStartTimestamp())
-	preExecTime := timestampSub(md.GetExecutionStartTimestamp(), md.GetInputFetchCompletedTimestamp())
-	execTime := timestampSub(md.GetExecutionCompletedTimestamp(), md.GetExecutionStartTimestamp())
-	postExecTime := timestampSub(md.GetOutputUploadStartTimestamp(), md.GetExecutionCompletedTimestamp())
-	outputTime := timestampSub(md.GetOutputUploadCompletedTimestamp(), md.GetOutputUploadStartTimestamp())
-	postOutputTime := timestampSub(md.GetWorkerCompletedTimestamp(), md.GetOutputUploadCompletedTimestamp())
 	fmt.Printf("execution metadata:\n")
 	fmt.Printf("  worker ID: %s\n", md.GetWorker())
 	fmt.Printf("  queue:\n")
-	fmt.Printf("     wait  : %16s since %s\n", queueTime, md.GetQueuedTimestamp().AsTime())
+	fmt.Printf("     wait  : %s\n", durationFormat(md.GetWorkerStartTimestamp(), md.GetQueuedTimestamp()))
 	fmt.Printf("  worker:\n")
-	fmt.Printf("     (gap) : %16s since %s\n", preInputTime, md.GetWorkerStartTimestamp().AsTime())
-	fmt.Printf("    input  : %16s since %s\n", inputTime, md.GetInputFetchStartTimestamp().AsTime())
-	fmt.Printf("     (gap) : %16s since %s\n", preExecTime, md.GetInputFetchCompletedTimestamp().AsTime())
-	fmt.Printf("    exec   : %16s since %s\n", execTime, md.GetExecutionStartTimestamp().AsTime())
-	fmt.Printf("     (gap) : %16s since %s\n", postExecTime, md.GetExecutionCompletedTimestamp().AsTime())
-	fmt.Printf("    output : %16s since %s\n", outputTime, md.GetOutputUploadStartTimestamp().AsTime())
-	fmt.Printf("     (gap) : %16s since %s\n", postOutputTime, md.GetOutputUploadCompletedTimestamp().AsTime())
-	fmt.Printf("   total   : %16s until %s\n", workerTime, md.GetWorkerCompletedTimestamp().AsTime())
+	fmt.Printf("     (gap) : %s\n", durationFormat(md.GetInputFetchStartTimestamp(), md.GetWorkerStartTimestamp()))
+	fmt.Printf("    input  : %s\n", durationFormat(md.GetInputFetchCompletedTimestamp(), md.GetInputFetchStartTimestamp()))
+	fmt.Printf("     (gap) : %s\n", durationFormat(md.GetExecutionStartTimestamp(), md.GetInputFetchCompletedTimestamp()))
+	fmt.Printf("    exec   : %s\n", durationFormat(md.GetExecutionCompletedTimestamp(), md.GetExecutionStartTimestamp()))
+	fmt.Printf("     (gap) : %s\n", durationFormat(md.GetOutputUploadStartTimestamp(), md.GetExecutionCompletedTimestamp()))
+	fmt.Printf("    output : %s\n", durationFormat(md.GetOutputUploadCompletedTimestamp(), md.GetOutputUploadStartTimestamp()))
+	fmt.Printf("     (gap) : %s\n", durationFormat(md.GetWorkerCompletedTimestamp(), md.GetOutputUploadCompletedTimestamp()))
+	fmt.Printf("   total   : %s\n", durationFormatUntil(md.GetWorkerCompletedTimestamp(), md.GetWorkerStartTimestamp()))
 	auxes := md.GetAuxiliaryMetadata()
 	if len(auxes) > 0 {
 		fmt.Printf("  auxiliary:\n")
@@ -425,6 +416,42 @@ func printActionResult(result *rpb.ActionResult) {
 			}
 		}
 	}
+}
+
+func durationFormat(t1, t2 *tspb.Timestamp) string {
+	if t2 == nil {
+		return "no range"
+	}
+	err := t2.CheckValid()
+	if err != nil {
+		return fmt.Sprintf("invalid start: %v", err)
+	}
+	if t1 == nil {
+		return fmt.Sprintf("%16s since %s", "unfinished", t2.AsTime())
+	}
+	err = t1.CheckValid()
+	if err != nil {
+		return fmt.Sprintf("%16s since %s : %v", "invalid end", t2.AsTime(), err)
+	}
+	return fmt.Sprintf("%16s since %s", timestampSub(t1, t2), t2.AsTime())
+}
+
+func durationFormatUntil(t1, t2 *tspb.Timestamp) string {
+	if t2 == nil {
+		return "no range"
+	}
+	err := t2.CheckValid()
+	if err != nil {
+		return fmt.Sprintf("invalid start: %v", err)
+	}
+	if t1 == nil {
+		return "unfinished"
+	}
+	err = t1.CheckValid()
+	if err != nil {
+		return fmt.Sprintf("invalid end: %v", err)
+	}
+	return fmt.Sprintf("%16s until %s", timestampSub(t1, t2), t1.AsTime())
 }
 
 func timestampSub(t1, t2 *tspb.Timestamp) time.Duration {

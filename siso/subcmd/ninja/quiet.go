@@ -8,29 +8,59 @@ import (
 	"context"
 	"fmt"
 	"os"
+	"sync"
 	"time"
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/ui"
 )
 
+// quietStatus tracks the overall build progress (finished vs total steps)
+// to be shared and displayed by quietSpinner.
+type quietStatus struct {
+	mu    sync.Mutex
+	total int
+	done  int
+}
+
 // quietUI implements ui.UI and build.StatusReporter,
 // and just shows command outputs.
 type quietUI struct {
 	heartbeatPeriod time.Duration
+	status          *quietStatus
 }
 
 var _ build.StatusReporter = quietUI{}
 
-func (quietUI) PlanHasTotalSteps(int)                     {}
+func (ui quietUI) PlanHasTotalSteps(total int) {
+	if ui.status == nil {
+		return
+	}
+	ui.status.mu.Lock()
+	defer ui.status.mu.Unlock()
+	ui.status.total = total
+}
 func (quietUI) BuildActionStarted(*build.Step, time.Time) {}
 
-func (quietUI) BuildActionFinished(step *build.Step) {
+func (ui quietUI) BuildActionFinished(step *build.Step) {
 	os.Stderr.Write(step.Stderr())
 	os.Stdout.Write(step.Stdout())
+	if ui.status == nil {
+		return
+	}
+	ui.status.mu.Lock()
+	defer ui.status.mu.Unlock()
+	ui.status.done++
 }
 
-func (quietUI) BuildActionCanceled(*build.Step) {}
+func (ui quietUI) BuildActionCanceled(*build.Step) {
+	if ui.status == nil {
+		return
+	}
+	ui.status.mu.Lock()
+	defer ui.status.mu.Unlock()
+	ui.status.done++
+}
 
 func (quietUI) BuildStarted()  {}
 func (quietUI) BuildFinished() {}
@@ -41,6 +71,7 @@ func (quietUI) PrintLines(...string) {}
 func (ui quietUI) NewSpinner() ui.Spinner {
 	return &quietSpinner{
 		heartbeatPeriod: ui.heartbeatPeriod,
+		status:          ui.status,
 	}
 }
 func (quietUI) Printf(string, ...any)   {}
@@ -53,6 +84,7 @@ func (quietUI) Errorf(format string, args ...any) {
 type quietSpinner struct {
 	cancel          context.CancelFunc
 	heartbeatPeriod time.Duration
+	status          *quietStatus
 }
 
 func (q *quietSpinner) Start(string, ...any) {
@@ -72,6 +104,16 @@ func (q *quietSpinner) Start(string, ...any) {
 			case <-ctx.Done():
 				return
 			case <-ticker:
+				if q.status != nil {
+					q.status.mu.Lock()
+					total := q.status.total
+					done := q.status.done
+					q.status.mu.Unlock()
+					if total > 0 {
+						fmt.Fprintf(os.Stdout, "[%d/%d]\n", done, total)
+						continue
+					}
+				}
 				fmt.Fprintf(os.Stdout, ".")
 			}
 		}

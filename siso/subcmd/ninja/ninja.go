@@ -102,6 +102,7 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	if c.quiet {
 		ui.Default = quietUI{
 			heartbeatPeriod: c.heartbeatPeriod,
+			status:          &quietStatus{},
 		}
 		spin := ui.Default.NewSpinner()
 		spin.Start("")

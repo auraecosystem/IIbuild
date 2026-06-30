@@ -16,6 +16,24 @@
       "message": "it makes quiet to be not quiet?\n\nbetter to use `siso ps` (might want to improve to include done/total etc?) when need to check current progress?",
       "revId": "bafcbed4db50e4f2d87d72632e0d3b20f82a47d3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d053a771_d0fd65f3",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-06-30T06:07:05Z",
+      "side": 1,
+      "message": "Hmm, actual motivation of this change is to show progress even if we use siso from autoninja with ai tool detection.\nBut I noticed that siso\u0027s default progress refresh causes flicker on AI tool\u0027s agent panel showing output of siso without --quiet. So I made this CL to show the progress there without flickering.\n\nBut let me try to use `siso ps` for that case.",
+      "parentUuid": "5fc84d93_68110f31",
+      "revId": "bafcbed4db50e4f2d87d72632e0d3b20f82a47d3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

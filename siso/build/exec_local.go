@@ -186,14 +186,13 @@ func (b *Builder) execLocal(ctx context.Context, step *Step) (retErr error) {
 	if err != nil {
 		return err
 	}
-	// TODO: two phase caching -> remote exec to populate action cache?
-	b.cacheWrite(ctx, step)
-	// TODO: check error for cacheWrite?
 	if step.metrics.TwoPhaseCachingKey != "" {
-		err := b.twoPhaseCachingAdd(ctx, step.metrics.TwoPhaseCachingKey, step)
+		err := b.twoPhaseCaching.Add(ctx, step.metrics.TwoPhaseCachingKey, step)
 		if err != nil {
 			clog.Warningf(ctx, "two phase caching: add %v", err)
 		}
+	} else {
+		b.cacheWrite(ctx, step)
 	}
 	return nil
 	// no need to call b.outputs, as all outputs are already on disk

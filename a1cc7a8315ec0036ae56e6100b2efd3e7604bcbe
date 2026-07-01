@@ -20,6 +20,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "7139f546_53874c29",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-01T02:04:00Z",
+      "side": 1,
+      "message": "Oh, that would be really nice. Do you know how?",
+      "parentUuid": "c45b7e2d_f006ca98",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "23623327_5c6a2a29",
         "filename": "siso/hashfs/directory.go",
         "patchSetId": 1

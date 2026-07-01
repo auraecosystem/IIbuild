@@ -47,6 +47,54 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d428a8a1_ea0172e3",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 421,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-01T02:00:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "afa7af00_de2b8f7a",
+      "range": {
+        "startLine": 421,
+        "startChar": 5,
+        "endLine": 421,
+        "endChar": 19
+      },
+      "revId": "8b96ab19814705b59ca4ccf0bceade5ff7e14567",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bd0e3a80_12f0c505",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 421,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-01T02:00:42Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "30b03465_c8c1fe04",
+      "range": {
+        "startLine": 421,
+        "startChar": 20,
+        "endLine": 421,
+        "endChar": 26
+      },
+      "revId": "8b96ab19814705b59ca4ccf0bceade5ff7e14567",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1f0ec5e7_c6506572",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-07-01T01:53:04Z",
       "side": 1,
       "message": "The error msg is a also a little bit inconsistent with the two, here when end is missing, the error is ... unfinished, but below is just unfinished, is there a reason for them to differ?",
+      "range": {
+        "startLine": 429,
+        "startChar": 0,
+        "endLine": 431,
+        "endChar": 2
+      },
+      "revId": "8b96ab19814705b59ca4ccf0bceade5ff7e14567",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1f9f0762_0a1d7876",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 431,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-01T02:00:42Z",
+      "side": 1,
+      "message": "if end timestamp is not set, it is considered as unfinished (no end time)\n\nif end timestamp is not valid (out of range or so?), invalid end with error message.",
+      "parentUuid": "1f0ec5e7_c6506572",
       "range": {
         "startLine": 429,
         "startChar": 0,

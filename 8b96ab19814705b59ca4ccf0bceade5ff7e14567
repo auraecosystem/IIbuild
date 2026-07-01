@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "30b03465_c8c1fe04",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 421,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-01T01:53:04Z",
+      "side": 1,
+      "message": "It seems that t1 is the end, and t2 is the start? this seems a little bit counterintuitive, someone would naturally assume the other way, name them end and start explicitly?",
+      "range": {
+        "startLine": 421,
+        "startChar": 20,
+        "endLine": 421,
+        "endChar": 26
+      },
+      "revId": "8b96ab19814705b59ca4ccf0bceade5ff7e14567",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "afa7af00_de2b8f7a",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 421,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-01T01:53:04Z",
+      "side": 1,
+      "message": "It\u0027s hard to understand the difference between this function the durationFormatUntil, let\u0027s make their naming more consistent? maybe durationFormatSince?",
+      "range": {
+        "startLine": 421,
+        "startChar": 5,
+        "endLine": 421,
+        "endChar": 19
+      },
+      "revId": "8b96ab19814705b59ca4ccf0bceade5ff7e14567",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1f0ec5e7_c6506572",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 431,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-01T01:53:04Z",
+      "side": 1,
+      "message": "The error msg is a also a little bit inconsistent with the two, here when end is missing, the error is ... unfinished, but below is just unfinished, is there a reason for them to differ?",
+      "range": {
+        "startLine": 429,
+        "startChar": 0,
+        "endLine": 431,
+        "endChar": 2
+      },
+      "revId": "8b96ab19814705b59ca4ccf0bceade5ff7e14567",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "330ceec0_51bcecbd",
+        "filename": "siso/hashfs/flush_typechange_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-01T06:35:13Z",
+      "side": 1,
+      "message": "I\u0027m a little bit confused by this, when the want is \"dir\", it means that the type is non-dir, and which means the child file was never created? Why do we want to verify it\u0027s gone?",
+      "range": {
+        "startLine": 141,
+        "startChar": 0,
+        "endLine": 144,
+        "endChar": 6
+      },
+      "revId": "d3f96aca9ef3fd5865692732de9b87b42435a57a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

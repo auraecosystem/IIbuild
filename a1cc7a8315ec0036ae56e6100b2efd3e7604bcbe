@@ -56,6 +56,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "2077d7c5_75c55a24",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-01T02:18:00Z",
+      "side": 1,
+      "message": "Ohhh, you\u0027re right! I think it would be good to have nsjail available on CI (assuming that it actually works there), also for more accurate Kajiya tests.",
+      "parentUuid": "16ddce4b_7c44219d",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "23623327_5c6a2a29",
         "filename": "siso/hashfs/directory.go",
         "patchSetId": 1

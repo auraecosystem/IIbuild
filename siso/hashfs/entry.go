@@ -14,7 +14,6 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"syscall"
 	"time"
 
 	log "github.com/golang/glog"
@@ -434,6 +433,16 @@ func (e *entry) flushDir(ctx context.Context, fname string, osfs *osfs.OSFS) err
 		}
 		return nil
 	}
+	if err == nil && !fi.IsDir() {
+		// A file or symlink output became a directory output (e.g. an
+		// incremental build). MkdirAll can't create a directory where a
+		// non-directory sits, so remove the stale entry first. Mirrors the
+		// directory -> file/symlink handling in flushRegularFile/flushSymlink.
+		clog.Warningf(ctx, "flush %s: was %s in a previous build; removing stale non-directory", fname, fi.Mode().Type())
+		if rerr := osfs.RemoveAll(ctx, fname); rerr != nil {
+			return fmt.Errorf("flush %s: remove stale non-directory: %w", fname, rerr)
+		}
+	}
 	err = osfs.MkdirAll(ctx, fname, 0755)
 	if err != nil {
 		clog.Infof(ctx, "flush dir %s: %v", fname, err)
@@ -452,10 +461,16 @@ func (e *entry) flushSymlink(ctx context.Context, fname string, osfs *osfs.OSFS)
 	}
 	e.mu.Lock()
 	err = osfs.Symlink(ctx, e.target, fname)
-	if errors.Is(err, fs.ErrExist) {
-		err = osfs.Remove(ctx, fname)
-		if err == nil {
-			err = osfs.Symlink(ctx, e.target, fname)
+	if err != nil {
+		// A stale entry may occupy the path. We can't key on fs.ErrExist:
+		// Windows returns ERROR_ACCESS_DENIED (not ErrExist) when a directory
+		// is in the way, so probe with Lstat rather than trust the errno.
+		// RemoveAll, not Remove: the stale entry may be a non-empty directory
+		// output that became a symlink, which Remove can't unlink.
+		if _, lerr := osfs.Lstat(ctx, fname); lerr == nil {
+			if err = osfs.RemoveAll(ctx, fname); err == nil {
+				err = osfs.Symlink(ctx, e.target, fname)
+			}
 		}
 	}
 	e.mu.Unlock()
@@ -472,16 +487,18 @@ func (e *entry) flushRegularFile(ctx context.Context, fname string, osfs *osfs.O
 
 	var removeReason string
 	fi, err := osfs.Lstat(ctx, fname)
-	if err == nil {
-		if fi.IsDir() {
-			err := &fs.PathError{
-				Op:   "flush",
-				Path: fname,
-				Err:  syscall.EISDIR,
-			}
-			clog.Warningf(ctx, "flush %s: %v", fname, err)
-			return err
+	if err == nil && fi.IsDir() {
+		// A directory output became a regular file (e.g. an incremental
+		// build). os.WriteFile/rename can't replace a directory, so remove the
+		// stale tree before writing. Mirrors ClearStaleFileForDirOutput for the
+		// opposite (file -> dir) transition. Treat the path as absent afterward.
+		clog.Warningf(ctx, "flush %s: was a directory in a previous build; removing stale directory", fname)
+		if rerr := osfs.RemoveAll(ctx, fname); rerr != nil {
+			return fmt.Errorf("flush %s: remove stale directory: %w", fname, rerr)
 		}
+		fi, err = nil, fs.ErrNotExist
+	}
+	if err == nil {
 		if e.matchesFileInfo(fi) {
 			// TODO: check hash, mode?
 			clog.Infof(ctx, "flush %s: already exist", fname)

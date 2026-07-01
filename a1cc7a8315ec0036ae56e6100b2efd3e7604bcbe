@@ -38,6 +38,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "16ddce4b_7c44219d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-01T02:10:11Z",
+      "side": 1,
+      "message": "ah, it was not python3, but nsjail?\n\nhttps://logs.chromium.org/logs/infra/buildbucket/cr-buildbucket/8677523008960790737/+/u/go_module_siso/go_test/stdout\n\n```\n\u003d\u003d\u003d RUN   TestBuild_DirOutput_RemoteOutputLocalFalseReload\n            dirinput_remote_test.go:373: kajiya local-exec RBE requires nsjail: not found in PATH\n        --- SKIP: TestBuild_DirOutput_RemoteOutputLocalFalseReload (0.00s)\n        --- PASS: TestBuild_DirOutput_RemoteOutputLocalFalseReload (0.02s)\n```\n\ninstall nsjail cipd https://chrome-infra-packages.appspot.com/p/infra/3pp/tools/nsjail/linux-amd64\nor do we need nsjail?",
+      "parentUuid": "7139f546_53874c29",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "23623327_5c6a2a29",
         "filename": "siso/hashfs/directory.go",
         "patchSetId": 1

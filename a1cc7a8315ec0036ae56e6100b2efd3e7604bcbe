@@ -1,0 +1,106 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c45b7e2d_f006ca98",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-01T01:15:31Z",
+      "side": 1,
+      "message": "should we fix CI to have python3 in PATH?",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "23623327_5c6a2a29",
+        "filename": "siso/hashfs/directory.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 166,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-01T01:15:31Z",
+      "side": 1,
+      "message": "directory -\u003e file, symlink case?",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a4e314d8_9fe6abfe",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-01T01:15:31Z",
+      "side": 1,
+      "message": "subtest name more like identifier.\ngo/go-style/decisions#subtest-names",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a54745ba_3e4fe58a",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-01T01:15:31Z",
+      "side": 1,
+      "message": "use t.Cotnext() of subtest",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6245827e_5952d6b6",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-01T01:15:31Z",
+      "side": 1,
+      "message": "subtset name more like identifier.",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b108efdc_6ba7edec",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-01T01:15:31Z",
+      "side": 1,
+      "message": "use t.Cotnext() of subtest",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

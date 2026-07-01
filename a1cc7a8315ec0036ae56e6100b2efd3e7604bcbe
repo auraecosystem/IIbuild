@@ -72,6 +72,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "de3fa6b5_b8e8e1ea",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-01T05:47:46Z",
+      "side": 1,
+      "message": "I\u0027ve updated the commit message and will send a CL to install nsjail via cipd in our recipe.",
+      "parentUuid": "2077d7c5_75c55a24",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "23623327_5c6a2a29",
@@ -85,6 +103,24 @@
       "writtenOn": "2026-07-01T01:15:31Z",
       "side": 1,
       "message": "directory -\u003e file, symlink case?",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d375e733_c747a870",
+        "filename": "siso/hashfs/directory.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 166,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-01T05:47:46Z",
+      "side": 1,
+      "message": "Fixed this CL to also handle the same case for file and symlinks. I also sent https://crrev.com/c/8028582 as a related fix (directory is on disk, but should actually be a file / symlink, or opposite).",
+      "parentUuid": "23623327_5c6a2a29",
       "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -106,6 +142,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d94053b8_66cf8021",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 63,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-01T05:47:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a4e314d8_9fe6abfe",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a54745ba_3e4fe58a",
@@ -119,6 +173,24 @@
       "writtenOn": "2026-07-01T01:15:31Z",
       "side": 1,
       "message": "use t.Cotnext() of subtest",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1ec4c905_0e1e213f",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 65,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-01T05:47:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a54745ba_3e4fe58a",
       "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -140,6 +212,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "a9502772_c918a15a",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 80,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-01T05:47:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6245827e_5952d6b6",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b108efdc_6ba7edec",
@@ -153,6 +243,24 @@
       "writtenOn": "2026-07-01T01:15:31Z",
       "side": 1,
       "message": "use t.Cotnext() of subtest",
+      "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b727de96_054273bf",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 82,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-01T05:47:46Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b108efdc_6ba7edec",
       "revId": "a1cc7a8315ec0036ae56e6100b2efd3e7604bcbe",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

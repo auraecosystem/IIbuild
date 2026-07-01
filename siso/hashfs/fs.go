@@ -2097,6 +2097,23 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []stri
 	ctx, span := trace.NewSpan(ctx, "flush")
 	defer span.Close(nil)
 	files = hfs.expandFlushDirs(ctx, workspaceRoot, files)
+	// Materialize directory targets synchronously and parent-first
+	// (expandFlushDirs walks top-down) before the concurrent member flushes
+	// below. A member's flush MkdirAll's its parent, so if the directory path
+	// is still a stale file or symlink on disk it must be replaced first;
+	// otherwise a member can race ahead and MkdirAll fails ENOTDIR (or follows
+	// the stale symlink). flushDir is idempotent, so the per-entry flush below
+	// re-runs it harmlessly.
+	for _, file := range files {
+		fname := makeFullpath(workspaceRoot, file)
+		e, _, _, ok := hfs.directory.lookup(ctx, fname)
+		if !ok || !e.isDirectory() {
+			continue
+		}
+		if err := e.flushDir(ctx, fname, hfs.OS); err != nil {
+			return fmt.Errorf("flush dir %s: %w", fname, err)
+		}
+	}
 	// errgroup.WithContext cancels its derived ctx once eg.Wait returns; keep
 	// the pre-errgroup ctx for the post-flush directory mtime re-pin below.
 	flushCtx := ctx

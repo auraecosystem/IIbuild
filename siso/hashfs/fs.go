@@ -2109,11 +2109,6 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []path
 			// If it doesn't exist in memory, just use local disk as is.
 			continue
 		}
-		if e.isDirectory() {
-			// flushDir pins this directory's mtime, but writing members into
-			// it afterward re-bumps it on disk; record it for the re-pin below.
-			flushedDirs = append(flushedDirs, flushedDirEntry{fname: string(fname), e: e})
-		}
 		select {
 		case need := <-e.lready:
 			if !need {
@@ -2151,6 +2146,7 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []path
 					}
 				}
 				err := e.err
+				generatedDir := e.isDirectory() && len(e.cmdhash) > 0
 				e.mu.Unlock()
 				if errors.Is(err, fs.ErrNotExist) || errors.Is(err, errNotRegular) {
 					clog.Warningf(ctx, "flush %s local-ready: %v", fname, err)
@@ -2158,6 +2154,14 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []path
 				}
 				if err != nil {
 					return fmt.Errorf("flush %s local-ready: %w", fname, err)
+				}
+				if generatedDir {
+					// Members flushed below may still be written into this
+					// local-ready generated directory, re-bumping its on-disk
+					// mtime; record it for the re-pin after eg.Wait. A source
+					// directory (no cmdhash) is left alone: re-pinning it
+					// would hide a user's mid-build change from updateDir.
+					flushedDirs = append(flushedDirs, flushedDirEntry{fname: string(fname), e: e})
 				}
 				continue
 			}
@@ -2183,6 +2187,9 @@ func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []path
 			if err != nil {
 				return fmt.Errorf("flush dir %s: %w", fname, err)
 			}
+			// flushDir pinned this directory's mtime, but writing members into
+			// it afterward re-bumps it on disk; record it for the re-pin below.
+			flushedDirs = append(flushedDirs, flushedDirEntry{fname: string(fname), e: e})
 			continue
 		}
 		eg.Go(func() (err error) {

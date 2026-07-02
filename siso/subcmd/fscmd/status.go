@@ -15,6 +15,7 @@ import (
 
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
+	pb "go.chromium.org/build/siso/hashfs/proto"
 )
 
 func (*statusCommand) Name() string {
@@ -59,15 +60,6 @@ func (c *statusCommand) run(ctx context.Context) error {
 		return fmt.Errorf("failed to init dir %s: %w", c.outDir, err)
 	}
 
-	hfs, err := hashfs.New(ctx, hashfs.Option{
-		KeepTainted:    true,
-		SetStateLogger: os.Stdout,
-	})
-	if err != nil {
-		return fmt.Errorf("hashfs.New: %w", err)
-	}
-	defer hfs.Close(ctx)
-
 	started := time.Now()
 	st, err := hashfs.Load(ctx, hashfs.Option{
 		StateFile: c.stateFile,
@@ -77,13 +69,38 @@ func (c *statusCommand) run(ctx context.Context) error {
 	}
 	fmt.Printf("load fs state %s\n", time.Since(started))
 
-	err = hfs.SetState(ctx, st)
+	hfs, err := newHashFSForState(ctx, st, hashfs.Option{
+		KeepTainted:    true,
+		SetStateLogger: os.Stdout,
+	})
 	if err != nil {
-		return fmt.Errorf("set state: %w", err)
+		return fmt.Errorf("hashfs state: %w", err)
 	}
+	defer hfs.Close(ctx)
+
 	err = hfs.WaitReady(ctx)
 	if err != nil {
 		return fmt.Errorf("wait ready: %w", err)
 	}
 	return nil
+}
+
+// newHashFSForState builds a HashFS holding st, interpreted under the digest
+// function st was recorded with (overriding opt's DigestFunction), so a
+// non-sha256 build's state is not discarded as mismatched.
+func newHashFSForState(ctx context.Context, st *pb.State, opt hashfs.Option) (*hashfs.HashFS, error) {
+	fn, err := hashfs.StateDigestFunction(st)
+	if err != nil {
+		return nil, err
+	}
+	opt.DigestFunction = fn
+	hfs, err := hashfs.New(ctx, opt)
+	if err != nil {
+		return nil, err
+	}
+	if err := hfs.SetState(ctx, st); err != nil {
+		hfs.Close(ctx)
+		return nil, err
+	}
+	return hfs, nil
 }

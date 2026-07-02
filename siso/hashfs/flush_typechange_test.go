@@ -228,3 +228,91 @@ func TestFlush_StaleSymlinkSizeMtimeCoincidence(t *testing.T) {
 	}
 }
 
+// TestFlush_StaleFileAtParentDir covers a member flushed alone whose ancestor
+// directory has become a stale regular file on disk after the entry was
+// recorded (the parent's producing step is not re-run, so nothing else heals
+// the path): the member's flush must replace the stale ancestor instead of
+// failing MkdirAll with ENOTDIR. The recorded entry below the path proves
+// every ancestor must be a directory.
+func TestFlush_StaleFileAtParentDir(t *testing.T) {
+	mtime := time.Unix(1000000000, 0)
+	cmdhash := []byte("cmd")
+	action := digest.Digest{Hash: "actionhash", SizeBytes: 10}
+
+	for _, member := range []string{"file", "dir"} {
+		t.Run(member, func(t *testing.T) {
+			ctx := t.Context()
+			root := t.TempDir()
+			root, err := filepath.EvalSymlinks(root)
+			if err != nil {
+				t.Fatal(err)
+			}
+
+			hfs, err := New(ctx, Option{})
+			if err != nil {
+				t.Fatal(err)
+			}
+			t.Cleanup(func() {
+				if err := hfs.Close(ctx); err != nil {
+					t.Errorf("hfs.Close=%v", err)
+				}
+			})
+
+			const name = "gen/sub/out"
+			switch member {
+			case "file":
+				if err := hfs.WriteFile(ctx, root, name, []byte("data"), false, mtime, cmdhash, nil); err != nil {
+					t.Fatalf("writefile: %v", err)
+				}
+			case "dir":
+				if err := hfs.Update(ctx, root, []UpdateEntry{{
+					Name:    name,
+					Entry:   &merkletree.Entry{Name: name},
+					Mode:    0o755 | fs.ModeDir,
+					ModTime: mtime,
+					CmdHash: cmdhash,
+					Action:  action,
+				}}); err != nil {
+					t.Fatalf("update dir: %v", err)
+				}
+			}
+
+			// After recording, the on-disk parent is replaced by a stale
+			// regular file (e.g. mangled out dir, or a leftover from a
+			// previous build whose producing step is skipped this build).
+			if err := os.WriteFile(filepath.Join(root, "gen"), []byte("stale"), 0644); err != nil {
+				t.Fatal(err)
+			}
+
+			if err := hfs.Flush(ctx, root, []path.Path{name}); err != nil {
+				t.Fatalf("Flush(%s under stale-file ancestor)=%v; want nil", member, err)
+			}
+			fi, err := os.Lstat(filepath.Join(root, "gen"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			if !fi.IsDir() {
+				t.Fatalf("gen mode=%v; want directory (stale file ancestor replaced)", fi.Mode())
+			}
+			p := filepath.Join(root, name)
+			switch member {
+			case "file":
+				got, err := os.ReadFile(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if got, want := string(got), "data"; got != want {
+					t.Errorf("on-disk content=%q; want %q", got, want)
+				}
+			case "dir":
+				fi, err := os.Lstat(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if !fi.IsDir() {
+					t.Errorf("on-disk mode=%v; want directory", fi.Mode())
+				}
+			}
+		})
+	}
+}

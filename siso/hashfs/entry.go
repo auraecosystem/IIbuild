@@ -427,6 +427,47 @@ func removeStaleForFlush(ctx context.Context, fname, desc string, osfs *osfs.OSF
 	return nil
 }
 
+// mkdirAllForFlush ensures dir exists for an output being flushed below it,
+// healing a stale non-directory ancestor: the recorded entry proves every
+// component must be a directory, so anything else on the path is a leftover
+// from a previous build. A symlink that resolves to a directory is a valid
+// component and is kept.
+func mkdirAllForFlush(ctx context.Context, dir string, osfs *osfs.OSFS) error {
+	err := osfs.MkdirAll(ctx, dir, 0755)
+	if err == nil {
+		return nil
+	}
+	// Walk up to the first existing component. At most one non-directory can
+	// exist on the path (nothing can exist below it), so one heal suffices.
+	for p := dir; ; {
+		fi, lerr := osfs.Lstat(ctx, p)
+		if lerr != nil {
+			// Doesn't exist, or unreachable below a non-directory ancestor
+			// (ENOTDIR); keep walking up.
+			parent := filepath.Dir(p)
+			if parent == p {
+				return err
+			}
+			p = parent
+			continue
+		}
+		if fi.IsDir() {
+			// MkdirAll failed for some other reason.
+			return err
+		}
+		if fi.Mode()&fs.ModeSymlink != 0 {
+			if sfi, serr := os.Stat(p); serr == nil && sfi.IsDir() {
+				// Symlink to a directory; not what made MkdirAll fail.
+				return err
+			}
+		}
+		if rerr := removeStaleForFlush(ctx, p, "a non-directory ancestor", osfs); rerr != nil {
+			return rerr
+		}
+		return osfs.MkdirAll(ctx, dir, 0755)
+	}
+}
+
 // flushDir ensures a directory exists on disk with the correct mtime.
 func (e *entry) flushDir(ctx context.Context, fname string, osfs *osfs.OSFS) error {
 	mtime := e.getMtime()
@@ -444,7 +485,7 @@ func (e *entry) flushDir(ctx context.Context, fname string, osfs *osfs.OSFS) err
 			return rerr
 		}
 	}
-	err = osfs.MkdirAll(ctx, fname, 0755)
+	err = mkdirAllForFlush(ctx, fname, osfs)
 	if err != nil {
 		clog.Infof(ctx, "flush dir %s: %v", fname, err)
 	} else {
@@ -520,7 +561,7 @@ func (e *entry) flushRegularFile(ctx context.Context, fname string, osfs *osfs.O
 		}
 	}
 
-	err = osfs.MkdirAll(ctx, filepath.Dir(fname), 0755)
+	err = mkdirAllForFlush(ctx, filepath.Dir(fname), osfs)
 	if err != nil {
 		clog.Warningf(ctx, "flush %s: mkdir: %v", fname, err)
 		return fmt.Errorf("failed to create directory for %s: %w", fname, err)

@@ -41,6 +41,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "92a677fc_bc8b66eb",
+        "filename": "siso/execute/localexec/spawn_client.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 46,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T11:13:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "725fed13_65fe46f6",
+      "range": {
+        "startLine": 46,
+        "startChar": 65,
+        "endLine": 46,
+        "endChar": 75
+      },
+      "revId": "aec5a262668b0a8a650b0bff405d3cae2a04c306",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8f7382f1_5d4f7253",
@@ -64,6 +88,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e0a274bd_e6144d12",
+        "filename": "siso/subcmd/ninja/config.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T11:13:38Z",
+      "side": 1,
+      "message": "it is normal command name. if no \u0027/\u0027, it searches PATH.\nabsolute path is ok. relative to -C as it launches after chdir to -C.",
+      "parentUuid": "8f7382f1_5d4f7253",
+      "range": {
+        "startLine": 217,
+        "startChar": 56,
+        "endLine": 217,
+        "endChar": 64
+      },
+      "revId": "aec5a262668b0a8a650b0bff405d3cae2a04c306",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b38f8525_f13bd550",
@@ -77,6 +125,30 @@
       "writtenOn": "2026-07-02T09:24:32Z",
       "side": 1,
       "message": "Update here too? https://source.chromium.org/chromium/build/+/main:siso/subcmd/spawnhelper/run_unix.go;l\u003d25;drc\u003d68d316e50bbe5d1e73cfab482cdbc34f9baff189",
+      "range": {
+        "startLine": 39,
+        "startChar": 22,
+        "endLine": 39,
+        "endChar": 29
+      },
+      "revId": "aec5a262668b0a8a650b0bff405d3cae2a04c306",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ea210b22_4cb8b3de",
+        "filename": "siso/subcmd/spawnhelper/cmd.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T11:13:38Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b38f8525_f13bd550",
       "range": {
         "startLine": 39,
         "startChar": 22,

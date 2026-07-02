@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffcbef2c_71de29a1",
+        "filename": "siso/hashfs/flush_dirrace_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-02T23:50:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f0662dd1_83f89d33",
+      "revId": "5384d52e0d8506a5659cfb455387959f00c3590f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "49cc970e_3b649835",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-07-02T03:44:46Z",
       "side": 1,
       "message": "use t.Context() of subtset",
+      "revId": "5384d52e0d8506a5659cfb455387959f00c3590f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d3427a65_525a2368",
+        "filename": "siso/hashfs/flush_typechange_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-02T23:50:40Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "49cc970e_3b649835",
       "revId": "5384d52e0d8506a5659cfb455387959f00c3590f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

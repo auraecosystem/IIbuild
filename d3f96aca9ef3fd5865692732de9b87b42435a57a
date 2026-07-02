@@ -22,6 +22,30 @@
       },
       "revId": "d3f96aca9ef3fd5865692732de9b87b42435a57a",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "af8ed8a0_d3481c7a",
+        "filename": "siso/hashfs/flush_typechange_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 144,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-02T23:50:40Z",
+      "side": 1,
+      "message": "You\u0027re right - I went through a couple of iterations with this test and that version didn\u0027t really make sense. I now changed it to also test \"stale dir -\u003e new dir\", in which case `hfs.Flush` MUST NOT delete the directory and instead keep the existing one - this case is handled by different code in hashfs.\n\nIt is driving me crazy, but it is what it is... at least with the continuously expanding test coverage, we should be able to safely refactor this logic in follow-ups.",
+      "parentUuid": "330ceec0_51bcecbd",
+      "range": {
+        "startLine": 141,
+        "startChar": 0,
+        "endLine": 144,
+        "endChar": 6
+      },
+      "revId": "d3f96aca9ef3fd5865692732de9b87b42435a57a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -11,6 +11,7 @@ import (
 
 	"google.golang.org/grpc"
 
+	"go.chromium.org/build/hashigo/digest"
 	repb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
 	semverpb "go.chromium.org/build/remote-apis/build/bazel/semver"
 
@@ -44,9 +45,7 @@ func (s *Service) GetCapabilities(ctx context.Context, request *repb.GetCapabili
 	// Return the capabilities.
 	return &repb.ServerCapabilities{
 		CacheCapabilities: &repb.CacheCapabilities{
-			DigestFunctions: []repb.DigestFunction_Value{
-				repb.DigestFunction_SHA256,
-			},
+			DigestFunctions: digest.SupportedFunctions(),
 			ActionCacheUpdateCapabilities: &repb.ActionCacheUpdateCapabilities{
 				UpdateEnabled: true,
 			},
@@ -66,11 +65,9 @@ func (s *Service) GetCapabilities(ctx context.Context, request *repb.GetCapabili
 			},
 		},
 		ExecutionCapabilities: &repb.ExecutionCapabilities{
-			DigestFunction: repb.DigestFunction_SHA256,
-			DigestFunctions: []repb.DigestFunction_Value{
-				repb.DigestFunction_SHA256,
-			},
-			ExecEnabled: true,
+			DigestFunction:  repb.DigestFunction_SHA256,
+			DigestFunctions: digest.SupportedFunctions(),
+			ExecEnabled:     true,
 			ExecutionPriorityCapabilities: &repb.PriorityCapabilities{
 				Priorities: []*repb.PriorityCapabilities_PriorityRange{
 					{

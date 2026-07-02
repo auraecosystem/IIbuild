@@ -14,8 +14,9 @@ import (
 
 	"golang.org/x/sync/singleflight"
 
+	"go.chromium.org/build/hashigo/digest"
+
 	"go.chromium.org/build/kajiya/blobstore"
-	"go.chromium.org/build/kajiya/digest"
 	"go.chromium.org/build/kajiya/execution/model"
 )
 
@@ -62,7 +63,7 @@ func (t *TreeRepository) Path(dirDigest digest.Digest) string {
 
 // EnsureDirectory ensures that the *repb.Directory for a given digest.Digest, is present in the
 // tree repository, including all its subdirectories, materializing them first if necessary.
-func (t *TreeRepository) EnsureDirectory(dirTrie *model.DirectoryTrie) (err error) {
+func (t *TreeRepository) EnsureDirectory(fn digest.Function, dirTrie *model.DirectoryTrie) (err error) {
 	dirTrie.Root().Walk(func(k []byte, kd *model.KajiyaDirectory) bool {
 		// Check if we already have the directory materialized on disk.
 		// If yes, we trust its contents and reuse it, instead of materializing it again.
@@ -87,7 +88,7 @@ func (t *TreeRepository) EnsureDirectory(dirTrie *model.DirectoryTrie) (err erro
 			}
 
 			// Materialize the directory itself.
-			if err = MaterializeDirectory(t.cas, tmpPath, kd, false); err != nil {
+			if err = MaterializeDirectory(t.cas, fn, tmpPath, kd, false); err != nil {
 				return nil, fmt.Errorf("failed to materialize directory: %w", err)
 			}
 

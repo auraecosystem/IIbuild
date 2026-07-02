@@ -15,6 +15,7 @@ import (
 	"google.golang.org/grpc/test/bufconn"
 	"google.golang.org/protobuf/testing/protocmp"
 
+	"go.chromium.org/build/hashigo/digest"
 	repb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
 	semverpb "go.chromium.org/build/remote-apis/build/bazel/semver"
 
@@ -97,7 +98,7 @@ func TestGetCapabilities(t *testing.T) {
 		LowApiVersion:  &semverpb.SemVer{Major: 2, Minor: 0},
 		HighApiVersion: &semverpb.SemVer{Major: 2, Minor: 0},
 		CacheCapabilities: &repb.CacheCapabilities{
-			DigestFunctions: []repb.DigestFunction_Value{repb.DigestFunction_SHA256},
+			DigestFunctions: digest.SupportedFunctions(),
 			ActionCacheUpdateCapabilities: &repb.ActionCacheUpdateCapabilities{
 				UpdateEnabled: true,
 			},
@@ -124,7 +125,7 @@ func TestGetCapabilities(t *testing.T) {
 					},
 				},
 			},
-			DigestFunctions: []repb.DigestFunction_Value{repb.DigestFunction_SHA256},
+			DigestFunctions: digest.SupportedFunctions(),
 		},
 	}
 

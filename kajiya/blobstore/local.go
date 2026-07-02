@@ -20,8 +20,9 @@ import (
 	"golang.org/x/sync/errgroup"
 	"golang.org/x/sync/singleflight"
 
+	"go.chromium.org/build/hashigo/digest"
+
 	"go.chromium.org/build/kajiya/atomicio"
-	"go.chromium.org/build/kajiya/digest"
 )
 
 // ContentAddressableStorage is a simple CAS implementation that stores files on the local disk.
@@ -62,9 +63,22 @@ func NewWithOpts(ctx context.Context, dataDir string, opts Options) (*ContentAdd
 		return nil, err
 	}
 
-	// Ensure that our data directory has the correct layout.
-	if _, err := EnsureLayout(dataDir, opts.Sharded); err != nil {
-		return nil, fmt.Errorf("ensuring CAS directory layout: %w", err)
+	// Ensure that each digest function's root (<function>/ under the data dir)
+	// has the correct layout.
+	for _, fn := range digest.Functions() {
+		root := filepath.Join(dataDir, fn.String())
+		if err := os.Mkdir(root, 0755); err != nil && !errors.Is(err, fs.ErrExist) {
+			return nil, err
+		}
+		if fn == digest.SHA256 {
+			// Older layouts stored SHA-256 blobs at the data dir root.
+			if _, err := MigrateLegacySHA256(dataDir, root, fn.HexLen()); err != nil {
+				return nil, fmt.Errorf("migrating legacy sha256 CAS blobs: %w", err)
+			}
+		}
+		if _, err := EnsureLayout(root, opts.Sharded, fn.HexLen()); err != nil {
+			return nil, fmt.Errorf("ensuring CAS directory layout for %s: %w", fn, err)
+		}
 	}
 
 	// Wipe any leftover upload temp files from a previous run that may have crashed mid-upload.
@@ -82,16 +96,19 @@ func NewWithOpts(ctx context.Context, dataDir string, opts Options) (*ContentAdd
 		sharded: opts.Sharded,
 	}
 
-	// Ensure that we have the "empty blob" present in the CAS.
-	// Clients will usually not upload it, but just assume that it's always available.
-	// A faster way would be to special case the empty digest in the CAS implementation,
-	// but this is simpler and more robust.
-	d, err := cas.Put(nil)
-	if err != nil {
-		return nil, err
-	}
-	if d != digest.Empty {
-		return nil, fmt.Errorf("empty blob did not have expected hash: got %s, wanted %s", d, digest.Empty)
+	// Ensure that we have the "empty blob" present in the CAS for every digest
+	// function. Clients will usually not upload it, but just assume that it's
+	// always available. A faster way would be to special case the empty digest
+	// in the CAS implementation, but this is simpler and more robust.
+	for _, fn := range digest.Functions() {
+		want := fn.Empty()
+		d, err := cas.Put(fn, nil)
+		if err != nil {
+			return nil, err
+		}
+		if d != want {
+			return nil, fmt.Errorf("empty blob did not have expected hash: got %s, wanted %s", d, want)
+		}
 	}
 
 	if !opts.SkipValidation {
@@ -113,34 +130,50 @@ func NewWithOpts(ctx context.Context, dataDir string, opts Options) (*ContentAdd
 	return cas, nil
 }
 
-// isValidSubdir returns true if the given subdirectory name is valid inside the CAS data directory.
-// The provided path must be relative to the data directory.
-func (c *ContentAddressableStorage) isValidSubdir(s string) bool {
-	if s == "." || s == "tmp" {
-		return true
-	}
-	return c.sharded && len(s) == 2 && digest.IsHex(s[0]) && digest.IsHex(s[1])
-}
-
-// validate checks that all files in the CAS are valid and returns the number of found blobs.
+// validate checks that all files in the CAS are valid and returns the number of
+// found blobs and their total size. Each digest function's blobs live under
+// their own <function>/ root.
 func (c *ContentAddressableStorage) validate(ctx context.Context) (count int, size int64, err error) {
 	g, ctx := errgroup.WithContext(ctx)
 	g.SetLimit(runtime.GOMAXPROCS(0))
 
-	// Walk through all files in our data directory and verify that they have the
-	// correct hash and size.
-	err = filepath.WalkDir(c.dataDir, func(path string, d fs.DirEntry, err error) error {
+	for _, fn := range digest.Functions() {
+		root := filepath.Join(c.dataDir, fn.String())
+		n, s, verr := c.validateRoot(ctx, g, root, fn)
+		count += n
+		size += s
+		if verr != nil {
+			return count, size, verr
+		}
+	}
+
+	// Wait for all goroutines to complete
+	if err = g.Wait(); err != nil {
+		return count, size, err
+	}
+	return count, size, nil
+}
+
+// validateRoot walks one digest function's root directory, verifying file names
+// and scheduling digest re-checks on g.
+func (c *ContentAddressableStorage) validateRoot(ctx context.Context, g *errgroup.Group, root string, fn digest.Function) (count int, size int64, err error) {
+	hexLen := fn.HexLen()
+
+	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
 
 		// Verify that there are no unexpected directories.
 		if d.IsDir() {
-			relPath, err := filepath.Rel(c.dataDir, path)
+			relPath, err := filepath.Rel(root, path)
 			if err != nil {
 				return err
 			}
-			if c.isValidSubdir(relPath) {
+			if relPath == "." {
+				return nil
+			}
+			if c.sharded && looksLikeShardDir(relPath) {
 				return nil
 			}
 			return fmt.Errorf("unexpected subdirectory %s", path)
@@ -154,7 +187,7 @@ func (c *ContentAddressableStorage) validate(ctx context.Context) (count int, si
 		}
 
 		// Extract the expected digest from the filename.
-		if len(d.Name()) != 64 {
+		if len(d.Name()) != hexLen {
 			if strings.HasPrefix(d.Name(), "tmp_") {
 				// These might be leftover from a previous crash and are safe to delete.
 				slog.Warn("deleting leftover temporary file", "path", path)
@@ -179,7 +212,7 @@ func (c *ContentAddressableStorage) validate(ctx context.Context) (count int, si
 		// Validate file digests in parallel.
 		g.Go(func() error {
 			// Read the file and verify its digest.
-			actualDigest, err := digest.FromFile(path)
+			actualDigest, err := fn.FromFile(path)
 			if err != nil {
 				return fmt.Errorf("failed to read file %s: %w", path, err)
 			}
@@ -192,48 +225,48 @@ func (c *ContentAddressableStorage) validate(ctx context.Context) (count int, si
 
 		return nil
 	})
-	if err != nil {
-		return count, size, err
-	}
-
-	// Wait for all goroutines to complete
-	if err = g.Wait(); err != nil {
-		return count, size, err
-	}
-	return count, size, nil
+	return count, size, err
 }
 
-// Path returns the path to the file with digest d in the CAS.
-func (c *ContentAddressableStorage) Path(d digest.Digest) string {
+// Path returns the path to the file with digest d in the CAS. Each digest
+// function's blobs live under their own <function>/ root.
+func (c *ContentAddressableStorage) Path(fn digest.Function, d digest.Digest) string {
+	dir := filepath.Join(c.dataDir, fn.String())
 	if c.sharded {
-		return filepath.Join(c.dataDir, d.Hash[:2], d.Hash)
+		return filepath.Join(dir, d.Hash[:2], d.Hash)
 	}
-	return filepath.Join(c.dataDir, d.Hash)
+	return filepath.Join(dir, d.Hash)
+}
+
+// putKey is the singleflight key for a blob, namespaced by digest function so
+// that same-length hashes from different functions do not collide.
+func putKey(fn digest.Function, d digest.Digest) string {
+	return fn.Value().String() + "/" + d.Hash
 }
 
 // Stat returns os.FileInfo for the requested digest if it exists.
-func (c *ContentAddressableStorage) Stat(d digest.Digest) (os.FileInfo, error) {
-	p := c.Path(d)
+func (c *ContentAddressableStorage) Stat(fn digest.Function, d digest.Digest) (os.FileInfo, error) {
+	p := c.Path(fn, d)
 
 	fi, err := os.Lstat(p)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			return nil, &MissingBlobsError{Blobs: []digest.Digest{d}}
+			return nil, &MissingBlobsError{Fn: fn, Blobs: []digest.Digest{d}}
 		}
 		return nil, err
 	}
 
-	if fi.Size() != d.Size {
+	if fi.Size() != d.SizeBytes {
 		slog.Error("actual file size does not match digest", "size", fi.Size(), "digest", d)
-		return nil, &MissingBlobsError{Blobs: []digest.Digest{d}}
+		return nil, &MissingBlobsError{Fn: fn, Blobs: []digest.Digest{d}}
 	}
 
 	return fi, nil
 }
 
 // Has returns true if the requested digest exists in the CAS.
-func (c *ContentAddressableStorage) Has(d digest.Digest) bool {
-	if _, err := c.Stat(d); err != nil {
+func (c *ContentAddressableStorage) Has(fn digest.Function, d digest.Digest) bool {
+	if _, err := c.Stat(fn, d); err != nil {
 		var mbe *MissingBlobsError
 		if !errors.As(err, &mbe) {
 			// That's unexpected, let's log it.
@@ -248,19 +281,19 @@ func (c *ContentAddressableStorage) Has(d digest.Digest) bool {
 // The returned ReadCloser is limited to the given offset and limit.
 // The offset must be non-negative and no larger than the file size.
 // A limit of 0 means no limit, and a limit that's larger than the file size is truncated to the file size.
-func (c *ContentAddressableStorage) Open(d digest.Digest, offset int64, limit int64) (io.ReadCloser, error) {
-	p := c.Path(d)
+func (c *ContentAddressableStorage) Open(fn digest.Function, d digest.Digest, offset int64, limit int64) (io.ReadCloser, error) {
+	p := c.Path(fn, d)
 
 	f, err := os.Open(p)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			return nil, &MissingBlobsError{Blobs: []digest.Digest{d}}
+			return nil, &MissingBlobsError{Fn: fn, Blobs: []digest.Digest{d}}
 		}
 		return nil, err
 	}
 
 	// Ensure that the offset and limit are not negative and not larger than the file size.
-	if offset < 0 || offset > d.Size || limit < 0 || limit > d.Size-offset {
+	if offset < 0 || offset > d.SizeBytes || limit < 0 || limit > d.SizeBytes-offset {
 		_ = f.Close()
 		return nil, fs.ErrInvalid
 	}
@@ -282,9 +315,9 @@ func (c *ContentAddressableStorage) Open(d digest.Digest, offset int64, limit in
 }
 
 // Get reads a file for the given digest from disk and returns its contents.
-func (c *ContentAddressableStorage) Get(d digest.Digest) ([]byte, error) {
+func (c *ContentAddressableStorage) Get(fn digest.Function, d digest.Digest) ([]byte, error) {
 	// Just call Open and read the whole file.
-	f, err := c.Open(d, 0, 0)
+	f, err := c.Open(fn, d, 0, 0)
 	if err != nil {
 		return nil, err
 	}
@@ -295,17 +328,18 @@ func (c *ContentAddressableStorage) Get(d digest.Digest) ([]byte, error) {
 	return io.ReadAll(f)
 }
 
-// Put stores the given data in the CAS and returns its digest.
-func (c *ContentAddressableStorage) Put(data []byte) (digest.Digest, error) {
-	d := digest.FromBlob(data)
-	_, err, _ := c.putSyncer.Do(d.Hash, func() (any, error) {
+// Put stores the given data in the CAS using digest function fn and returns its
+// digest.
+func (c *ContentAddressableStorage) Put(fn digest.Function, data []byte) (digest.Digest, error) {
+	d := fn.FromBytes(data)
+	_, err, _ := c.putSyncer.Do(putKey(fn, d), func() (any, error) {
 		// If the file is already in the CAS, we're done.
-		if c.Has(d) {
+		if c.Has(fn, d) {
 			return nil, nil
 		}
 
 		// Add the file to the CAS.
-		if err := atomicio.WriteFile(c.Path(d), data); err != nil {
+		if err := atomicio.WriteFile(c.Path(fn, d), data); err != nil {
 			return nil, err
 		}
 		return nil, nil
@@ -315,10 +349,10 @@ func (c *ContentAddressableStorage) Put(data []byte) (digest.Digest, error) {
 
 // Adopt moves a file from the given path into the CAS.
 // The digest is assumed to have been validated by the caller.
-func (c *ContentAddressableStorage) Adopt(d digest.Digest, srcPath string) error {
-	_, err, _ := c.putSyncer.Do(d.Hash, func() (any, error) {
+func (c *ContentAddressableStorage) Adopt(fn digest.Function, d digest.Digest, srcPath string) error {
+	_, err, _ := c.putSyncer.Do(putKey(fn, d), func() (any, error) {
 		// If the file is already in the CAS, we're done.
-		if c.Has(d) {
+		if c.Has(fn, d) {
 			if err := os.Remove(srcPath); err != nil {
 				return nil, err
 			}
@@ -326,7 +360,7 @@ func (c *ContentAddressableStorage) Adopt(d digest.Digest, srcPath string) error
 		}
 
 		// Move the file into the CAS.
-		if err := os.Rename(srcPath, c.Path(d)); err != nil {
+		if err := os.Rename(srcPath, c.Path(fn, d)); err != nil {
 			return nil, err
 		}
 		return nil, nil
@@ -337,10 +371,10 @@ func (c *ContentAddressableStorage) Adopt(d digest.Digest, srcPath string) error
 // LinkTo creates a link `path` pointing to the file with digest `d` in the CAS.
 // If the operating system supports cloning files via copy-on-write semantics,
 // the file is cloned instead of hard linked.
-func (c *ContentAddressableStorage) LinkTo(d digest.Digest, path string) error {
-	if err := FastCopy(c.Path(d), path); err != nil {
+func (c *ContentAddressableStorage) LinkTo(fn digest.Function, d digest.Digest, path string) error {
+	if err := FastCopy(c.Path(fn, d), path); err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
-			return &MissingBlobsError{Blobs: []digest.Digest{d}}
+			return &MissingBlobsError{Fn: fn, Blobs: []digest.Digest{d}}
 		}
 		return err
 	}
@@ -348,8 +382,8 @@ func (c *ContentAddressableStorage) LinkTo(d digest.Digest, path string) error {
 }
 
 // Delete removes a file with digest d from the CAS.
-func (c *ContentAddressableStorage) Delete(d digest.Digest) error {
-	p := c.Path(d)
+func (c *ContentAddressableStorage) Delete(fn digest.Function, d digest.Digest) error {
+	p := c.Path(fn, d)
 	err := os.Remove(p)
 	if err != nil && !errors.Is(err, fs.ErrNotExist) {
 		return err

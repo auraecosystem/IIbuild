@@ -16,10 +16,10 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"go.chromium.org/build/hashigo/digest"
 	repb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
 
 	"go.chromium.org/build/kajiya/blobstore"
-	"go.chromium.org/build/kajiya/digest"
 )
 
 // Service implements the REAPI ActionCache service.
@@ -65,17 +65,20 @@ func (s *Service) GetActionResult(ctx context.Context, request *repb.GetActionRe
 		}
 	}()
 
-	// If the client explicitly specifies a DigestFunction, ensure that it's SHA256.
-	if request.DigestFunction != repb.DigestFunction_UNKNOWN && request.DigestFunction != repb.DigestFunction_SHA256 {
+	if !digest.Supported(request.DigestFunction) {
 		return nil, status.Errorf(codes.InvalidArgument, "hash function %q is not supported", request.DigestFunction.String())
 	}
 
-	actionDigest, err := digest.NewFromProto(request.ActionDigest)
+	fn, err := digest.FunctionFor(request.DigestFunction, request.ActionDigest.GetHash())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+	actionDigest, err := fn.FromProto(request.ActionDigest)
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
-	actionResult, err := s.ac.Get(actionDigest)
+	actionResult, err := s.ac.Get(fn, actionDigest)
 	if err != nil {
 		if errors.Is(err, fs.ErrNotExist) {
 			return nil, status.Errorf(codes.NotFound, "action digest %s not found in cache", actionDigest)
@@ -96,8 +99,7 @@ func (s *Service) UpdateActionResult(ctx context.Context, request *repb.UpdateAc
 		}
 	}()
 
-	// If the client explicitly specifies a DigestFunction, ensure that it's SHA256.
-	if request.DigestFunction != repb.DigestFunction_UNKNOWN && request.DigestFunction != repb.DigestFunction_SHA256 {
+	if !digest.Supported(request.DigestFunction) {
 		return nil, status.Errorf(codes.InvalidArgument, "hash function %q is not supported", request.DigestFunction.String())
 	}
 
@@ -110,34 +112,38 @@ func (s *Service) UpdateActionResult(ctx context.Context, request *repb.UpdateAc
 	}
 
 	// Check that the action digest is valid.
-	actionDigest, err := digest.NewFromProto(request.ActionDigest)
+	fn, err := digest.FunctionFor(request.DigestFunction, request.ActionDigest.GetHash())
+	if err != nil {
+		return nil, status.Error(codes.InvalidArgument, err.Error())
+	}
+	actionDigest, err := fn.FromProto(request.ActionDigest)
 	if err != nil {
 		return nil, status.Error(codes.InvalidArgument, err.Error())
 	}
 
 	// Check that the action is present in our CAS.
-	if !s.cas.Has(actionDigest) {
+	if !s.cas.Has(fn, actionDigest) {
 		return nil, status.Errorf(codes.NotFound, "action digest %s not found in CAS", actionDigest)
 	}
 
 	// If the action result contains a stdout digest, check that it is present in our CAS.
 	if request.ActionResult.StdoutDigest != nil {
-		stdoutDigest, err := digest.NewFromProto(request.ActionResult.StdoutDigest)
+		stdoutDigest, err := fn.FromProto(request.ActionResult.StdoutDigest)
 		if err != nil {
 			return nil, status.Error(codes.InvalidArgument, err.Error())
 		}
-		if !s.cas.Has(stdoutDigest) {
+		if !s.cas.Has(fn, stdoutDigest) {
 			return nil, status.Errorf(codes.NotFound, "stdout digest %s not found in CAS", stdoutDigest)
 		}
 	}
 
 	// Same for stderr.
 	if request.ActionResult.StderrDigest != nil {
-		stderrDigest, err := digest.NewFromProto(request.ActionResult.StderrDigest)
+		stderrDigest, err := fn.FromProto(request.ActionResult.StderrDigest)
 		if err != nil {
 			return nil, status.Error(codes.InvalidArgument, err.Error())
 		}
-		if !s.cas.Has(stderrDigest) {
+		if !s.cas.Has(fn, stderrDigest) {
 			return nil, status.Errorf(codes.NotFound, "stderr digest %s not found in CAS", stderrDigest)
 		}
 	}
@@ -145,7 +151,7 @@ func (s *Service) UpdateActionResult(ctx context.Context, request *repb.UpdateAc
 	// TODO: Check that all the output files are present in our CAS.
 
 	// Store the action result.
-	if err := s.ac.Put(actionDigest, request.ActionResult); err != nil {
+	if err := s.ac.Put(fn, actionDigest, request.ActionResult); err != nil {
 		return nil, status.Error(codes.Internal, err.Error())
 	}
 

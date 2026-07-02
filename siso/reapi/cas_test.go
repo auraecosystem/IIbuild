@@ -18,9 +18,10 @@ import (
 	"github.com/klauspost/compress/zstd"
 	"google.golang.org/protobuf/proto"
 
+	"go.chromium.org/build/hashigo/digest"
 	rpb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
 
-	"go.chromium.org/build/siso/reapi/digest"
+	"go.chromium.org/build/siso/blob"
 )
 
 // errReader returns err on every Read.
@@ -74,11 +75,11 @@ func TestExpectEOF(t *testing.T) {
 func TestCreateBatchUpdateBlobsRequests(t *testing.T) {
 	ctx := t.Context()
 	rnd := rand.NewChaCha8([32]byte{})
-	ds := digest.NewStore()
-	testdata := func(s string, n int64) digest.Data {
+	ds := blob.NewStore()
+	testdata := func(s string, n int64) blob.Data {
 		buf := make([]byte, n)
 		rnd.Read(buf)
-		return digest.FromBytes(s, buf)
+		return blob.FromBytes(digest.SHA256, s, buf)
 	}
 	ds.Set(testdata("data 0", 512*1024))
 	for i := 1; i < 15; i++ {
@@ -92,7 +93,7 @@ func TestCreateBatchUpdateBlobsRequests(t *testing.T) {
 	numLimit := 10
 	c := &Client{}
 	blobsReqs, missingBlobs := c.blobsToUpload(ctx, ds.List(), ds, sizeLimit)
-	batchReqs := createBatchUpdateBlobsRequests("projects/test/instances/default_instannce", blobsReqs, sizeLimit, numLimit)
+	batchReqs := createBatchUpdateBlobsRequests("projects/test/instances/default_instannce", digest.SHA256, blobsReqs, sizeLimit, numLimit)
 	nBatches := 0
 	for batchReq := range batchReqs {
 		size := int64(proto.Size(batchReq))
@@ -531,11 +532,11 @@ func TestNewDecoder_DoubleCloseDiscardable(t *testing.T) {
 func TestCreateBatchUpdateBlobsRequestsWithCompression(t *testing.T) {
 	ctx := t.Context()
 	rnd := rand.NewChaCha8([32]byte{})
-	ds := digest.NewStore()
-	testdata := func(s string, n int64) digest.Data {
+	ds := blob.NewStore()
+	testdata := func(s string, n int64) blob.Data {
 		buf := make([]byte, n)
 		rnd.Read(buf)
-		return digest.FromBytes(s, buf)
+		return blob.FromBytes(digest.SHA256, s, buf)
 	}
 	ds.Set(testdata("data 0", 1023))
 	ds.Set(testdata("data 1", 1024))
@@ -556,7 +557,7 @@ func TestCreateBatchUpdateBlobsRequestsWithCompression(t *testing.T) {
 	blobsReqsSlice := slices.Collect(blobsReqsTemp)
 	numBlobsReqs := len(blobsReqsSlice)
 	blobsReqs := slices.Values(blobsReqsSlice)
-	batchReqs := createBatchUpdateBlobsRequests("projects/test/instances/default_instannce", blobsReqs, sizeLimit, numLimit)
+	batchReqs := createBatchUpdateBlobsRequests("projects/test/instances/default_instannce", digest.SHA256, blobsReqs, sizeLimit, numLimit)
 	var blobsPerBatch []int
 	numCompressedBlobs := 0
 	for batchReq := range batchReqs {

@@ -27,6 +27,8 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"go.chromium.org/build/hashigo/digest"
+
 	"go.chromium.org/build/siso/auth/cred"
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/ninjabuild"
@@ -490,13 +492,26 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	var ninjaLogWriter io.Writer // ninjaLogWriter is used to pass the ninja log writer from CheckManifest to the main thread's bopts to avoid truncation.
 	octx := ctx
 
+	// Resolve the content digest function once and thread it into every
+	// HashFS (including the temporary ones below); the reapi client resolves
+	// the same flag in reapi.New. Honored only when REAPI is in use (matches
+	// the reapi.New gate below); otherwise sha256 stays the default.
+	digestFn := digest.SHA256
+	if c.reopt.CheckValid() == nil {
+		digestFn, err = reapi.ParseDigestFunction(c.reopt.DigestFunction)
+		if err != nil {
+			return stats, err
+		}
+	}
+	c.fsopt.DigestFunction = digestFn
+
 	// When check manifest is done including regenerating manifest, it's ready to start loading Ninja files. This channel is used to start ninja loading
 	checkManifestDone := make(chan error)
 	go func() {
 		ctx := trace.NewThread(octx, "checkManifest")
 		// use temporary hashfs to check manifest and load manifest
 		// files.
-		tempHashFS, err := hashfs.New(ctx, hashfs.Option{})
+		tempHashFS, err := hashfs.New(ctx, hashfs.Option{DigestFunction: digestFn})
 		if err != nil {
 			checkManifestDone <- err
 			return
@@ -670,7 +685,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 	}
 
 	spin.Start("load siso config")
-	stepConfig, err := ninjabuild.NewStepConfig(ctx, config, buildPath, c.fname, c.stateDir)
+	stepConfig, err := ninjabuild.NewStepConfig(ctx, digestFn, config, buildPath, c.fname, c.stateDir)
 	if err != nil {
 		spin.Stop(err)
 		return stats, err

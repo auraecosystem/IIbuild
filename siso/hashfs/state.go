@@ -30,12 +30,15 @@ import (
 	"golang.org/x/sync/errgroup"
 	"google.golang.org/protobuf/proto"
 
+	"go.chromium.org/build/hashigo/digest"
+	rpb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
+
+	"go.chromium.org/build/siso/blob"
 	"go.chromium.org/build/siso/hashfs/osfs"
 	pb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/mmapfile"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
-	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/resource"
 	"go.chromium.org/build/siso/toolsupport/cartfsutil"
 	"go.chromium.org/build/siso/toolsupport/cogutil"
@@ -59,6 +62,10 @@ type IgnoreFunc func(context.Context, string) bool
 
 // Option is an option for HashFS.
 type Option struct {
+	// DigestFunction is the content digest function. The zero value means
+	// SHA-256.
+	DigestFunction digest.Function
+
 	StateFile       string // filename that HashFS saves its state to
 	CompressLevel   int    // compression level (0 = uncompressed, 1 = fastest, 10 = best)
 	CompressThreads int    // number of threads to use for data compression
@@ -103,7 +110,7 @@ func (o *Option) RegisterFlags(flagSet *flag.FlagSet) {
 
 // DataSource is an interface to get digest source for digest and its name.
 type DataSource interface {
-	Source(context.Context, digest.Digest, string) digest.Source
+	Source(context.Context, digest.Digest, string) blob.Source
 }
 
 const (
@@ -590,7 +597,7 @@ func (ies *initialEntryStates) initStateEntry(ctx context.Context, es *entryStat
 		mode |= 0111
 	}
 	var dir *directory
-	var src digest.Source
+	var src blob.Source
 	entDigest := toDigest(es.ent.Digest)
 	if !entDigest.IsZero() {
 		es.ftype = "file"
@@ -686,7 +693,7 @@ func (ies *initialEntryStates) initFile(ctx context.Context, es *entryState, fi 
 		// don't reconcile for source (non-generated file),
 		// as user may want to trigger build by touch.
 		src := ies.osfs.FileSource(es.ent.Name, fi.Size())
-		data, err := localDigest(ctx, src, es.ent.Name)
+		data, err := localDigest(ctx, ies.osfs.DigestFunction(), src, es.ent.Name)
 		if err == nil && data.Digest() == es.e.d {
 			es.et = entryEqLocal
 			err = ies.osfs.Chtimes(ctx, es.ent.Name, time.Now(), es.e.mtime)
@@ -848,10 +855,31 @@ func (ies *initialEntryStates) info() string {
 		len(ies.missingDigests))
 }
 
+// discardOnFunctionMismatch returns state if its digest function matches fn,
+// otherwise an empty state. The persisted digests
+// are only valid for the function that computed them, so trusting them under a
+// different -reapi_digest_function would yield wrong cache keys or stale no-ops.
+func discardOnFunctionMismatch(ctx context.Context, fn digest.Function, state *pb.State) *pb.State {
+	// An empty state carries no digests, so there is nothing to discard (and
+	// nothing to warn about). This also keeps the guard a true no-op for the
+	// already-emptied state that HashFS.New passes to SetState after its own
+	// pre-journal discard.
+	if len(state.GetEntries()) == 0 {
+		return state
+	}
+	if fn.Matches(rpb.DigestFunction_Value(state.GetDigestFunction())) {
+		return state
+	}
+	clog.Warningf(ctx, "digest function changed (state=%d, current=%d); discarding persisted fs state", state.GetDigestFunction(), int32(fn.Value()))
+	return &pb.State{}
+}
+
 // SetState sets states to the HashFS.
 func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 	defer trace.Begin(ctx, "hashfs.SetState").End()
 	start := time.Now()
+
+	state = discardOnFunctionMismatch(ctx, hfs.opt.DigestFunction, state)
 
 	octx := ctx // preserve original ctx
 	logw := hfs.opt.SetStateLogger
@@ -1281,7 +1309,7 @@ func (hfs *HashFS) State(ctx context.Context) *pb.State {
 					state.MissingDigests = append(state.MissingDigests, name)
 				} else if len(e.cmdhash) > 0 {
 					clog.Warningf(ctx, "need to calculate digest for %s: cmdhash=%v", name, e.cmdhash)
-					err := e.compute(ctx, name)
+					err := e.compute(ctx, hfs.opt.DigestFunction, name)
 					if err != nil {
 						clog.Warningf(ctx, "failed to calculate digest for %s: %v", name, err)
 						state.MissingDigests = append(state.MissingDigests, name)
@@ -1337,6 +1365,7 @@ func (hfs *HashFS) State(ctx context.Context) *pb.State {
 			}
 		}
 	}
+	state.DigestFunction = int32(hfs.opt.DigestFunction.Value())
 	if hfs.opt.FSMonitor != nil {
 		token, err := hfs.opt.FSMonitor.ClockToken(ctx)
 		if err != nil {
@@ -1361,7 +1390,8 @@ func (hfs *HashFS) State(ctx context.Context) *pb.State {
 	return state
 }
 
-func StateMap(s *pb.State) map[string]*pb.Entry {
+func StateMap(fn digest.Function, s *pb.State) map[string]*pb.Entry {
+	s = discardOnFunctionMismatch(context.Background(), fn, s)
 	m := make(map[string]*pb.Entry)
 	for _, e := range s.Entries {
 		m[e.Name] = e
@@ -1369,7 +1399,7 @@ func StateMap(s *pb.State) map[string]*pb.Entry {
 	return m
 }
 
-func loadJournal(ctx context.Context, fname string, state *pb.State) bool {
+func loadJournal(ctx context.Context, fn digest.Function, fname string, state *pb.State) bool {
 	started := time.Now()
 	b, err := os.ReadFile(fname)
 	if err != nil {
@@ -1382,7 +1412,7 @@ func loadJournal(ctx context.Context, fname string, state *pb.State) bool {
 	}
 	var cnt int
 	var broken bool
-	m := StateMap(state)
+	m := StateMap(fn, state)
 	dec := json.NewDecoder(bytes.NewReader(b))
 	for dec.More() {
 		ent := &pb.Entry{}

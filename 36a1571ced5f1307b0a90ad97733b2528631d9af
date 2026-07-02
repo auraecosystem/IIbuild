@@ -1,6 +1,23 @@
 {
   "comments": [
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6a808df3_87b97bd4",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T08:52:50Z",
+      "side": 1,
+      "message": "FYI, I noticed that we have some code in `o11y.go` that also intends to log the number of physical \u0026 logical cores and uses the wrong data from `cpuid.CPU`: https://source.chromium.org/chromium/build/+/main:siso/subcmd/ninja/o11y.go;l\u003d311;drc\u003d567a7dbe1da42cf3e03fb63349a2a584834c1d2c\n\nThat code should probably get the information from our metadata package instead. :)",
+      "revId": "36a1571ced5f1307b0a90ad97733b2528631d9af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "51be3076_84142e9d",

@@ -88,6 +88,10 @@ var missingEntry = func() *entry {
 }()
 
 func (d *directory) lookupEntry(ctx context.Context, fname string) (*entry, *directory, string, bool) {
+	// A directory target is named with a trailing slash ("gen/"); path
+	// components never contain one, so it maps to the same entry as the
+	// bare name.
+	fname = strings.TrimRight(fname, "/")
 	pe := pathElements{
 		origFname: fname,
 	}
@@ -259,6 +263,9 @@ func shouldKeep(ctx context.Context, origFname string, ee, e *entry) (*entry, bo
 }
 
 func (d *directory) storeEntry(ctx context.Context, fname string, e *entry) (*entry, string, error) {
+	// Store a directory target named with a trailing slash ("gen/") under
+	// the bare name, the same key lookupEntry resolves it to.
+	fname = strings.TrimRight(fname, "/")
 	pe := pathElements{
 		origFname: fname,
 		elems:     make([]string, 0, strings.Count(fname, "/")+1),

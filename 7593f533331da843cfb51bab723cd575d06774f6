@@ -16,6 +16,24 @@
       "message": "It seems that the patchset to address the comments weren\u0027t uploaded?",
       "revId": "7593f533331da843cfb51bab723cd575d06774f6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e8111f94_0b5eaef7",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T22:45:18Z",
+      "side": 1,
+      "message": "Sorry, I forgot it while chasing that other CL chain.. :( All done now.",
+      "parentUuid": "f2c292ee_19a8d032",
+      "revId": "7593f533331da843cfb51bab723cd575d06774f6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

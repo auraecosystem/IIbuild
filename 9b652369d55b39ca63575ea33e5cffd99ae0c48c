@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0c561441_ccf0469b",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T22:45:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6b4f811d_c2d19740",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "40105584_d77d6310",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-07-02T04:53:52Z",
       "side": 1,
       "message": "nit: use got want to be consistent with other usages in this file.",
+      "range": {
+        "startLine": 39,
+        "startChar": 4,
+        "endLine": 39,
+        "endChar": 33
+      },
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "17c271a6_3b7584ae",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T22:45:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "40105584_d77d6310",
       "range": {
         "startLine": 39,
         "startChar": 4,
@@ -58,6 +100,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3071e8f6_143e348a",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T22:45:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "f6a72ac7_7e9fb9ba",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6e489ca6_3fa23fdb",
@@ -71,6 +131,24 @@
       "writtenOn": "2026-07-02T03:54:23Z",
       "side": 1,
       "message": "check present dir before hfs.directory.store?",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3b97f474_2de22cf0",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T22:45:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6e489ca6_3fa23fdb",
       "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -92,6 +170,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "46135ec4_ef192ee0",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T22:45:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "426f585a_79359dec",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6a08b978_e4e40df3",
@@ -105,6 +201,24 @@
       "writtenOn": "2026-07-02T03:54:23Z",
       "side": 1,
       "message": "check present file before hfs.directory.store?",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b7950757_f5704079",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T22:45:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6a08b978_e4e40df3",
       "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -126,6 +240,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2624a800_72abcce0",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T22:45:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "44cc7cdc_7e98af32",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "e9034290_64756c71",
@@ -139,6 +271,24 @@
       "writtenOn": "2026-07-02T03:54:23Z",
       "side": 1,
       "message": "check present dir before hfs.directory.store?",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "c0dfb139_2a79185b",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T22:45:18Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e9034290_64756c71",
       "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

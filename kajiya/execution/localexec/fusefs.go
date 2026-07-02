@@ -22,6 +22,8 @@ import (
 	"github.com/hanwen/go-fuse/v2/fs"
 	"github.com/hanwen/go-fuse/v2/fuse"
 
+	"go.chromium.org/build/hashigo/digest"
+
 	"go.chromium.org/build/kajiya/blobstore"
 	"go.chromium.org/build/kajiya/execution/model"
 )
@@ -48,13 +50,16 @@ type CASRoot struct {
 	mu        sync.Mutex
 	sandboxes map[string]*fs.Inode
 
-	// fileInodes caches persistent inodes for CAS files, keyed by CAS path.
-	// dirInodes caches persistent inodes for directories, keyed by REAPI
-	// directory digest. Sharing inodes across sandboxes means the kernel's
-	// page cache, dentry cache, and readdir cache are all shared — accesses
-	// in one sandbox warm caches for all others.
+	// fileInodes caches persistent inodes for CAS files, keyed by CAS path
+	// (which embeds the digest function's root). dirInodes caches persistent
+	// inodes for directories, keyed by digest function + REAPI directory
+	// digest: the cached subtree's file inodes bake in that function's CAS
+	// paths, so the same hash under another function must not share it.
+	// Sharing inodes across sandboxes means the kernel's page cache, dentry
+	// cache, and readdir cache are all shared — accesses in one sandbox warm
+	// caches for all others.
 	fileInodes sync.Map // map[string]*fs.Inode (CAS path -> file inode)
-	dirInodes  sync.Map // map[string]*fs.Inode (digest hash -> dir subtree inode)
+	dirInodes  sync.Map // map[string]*fs.Inode ("<function>/<hash>" -> dir subtree inode)
 }
 
 var _ = (fs.NodeGetattrer)((*CASRoot)(nil))
@@ -69,7 +74,7 @@ func (r *CASRoot) Getattr(ctx context.Context, fh fs.FileHandle, out *fuse.AttrO
 // for the given InputTrie. File contents are served directly from CAS on
 // demand. Returns the on-disk path within the FUSE mount to use as the
 // overlayfs lower directory.
-func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, cas *blobstore.ContentAddressableStorage, fuseMountpoint string, recorder *AccessRecorder) (string, error) {
+func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, fn digest.Function, cas *blobstore.ContentAddressableStorage, fuseMountpoint string, recorder *AccessRecorder) (string, error) {
 	ctx := context.Background()
 
 	// Map from trie path to inode for building the tree.
@@ -97,10 +102,14 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 		}
 
 		// When tracing is disabled, check if we already have a cached inode
-		// subtree for this directory digest. If so, reuse it: all files,
-		// symlinks, and subdirectories are already children of the cached
-		// inode, so we only need to wire up the inodes map for the trie walk.
-		digestKey := dir.Digest.Hash
+		// subtree for this directory digest under this digest function. If
+		// so, reuse it: all files, symlinks, and subdirectories are already
+		// children of the cached inode, so we only need to wire up the inodes
+		// map for the trie walk.
+		digestKey := ""
+		if dir.Digest.Hash != "" {
+			digestKey = blobstore.DigestKey(fn, dir.Digest)
+		}
 		if recorder == nil && digestKey != "" && dirInode != sandboxInode {
 			if cached, ok := r.dirInodes.Load(digestKey); ok {
 				cachedInode := cached.(*fs.Inode)
@@ -152,13 +161,13 @@ func (r *CASRoot) RegisterSandbox(sandboxID string, trie *model.DirectoryTrie, c
 		// enabled, create per-sandbox inodes so each carries the recorder
 		// and input-root-relative path.
 		for _, f := range dir.Files {
-			casPath := cas.Path(f.Digest)
+			casPath := cas.Path(fn, f.Digest)
 			cf := casFile{
 				casPath:  casPath,
 				recorder: recorder,
 				attr: fuse.Attr{
 					Mode:      uint32(f.UnixMode),
-					Size:      uint64(f.Digest.Size),
+					Size:      uint64(f.Digest.SizeBytes),
 					Owner:     fuseOwner,
 					Mtime:     uint64(f.Mtime.Unix()),
 					Mtimensec: uint32(f.Mtime.Nanosecond()),

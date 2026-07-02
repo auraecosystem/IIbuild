@@ -21,8 +21,9 @@ import (
 
 	iradix "github.com/hashicorp/go-immutable-radix/v2"
 
+	"go.chromium.org/build/hashigo/digest"
+
 	"go.chromium.org/build/kajiya/blobstore"
-	"go.chromium.org/build/kajiya/digest"
 	"go.chromium.org/build/kajiya/execution/model"
 )
 
@@ -37,7 +38,7 @@ func buildTestTrie(t *testing.T, cas *blobstore.ContentAddressableStorage) *mode
 
 	// Put a fake source file into CAS.
 	srcContent := []byte("int main() { return 0; }\n")
-	srcDigest, err := cas.Put(srcContent)
+	srcDigest, err := cas.Put(digest.SHA256, srcContent)
 	if err != nil {
 		t.Fatalf("cas.Put: %v", err)
 	}
@@ -118,7 +119,7 @@ func TestFuseOverlayWritePermission(t *testing.T) {
 	// --- register sandbox ------------------------------------------------
 	trie := buildTestTrie(t, cas)
 	sandboxID := "test-sandbox"
-	lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint, nil)
+	lowerDir, err := root.RegisterSandbox(sandboxID, trie, digest.SHA256, cas, fuseMountpoint, nil)
 	if err != nil {
 		t.Fatalf("RegisterSandbox: %v", err)
 	}
@@ -289,7 +290,7 @@ func BenchmarkFuseE2E(b *testing.B) {
 		}
 	})
 
-	warmupLowerDir, err := root.RegisterSandbox("bench-warmup", trie, cas, fuseMountpoint, nil)
+	warmupLowerDir, err := root.RegisterSandbox("bench-warmup", trie, digest.SHA256, cas, fuseMountpoint, nil)
 	if err != nil {
 		b.Fatalf("RegisterSandbox: %v", err)
 	}
@@ -305,7 +306,7 @@ func BenchmarkFuseE2E(b *testing.B) {
 		for pb.Next() {
 			actionID := actionIDs.Add(1)
 			sandboxID := fmt.Sprintf("bench-action-%d", actionID)
-			lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint, nil)
+			lowerDir, err := root.RegisterSandbox(sandboxID, trie, digest.SHA256, cas, fuseMountpoint, nil)
 			if err != nil {
 				b.Fatalf("RegisterSandbox(%s): %v", sandboxID, err)
 			}
@@ -344,7 +345,7 @@ func buildBenchmarkTrie(b *testing.B, cas *blobstore.ContentAddressableStorage, 
 		UnixMode: 0755,
 	})
 	txn.Insert([]byte("src/"), &model.KajiyaDirectory{
-		Digest:   digest.Digest{Hash: "benchmark-shared-src-dir", Size: int64(len(files))},
+		Digest:   digest.Digest{Hash: "benchmark-shared-src-dir", SizeBytes: int64(len(files))},
 		Files:    files,
 		UnixMode: 0755,
 	})
@@ -379,8 +380,8 @@ func benchmarkBlobSize(i int) int64 {
 func benchmarkSparseBlob(b *testing.B, cas *blobstore.ContentAddressableStorage, i int, size int64) digest.Digest {
 	b.Helper()
 
-	d := digest.Digest{Hash: fmt.Sprintf("%02x%062x", i%256, i+1), Size: size}
-	path := cas.Path(d)
+	d := digest.Digest{Hash: fmt.Sprintf("%02x%062x", i%256, i+1), SizeBytes: size}
+	path := cas.Path(digest.SHA256, d)
 
 	// The benchmark cares about FUSE open/read behavior and apparent CAS
 	// sizes, so sparse files keep setup cheap without making every digest
@@ -468,7 +469,7 @@ func TestFuseSandboxDirLayout(t *testing.T) {
 
 	trie := buildTestTrie(t, cas)
 	sandboxID := "layout-test"
-	lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint, nil)
+	lowerDir, err := root.RegisterSandbox(sandboxID, trie, digest.SHA256, cas, fuseMountpoint, nil)
 	if err != nil {
 		t.Fatalf("RegisterSandbox: %v", err)
 	}
@@ -511,8 +512,8 @@ func TestFuseSandboxDirLayout(t *testing.T) {
 	}
 
 	// Verify the file's digest matches what we stored.
-	wantDigest := digest.FromBlob(data)
-	t.Logf("source file digest: %s/%d", wantDigest.Hash, wantDigest.Size)
+	wantDigest := digest.SHA256.FromBytes(data)
+	t.Logf("source file digest: %s/%d", wantDigest.Hash, wantDigest.SizeBytes)
 }
 
 // TestFuseOutputInodeLeak verifies that output directory inodes from one
@@ -543,7 +544,7 @@ func TestFuseOutputInodeLeak(t *testing.T) {
 	})
 
 	// Put a fake source file into CAS so the shared directory has content.
-	srcDigest, err := cas.Put([]byte("source"))
+	srcDigest, err := cas.Put(digest.SHA256, []byte("source"))
 	if err != nil {
 		t.Fatalf("cas.Put: %v", err)
 	}
@@ -551,7 +552,7 @@ func TestFuseOutputInodeLeak(t *testing.T) {
 	// sharedDigest is the REAPI digest of the shared input directory.
 	// Both tries reference the same digest, so the second sandbox will
 	// hit the dirInodes cache.
-	sharedDigest := digest.Digest{Hash: "shared-dir-digest-for-test", Size: 42}
+	sharedDigest := digest.Digest{Hash: "shared-dir-digest-for-test", SizeBytes: 42}
 
 	// buildTrie creates a trie with a "shared/" directory (using sharedDigest)
 	// that declares a single output under outputSubdir (e.g. "gen_a/result.o").
@@ -579,7 +580,7 @@ func TestFuseOutputInodeLeak(t *testing.T) {
 
 	// Register sandbox A. This populates the dirInodes cache for sharedDigest
 	// and calls createOutputInodes, which creates "gen_a/" under the shared inode.
-	lowerA, err := root.RegisterSandbox("sandbox-a", trieA, cas, fuseMountpoint, nil)
+	lowerA, err := root.RegisterSandbox("sandbox-a", trieA, digest.SHA256, cas, fuseMountpoint, nil)
 	if err != nil {
 		t.Fatalf("RegisterSandbox(a): %v", err)
 	}
@@ -587,7 +588,7 @@ func TestFuseOutputInodeLeak(t *testing.T) {
 
 	// Register sandbox B. This hits the dirInodes cache and calls
 	// createOutputInodes on the SAME shared inode, creating "gen_b/".
-	lowerB, err := root.RegisterSandbox("sandbox-b", trieB, cas, fuseMountpoint, nil)
+	lowerB, err := root.RegisterSandbox("sandbox-b", trieB, digest.SHA256, cas, fuseMountpoint, nil)
 	if err != nil {
 		t.Fatalf("RegisterSandbox(b): %v", err)
 	}
@@ -628,6 +629,88 @@ func TestFuseOutputInodeLeak(t *testing.T) {
 	}
 }
 
+// TestFuseDirInodeCacheDigestFunctionNamespacing verifies that the shared
+// dirInodes cache is namespaced by digest function: two sandboxes whose input
+// directories share the same digest hash under different functions must not
+// share cached inodes, since the cached subtree's file inodes bake in the
+// registering function's CAS paths.
+func TestFuseDirInodeCacheDigestFunctionNamespacing(t *testing.T) {
+	if _, err := exec.LookPath("fusermount3"); err != nil {
+		t.Skip("fusermount3 not found in PATH")
+	}
+
+	sha256treeFn, err := digest.ParseFunction("sha256tree")
+	if err != nil {
+		t.Fatal(err)
+	}
+	fns := []digest.Function{digest.SHA256, sha256treeFn}
+
+	ctx := t.Context()
+	cas, err := blobstore.NewWithOpts(ctx, t.TempDir(), blobstore.Options{DigestFunctions: fns})
+	if err != nil {
+		t.Fatalf("blobstore.NewWithOpts: %v", err)
+	}
+
+	// One file digest, two different contents planted directly at each
+	// function's CAS path, so serving the wrong function's blob is
+	// observable.
+	contents := map[digest.Function]string{
+		digest.SHA256: "AAAA",
+		sha256treeFn:  "BBBB",
+	}
+	fileDigest := digest.Digest{Hash: fmt.Sprintf("%064x", 0xf00d), SizeBytes: 4}
+	for fn, content := range contents {
+		if err := os.WriteFile(cas.Path(fn, fileDigest), []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// The shared input directory has the same digest hash under both
+	// functions, so the second sandbox would hit the first one's cached
+	// subtree if the cache were not namespaced by function.
+	sharedDigest := digest.Digest{Hash: "shared-dir-digest-for-fn-test", SizeBytes: 42}
+	txn := iradix.New[*model.KajiyaDirectory]().Txn()
+	txn.Insert([]byte(""), &model.KajiyaDirectory{
+		Dirs:     []string{"shared"},
+		UnixMode: 0755,
+	})
+	txn.Insert([]byte("shared/"), &model.KajiyaDirectory{
+		Digest: sharedDigest,
+		Files: []model.KajiyaFile{
+			{Name: "input", Digest: fileDigest, UnixMode: 0644},
+		},
+		UnixMode: 0755,
+	})
+	trie := txn.Commit()
+
+	fuseMountpoint := t.TempDir()
+	root, server, err := MountCASFS(fuseMountpoint)
+	if err != nil {
+		t.Fatalf("MountCASFS: %v", err)
+	}
+	t.Cleanup(func() {
+		root.Close()
+		server.Unmount()
+	})
+
+	for i, fn := range fns {
+		sandboxID := fmt.Sprintf("fn-test-%d", i)
+		lowerDir, err := root.RegisterSandbox(sandboxID, trie, fn, cas, fuseMountpoint, nil)
+		if err != nil {
+			t.Fatalf("RegisterSandbox(%v): %v", fn, err)
+		}
+		t.Cleanup(func() { root.UnregisterSandbox(sandboxID) })
+
+		data, err := os.ReadFile(filepath.Join(lowerDir, "shared", "input"))
+		if err != nil {
+			t.Fatalf("ReadFile(%v): %v", fn, err)
+		}
+		if got, want := string(data), contents[fn]; got != want {
+			t.Errorf("sandbox for %v read %q, want %q", fn, got, want)
+		}
+	}
+}
+
 // TestFuseConcurrentRegisterSandbox verifies that registering and
 // unregistering multiple sandboxes concurrently is safe and correct.
 func TestFuseConcurrentRegisterSandbox(t *testing.T) {
@@ -662,7 +745,7 @@ func TestFuseConcurrentRegisterSandbox(t *testing.T) {
 	for i := range numSandboxes {
 		wg.Go(func() {
 			sandboxID := fmt.Sprintf("concurrent-%d", i)
-			lowerDir, err := root.RegisterSandbox(sandboxID, trie, cas, fuseMountpoint, nil)
+			lowerDir, err := root.RegisterSandbox(sandboxID, trie, digest.SHA256, cas, fuseMountpoint, nil)
 			if err != nil {
 				errs[i] = fmt.Errorf("RegisterSandbox(%s): %v", sandboxID, err)
 				return
@@ -724,14 +807,14 @@ func TestFuseTracedSandbox(t *testing.T) {
 
 	// Register a traced sandbox.
 	recorder := NewAccessRecorder()
-	lowerDir, err := root.RegisterSandbox("traced", trie, cas, fuseMountpoint, recorder)
+	lowerDir, err := root.RegisterSandbox("traced", trie, digest.SHA256, cas, fuseMountpoint, recorder)
 	if err != nil {
 		t.Fatalf("RegisterSandbox(traced): %v", err)
 	}
 	t.Cleanup(func() { root.UnregisterSandbox("traced") })
 
 	// Register a non-traced sandbox (nil recorder).
-	lowerDirUntraced, err := root.RegisterSandbox("untraced", trie, cas, fuseMountpoint, nil)
+	lowerDirUntraced, err := root.RegisterSandbox("untraced", trie, digest.SHA256, cas, fuseMountpoint, nil)
 	if err != nil {
 		t.Fatalf("RegisterSandbox(untraced): %v", err)
 	}

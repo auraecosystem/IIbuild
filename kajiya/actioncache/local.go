@@ -23,17 +23,19 @@ import (
 	"golang.org/x/sync/singleflight"
 	"google.golang.org/protobuf/proto"
 
+	"go.chromium.org/build/hashigo/digest"
 	repb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
 
 	"go.chromium.org/build/kajiya/atomicio"
 	"go.chromium.org/build/kajiya/blobstore"
-	"go.chromium.org/build/kajiya/digest"
 )
 
 // ActionCache is a simple action cache implementation that stores ActionResults on the local disk.
 type ActionCache struct {
 	dataDir string                               // directory where the action results are stored
 	sharded bool                                 // whether action results are placed under {00, 01, ..., ff} subdirs
+	fns     []digest.Function                    // configured digest functions
+	roots   map[digest.Function]string           // precomputed per-function root directories
 	syncer  singleflight.Group                   // synchronization mechanism to prevent concurrent puts of the same action
 	cas     *blobstore.ContentAddressableStorage // CAS for validating referenced blobs
 }
@@ -46,6 +48,12 @@ type Options struct {
 	// hold many results; the zero value (no sharding) avoids 256 mkdir
 	// calls and is cheaper for short-lived caches (e.g. in tests).
 	Sharded bool
+
+	// DigestFunctions is the set of digest functions to provision storage
+	// roots for and validate on startup, typically the server's advertised
+	// set. Data under other functions' roots is left untouched and ignored.
+	// Empty means SHA-256 only, matching the server's default.
+	DigestFunctions []digest.Function
 }
 
 // New creates a new local ActionCache with default options. The data directory is created if it does not exist.
@@ -63,14 +71,22 @@ func NewWithOpts(ctx context.Context, dataDir string, cas *blobstore.ContentAddr
 		return nil, err
 	}
 
-	// Ensure that our data directory has the correct layout.
-	if _, err := blobstore.EnsureLayout(dataDir, opts.Sharded); err != nil {
-		return nil, fmt.Errorf("migrating action cache layout: %w", err)
+	// Ensure that each configured digest function's root (<function>/ under
+	// the data dir) has the correct layout.
+	fns := opts.DigestFunctions
+	if len(fns) == 0 {
+		fns = []digest.Function{digest.SHA256}
+	}
+	roots, err := blobstore.EnsureFunctionRoots(dataDir, fns, opts.Sharded)
+	if err != nil {
+		return nil, fmt.Errorf("provisioning action cache storage roots: %w", err)
 	}
 
 	ac := &ActionCache{
 		dataDir: dataDir,
 		sharded: opts.Sharded,
+		fns:     fns,
+		roots:   roots,
 		cas:     cas,
 	}
 
@@ -85,72 +101,21 @@ func NewWithOpts(ctx context.Context, dataDir string, cas *blobstore.ContentAddr
 	return ac, err
 }
 
-// isValidSubdir returns true if the given subdirectory name is valid inside the data directory.
-// The provided path must be relative to the data directory.
-func (c *ActionCache) isValidSubdir(s string) bool {
-	if s == "." {
-		return true
-	}
-	return c.sharded && len(s) == 2 && digest.IsHex(s[0]) && digest.IsHex(s[1])
-}
-
-// validateCache checks that all actions in the cache are valid.
+// validate checks that all actions in the cache are valid. Each configured
+// digest function's results live under their own <function>/ root; other
+// roots are ignored.
 func (c *ActionCache) validate(ctx context.Context) (count int, blobs []digest.Digest, err error) {
 	var blobsMu sync.Mutex
 
 	g, ctx := errgroup.WithContext(ctx)
 	g.SetLimit(runtime.GOMAXPROCS(0))
 
-	// Walk through all files in our data directory and verify that they have the
-	// correct hash and size.
-	err = filepath.WalkDir(c.dataDir, func(path string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return err
+	for _, fn := range c.fns {
+		n, verr := c.validateRoot(ctx, g, &blobsMu, &blobs, c.roots[fn], fn)
+		count += n
+		if verr != nil {
+			return 0, nil, verr
 		}
-
-		// Verify that there are no unexpected directories.
-		if d.IsDir() {
-			relPath, err := filepath.Rel(c.dataDir, path)
-			if err != nil {
-				return err
-			}
-			if c.isValidSubdir(relPath) {
-				return nil
-			}
-			return fmt.Errorf("unexpected subdirectory %s", path)
-		}
-
-		// Exit early if context is cancelled.
-		select {
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-		}
-
-		// Keep stats about the found action results.
-		fi, err := d.Info()
-		if err != nil {
-			return err
-		}
-		count++
-
-		// Validate file digests in parallel.
-		g.Go(func() error {
-			actionDigest, err := digest.New(d.Name(), fi.Size())
-			if err != nil {
-				return err
-			}
-			b, err := c.validateAction(actionDigest)
-			blobsMu.Lock()
-			blobs = append(blobs, b...)
-			blobsMu.Unlock()
-			return err
-		})
-
-		return nil
-	})
-	if err != nil {
-		return 0, nil, err
 	}
 
 	// Wait for all goroutines to complete
@@ -165,30 +130,96 @@ func (c *ActionCache) validate(ctx context.Context) (count int, blobs []digest.D
 	return count, blobs, nil
 }
 
-// validate checks that the action with the given digest is present, valid and that
-// all blobs referenced by it exist in the CAS.
-func (c *ActionCache) validateAction(d digest.Digest) (blobs []digest.Digest, err error) {
+// validateRoot walks one digest function's root directory, scheduling action
+// validations on g.
+func (c *ActionCache) validateRoot(ctx context.Context, g *errgroup.Group, blobsMu *sync.Mutex, blobs *[]digest.Digest, root string, fn digest.Function) (count int, err error) {
+	hexLen := fn.HexLen()
+
+	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+
+		// Verify that there are no unexpected directories.
+		if d.IsDir() {
+			relPath, err := filepath.Rel(root, path)
+			if err != nil {
+				return err
+			}
+			if relPath == "." {
+				return nil
+			}
+			if c.sharded && blobstore.LooksLikeShardDir(relPath) {
+				return nil
+			}
+			return fmt.Errorf("unexpected subdirectory %s", path)
+		}
+
+		// Exit early if context is cancelled.
+		select {
+		case <-ctx.Done():
+			return ctx.Err()
+		default:
+		}
+
+		// Skip files whose name is not a valid digest of the expected length;
+		// delete leftover temporary files from a crashed write.
+		if stray, err := blobstore.SkipStrayFile(path, d.Name(), hexLen); err != nil || stray {
+			return err
+		}
+
+		// Keep stats about the found action results.
+		fi, err := d.Info()
+		if err != nil {
+			return err
+		}
+		count++
+
+		// Validate file digests in parallel.
+		g.Go(func() error {
+			actionDigest, err := fn.Validate(d.Name(), fi.Size())
+			if err != nil {
+				return err
+			}
+			b, err := c.validateAction(fn, actionDigest)
+			blobsMu.Lock()
+			*blobs = append(*blobs, b...)
+			blobsMu.Unlock()
+			return err
+		})
+
+		return nil
+	})
+	return count, err
+}
+
+// validateAction checks that the action with the given digest is present, valid
+// and that all blobs referenced by it exist in the CAS.
+func (c *ActionCache) validateAction(fn digest.Function, d digest.Digest) (blobs []digest.Digest, err error) {
 	// Get the ActionResult from the cache.
-	actionResult, err := c.Get(d)
+	actionResult, err := c.Get(fn, d)
 	if err != nil {
 		return nil, err
 	}
 
+	// Referenced blobs use the same digest function as the action.
+	empty := fn.Empty()
+
 	// Helper function to avoid duplicating error handling code below.
 	addBlob := func(h *repb.Digest) error {
 		// Empty digests are guaranteed to be present in the CAS and just waste memory.
-		if h == nil || (h.SizeBytes == 0 && h.Hash == digest.Empty.Hash) {
+		if h == nil || (h.SizeBytes == 0 && h.Hash == empty.Hash) {
 			return nil
 		}
 
 		// Parse the digest.
-		d, err := digest.NewFromProto(h)
+		d, err := fn.FromProto(h)
 		if err != nil {
 			return err
 		}
 
 		// Check that all referenced blobs exist in the CAS.
-		if !c.cas.Has(d) {
+		if !c.cas.Has(fn, d) {
 			return fmt.Errorf("action result from CAS missing referenced blob %s", d)
 		}
 
@@ -217,7 +248,11 @@ func (c *ActionCache) validateAction(d digest.Digest) (blobs []digest.Digest, er
 		if dir.RootDirectoryDigest == nil {
 			return nil, fmt.Errorf("action result from CAS had an output dir with a missing root directory digest")
 		}
-		dirDigests, dirs, err := c.cas.FlattenDirectory(d)
+		rootDigest, err := fn.FromProto(dir.RootDirectoryDigest)
+		if err != nil {
+			return nil, err
+		}
+		dirDigests, dirs, err := c.cas.FlattenDirectory(fn, rootDigest)
 		if err != nil {
 			return nil, err
 		}
@@ -234,17 +269,24 @@ func (c *ActionCache) validateAction(d digest.Digest) (blobs []digest.Digest, er
 	return blobs, nil
 }
 
-// path returns the path to the file with digest d in the action cache.
-func (c *ActionCache) path(d digest.Digest) string {
-	if c.sharded {
-		return filepath.Join(c.dataDir, d.Hash[:2], d.Hash)
+// path returns the path to the file with digest d in the action cache. Each
+// digest function's results live under their own <function>/ root. The
+// configured functions' roots are precomputed; a non-configured function
+// falls back to joining the path on the fly.
+func (c *ActionCache) path(fn digest.Function, d digest.Digest) string {
+	dir, ok := c.roots[fn]
+	if !ok {
+		dir = filepath.Join(c.dataDir, fn.String())
 	}
-	return filepath.Join(c.dataDir, d.Hash)
+	if c.sharded {
+		return filepath.Join(dir, d.Hash[:2], d.Hash)
+	}
+	return filepath.Join(dir, d.Hash)
 }
 
 // Get returns the cached ActionResult for the given digest.
-func (c *ActionCache) Get(actionDigest digest.Digest) (*repb.ActionResult, error) {
-	p := c.path(actionDigest)
+func (c *ActionCache) Get(fn digest.Function, actionDigest digest.Digest) (*repb.ActionResult, error) {
+	p := c.path(fn, actionDigest)
 
 	// Read the action result for the requested action into a byte slice.
 	buf, err := os.ReadFile(p)
@@ -262,8 +304,8 @@ func (c *ActionCache) Get(actionDigest digest.Digest) (*repb.ActionResult, error
 }
 
 // Put stores the given ActionResult for the given digest.
-func (c *ActionCache) Put(actionDigest digest.Digest, ar *repb.ActionResult) error {
-	_, err, _ := c.syncer.Do(actionDigest.Hash, func() (any, error) {
+func (c *ActionCache) Put(fn digest.Function, actionDigest digest.Digest, ar *repb.ActionResult) error {
+	_, err, _ := c.syncer.Do(blobstore.DigestKey(fn, actionDigest), func() (any, error) {
 		// Marshal the action result. We use deterministic marshalling to ensure
 		// that the below comparison works correctly.
 		actionResultRaw, err := proto.MarshalOptions{Deterministic: true}.Marshal(ar)
@@ -274,7 +316,7 @@ func (c *ActionCache) Put(actionDigest digest.Digest, ar *repb.ActionResult) err
 		// Check if the action result is already in the cache. If yes
 		// and it is the same as the one we want to store, we can skip
 		// writing it to disk.
-		buf, err := os.ReadFile(c.path(actionDigest))
+		buf, err := os.ReadFile(c.path(fn, actionDigest))
 		if err != nil && !errors.Is(err, fs.ErrNotExist) {
 			return nil, err
 		}
@@ -284,13 +326,13 @@ func (c *ActionCache) Put(actionDigest digest.Digest, ar *repb.ActionResult) err
 		}
 
 		// Store the action result in our action cache.
-		err = atomicio.WriteFile(c.path(actionDigest), actionResultRaw)
+		err = atomicio.WriteFile(c.path(fn, actionDigest), actionResultRaw)
 		return nil, err
 	})
 	return err
 }
 
 // Remove deletes the cached ActionResult for the given digest.
-func (c *ActionCache) Remove(d digest.Digest) error {
+func (c *ActionCache) Remove(fn digest.Function, d digest.Digest) error {
 	return fmt.Errorf("not implemented yet")
 }

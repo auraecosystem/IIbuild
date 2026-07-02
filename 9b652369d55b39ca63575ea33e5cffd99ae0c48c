@@ -1,0 +1,123 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6b4f811d_c2d19740",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T03:54:23Z",
+      "side": 1,
+      "message": "test helper should take context.Context from caller?\ngo/go-style/decisions#contexts",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f6a72ac7_7e9fb9ba",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 62,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T03:54:23Z",
+      "side": 1,
+      "message": "(ctx context.Context, t *testing.T, ..",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6e489ca6_3fa23fdb",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 71,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T03:54:23Z",
+      "side": 1,
+      "message": "check present dir before hfs.directory.store?",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "426f585a_79359dec",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 81,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T03:54:23Z",
+      "side": 1,
+      "message": "better to check dir or not in present? or have other helper like presentDir?",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6a08b978_e4e40df3",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T03:54:23Z",
+      "side": 1,
+      "message": "check present file before hfs.directory.store?",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "44cc7cdc_7e98af32",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T03:54:23Z",
+      "side": 1,
+      "message": "check present symlink before hfs.directory.store?",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e9034290_64756c71",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 111,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T03:54:23Z",
+      "side": 1,
+      "message": "check present dir before hfs.directory.store?",
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

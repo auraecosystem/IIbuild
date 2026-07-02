@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f0662dd1_83f89d33",
+        "filename": "siso/hashfs/flush_dirrace_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 56,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T03:44:46Z",
+      "side": 1,
+      "message": "use t.Context() of subtest",
+      "revId": "5384d52e0d8506a5659cfb455387959f00c3590f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "49cc970e_3b649835",
+        "filename": "siso/hashfs/flush_typechange_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 96,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-02T03:44:46Z",
+      "side": 1,
+      "message": "use t.Context() of subtset",
+      "revId": "5384d52e0d8506a5659cfb455387959f00c3590f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

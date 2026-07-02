@@ -13,6 +13,8 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 
+	"go.chromium.org/build/hashigo/digest"
+
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/buildconfig"
 	"go.chromium.org/build/siso/execute"
@@ -260,7 +262,7 @@ build all: phony exe
 			t.Error(err)
 		}
 	}()
-	stepConfig, err := NewStepConfig(ctx, config, path, "build.ninja", ".")
+	stepConfig, err := NewStepConfig(ctx, digest.SHA256, config, path, "build.ninja", ".")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -356,7 +358,7 @@ build all: phony
 		t.Fatal(err)
 	}
 
-	_, err = NewStepConfig(ctx, config, path, "build.ninja", ".")
+	_, err = NewStepConfig(ctx, digest.SHA256, config, path, "build.ninja", ".")
 	if err == nil {
 		t.Error("NewStepConfig succeeded with unknown keys, but should have failed")
 	}

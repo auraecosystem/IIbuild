@@ -71,13 +71,25 @@ func (c *diffCommand) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...a
 		}
 		return st.Entries[i].Id.GetModTime() < st.Entries[j].Id.GetModTime()
 	})
-	stm := hashfs.StateMap(st)
+	// Interpret each state under the digest function it was recorded with, so
+	// states from non-sha256 builds are not discarded as mismatched.
+	fn, err := hashfs.StateDigestFunction(st)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "bad digest function in %s: %v\n", c.stateFile, err)
+		return 1
+	}
+	stm := hashfs.StateMap(fn, st)
 	stBase, err := hashfs.Load(ctx, hashfs.Option{StateFile: c.stateFileBase})
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to load %s: %v\n", c.stateFileBase, err)
 		return 1
 	}
-	stBaseM := hashfs.StateMap(stBase)
+	fnBase, err := hashfs.StateDigestFunction(stBase)
+	if err != nil {
+		fmt.Fprintf(os.Stderr, "bad digest function in %s: %v\n", c.stateFileBase, err)
+		return 1
+	}
+	stBaseM := hashfs.StateMap(fnBase, stBase)
 
 	for _, s := range st.Entries {
 		cur := stm[s.Name]

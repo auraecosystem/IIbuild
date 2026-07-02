@@ -170,8 +170,14 @@ func (c *ideAnalysisCommand) analyze(ctx context.Context, buildPath *build.Path,
 		if err != nil {
 			return err
 		}
+		// Interpret the state under the digest function it was recorded with,
+		// so states from non-sha256 builds are not discarded as mismatched.
+		fn, err := hashfs.StateDigestFunction(fsstate)
+		if err != nil {
+			return err
+		}
 		// hashFS.SetState ?
-		analyzer.fsm = hashfs.StateMap(fsstate)
+		analyzer.fsm = hashfs.StateMap(fn, fsstate)
 		fmt.Fprintf(os.Stderr, "load hashfs state in %s\n", ui.FormatDuration(time.Since(started)))
 		return nil
 	})

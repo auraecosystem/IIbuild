@@ -16,12 +16,13 @@ import (
 	"github.com/google/subcommands"
 	"google.golang.org/protobuf/encoding/prototext"
 
+	"go.chromium.org/build/siso/blob"
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/execute/localexec"
 	"go.chromium.org/build/siso/hashfs"
+	pb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/o11y/clog"
-	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/toolsupport/nsjailutil"
 )
 
@@ -84,24 +85,40 @@ func (c *Command) Execute(ctx context.Context, flagSet *flag.FlagSet, _ ...any) 
 	return subcommands.ExitSuccess
 }
 
+// newHashFSForState builds a HashFS holding st, interpreted under the digest
+// function st was recorded with (overriding opt's DigestFunction), so a
+// non-sha256 build's state is not discarded as mismatched.
+func newHashFSForState(ctx context.Context, st *pb.State, opt hashfs.Option) (*hashfs.HashFS, error) {
+	fn, err := hashfs.StateDigestFunction(st)
+	if err != nil {
+		return nil, err
+	}
+	opt.DigestFunction = fn
+	hashFS, err := hashfs.New(ctx, opt)
+	if err != nil {
+		return nil, err
+	}
+	if err := hashFS.SetState(ctx, st); err != nil {
+		hashFS.Close(ctx)
+		return nil, err
+	}
+	return hashFS, nil
+}
+
 func (c *Command) run(ctx context.Context) error {
 	_, workspaceRoot, outDir, err := ninjabuild.InitDir(ctx, c.outDir)
 	if err != nil {
 		return err
 	}
-	hashFS, err := hashfs.New(ctx, hashfs.Option{})
-	if err != nil {
-		return err
-	}
-	defer hashFS.Close(ctx)
 	fsstate, err := hashfs.Load(ctx, *c.fsopt)
 	if err != nil {
 		return err
 	}
-	err = hashFS.SetState(ctx, fsstate)
+	hashFS, err := newHashFSForState(ctx, fsstate, hashfs.Option{})
 	if err != nil {
 		return err
 	}
+	defer hashFS.Close(ctx)
 
 	var req nsjailutil.Request
 	if c.nsjailReqJSONString == "" {
@@ -145,7 +162,7 @@ func (c *Command) run(ctx context.Context) error {
 	result, _ := cmd.ActionResult()
 	// Populate the result's outputs. The store is throwaway: this debug tool
 	// prints the result, it does not upload the blobs.
-	if err := cmd.SetResultOutputs(ctx, result, digest.NewStore()); err != nil {
+	if err := cmd.SetResultOutputs(ctx, result, blob.NewStore()); err != nil {
 		return err
 	}
 

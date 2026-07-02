@@ -1066,26 +1066,26 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 	hfs.clean.Store(false)
 	name = makeFullpath(root, name)
 	// Route through OSFS.RemoveAll for its metrics and slow-operation logging.
-	removeErr := hfs.OS.RemoveAll(ctx, name)
-	// The in-memory entry records the post-state: the path no longer exists.
-	// This is distinct from what we return to the caller: a failed on-disk
-	// removal must surface, not be masked by the entry bookkeeping below.
-	entryErr := removeErr
-	if entryErr == nil {
-		entryErr = fs.ErrNotExist
+	if err := hfs.OS.RemoveAll(ctx, name); err != nil {
+		// The path is still on disk (a failed RemoveAll always leaves the
+		// root behind, though children may be gone). Keep the recorded entry:
+		// dropping it would drop the path from saved state, and a dead output
+		// would never re-enter PreviouslyGeneratedFiles for clean-dead to
+		// retry. The next state load reconciles any partially removed
+		// children. Only invalidate caches that may now be stale.
+		hfs.invalidateDirInputCache(name)
+		clog.Warningf(ctx, "removeAll %s: %v", name, err)
+		return err
 	}
 	lready := make(chan bool, 1)
 	lready <- true
 	e := &entry{
 		lready: lready,
-		err:    entryErr,
+		err:    fs.ErrNotExist,
 	}
 	_, storeErr := hfs.directory.store(ctx, name, e)
 	hfs.invalidateDirInputCache(name)
-	clog.Infof(ctx, "removeAll %s: %v", name, removeErr)
-	if removeErr != nil {
-		return removeErr
-	}
+	clog.Infof(ctx, "removeAll %s", name)
 	return storeErr
 }
 

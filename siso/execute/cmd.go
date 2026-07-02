@@ -28,6 +28,7 @@ import (
 	semverpb "go.chromium.org/build/remote-apis/build/bazel/semver"
 
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
@@ -1305,10 +1306,11 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 // renameFromJail moves a captured output from the nsjail exec root to its
 // workspace location. A directory destination may already hold the previous
 // build's files, and os.Rename onto a non-empty directory fails with
-// ENOTEMPTY, so remove the destination first. File outputs rename directly.
-func renameFromJail(jailPath, destPath string) error {
+// ENOTEMPTY, so remove the destination first (through OSFS for its metrics
+// and slow-operation logging). File outputs rename directly.
+func renameFromJail(ctx context.Context, ofs *osfs.OSFS, jailPath, destPath string) error {
 	if fi, err := os.Lstat(jailPath); err == nil && fi.IsDir() {
-		if err := os.RemoveAll(destPath); err != nil {
+		if err := ofs.RemoveAll(ctx, destPath); err != nil {
 			return err
 		}
 	}
@@ -1328,7 +1330,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 			if log.V(1) {
 				clog.Infof(ctx, "capture output from jail %q -> %q", outputInJail, outputAbs)
 			}
-			if err := renameFromJail(outputInJail, outputAbs); err != nil {
+			if err := renameFromJail(ctx, c.HashFS.OS, outputInJail, outputAbs); err != nil {
 				return err
 			}
 		}

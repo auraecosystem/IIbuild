@@ -19,6 +19,7 @@ import (
 	rpb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
 
 	"go.chromium.org/build/siso/hashfs"
+	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -906,7 +907,8 @@ func TestRenameFromJail(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dst, "out.txt"), []byte("OLD"), 0644); err != nil {
 			t.Fatal(err)
 		}
-		if err := renameFromJail(filepath.Join(jail, "out.txt"), filepath.Join(dst, "out.txt")); err != nil {
+		ofs := osfs.New(t.Context(), "test", osfs.Option{})
+		if err := renameFromJail(t.Context(), ofs, filepath.Join(jail, "out.txt"), filepath.Join(dst, "out.txt")); err != nil {
 			t.Fatalf("renameFromJail(file): %v", err)
 		}
 		got, err := os.ReadFile(filepath.Join(dst, "out.txt"))
@@ -932,7 +934,8 @@ func TestRenameFromJail(t *testing.T) {
 		if err := os.WriteFile(filepath.Join(dst, "stale.txt"), []byte("OLD"), 0644); err != nil {
 			t.Fatal(err)
 		}
-		if err := renameFromJail(jail, dst); err != nil {
+		ofs := osfs.New(t.Context(), "test", osfs.Option{})
+		if err := renameFromJail(t.Context(), ofs, jail, dst); err != nil {
 			t.Fatalf("renameFromJail(dir onto populated dir): %v", err)
 		}
 		if _, err := os.Stat(filepath.Join(dst, "new.txt")); err != nil {

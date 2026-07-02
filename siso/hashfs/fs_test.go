@@ -2386,6 +2386,97 @@ func TestFlushDir_PinsMtime(t *testing.T) {
 	}
 }
 
+// TestFlushDir_RepinsLocalReadyDirMtime covers a generated directory that is
+// already local-ready when a trailing-slash flush writes new members beneath
+// it. The member writes bump the directory's on-disk mtime, so the directory
+// must be re-pinned to its recorded mtime even though it needed no
+// materialization itself; otherwise the saved state's mtime no longer matches
+// disk and the next build spuriously invalidates the directory output.
+func TestFlushDir_RepinsLocalReadyDirMtime(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := hashfs.New(ctx, hashfs.Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+	if err := hfs.WaitReady(ctx); err != nil {
+		t.Fatal(err)
+	}
+
+	h := sha256.New()
+	h.Write([]byte("dir output step"))
+	cmdhash := h.Sum(nil)
+	// A clearly-past recorded mtime: a skipped re-pin leaves the directory at
+	// ~now, an hour away from this value.
+	recorded := time.Now().Add(-time.Hour)
+
+	mkFile := func(name, content string) hashfs.UpdateEntry {
+		return hashfs.UpdateEntry{
+			Name:        name,
+			Entry:       &merkletree.Entry{Name: name, Data: digest.FromBytes(name, []byte(content))},
+			Mode:        0644,
+			ModTime:     recorded,
+			CmdHash:     cmdhash,
+			UpdatedTime: recorded,
+			IsChanged:   true,
+		}
+	}
+	if err := hfs.Update(ctx, dir, []hashfs.UpdateEntry{
+		{
+			Name:        "gen",
+			Entry:       &merkletree.Entry{Name: "gen"},
+			Mode:        fs.ModeDir | 0755,
+			ModTime:     recorded,
+			CmdHash:     cmdhash,
+			UpdatedTime: recorded,
+			IsChanged:   true,
+		},
+		mkFile("gen/a", "AAA"),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// First flush materializes gen and pins its mtime; gen is local-ready from
+	// here on.
+	if err := hfs.Flush(ctx, dir, []string{"gen/"}); err != nil {
+		t.Fatalf("Flush(gen/)=%v", err)
+	}
+	fi, err := os.Lstat(filepath.Join(dir, "gen"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !fi.ModTime().Equal(recorded) {
+		t.Fatalf("materialized dir mtime = %v; want recorded %v", fi.ModTime(), recorded)
+	}
+
+	// A later step generates another member without flushing it.
+	if err := hfs.Update(ctx, dir, []hashfs.UpdateEntry{
+		mkFile("gen/b", "BBB"),
+	}); err != nil {
+		t.Fatal(err)
+	}
+	// This flush takes the local-ready path for gen, then writes gen/b into it.
+	if err := hfs.Flush(ctx, dir, []string{"gen/"}); err != nil {
+		t.Fatalf("Flush(gen/)=%v", err)
+	}
+
+	b, err := os.ReadFile(filepath.Join(dir, "gen/b"))
+	if err != nil || string(b) != "BBB" {
+		t.Fatalf("gen/b = %q, err=%v; want %q written by the flush", b, err, "BBB")
+	}
+	fi, err = os.Lstat(filepath.Join(dir, "gen"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !fi.ModTime().Equal(recorded) {
+		t.Errorf("local-ready dir mtime after member flush = %v; want recorded %v (member write bumped it and the re-pin skipped the local-ready dir)", fi.ModTime(), recorded)
+	}
+}
+
 func TestWriteEmptyFlush(t *testing.T) {
 	ctx := t.Context()
 

@@ -34,6 +34,24 @@
       "parentUuid": "4f1748e4_c2033e14",
       "revId": "ec367012aca429b72b3f78cd3215db9016c85260",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "8268eda0_f98fa183",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 2
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-02T23:44:29Z",
+      "side": 1,
+      "message": "Fixed by upgrading to golangci-lint to 2.12.2.chromium.1. Now `git cl presubmit --all` passes. 👍",
+      "parentUuid": "8005f5d8_92c1f2b0",
+      "revId": "ec367012aca429b72b3f78cd3215db9016c85260",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

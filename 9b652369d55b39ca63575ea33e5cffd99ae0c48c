@@ -20,6 +20,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "40105584_d77d6310",
+        "filename": "siso/hashfs/diroutput_race_internal_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 39,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-02T04:53:52Z",
+      "side": 1,
+      "message": "nit: use got want to be consistent with other usages in this file.",
+      "range": {
+        "startLine": 39,
+        "startChar": 4,
+        "endLine": 39,
+        "endChar": 33
+      },
+      "revId": "9b652369d55b39ca63575ea33e5cffd99ae0c48c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "f6a72ac7_7e9fb9ba",
         "filename": "siso/hashfs/diroutput_race_internal_test.go",
         "patchSetId": 3

@@ -26,6 +26,7 @@ import (
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/ninjabuild"
 	"go.chromium.org/build/siso/hashfs"
+	pb "go.chromium.org/build/siso/hashfs/proto"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 )
@@ -165,16 +166,11 @@ func (c *depsCommand) run(ctx context.Context, args []string) error {
 			targets = depsLog.RecordedTargets()
 		}
 	} else {
-		var err error
-		hashFS, err = hashfs.New(ctx, hashfs.Option{})
-		if err != nil {
-			return err
-		}
 		fsstate, err := hashfs.Load(ctx, hashfs.Option{StateFile: c.fsopt.StateFile})
 		if err != nil {
 			return err
 		}
-		err = hashFS.SetState(ctx, fsstate)
+		hashFS, err = newHashFSForState(ctx, fsstate, hashfs.Option{})
 		if err != nil {
 			return err
 		}
@@ -221,6 +217,26 @@ func (c *depsCommand) run(ctx context.Context, args []string) error {
 		}
 	}
 	return w.Flush()
+}
+
+// newHashFSForState builds a HashFS holding st, interpreted under the digest
+// function st was recorded with (overriding opt's DigestFunction), so a
+// non-sha256 build's state is not discarded as mismatched.
+func newHashFSForState(ctx context.Context, st *pb.State, opt hashfs.Option) (*hashfs.HashFS, error) {
+	fn, err := hashfs.StateDigestFunction(st)
+	if err != nil {
+		return nil, err
+	}
+	opt.DigestFunction = fn
+	hashFS, err := hashfs.New(ctx, opt)
+	if err != nil {
+		return nil, err
+	}
+	if err := hashFS.SetState(ctx, st); err != nil {
+		hashFS.Close(ctx)
+		return nil, err
+	}
+	return hashFS, nil
 }
 
 func lookupDeps(ctx context.Context, state *ninjautil.State, hashFS *hashfs.HashFS, depsLog *ninjabuild.DepsLog, bpath *build.Path, target string) (string, []string, ninjabuild.DepsLogKey, ninjabuild.DepsLogState, error) {

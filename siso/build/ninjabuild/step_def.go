@@ -885,7 +885,7 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) artifact.Set {
 		inputs = append(inputs, p)
 	}
 	for _, rp := range s.rule.Inputs {
-		p := path.Path(rp)
+		p := path.FromClean(rp)
 		if seen[p] {
 			continue
 		}

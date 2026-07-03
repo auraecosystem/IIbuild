@@ -338,7 +338,7 @@ func upload(ctx context.Context, workspaceRoot, outDir string, hashFS *hashfs.Ha
 		}
 		// Expand directory entries.
 		pathname := filepath.ToSlash(filepath.Join(outDir, fname))
-		fi, err := hashFS.Stat(ctx, workspaceRoot, path.Path(pathname))
+		fi, err := hashFS.Stat(ctx, workspaceRoot, path.FromClean(pathname))
 		if err != nil {
 			return digest.Digest{}, err
 		}

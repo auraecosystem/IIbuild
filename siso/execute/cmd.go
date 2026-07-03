@@ -681,7 +681,7 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	}
 
 	// Retrieve Merkle tree entries from HashFS.
-	sort.Slice(reins, func(i, j int) bool { return reins[i] < reins[j] })
+	slices.Sort(reins)
 	// reins are all files (directory remote_inputs values are rejected above),
 	// so they are file targets: the reverse map revm keys on the exact reins
 	// path, and FileTargets keeps that path byte-identical.
@@ -804,7 +804,7 @@ func (c *Cmd) canonicalDir() path.Path {
 		return ""
 	}
 	n := strings.Count(string(c.WorkDir), "/") + 1
-	p := path.Path("out")
+	p := path.FromClean("out")
 	for i := 1; i < n; i++ {
 		p = p.JoinPath("x")
 	}
@@ -1385,15 +1385,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		}
 	}
 	if len(additionalOutputs) > 0 {
-		slices.SortFunc(additionalOutputs, func(a, b path.Path) int {
-			if a < b {
-				return -1
-			}
-			if a > b {
-				return 1
-			}
-			return 0
-		})
+		slices.Sort(additionalOutputs)
 		entries := c.HashFS.RetrieveUpdateEntriesFromLocal(ctx, c.WorkspaceRoot, additionalOutputs)
 		entries = c.computeOutputEntries(entries, now, nil)
 		err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
@@ -1405,15 +1397,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	for out := range c.outfiles {
 		outs = append(outs, out)
 	}
-	slices.SortFunc(outs, func(a, b path.Path) int {
-		if a < b {
-			return -1
-		}
-		if a > b {
-			return 1
-		}
-		return 0
-	})
+	slices.Sort(outs)
 	entries := c.HashFS.RetrieveUpdateEntriesFromLocal(ctx, c.WorkspaceRoot, outs)
 	entries = c.computeOutputEntries(entries, now, c.CmdHash)
 	err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)

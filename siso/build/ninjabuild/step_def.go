@@ -730,12 +730,12 @@ func fixInputs(ctx context.Context, stepDef *StepDef, inputs []path.Path, exclud
 func (s *StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []path.Path) artifact.Set {
 	if s.Platform()["OSFamily"] == "Windows" {
 		// Nothing to do on case-insensitive platform.
-		return artifact.NewSet(artifact.Files(inputs)...)
+		return artifact.FileSet(inputs)
 	}
 	ctx, span := trace.NewSpan(ctx, "stepdef-expand-case-sensitives")
 	defer span.Close(nil)
 	if len(s.globals.caseSensitives) == 0 {
-		return artifact.NewSet(artifact.Files(inputs)...)
+		return artifact.FileSet(inputs)
 	}
 	oldLen := len(inputs)
 	m := make(map[path.Path]bool)
@@ -762,7 +762,7 @@ func (s *StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []path.Path
 	if oldLen != newLen {
 		clog.Infof(ctx, "expand case-sensitive %d -> %d", oldLen, newLen)
 	}
-	return artifact.NewSet(artifact.Files(expanded)...)
+	return artifact.FileSet(expanded)
 }
 
 // expandLabels expands labels in given inputs.

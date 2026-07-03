@@ -8,6 +8,8 @@ import (
 	"iter"
 	"slices"
 	"sync"
+
+	"go.chromium.org/build/siso/path"
 )
 
 // Set is a frozen, insertion-ordered set of Artifacts. The zero
@@ -30,6 +32,41 @@ func NewSet(ts ...Artifact) Set {
 	b := acquireBuilder()
 	b.AddAll(ts)
 	return finishSet(b)
+}
+
+// fileSetScanMax bounds the list size for which FileSet
+// dedups by linear scan instead of a builder map: small lists (the
+// common tool-inputs case) get exactly one allocation and no map.
+const fileSetScanMax = 64
+
+// FileSet returns a set of file artifacts for the given paths,
+// dropping empties and duplicates while preserving first-occurrence
+// order. It builds the set in one pass; prefer it over
+// NewSet(Files(ps)...), which allocates the intermediate
+// slice and always pays the builder map.
+func FileSet(ps []path.Path) Set {
+	if len(ps) == 0 {
+		return Set{}
+	}
+	if len(ps) > fileSetScanMax {
+		b := acquireBuilder()
+		for _, p := range ps {
+			b.Add(File(p))
+		}
+		return finishSet(b)
+	}
+	order := make([]Artifact, 0, len(ps))
+	for _, p := range ps {
+		t := File(p)
+		if p == "" || slices.Contains(order, t) {
+			continue
+		}
+		order = append(order, t)
+	}
+	if len(order) == 0 {
+		return Set{}
+	}
+	return Set{order: order}
 }
 
 // finishSet freezes b's contents into a set and recycles b. A

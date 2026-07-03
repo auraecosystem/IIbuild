@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e96c9f08_0b78b54f",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 4
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-03T04:01:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6a808df3_87b97bd4",
+      "revId": "36a1571ced5f1307b0a90ad97733b2528631d9af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "51be3076_84142e9d",
@@ -31,6 +49,30 @@
       "writtenOn": "2026-07-02T08:50:29Z",
       "side": 1,
       "message": "This shouldn\u0027t be necessary - `host.OSVersion()` returns `\"\"` anyway when it\u0027s an unsupported OS (or in case of any other error).",
+      "range": {
+        "startLine": 36,
+        "startChar": 2,
+        "endLine": 36,
+        "endChar": 16
+      },
+      "revId": "36a1571ced5f1307b0a90ad97733b2528631d9af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b4fe0656_44e8496e",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 36,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-03T04:01:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "51be3076_84142e9d",
       "range": {
         "startLine": 36,
         "startChar": 2,
@@ -64,6 +106,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3278b7f2_7869923c",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-03T04:01:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cc0ba588_ae1ee0cd",
+      "range": {
+        "startLine": 38,
+        "startChar": 2,
+        "endLine": 38,
+        "endChar": 57
+      },
+      "revId": "36a1571ced5f1307b0a90ad97733b2528631d9af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "def8d588_74090afe",
@@ -77,6 +143,30 @@
       "writtenOn": "2026-07-02T08:50:29Z",
       "side": 1,
       "message": "If you let `cpu_other.go` return the cpuid-based values as a fallback path for non-Windows, we can simplify the code here to just:\n\n```\nphysicalCores, logicalCores, err :\u003d host.CPUCores()\nif err !\u003d nil {\n\tclog.Warningf(ctx, \"failed to get cpu cores: %v\", err)\n}\n```\n\nI think it\u0027s safe to assume that your Windows code works correctly :) And if not, better to not log any data, rather than wrong data.",
+      "range": {
+        "startLine": 40,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 0
+      },
+      "revId": "36a1571ced5f1307b0a90ad97733b2528631d9af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a52be10f_022cd30a",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-03T04:01:14Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "def8d588_74090afe",
       "range": {
         "startLine": 40,
         "startChar": 0,
@@ -110,6 +200,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "bc26ecce_bf80fdb8",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-03T04:01:14Z",
+      "side": 1,
+      "message": "Not really sure if it made sense to send a separate CL but https://crrev.com/c/8037982",
+      "parentUuid": "e7c5d002_ec3454c0",
+      "range": {
+        "startLine": 91,
+        "startChar": 1,
+        "endLine": 91,
+        "endChar": 78
+      },
+      "revId": "36a1571ced5f1307b0a90ad97733b2528631d9af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bb46239b_43cdbbb4",
@@ -123,6 +237,30 @@
       "writtenOn": "2026-07-02T08:50:29Z",
       "side": 1,
       "message": "```suggestion\n\t// PhysicalCores is the total number of physical cores on the machine\u0027s CPU,\n\t// independent of any cgroup, processor-group, or CPU affinity restrictions\n\t// on the current process.\n```",
+      "range": {
+        "startLine": 93,
+        "startChar": 1,
+        "endLine": 93,
+        "endChar": 65
+      },
+      "revId": "36a1571ced5f1307b0a90ad97733b2528631d9af",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "87bb1d29_4f4c0200",
+        "filename": "siso/build/metadata/machine.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 93,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-03T04:01:14Z",
+      "side": 1,
+      "message": "See above",
+      "parentUuid": "bb46239b_43cdbbb4",
       "range": {
         "startLine": 93,
         "startChar": 1,

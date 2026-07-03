@@ -583,7 +583,7 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		RSPFileContent:          []byte(stepDef.Binding("rspfile_content")),
 		CmdHash:                 stepManifest.cmdHash,
 		WorkspaceRoot:           b.path.WorkspaceRoot, // use step binding?
-		WorkDir:                 sisopath.Path(b.path.BaseDir),
+		WorkDir:                 sisopath.FromClean(b.path.BaseDir),
 		Inputs:                  stepInputs(ctx, stepDef),
 		ToolInputs:              artifact.FileSet(stepDef.ToolInputs(ctx)),
 		Outputs:                 slices.Clone(stepManifest.outputs),

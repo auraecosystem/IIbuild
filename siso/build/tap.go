@@ -84,14 +84,14 @@ func (t *externalTapExecutor) Run(ctx context.Context, cmd *execute.Cmd) error {
 		return err
 	}
 	cmd.SetActionResult(newCmd.ActionResult())
-	t.origInputs = path.Strings(cmd.Inputs)
+	t.origInputs = artifactStrings(cmd.Inputs)
 	t.origOutputs = path.Strings(cmd.FileOutputs())
 	t.inputs, t.outputs, err = t.postProcess(ctx, tapLogFile.Name(), cmd)
 	if err == nil {
 		cmd.Pure = true
 	}
 	if log.V(2) {
-		clog.Infof(ctx, "inputs %q", cmd.Inputs)
+		clog.Infof(ctx, "inputs %q", cmd.Inputs.Slice())
 		clog.Infof(ctx, "outputs %q", cmd.Outputs)
 	}
 	return err
@@ -116,9 +116,10 @@ func (t *externalTapExecutor) postProcess(ctx context.Context, tapLogFileName st
 	// TODO: use with input root absolute path?
 	// TODO: just use detected inputs?
 	seen := make(map[string]bool)
-	for _, input := range cmd.AllInputs() {
-		seen[string(input)] = true
+	for input := range cmd.AllInputs().All() {
+		seen[input.String()] = true
 	}
+	var detected []artifact.Artifact
 	for _, input := range tapData.Reads {
 		rel, err := filepath.Rel(t.b.path.WorkspaceRoot, input)
 		if err != nil {
@@ -137,8 +138,9 @@ func (t *externalTapExecutor) postProcess(ctx context.Context, tapLogFileName st
 			continue
 		}
 		seen[rel] = true
-		cmd.Inputs = append(cmd.Inputs, path.New(rel))
+		detected = append(detected, artifact.File(path.New(rel)))
 	}
+	cmd.Inputs = cmd.Inputs.With(detected...)
 	clear(seen)
 	// need to use both original outputs and detected outputs.
 	// it might not detect output for restat action.

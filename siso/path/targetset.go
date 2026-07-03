@@ -215,33 +215,71 @@ func (b *targetSetBuilder) Reset() {
 	b.order = b.order[:0]
 }
 
-// maxPooledBuilderCap bounds the capacity a builder may retain in the
-// pool. A builder inflated by an outlier step (tens of thousands of
-// expanded inputs) is dropped to the GC on release instead of parking
-// its buckets in the pool forever; Go maps never shrink, so without
-// the cap every pooled builder converges toward the largest step ever
-// seen (measured as a +1.1 GB peak RSS regression on chrome when the
-// predecessor type pooled unconditionally).
-const maxPooledBuilderCap = 4096
+// Builder pooling is two-tiered by retained capacity, bounding two
+// opposite failure modes: Go maps never shrink, so an unbounded pool
+// converges every builder toward the largest step ever seen (multi-GB
+// peak RSS on a chrome build), while dropping everything above a small
+// cap makes every large step re-allocate its builder (multi-GB
+// alloc_space).
+//
+//   - cap <= maxPooledBuilderCap: sync.Pool (unbounded count, small
+//     per-entry memory; GC trims idle entries).
+//   - cap <= maxLargeBuilderCap: a bounded channel pool. sync.Pool is
+//     the wrong home for multi-MB buffers (entries die at GC and the
+//     pre-grown memory churns); the channel holds a fixed number of
+//     workhorse builders for large steps, retaining at most
+//     largeBuilderPoolSize x ~5 MB.
+//   - above maxLargeBuilderCap: dropped to the GC.
+const (
+	maxPooledBuilderCap  = 4096
+	maxLargeBuilderCap   = 65536
+	largeBuilderPoolSize = 8
+)
 
-var targetSetBuilderPool = sync.Pool{
-	New: func() any { return &targetSetBuilder{} },
-}
+var (
+	targetSetBuilderPool = sync.Pool{
+		New: func() any { return &targetSetBuilder{} },
+	}
+	largeBuilderPool = make(chan *targetSetBuilder, largeBuilderPoolSize)
+)
 
-// acquireTargetSetBuilder returns an empty builder from a global pool.
-// Pair with releaseTargetSetBuilder.
+// acquireTargetSetBuilder returns an empty builder from the pools,
+// preferring a pooled large-tier builder so big collections reuse
+// grown buffers. Pair with releaseTargetSetBuilder.
 func acquireTargetSetBuilder() *targetSetBuilder {
+	select {
+	case b := <-largeBuilderPool:
+		return b
+	default:
+	}
 	return targetSetBuilderPool.Get().(*targetSetBuilder)
 }
 
 // releaseTargetSetBuilder resets b and returns it to the pool, unless
-// its retained capacity exceeds maxPooledBuilderCap, in which case it
-// is left to the GC. Callers must not use b afterward; TargetSets
-// frozen from b remain valid.
+// its retained capacity exceeds the large tier, in which case it is
+// left to the GC. Callers must not use b afterward; TargetSets frozen
+// from b remain valid.
 func releaseTargetSetBuilder(b *targetSetBuilder) {
-	if b == nil || cap(b.order) > maxPooledBuilderCap {
+	if b == nil {
+		return
+	}
+	// Tier on both retained dimensions: a collector that rejects many
+	// distinct targets truncates order but grows seen (rejects are
+	// remembered so keep runs once per distinct target), and Go maps
+	// never shrink, so cap(order) alone would park an oversized map in
+	// the small tier. len(seen) is read before Reset clears it.
+	n := max(cap(b.order), len(b.seen))
+	if n > maxLargeBuilderCap {
 		return
 	}
 	b.Reset()
-	targetSetBuilderPool.Put(b)
+	if n <= maxPooledBuilderCap {
+		targetSetBuilderPool.Put(b)
+		return
+	}
+	select {
+	case largeBuilderPool <- b:
+	default:
+		// The large tier is full; drop to the GC.
+	}
 }

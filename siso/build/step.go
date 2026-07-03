@@ -585,7 +585,7 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		WorkspaceRoot:           b.path.WorkspaceRoot, // use step binding?
 		WorkDir:                 sisopath.Path(b.path.BaseDir),
 		Inputs:                  stepInputs(ctx, stepDef),
-		ToolInputs:              artifact.NewSet(artifact.Files(stepDef.ToolInputs(ctx))...),
+		ToolInputs:              artifact.FileSet(stepDef.ToolInputs(ctx)),
 		Outputs:                 slices.Clone(stepManifest.outputs),
 		EdgeHash:                stepManifest.edgeHash,
 		UseSystemInput:          stepDef.Binding("use_system_input") != "",

@@ -299,6 +299,33 @@ func TestReleaseBuilderSeenDimension(t *testing.T) {
 	}
 }
 
+func TestFileSet(t *testing.T) {
+	got := FileSet([]path.Path{"a.h", "", "b.h", "a.h"})
+	want := []Artifact{File("a.h"), File("b.h")}
+	if !slices.Equal(got.Slice(), want) {
+		t.Errorf("FileSet = %v, want %v", got.Slice(), want)
+	}
+	if FileSet(nil).Len() != 0 {
+		t.Error("FileSet(nil) not empty")
+	}
+	// Above the scan threshold the builder path must produce the same
+	// result as the scan path, including dedup.
+	big := make([]path.Path, 0, fileSetScanMax*3)
+	for i := range fileSetScanMax * 3 {
+		big = append(big, path.Path(fmt.Sprintf("f%d", i%(fileSetScanMax*2))))
+	}
+	gotBig := FileSet(big)
+	if gotBig.Len() != fileSetScanMax*2 {
+		t.Errorf("large FileSet Len = %d, want %d", gotBig.Len(), fileSetScanMax*2)
+	}
+	for i, tt := range gotBig.Slice() {
+		if want := File(path.Path(fmt.Sprintf("f%d", i))); tt != want {
+			t.Errorf("large FileSet[%d] = %v, want %v", i, tt, want)
+			break
+		}
+	}
+}
+
 // TestCollectStealsOversizedBuilder pins the steal path: a
 // collection grown past the large pool tier keeps its contents and
 // immutability (later collections use fresh builders, never the stolen

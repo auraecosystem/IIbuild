@@ -155,7 +155,7 @@ func starActionsFix(thread *starlark.Thread, fn *starlark.Builtin, args starlark
 		c.cmd.Inputs = artifact.NewSet(artifact.ParseAll(uniqueList(inputs))...)
 	}
 	if toolInputsValue != nil {
-		c.cmd.ToolInputs = artifact.NewSet(artifact.Files(path.Paths(uniqueList(toolInputs)))...)
+		c.cmd.ToolInputs = artifact.FileSet(path.Paths(uniqueList(toolInputs)))
 	}
 	if outputsValue != nil {
 		// A handler replaces the file outputs; keep the directory outputs.

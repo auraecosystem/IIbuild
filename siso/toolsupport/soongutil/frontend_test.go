@@ -56,7 +56,7 @@ func (fakeStepDef) DepsBaseInputs(ctx context.Context, inputs artifact.Set, incl
 }
 func (fakeStepDef) ToolInputs(context.Context) []path.Path { return nil }
 func (fakeStepDef) ExpandedCaseSensitives(ctx context.Context, in []path.Path) artifact.Set {
-	return artifact.NewSet(artifact.Files(in)...)
+	return artifact.FileSet(in)
 }
 func (fakeStepDef) ExpandedInputs(context.Context) artifact.Set               { return artifact.Set{} }
 func (fakeStepDef) RemoteInputs() map[path.Path]path.Path                     { return nil }

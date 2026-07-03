@@ -202,22 +202,49 @@ func TestTargetSetBuilderAddSeq(t *testing.T) {
 	}
 }
 
-// TestReleaseBuilderDropsOversized pins the pool retention cap:
-// releasing an outlier-sized builder must not park its capacity in the
-// pool. Observable contract: release must tolerate oversized builders
-// (no panic, no reset requirement) and any acquire must hand back an
-// empty builder.
-func TestReleaseBuilderDropsOversized(t *testing.T) {
-	b := acquireTargetSetBuilder()
+// TestReleaseBuilderTiers pins the two-tier retention policy: a
+// mid-tier builder (above the sync.Pool cap, within the large tier)
+// parks in the bounded channel pool and is handed out again with its
+// grown buffers; a builder above the large tier is dropped to the GC.
+// Any acquired builder must be empty.
+func TestReleaseBuilderTiers(t *testing.T) {
+	// Drain the large tier so this test observes its own builder.
+	for {
+		select {
+		case <-largeBuilderPool:
+			continue
+		default:
+		}
+		break
+	}
+
+	mid := acquireTargetSetBuilder()
 	for i := range maxPooledBuilderCap + 100 {
-		b.Add(FileTarget(Path(fmt.Sprintf("f%d", i))))
+		mid.Add(FileTarget(Path(fmt.Sprintf("f%d", i))))
 	}
-	releaseTargetSetBuilder(b)
-	b2 := acquireTargetSetBuilder()
-	defer releaseTargetSetBuilder(b2)
-	if b2.Len() != 0 {
-		t.Errorf("Acquire returned non-empty builder: %d entries", b2.Len())
+	midCap := cap(mid.order)
+	releaseTargetSetBuilder(mid)
+	got := acquireTargetSetBuilder()
+	if got != mid {
+		t.Error("mid-tier builder was not pooled in the large tier")
 	}
+	if got.Len() != 0 {
+		t.Errorf("acquired builder not empty: %d entries", got.Len())
+	}
+	if cap(got.order) != midCap {
+		t.Errorf("pooled builder lost its buffers: cap=%d want %d", cap(got.order), midCap)
+	}
+	releaseTargetSetBuilder(got)
+
+	huge := &targetSetBuilder{order: make([]Target, 0, maxLargeBuilderCap+1)}
+	releaseTargetSetBuilder(huge)
+	// The large tier still holds only the mid builder; the huge one was
+	// dropped rather than parked.
+	first := acquireTargetSetBuilder()
+	if first == huge {
+		t.Error("builder above the large tier was pooled; want dropped")
+	}
+	releaseTargetSetBuilder(first)
 }
 
 func TestTargetSetBuilderPoolConcurrent(t *testing.T) {

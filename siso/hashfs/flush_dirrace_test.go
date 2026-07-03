@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -61,7 +62,7 @@ func TestFlush_LocalReadyDirInputNotFlushed(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := hfs.Flush(ctx, root, []path.Path{"srcdir"}); err != nil {
+	if err := hfs.Flush(ctx, root, []artifact.Artifact{artifact.Parse("srcdir")}); err != nil {
 		t.Fatalf("flush: %v", err)
 	}
 	got, err := os.ReadFile(src)
@@ -139,7 +140,7 @@ func TestFlush_PopulatedDirReplacesStaleNonDir(t *testing.T) {
 				}
 			}
 
-			if err := hfs.Flush(ctx, root, []path.Path{path.Path(dir + "/")}); err != nil {
+			if err := hfs.Flush(ctx, root, []artifact.Artifact{artifact.Parse(dir + "/")}); err != nil {
 				t.Fatalf("Flush(populated dir over stale %s)=%v; want nil", disk, err)
 			}
 
@@ -161,7 +162,7 @@ func TestFlush_PopulatedDirReplacesStaleNonDir(t *testing.T) {
 	}
 }
 
-// TestFlush_MemberListedBeforeDirTarget covers a caller that lists a directory
+// TestFlush_MemberListedBeforeDirArtifact covers a caller that lists a directory
 // output's members before the directory artifact itself -- e.g. a file output
 // declared under a directory output, since builder.go appends file outputs
 // ahead of dir+"/" outputs. expandFlushDirs must still order the parent
@@ -169,7 +170,7 @@ func TestFlush_PopulatedDirReplacesStaleNonDir(t *testing.T) {
 // any stale file/symlink at its path) before a member's flush MkdirAll's the
 // parent. Otherwise a member races ahead and MkdirAll fails ENOTDIR against the
 // stale entry. Many members make the race reliable.
-func TestFlush_MemberListedBeforeDirTarget(t *testing.T) {
+func TestFlush_MemberListedBeforeDirArtifact(t *testing.T) {
 	ctx := t.Context()
 	mtime := time.Unix(1000000000, 0)
 	cmdhash := []byte("cmd")
@@ -223,7 +224,7 @@ func TestFlush_MemberListedBeforeDirTarget(t *testing.T) {
 	}
 	files = append(files, dir+"/")
 
-	if err := hfs.Flush(ctx, root, path.Paths(files)); err != nil {
+	if err := hfs.Flush(ctx, root, artifact.ParseAll(files)); err != nil {
 		t.Fatalf("Flush(members before dir target)=%v; want nil", err)
 	}
 

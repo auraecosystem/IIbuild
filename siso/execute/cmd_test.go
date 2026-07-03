@@ -20,6 +20,7 @@ import (
 
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -177,8 +178,8 @@ func TestEntriesFromResult_Auxiliary(t *testing.T) {
 
 	cmd := &Cmd{
 		WorkDir: "out/Default",
-		Outputs: []path.Path{
-			"out/Default/main.o",
+		Outputs: []artifact.Artifact{
+			artifact.File("out/Default/main.o"),
 		},
 		AuxiliaryLogOutputFiles: []path.Path{
 			"out/Default/aux.d",
@@ -245,8 +246,8 @@ func TestEntriesFromResult_DirOutput(t *testing.T) {
 
 	cmd := &Cmd{
 		WorkDir: "out/Default",
-		OutputDirs: []path.Path{
-			"out/Default/gendir",
+		Outputs: []artifact.Artifact{
+			artifact.Dir("out/Default/gendir"),
 		},
 		outfiles: map[path.Path]bool{
 			"out/Default/gendir": true,
@@ -328,8 +329,8 @@ func TestEntriesFromResult_DirOutput_SubdirsHaveCmdHash(t *testing.T) {
 
 	cmd := &Cmd{
 		WorkDir: "out/Default",
-		OutputDirs: []path.Path{
-			"out/Default/gendir",
+		Outputs: []artifact.Artifact{
+			artifact.Dir("out/Default/gendir"),
 		},
 		outfiles: map[path.Path]bool{
 			"out/Default/gendir": true,
@@ -383,8 +384,8 @@ func TestEntriesFromResult_DirOutput_SymlinkInside(t *testing.T) {
 
 	cmd := &Cmd{
 		WorkDir: "out/Default",
-		OutputDirs: []path.Path{
-			"out/Default/gendir",
+		Outputs: []artifact.Artifact{
+			artifact.Dir("out/Default/gendir"),
 		},
 		outfiles: map[path.Path]bool{
 			"out/Default/gendir": true,
@@ -532,7 +533,7 @@ func TestRecordPreOutputs(t *testing.T) {
 
 	cmd := &Cmd{
 		WorkspaceRoot:     dir,
-		Outputs:           []path.Path{path.Path(onDisk), path.Path(hashfsOnly)},
+		Outputs:           []artifact.Artifact{artifact.File(path.Path(onDisk)), artifact.File(path.Path(hashfsOnly))},
 		Depfile:           path.Path(depfile),
 		HashFS:            hashFS,
 		SkipRecordOutputs: true, // the racing remote racer
@@ -574,7 +575,7 @@ func TestEntriesFromResult_DirOutput_AuxiliaryInnerFile(t *testing.T) {
 	d1 := digest.Digest{Hash: "hash1", SizeBytes: 5}
 	cmd := &Cmd{
 		WorkDir:                 "out/Default",
-		OutputDirs:              []path.Path{"out/Default/gendir"},
+		Outputs:                 []artifact.Artifact{artifact.Dir("out/Default/gendir")},
 		AuxiliaryLogOutputFiles: []path.Path{"out/Default/gendir/info.json"},
 		outfiles: map[path.Path]bool{
 			"out/Default/gendir": true,
@@ -633,7 +634,7 @@ func TestRecordOutputsFromLocal_JailDepfile(t *testing.T) {
 	c := &Cmd{
 		WorkspaceRoot:     root,
 		ExecRootInJailDir: jail,
-		Outputs:           []path.Path{"foo.o"},
+		Outputs:           []artifact.Artifact{artifact.File("foo.o")},
 		Depfile:           "foo.o.d",
 		HashFS:            hashFS,
 	}
@@ -682,7 +683,7 @@ func TestRecordOutputsFromLocal_JailDepfileAlsoOutput(t *testing.T) {
 	c := &Cmd{
 		WorkspaceRoot:     root,
 		ExecRootInJailDir: jail,
-		Outputs:           []path.Path{"foo.o", "foo.o.d"},
+		Outputs:           []artifact.Artifact{artifact.File("foo.o"), artifact.File("foo.o.d")},
 		Depfile:           "foo.o.d",
 		HashFS:            hashFS,
 	}
@@ -705,10 +706,10 @@ func TestRecordOutputsFromLocal_JailDepfileAlsoOutput(t *testing.T) {
 // detection when it is empty, so a misplaced edge hash misses rebuilds.
 func TestComputeOutputEntries_DirOnlyEdgeHash(t *testing.T) {
 	c := &Cmd{
-		WorkDir:    "out/Default",
-		OutputDirs: []path.Path{"out/Default/gen"},
-		EdgeHash:   []byte("edge-hash"),
-		CmdHash:    []byte("cmd-hash"),
+		WorkDir:  "out/Default",
+		Outputs:  []artifact.Artifact{artifact.Dir("out/Default/gen")},
+		EdgeHash: []byte("edge-hash"),
+		CmdHash:  []byte("cmd-hash"),
 	}
 	// entriesFromResult emits flattened child files before the directory node.
 	entries := []hashfs.UpdateEntry{
@@ -768,7 +769,7 @@ func TestRecordOutputs_DirTreeReplacesStaleMembers(t *testing.T) {
 	c := &Cmd{
 		WorkspaceRoot: root,
 		HashFS:        hashFS,
-		OutputDirs:    []path.Path{"gen"},
+		Outputs:       []artifact.Artifact{artifact.Dir("gen")},
 		CmdHash:       []byte("cmd"),
 		EdgeHash:      []byte("edge"),
 	}
@@ -840,25 +841,25 @@ func TestDeclaredOutputsAndAllOutputs(t *testing.T) {
 	}{
 		{
 			name:         "files only",
-			cmd:          Cmd{Outputs: []path.Path{"a.o", "b.o"}},
+			cmd:          Cmd{Outputs: []artifact.Artifact{artifact.File("a.o"), artifact.File("b.o")}},
 			wantDeclared: []string{"a.o", "b.o"},
 			wantAll:      []string{"a.o", "b.o"},
 		},
 		{
 			name:         "files and dirs",
-			cmd:          Cmd{Outputs: []path.Path{"a.o"}, OutputDirs: []path.Path{"gen"}},
+			cmd:          Cmd{Outputs: []artifact.Artifact{artifact.File("a.o"), artifact.Dir("gen")}},
 			wantDeclared: []string{"a.o", "gen"},
 			wantAll:      []string{"a.o", "gen"},
 		},
 		{
 			name:         "files and depfile",
-			cmd:          Cmd{Outputs: []path.Path{"a.o"}, Depfile: "a.o.d"},
+			cmd:          Cmd{Outputs: []artifact.Artifact{artifact.File("a.o")}, Depfile: "a.o.d"},
 			wantDeclared: []string{"a.o"},
 			wantAll:      []string{"a.o", "a.o.d"},
 		},
 		{
 			name:         "files dirs and depfile",
-			cmd:          Cmd{Outputs: []path.Path{"a.o"}, OutputDirs: []path.Path{"gen"}, Depfile: "a.o.d"},
+			cmd:          Cmd{Outputs: []artifact.Artifact{artifact.File("a.o"), artifact.Dir("gen")}, Depfile: "a.o.d"},
 			wantDeclared: []string{"a.o", "gen"},
 			wantAll:      []string{"a.o", "gen", "a.o.d"},
 		},
@@ -874,16 +875,16 @@ func TestDeclaredOutputsAndAllOutputs(t *testing.T) {
 	}
 }
 
-// TestAllOutputsNoAlias verifies AllOutputs does not write the depfile into Outputs' backing array (which can have spare capacity from stepFileOutputs).
+// TestAllOutputsNoAlias verifies AllOutputs does not write the depfile into Outputs' backing array (which can have spare capacity).
 func TestAllOutputsNoAlias(t *testing.T) {
-	outputs := make([]path.Path, 1, 4) // len 1, cap 4: spare capacity
-	outputs[0] = "a.o"
+	outputs := make([]artifact.Artifact, 1, 4) // len 1, cap 4: spare capacity
+	outputs[0] = artifact.File("a.o")
 	c := Cmd{Outputs: outputs, Depfile: "a.o.d"}
 	_ = c.AllOutputs()
 	// The depfile must not have leaked into Outputs' backing array.
 	full := c.Outputs[:cap(c.Outputs)]
-	for _, s := range full[len(c.Outputs):] {
-		if s == "a.o.d" {
+	for _, tgt := range full[len(c.Outputs):] {
+		if tgt.Path() == "a.o.d" {
 			t.Errorf("AllOutputs wrote depfile into Outputs' backing array: %v", full)
 		}
 	}
@@ -1005,8 +1006,7 @@ func TestRecordOutputsFromLocal_JailNestedDirOutput(t *testing.T) {
 	c := &Cmd{
 		WorkspaceRoot:     root,
 		ExecRootInJailDir: jail,
-		Outputs:           []path.Path{"gen/foo.h"},
-		OutputDirs:        []path.Path{"gen"},
+		Outputs:           []artifact.Artifact{artifact.File("gen/foo.h"), artifact.Dir("gen")},
 		HashFS:            hashFS,
 	}
 	c.InitOutputs()
@@ -1016,5 +1016,56 @@ func TestRecordOutputsFromLocal_JailNestedDirOutput(t *testing.T) {
 	}
 	if _, err := os.Stat(filepath.Join(root, "gen", "foo.h")); err != nil {
 		t.Errorf("nested output gen/foo.h lost during jail capture: %v (the directory output's RemoveAll clobbered it)", err)
+	}
+}
+
+// TestMixedOutputsViews pins the output-set contracts derived from the single
+// typed Outputs field for a mixed file+dir command whose targets are declared
+// interleaved (file, dir, file): the file-first split, the depfile handling,
+// and the exact trailing-slash form FlushOutputs feeds to hashfs.
+func TestMixedOutputsViews(t *testing.T) {
+	c := &Cmd{
+		Outputs: []artifact.Artifact{
+			artifact.File("a.o"),
+			artifact.Dir("gen"),
+			artifact.File("b.o"),
+		},
+		Depfile: "a.o.d",
+	}
+
+	// File and dir views split by kind, preserving declared order within each.
+	if diff := cmp.Diff([]string{"a.o", "b.o"}, path.Strings(c.FileOutputs())); diff != "" {
+		t.Errorf("FileOutputs (-want +got):\n%s", diff)
+	}
+	if diff := cmp.Diff([]string{"gen"}, path.Strings(c.DirOutputs())); diff != "" {
+		t.Errorf("DirOutputs (-want +got):\n%s", diff)
+	}
+
+	// DeclaredOutputs is files-first then dirs (never interleaved), excluding
+	// the depfile; AllOutputs appends the depfile.
+	if diff := cmp.Diff([]string{"a.o", "b.o", "gen"}, path.Strings(c.DeclaredOutputs())); diff != "" {
+		t.Errorf("DeclaredOutputs (-want +got):\n%s", diff)
+	}
+	if diff := cmp.Diff([]string{"a.o", "b.o", "gen", "a.o.d"}, path.Strings(c.AllOutputs())); diff != "" {
+		t.Errorf("AllOutputs (-want +got):\n%s", diff)
+	}
+
+	// FileOutputsWithDepfile is the outFiles source for the REAPI command split.
+	if diff := cmp.Diff([]string{"a.o", "b.o", "a.o.d"}, path.Strings(c.FileOutputsWithDepfile())); diff != "" {
+		t.Errorf("FileOutputsWithDepfile (-want +got):\n%s", diff)
+	}
+
+	// FlushOutputs is what hashfs.Flush consumes: file outputs first, then
+	// directory outputs, then the depfile (a file artifact). hashfs reads the
+	// declared kind; String re-appends the slash only for the external form,
+	// which pins the file/dir split here.
+	wantFlush := []artifact.Artifact{
+		artifact.File("a.o"),
+		artifact.File("b.o"),
+		artifact.Dir("gen"),
+		artifact.File("a.o.d"),
+	}
+	if diff := cmp.Diff(wantFlush, c.FlushOutputs(), cmp.AllowUnexported(artifact.Artifact{})); diff != "" {
+		t.Errorf("FlushOutputs (-want +got):\n%s", diff)
 	}
 }

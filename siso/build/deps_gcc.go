@@ -21,6 +21,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/merkletree"
 	"go.chromium.org/build/siso/scandeps"
 	"go.chromium.org/build/siso/toolsupport/gccutil"
@@ -109,14 +110,24 @@ func (depsGCC) fixForSplitDwarf(ctx context.Context, cmd *execute.Cmd) {
 		return
 	}
 	dwo := ""
-	for _, out := range cmd.Outputs {
+	for _, out := range cmd.FileOutputs() {
 		if before, ok := strings.CutSuffix(string(out), ".o"); ok { // TODO: or ".obj" for win?
 			dwo = before + ".dwo"
-			continue
 		}
 	}
+	if dwo == "" {
+		return
+	}
 	clog.Infof(ctx, "add %s", dwo)
-	cmd.Outputs = uniquePathFiles(cmd.Outputs, []path.Path{path.New(dwo)})
+	dwoPath := path.New(dwo)
+	// Dedup on the canonical path so a declared .dwo output (any kind) is not
+	// duplicated; append the .dwo as a file artifact otherwise.
+	if slices.ContainsFunc(cmd.Outputs, func(t artifact.Artifact) bool {
+		return t.Path() == dwoPath
+	}) {
+		return
+	}
+	cmd.Outputs = append(slices.Clone(cmd.Outputs), artifact.File(dwoPath))
 }
 
 func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []string, err error) {
@@ -162,7 +173,7 @@ func (gcc depsGCC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]path.
 		depsIns = append(depsIns, inputs...)
 	}
 	gcc.fixForSplitDwarf(ctx, step.cmd)
-	return path.Paths(depsIns), err
+	return path.NewPaths(depsIns), err
 }
 
 func (gcc depsGCC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]string, error) {
@@ -374,7 +385,7 @@ func CreateScanDepsRequestGCC(ctx context.Context, p *Path, params scandepsparam
 
 func (depsGCC) DepsClean(ctx context.Context, b *Builder, step *Step, err error) {
 	// don't remove depfile if it is used as output.
-	if slices.Contains(step.cmd.Outputs, step.cmd.Depfile) {
+	if slices.Contains(step.cmd.FileOutputs(), step.cmd.Depfile) {
 		return
 	}
 	if err != nil {
@@ -384,5 +395,5 @@ func (depsGCC) DepsClean(ctx context.Context, b *Builder, step *Step, err error)
 	if !b.keepDepfile {
 		b.hashFS.Remove(ctx, step.cmd.WorkspaceRoot, step.cmd.Depfile)
 	}
-	b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []path.Path{step.cmd.Depfile})
+	b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []artifact.Artifact{artifact.File(step.cmd.Depfile)})
 }

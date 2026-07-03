@@ -15,6 +15,7 @@ import (
 	rpb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
 
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
@@ -67,8 +68,8 @@ func TestSetActionResult_ResetsDirOutputsExpanded(t *testing.T) {
 	}
 
 	c := &Cmd{
-		WorkDir:    "out/Default",
-		OutputDirs: []path.Path{"out/Default/gendir"},
+		WorkDir: "out/Default",
+		Outputs: []artifact.Artifact{artifact.Dir("out/Default/gendir")},
 		outfiles: map[path.Path]bool{
 			"out/Default/gendir": true,
 		},

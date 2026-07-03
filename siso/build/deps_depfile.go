@@ -43,7 +43,14 @@ func (depsDepfile) DepsAfterRun(ctx context.Context, b *Builder, step *Step) ([]
 func (depsDepfile) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]path.Path, error) {
 	clog.Infof(ctx, "deps= depfile=%s. no pure, no remote", step.cmd.Depfile)
 	step.cmd.Pure = false
-	return step.cmd.Inputs, nil
+	// The depsProcessor contract is []path.Path and ExpandedCaseSensitives
+	// re-wraps these as file targets, so hand back the canonical paths of the
+	// current inputs.
+	inputs := make([]path.Path, 0, step.cmd.Inputs.Len())
+	for t := range step.cmd.Inputs.All() {
+		inputs = append(inputs, t.Path())
+	}
+	return inputs, nil
 }
 
 func (depsDepfile) DepsClean(ctx context.Context, b *Builder, step *Step, err error) {}

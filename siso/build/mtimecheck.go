@@ -11,6 +11,7 @@ import (
 	"errors"
 	"fmt"
 	"io/fs"
+	"iter"
 	"sync"
 	"time"
 
@@ -27,19 +28,20 @@ type targetState struct {
 	changed  bool
 }
 
-// targetMap records per-target state during a build, normalizing the key
-// (DirTargetPath) so a directory target stored as "gen/" and looked up as
-// "gen" (or vice versa) always meet under the same key.
+// targetMap records per-target state during a build. Keys are canonical clean
+// paths (Target.Path(), no trailing slash): a directory target and its
+// file-form path meet under one key. Every caller stores and loads with a
+// canonical path, so the map needs no key normalization.
 type targetMap struct {
 	m sync.Map
 }
 
 func (t *targetMap) Store(target string, st targetState) {
-	t.m.Store(DirTargetPath(target), st)
+	t.m.Store(target, st)
 }
 
 func (t *targetMap) Load(target string) (targetState, bool) {
-	v, ok := t.m.Load(DirTargetPath(target))
+	v, ok := t.m.Load(target)
 	if !ok {
 		return targetState{}, false
 	}
@@ -274,18 +276,20 @@ var errDirty = errors.New("dirty")
 func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.Time, error) {
 	var inmtime time.Time
 	lastIn := ""
-	ins := stepDef.TriggerInputs(ctx)
+	triggerInputs := stepDef.TriggerInputs(ctx)
 	depsIter, err := stepDef.DepInputs(ctx)
 	if err != nil {
 		return "", inmtime, fmt.Errorf("failed to load deps: %w", err)
 	}
 	var retErr error
-	appendSeq(ins, depsIter)(func(in path.Path) bool {
+	appendTargets(triggerInputs, depsIter)(func(in path.Target) bool {
 		var mtime time.Time
 		var changed bool
-		isDir := IsDirTarget(string(in))
-		lookupPath := DirTargetPath(string(in))
-		ts, ok := b.targets.Load(string(in))
+		isDir := in.IsDir()
+		// b.targets keys and hashfs lookups use the canonical path; a directory
+		// target and its file-form path meet under the same key.
+		lookupPath := string(in.Path())
+		ts, ok := b.targets.Load(lookupPath)
 		if ok {
 			// seen/phony target
 			if ts.dirtyErr != nil {
@@ -341,7 +345,9 @@ func inputMtime(ctx context.Context, b *Builder, stepDef StepDef) (string, time.
 		}
 		if inmtime.Before(mtime) {
 			inmtime = mtime
-			lastIn = string(in)
+			// Keep the declared external form (a dir input's trailing slash)
+			// for the explain/log messages this feeds.
+			lastIn = in.String()
 		}
 		if changed {
 			retErr = fmt.Errorf("input %s: %w", in, errDirty)
@@ -394,23 +400,27 @@ func dirEffectiveMtime(fsys fs.FS, dir string) (time.Time, error) {
 	return maxMtime, nil
 }
 
-func appendSeq(ins []path.Path, iter func(func(path.Path) bool)) func(yield func(path.Path) bool) {
-	// ins should be unique inputs.
-	// iter (deps log) should also be unique inputs,
-	// but input in iter may be duplicated with input in ins.
-	seen := make(map[path.Path]bool, len(ins))
-	return func(yield func(path.Path) bool) {
-		for _, in := range ins {
-			seen[in] = true
-			if !yield(in) {
+// appendTargets yields the trigger targets, then the deps targets that do not
+// already appear among the trigger targets. Both sources are unique on their
+// own; a deps entry may duplicate a trigger input. Dedup is by exact Target
+// (canonical path plus kind), matching declared-input identity, so a directory
+// trigger and a file deps entry naming the same path stay distinct.
+func appendTargets(trigger path.TargetSet, deps iter.Seq[path.Target]) iter.Seq[path.Target] {
+	return func(yield func(path.Target) bool) {
+		seen := make(map[path.Target]bool, trigger.Len())
+		for t := range trigger.All() {
+			seen[t] = true
+			if !yield(t) {
 				return
 			}
 		}
-		iter(func(in path.Path) bool {
-			if seen[in] {
-				return true
+		for t := range deps {
+			if seen[t] {
+				continue
 			}
-			return yield(in)
-		})
+			if !yield(t) {
+				return
+			}
+		}
 	}
 }

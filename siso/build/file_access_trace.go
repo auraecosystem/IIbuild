@@ -95,7 +95,16 @@ func (f *fileTraceExecutor) checkTrace(ctx context.Context, step *Step, dur time
 		command = command[:256] + "..."
 	}
 	// TODO: collect files in precomputed trees too.
-	allInputs := path.Strings(step.cmd.AllInputs())
+	inputs := step.cmd.AllInputs()
+	// allInputs keeps the declared external form (a directory input's trailing
+	// slash, via Target.String) for the diagnostic dump and the counts below.
+	// filesDiff matches on canonical paths, so declaredInputs contributes each
+	// input's clean path (no trailing slash) for the coverage walk.
+	allInputs := targetStrings(inputs)
+	declaredInputs := make([]string, 0, inputs.Len())
+	for t := range inputs.All() {
+		declaredInputs = append(declaredInputs, string(t.Path()))
+	}
 	allOutputs := path.Strings(step.cmd.AllOutputs())
 	var output string
 	if len(allOutputs) > 0 {
@@ -106,7 +115,7 @@ func (f *fileTraceExecutor) checkTrace(ctx context.Context, step *Step, dur time
 		inouts = allOutputs
 		allOutputs = nil
 	}
-	inadds, indels, inplatforms, inerrs := filesDiff(ctx, b, allInputs, inouts, f.inputs, step.def.Binding("ignore_extra_input_pattern"))
+	inadds, indels, inplatforms, inerrs := filesDiff(ctx, b, declaredInputs, inouts, f.inputs, step.def.Binding("ignore_extra_input_pattern"))
 	outadds, outdels, outplatforms, outerrs := filesDiff(ctx, b, allOutputs, inouts, f.outputs, step.def.Binding("ignore_extra_output_pattern"))
 	clog.Infof(ctx, "check-trace inputs=%d+%d+%d=>%d+%d+%d outputs=%d+%d+%d=>%d+%d+%d",
 		len(allInputs), len(inouts), len(f.inputs),
@@ -225,13 +234,16 @@ func filesDiff(ctx context.Context, b *Builder, x, opts, y []string, ignorePatte
 		stateUsed
 	)
 	seen := make(map[string]state)
-	// Strip trailing slashes so declared dir targets match the trace's
-	// slash-free relative paths and the directory-coverage walk below.
+	// x and opts are canonical clean paths (no trailing slash), so they key
+	// directly against the trace's slash-free relative paths and the
+	// directory-coverage walk below. Coverage is prefix-based irrespective of
+	// kind: any declared path that is a path ancestor of a traced file covers
+	// it, whether the declaration is a file or a directory target.
 	for _, s := range x {
-		seen[strings.TrimSuffix(s, "/")] = stateRequired
+		seen[s] = stateRequired
 	}
 	for _, s := range opts {
-		seen[strings.TrimSuffix(s, "/")] = stateOptional
+		seen[s] = stateOptional
 	}
 	var ignoreRE *regexp.Regexp
 	if ignorePattern != "" {

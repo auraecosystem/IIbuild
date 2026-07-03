@@ -98,8 +98,9 @@ func (rt reapiTwoPhaseCaching) Check(ctx context.Context, lookupKey string, step
 			clog.Infof(ctx, "match action %s => %s: %v", action, actionDigest, err)
 		}
 		step.cmd = ocmd.Clone()
-		// use the same inputs, outputs as action.
-		step.cmd.Inputs = path.Paths(inputs)
+		// use the same inputs, outputs as action. The input root walk flattens
+		// the tree to files, so the cached inputs are file targets.
+		step.cmd.Inputs = path.NewTargetSet(path.FileTargets(path.Paths(inputs))...)
 		// Replace the file outputs with the cached action's outputs; keep the
 		// directory outputs the clone preserved (the cached Command proto flattens
 		// its output paths and no longer distinguishes the directory kind).
@@ -122,7 +123,7 @@ func (rt reapiTwoPhaseCaching) Check(ctx context.Context, lookupKey string, step
 			})
 		}
 		if log.V(2) {
-			clog.Infof(ctx, "inputs %q", step.cmd.Inputs)
+			clog.Infof(ctx, "inputs %q", step.cmd.Inputs.Slice())
 			clog.Infof(ctx, "outputs %q", step.cmd.Outputs)
 		}
 		step.cmd.Pure = true

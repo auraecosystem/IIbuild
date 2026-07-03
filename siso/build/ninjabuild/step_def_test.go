@@ -18,6 +18,16 @@ import (
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 )
 
+// targetStrings renders a typed input set as the external slash-encoded
+// strings, so a directory input keeps its trailing slash for comparison.
+func targetStrings(ts path.TargetSet) []string {
+	var ss []string
+	for t := range ts.All() {
+		ss = append(ss, t.String())
+	}
+	return ss
+}
+
 func TestStepExpandLabels(t *testing.T) {
 	ctx := t.Context()
 	g := &globals{
@@ -39,17 +49,17 @@ func TestStepExpandLabels(t *testing.T) {
 		globals: g,
 	}
 
-	got := s.expandLabels(ctx, []path.Path{
+	got := s.expandLabels(ctx, path.NewTargetSet(path.FileTargets([]path.Path{
 		"foo/bar",
 		"component:component",
-	})
-	want := []path.Path{
+	})...))
+	want := []string{
 		"foo/bar",
 		"component/b",
 		"component/a/1",
 		"component/a/2",
 	}
-	if diff := cmp.Diff(want, got); diff != "" {
+	if diff := cmp.Diff(want, targetStrings(got)); diff != "" {
 		t.Errorf("s.expandLabels(...): diff -want +got:\n%s", diff)
 	}
 }
@@ -143,12 +153,12 @@ build target1: __rule target2 | ../../source1 || target3
 		}
 	}
 	s := newStepDef("target1")
-	got := path.Strings(s.Inputs(ctx))
+	got := targetStrings(s.Inputs(ctx))
 	want := []string{"out/Default/target2", "source1", "out/Default/target3", "source0"}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Inputs: diff -want +got:\n%s", diff)
 	}
-	got = path.Strings(s.ExpandedInputs(ctx))
+	got = targetStrings(s.ExpandedInputs(ctx))
 	sort.Strings(got)
 	sort.Strings(want)
 	if diff := cmp.Diff(want, got); diff != "" {
@@ -263,12 +273,12 @@ build target1: __rule ../../source1 foo.stamp foo.a
 		}
 	}
 	s := newStepDef("target1")
-	got := path.Strings(s.Inputs(ctx))
+	got := targetStrings(s.Inputs(ctx))
 	want := []string{"source1", "out/Default/foo.stamp", "out/Default/foo.a", "source0"}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Inputs: diff -want +got:\n%s", diff)
 	}
-	got = path.Strings(s.ExpandedInputs(ctx))
+	got = targetStrings(s.ExpandedInputs(ctx))
 	want = []string{"source1", "source2", "out/Default/foo.a", "source3", "source4", "source0"}
 	sort.Strings(got)
 	sort.Strings(want)
@@ -355,12 +365,12 @@ build foo.h: __rule | ./protoc
 		}
 	}
 	s := newStepDef("foo.h")
-	got := path.Strings(s.Inputs(ctx))
+	got := targetStrings(s.Inputs(ctx))
 	want := []string{"out/Default/protoc"}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Inputs: diff -want +got:\n%s", diff)
 	}
-	got = path.Strings(s.ExpandedInputs(ctx))
+	got = targetStrings(s.ExpandedInputs(ctx))
 	want = []string{
 		"out/Default/protoc",
 		"out/Default/libc++.so",
@@ -463,12 +473,12 @@ build target1: __rule ../../source1.cc target2.h target3.h
 		}
 	}
 	s := newStepDef("target1")
-	got := path.Strings(s.Inputs(ctx))
+	got := targetStrings(s.Inputs(ctx))
 	want := []string{"source1.cc", "out/Default/target2.h", "out/Default/target3.h"}
 	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("Inputs: diff -want +got:\n%s", diff)
 	}
-	got = path.Strings(s.ExpandedInputs(ctx))
+	got = targetStrings(s.ExpandedInputs(ctx))
 	want = []string{"source1.cc", "out/Default/target2.h", "out/Default/target3.h", "out/Default/target4.h"}
 	sort.Strings(got)
 	sort.Strings(want)

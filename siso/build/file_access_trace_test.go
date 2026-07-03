@@ -13,12 +13,12 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 )
 
-// TestFilesDiff_DirTargetCoversDescendants verifies filesDiff treats files
+// TestFilesDiff_DirArtifactCoversDescendants verifies filesDiff treats files
 // traced under a declared directory artifact as expected, not as undeclared
 // extras. A directory is declared as one unit but the syscall trace reports
 // each descendant; without directory awareness every descendant becomes an add
 // and the directory a del, marking a pure directory-I/O step impure.
-func TestFilesDiff_DirTargetCoversDescendants(t *testing.T) {
+func TestFilesDiff_DirArtifactCoversDescendants(t *testing.T) {
 	ctx := t.Context()
 	dir := t.TempDir()
 	dir, err := filepath.EvalSymlinks(dir)
@@ -56,9 +56,9 @@ func TestFilesDiff_DirTargetCoversDescendants(t *testing.T) {
 		"gen/extracted/sub/b.h",
 	}
 
-	// A directory output is recorded slash-stripped (cmd.OutputDirs); a
-	// directory input keeps its trailing slash (cmd.Inputs). Both must cover
-	// their descendants.
+	// A directory output is recorded as its clean, slash-stripped path (a
+	// directory Target); a directory input keeps its trailing slash
+	// (cmd.Inputs). Both must cover their descendants.
 	for _, tc := range []struct {
 		name     string
 		declared []string

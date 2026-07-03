@@ -420,7 +420,7 @@ func (a *ideAnalyzer) analyzeCPP(ctx context.Context, edge *ninjautil.Edge, resu
 	req := scandeps.Request{
 		Defines:    params.Defines,
 		Sources:    canonicalizeAll(params.Sources),
-		Includes:   sisopath.Paths(params.Includes),
+		Includes:   sisopath.NewPaths(params.Includes),
 		Dirs:       canonicalizeAll(params.Dirs),
 		QuoteDirs:  canonicalizeAll(params.QuoteDirs),
 		Frameworks: canonicalizeAll(params.Frameworks),

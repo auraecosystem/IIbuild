@@ -247,6 +247,33 @@ func TestReleaseBuilderTiers(t *testing.T) {
 	releaseTargetSetBuilder(first)
 }
 
+func TestFileTargetSet(t *testing.T) {
+	got := FileTargetSet([]Path{"a.h", "", "b.h", "a.h"})
+	want := []Target{FileTarget("a.h"), FileTarget("b.h")}
+	if !slices.Equal(got.Slice(), want) {
+		t.Errorf("FileTargetSet = %v, want %v", got.Slice(), want)
+	}
+	if FileTargetSet(nil).Len() != 0 {
+		t.Error("FileTargetSet(nil) not empty")
+	}
+	// Above the scan threshold the builder path must produce the same
+	// result as the scan path, including dedup.
+	big := make([]Path, 0, fileTargetSetScanMax*3)
+	for i := range fileTargetSetScanMax * 3 {
+		big = append(big, Path(fmt.Sprintf("f%d", i%(fileTargetSetScanMax*2))))
+	}
+	gotBig := FileTargetSet(big)
+	if gotBig.Len() != fileTargetSetScanMax*2 {
+		t.Errorf("large FileTargetSet Len = %d, want %d", gotBig.Len(), fileTargetSetScanMax*2)
+	}
+	for i, tt := range gotBig.Slice() {
+		if want := FileTarget(Path(fmt.Sprintf("f%d", i))); tt != want {
+			t.Errorf("large FileTargetSet[%d] = %v, want %v", i, tt, want)
+			break
+		}
+	}
+}
+
 // TestCollectTargetsStealsOversizedBuilder pins the steal path: a
 // collection grown past the large pool tier keeps its contents and
 // immutability (later collections use fresh builders, never the stolen

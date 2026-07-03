@@ -11,6 +11,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -430,12 +431,54 @@ func (e *entry) flushRemove(ctx context.Context, fname string, osfs *osfs.OSFS) 
 
 // removeStaleForFlush removes an on-disk entry whose type no longer matches
 // the recorded output. RemoveAll, not Remove: it may be a non-empty directory.
+// Like flushRemove, it waits for in-progress digest computations before
+// removing, but on the whole subtree: on Windows, unlinking a file the
+// digester holds open is a sharing violation, and a stale directory can
+// contain such files.
 func removeStaleForFlush(ctx context.Context, fname, desc string, osfs *osfs.OSFS) error {
 	clog.Warningf(ctx, "flush %s: was %s in a previous build; removing stale entry", fname, desc)
-	if err := osfs.RemoveAll(ctx, fname); err != nil {
+	// digestFnames carries both slash-form and OS-native names, so the
+	// subtree match compares in slash form.
+	prefix := filepath.ToSlash(fname) + "/"
+	remove := func() error {
+		digestLock.Lock()
+		defer digestLock.Unlock()
+		for digestInProgressUnder(fname, prefix) {
+			digestCond.Wait()
+		}
+		return osfs.RemoveAll(ctx, fname)
+	}
+	err := remove()
+	if runtime.GOOS == "windows" {
+		// The digest guard covers the digester's handles, but an
+		// unregistered holder (an antivirus scan of a freshly written
+		// file, a handle whose close is still settling) can briefly
+		// block removal with a sharing violation; those clear within
+		// milliseconds. Bounded retry rather than failing the flush.
+		for i := 0; err != nil && i < 10; i++ {
+			time.Sleep(time.Duration(i+1) * 10 * time.Millisecond)
+			err = remove()
+		}
+	}
+	if err != nil {
 		return fmt.Errorf("flush %s: remove stale %s: %w", fname, desc, err)
 	}
 	return nil
+}
+
+// digestInProgressUnder reports whether a digest computation is in progress
+// on fname or any name beneath it. Caller holds digestLock. digestFnames is
+// bounded by the digester's concurrency, so the scan is a few entries.
+func digestInProgressUnder(fname, prefix string) bool {
+	if _, ok := digestFnames[fname]; ok {
+		return true
+	}
+	for k := range digestFnames {
+		if strings.HasPrefix(filepath.ToSlash(k), prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 // flushDir ensures a directory exists on disk with the correct mtime.

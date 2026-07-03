@@ -605,9 +605,11 @@ func (g *globals) targetPath(node *ninjautil.Node) path.Path {
 		p = path.Path(raw)
 	}
 	// filepath.Join strips a directory artifact's trailing slash; re-append it so
-	// the slash form survives for the still-untyped input paths and for the
-	// ninja node identity. Output kind is carried by Target (artifactOf), not by
-	// this string.
+	// the string matches the ninja node identity (the phony map,
+	// LookupNodeByPath, and the string-keyed seen/filter maps in the input
+	// producers all key on this exact node path, and a directory node "gen/" is
+	// a distinct ninja node from a file "gen") and so artifactOf can read the
+	// trailing slash to recover the directory kind.
 	if strings.HasSuffix(raw, "/") && !strings.HasSuffix(string(p), "/") {
 		p += "/"
 	}
@@ -752,6 +754,9 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	}
 	var err error
 	if len(deads) > 0 {
+		// deads are workspace-relative clean paths (no trailing slash), so
+		// they flush as file artifacts; a dead directory output was already
+		// removed with its subtree by RemoveAll above.
 		err = g.globals.hashFS.Flush(ctx, string(dir), artifact.Files(deads))
 	}
 	if err != nil {

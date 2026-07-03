@@ -346,6 +346,62 @@ func TestClearStaleFileForDirOutput(t *testing.T) {
 	}
 }
 
+// TestFlushStaleRemovalWaitsForDigest pins the Windows sharing-violation
+// guard on stale-entry removal: removing a stale directory tree must wait
+// for in-progress digest computations on files beneath it, the same wait
+// flushRemove performs for the file itself. On Windows an open digest
+// handle makes the unlink inside RemoveAll fail with a sharing violation;
+// on other hosts the unlink succeeds and the race is invisible, so the
+// guard is asserted directly: a registered in-progress digest under the
+// stale directory must block the flush until it completes.
+func TestFlushStaleRemovalWaitsForDigest(t *testing.T) {
+	ctx := t.Context()
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "stale"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "stale", "child"), []byte("x"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := New(ctx, Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+	// Record "stale" as a file entry: the on-disk directory is now a stale
+	// entry of the wrong type, so Flush must remove it first.
+	if err := hfs.WriteFile(ctx, dir, "stale", []byte("data"), false, time.Now(), []byte("cmdhash"), nil); err != nil {
+		t.Fatalf("WriteFile: %v", err)
+	}
+	// Register an in-progress digest on the child, as the async digester
+	// does while it holds the file open.
+	child := filepath.ToSlash(filepath.Join(dir, "stale", "child"))
+	digestLock.Lock()
+	digestFnames[child] = struct{}{}
+	digestLock.Unlock()
+
+	flushDone := make(chan error, 1)
+	go func() {
+		flushDone <- hfs.Flush(ctx, dir, []artifact.Artifact{artifact.File("stale")})
+	}()
+	select {
+	case err := <-flushDone:
+		t.Fatalf("Flush finished (%v) while a digest under the stale directory was in progress; want it to wait", err)
+	case <-time.After(100 * time.Millisecond):
+	}
+	digestLock.Lock()
+	delete(digestFnames, child)
+	digestCond.Broadcast()
+	digestLock.Unlock()
+	if err := <-flushDone; err != nil {
+		t.Fatalf("Flush = %v; want nil", err)
+	}
+	fi, err := os.Lstat(filepath.Join(dir, "stale"))
+	if err != nil || fi.IsDir() {
+		t.Fatalf("after flush, %q: fi=%v err=%v; want a regular file", "stale", fi, err)
+	}
+}
+
 // TestDirectoryLookupSymlink_DrivePath pins symlink resolution through a
 // drive-absolute path: "C:" must stay the first path element (no "/"
 // sentinel), or the Windows resolve-path join is malformed.

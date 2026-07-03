@@ -355,15 +355,15 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "prepare-local-inputs")
 	defer span.Close(nil)
 	inputs := step.cmd.AllInputs()
-	span.SetAttr("inputs", len(inputs))
+	span.SetAttr("inputs", inputs.Len())
 	start := time.Now()
 	if log.V(1) {
-		clog.Infof(ctx, "prepare-local-inputs %d", len(inputs))
+		clog.Infof(ctx, "prepare-local-inputs %d", inputs.Len())
 	}
 	_, mspan := trace.NewSpan(ctx, spanMaterializeInputs)
-	err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, artifact.ParseAll(path.Strings(inputs)))
+	err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, inputs.Slice())
 	mspan.Close(nil)
-	clog.Infof(ctx, "prepare-local-inputs %d %s: %v", len(inputs), time.Since(start), err)
+	clog.Infof(ctx, "prepare-local-inputs %d %s: %v", inputs.Len(), time.Since(start), err)
 	if errors.Is(err, context.Canceled) {
 		return err
 	}
@@ -372,18 +372,37 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 	// but need to remove missing inputs from cmd.Inputs
 	// because we'll record header inputs for deps=msvc in deps log.
 	// TODO: b/322712783 - minimize local disk check.
+	//
+	// ForgetMissings/Availables take []path.Path and return the existing
+	// subset (dropping only, preserving their own return order). Pass canonical
+	// paths: hashfs keys are canonical (makeFullpath cleans), so a directory
+	// input resolves the same entry via the fast path instead of the slow-path
+	// Lstat+store the trailing-slash form triggered. Rebuild the set from the
+	// survivors, restoring each target's declared kind by its canonical path.
+	declared := step.cmd.Inputs
+	kindOf := make(map[path.Path]artifact.Artifact, declared.Len())
+	declaredPaths := make([]path.Path, 0, declared.Len())
+	for t := range declared.All() {
+		kindOf[t.Path()] = t
+		declaredPaths = append(declaredPaths, t.Path())
+	}
+	var surviving []path.Path
 	if step.cmd.Deps == "msvc" {
 		// we need to check this against local disk, not hashfs.
 		// because command may add/remove files that are not
 		// known in ninja build graph.
-		inputs = b.hashFS.ForgetMissings(ctx, step.cmd.WorkspaceRoot, step.cmd.Inputs)
+		surviving = b.hashFS.ForgetMissings(ctx, step.cmd.WorkspaceRoot, declaredPaths)
 	} else {
 		// if deps is not "msvc", just check against hashfs.
-		inputs = b.hashFS.Availables(ctx, step.cmd.WorkspaceRoot, step.cmd.Inputs)
+		surviving = b.hashFS.Availables(ctx, step.cmd.WorkspaceRoot, declaredPaths)
 	}
-	if len(inputs) != len(step.cmd.Inputs) {
-		clog.Infof(ctx, "deps remove missing inputs %d -> %d", len(step.cmd.Inputs), len(inputs))
-		step.cmd.Inputs = inputs
+	if len(surviving) != declared.Len() {
+		clog.Infof(ctx, "deps remove missing inputs %d -> %d", declared.Len(), len(surviving))
+		targets := make([]artifact.Artifact, 0, len(surviving))
+		for _, p := range surviving {
+			targets = append(targets, kindOf[p])
+		}
+		step.cmd.Inputs = artifact.NewSet(targets...)
 	}
 	return err
 }

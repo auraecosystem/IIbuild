@@ -58,7 +58,7 @@ func packCmd(cmd *execute.Cmd, expandedInputs func() []string) (*starlarkstruct.
 			return packList(expandedInputs()), nil
 		}),
 		cmdFieldRSPFileContent: starlark.Bytes(cmd.RSPFileContent),
-		cmdFieldOutputs:        packList(path.Strings(cmd.Outputs)),
+		cmdFieldOutputs:        packList(path.Strings(cmd.FileOutputs())),
 	}), nil
 }
 

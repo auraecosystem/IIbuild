@@ -22,6 +22,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	sisopath "go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/toolsupport/nsjailutil"
 )
@@ -124,11 +125,15 @@ func (c *Command) run(ctx context.Context) error {
 		defer jail.Close()
 	}
 
+	outputs := make([]artifact.Artifact, 0, len(req.Outputs))
+	for _, out := range req.Outputs {
+		outputs = append(outputs, artifact.Parse(out))
+	}
 	cmd := &execute.Cmd{
 		WorkspaceRoot:     workspaceRoot,
 		WorkDir:           sisopath.Path(outDir),
 		Inputs:            sisopath.Paths(req.Inputs),
-		Outputs:           sisopath.Paths(req.Outputs),
+		Outputs:           outputs,
 		HashFS:            hashFS,
 		ExecRootInJailDir: jail.ExecRoot(),
 	}

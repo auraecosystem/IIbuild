@@ -9,7 +9,7 @@ import (
 	"testing"
 
 	"go.chromium.org/build/siso/execute"
-	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/ui"
 )
@@ -19,7 +19,7 @@ func TestCmdOutput(t *testing.T) {
 		Desc:       "CXX foo.o",
 		ActionName: "cxx",
 		WorkDir:    "out/siso",
-		Outputs:    []path.Path{"out/siso/foo.o"},
+		Outputs:    []artifact.Artifact{artifact.File("out/siso/foo.o")},
 	}
 	const command = "../../third_party/llvm-build/Release+Asserts/bin/clang++ -c ../../base/base.cc"
 
@@ -27,7 +27,7 @@ func TestCmdOutput(t *testing.T) {
 		name           string
 		result         cmdOutputResult
 		stdout, stderr []byte
-		auxiliary      map[string]digest.Digest
+		auxiliary      map[artifact.Artifact]digest.Digest
 		rule           string
 		err            error
 		want           string
@@ -112,8 +112,8 @@ build step: cxx "./foo.o"
 			name:   "auxiliaryOutputs",
 			result: cmdOutputResultSUCCESS,
 			rule:   "clang/cxx",
-			auxiliary: map[string]digest.Digest{
-				"foo.d": {Hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", SizeBytes: 0},
+			auxiliary: map[artifact.Artifact]digest.Digest{
+				artifact.File("foo.d"): {Hash: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", SizeBytes: 0},
 			},
 			want: `SUCCESS:  "./foo.o" CXX foo.o
 build step: cxx "./foo.o"
@@ -127,8 +127,8 @@ foo.d	e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855/0	siso fe
 			name:   "emptyAuxiliaryDir",
 			result: cmdOutputResultSUCCESS,
 			rule:   "clang/cxx",
-			auxiliary: map[string]digest.Digest{
-				"bar/": digest.EmptyTree,
+			auxiliary: map[artifact.Artifact]digest.Digest{
+				artifact.Dir("bar"): digest.EmptyTree,
 			},
 			want: `SUCCESS:  "./foo.o" CXX foo.o
 build step: cxx "./foo.o"
@@ -163,7 +163,7 @@ func TestCmdOutputMsg(t *testing.T) {
 		Desc:       "CXX foo.o",
 		ActionName: "cxx",
 		WorkDir:    "out/siso",
-		Outputs:    []path.Path{"out/siso/foo.o"},
+		Outputs:    []artifact.Artifact{artifact.File("out/siso/foo.o")},
 	}
 	const shortCommand = "python3 ../../build/gen.py gen/base.txt"
 	const longCommand = "../../third_party/llvm-build/Release+Asserts/bin/clang++ -c ../../base/base.cc -o obj/base/base.o"

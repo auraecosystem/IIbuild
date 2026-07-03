@@ -195,7 +195,7 @@ func (msvc depsMSVC) DepsCmd(ctx context.Context, b *Builder, step *Step) ([]pat
 		}
 		depsIns = append(depsIns, inputs...)
 	}
-	return path.Paths(depsIns), err
+	return path.NewPaths(depsIns), err
 }
 
 func (msvc depsMSVC) depsInputs(ctx context.Context, b *Builder, step *Step) ([]string, error) {
@@ -409,7 +409,7 @@ func CreateScanDepsRequestMSVC(ctx context.Context, p *Path, params scandepspara
 	sources := canonicalizeAll(params.Sources)
 	// no need to canonicalize path for Includes.
 	// it should be used as is for `#include "pathname.h"`
-	includes := path.Paths(params.Includes)
+	includes := path.NewPaths(params.Includes)
 	// Also canonicalize Files for the caller (used outside the Request).
 	for i, s := range params.Files {
 		params.Files[i] = string(canonicalize(s))

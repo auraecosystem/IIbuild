@@ -8,9 +8,9 @@ import (
 	"testing"
 )
 
-// TestInitOutputLocal_DirTargetSlashInvariance checks the output_local predicate decides the same for a directory output with or without a trailing slash.
+// TestInitOutputLocal_DirArtifactSlashInvariance checks the output_local predicate decides the same for a directory output with or without a trailing slash.
 // The flush path probes the slash form (mtimecheck.go) and the post-execution path the slash-stripped form (builder.go); a slash-sensitive predicate would flip a directory's local presence between a fresh build and a no-op rebuild.
-func TestInitOutputLocal_DirTargetSlashInvariance(t *testing.T) {
+func TestInitOutputLocal_DirArtifactSlashInvariance(t *testing.T) {
 	ctx := t.Context()
 	// Basenames whose extension each slash-sensitive strategy keys on.
 	cases := map[string][]string{

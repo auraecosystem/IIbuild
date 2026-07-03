@@ -18,6 +18,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/ui"
 )
 
@@ -61,7 +62,7 @@ func (b *Builder) teardownRSP(ctx context.Context, step *Step) {
 			// setupRSP creates rsp file in hashFS memory, but it might not be flushed to disk
 			// if the command was not executed locally (e.g. cache hit).
 			// So we need to explicitly flush it to disk here to keep it.
-			err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []path.Path{path.Path(rsp)})
+			err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []artifact.Artifact{artifact.File(step.cmd.RSPFile)})
 			if err != nil {
 				clog.Warningf(ctx, "failed to flush %s: %v", rsp, err)
 				if !errors.Is(err, context.Canceled) {

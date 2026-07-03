@@ -18,7 +18,7 @@ import (
 	rpb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
 
 	"go.chromium.org/build/siso/hashfs"
-	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
@@ -231,7 +231,7 @@ func TestExpandDirOutputs_Idempotent(t *testing.T) {
 	cmd := &Cmd{
 		WorkspaceRoot: root,
 		WorkDir:       "out",
-		OutputDirs:    []path.Path{"out/gen"},
+		Outputs:       []artifact.Artifact{artifact.Dir("out/gen")},
 	}
 	cmd.InitOutputs()
 	cmd.actionResult = &rpb.ActionResult{
@@ -285,7 +285,7 @@ func TestDirOutputTree_Empty(t *testing.T) {
 	}
 }
 
-// TestSetResultOutputs_FileAndDir verifies SetResultOutputs records a file output as an OutputFile and a directory output as an OutputDirectory whose tree carries the real contents, driven by the typed Outputs / OutputDirs fields.
+// TestSetResultOutputs_FileAndDir verifies SetResultOutputs records a file output as an OutputFile and a directory output as an OutputDirectory whose tree carries the real contents, driven by the typed Outputs targets.
 func TestSetResultOutputs_FileAndDir(t *testing.T) {
 	ctx := t.Context()
 	hashFS, root := newHashFS(t)
@@ -307,8 +307,7 @@ func TestSetResultOutputs_FileAndDir(t *testing.T) {
 		WorkspaceRoot: root,
 		WorkDir:       "out",
 		HashFS:        hashFS,
-		Outputs:       []path.Path{"out/a.o"},
-		OutputDirs:    []path.Path{"out/gen"},
+		Outputs:       []artifact.Artifact{artifact.File("out/a.o"), artifact.Dir("out/gen")},
 	}
 	ds := digest.NewStore()
 	result := &rpb.ActionResult{}
@@ -370,7 +369,7 @@ func TestSetResultOutputs_SymlinkOutput(t *testing.T) {
 		WorkspaceRoot: root,
 		WorkDir:       "out",
 		HashFS:        hashFS,
-		Outputs:       []path.Path{"out/link"},
+		Outputs:       []artifact.Artifact{artifact.File("out/link")},
 	}
 	ds := digest.NewStore()
 	result := &rpb.ActionResult{}

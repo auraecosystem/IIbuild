@@ -14,13 +14,14 @@ import (
 
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
 type fakeStepDef struct {
 	actionName     string
 	command        string
-	outputs        []path.Path
+	outputs        []artifact.Artifact
 	expandedInputs func(context.Context) []path.Path
 }
 
@@ -75,18 +76,18 @@ func (fakeStepDef) CheckInputDeps(context.Context, []path.Path) (bool, error) { 
 
 func (fakeStepDef) Handle(context.Context, *execute.Cmd) error { return nil }
 
-func (f fakeStepDef) Outputs(context.Context) []path.Path {
+func (f fakeStepDef) Outputs(context.Context) []artifact.Artifact {
 	return f.outputs
 }
 
 func (fakeStepDef) AuxiliaryLogOutputFiles(context.Context) []path.Path { return nil }
 func (fakeStepDef) AuxiliaryLogOutputDirs(context.Context) []path.Path  { return nil }
 
-func (fakeStepDef) LocalOutputs(context.Context) []path.Path { return nil }
-func (fakeStepDef) Pure() bool                               { return false }
-func (fakeStepDef) Platform() map[string]string              { return nil }
-func (fakeStepDef) IsRemoteRule() bool                       { return false }
-func (fakeStepDef) Sandbox() map[string]string               { return nil }
+func (fakeStepDef) LocalOutputs(context.Context) []artifact.Artifact { return nil }
+func (fakeStepDef) Pure() bool                                       { return false }
+func (fakeStepDef) Platform() map[string]string                      { return nil }
+func (fakeStepDef) IsRemoteRule() bool                               { return false }
+func (fakeStepDef) Sandbox() map[string]string                       { return nil }
 func (fakeStepDef) RecordDeps(context.Context, string, time.Time, digest.Digest, []string) (bool, error) {
 	return false, nil
 }

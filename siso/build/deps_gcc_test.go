@@ -17,6 +17,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
 
@@ -34,6 +35,10 @@ func (fakeGraph) SpellcheckTarget(string) (string, error) { return "", errors.Ne
 
 func (fakeGraph) TargetPath(ctx context.Context, target Target) (string, error) {
 	return "", errors.New("not implemented")
+}
+
+func (fakeGraph) ArtifactOf(ctx context.Context, t Target) (artifact.Artifact, error) {
+	return artifact.Artifact{}, errors.New("not implemented")
 }
 
 func (fakeGraph) Edge(ctx context.Context, target Target, next StepDef) (*Edge, error) {

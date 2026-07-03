@@ -395,6 +395,17 @@ func Strings(ps []Path) []string {
 	return ss
 }
 
+// NewPaths normalizes a slice of strings into Paths with New, for
+// boundary input that may carry OS-native separators or un-cleaned
+// segments. Use Paths for already-normalized strings.
+func NewPaths(ss []string) []Path {
+	ps := make([]Path, len(ss))
+	for i, s := range ss {
+		ps[i] = New(s)
+	}
+	return ps
+}
+
 // Paths converts a slice of already-normalized strings to a slice of Paths.
 // No normalization is performed. Use NewPaths for untrusted input.
 func Paths(ss []string) []Path {

@@ -79,9 +79,11 @@ type Cmd struct {
 	// WorkDir specifies the working directory of the cmd, relative to WorkspaceRoot.
 	WorkDir path.Path
 
-	// Inputs are input files of the cmd, relative to WorkspaceRoot.
-	// They may be overridden by deps inputs.
-	Inputs []path.Path
+	// Inputs are the declared input targets of the cmd (file and
+	// directory inputs), relative to WorkspaceRoot. A directory input
+	// carries the directory kind; its canonical Path has no trailing
+	// slash. They may be overridden by deps inputs.
+	Inputs path.TargetSet
 
 	// ToolInputs are tool input files of the cmd, relative to WorkspaceRoot.
 	// They are specified by the siso config, not overridden by deps.
@@ -89,7 +91,7 @@ type Cmd struct {
 	// These are expected to be toolchain input files, not by specified
 	// by build deps, nor in deps log.
 	// deprecated: use scandeps.step_inputs to filter step inputs.
-	ToolInputs []path.Path
+	ToolInputs path.TargetSet
 
 	// TreeInputs are precomputed subtree inputs of the cmd.
 	TreeInputs []merkletree.TreeEntry
@@ -311,15 +313,12 @@ func (c *Cmd) DirOutputs() []path.Path {
 	return dirs
 }
 
-// AllInputs returns all inputs of the cmd.
-func (c *Cmd) AllInputs() []path.Path {
-	if c.RSPFile == "" {
-		return c.Inputs
-	}
-	inputs := make([]path.Path, len(c.Inputs)+1)
-	copy(inputs, c.Inputs)
-	inputs[len(inputs)-1] = c.RSPFile
-	return inputs
+// AllInputs returns all inputs of the cmd: the declared inputs plus the
+// response file when one is set. With drops the zero-path target and
+// returns the receiver unchanged when RSPFile is empty or already present,
+// so the common no-rspfile case allocates nothing.
+func (c *Cmd) AllInputs() path.TargetSet {
+	return c.Inputs.With(path.FileTarget(c.RSPFile))
 }
 
 // DeclaredOutputs returns the step's declared output paths: file outputs
@@ -597,21 +596,29 @@ func (c *Cmd) Digest(ctx context.Context, ds *digest.Store) (actionDigest digest
 func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	inputs := c.AllInputs()
 	if log.V(1) {
-		clog.Infof(ctx, "tree @%s %s", c.WorkspaceRoot, inputs)
+		clog.Infof(ctx, "tree @%s %s", c.WorkspaceRoot, inputs.Slice())
 	}
 	var rootEnts []merkletree.Entry
+	// treeInputs are resolved at WorkspaceRoot; the two partition cases below
+	// carve out the external/system inputs and replace it.
+	treeInputs := inputs.Slice()
 	switch {
 	case c.RemoteChroot():
 		// allow absolute path for inputs when remote chroot.
-		var rootInputs []path.Path
-		var newInputs []path.Path
-		for _, input := range inputs {
-			if !filepath.IsLocal(string(input)) {
-				if filepath.IsAbs(string(input)) {
+		var rootInputs []path.Target
+		var newInputs []path.Target
+		for input := range inputs.All() {
+			ip := string(input.Path())
+			if !filepath.IsLocal(ip) {
+				if filepath.IsAbs(ip) {
 					rootInputs = append(rootInputs, input)
 					continue
 				}
-				rootInputs = append(rootInputs, path.New(filepath.Join(c.WorkspaceRoot, string(input))))
+				// filepath.Join cleans away any directory-input trailing slash,
+				// so a workspace-joined external input resolves as a single file
+				// entry, matching the pre-typing behavior. Directory inputs are
+				// always local and never reach this branch.
+				rootInputs = append(rootInputs, path.FileTarget(path.New(filepath.Join(c.WorkspaceRoot, ip))))
 				continue
 			}
 			newInputs = append(newInputs, input)
@@ -619,27 +626,27 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 		if len(rootInputs) > 0 {
 			var err error
 			// use "" as root as rootInputs are absolute paths.
-			rootEnts, err = c.HashFS.Entries(ctx, "", path.ParseTargets(path.Strings(rootInputs)))
+			rootEnts, err = c.HashFS.Entries(ctx, "", rootInputs)
 			if err != nil {
 				return nil, fmt.Errorf("failed to get entries for remote chroot inputs: %w", err)
 			}
 			clog.Infof(ctx, "external inputs %d -> %d", len(rootInputs), len(rootEnts))
 		}
-		inputs = newInputs
+		treeInputs = newInputs
 
 	case c.UseSystemInput:
-		var newInputs []path.Path
-		for _, input := range inputs {
-			if !filepath.IsLocal(string(input)) {
+		var newInputs []path.Target
+		for input := range inputs.All() {
+			if !filepath.IsLocal(string(input.Path())) {
 				continue
 			}
 			newInputs = append(newInputs, input)
 		}
-		clog.Infof(ctx, "drop %d system inputs -> %d", len(inputs)-len(newInputs), len(newInputs))
-		inputs = newInputs
+		clog.Infof(ctx, "drop %d system inputs -> %d", inputs.Len()-len(newInputs), len(newInputs))
+		treeInputs = newInputs
 	}
 
-	ents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, path.ParseTargets(path.Strings(inputs)))
+	ents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, treeInputs)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get entries for inputs in %s: %w", c.WorkspaceRoot, err)
 	}
@@ -662,11 +669,11 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 	revm := map[path.Path][]path.Path{}
 	reins := make([]path.Path, 0, len(c.RemoteInputs))
 	for r, l := range c.RemoteInputs {
-		if strings.HasSuffix(string(l), "/") {
-			// A trailing-slash directory value is expanded into its files by
-			// HashFS.Entries below, after which this directory-keyed reverse
-			// map no longer matches and the remap is silently dropped. Reject
-			// directory values explicitly instead.
+		if path.ParseTarget(string(l)).IsDir() {
+			// A directory value is expanded into its files by HashFS.Entries
+			// below, after which this directory-keyed reverse map no longer
+			// matches and the remap is silently dropped. Reject directory
+			// values explicitly instead.
 			return nil, fmt.Errorf("remote_inputs value %q for %q is a directory; directory values are not supported", l, r)
 		}
 		reins = append(reins, l)

@@ -56,20 +56,20 @@ func TestDepsExpandInputs(t *testing.T) {
 			},
 		},
 		cmd: &execute.Cmd{
-			Inputs: []path.Path{
+			Inputs: path.NewTargetSet(path.FileTargets([]path.Path{
 				"components:label",
 				"non-existing-file",
-			},
+			})...),
 		},
 	}
 	depsExpandInputs(ctx, b, step)
 
 	// expanded and no label and no existing file
-	want := []path.Path{
-		"components/file1",
-		"components/file2",
+	want := []path.Target{
+		path.FileTarget("components/file1"),
+		path.FileTarget("components/file2"),
 	}
-	if diff := cmp.Diff(step.cmd.Inputs, want); diff != "" {
+	if diff := cmp.Diff(want, step.cmd.Inputs.Slice(), cmp.AllowUnexported(path.Target{})); diff != "" {
 		t.Errorf("depsExpandInputs: diff -want +got:\n%s", diff)
 	}
 }

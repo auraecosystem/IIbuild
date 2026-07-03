@@ -44,7 +44,7 @@ func TestDescMSVCDepsAfterRun(t *testing.T) {
 		def: fakeStepDef{},
 		cmd: &execute.Cmd{
 			Args: []string{"clang-cl.exe", "/showIncludes", "/TP", "../../base/foo.cc"},
-			Inputs: []path.Path{
+			Inputs: path.NewTargetSet(path.FileTargets([]path.Path{
 				"out/siso/clang-cl.exe",
 				"base/foo.cc",
 				// These headers will be added by scandeps,
@@ -53,7 +53,7 @@ func TestDescMSVCDepsAfterRun(t *testing.T) {
 				"base/foo.h",
 				"base/bar.h",
 				"v1/foo.h",
-			},
+			})...),
 			Outputs: []path.Target{
 				path.FileTarget("foo.obj"),
 			},

@@ -18,6 +18,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 )
 
 type tapFactory interface {
@@ -84,7 +85,7 @@ func (t *externalTapExecutor) Run(ctx context.Context, cmd *execute.Cmd) error {
 	}
 	cmd.SetActionResult(newCmd.ActionResult())
 	t.origInputs = path.Strings(cmd.Inputs)
-	t.origOutputs = path.Strings(cmd.Outputs)
+	t.origOutputs = path.Strings(cmd.FileOutputs())
 	t.inputs, t.outputs, err = t.postProcess(ctx, tapLogFile.Name(), cmd)
 	if err == nil {
 		cmd.Pure = true
@@ -169,7 +170,7 @@ func (t *externalTapExecutor) postProcess(ctx context.Context, tapLogFileName st
 			continue
 		}
 		seen[rel] = true
-		cmd.Outputs = append(cmd.Outputs, path.New(rel))
+		cmd.Outputs = append(cmd.Outputs, artifact.File(path.New(rel)))
 	}
 	// TODO: handle deletes
 	for _, del := range tapData.Deletes {

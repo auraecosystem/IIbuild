@@ -24,6 +24,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
@@ -360,7 +361,7 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 		clog.Infof(ctx, "prepare-local-inputs %d", len(inputs))
 	}
 	_, mspan := trace.NewSpan(ctx, spanMaterializeInputs)
-	err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, inputs)
+	err := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, artifact.ParseAll(path.Strings(inputs)))
 	mspan.Close(nil)
 	clog.Infof(ctx, "prepare-local-inputs %d %s: %v", len(inputs), time.Since(start), err)
 	if errors.Is(err, context.Canceled) {
@@ -393,7 +394,7 @@ func (b *Builder) prepareLocalInputs(ctx context.Context, step *Step) error {
 func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "capture-local-outputs")
 	defer span.Close(nil)
-	span.SetAttr("outputs", len(step.cmd.Outputs)+len(step.cmd.OutputDirs))
+	span.SetAttr("outputs", len(step.cmd.Outputs))
 	result, _ := step.cmd.ActionResult()
 	if result.GetExitCode() != 0 {
 		return nil
@@ -427,14 +428,13 @@ func (b *Builder) checkLocalOutputs(ctx context.Context, step *Step) error {
 	return nil
 }
 
-// isRequiredOutput reports whether out is a declared (required) output. It
-// matches both slash forms since defOutputs keeps a dir target's trailing
-// slash while out (from cmd.AllOutputs) has it stripped.
-func isRequiredOutput(out path.Path, defOutputs []path.Path) bool {
-	if slices.Contains(defOutputs, out) {
-		return true
-	}
-	return slices.Contains(defOutputs, out+"/")
+// isRequiredOutput reports whether out is a declared (required) output. Both
+// out (from cmd.AllOutputs) and the declared targets are canonical paths, so a
+// directory artifact and its file-form path meet under a single equality.
+func isRequiredOutput(out path.Path, defOutputs []artifact.Artifact) bool {
+	return slices.ContainsFunc(defOutputs, func(t artifact.Artifact) bool {
+		return t.Path() == out
+	})
 }
 
 func (b *Builder) logLocalExec(ctx context.Context, step *Step, dur time.Duration) error {

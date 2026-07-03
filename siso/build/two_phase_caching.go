@@ -19,6 +19,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -99,13 +100,26 @@ func (rt reapiTwoPhaseCaching) Check(ctx context.Context, lookupKey string, step
 		}
 		step.cmd = ocmd.Clone()
 		// use the same inputs, outputs as action.
-		step.cmd.Inputs = path.Paths(inputs)
-		step.cmd.Outputs = path.Paths(outputs)
+		step.cmd.Inputs = inputs
+		// Replace the file outputs with the cached action's outputs; keep the
+		// directory outputs the clone preserved (the cached Command proto flattens
+		// its output paths and no longer distinguishes the directory kind).
+		fileTargets := make([]artifact.Artifact, 0, len(outputs))
+		for _, out := range outputs {
+			fileTargets = append(fileTargets, artifact.File(out))
+		}
+		var dirTargets []artifact.Artifact
+		for _, t := range step.cmd.Outputs {
+			if t.IsDir() {
+				dirTargets = append(dirTargets, t)
+			}
+		}
+		step.cmd.Outputs = append(fileTargets, dirTargets...)
 		if step.cmd.Depfile != "" {
 			// but need to delete depfile from outputs.
 			// depfile is added in AllOutputs.
-			step.cmd.Outputs = slices.DeleteFunc(step.cmd.Outputs, func(s path.Path) bool {
-				return s == step.cmd.Depfile
+			step.cmd.Outputs = slices.DeleteFunc(step.cmd.Outputs, func(t artifact.Artifact) bool {
+				return !t.IsDir() && t.Path() == step.cmd.Depfile
 			})
 		}
 		if log.V(2) {
@@ -132,7 +146,7 @@ func (rt reapiTwoPhaseCaching) Check(ctx context.Context, lookupKey string, step
 	return fmt.Errorf("cache miss %d for %s", nactions, lookupKey)
 }
 
-func (rt reapiTwoPhaseCaching) matchAction(ctx context.Context, step *Step, action *rpb.Action) (inputs, outputs []string, retErr error) {
+func (rt reapiTwoPhaseCaching) matchAction(ctx context.Context, step *Step, action *rpb.Action) (inputs, outputs []path.Path, retErr error) {
 	ctx, span := trace.NewSpan(ctx, "twophasecaching-match-action")
 	defer span.Close(nil)
 	// TODO: check by digest, and fetch only if digest mismatch?
@@ -153,10 +167,10 @@ func (rt reapiTwoPhaseCaching) matchAction(ctx context.Context, step *Step, acti
 	// TODO: check environment variables
 
 	for _, output := range cmd.GetOutputFiles() { //nolint:staticcheck // existing deprecation
-		outputs = append(outputs, rt.b.path.MaybeFromRelative(ctx, output))
+		outputs = append(outputs, path.FromClean(rt.b.path.MaybeFromRelative(ctx, output)))
 	}
 	for _, output := range cmd.GetOutputPaths() {
-		outputs = append(outputs, rt.b.path.MaybeFromRelative(ctx, output))
+		outputs = append(outputs, path.FromClean(rt.b.path.MaybeFromRelative(ctx, output)))
 	}
 
 	// check input root
@@ -168,37 +182,37 @@ func (rt reapiTwoPhaseCaching) matchAction(ctx context.Context, step *Step, acti
 	return inputs, outputs, nil
 }
 
-func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, inputRootDigest digest.Digest) ([]string, error) {
+func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, inputRootDigest digest.Digest) ([]path.Path, error) {
 	ctx, span := trace.NewSpan(ctx, "twophasecaching-match-input-root")
 	defer span.Close(nil)
-	var inputs []string
+	var inputs []path.Path
 	err := rt.b.reapiclient.WalkDir(ctx, inputRootDigest, func(dname string, dir *rpb.Directory) error {
 		if log.V(2) {
 			clog.Infof(ctx, "walkdir dir %q: %v", dname, dir)
 		}
-		m := make(map[string]merkletree.Entry)
-		var names []string
+		m := make(map[path.Path]merkletree.Entry)
+		var names []path.Path
 		for _, file := range dir.Files {
-			name := filepath.ToSlash(filepath.Join(dname, file.Name))
+			name := path.FromClean(filepath.ToSlash(filepath.Join(dname, file.Name)))
 			names = append(names, name)
 			m[name] = merkletree.Entry{
-				Name:         path.Path(name),
+				Name:         name,
 				Data:         digest.NewData(nil, digest.FromProto(file.Digest)),
 				IsExecutable: file.IsExecutable,
 			}
 		}
 		for _, dir := range dir.Directories {
-			name := filepath.ToSlash(filepath.Join(dname, dir.Name))
+			name := path.FromClean(filepath.ToSlash(filepath.Join(dname, dir.Name)))
 			names = append(names, name)
 			m[name] = merkletree.Entry{
-				Name: path.Path(name),
+				Name: name,
 			}
 		}
 		for _, symlink := range dir.Symlinks {
-			name := filepath.ToSlash(filepath.Join(dname, symlink.Name))
+			name := path.FromClean(filepath.ToSlash(filepath.Join(dname, symlink.Name)))
 			names = append(names, name)
 			m[name] = merkletree.Entry{
-				Name:   path.Path(name),
+				Name:   name,
 				Target: symlink.Target,
 			}
 		}
@@ -206,7 +220,7 @@ func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, inputRootDige
 			clog.Infof(ctx, "walkdir check %q", names)
 		}
 		// entries from workspace root to get symlink correctly.
-		ents, err := rt.b.hashFS.Entries(ctx, rt.b.path.WorkspaceRoot, path.Paths(names))
+		ents, err := rt.b.hashFS.Entries(ctx, rt.b.path.WorkspaceRoot, artifact.Files(names))
 		if err != nil {
 			return fmt.Errorf("entries: %w", err)
 		}
@@ -217,7 +231,7 @@ func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, inputRootDige
 			return fmt.Errorf("missing some entries locally (local:%d, expected:%d)", len(ents), len(names))
 		}
 		for _, ent := range ents {
-			e, ok := m[string(ent.Name)]
+			e, ok := m[ent.Name]
 			if !ok {
 				return fmt.Errorf("missing %s in %s", ent.Name, dname)
 			}

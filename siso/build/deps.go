@@ -22,6 +22,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/toolsupport/gccutil"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
 	"go.chromium.org/build/siso/toolsupport/msvcutil"
@@ -220,7 +221,7 @@ func checkDepsExist(ctx context.Context, b *Builder, depsIns []path.Path) error 
 	defer span.Close(nil)
 
 	span.SetAttr("deps-inputs", len(depsIns))
-	entries, err := b.hashFS.Entries(ctx, b.path.WorkspaceRoot, depsIns)
+	entries, err := b.hashFS.Entries(ctx, b.path.WorkspaceRoot, artifact.Files(depsIns))
 	if err != nil {
 		return fmt.Errorf("failed to get entries: %w", err)
 	}
@@ -235,7 +236,7 @@ func checkDepsExist(ctx context.Context, b *Builder, depsIns []path.Path) error 
 
 func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
 	// need to write depfile on disk even if output_local_strategy skips downloading. b/355099718
-	err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, []path.Path{step.cmd.Depfile})
+	err := b.hashFS.Flush(ctx, b.path.WorkspaceRoot, []artifact.Artifact{artifact.File(step.cmd.Depfile)})
 	if err != nil {
 		return fmt.Errorf("failed to fetch depfile %q: %w", step.cmd.Depfile, err)
 	}
@@ -254,7 +255,8 @@ func checkDepfile(ctx context.Context, b *Builder, step *Step) error {
 func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error {
 	// TODO: implement check that deps output (target in depfile "<target>: <dependencyList>") matches build graph's output.
 
-	if len(step.cmd.Outputs) == 0 {
+	fileOutputs := step.cmd.FileOutputs()
+	if len(fileOutputs) == 0 {
 		return fmt.Errorf("check deps: no cmd outputs")
 	}
 
@@ -278,7 +280,7 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 			if relocatableReq {
 				clog.Warningf(ctx, "check deps: abs path in deps %s: platform=%v", dep, platform)
 				if platform != nil {
-					return fmt.Errorf("absolute path in deps %q of %q: use input_root_absolute_path=true for %q (siso config: %s): %w", dep, step, step.cmd.Outputs[0], step.def.RuleName(), errNotRelocatable)
+					return fmt.Errorf("absolute path in deps %q of %q: use input_root_absolute_path=true for %q (siso config: %s): %w", dep, step, fileOutputs[0], step.def.RuleName(), errNotRelocatable)
 				}
 			}
 			continue
@@ -304,7 +306,7 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 			return fmt.Errorf("deps input %q not exist: %w", dep, err)
 		}
 		// input should not be output.
-		if slices.Contains(step.cmd.Outputs, input) {
+		if slices.Contains(fileOutputs, input) {
 			return fmt.Errorf("deps input %q is output", dep)
 		}
 		if len(fi.CmdHash()) == 0 {

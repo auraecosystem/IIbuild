@@ -26,6 +26,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 )
 
@@ -580,6 +581,18 @@ func (g *Graph) TargetPath(ctx context.Context, target build.Target) (string, er
 	return string(g.globals.targetPath(node)), nil
 }
 
+// ArtifactOf returns the typed build target (canonical path plus declared kind)
+// for the node. This is the ninja-graph boundary where the trailing-slash
+// directory convention becomes a typed kind; callers past this point read
+// IsDir() instead of sniffing the slash.
+func (g *Graph) ArtifactOf(ctx context.Context, t build.Target) (artifact.Artifact, error) {
+	node, ok := g.globals.nstate.LookupNode(int(t))
+	if !ok {
+		return artifact.Artifact{}, fmt.Errorf("invalid target %v", t)
+	}
+	return g.globals.artifactOf(node), nil
+}
+
 func (g *globals) targetPath(node *ninjautil.Node) path.Path {
 	p := g.targetPaths[node.ID()]
 	if p != "" {
@@ -591,12 +604,23 @@ func (g *globals) targetPath(node *ninjautil.Node) path.Path {
 	} else {
 		p = path.Path(raw)
 	}
-	// filepath.Join strips a directory artifact's trailing slash; re-append it.
+	// filepath.Join strips a directory artifact's trailing slash; re-append it so
+	// the slash form survives for the still-untyped input paths and for the
+	// ninja node identity. Output kind is carried by Target (artifactOf), not by
+	// this string.
 	if strings.HasSuffix(raw, "/") && !strings.HasSuffix(string(p), "/") {
 		p += "/"
 	}
 	g.targetPaths[node.ID()] = p
 	return p
+}
+
+// artifactOf returns the typed artifact for a node: the canonical path plus the
+// directory kind declared by the ninja trailing slash. This is the single
+// point where the slash convention is converted into a kind; artifact.Parse both
+// strips the slash from the path and records the kind.
+func (g *globals) artifactOf(node *ninjautil.Node) artifact.Artifact {
+	return artifact.Parse(string(g.targetPath(node)))
 }
 
 // Edge returns a new Edge to build target (workspace relative), needed for next.
@@ -724,7 +748,7 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	}
 	var err error
 	if len(deads) > 0 {
-		err = g.globals.hashFS.Flush(ctx, string(dir), path.Paths(deads))
+		err = g.globals.hashFS.Flush(ctx, string(dir), artifact.ParseAll(deads))
 	}
 	if err != nil {
 		clog.Warningf(ctx, "cleandead %d/%d %s: %v", len(deads), len(genFiles), time.Since(started), err)

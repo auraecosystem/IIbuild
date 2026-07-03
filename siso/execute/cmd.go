@@ -29,6 +29,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
@@ -99,11 +100,11 @@ type Cmd struct {
 	// files exist in platform container image.
 	UseSystemInput bool
 
-	// Outputs are output files of the cmd, relative to WorkspaceRoot.
-	Outputs []path.Path
-
-	// OutputDirs are output directories of the cmd, relative to WorkspaceRoot.
-	OutputDirs []path.Path
+	// Outputs are the declared output targets of the cmd (file and
+	// directory outputs), relative to WorkspaceRoot. A directory output
+	// carries the directory kind; its canonical Path has no trailing
+	// slash. The depfile is not a declared output and is not listed here.
+	Outputs []artifact.Artifact
 
 	// ReconcileOutputdirs are output directories where the cmd would
 	// modify files/dirs, invisible to build graph.
@@ -120,8 +121,12 @@ type Cmd struct {
 	// Depfile specifies a filename for dep info, relative to WorkspaceRoot.
 	Depfile path.Path
 
-	// AuxiliaryOutputDigests holds digests of auxiliary outputs.
-	AuxiliaryOutputDigests map[string]digest.Digest
+	// AuxiliaryOutputDigests holds digests of auxiliary outputs. The map is
+	// intentionally kind-sensitive: the target key carries whether the entry
+	// is a file or a directory (a tree), which the log formatter reads to pick
+	// the fetch type. File and directory auxiliary outputs never share a path,
+	// so keying on Target does not collapse distinct entries.
+	AuxiliaryOutputDigests map[artifact.Artifact]digest.Digest
 
 	// AuxiliaryLogOutputFiles are output files that siso explicitly logs digest of
 	// but doesn't download to disk or record in hashfs time.
@@ -279,11 +284,32 @@ func (c *Cmd) String() string {
 func (c *Cmd) InitOutputs() {
 	c.outfiles = make(map[path.Path]bool)
 	for _, out := range c.Outputs {
-		c.outfiles[out] = true
+		c.outfiles[out.Path()] = true
 	}
-	for _, out := range c.OutputDirs {
-		c.outfiles[out] = true
+}
+
+// FileOutputs returns the canonical paths of the file (non-directory)
+// outputs, in declared order.
+func (c *Cmd) FileOutputs() []path.Path {
+	var files []path.Path
+	for _, t := range c.Outputs {
+		if !t.IsDir() {
+			files = append(files, t.Path())
+		}
 	}
+	return files
+}
+
+// DirOutputs returns the canonical paths of the directory outputs, in
+// declared order. The paths are clean (no trailing slash).
+func (c *Cmd) DirOutputs() []path.Path {
+	var dirs []path.Path
+	for _, t := range c.Outputs {
+		if t.IsDir() {
+			dirs = append(dirs, t.Path())
+		}
+	}
+	return dirs
 }
 
 // AllInputs returns all inputs of the cmd.
@@ -297,15 +323,25 @@ func (c *Cmd) AllInputs() []path.Path {
 	return inputs
 }
 
-// DeclaredOutputs returns the step's declared output targets: file outputs
-// and directory outputs, excluding the depfile (a deps side-channel).
+// DeclaredOutputs returns the step's declared output paths: file outputs
+// first, then directory outputs, excluding the depfile (a deps
+// side-channel). Directory outputs are canonical paths (no trailing slash).
+// The files-then-dirs partition gives consumers a deterministic order
+// regardless of how the build graph interleaves file and directory
+// declarations: the nsjail request, the jail-capture rename walk, and
+// trace dumps all record this order.
 func (c *Cmd) DeclaredOutputs() []path.Path {
-	if len(c.OutputDirs) == 0 {
-		return c.Outputs
+	outputs := make([]path.Path, 0, len(c.Outputs))
+	for _, t := range c.Outputs {
+		if !t.IsDir() {
+			outputs = append(outputs, t.Path())
+		}
 	}
-	outputs := make([]path.Path, 0, len(c.Outputs)+len(c.OutputDirs))
-	outputs = append(outputs, c.Outputs...)
-	outputs = append(outputs, c.OutputDirs...)
+	for _, t := range c.Outputs {
+		if t.IsDir() {
+			outputs = append(outputs, t.Path())
+		}
+	}
 	return outputs
 }
 
@@ -316,40 +352,43 @@ func (c *Cmd) AllOutputs() []path.Path {
 	if c.Depfile == "" {
 		return decl
 	}
-	// Fresh slice: decl may alias c.Outputs, so appending must not write into
-	// c.Outputs' backing array.
-	outputs := make([]path.Path, 0, len(decl)+1)
-	outputs = append(outputs, decl...)
-	outputs = append(outputs, c.Depfile)
-	return outputs
+	// DeclaredOutputs returns a freshly built, fully packed slice, so
+	// appending the depfile reallocates instead of scribbling elsewhere.
+	return append(decl, c.Depfile)
 }
 
 // FlushOutputs returns the on-disk targets to flush after the step: file
-// outputs as-is, directory outputs marked with a trailing slash, plus the
-// depfile. The trailing slash tells HashFS.Flush to materialize a directory
-// target's whole tree; a plain file output that merely resolves to a directory
-// (e.g. a legacy directory-valued "copy" output) is flushed as-is so its
-// contents stay in hashfs and build-without-the-bytes is preserved.
-func (c *Cmd) FlushOutputs() []path.Path {
-	outputs := make([]path.Path, 0, len(c.Outputs)+len(c.OutputDirs)+1)
-	outputs = append(outputs, c.Outputs...)
-	for _, dir := range c.OutputDirs {
-		outputs = append(outputs, dir+"/")
+// outputs first, then directory outputs, then the depfile (a file artifact).
+// HashFS.Flush materializes a directory artifact's whole tree from its declared
+// kind; a file output that merely resolves to a directory (e.g. a legacy
+// directory-valued "copy" output) is flushed as-is so its contents stay in
+// hashfs and build-without-the-bytes is preserved.
+func (c *Cmd) FlushOutputs() []artifact.Artifact {
+	outputs := make([]artifact.Artifact, 0, len(c.Outputs)+1)
+	for _, t := range c.Outputs {
+		if !t.IsDir() {
+			outputs = append(outputs, t)
+		}
+	}
+	for _, t := range c.Outputs {
+		if t.IsDir() {
+			outputs = append(outputs, t)
+		}
 	}
 	if c.Depfile != "" {
-		outputs = append(outputs, c.Depfile)
+		outputs = append(outputs, artifact.File(c.Depfile))
 	}
 	return outputs
 }
 
 // FileOutputsWithDepfile returns the file outputs plus the depfile, excluding
-// directory outputs. With no depfile it aliases c.Outputs; callers must not
-// mutate the result.
+// directory outputs.
 func (c *Cmd) FileOutputsWithDepfile() []path.Path {
+	files := c.FileOutputs()
 	if c.Depfile == "" {
-		return c.Outputs
+		return files
 	}
-	return append(slices.Clone(c.Outputs), c.Depfile)
+	return append(files, c.Depfile)
 }
 
 // OutermostPaths dedups paths and drops any nested under another path in the
@@ -585,7 +624,7 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 		if len(rootInputs) > 0 {
 			var err error
 			// use "" as root as rootInputs are absolute paths.
-			rootEnts, err = c.HashFS.Entries(ctx, "", rootInputs)
+			rootEnts, err = c.HashFS.Entries(ctx, "", artifact.ParseAll(path.Strings(rootInputs)))
 			if err != nil {
 				return nil, fmt.Errorf("failed to get entries for remote chroot inputs: %w", err)
 			}
@@ -605,7 +644,7 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 		inputs = newInputs
 	}
 
-	ents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, inputs)
+	ents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, artifact.ParseAll(path.Strings(inputs)))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get entries for inputs in %s: %w", c.WorkspaceRoot, err)
 	}
@@ -641,7 +680,10 @@ func (c *Cmd) inputTree(ctx context.Context) ([]merkletree.Entry, error) {
 
 	// Retrieve Merkle tree entries from HashFS.
 	slices.Sort(reins)
-	reents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, reins)
+	// reins are all files (directory remote_inputs values are rejected above),
+	// so they are file artifacts: the reverse map revm keys on the exact reins
+	// path, and FileTargets keeps that path byte-identical.
+	reents, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, artifact.Files(reins))
 	if err != nil {
 		return nil, fmt.Errorf("failed to get entries for remote inputs in %s: %w", c.WorkspaceRoot, err)
 	}
@@ -842,7 +884,7 @@ func (c *Cmd) commandDigest(ctx context.Context, ds *digest.Store) (digest.Diges
 	outFiles = process(outFiles, c.AuxiliaryLogOutputFiles...)
 	sort.Strings(outFiles)
 
-	outDirs = process(outDirs, c.OutputDirs...)
+	outDirs = process(outDirs, c.DirOutputs()...)
 	outDirs = process(outDirs, c.AuxiliaryLogOutputDirs...)
 	sort.Strings(outDirs)
 	args, err := c.remoteArgsWithWrapper()
@@ -1138,7 +1180,7 @@ func (c *Cmd) RecordOutputs(ctx context.Context, ds hashfs.DataSource, now time.
 	// ForgetOutputs (not Forget) because a directory output is owned by this
 	// step: Forget is child-preserving and never evicts a directory node, so it
 	// would leave the old members in place.
-	c.HashFS.ForgetOutputs(ctx, c.WorkspaceRoot, c.OutputDirs)
+	c.HashFS.ForgetOutputs(ctx, c.WorkspaceRoot, c.DirOutputs())
 	entries, additionalEntries := c.entriesFromResult(ctx, ds, now)
 	clog.Infof(ctx, "output entries %d+%d", len(entries), len(additionalEntries))
 	entries = c.computeOutputEntries(entries, now, c.CmdHash)
@@ -1166,19 +1208,19 @@ func (c *Cmd) RecordAuxiliaryOutputDigests(ctx context.Context, result *rpb.Acti
 		return
 	}
 	if c.AuxiliaryOutputDigests == nil {
-		c.AuxiliaryOutputDigests = make(map[string]digest.Digest)
+		c.AuxiliaryOutputDigests = make(map[artifact.Artifact]digest.Digest)
 	}
 
 	for _, file := range result.OutputFiles {
 		fname := c.WorkDir.Join(file.Path)
 		if c.IsAuxiliary(fname) {
-			c.AuxiliaryOutputDigests[string(fname)] = digest.FromProto(file.Digest)
+			c.AuxiliaryOutputDigests[artifact.File(fname)] = digest.FromProto(file.Digest)
 		}
 	}
 	for _, dir := range result.OutputDirectories {
 		dname := c.WorkDir.Join(dir.Path)
 		if c.IsAuxiliary(dname) {
-			c.AuxiliaryOutputDigests[string(dname)+"/"] = digest.FromProto(dir.TreeDigest)
+			c.AuxiliaryOutputDigests[artifact.Dir(dname)] = digest.FromProto(dir.TreeDigest)
 		}
 	}
 }
@@ -1255,14 +1297,14 @@ func (c *Cmd) computeOutputEntries(entries []hashfs.UpdateEntry, updatedTime tim
 	}
 
 	var output path.Path
-	if len(c.Outputs) > 0 {
-		output = c.Outputs[0]
-	} else if len(c.OutputDirs) > 0 {
+	if files := c.FileOutputs(); len(files) > 0 {
+		output = files[0]
+	} else if dirs := c.DirOutputs(); len(dirs) > 0 {
 		// Dir-only output: attach the edge hash to the declared directory, not
 		// to entries[0] (a flattened child); outputMtime reads the edge hash
 		// from the declared output, and an empty one silently disables
 		// edge-change detection.
-		output = c.OutputDirs[0]
+		output = dirs[0]
 	}
 	ret := make([]hashfs.UpdateEntry, 0, len(entries))
 	// Set cmdhash, updatedTime.

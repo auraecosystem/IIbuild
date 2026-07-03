@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
@@ -109,7 +110,7 @@ func TestFlush_TypeTransitions(t *testing.T) {
 					}
 				})
 				record(t, hfs, root, want)
-				if err := hfs.Flush(ctx, root, []path.Path{path.Path(name)}); err != nil {
+				if err := hfs.Flush(ctx, root, []artifact.Artifact{artifact.Parse(name)}); err != nil {
 					t.Fatalf("Flush(%s on disk -> %s)=%v; want nil (stale %s must be replaced)", disk, want, err, disk)
 				}
 				p := filepath.Join(root, name)

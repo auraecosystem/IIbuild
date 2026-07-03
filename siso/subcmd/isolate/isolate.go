@@ -32,6 +32,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
@@ -370,7 +371,7 @@ func upload(ctx context.Context, workspaceRoot, outDir string, hashFS *hashfs.Ha
 		if strings.HasSuffix(pathname, ".pyc") {
 			continue
 		}
-		ents, err := hashFS.Entries(ctx, workspaceRoot, []path.Path{path.Path(pathname)})
+		ents, err := hashFS.Entries(ctx, workspaceRoot, []artifact.Artifact{artifact.Parse(pathname)})
 		if err != nil {
 			return digest.Digest{}, err
 		}

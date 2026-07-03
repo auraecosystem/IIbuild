@@ -60,13 +60,13 @@ func (fakeStepDef) DepsBaseInputs(ctx context.Context, inputs path.TargetSet, in
 
 func (fakeStepDef) ToolInputs(context.Context) []path.Path { return nil }
 func (fakeStepDef) ExpandedCaseSensitives(ctx context.Context, in []path.Path) path.TargetSet {
-	return path.NewTargetSet(path.FileTargets(in)...)
+	return path.FileTargetSet(in)
 }
 func (f fakeStepDef) ExpandedInputs(ctx context.Context) path.TargetSet {
 	if f.expandedInputs == nil {
 		return path.TargetSet{}
 	}
-	return path.NewTargetSet(path.FileTargets(f.expandedInputs(ctx))...)
+	return path.FileTargetSet(f.expandedInputs(ctx))
 }
 
 func (fakeStepDef) RemoteInputs() map[path.Path]path.Path { return nil }

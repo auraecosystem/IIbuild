@@ -154,7 +154,7 @@ func starActionsFix(thread *starlark.Thread, fn *starlark.Builtin, args starlark
 		c.cmd.Inputs = path.NewTargetSet(path.ParseTargets(uniqueList(inputs))...)
 	}
 	if toolInputsValue != nil {
-		c.cmd.ToolInputs = path.NewTargetSet(path.FileTargets(path.Paths(uniqueList(toolInputs)))...)
+		c.cmd.ToolInputs = path.FileTargetSet(path.Paths(uniqueList(toolInputs)))
 	}
 	if outputsValue != nil {
 		// A handler replaces the file outputs; keep the directory outputs.

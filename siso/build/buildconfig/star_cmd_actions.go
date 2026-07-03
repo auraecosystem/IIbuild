@@ -160,7 +160,7 @@ func starActionsFix(thread *starlark.Thread, fn *starlark.Builtin, args starlark
 		// A handler replaces the file outputs; keep the directory outputs.
 		fileTargets := make([]path.Target, 0, len(outputs))
 		for _, out := range uniqueList(outputs) {
-			fileTargets = append(fileTargets, path.FileTarget(path.Path(out)))
+			fileTargets = append(fileTargets, path.FileTarget(path.FromClean(out)))
 		}
 		var dirTargets []path.Target
 		for _, t := range c.cmd.Outputs {

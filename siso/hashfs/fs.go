@@ -88,7 +88,7 @@ func isExecutable(fi fs.FileInfo, fname string, m map[path.Path]bool) bool {
 	if fi.Mode()&0111 != 0 {
 		return true
 	}
-	return m[path.Path(fname)]
+	return m[path.FromClean(fname)]
 }
 
 // NotifyFunc is the type of the function to notify the filesystem changes.
@@ -509,6 +509,12 @@ type statOpts struct {
 }
 
 // Stat returns a FileInfo at root/fname.
+//
+// The (root, fname) split is the signature contract shared by every HashFS
+// lookup method: root is an OS-native string used directly for syscalls
+// (backslash-separated and drive-lettered on Windows), while fname is a
+// normalized forward-slash path.Path in the internal path space. JoinRoot
+// bridges the two.
 func (hfs *HashFS) Stat(ctx context.Context, root string, fname path.Path) (FileInfo, error) {
 	return hfs.stat(ctx, root, fname, statOpts{needCompute: true})
 }

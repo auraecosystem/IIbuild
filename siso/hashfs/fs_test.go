@@ -917,7 +917,7 @@ func TestUpdate_FromLocal_update(t *testing.T) {
 		t.Errorf("Update(ctx, %q, {%q}, %v, cmdhash)=%v; want nil err", dir, fname, now, err)
 	}
 
-	ents, err := hfs.Entries(ctx, dir, []path.Path{path.Path(fname)})
+	ents, err := hfs.Entries(ctx, dir, []path.Target{path.ParseTarget(fname)})
 	if err != nil || len(ents) != 1 {
 		t.Fatalf("enties %d, %v: want 1, nil", len(ents), err)
 	}
@@ -1811,7 +1811,7 @@ func TestFlusTohHardlink(t *testing.T) {
 		t.Fatalf("hashFS.Copy(ctx, dir, %q, %q, now, cmdhash)=%v; want nil err", "chrome/VERSION", "out/siso/chronet/VERSION", err)
 	}
 	t.Logf("flush out/siso/cronet/VERSION")
-	err = hashFS.Flush(ctx, dir, []path.Path{"out/siso/cronet/VERSION"})
+	err = hashFS.Flush(ctx, dir, []path.Target{path.ParseTarget("out/siso/cronet/VERSION")})
 	if err != nil {
 		t.Fatalf("hashFS.Flush(ctx, dir, %q)=%v; want nil err", "out/siso/cronet/VERSION", err)
 	}
@@ -1894,7 +1894,7 @@ func TestFlushHardlinkSameSource(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	err = hashFS.Flush(ctx, dir, []path.Path{"subdir/hardlink"})
+	err = hashFS.Flush(ctx, dir, []path.Target{path.ParseTarget("subdir/hardlink")})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -1938,7 +1938,7 @@ func TestXattr(t *testing.T) {
 			t.Fatal(err)
 		}
 		defer hashFS.Close(ctx)
-		ents, err := hashFS.Entries(ctx, dir, []path.Path{path.Path(file)})
+		ents, err := hashFS.Entries(ctx, dir, []path.Target{path.ParseTarget(file)})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -1958,7 +1958,7 @@ func TestXattr(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer hashFS.Close(ctx)
-	ents, err := hashFS.Entries(ctx, dir, []path.Path{path.Path(file)})
+	ents, err := hashFS.Entries(ctx, dir, []path.Target{path.ParseTarget(file)})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2147,7 +2147,7 @@ func TestMkdirFlush(t *testing.T) {
 				t.Fatalf("Stat(ctx, dir, %q)=%v, %v; want nil err", name, fi, err)
 			}
 			mtime := fi.ModTime()
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, []path.Target{path.ParseTarget(name)})
 			if err != nil {
 				t.Fatalf("Flush(ctx, dir, {%q})=%v; want nil err", name, err)
 			}
@@ -2213,7 +2213,7 @@ func TestMkdirFlush_mtime(t *testing.T) {
 	if fi.ModTime().Equal(lfi.ModTime()) {
 		t.Errorf("fi.mtime=%v should not equal to lfi.modtime=%v", fi.ModTime(), lfi.ModTime())
 	}
-	err = hfs.Flush(ctx, dir, []path.Path{path.Path(dirname)})
+	err = hfs.Flush(ctx, dir, []path.Target{path.ParseTarget(dirname)})
 	if err != nil {
 		t.Errorf("flush(ctx, %q, {%q})=%v; want nil err", dir, dirname, err)
 	}
@@ -2291,7 +2291,7 @@ func TestFlushDir_ExpandsChildren(t *testing.T) {
 
 	// Flush only the directory target (trailing slash); its children must
 	// come with it.
-	if err := hfs.Flush(ctx, dir, []path.Path{"gen/"}); err != nil {
+	if err := hfs.Flush(ctx, dir, []path.Target{path.ParseTarget("gen/")}); err != nil {
 		t.Fatalf("Flush(gen/)=%v", err)
 	}
 
@@ -2369,7 +2369,7 @@ func TestFlushDir_PinsMtime(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := hfs.Flush(ctx, dir, []path.Path{"gen/"}); err != nil {
+	if err := hfs.Flush(ctx, dir, []path.Target{path.ParseTarget("gen/")}); err != nil {
 		t.Fatalf("Flush(gen/)=%v", err)
 	}
 
@@ -2409,7 +2409,7 @@ func TestWriteEmptyFlush(t *testing.T) {
 			if !mtime.Equal(now) {
 				t.Errorf("mtime %v != %v", mtime, now)
 			}
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, []path.Target{path.ParseTarget(name)})
 			switch name {
 			case "empty-dir", "subdir":
 				if err == nil {
@@ -2467,7 +2467,7 @@ func TestWriteDataFlush(t *testing.T) {
 			if !mtime.Equal(now) {
 				t.Errorf("mtime %v != %v", mtime, now)
 			}
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, []path.Target{path.ParseTarget(name)})
 			switch name {
 			case "empty-dir", "subdir":
 				if err == nil {
@@ -2564,7 +2564,7 @@ func TestUpdate_WithLocalFlush(t *testing.T) {
 			if !mtime.Equal(now) {
 				t.Errorf("mtime %v != %v", mtime, now)
 			}
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, []path.Target{path.ParseTarget(name)})
 			if err != nil {
 				t.Fatalf("Flush(ctx, dir, {%q})=%v; want nil err", name, err)
 			}
@@ -2624,7 +2624,7 @@ func TestSymlinkFlush(t *testing.T) {
 			if !mtime.Equal(now) {
 				t.Errorf("mtime %v != %v", mtime, now)
 			}
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, []path.Target{path.ParseTarget(name)})
 			switch name {
 			case "subdir":
 				if err == nil {
@@ -2663,7 +2663,7 @@ func TestRemoveFlush(t *testing.T) {
 			if !errors.Is(err, fs.ErrNotExist) {
 				t.Fatalf("Stat(ctx, dir, %q)=%v, %v; want %v", name, fi, err, fs.ErrNotExist)
 			}
-			err = hashFS.Flush(ctx, dir, []path.Path{path.Path(name)})
+			err = hashFS.Flush(ctx, dir, []path.Target{path.ParseTarget(name)})
 			if name == "subdir" {
 				if err == nil {
 					t.Errorf("Flush(ctx, dir, {%q})=%v; want %v", name, err, syscall.ENOTEMPTY)
@@ -2714,7 +2714,7 @@ func TestEntries_Symlink(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	ents, err := hashFS.Entries(ctx, dir, []path.Path{"dir", "symlink_dir", "dir/foo", "symlink_dir/foo"})
+	ents, err := hashFS.Entries(ctx, dir, path.ParseTargets([]string{"dir", "symlink_dir", "dir/foo", "symlink_dir/foo"}))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -2762,7 +2762,7 @@ func TestEntries_EscapedSymlink(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		ents, err := hashFS.Entries(ctx, root, []path.Path{path.Path(name)})
+		ents, err := hashFS.Entries(ctx, root, []path.Target{path.ParseTarget(name)})
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -2793,7 +2793,7 @@ func TestEntries_EscapedSymlink(t *testing.T) {
 	entMap["subdir/file"] = createFile(workspaceRoot, "subdir/file", "subdir/file")
 	createSymlink(workspaceRoot, "subdir/localSymlink", "../file")
 
-	ents, err := hashFS.Entries(ctx, workspaceRoot, []path.Path{
+	ents, err := hashFS.Entries(ctx, workspaceRoot, path.ParseTargets([]string{
 		"absEscapedSymlink",
 		"absEscapedSymlinkDir",
 		"absEscapedSymlinkDir/file",
@@ -2806,7 +2806,7 @@ func TestEntries_EscapedSymlink(t *testing.T) {
 		"localSymlink",
 		"subdir/file",
 		"subdir/localSymlink",
-	})
+	}))
 	if err != nil {
 		t.Fatalf("hashFS.Entries()=%v; want nil err", err)
 	}
@@ -2854,7 +2854,7 @@ func TestEntries_NonExistentIntermediateDirectory(t *testing.T) {
 
 	dir := t.TempDir()
 
-	ents, err := hfs.Entries(ctx, dir, []path.Path{path.Path("not_exist_dir")})
+	ents, err := hfs.Entries(ctx, dir, []path.Target{path.ParseTarget("not_exist_dir")})
 	if err != nil {
 		t.Fatalf("hfs.Entries(ctx, _, _)=_, %v; want nil err", err)
 	}
@@ -2867,7 +2867,7 @@ func TestEntries_NonExistentIntermediateDirectory(t *testing.T) {
 		t.Errorf("hfs.Stat(ctx, %q, %q)=_, %v; want %v", dir, "not_exist_dir/foo", err, fs.ErrNotExist)
 	}
 
-	ents, err = hfs.Entries(ctx, dir, []path.Path{path.Path("not_exist_dir")})
+	ents, err = hfs.Entries(ctx, dir, []path.Target{path.ParseTarget("not_exist_dir")})
 	if err != nil {
 		t.Fatalf("hfs.Entries(ctx, _, _)=_, %v; want nil err", err)
 	}
@@ -2915,7 +2915,7 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 		if err != nil {
 			t.Errorf("hfs.Write %q: %v", rspFile, err)
 		}
-		err = hfs.Flush(ctx, srcDir, []path.Path{path.Path(rspFile)})
+		err = hfs.Flush(ctx, srcDir, []path.Target{path.ParseTarget(rspFile)})
 		if err != nil {
 			t.Errorf("hfs.Flush %q: %v", rspFile, err)
 		}
@@ -2946,7 +2946,7 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 			t.Errorf("Stat %q: %v", rspFile, err)
 		}
 		// force compute digest.
-		_, err = hfs.Entries(ctx, srcDir, []path.Path{path.Path(rspFile)})
+		_, err = hfs.Entries(ctx, srcDir, []path.Target{path.ParseTarget(rspFile)})
 		if err != nil {
 			t.Errorf("Entries %q: %v", rspFile, err)
 		}
@@ -2974,7 +2974,7 @@ func TestForget_UnexpectedRemoveRspFileUnderSymlinkDir(t *testing.T) {
 		if err != nil {
 			t.Errorf("hfs.Write %q: %v", rspFile, err)
 		}
-		err = hfs.Flush(ctx, srcDir, []path.Path{path.Path(rspFile)})
+		err = hfs.Flush(ctx, srcDir, []path.Target{path.ParseTarget(rspFile)})
 		if err != nil {
 			t.Errorf("hfs.Flush %q: %v", rspFile, err)
 		}

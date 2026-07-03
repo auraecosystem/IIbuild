@@ -1342,41 +1342,52 @@ func (hfs *HashFS) resolveEscapingSymlink(ctx context.Context, root string, fnam
 // Entries gets merkletree entries for inputs at root.
 // it won't return entries symlink escaped from root.
 // root can be an empty string "" when inputs are absolute paths.
-func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []path.Path) ([]merkletree.Entry, error) {
+//
+// Inputs are typed targets: a directory target (IsDir) is expanded into the
+// files it contains, a file target is resolved as a single entry even when it
+// names a directory on disk. The declared kind, not a trailing slash, drives
+// the expansion.
+func (hfs *HashFS) Entries(ctx context.Context, root string, inputs []path.Target) ([]merkletree.Entry, error) {
 	ctx, span := trace.NewSpan(ctx, "fs-entries")
 	defer span.Close(nil)
 
-	inputs = path.Paths(hfs.expandDirInputs(ctx, root, path.Strings(inputs)))
-	ents, err := hfs.resolveInputEntries(ctx, root, inputs)
+	files := path.Paths(hfs.expandDirInputs(ctx, root, inputs))
+	ents, err := hfs.resolveInputEntries(ctx, root, files)
 	if err != nil {
 		return nil, err
 	}
-	return hfs.buildMerkletreeEntries(ctx, root, inputs, ents)
+	return hfs.buildMerkletreeEntries(ctx, root, files, ents)
 }
 
-// expandDirInputs replaces each trailing-slash directory-target input with the
-// files it contains, recursively, because REAPI input trees are built from
-// files. Inputs without a trailing slash are returned unchanged.
-func (hfs *HashFS) expandDirInputs(ctx context.Context, root string, inputs []string) []string {
+// expandDirInputs replaces each directory-target input (IsDir) with the files
+// it contains, recursively, because REAPI input trees are built from files. A
+// file-target input is returned as its canonical path, even when it resolves
+// to a directory on disk: a legacy directory-valued file input is enumerated
+// as a single entry, not flattened.
+func (hfs *HashFS) expandDirInputs(ctx context.Context, root string, inputs []path.Target) []string {
 	hasDir := false
 	for _, in := range inputs {
-		if strings.HasSuffix(in, "/") {
+		if in.IsDir() {
 			hasDir = true
 			break
 		}
 	}
 	if !hasDir {
-		return inputs
+		files := make([]string, len(inputs))
+		for i, in := range inputs {
+			files[i] = string(in.Path())
+		}
+		return files
 	}
 	fsys := hfs.FileSystem(ctx, root)
 	expanded := make([]string, 0, len(inputs))
 	for _, input := range inputs {
-		if !strings.HasSuffix(input, "/") {
-			expanded = append(expanded, input)
+		if !input.IsDir() {
+			expanded = append(expanded, string(input.Path()))
 			continue
 		}
-		dir := strings.TrimSuffix(input, "/")
-		cacheKey := string(makeFullpath(root, path.New(dir)))
+		dir := string(input.Path())
+		cacheKey := string(makeFullpath(root, input.Path()))
 		if v, ok := hfs.dirInputCache.Load(cacheKey); ok {
 			expanded = append(expanded, v.([]string)...)
 			continue
@@ -1849,7 +1860,7 @@ func (hfs *HashFS) RetrieveUpdateEntries(ctx context.Context, root string, fname
 			existing = append(existing, fname)
 		}
 	}
-	ents, err := hfs.Entries(ctx, root, existing)
+	ents, err := hfs.Entries(ctx, root, path.FileTargets(existing))
 	if err != nil {
 		clog.Warningf(ctx, "failed to get entries: %v", err)
 	}
@@ -2013,16 +2024,16 @@ func (hfs *HashFS) NeedFlush(ctx context.Context, workspaceRoot string, fname pa
 	return hfs.opt.OutputLocal(ctx, string(makeFullpath(workspaceRoot, fname)))
 }
 
-// expandFlushDirs expands each declared directory target (a path with a
-// trailing slash) into the directory plus all its descendants, so flushing a
-// directory target materializes its whole tree to disk (flushDir alone only
-// creates the directory node).
+// expandFlushDirs expands each declared directory target (IsDir) into the
+// directory plus all its descendants, so flushing a directory target
+// materializes its whole tree to disk (flushDir alone only creates the
+// directory node).
 //
-// Only trailing-slash paths are expanded. A path that resolves to a directory
-// but was declared as a plain file output (e.g. a legacy "copy" of a directory
-// tree) is flushed as-is: its descendants stay in hashfs and are not written to
-// local disk, preserving build-without-the-bytes for those outputs.
-func (hfs *HashFS) expandFlushDirs(ctx context.Context, workspaceRoot string, files []string) []string {
+// Only directory targets are expanded. A file target that resolves to a
+// directory on disk (e.g. a legacy "copy" of a directory tree) is flushed
+// as-is: its descendants stay in hashfs and are not written to local disk,
+// preserving build-without-the-bytes for those outputs.
+func (hfs *HashFS) expandFlushDirs(ctx context.Context, workspaceRoot string, files []path.Target) []string {
 	var expanded []string
 	// Dedup: a duplicate path would block the Flush loop on an already-drained
 	// e.lready channel (and can trigger a redundant second flush).
@@ -2060,14 +2071,14 @@ func (hfs *HashFS) expandFlushDirs(ctx context.Context, workspaceRoot string, fi
 		}
 	}
 	for _, file := range files {
-		if !strings.HasSuffix(file, "/") {
+		if !file.IsDir() {
 			// Not a declared directory target. Flush as-is, even if it happens
 			// to resolve to a directory on disk.
-			add(file)
+			add(string(file.Path()))
 			continue
 		}
-		dir := strings.TrimSuffix(file, "/")
-		fname := makeFullpath(workspaceRoot, path.New(dir))
+		dir := string(file.Path())
+		fname := makeFullpath(workspaceRoot, file.Path())
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
 		if !ok || !e.isDirectory() {
 			add(dir)
@@ -2088,19 +2099,22 @@ type flushedDirEntry struct {
 }
 
 // Flush flushes cached information for files under workspaceRoot to local disk.
-func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []path.Path) error {
+//
+// Inputs are typed targets: a directory target (IsDir) is materialized as its
+// whole tree, a file target as a single entry even when it names a directory.
+func (hfs *HashFS) Flush(ctx context.Context, workspaceRoot string, files []path.Target) error {
 	ctx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	ctx, span := trace.NewSpan(ctx, "flush")
 	defer span.Close(nil)
-	files = path.Paths(hfs.expandFlushDirs(ctx, workspaceRoot, path.Strings(files)))
+	expanded := path.Paths(hfs.expandFlushDirs(ctx, workspaceRoot, files))
 	// errgroup.WithContext cancels its derived ctx once eg.Wait returns; keep
 	// the pre-errgroup ctx for the post-flush directory mtime re-pin below.
 	flushCtx := ctx
 	eg, ctx := errgroup.WithContext(ctx)
 	var localEntries []UpdateEntry
 	var flushedDirs []flushedDirEntry
-	for _, file := range files {
+	for _, file := range expanded {
 		fname := makeFullpath(workspaceRoot, file)
 		e, _, _, ok := hfs.directory.lookup(ctx, fname)
 		if !ok {

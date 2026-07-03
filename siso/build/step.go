@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"iter"
 	"path/filepath"
+	"slices"
 	"strings"
 	"sync"
 	"time"
@@ -101,11 +102,12 @@ type StepDef interface {
 	// Handle runs a handler for the cmd.
 	Handle(context.Context, *execute.Cmd) error
 
-	// Outputs returns outputs of the step.
-	Outputs(context.Context) []sisopath.Path
+	// Outputs returns outputs of the step as typed targets (path plus
+	// declared file/directory kind).
+	Outputs(context.Context) []sisopath.Target
 
 	// LocalOutputs returns outputs of the step that should be written to the local disk.
-	LocalOutputs(context.Context) []sisopath.Path
+	LocalOutputs(context.Context) []sisopath.Target
 
 	// AuxiliaryLogOutputFiles returns output files that siso explicitly logs digest of
 	// but doesn't download to disk.
@@ -516,7 +518,7 @@ func stepBacktraces(ctx context.Context, step *Step) []string {
 			outs := s.Outputs(ctx)
 			loc = stepSpanName(s)
 			if len(outs) > 0 {
-				out := string(outs[0])
+				out := outs[0].String()
 				if odir := filepath.Dir(out); odir != "." {
 					out = odir
 				}
@@ -539,7 +541,7 @@ func (s *Step) init(ctx context.Context, b *Builder, stepManifest *stepManifest)
 	s.def.EnsureRule(ctx)
 	s.outputPaths = make([]string, 0, len(stepManifest.outputs))
 	for _, out := range stepManifest.outputs {
-		s.outputPaths = append(s.outputPaths, b.path.MaybeToRelative(ctx, string(out)))
+		s.outputPaths = append(s.outputPaths, b.path.MaybeToRelative(ctx, out.String()))
 	}
 	s.cmd = newCmd(ctx, b, s.def, stepManifest)
 	if log.V(1) {
@@ -562,8 +564,8 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 	// so add it as output to make timestamp of build.ninja
 	// correctly managed by Siso.
 	// This workaround is needed to make second build as null build.
-	if stepDef.ActionName() == "gn" && len(stepManifest.outputs) == 1 && filepath.Base(string(stepManifest.outputs[0])) == "build.ninja.stamp" {
-		stepManifest.outputs = append(stepManifest.outputs, sisopath.New(b.path.MaybeFromRelative(ctx, "build.ninja")))
+	if stepDef.ActionName() == "gn" && len(stepManifest.outputs) == 1 && filepath.Base(string(stepManifest.outputs[0].Path())) == "build.ninja.stamp" {
+		stepManifest.outputs = append(stepManifest.outputs, sisopath.FileTarget(sisopath.New(b.path.MaybeFromRelative(ctx, "build.ninja"))))
 	}
 
 	cmd := &execute.Cmd{
@@ -578,8 +580,7 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		WorkDir:                 sisopath.Path(b.path.BaseDir),
 		Inputs:                  stepInputs(ctx, stepDef),
 		ToolInputs:              stepDef.ToolInputs(ctx),
-		Outputs:                 stepFileOutputs(stepManifest.outputs),
-		OutputDirs:              stepDirOutputs(stepManifest.outputs),
+		Outputs:                 slices.Clone(stepManifest.outputs),
 		EdgeHash:                stepManifest.edgeHash,
 		UseSystemInput:          stepDef.Binding("use_system_input") != "",
 		Deps:                    stepDef.Binding("deps"),
@@ -615,7 +616,6 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 	if stepDef.Binding("phony_output") != "" {
 		clog.Infof(ctx, "phony_output: no outputs by cmd")
 		cmd.Outputs = nil
-		cmd.OutputDirs = nil
 	}
 	if envfile := stepDef.Binding("envfile"); envfile != "" {
 		cmd.Env = b.loadEnvfile(ctx, envfile)
@@ -690,28 +690,6 @@ func stepInputs(ctx context.Context, stepDef StepDef) []sisopath.Path {
 		return true
 	})
 	return inputs
-}
-
-// stepFileOutputs returns file outputs (non-directory) with paths as-is.
-func stepFileOutputs(outputs []sisopath.Path) []sisopath.Path {
-	var files []sisopath.Path
-	for _, out := range outputs {
-		if !IsDirTarget(string(out)) {
-			files = append(files, out)
-		}
-	}
-	return files
-}
-
-// stepDirOutputs returns directory outputs with trailing slash stripped.
-func stepDirOutputs(outputs []sisopath.Path) []sisopath.Path {
-	var dirs []sisopath.Path
-	for _, out := range outputs {
-		if IsDirTarget(string(out)) {
-			dirs = append(dirs, sisopath.New(DirTargetPath(string(out))))
-		}
-	}
-	return dirs
 }
 
 func stepDescription(stepDef StepDef) string {

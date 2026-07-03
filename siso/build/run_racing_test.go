@@ -359,6 +359,10 @@ func (env *racingTestEnv) newBuilder(t *testing.T, mod func(*Options)) *Builder 
 }
 
 func newRacingTestStep(cmd *execute.Cmd, outputs []string) *Step {
+	targets := make([]path.Target, len(outputs))
+	for i, o := range outputs {
+		targets[i] = path.ParseTarget(o)
+	}
 	return &Step{
 		outputPaths:    outputs,
 		cmd:            cmd,
@@ -368,7 +372,7 @@ func newRacingTestStep(cmd *execute.Cmd, outputs []string) *Step {
 		finishReported: new(sync.Once),
 		def: fakeStepDef{
 			actionName: "clang",
-			outputs:    path.Paths(outputs),
+			outputs:    targets,
 		},
 	}
 }
@@ -428,7 +432,7 @@ func TestRunRacing_StaleLocalReadyOutput(t *testing.T) {
 
 	cmd := &execute.Cmd{
 		Args:          []string{"clang", "-o", "stubs.jar"},
-		Outputs:       []path.Path{"stubs.jar"},
+		Outputs:       []path.Target{path.FileTarget("stubs.jar")},
 		WorkspaceRoot: dir,
 		HashFS:        hashFS,
 		Platform:      map[string]string{"container-image": "docker://ubuntu"},
@@ -561,7 +565,7 @@ func TestRunRacing_RemoteWinFlushFailureFallsBackToLocal(t *testing.T) {
 	// then writes the expected content when run as the fallback.
 	cmd := &execute.Cmd{
 		Args:          []string{"/bin/sh", "-c", "sleep 2; printf 'stubs content' > stubs.jar"},
-		Outputs:       []path.Path{"stubs.jar"},
+		Outputs:       []path.Target{path.FileTarget("stubs.jar")},
 		WorkspaceRoot: dir,
 		HashFS:        env.hashFS,
 		Platform:      map[string]string{"container-image": "docker://ubuntu"},
@@ -632,7 +636,7 @@ func TestRunRacing_RemoteWinMissingOutputFallsBackToLocal(t *testing.T) {
 	// then writes both outputs when run as the fallback.
 	cmd := &execute.Cmd{
 		Args:          []string{"/bin/sh", "-c", "sleep 2; printf 'stubs content' > stubs.jar; printf 'stubs2 content' > stubs2.jar"},
-		Outputs:       []path.Path{"stubs.jar", "stubs2.jar"},
+		Outputs:       []path.Target{path.FileTarget("stubs.jar"), path.FileTarget("stubs2.jar")},
 		WorkspaceRoot: dir,
 		HashFS:        env.hashFS,
 		Platform:      map[string]string{"container-image": "docker://ubuntu"},

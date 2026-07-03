@@ -76,7 +76,7 @@ func (n *nsjailExecutor) Close() error {
 func (n *nsjailExecutor) Run(ctx context.Context, cmd *execute.Cmd) (err error) {
 	fsys := n.b.hashFS.FileSystem(ctx, "/")
 	req := n.req
-	req.Inputs = path.Strings(cmd.AllInputs())
+	req.Inputs = artifactStrings(cmd.AllInputs())
 	req.Outputs = path.Strings(cmd.AllOutputs())
 	jail, err := nsjailutil.New(ctx, fsys, req)
 	if err != nil {

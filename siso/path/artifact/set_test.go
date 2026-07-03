@@ -299,6 +299,35 @@ func TestReleaseBuilderSeenDimension(t *testing.T) {
 	}
 }
 
+// TestCollectStealsOversizedBuilder pins the steal path: a
+// collection grown past the large pool tier keeps its contents and
+// immutability (later collections use fresh builders, never the stolen
+// storage).
+func TestCollectStealsOversizedBuilder(t *testing.T) {
+	const n = maxLargeBuilderCap + 100
+	seq := func(yield func(Artifact) bool) {
+		for i := range n {
+			if !yield(File(path.Path(fmt.Sprintf("f%d", i)))) {
+				return
+			}
+		}
+	}
+	big := Collect(seq)
+	if big.Len() != n {
+		t.Fatalf("Len = %d, want %d", big.Len(), n)
+	}
+	other := Collect(seq)
+	if other.Len() != n {
+		t.Fatalf("second collection Len = %d, want %d", other.Len(), n)
+	}
+	for _, i := range []int{0, 1, n / 2, n - 1} {
+		want := File(path.Path(fmt.Sprintf("f%d", i)))
+		if got := big.Slice()[i]; got != want {
+			t.Errorf("big[%d] = %v, want %v (stolen storage corrupted)", i, got, want)
+		}
+	}
+}
+
 func TestBuilderPoolConcurrent(t *testing.T) {
 	var wg sync.WaitGroup
 	for g := range 16 {

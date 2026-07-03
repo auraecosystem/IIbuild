@@ -28,9 +28,24 @@ type Set struct {
 // targets and duplicates while preserving first-occurrence order.
 func NewSet(ts ...Artifact) Set {
 	b := acquireBuilder()
-	defer releaseBuilder(b)
 	b.AddAll(ts)
-	return b.Freeze()
+	return finishSet(b)
+}
+
+// finishSet freezes b's contents into a set and recycles b. A
+// builder within the pooled tiers is frozen by copy so its buffers can
+// return to a pool; a builder grown past the large tier would be
+// dropped on release anyway, so the set steals its order slice instead
+// of copying it and the builder is abandoned to the GC. The stolen
+// slice keeps its append slack until the set is collected, the same
+// transient footprint the copy would have left behind.
+func finishSet(b *builder) Set {
+	if cap(b.order) > maxLargeBuilderCap {
+		return Set{order: slices.Clip(b.order)}
+	}
+	ts := b.Freeze()
+	releaseBuilder(b)
+	return ts
 }
 
 // Collect collects the sequences into one set, in order,
@@ -49,7 +64,6 @@ func Collect(seqs ...iter.Seq[Artifact]) Set {
 // nil keep keeps everything.
 func CollectFunc(keep func(Artifact) bool, seqs ...iter.Seq[Artifact]) Set {
 	b := acquireBuilder()
-	defer releaseBuilder(b)
 	for _, seq := range seqs {
 		for t := range seq {
 			if !b.Add(t) {
@@ -62,7 +76,7 @@ func CollectFunc(keep func(Artifact) bool, seqs ...iter.Seq[Artifact]) Set {
 			}
 		}
 	}
-	return b.Freeze()
+	return finishSet(b)
 }
 
 // Len reports the number of targets in the set.
@@ -121,16 +135,16 @@ func (s Set) Union(others ...Set) Set {
 		return s
 	}
 	b := acquireBuilder()
-	defer releaseBuilder(b)
 	b.AddAll(s.order)
 	added := 0
 	for _, o := range others {
 		added += b.AddAll(o.order)
 	}
 	if added == 0 {
+		releaseBuilder(b)
 		return s
 	}
-	return b.Freeze()
+	return finishSet(b)
 }
 
 // builder accumulates unique targets and freezes them into a

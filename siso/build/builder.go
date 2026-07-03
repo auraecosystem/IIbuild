@@ -1122,7 +1122,7 @@ func isCanceled(ctx context.Context, err error) bool {
 // dedupInputs on Windows platforms. Chrome Windows actions can hit
 // this with ~1k inputs; pooling avoids a per-call map allocation.
 var caseInsensitiveDedupMapPool = sync.Pool{
-	New: func() any { return make(map[sisopath.Path]sisopath.Path, 1024) },
+	New: func() any { return make(map[sisopath.Path]sisopath.Target, 1024) },
 }
 
 // dedupInputs collapses case-insensitive duplicates in cmd.Inputs
@@ -1135,30 +1135,41 @@ func dedupInputs(ctx context.Context, cmd *execute.Cmd) {
 	if cmd.Platform["OSFamily"] != "Windows" {
 		return
 	}
-	m := caseInsensitiveDedupMapPool.Get().(map[sisopath.Path]sisopath.Path)
+	m := caseInsensitiveDedupMapPool.Get().(map[sisopath.Path]sisopath.Target)
 	defer func() {
 		clear(m)
 		caseInsensitiveDedupMapPool.Put(m)
 	}()
-	lenBefore := len(cmd.Inputs)
-	inputs := cmd.Inputs[:0]
-	for _, input := range cmd.Inputs {
-		key := sisopath.Path(strings.ToLower(string(input)))
+	// Key on the lowercased external string form (kind-sensitive, matching the
+	// case-insensitive filesystem's own collapse): first-seen original wins.
+	// Detect a collapse before allocating anything, so the common no-collapse
+	// path leaves cmd.Inputs untouched and allocates only the pooled map.
+	collapsed := false
+	for input := range cmd.Inputs.All() {
+		key := sisopath.Path(strings.ToLower(input.String()))
 		if s, found := m[key]; found {
 			if log.V(1) {
 				clog.Infof(ctx, "dedup input %s (%s)", input, s)
 			}
+			collapsed = true
+			continue
+		}
+		m[key] = input
+	}
+	if !collapsed {
+		return
+	}
+	clear(m)
+	inputs := make([]sisopath.Target, 0, cmd.Inputs.Len())
+	for input := range cmd.Inputs.All() {
+		key := sisopath.Path(strings.ToLower(input.String()))
+		if _, found := m[key]; found {
 			continue
 		}
 		m[key] = input
 		inputs = append(inputs, input)
 	}
-	lenAfter := len(inputs)
-	if lenBefore != lenAfter {
-		cmd.Inputs = slices.Clone(inputs)
-	} else {
-		cmd.Inputs = inputs
-	}
+	cmd.Inputs = sisopath.NewTargetSet(inputs...)
 }
 
 // outputs processes step's outputs.

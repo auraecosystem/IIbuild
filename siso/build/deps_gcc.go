@@ -42,7 +42,7 @@ func (gcc depsGCC) DepsFastCmd(ctx context.Context, b *Builder, cmd *execute.Cmd
 	}
 	// sets include dirs + sysroots to ToolInputs.
 	// Inputs will be overridden by deps log data.
-	newCmd.ToolInputs = append(newCmd.ToolInputs, path.Paths(inputs)...)
+	newCmd.ToolInputs = newCmd.ToolInputs.With(path.FileTargets(path.Paths(inputs))...)
 	gcc.fixForSplitDwarf(ctx, newCmd)
 	return newCmd, nil
 }
@@ -71,7 +71,7 @@ func (gcc depsGCC) fixCmdInputs(ctx context.Context, b *Builder, cmd *execute.Cm
 	if len(params.Sources) == 0 {
 		// If ExtractScanDepsParams doesn't return Sources, such action uses inputs from ninja build file directly, as the action doesn't need include scanning.
 		// e.g. clang modules, rust and etc.
-		inputs = path.Strings(cmd.Inputs)
+		inputs = targetStrings(cmd.Inputs)
 	}
 	// include files detected by command line. i.e. sanitaizer ignore lists.
 	// These would not be in depsfile, different from Sources.

@@ -9,9 +9,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
 	"runtime"
-	"slices"
 	"strings"
 	"time"
 
@@ -204,7 +202,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 	} else if exited {
 		// store handler generated outputs to local disk.
 		// better to upload to CAS, or store in fs_state?
-		clog.Infof(ctx, "outputs[handler] %d", len(step.cmd.Outputs)+len(step.cmd.OutputDirs))
+		clog.Infof(ctx, "outputs[handler] %d", len(step.cmd.Outputs))
 		_, mspan := trace.NewSpan(ctx, spanMaterializeOutputs)
 		err = b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, step.cmd.FlushOutputs())
 		mspan.Close(nil)
@@ -223,7 +221,7 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 	defer func() {
 		if retErr != nil && !errors.Is(retErr, context.Canceled) {
 			// force flush to disk
-			ferr := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []path.Path{step.cmd.RSPFile})
+			ferr := b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []path.Target{path.FileTarget(step.cmd.RSPFile)})
 			clog.Warningf(ctx, "failed to exec %v: preserve rsp=%s flush:%v", retErr, step.cmd.RSPFile, ferr)
 			return
 		}
@@ -291,7 +289,7 @@ func stepStartLog(ctx context.Context, logger *clog.Logger, step *Step, descript
 		"description": description,
 		"action":      step.def.ActionName(),
 		"span_name":   spanName,
-		"output0":     string(step.def.Outputs(ctx)[0]),
+		"output0":     step.def.Outputs(ctx)[0].String(),
 	}
 	logger.Log(logEntry)
 }
@@ -307,7 +305,7 @@ func (b *Builder) stepSpanInit(ctx context.Context, span *trace.Span, step *Step
 	span.SetAttr("description", description)
 	span.SetAttr("action", step.def.ActionName())
 	span.SetAttr("span_name", spanName)
-	span.SetAttr("output0", string(step.def.Outputs(ctx)[0]))
+	span.SetAttr("output0", step.def.Outputs(ctx)[0].String())
 	if next := step.def.Next(); next != nil {
 		span.SetAttr("next_id", step.def.Next().String())
 	}
@@ -359,7 +357,7 @@ func (b *Builder) outputFailureSummary(ctx context.Context, step *Step, err erro
 	}
 	if len(step.cmd.AuxiliaryOutputDigests) > 0 {
 		fmt.Fprintf(&buf, "auxiliary outputs:\n")
-		for _, name := range slices.Sorted(maps.Keys(step.cmd.AuxiliaryOutputDigests)) {
+		for _, name := range sortedAuxiliaryOutputs(step.cmd.AuxiliaryOutputDigests) {
 			digest := step.cmd.AuxiliaryOutputDigests[name]
 			fmt.Fprintf(&buf, "%s\n", formatAuxiliaryOutput(name, digest, b.reapiclient.Instance()))
 		}

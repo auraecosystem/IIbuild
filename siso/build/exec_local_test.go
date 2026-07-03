@@ -10,7 +10,9 @@ import (
 	"go.chromium.org/build/siso/path"
 )
 
-// TestIsRequiredOutput verifies directory outputs are classified as required even though def.Outputs keeps trailing slashes while cmd.AllOutputs strips them.
+// TestIsRequiredOutput verifies directory outputs are classified as required:
+// the declared target carries the directory kind (parsed from the ninja
+// trailing slash) but compares by canonical path against cmd.AllOutputs.
 func TestIsRequiredOutput(t *testing.T) {
 	for _, tc := range []struct {
 		name       string
@@ -50,7 +52,11 @@ func TestIsRequiredOutput(t *testing.T) {
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
-			got := isRequiredOutput(path.Path(tc.out), path.Paths(tc.defOutputs))
+			defOutputs := make([]path.Target, len(tc.defOutputs))
+			for i, o := range tc.defOutputs {
+				defOutputs[i] = path.ParseTarget(o)
+			}
+			got := isRequiredOutput(path.Path(tc.out), defOutputs)
 			if got != tc.want {
 				t.Errorf("isRequiredOutput(%q, %v) = %v; want %v",
 					tc.out, tc.defOutputs, got, tc.want)

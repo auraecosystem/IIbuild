@@ -84,7 +84,7 @@ func (t *externalTapExecutor) Run(ctx context.Context, cmd *execute.Cmd) error {
 	}
 	cmd.SetActionResult(newCmd.ActionResult())
 	t.origInputs = path.Strings(cmd.Inputs)
-	t.origOutputs = path.Strings(cmd.Outputs)
+	t.origOutputs = path.Strings(cmd.FileOutputs())
 	t.inputs, t.outputs, err = t.postProcess(ctx, tapLogFile.Name(), cmd)
 	if err == nil {
 		cmd.Pure = true
@@ -169,7 +169,7 @@ func (t *externalTapExecutor) postProcess(ctx context.Context, tapLogFileName st
 			continue
 		}
 		seen[rel] = true
-		cmd.Outputs = append(cmd.Outputs, path.New(rel))
+		cmd.Outputs = append(cmd.Outputs, path.FileTarget(path.New(rel)))
 	}
 	// TODO: handle deletes
 	for _, del := range tapData.Deletes {

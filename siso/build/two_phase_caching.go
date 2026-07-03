@@ -100,12 +100,25 @@ func (rt reapiTwoPhaseCaching) Check(ctx context.Context, lookupKey string, step
 		step.cmd = ocmd.Clone()
 		// use the same inputs, outputs as action.
 		step.cmd.Inputs = path.Paths(inputs)
-		step.cmd.Outputs = path.Paths(outputs)
+		// Replace the file outputs with the cached action's outputs; keep the
+		// directory outputs the clone preserved (the cached Command proto flattens
+		// its output paths and no longer distinguishes the directory kind).
+		fileTargets := make([]path.Target, 0, len(outputs))
+		for _, out := range outputs {
+			fileTargets = append(fileTargets, path.FileTarget(path.Path(out)))
+		}
+		var dirTargets []path.Target
+		for _, t := range step.cmd.Outputs {
+			if t.IsDir() {
+				dirTargets = append(dirTargets, t)
+			}
+		}
+		step.cmd.Outputs = append(fileTargets, dirTargets...)
 		if step.cmd.Depfile != "" {
 			// but need to delete depfile from outputs.
 			// depfile is added in AllOutputs.
-			step.cmd.Outputs = slices.DeleteFunc(step.cmd.Outputs, func(s path.Path) bool {
-				return s == step.cmd.Depfile
+			step.cmd.Outputs = slices.DeleteFunc(step.cmd.Outputs, func(t path.Target) bool {
+				return !t.IsDir() && t.Path() == step.cmd.Depfile
 			})
 		}
 		if log.V(2) {
@@ -206,7 +219,7 @@ func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, inputRootDige
 			clog.Infof(ctx, "walkdir check %q", names)
 		}
 		// entries from workspace root to get symlink correctly.
-		ents, err := rt.b.hashFS.Entries(ctx, rt.b.path.WorkspaceRoot, path.Paths(names))
+		ents, err := rt.b.hashFS.Entries(ctx, rt.b.path.WorkspaceRoot, path.ParseTargets(names))
 		if err != nil {
 			return fmt.Errorf("entries: %w", err)
 		}

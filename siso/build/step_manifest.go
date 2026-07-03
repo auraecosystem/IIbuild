@@ -23,7 +23,7 @@ type stepManifest struct {
 	// inputs of the step.
 	inputs []path.Path
 	// outputs of the step.
-	outputs []path.Path
+	outputs []path.Target
 	// hash of inputs/outputs/extra
 	// extra: sandbox
 	edgeHash []byte
@@ -46,7 +46,7 @@ func newStepManifest(ctx context.Context, stepDef StepDef) *stepManifest {
 
 const unitSeparator = "\x1f"
 
-func calculateEdgeHash(inputs, outputs []path.Path, extra []string) []byte {
+func calculateEdgeHash(inputs []path.Path, outputs []path.Target, extra []string) []byte {
 	h := sha256.New()
 	for _, fname := range inputs {
 		io.WriteString(h, string(fname))
@@ -54,7 +54,11 @@ func calculateEdgeHash(inputs, outputs []path.Path, extra []string) []byte {
 	}
 	io.WriteString(h, unitSeparator)
 	for _, fname := range outputs {
-		io.WriteString(h, string(fname))
+		// Hash the external string form (trailing slash for a directory
+		// target): edge hashes persist in hashfs state across builds, so
+		// the hashed bytes must depend only on the ninja-declared form,
+		// never on the internal target representation.
+		io.WriteString(h, fname.String())
 		io.WriteString(h, unitSeparator)
 	}
 	if len(extra) > 0 {

@@ -729,12 +729,12 @@ func fixInputs(ctx context.Context, stepDef *StepDef, inputs []path.Path, exclud
 func (s *StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []path.Path) path.TargetSet {
 	if s.Platform()["OSFamily"] == "Windows" {
 		// Nothing to do on case-insensitive platform.
-		return path.NewTargetSet(path.FileTargets(inputs)...)
+		return path.FileTargetSet(inputs)
 	}
 	ctx, span := trace.NewSpan(ctx, "stepdef-expand-case-sensitives")
 	defer span.Close(nil)
 	if len(s.globals.caseSensitives) == 0 {
-		return path.NewTargetSet(path.FileTargets(inputs)...)
+		return path.FileTargetSet(inputs)
 	}
 	oldLen := len(inputs)
 	m := make(map[path.Path]bool)
@@ -761,7 +761,7 @@ func (s *StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []path.Path
 	if oldLen != newLen {
 		clog.Infof(ctx, "expand case-sensitive %d -> %d", oldLen, newLen)
 	}
-	return path.NewTargetSet(path.FileTargets(expanded)...)
+	return path.FileTargetSet(expanded)
 }
 
 // expandLabels expands labels in given inputs.

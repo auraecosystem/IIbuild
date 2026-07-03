@@ -100,7 +100,7 @@ func (rt reapiTwoPhaseCaching) Check(ctx context.Context, lookupKey string, step
 		step.cmd = ocmd.Clone()
 		// use the same inputs, outputs as action. The input root walk flattens
 		// the tree to files, so the cached inputs are file targets.
-		step.cmd.Inputs = path.NewTargetSet(path.FileTargets(path.Paths(inputs))...)
+		step.cmd.Inputs = path.FileTargetSet(path.Paths(inputs))
 		// Replace the file outputs with the cached action's outputs; keep the
 		// directory outputs the clone preserved (the cached Command proto flattens
 		// its output paths and no longer distinguishes the directory kind).

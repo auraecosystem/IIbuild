@@ -26,6 +26,7 @@ import (
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
 )
@@ -75,7 +76,7 @@ func checkDepsLogState(ctx context.Context, hashFS *hashfs.HashFS, bpath *build.
 		return DepsLogValid, nil
 	}
 	if !key.Digest.IsZero() {
-		ents, err := hashFS.Entries(ctx, bpath.WorkspaceRoot, []path.Path{path.Path(fname)})
+		ents, err := hashFS.Entries(ctx, bpath.WorkspaceRoot, []artifact.Artifact{artifact.Parse(fname)})
 		if err != nil || len(ents) == 0 {
 			return DepsLogStale, fmt.Errorf("output %q entry error %v: ents=%d %v", key.Target, key.Digest, len(ents), err)
 		}

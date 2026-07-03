@@ -13,6 +13,7 @@ import (
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 )
 
 func TestDescMSVCDepsAfterRun(t *testing.T) {
@@ -54,8 +55,8 @@ func TestDescMSVCDepsAfterRun(t *testing.T) {
 				"base/bar.h",
 				"v1/foo.h",
 			},
-			Outputs: []path.Path{
-				"foo.obj",
+			Outputs: []artifact.Artifact{
+				artifact.File("foo.obj"),
 			},
 			Deps: "msvc",
 		},

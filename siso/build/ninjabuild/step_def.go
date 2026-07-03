@@ -32,6 +32,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/toolsupport/cmdutil"
 	"go.chromium.org/build/siso/toolsupport/makeutil"
@@ -1191,25 +1192,35 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 	return nil
 }
 
-// Outputs returns outputs of the step.
-func (s *StepDef) Outputs(ctx context.Context) []path.Path {
+// Outputs returns outputs of the step as typed artifacts: a directory output
+// carries the directory kind (from the ninja trailing slash) as a field, so
+// consumers read IsDir() instead of sniffing the slash.
+//
+// The ninja graph and the rule config can declare the same output, so the
+// merged list is deduped by canonical path. The dedup is kind-insensitive
+// per the Target identity rule: a same-path file and directory declaration
+// collapses to the first-seen kind.
+func (s *StepDef) Outputs(ctx context.Context) []artifact.Artifact {
 	seen := make(map[path.Path]bool)
-	var targets []path.Path
-	globals := s.globals
-	for _, out := range s.edge.Outputs() {
-		p := globals.targetPath(out)
-		if seen[p] {
-			continue
+	var targets []artifact.Artifact
+	add := func(t artifact.Artifact) {
+		if seen[t.Path()] {
+			return
 		}
-		seen[p] = true
-		targets = append(targets, p)
+		seen[t.Path()] = true
+		targets = append(targets, t)
 	}
-	targets = append(targets, path.Paths(s.rule.Outputs)...)
-	return uniqueFiles(targets)
+	for _, out := range s.edge.Outputs() {
+		add(s.globals.artifactOf(out))
+	}
+	for _, o := range s.rule.Outputs {
+		add(artifact.Parse(o))
+	}
+	return targets
 }
 
 // LocalOutputs returns outputs of the step that should be written to local disk.
-func (s *StepDef) LocalOutputs(ctx context.Context) []path.Path {
+func (s *StepDef) LocalOutputs(ctx context.Context) []artifact.Artifact {
 	if s.rule.OutputLocal {
 		return s.Outputs(ctx)
 	}
@@ -1270,7 +1281,7 @@ func (s *StepDef) RuleFix(ctx context.Context, inadds, outadds []string) []byte 
 	rule.ActionName = s.ActionName()
 	var actionOut string
 	if outs := s.Outputs(ctx); len(outs) > 0 {
-		actionOut = toConfigPath(s.globals.path, outs[0])
+		actionOut = toConfigPath(s.globals.path, outs[0].Path())
 	}
 	rule.ActionOuts = nil
 	rule.CommandPrefix = strings.Join(s.Args(ctx), " ")

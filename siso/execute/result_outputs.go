@@ -18,18 +18,20 @@ import (
 
 	"go.chromium.org/build/siso/hashfs"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
 
 // SetResultOutputs populates result's output files, symlinks, and directories from the command's typed outputs, recording every blob in ds.
 //
-// It consumes the typed Outputs/OutputDirs fields rather than flattened
-// AllOutputs, so a directory output is always built into a real Tree and
-// never collapses to an empty tree (a flattened list strips its trailing
-// slash, after which the recording layer caches a bare empty-tree node).
+// It consumes the typed Outputs field (splitting file from directory
+// targets by kind) rather than flattened AllOutputs, so a directory output
+// is always built into a real Tree and never collapses to an empty tree (a
+// flattened list strips its trailing slash, after which the recording layer
+// caches a bare empty-tree node).
 func (c *Cmd) SetResultOutputs(ctx context.Context, result *rpb.ActionResult, ds *digest.Store) error {
-	fileEntries, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, c.FileOutputsWithDepfile())
+	fileEntries, err := c.HashFS.Entries(ctx, c.WorkspaceRoot, artifact.Files(c.FileOutputsWithDepfile()))
 	if err != nil {
 		return err
 	}
@@ -43,7 +45,7 @@ func (c *Cmd) SetResultOutputs(ctx context.Context, result *rpb.ActionResult, ds
 		}
 		ds.Set(entry.Data)
 	}
-	for _, dir := range c.OutputDirs {
+	for _, dir := range c.DirOutputs() {
 		td, err := dirOutputTree(ctx, c.HashFS, c.WorkspaceRoot, string(dir), ds)
 		if err != nil {
 			return err
@@ -66,7 +68,7 @@ func (c *Cmd) SetResultOutputs(ctx context.Context, result *rpb.ActionResult, ds
 // it is the action-cache key for the directory output, so an unstable digest
 // would defeat cache/CAS dedup of an unchanged output.
 func dirOutputTree(ctx context.Context, hashFS *hashfs.HashFS, root, dir string, ds *digest.Store) (digest.Digest, error) {
-	entries, err := hashFS.Entries(ctx, root, []path.Path{path.Path(dir + "/")})
+	entries, err := hashFS.Entries(ctx, root, []artifact.Artifact{artifact.Dir(path.New(dir))})
 	if err != nil {
 		return digest.Digest{}, fmt.Errorf("enumerate dir output %s: %w", dir, err)
 	}

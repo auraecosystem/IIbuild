@@ -16,6 +16,7 @@ import (
 
 	"go.chromium.org/build/siso/hashfs/osfs"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 	"go.chromium.org/build/siso/reapi/digest"
 )
 
@@ -254,8 +255,8 @@ func TestExpandFlushDirs_DedupesNestedDirs(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := hfs.expandFlushDirs(ctx, root, []string{"d/", "d/sub/"})
-	counts := make(map[string]int)
+	got := hfs.expandFlushDirs(ctx, root, artifact.ParseAll([]string{"d/", "d/sub/"}))
+	counts := make(map[path.Path]int)
 	for _, p := range got {
 		counts[p]++
 	}
@@ -404,8 +405,8 @@ func TestExpandDirInputs_EmptyDir(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := hfs.expandDirInputs(ctx, root, []string{"empty/", "full/"})
-	has := func(p string) bool {
+	got := hfs.expandDirInputs(ctx, root, artifact.ParseAll([]string{"empty/", "full/"}))
+	has := func(p path.Path) bool {
 		return slices.Contains(got, p)
 	}
 	// An empty directory input must not vanish: keep the bare dir so the

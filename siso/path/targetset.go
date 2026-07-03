@@ -32,6 +32,41 @@ func NewTargetSet(ts ...Target) TargetSet {
 	return finishTargetSet(b)
 }
 
+// fileTargetSetScanMax bounds the list size for which FileTargetSet
+// dedups by linear scan instead of a builder map: small lists (the
+// common tool-inputs case) get exactly one allocation and no map.
+const fileTargetSetScanMax = 64
+
+// FileTargetSet returns a set of file targets for the given paths,
+// dropping empties and duplicates while preserving first-occurrence
+// order. It builds the set in one pass; prefer it over
+// NewTargetSet(FileTargets(ps)...), which allocates the intermediate
+// slice and always pays the builder map.
+func FileTargetSet(ps []Path) TargetSet {
+	if len(ps) == 0 {
+		return TargetSet{}
+	}
+	if len(ps) > fileTargetSetScanMax {
+		b := acquireTargetSetBuilder()
+		for _, p := range ps {
+			b.Add(FileTarget(p))
+		}
+		return finishTargetSet(b)
+	}
+	order := make([]Target, 0, len(ps))
+	for _, p := range ps {
+		t := FileTarget(p)
+		if p == "" || slices.Contains(order, t) {
+			continue
+		}
+		order = append(order, t)
+	}
+	if len(order) == 0 {
+		return TargetSet{}
+	}
+	return TargetSet{order: order}
+}
+
 // finishTargetSet freezes b's contents into a set and recycles b. A
 // builder within the pooled tiers is frozen by copy so its buffers can
 // return to a pool; a builder grown past the large tier would be

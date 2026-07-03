@@ -48,26 +48,26 @@ func (f fakeStepDef) Binding(b string) string {
 func (f fakeStepDef) Depfile(context.Context) path.Path { return "" }
 func (f fakeStepDef) Rspfile(context.Context) path.Path { return "" }
 
-func (fakeStepDef) Inputs(context.Context) []path.Path        { return nil }
-func (fakeStepDef) TriggerInputs(context.Context) []path.Path { return nil }
+func (fakeStepDef) Inputs(context.Context) artifact.Set        { return artifact.Set{} }
+func (fakeStepDef) TriggerInputs(context.Context) artifact.Set { return artifact.Set{} }
 
-func (fakeStepDef) DepInputs(context.Context) (iter.Seq[path.Path], error) {
-	return func(yield func(path.Path) bool) {}, nil
+func (fakeStepDef) DepInputs(context.Context) (iter.Seq[artifact.Artifact], error) {
+	return func(yield func(artifact.Artifact) bool) {}, nil
 }
 
-func (fakeStepDef) DepsBaseInputs(ctx context.Context, inputs []path.Path, includeOrderOnly bool) []path.Path {
+func (fakeStepDef) DepsBaseInputs(ctx context.Context, inputs artifact.Set, includeOrderOnly bool) artifact.Set {
 	return inputs
 }
 
 func (fakeStepDef) ToolInputs(context.Context) []path.Path { return nil }
-func (fakeStepDef) ExpandedCaseSensitives(ctx context.Context, in []path.Path) []path.Path {
-	return in
+func (fakeStepDef) ExpandedCaseSensitives(ctx context.Context, in []path.Path) artifact.Set {
+	return artifact.NewSet(artifact.Files(in)...)
 }
-func (f fakeStepDef) ExpandedInputs(ctx context.Context) []path.Path {
+func (f fakeStepDef) ExpandedInputs(ctx context.Context) artifact.Set {
 	if f.expandedInputs == nil {
-		return nil
+		return artifact.Set{}
 	}
-	return f.expandedInputs(ctx)
+	return artifact.NewSet(artifact.Files(f.expandedInputs(ctx))...)
 }
 
 func (fakeStepDef) RemoteInputs() map[path.Path]path.Path { return nil }

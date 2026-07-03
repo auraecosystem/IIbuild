@@ -605,9 +605,11 @@ func (g *globals) targetPath(node *ninjautil.Node) path.Path {
 		p = path.Path(raw)
 	}
 	// filepath.Join strips a directory artifact's trailing slash; re-append it so
-	// the slash form survives for the still-untyped input paths and for the
-	// ninja node identity. Output kind is carried by Target (artifactOf), not by
-	// this string.
+	// the string matches the ninja node identity (the phony map,
+	// LookupNodeByPath, and the string-keyed seen/filter maps in the input
+	// producers all key on this exact node path, and a directory node "gen/" is
+	// a distinct ninja node from a file "gen") and so artifactOf can read the
+	// trailing slash to recover the directory kind.
 	if strings.HasSuffix(raw, "/") && !strings.HasSuffix(string(p), "/") {
 		p += "/"
 	}
@@ -710,7 +712,7 @@ func (g *Graph) StepLimits(ctx context.Context) map[string]int {
 // returns number of removed files and number of last generated files.
 func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	started := time.Now()
-	var deads []string
+	var deads []path.Path
 	dir := path.New(g.globals.path.AbsBase())
 	genFiles := g.globals.hashFS.PreviouslyGeneratedFiles()
 
@@ -736,7 +738,7 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	slices.Sort(rels)
 	for _, rel := range execute.OutermostPaths(rels) {
 		if g.isDead(string(rel)) {
-			deads = append(deads, string(rel))
+			deads = append(deads, rel)
 			// RemoveAll so a dead dir output goes with its contents; a plain
 			// Remove would fail on a non-empty directory.
 			err := g.globals.hashFS.RemoveAll(ctx, string(dir), rel)
@@ -748,7 +750,10 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	}
 	var err error
 	if len(deads) > 0 {
-		err = g.globals.hashFS.Flush(ctx, string(dir), artifact.ParseAll(deads))
+		// deads are workspace-relative clean paths (from Rel, no trailing
+		// slash), so they flush as file artifacts; a dead directory output was
+		// already removed with its subtree by RemoveAll above.
+		err = g.globals.hashFS.Flush(ctx, string(dir), artifact.Files(deads))
 	}
 	if err != nil {
 		clog.Warningf(ctx, "cleandead %d/%d %s: %v", len(deads), len(genFiles), time.Since(started), err)

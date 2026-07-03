@@ -132,7 +132,7 @@ func (c *Command) run(ctx context.Context) error {
 	cmd := &execute.Cmd{
 		WorkspaceRoot:     workspaceRoot,
 		WorkDir:           sisopath.Path(outDir),
-		Inputs:            sisopath.Paths(req.Inputs),
+		Inputs:            artifact.NewSet(artifact.ParseAll(req.Inputs)...),
 		Outputs:           outputs,
 		HashFS:            hashFS,
 		ExecRootInJailDir: jail.ExecRoot(),

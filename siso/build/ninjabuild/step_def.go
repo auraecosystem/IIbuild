@@ -52,8 +52,9 @@ type StepDef struct {
 
 	// from depfile/depslog, parsed once under depsOnce so concurrent
 	// callers (inputMtime, step.Inputs) share a single depfile read.
+	// Deps entries are always files, so the sequence yields file artifacts.
 	depsOnce sync.Once
-	deps     iter.Seq[path.Path] // workspace relative
+	deps     iter.Seq[artifact.Artifact] // workspace relative
 	deperr   error
 
 	envfile string // for ninja -t msvc -e <envfile> --
@@ -377,8 +378,9 @@ func edgeSolibs(edge *ninjautil.Edge) iter.Seq[string] {
 	}
 }
 
-// Inputs returns inputs of the step.
-func (s *StepDef) Inputs(ctx context.Context) []path.Path {
+// Inputs returns inputs of the step as typed artifacts: a directory input
+// carries the directory kind (from the ninja trailing slash) as a field.
+func (s *StepDef) Inputs(ctx context.Context) artifact.Set {
 	ctx, span := trace.NewSpan(ctx, "stepdef-inputs")
 	defer span.Close(nil)
 
@@ -409,11 +411,15 @@ func (s *StepDef) Inputs(ctx context.Context) []path.Path {
 	if s.rule.Debug {
 		clog.Infof(ctx, "targets=%q", targets)
 	}
-	return uniqueFiles(targets)
+	// parseInputArtifacts dedups by exact artifact, so a separate uniqueness pass
+	// on these paths would be redundant.
+	return parseInputArtifacts(targets)
 }
 
-// TriggerInputs returns inputs of the step that would trigger the step's action.
-func (s *StepDef) TriggerInputs(ctx context.Context) []path.Path {
+// TriggerInputs returns inputs of the step that would trigger the step's
+// action as typed artifacts: a directory input carries the directory kind (from
+// the ninja trailing slash) as a field.
+func (s *StepDef) TriggerInputs(ctx context.Context) artifact.Set {
 	globals := s.globals
 	inputs := s.edge.TriggerInputs()
 	// map dedup is not fast enough here.
@@ -435,18 +441,20 @@ func (s *StepDef) TriggerInputs(ctx context.Context) []path.Path {
 	slices.SortFunc(inIDs, func(a, b idxid) int {
 		return cmp.Compare(a.idx, b.idx)
 	})
-	targets := make([]path.Path, 0, len(inIDs))
+	// The list is already unique by ninja node id (distinct nodes have
+	// distinct paths), so artifact.NewSet's map only re-confirms uniqueness.
+	targets := make([]artifact.Artifact, 0, len(inIDs))
 	for _, i := range inIDs {
 		in := inputs[i.idx]
-		p := globals.targetPath(in)
-		targets = append(targets, p)
+		targets = append(targets, globals.artifactOf(in))
 	}
-	return targets
+	return artifact.NewSet(targets...)
 }
 
-// DepInputs returns inputs stored in depfile / depslog. The parse runs
-// once per StepDef; concurrent callers share the result via depsOnce.
-func (s *StepDef) DepInputs(ctx context.Context) (iter.Seq[path.Path], error) {
+// DepInputs returns inputs stored in depfile / depslog as file artifacts (deps
+// entries are always files). The parse runs once per StepDef; concurrent
+// callers share the result via depsOnce.
+func (s *StepDef) DepInputs(ctx context.Context) (iter.Seq[artifact.Artifact], error) {
 	ctx, span := trace.NewSpan(ctx, "stepdef-dep-inputs")
 	defer span.Close(nil)
 	s.depsOnce.Do(func() {
@@ -460,8 +468,9 @@ type depsPath struct {
 	canonpath path.Path
 }
 
-// depInputs returns deps inputs of the step.
-func depInputs(ctx context.Context, s *StepDef) (iter.Seq[path.Path], error) {
+// depInputs returns deps inputs of the step as file artifacts (deps entries are
+// always files).
+func depInputs(ctx context.Context, s *StepDef) (iter.Seq[artifact.Artifact], error) {
 	var deps []string
 	var err error
 	switch s.edge.Binding("deps") {
@@ -490,7 +499,7 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[path.Path], error) {
 		default:
 			return nil, fmt.Errorf("wrong deps log state for %q: state=%s %v", out, state, err)
 		}
-		return func(yield func(path.Path) bool) {
+		return func(yield func(artifact.Artifact) bool) {
 			for _, depID := range depIDs {
 				if depID < 0 || depID >= len(s.globals.depsPaths) {
 					in, err := s.globals.depsLog.Path(depID)
@@ -498,7 +507,7 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[path.Path], error) {
 						clog.Warningf(ctx, "unexpected dep id=%d for %q: %v", depID, out, err)
 						continue
 					}
-					if !yield(path.New(s.globals.path.MaybeFromRelative(ctx, in))) {
+					if !yield(artifact.File(path.New(s.globals.path.MaybeFromRelative(ctx, in)))) {
 						return
 					}
 					continue
@@ -518,7 +527,7 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[path.Path], error) {
 					// no need to use compareAndSwap.
 					s.globals.depsPaths[depID].Store(dp)
 				}
-				if !yield(dp.canonpath) {
+				if !yield(artifact.File(dp.canonpath)) {
 					return
 				}
 			}
@@ -528,7 +537,7 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[path.Path], error) {
 		// deps info is in depfile
 		depfile := s.edge.UnescapedBinding("depfile")
 		if depfile == "" {
-			return func(yield func(path.Path) bool) {}, nil
+			return func(yield func(artifact.Artifact) bool) {}, nil
 		}
 		df := path.New(s.globals.path.MaybeFromRelative(ctx, depfile))
 		if s.edge.Binding("generator") != "" {
@@ -549,38 +558,42 @@ func depInputs(ctx context.Context, s *StepDef) (iter.Seq[path.Path], error) {
 		if log.V(1) {
 			clog.Infof(ctx, "depfile %s: %d", depfile, len(deps))
 		}
-		return func(yield func(path.Path) bool) {
+		return func(yield func(artifact.Artifact) bool) {
 			for _, in := range deps {
-				if !yield(path.New(s.globals.path.MaybeFromRelative(ctx, in))) {
+				if !yield(artifact.File(path.New(s.globals.path.MaybeFromRelative(ctx, in)))) {
 					return
 				}
 			}
 		}, nil
 	}
-	return func(yield func(path.Path) bool) {}, nil
+	return func(yield func(artifact.Artifact) bool) {}, nil
 }
 
 // DepsBaseInputs returns inputs of the step.
 // If includeOrderOnly is false, it will be combined with scandeps results.
 // If includeOrderOnly is true, it will be trimmed down by scandeps results, or depfile.
-func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs []path.Path, includeOrderOnly bool) []path.Path {
+func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs artifact.Set, includeOrderOnly bool) artifact.Set {
 	var inputs []path.Path
 	// always use toolInputs.
 	if s.rule.Debug {
-		clog.Infof(ctx, "deps base tool inputs: %q order_only=%t", toolInputs, includeOrderOnly)
+		clog.Infof(ctx, "deps base tool inputs: %q order_only=%t", toolInputs.Slice(), includeOrderOnly)
 	}
-	inputs = append(inputs, toolInputs...)
+	for t := range toolInputs.All() {
+		inputs = append(inputs, t.Path())
+	}
 	// TODO: per rule?
 	filter := s.globals.stepConfig.Scandeps.stepInputsFilter
 	seen := make(map[path.Path]bool)
 	var stepInputs []path.Path
 	var nodes []*ninjautil.Node
-	// need to expand phony targets here
+	// need to expand phony targets here. The phony expansion and the scandeps
+	// filter key on the slash-encoded node-identity string form, so render the
+	// typed input sets to that form for this pass.
 	if includeOrderOnly {
-		stepInputs = s.Inputs(ctx)
+		stepInputs = inputPaths(s.Inputs(ctx))
 		nodes = s.edge.Inputs()
 	} else {
-		stepInputs = s.TriggerInputs(ctx)
+		stepInputs = inputPaths(s.TriggerInputs(ctx))
 		nodes = s.edge.TriggerInputs()
 	}
 	for _, in := range nodes {
@@ -617,7 +630,7 @@ func (s *StepDef) DepsBaseInputs(ctx context.Context, toolInputs []path.Path, in
 		}
 		inputs = append(inputs, in)
 	}
-	return inputs
+	return parseInputArtifacts(inputs)
 }
 
 // ToolInputs returns tool inputs of the step.
@@ -711,16 +724,18 @@ func fixInputs(ctx context.Context, stepDef *StepDef, inputs []path.Path, exclud
 	return r
 }
 
-// ExpandedCaseSensitives returns expanded filenames if platform is case-sensitive.
-func (s *StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []path.Path) []path.Path {
+// ExpandedCaseSensitives returns the deps-derived files expanded with their
+// case-sensitive variants as typed artifacts. The inputs are deps entries
+// (always files), so the result carries them as file artifacts.
+func (s *StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []path.Path) artifact.Set {
 	if s.Platform()["OSFamily"] == "Windows" {
 		// Nothing to do on case-insensitive platform.
-		return inputs
+		return artifact.NewSet(artifact.Files(inputs)...)
 	}
 	ctx, span := trace.NewSpan(ctx, "stepdef-expand-case-sensitives")
 	defer span.Close(nil)
 	if len(s.globals.caseSensitives) == 0 {
-		return inputs
+		return artifact.NewSet(artifact.Files(inputs)...)
 	}
 	oldLen := len(inputs)
 	m := make(map[path.Path]bool)
@@ -747,55 +762,63 @@ func (s *StepDef) ExpandedCaseSensitives(ctx context.Context, inputs []path.Path
 	if oldLen != newLen {
 		clog.Infof(ctx, "expand case-sensitive %d -> %d", oldLen, newLen)
 	}
-	return expanded
+	return artifact.NewSet(artifact.Files(expanded)...)
 }
 
 // expandLabels expands labels in given inputs.
-func (s *StepDef) expandLabels(ctx context.Context, inputs []path.Path) []path.Path {
+func (s *StepDef) expandLabels(ctx context.Context, inputs artifact.Set) artifact.Set {
 	ctx, span := trace.NewSpan(ctx, "stepdef-expand-labels")
 	defer span.Close(nil)
 
 	if s.rule.Debug {
 		clog.Infof(ctx, "expands labels")
 	}
-	var hasLabel bool
-	for _, input := range inputs {
-		if strings.Contains(string(input), ":") {
+	hasLabel := false
+	for t := range inputs.All() {
+		if strings.Contains(string(t.Path()), ":") {
 			hasLabel = true
 			break
 		}
 	}
 	if !hasLabel {
-		return uniqueFiles(inputs)
+		// inputs is already a deduped set; nothing to expand.
+		return inputs
 	}
 	p := s.globals.path
-	seen := make(map[path.Path]bool)
-	var expanded []path.Path
-	for i := 0; i < len(inputs); i++ {
-		pp := inputs[i]
-		if seen[pp] {
-			continue
+	// Labels expand into file artifacts appended to the worklist, processed in
+	// append order (declared inputs first, then their expansions). The local
+	// seen set stops a label expanding twice; artifact.Collect dedups the yielded
+	// non-label artifacts.
+	return artifact.Collect(func(yield func(artifact.Artifact) bool) {
+		seen := make(map[artifact.Artifact]bool)
+		queue := slices.Collect(inputs.All())
+		for i := 0; i < len(queue); i++ {
+			t := queue[i]
+			if seen[t] {
+				continue
+			}
+			seen[t] = true
+			if !strings.Contains(string(t.Path()), ":") {
+				if !yield(t) {
+					return
+				}
+				continue
+			}
+			cpath := toConfigPath(p, t.Path())
+			deps, ok := s.globals.stepConfig.InputDeps[cpath]
+			if !ok {
+				// TODO(b/266759797): make it hard error?
+				clog.Warningf(ctx, "unknown label %q", cpath)
+				continue
+			}
+			if s.rule.Debug {
+				clog.Infof(ctx, "expand %s", cpath)
+			}
+			for _, dep := range deps {
+				queue = append(queue, artifact.File(fromConfigPath(ctx, p, dep)))
+			}
 		}
-		seen[pp] = true
-		if !strings.Contains(string(pp), ":") {
-			expanded = append(expanded, pp)
-			continue
-		}
-		cpath := toConfigPath(p, pp)
-		deps, ok := s.globals.stepConfig.InputDeps[cpath]
-		if !ok {
-			// TODO(b/266759797): make it hard error?
-			clog.Warningf(ctx, "unknown label %q", cpath)
-			continue
-		}
-		if s.rule.Debug {
-			clog.Infof(ctx, "expand %s", cpath)
-		}
-		for _, dep := range deps {
-			inputs = append(inputs, fromConfigPath(ctx, p, dep))
-		}
-	}
-	return expanded
+	})
 }
 
 // seenSetPool pools the map[path.Path]bool dedup scratches used by
@@ -812,7 +835,10 @@ var seenSetPool = sync.Pool{
 //   - Replace the inputs from replace steps.
 //   - Exclude by ExcludeInputPatterns.
 //     etc
-func (s *StepDef) ExpandedInputs(ctx context.Context) []path.Path {
+//
+// The result is typed: a directory input carries the directory kind (from the
+// ninja trailing slash) as a field.
+func (s *StepDef) ExpandedInputs(ctx context.Context) artifact.Set {
 	ctx, span := trace.NewSpan(ctx, "stepdef-expanded-inputs")
 	defer span.Close(nil)
 
@@ -989,14 +1015,14 @@ func (s *StepDef) ExpandedInputs(ctx context.Context) []path.Path {
 	}
 	newInputsPaths := fixInputs(ctx, s, newInputs, s.rule.ExcludeInputPatterns)
 	if changed {
-		result := make([]path.Path, len(newInputsPaths))
-		copy(result, newInputsPaths)
-		return result
+		// parseInputArtifacts freezes a fresh slice, so no defensive copy of the
+		// reused backing array is needed.
+		return parseInputArtifacts(newInputsPaths)
 	}
 	if s.rule.Debug {
 		clog.Infof(ctx, "expanded inputs -> %d", len(newInputsPaths))
 	}
-	return newInputsPaths
+	return parseInputArtifacts(newInputsPaths)
 }
 
 func replacePhony(ctx context.Context, globals *globals, seen map[path.Path]bool, target path.Path, edge *ninjautil.Edge, debug bool, inputs []path.Path) []path.Path {
@@ -1180,8 +1206,8 @@ func (s *StepDef) Handle(ctx context.Context, cmd *execute.Cmd) error {
 		// expand here if handler calls cmd.expand_inputs().
 		// if handler is not set, expand later by depsExpandInput in build/builder.go
 		inputs := s.ExpandedInputs(ctx)
-		clog.Infof(ctx, "cmd.expandedInputs %d", len(inputs))
-		return path.Strings(inputs)
+		clog.Infof(ctx, "cmd.expandedInputs %d", inputs.Len())
+		return inputStrings(inputs)
 	})
 	if err != nil {
 		return err
@@ -1310,17 +1336,43 @@ func (s *StepDef) RuleFix(ctx context.Context, inadds, outadds []string) []byte 
 	return ruleBuf
 }
 
-func uniqueFiles(files []path.Path) []path.Path {
-	seen := make(map[path.Path]bool)
-	ret := files[:0] // reuse the same backing store.
-	for _, f := range files {
-		if seen[f] {
-			continue
+// parseInputArtifacts types the slash-encoded input paths of a step into an
+// artifact.Set: a trailing slash declares a directory input, artifact.Parse
+// records the kind (the input-side counterpart of artifactOf on the output
+// side). The paths arrive already deduplicated, so artifact.Collect only
+// re-confirms uniqueness (by exact artifact, matching the exact-string dedup
+// of the source).
+func parseInputArtifacts(paths []path.Path) artifact.Set {
+	return artifact.Collect(func(yield func(artifact.Artifact) bool) {
+		for _, p := range paths {
+			if !yield(artifact.Parse(string(p))) {
+				return
+			}
 		}
-		seen[f] = true
-		ret = append(ret, f)
+	})
+}
+
+// inputPaths renders a typed input set as the slash-encoded node-identity
+// strings that the phony expansion (replacePhony) and the scandeps
+// step-inputs filter key on: a directory input keeps its trailing slash via
+// Target.String so it matches the ninja node path.
+func inputPaths(ts artifact.Set) []path.Path {
+	paths := make([]path.Path, 0, ts.Len())
+	for t := range ts.All() {
+		paths = append(paths, path.Path(t.String()))
 	}
-	return ret
+	return paths
+}
+
+// inputStrings renders a typed input set as the external slash-encoded strings
+// the handler API (cmd.expand_inputs) expects: a dir input keeps its trailing
+// slash via Target.String.
+func inputStrings(ts artifact.Set) []string {
+	ss := make([]string, 0, ts.Len())
+	for t := range ts.All() {
+		ss = append(ss, t.String())
+	}
+	return ss
 }
 
 func uniqueFileStrings(files []string) []string {

@@ -14,6 +14,7 @@ import (
 
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/path/artifact"
 )
 
 const (
@@ -39,6 +40,17 @@ const (
 	cmdFieldOutputs = "outputs"
 )
 
+// artifactStrings renders a typed input set as the external slash-encoded
+// strings the starlark cmd view exposes: a directory input keeps its trailing
+// slash via Target.String.
+func artifactStrings(ts artifact.Set) []string {
+	ss := make([]string, 0, ts.Len())
+	for t := range ts.All() {
+		ss = append(ss, t.String())
+	}
+	return ss
+}
+
 // packCmd packs cmd into Starlark struct.
 func packCmd(cmd *execute.Cmd, expandedInputs func() []string) (*starlarkstruct.Struct, error) {
 	envs, err := packEnvmap(cmd.Env)
@@ -51,8 +63,8 @@ func packCmd(cmd *execute.Cmd, expandedInputs func() []string) (*starlarkstruct.
 		cmdFieldDir:           starlark.String(string(cmd.WorkDir)),
 		cmdFieldWorkspaceRoot: starlark.String(cmd.WorkspaceRoot),
 		cmdFieldDeps:          starlark.String(cmd.Deps),
-		cmdFieldInputs:        packList(path.Strings(cmd.Inputs)),
-		cmdFieldToolInputs:    packList(path.Strings(cmd.ToolInputs)),
+		cmdFieldInputs:        packList(artifactStrings(cmd.Inputs)),
+		cmdFieldToolInputs:    packList(artifactStrings(cmd.ToolInputs)),
 		cmdFieldExpandedInputs: starlark.NewBuiltin(cmdFieldExpandedInputs, func(thread *starlark.Thread, fn *starlark.Builtin, args starlark.Tuple, kwargs []starlark.Tuple) (starlark.Value, error) {
 			log.V(1).Infof("cmd.expanded_inputs")
 			return packList(expandedInputs()), nil

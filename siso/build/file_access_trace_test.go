@@ -56,29 +56,21 @@ func TestFilesDiff_DirArtifactCoversDescendants(t *testing.T) {
 		"gen/extracted/sub/b.h",
 	}
 
-	// A directory output is recorded as its clean, slash-stripped path (a
-	// directory Target); a directory input keeps its trailing slash
-	// (cmd.Inputs). Both must cover their descendants.
-	for _, tc := range []struct {
-		name     string
-		declared []string
-	}{
-		{name: "output (slash-stripped)", declared: []string{"out/siso/gen/extracted"}},
-		{name: "input (trailing slash)", declared: []string{"out/siso/gen/extracted/"}},
-	} {
-		t.Run(tc.name, func(t *testing.T) {
-			adds, dels, _, errs := filesDiff(ctx, b, tc.declared, nil, traced, "")
-			if len(errs) != 0 {
-				t.Fatalf("filesDiff errs: %v", errs)
-			}
-			if len(adds) != 0 {
-				t.Errorf("adds = %v; want none (descendants of a declared directory are expected, not extra)", adds)
-			}
-			if len(dels) != 0 {
-				t.Errorf("dels = %v; want none (the declared directory is covered by its traced descendants)", dels)
-			}
-		})
-	}
+	// filesDiff receives canonical declared paths: a directory artifact (input or
+	// output) arrives as its clean, slash-stripped path, and its traced
+	// descendants must be covered.
+	t.Run("directory covers descendants", func(t *testing.T) {
+		adds, dels, _, errs := filesDiff(ctx, b, []string{"out/siso/gen/extracted"}, nil, traced, "")
+		if len(errs) != 0 {
+			t.Fatalf("filesDiff errs: %v", errs)
+		}
+		if len(adds) != 0 {
+			t.Errorf("adds = %v; want none (descendants of a declared directory are expected, not extra)", adds)
+		}
+		if len(dels) != 0 {
+			t.Errorf("dels = %v; want none (the declared directory is covered by its traced descendants)", dels)
+		}
+	})
 
 	// An unrelated traced file outside any declared target must still be
 	// flagged, so the directory-coverage fix does not suppress real findings.

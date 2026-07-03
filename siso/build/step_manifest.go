@@ -9,7 +9,6 @@ import (
 	"crypto/sha256"
 	"io"
 
-	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/path/artifact"
 )
 
@@ -22,7 +21,7 @@ type stepManifest struct {
 	cmdHash []byte
 
 	// inputs of the step.
-	inputs []path.Path
+	inputs artifact.Set
 	// outputs of the step.
 	outputs []artifact.Artifact
 	// hash of inputs/outputs/extra
@@ -47,10 +46,14 @@ func newStepManifest(ctx context.Context, stepDef StepDef) *stepManifest {
 
 const unitSeparator = "\x1f"
 
-func calculateEdgeHash(inputs []path.Path, outputs []artifact.Artifact, extra []string) []byte {
+func calculateEdgeHash(inputs artifact.Set, outputs []artifact.Artifact, extra []string) []byte {
 	h := sha256.New()
-	for _, fname := range inputs {
-		io.WriteString(h, string(fname))
+	for fname := range inputs.All() {
+		// Hash the external string form (trailing slash for a directory
+		// target), matching the outputs below: edge hashes persist in hashfs
+		// state across builds, so the hashed bytes must depend only on the
+		// ninja-declared form, never on the internal target representation.
+		io.WriteString(h, fname.String())
 		io.WriteString(h, unitSeparator)
 	}
 	io.WriteString(h, unitSeparator)

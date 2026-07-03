@@ -44,30 +44,32 @@ func (f fakeStepDef) Binding(name string) string {
 	return ""
 }
 
-func (fakeStepDef) Depfile(context.Context) path.Path         { return "" }
-func (fakeStepDef) Rspfile(context.Context) path.Path         { return "" }
-func (fakeStepDef) Inputs(context.Context) []path.Path        { return nil }
-func (fakeStepDef) TriggerInputs(context.Context) []path.Path { return nil }
-func (fakeStepDef) DepInputs(context.Context) (iter.Seq[path.Path], error) {
-	return func(yield func(path.Path) bool) {}, nil
+func (fakeStepDef) Depfile(context.Context) path.Path          { return "" }
+func (fakeStepDef) Rspfile(context.Context) path.Path          { return "" }
+func (fakeStepDef) Inputs(context.Context) artifact.Set        { return artifact.Set{} }
+func (fakeStepDef) TriggerInputs(context.Context) artifact.Set { return artifact.Set{} }
+func (fakeStepDef) DepInputs(context.Context) (iter.Seq[artifact.Artifact], error) {
+	return func(yield func(artifact.Artifact) bool) {}, nil
 }
-func (fakeStepDef) DepsBaseInputs(ctx context.Context, inputs []path.Path, includeOrderOnly bool) []path.Path {
+func (fakeStepDef) DepsBaseInputs(ctx context.Context, inputs artifact.Set, includeOrderOnly bool) artifact.Set {
 	return inputs
 }
-func (fakeStepDef) ToolInputs(context.Context) []path.Path                                 { return nil }
-func (fakeStepDef) ExpandedCaseSensitives(ctx context.Context, in []path.Path) []path.Path { return in }
-func (fakeStepDef) ExpandedInputs(ctx context.Context) []path.Path                         { return nil }
-func (fakeStepDef) RemoteInputs() map[path.Path]path.Path                                  { return nil }
-func (fakeStepDef) CheckInputDeps(context.Context, []path.Path) (bool, error)              { return false, nil }
-func (fakeStepDef) Handle(context.Context, *execute.Cmd) error                             { return nil }
-func (fakeStepDef) Outputs(context.Context) []artifact.Artifact                            { return nil }
-func (fakeStepDef) AuxiliaryLogOutputFiles(context.Context) []path.Path                    { return nil }
-func (fakeStepDef) AuxiliaryLogOutputDirs(context.Context) []path.Path                     { return nil }
-func (fakeStepDef) LocalOutputs(context.Context) []artifact.Artifact                       { return nil }
-func (fakeStepDef) Pure() bool                                                             { return false }
-func (fakeStepDef) Platform() map[string]string                                            { return nil }
-func (fakeStepDef) IsRemoteRule() bool                                                     { return false }
-func (fakeStepDef) Sandbox() map[string]string                                             { return nil }
+func (fakeStepDef) ToolInputs(context.Context) []path.Path { return nil }
+func (fakeStepDef) ExpandedCaseSensitives(ctx context.Context, in []path.Path) artifact.Set {
+	return artifact.NewSet(artifact.Files(in)...)
+}
+func (fakeStepDef) ExpandedInputs(context.Context) artifact.Set               { return artifact.Set{} }
+func (fakeStepDef) RemoteInputs() map[path.Path]path.Path                     { return nil }
+func (fakeStepDef) CheckInputDeps(context.Context, []path.Path) (bool, error) { return false, nil }
+func (fakeStepDef) Handle(context.Context, *execute.Cmd) error                { return nil }
+func (fakeStepDef) Outputs(context.Context) []artifact.Artifact               { return nil }
+func (fakeStepDef) AuxiliaryLogOutputFiles(context.Context) []path.Path       { return nil }
+func (fakeStepDef) AuxiliaryLogOutputDirs(context.Context) []path.Path        { return nil }
+func (fakeStepDef) LocalOutputs(context.Context) []artifact.Artifact          { return nil }
+func (fakeStepDef) Pure() bool                                                { return false }
+func (fakeStepDef) Platform() map[string]string                               { return nil }
+func (fakeStepDef) IsRemoteRule() bool                                        { return false }
+func (fakeStepDef) Sandbox() map[string]string                                { return nil }
 func (fakeStepDef) RecordDeps(context.Context, string, time.Time, digest.Digest, []string) (bool, error) {
 	return false, nil
 }

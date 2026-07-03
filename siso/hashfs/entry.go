@@ -430,12 +430,40 @@ func (e *entry) flushRemove(ctx context.Context, fname string, osfs *osfs.OSFS) 
 
 // removeStaleForFlush removes an on-disk entry whose type no longer matches
 // the recorded output. RemoveAll, not Remove: it may be a non-empty directory.
+// Like flushRemove, it waits for in-progress digest computations before
+// removing, but on the whole subtree: on Windows, unlinking a file the
+// digester holds open is a sharing violation, and a stale directory can
+// contain such files.
 func removeStaleForFlush(ctx context.Context, fname, desc string, osfs *osfs.OSFS) error {
 	clog.Warningf(ctx, "flush %s: was %s in a previous build; removing stale entry", fname, desc)
-	if err := osfs.RemoveAll(ctx, fname); err != nil {
+	// digestFnames carries both slash-form and OS-native names, so the
+	// subtree match compares in slash form.
+	prefix := filepath.ToSlash(fname) + "/"
+	digestLock.Lock()
+	for digestInProgressUnder(fname, prefix) {
+		digestCond.Wait()
+	}
+	err := osfs.RemoveAll(ctx, fname)
+	digestLock.Unlock()
+	if err != nil {
 		return fmt.Errorf("flush %s: remove stale %s: %w", fname, desc, err)
 	}
 	return nil
+}
+
+// digestInProgressUnder reports whether a digest computation is in progress
+// on fname or any name beneath it. Caller holds digestLock. digestFnames is
+// bounded by the digester's concurrency, so the scan is a few entries.
+func digestInProgressUnder(fname, prefix string) bool {
+	if _, ok := digestFnames[fname]; ok {
+		return true
+	}
+	for k := range digestFnames {
+		if strings.HasPrefix(filepath.ToSlash(k), prefix) {
+			return true
+		}
+	}
+	return false
 }
 
 // flushDir ensures a directory exists on disk with the correct mtime.

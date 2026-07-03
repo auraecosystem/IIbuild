@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0be85b17_50ad2bae",
+        "filename": "siso/build/metadata/host/cpu_other.go",
+        "patchSetId": 10
+      },
+      "lineNbr": 17,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-03T05:26:04Z",
+      "side": 1,
+      "message": "Now that `cpuCores()` here returns real data, the function should no longer return an error, but just `nil`.\n\nFollows from: \"If a function returns an error, callers must treat all non-error return values as unspecified unless explicitly documented otherwise.\" (https://google.github.io/styleguide/go/decisions#returning-errors)",
+      "range": {
+        "startLine": 17,
+        "startChar": 57,
+        "endLine": 17,
+        "endChar": 73
+      },
+      "revId": "d99503b7006c5f7c252a89316e5f0bc714194280",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

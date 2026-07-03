@@ -77,8 +77,8 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 
 	fsys := b.hashFS.FileSystem(ctx, filepath.Join(step.cmd.WorkspaceRoot, string(step.cmd.WorkDir)))
 
-	oldlen := len(step.cmd.Inputs)
-	var expanded []path.Path
+	oldlen := step.cmd.Inputs.Len()
+	var expanded artifact.Set
 	// deps=gcc,msvc with sources doesn't need to expand inputs,
 	// but need to use DepsBaseInputs to get expand phony in build graph inputs.
 	includeOrderOnly := false
@@ -108,50 +108,33 @@ func depsExpandInputs(ctx context.Context, b *Builder, step *Step) {
 	default:
 		expanded = step.def.ExpandedInputs(ctx)
 	}
-	inputs := make([]path.Path, 0, oldlen+len(expanded))
-	seen := make(map[path.Path]bool)
-	for _, in := range step.cmd.Inputs {
-		if seen[in] {
-			continue
-		}
-		seen[in] = true
-		// labels are expanded in expanded,
-		// so no need to preserve it in inputs.
-		ins := string(in)
+	// keep drops labels (expanded carries their expansions) and inputs
+	// missing from hashfs. keep runs once per distinct target, so a
+	// duplicate across the two sources never costs a second stat.
+	inputs := artifact.CollectFunc(func(t artifact.Artifact) bool {
+		ins := string(t.Path())
 		if strings.Contains(ins, ":") {
 			if runtime.GOOS == "windows" && filepath.IsAbs(ins) {
 				if strings.Contains(ins[2:], ":") {
-					continue
+					return false
 				}
 			} else {
-				continue
+				return false
 			}
 		}
-		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil {
-			clog.Warningf(ctx, "deps stat error %s: %v", in, err)
-			continue
+		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, t.Path()); err != nil {
+			clog.Warningf(ctx, "deps stat error %s: %v", t, err)
+			return false
 		}
-		inputs = append(inputs, in)
-	}
-	for _, in := range expanded {
-		if seen[in] {
-			continue
-		}
-		seen[in] = true
-		if _, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, in); err != nil {
-			clog.Warningf(ctx, "deps stat error %s: %v", in, err)
-			continue
-		}
-		inputs = append(inputs, in)
-	}
-	clog.Infof(ctx, "deps expands %d -> %d", len(step.cmd.Inputs), len(inputs))
+		return true
+	}, step.cmd.Inputs.All(), expanded.All())
+	clog.Infof(ctx, "deps expands %d -> %d", oldlen, inputs.Len())
 	step.cmd.Inputs = inputs
 }
 
 // depsFixCmd checks the purity of the command by checking step inputs and deps.
 func depsFixCmd(ctx context.Context, b *Builder, step *Step, deps []path.Path) {
-	depPaths := step.def.ExpandedCaseSensitives(ctx, deps)
-	err := checkDepsExist(ctx, b, depPaths)
+	err := checkDepsExist(ctx, b, step.def.ExpandedCaseSensitives(ctx, deps))
 	if err != nil {
 		clog.Warningf(ctx, "check deps exist: %v", err)
 		step.cmd.Pure = false
@@ -172,13 +155,13 @@ func depsCmd(ctx context.Context, b *Builder, step *Step) error {
 		baseInputs := step.def.DepsBaseInputs(ctx, step.cmd.ToolInputs, includeOrderOnly)
 		depsIns, err := ds.DepsCmd(ctx, b, step)
 		depsInPaths := step.def.ExpandedCaseSensitives(ctx, depsIns)
-		inputs := uniquePathFiles(baseInputs, depsInPaths)
-		clog.Infof(ctx, "%s-deps %d %s: %v", step.cmd.Deps, len(inputs), time.Since(start), err)
+		inputs := baseInputs.Union(depsInPaths)
+		clog.Infof(ctx, "%s-deps %d %s: %v", step.cmd.Deps, inputs.Len(), time.Since(start), err)
 		if err != nil {
 			return err
 		}
 		if log.V(2) {
-			clog.Infof(ctx, "inputs: %q", inputs)
+			clog.Infof(ctx, "inputs: %q", inputs.Slice())
 		}
 		step.cmd.Inputs = inputs
 		// DepsCmd should set Pure=true or false.
@@ -216,19 +199,19 @@ func depsClean(ctx context.Context, b *Builder, step *Step, err error) {
 	ds.DepsClean(ctx, b, step, err)
 }
 
-func checkDepsExist(ctx context.Context, b *Builder, depsIns []path.Path) error {
+func checkDepsExist(ctx context.Context, b *Builder, depsIns artifact.Set) error {
 	ctx, span := trace.NewSpan(ctx, "check-deps-exist")
 	defer span.Close(nil)
 
-	span.SetAttr("deps-inputs", len(depsIns))
-	entries, err := b.hashFS.Entries(ctx, b.path.WorkspaceRoot, artifact.Files(depsIns))
+	span.SetAttr("deps-inputs", depsIns.Len())
+	entries, err := b.hashFS.Entries(ctx, b.path.WorkspaceRoot, depsIns.Slice())
 	if err != nil {
 		return fmt.Errorf("failed to get entries: %w", err)
 	}
-	if len(entries) < len(depsIns) {
+	if len(entries) < depsIns.Len() {
 		// if deps inputs disappeared, it would be problematic to use the depsIns.
 		// don't use .siso_deps, but fallback to scandeps to collect actual include files.
-		return fmt.Errorf("missing files in deps %d: %w", len(depsIns)-len(entries), fs.ErrNotExist)
+		return fmt.Errorf("missing files in deps %d: %w", depsIns.Len()-len(entries), fs.ErrNotExist)
 	}
 
 	return nil
@@ -263,9 +246,11 @@ func checkDeps(ctx context.Context, b *Builder, step *Step, deps []string) error
 	var ninjaInputs map[string]bool
 	if step.enforceDepfileOnlyPromotes {
 		expInputs := step.def.ExpandedInputs(ctx)
-		ninjaInputs = make(map[string]bool, len(expInputs))
-		for _, in := range expInputs {
-			ninjaInputs[string(in)] = true
+		ninjaInputs = make(map[string]bool, expInputs.Len())
+		for t := range expInputs.All() {
+			// Dir inputs keep their trailing slash until the input side is
+			// typed, matching the ninja-declared form the depfile check reads.
+			ninjaInputs[t.String()] = true
 		}
 	}
 

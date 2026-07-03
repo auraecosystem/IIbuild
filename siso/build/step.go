@@ -64,33 +64,38 @@ type StepDef interface {
 	// Rspfile returns workspace relative rspfile path, or empty if not set.
 	Rspfile(context.Context) sisopath.Path
 
-	// Inputs returns inputs of the step.
-	Inputs(context.Context) []sisopath.Path
+	// Inputs returns inputs of the step as typed artifacts (path plus
+	// declared file/directory kind).
+	Inputs(context.Context) artifact.Set
 
 	// TriggerInputs returns inputs of the step that would trigger
 	// the step's action.  no order-only.
 	// For  deps in deps log, use DepInputs.
-	TriggerInputs(context.Context) []sisopath.Path
+	TriggerInputs(context.Context) artifact.Set
 
 	// DepInputs returns iterator for inputs via depfile of the step.
+	// Deps entries are always files, so the sequence yields file artifacts.
 	// if depfile is not set, returns emptyIter, nil
 	// if depfile or deplog is not found, returns wrapped ErrMissingDeps.
-	DepInputs(context.Context) (iter.Seq[sisopath.Path], error)
+	DepInputs(context.Context) (iter.Seq[artifact.Artifact], error)
 
 	// DepsBaseInputs returns inputs of the step, which will be combined
 	// with scandeps results (bool arg false),
-	// or will be trimmed down by scandeps results (bool arg true).
-	DepsBaseInputs(context.Context, []sisopath.Path, bool) []sisopath.Path
+	// or will be trimmed down by scandeps results (bool arg true). The
+	// tool-input set is folded in as the base.
+	DepsBaseInputs(context.Context, artifact.Set, bool) artifact.Set
 
 	// ToolInputs returns tool inputs of the step.
 	// ToolInputs is added to deps inputs.
 	ToolInputs(context.Context) []sisopath.Path
 
-	// ExpandedCaseSensitives returns expanded filenames if platform is case-sensitive.
-	ExpandedCaseSensitives(context.Context, []sisopath.Path) []sisopath.Path
+	// ExpandedCaseSensitives returns the deps-derived files expanded with
+	// their case-sensitive variants as typed artifacts. The inputs are deps
+	// entries (always files); the result carries them as file artifacts.
+	ExpandedCaseSensitives(context.Context, []sisopath.Path) artifact.Set
 
-	// ExpandedInputs returns expanded inputs of the step.
-	ExpandedInputs(context.Context) []sisopath.Path
+	// ExpandedInputs returns expanded inputs of the step as typed artifacts.
+	ExpandedInputs(context.Context) artifact.Set
 
 	// RemoteInputs maps file used in remote to file exists on local.
 	// path in remote action -> local path
@@ -580,7 +585,7 @@ func newCmd(ctx context.Context, b *Builder, stepDef StepDef, stepManifest *step
 		WorkspaceRoot:           b.path.WorkspaceRoot, // use step binding?
 		WorkDir:                 sisopath.Path(b.path.BaseDir),
 		Inputs:                  stepInputs(ctx, stepDef),
-		ToolInputs:              stepDef.ToolInputs(ctx),
+		ToolInputs:              artifact.NewSet(artifact.Files(stepDef.ToolInputs(ctx))...),
 		Outputs:                 slices.Clone(stepManifest.outputs),
 		EdgeHash:                stepManifest.edgeHash,
 		UseSystemInput:          stepDef.Binding("use_system_input") != "",
@@ -668,29 +673,29 @@ func execTimeout(ctx context.Context, d string) time.Duration {
 	return dur
 }
 
-func stepInputs(ctx context.Context, stepDef StepDef) []sisopath.Path {
-	seen := make(map[sisopath.Path]bool)
-	var inputs []sisopath.Path
-	for _, in := range stepDef.Inputs(ctx) {
-		if seen[in] {
-			continue
-		}
-		seen[in] = true
-		inputs = append(inputs, in)
+// artifactStrings renders a typed input set as the external slash-encoded
+// strings its string-keyed consumers read (scandeps, nsjail, the file-access
+// trace, the starlark cmd view): a directory input keeps its trailing slash
+// via Target.String.
+func artifactStrings(ts artifact.Set) []string {
+	ss := make([]string, 0, ts.Len())
+	for t := range ts.All() {
+		ss = append(ss, t.String())
 	}
+	return ss
+}
+
+// stepInputs merges the step's declared inputs with its depfile/depslog
+// inputs into one target set, declared inputs first, deps second, deduped
+// by exact target with first-occurrence order preserved. Both producers
+// return typed artifacts, so the directory kind rides through untouched.
+func stepInputs(ctx context.Context, stepDef StepDef) artifact.Set {
+	inputs := stepDef.Inputs(ctx)
 	depsIter, err := stepDef.DepInputs(ctx)
 	if err != nil {
 		return inputs
 	}
-	depsIter(func(in sisopath.Path) bool {
-		if seen[in] {
-			return true
-		}
-		seen[in] = true
-		inputs = append(inputs, in)
-		return true
-	})
-	return inputs
+	return artifact.Collect(inputs.All(), depsIter)
 }
 
 func stepDescription(stepDef StepDef) string {

@@ -57,7 +57,7 @@ func (b *Builder) needToRun(ctx context.Context, stepDef StepDef, stepManifest *
 			dirtyErr = err
 		}
 		for _, outpath := range stepManifest.outputs {
-			b.targets.Store(string(outpath), targetState{
+			b.targets.Store(string(outpath.Path()), targetState{
 				dirtyErr: dirtyErr,
 				mtime:    mtime,
 			})
@@ -160,24 +160,27 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 	if depFile != "" {
 		numOuts++
 	}
-	localOutputs := make([]path.Path, 0, numOuts)
+	localOutputs := make([]path.Target, 0, numOuts)
 	seen := make(map[path.Path]bool)
-	for _, outPath := range stepManifest.outputs {
-		if seen[outPath] {
+	for _, out := range stepManifest.outputs {
+		if seen[out.Path()] {
 			continue
 		}
-		seen[outPath] = true
-		if !b.hashFS.NeedFlush(ctx, b.path.WorkspaceRoot, outPath) {
+		seen[out.Path()] = true
+		// Flush reads the declared kind to materialize a directory target's
+		// whole tree; NeedFlush keys on the canonical path (makeFullpath
+		// cleans), so the dedup key and the predicate key agree.
+		if !b.hashFS.NeedFlush(ctx, b.path.WorkspaceRoot, out.Path()) {
 			continue
 		}
-		localOutputs = append(localOutputs, outPath)
+		localOutputs = append(localOutputs, out)
 	}
 	if depFile != "" {
 		switch stepDef.Binding("deps") {
 		case "gcc", "msvc":
 		default:
 			if b.hashFS.NeedFlush(ctx, b.path.WorkspaceRoot, depFile) {
-				localOutputs = append(localOutputs, depFile)
+				localOutputs = append(localOutputs, path.FileTarget(depFile))
 			}
 		}
 	}
@@ -203,24 +206,24 @@ func (b *Builder) checkUpToDate(ctx context.Context, stepDef StepDef, stepManife
 
 // outputMtime returns the oldest modified output, its timestamp and
 // command hash / edge hash that produced the outputs of the step.
-func outputMtime(ctx context.Context, b *Builder, outputs []path.Path, restat bool) (path.Path, time.Time, []byte, []byte) {
+func outputMtime(ctx context.Context, b *Builder, outputs []path.Target, restat bool) (path.Path, time.Time, []byte, []byte) {
 	var oerr error
 	var outmtime time.Time
 	var outcmdhash []byte
 	var edgehash []byte
 	var out0 path.Path
-	for i, outPath := range outputs {
-		statPath := DirTargetPath(string(outPath))
-		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, path.New(statPath))
+	for i, out := range outputs {
+		statPath := out.Path()
+		fi, err := b.hashFS.Stat(ctx, b.path.WorkspaceRoot, statPath)
 		if err != nil {
 			if oerr == nil {
-				out0 = outPath
+				out0 = statPath
 				oerr = err
 			}
 			continue
 		}
 		if log.V(1) {
-			clog.Infof(ctx, "out-cmdhash %d:%s %s", i, outPath, base64.StdEncoding.EncodeToString(fi.CmdHash()))
+			clog.Infof(ctx, "out-cmdhash %d:%s %s", i, statPath, base64.StdEncoding.EncodeToString(fi.CmdHash()))
 		}
 		if i == 0 {
 			outcmdhash = fi.CmdHash()
@@ -228,7 +231,7 @@ func outputMtime(ctx context.Context, b *Builder, outputs []path.Path, restat bo
 		}
 		if !bytes.Equal(outcmdhash, fi.CmdHash()) {
 			if log.V(1) {
-				clog.Infof(ctx, "out-cmdhash differ %s %s->%s", outPath, base64.StdEncoding.EncodeToString(outcmdhash), base64.StdEncoding.EncodeToString(fi.CmdHash()))
+				clog.Infof(ctx, "out-cmdhash differ %s %s->%s", statPath, base64.StdEncoding.EncodeToString(outcmdhash), base64.StdEncoding.EncodeToString(fi.CmdHash()))
 			}
 			outcmdhash = nil
 		}
@@ -238,24 +241,24 @@ func outputMtime(ctx context.Context, b *Builder, outputs []path.Path, restat bo
 		} else {
 			t = fi.ModTime()
 		}
-		t, walkErr := effectiveMtime(b.hashFS.FileSystem(ctx, b.path.WorkspaceRoot), statPath, t, IsDirTarget(string(outPath)))
+		t, walkErr := effectiveMtime(b.hashFS.FileSystem(ctx, b.path.WorkspaceRoot), string(statPath), t, out.IsDir())
 		if walkErr != nil {
 			// Can't determine the output's mtime: signal not-up-to-date.
 			if oerr == nil {
-				out0 = outPath
+				out0 = statPath
 				oerr = walkErr
 			}
-			clog.Warningf(ctx, "walk dir output %s: %v", outPath, walkErr)
+			clog.Warningf(ctx, "walk dir output %s: %v", statPath, walkErr)
 			continue
 		}
 		if outmtime.IsZero() {
 			outmtime = t
-			out0 = outPath
+			out0 = statPath
 			continue
 		}
 		if outmtime.After(t) {
 			outmtime = t
-			out0 = outPath
+			out0 = statPath
 		}
 	}
 	if oerr != nil {

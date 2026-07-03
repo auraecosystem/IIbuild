@@ -109,14 +109,24 @@ func (depsGCC) fixForSplitDwarf(ctx context.Context, cmd *execute.Cmd) {
 		return
 	}
 	dwo := ""
-	for _, out := range cmd.Outputs {
+	for _, out := range cmd.FileOutputs() {
 		if before, ok := strings.CutSuffix(string(out), ".o"); ok { // TODO: or ".obj" for win?
 			dwo = before + ".dwo"
-			continue
 		}
 	}
+	if dwo == "" {
+		return
+	}
 	clog.Infof(ctx, "add %s", dwo)
-	cmd.Outputs = uniquePathFiles(cmd.Outputs, []path.Path{path.New(dwo)})
+	dwoPath := path.New(dwo)
+	// Dedup on the canonical path so a declared .dwo output (any kind) is not
+	// duplicated; append the .dwo as a file target otherwise.
+	if slices.ContainsFunc(cmd.Outputs, func(t path.Target) bool {
+		return t.Path() == dwoPath
+	}) {
+		return
+	}
+	cmd.Outputs = append(slices.Clone(cmd.Outputs), path.FileTarget(dwoPath))
 }
 
 func (depsGCC) DepsAfterRun(ctx context.Context, b *Builder, step *Step) (_ []string, err error) {
@@ -374,7 +384,7 @@ func CreateScanDepsRequestGCC(ctx context.Context, p *Path, params scandepsparam
 
 func (depsGCC) DepsClean(ctx context.Context, b *Builder, step *Step, err error) {
 	// don't remove depfile if it is used as output.
-	if slices.Contains(step.cmd.Outputs, step.cmd.Depfile) {
+	if slices.Contains(step.cmd.FileOutputs(), step.cmd.Depfile) {
 		return
 	}
 	if err != nil {
@@ -384,5 +394,5 @@ func (depsGCC) DepsClean(ctx context.Context, b *Builder, step *Step, err error)
 	if !b.keepDepfile {
 		b.hashFS.Remove(ctx, step.cmd.WorkspaceRoot, step.cmd.Depfile)
 	}
-	b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []path.Path{step.cmd.Depfile})
+	b.hashFS.Flush(ctx, step.cmd.WorkspaceRoot, []path.Target{path.FileTarget(step.cmd.Depfile)})
 }

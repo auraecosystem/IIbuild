@@ -55,7 +55,7 @@ func TestExpandFlushDirs_DedupsWithoutDirectory(t *testing.T) {
 			}
 		}
 
-		got := hfs.expandFlushDirs(ctx, root, []string{"foo.o", "foo.o.d", "foo.o.d"})
+		got := hfs.expandFlushDirs(ctx, root, path.ParseTargets([]string{"foo.o", "foo.o.d", "foo.o.d"}))
 		if n := countOf(got, "foo.o.d"); n != 1 {
 			t.Errorf("expandFlushDirs emitted %q %d times; want 1 (result=%v); a no-directory input must still be deduped", "foo.o.d", n, got)
 		}
@@ -74,7 +74,7 @@ func TestExpandFlushDirs_DedupsWithoutDirectory(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		got := hfs.expandFlushDirs(ctx, root, []string{"d/", "foo.o.d", "foo.o.d"})
+		got := hfs.expandFlushDirs(ctx, root, path.ParseTargets([]string{"d/", "foo.o.d", "foo.o.d"}))
 		if n := countOf(got, "foo.o.d"); n != 1 {
 			t.Errorf("expandFlushDirs (directory present) emitted %q %d times; want 1 (result=%v)", "foo.o.d", n, got)
 		}
@@ -98,7 +98,7 @@ func TestExpandFlushDirs_DedupsWithoutDirectory(t *testing.T) {
 			t.Fatal(err)
 		}
 
-		got := hfs.expandFlushDirs(ctx, root, []string{"legacy"})
+		got := hfs.expandFlushDirs(ctx, root, path.ParseTargets([]string{"legacy"}))
 		if countOf(got, "legacy/child") != 0 {
 			t.Errorf("expandFlushDirs expanded non-slash directory %q into %q; result=%v", "legacy", "legacy/child", got)
 		}

@@ -5,6 +5,7 @@
 package build
 
 import (
+	"cmp"
 	"context"
 	"fmt"
 	"maps"
@@ -12,6 +13,7 @@ import (
 	"strings"
 
 	"go.chromium.org/build/siso/execute"
+	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/toolsupport/msvcutil"
 	"go.chromium.org/build/siso/ui"
@@ -210,20 +212,20 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, in
 		stderr:   stderr,
 	}
 	var output string
-	if len(cmd.Outputs) > 0 {
-		output = string(cmd.Outputs[0])
-	} else if len(cmd.OutputDirs) > 0 {
+	if files := cmd.FileOutputs(); len(files) > 0 {
+		output = string(files[0])
+	} else if dirs := cmd.DirOutputs(); len(dirs) > 0 {
 		// Dir-only step: show the directory so the log line is not empty.
-		output = string(cmd.OutputDirs[0])
+		output = string(dirs[0])
 	}
 	if after, ok := strings.CutPrefix(output, string(cmd.WorkDir)+"/"); ok {
 		output = "./" + after
 	}
 	res.output = output
 	if len(cmd.AuxiliaryOutputDigests) > 0 {
-		for _, name := range slices.Sorted(maps.Keys(cmd.AuxiliaryOutputDigests)) {
+		for _, name := range sortedAuxiliaryOutputs(cmd.AuxiliaryOutputDigests) {
 			d := cmd.AuxiliaryOutputDigests[name]
-			if strings.HasSuffix(name, "/") && d == digest.EmptyTree {
+			if name.IsDir() && d == digest.EmptyTree {
 				continue
 			}
 			msg := formatAuxiliaryOutput(name, d, instance)
@@ -233,15 +235,24 @@ func cmdOutput(ctx context.Context, result cmdOutputResult, cmd *execute.Cmd, in
 	return res
 }
 
-func formatAuxiliaryOutput(name string, d digest.Digest, instance string) string {
+// sortedAuxiliaryOutputs returns the auxiliary output targets in a stable order
+// (by external string form, so a directory sorts under its trailing-slash name).
+func sortedAuxiliaryOutputs(m map[path.Target]digest.Digest) []path.Target {
+	return slices.SortedFunc(maps.Keys(m), func(a, b path.Target) int {
+		return cmp.Compare(a.String(), b.String())
+	})
+}
+
+func formatAuxiliaryOutput(t path.Target, d digest.Digest, instance string) string {
 	var cmdArgs []string
 	cmdArgs = append(cmdArgs, "siso", "fetch")
 	if instance != "" {
 		cmdArgs = append(cmdArgs, "-reapi_instance", instance)
 	}
-	if strings.HasSuffix(name, "/") {
+	if t.IsDir() {
 		cmdArgs = append(cmdArgs, "-type=tree-extract")
 	}
+	name := t.String()
 	cmdArgs = append(cmdArgs, d.String(), name)
 	return fmt.Sprintf("%s\t%s\t%s", name, d, strings.Join(cmdArgs, " "))
 }

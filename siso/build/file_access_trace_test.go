@@ -56,9 +56,9 @@ func TestFilesDiff_DirTargetCoversDescendants(t *testing.T) {
 		"gen/extracted/sub/b.h",
 	}
 
-	// A directory output is recorded slash-stripped (cmd.OutputDirs); a
-	// directory input keeps its trailing slash (cmd.Inputs). Both must cover
-	// their descendants.
+	// A directory output is recorded as its clean, slash-stripped path (a
+	// directory Target); a directory input keeps its trailing slash
+	// (cmd.Inputs). Both must cover their descendants.
 	for _, tc := range []struct {
 		name     string
 		declared []string

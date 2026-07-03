@@ -54,8 +54,8 @@ func TestDescMSVCDepsAfterRun(t *testing.T) {
 				"base/bar.h",
 				"v1/foo.h",
 			},
-			Outputs: []path.Path{
-				"foo.obj",
+			Outputs: []path.Target{
+				path.FileTarget("foo.obj"),
 			},
 			Deps: "msvc",
 		},

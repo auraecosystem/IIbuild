@@ -254,7 +254,7 @@ func TestExpandFlushDirs_DedupesNestedDirs(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := hfs.expandFlushDirs(ctx, root, []string{"d/", "d/sub/"})
+	got := hfs.expandFlushDirs(ctx, root, path.ParseTargets([]string{"d/", "d/sub/"}))
 	counts := make(map[string]int)
 	for _, p := range got {
 		counts[p]++
@@ -410,7 +410,7 @@ func TestExpandDirInputs_EmptyDir(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	got := hfs.expandDirInputs(ctx, root, []string{"empty/", "full/"})
+	got := hfs.expandDirInputs(ctx, root, path.ParseTargets([]string{"empty/", "full/"}))
 	has := func(p string) bool {
 		return slices.Contains(got, p)
 	}

@@ -12,6 +12,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/go-cmp/cmp"
+
 	"go.chromium.org/build/siso/path"
 	"go.chromium.org/build/siso/reapi/digest"
 	"go.chromium.org/build/siso/reapi/merkletree"
@@ -65,9 +67,65 @@ func TestExpandDirInputs_IncludesEmptySubdir(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(root, "d", "file.txt"), []byte("x"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	got := hfs.expandDirInputs(t.Context(), root, []string{"d/"})
+	got := hfs.expandDirInputs(t.Context(), root, []path.Target{path.ParseTarget("d/")})
 	if !slices.Contains(got, "d/empty") {
 		t.Errorf("expandDirInputs(d/) = %v; want it to include the empty subdir d/empty", got)
+	}
+}
+
+// TestEntries_DirVsFileTarget pins the central hashfs boundary contract that
+// replaces the trailing-slash sniff: at the Entries API, a directory-target
+// input expands into the files the directory holds (equivalent to the old
+// "gen/" string), while a file-target input naming the same directory returns
+// that directory as a single entry (equivalent to the old slashless "gen", the
+// legacy directory-valued output that stays unflattened for
+// build-without-the-bytes). The declared kind, not a slash, drives it.
+func TestEntries_DirVsFileTarget(t *testing.T) {
+	ctx := t.Context()
+	hfs, root := newDigestHashFS(t)
+	const nFiles = 6
+	mkTreeForDigest(t, root, nFiles) // populates root/gen/...
+
+	names := func(ents []merkletree.Entry) []string {
+		got := make([]string, 0, len(ents))
+		for _, e := range ents {
+			got = append(got, string(e.Name))
+		}
+		slices.Sort(got)
+		return got
+	}
+
+	// Directory target: expands to the files it contains.
+	dirEnts, err := hfs.Entries(ctx, root, []path.Target{path.DirTarget(path.New("gen"))})
+	if err != nil {
+		t.Fatalf("Entries(DirTarget gen): %v", err)
+	}
+	if len(dirEnts) != nFiles {
+		t.Errorf("Entries(DirTarget gen) = %d entries %v; want %d (directory expanded to its files)", len(dirEnts), names(dirEnts), nFiles)
+	}
+	for _, e := range dirEnts {
+		if !e.Name.HasPrefix(path.New("gen")) {
+			t.Errorf("Entries(DirTarget gen) yielded %q; want a file under gen/", e.Name)
+		}
+	}
+	// A directory target and its ParseTarget("gen/") string form are the
+	// same input, so they must yield identical entries.
+	slashEnts, err := hfs.Entries(ctx, root, []path.Target{path.ParseTarget("gen/")})
+	if err != nil {
+		t.Fatalf("Entries(ParseTarget gen/): %v", err)
+	}
+	if diff := cmp.Diff(names(dirEnts), names(slashEnts)); diff != "" {
+		t.Errorf("DirTarget(gen) not equivalent to ParseTarget(\"gen/\") (-dir +slash):\n%s", diff)
+	}
+
+	// File target naming a directory: returned as-is, one entry named "gen",
+	// not flattened into its tree.
+	fileEnts, err := hfs.Entries(ctx, root, []path.Target{path.FileTarget(path.New("gen"))})
+	if err != nil {
+		t.Fatalf("Entries(FileTarget gen): %v", err)
+	}
+	if got := names(fileEnts); len(got) != 1 || got[0] != "gen" {
+		t.Errorf("Entries(FileTarget gen) = %v; want a single directory entry [\"gen\"] (unflattened)", got)
 	}
 }
 
@@ -82,7 +140,7 @@ func TestExpandDirInputs_AmortizedAcrossActions(t *testing.T) {
 	const actions = 5
 	expandDirInputsWalks.Store(0)
 	for range actions {
-		got := hfs.expandDirInputs(ctx, root, []string{"gen/"})
+		got := hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")})
 		if len(got) != nFiles {
 			t.Fatalf("expandDirInputs returned %d files; want %d", len(got), nFiles)
 		}
@@ -102,8 +160,8 @@ func TestExpandDirInputs_InvalidatedOnUpdate(t *testing.T) {
 	mkTreeForDigest(t, root, 5)
 
 	expandDirInputsWalks.Store(0)
-	hfs.expandDirInputs(ctx, root, []string{"gen/"}) // walk 1, caches
-	hfs.expandDirInputs(ctx, root, []string{"gen/"}) // cache hit, no walk
+	hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")}) // walk 1, caches
+	hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")}) // cache hit, no walk
 	if walks := expandDirInputsWalks.Load(); walks != 1 {
 		t.Fatalf("before mutation: walks=%d; want 1 (second expand should hit cache)", walks)
 	}
@@ -118,7 +176,7 @@ func TestExpandDirInputs_InvalidatedOnUpdate(t *testing.T) {
 		t.Fatalf("Update: %v", err)
 	}
 
-	hfs.expandDirInputs(ctx, root, []string{"gen/"}) // must re-walk
+	hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")}) // must re-walk
 	if walks := expandDirInputsWalks.Load(); walks != 2 {
 		t.Errorf("Update under a cached dir input did not invalidate it: walks=%d; want 2 (stale expansion)", walks)
 	}
@@ -132,7 +190,7 @@ func TestExpandDirInputs_InvalidatedOnRemoveAll(t *testing.T) {
 	hfs, root := newDigestHashFS(t)
 	mkTreeForDigest(t, root, 6)
 
-	first := hfs.expandDirInputs(ctx, root, []string{"gen/"})
+	first := hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")})
 	victim := first[0]
 	if !slices.Contains(first, victim) {
 		t.Fatalf("setup: %q not in expansion %v", victim, first)
@@ -142,7 +200,7 @@ func TestExpandDirInputs_InvalidatedOnRemoveAll(t *testing.T) {
 		t.Fatalf("RemoveAll(%q): %v", victim, err)
 	}
 
-	second := hfs.expandDirInputs(ctx, root, []string{"gen/"})
+	second := hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")})
 	if slices.Contains(second, victim) {
 		t.Errorf("removed file %q still in expansion %v (stale cache after RemoveAll)", victim, second)
 	}
@@ -173,20 +231,20 @@ func TestExpandDirInputs_InvalidatedByAllMutations(t *testing.T) {
 			hfs, root := newDigestHashFS(t)
 			mkTreeForDigest(t, root, 8)
 
-			first := hfs.expandDirInputs(ctx, root, []string{"gen/"})
+			first := hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")})
 			if len(first) == 0 {
 				t.Fatal("empty expansion in setup")
 			}
 			// Warm the cache, then count only post-warm walks.
 			expandDirInputsWalks.Store(0)
-			hfs.expandDirInputs(ctx, root, []string{"gen/"})
+			hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")})
 			if w := expandDirInputsWalks.Load(); w != 0 {
 				t.Fatalf("%s: cache not warm, pre-mutation expand re-walked (walks=%d)", tc.name, w)
 			}
 
 			tc.mutate(t, hfs, root, first[0])
 
-			hfs.expandDirInputs(ctx, root, []string{"gen/"})
+			hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")})
 			if w := expandDirInputsWalks.Load(); w != 1 {
 				t.Errorf("%s did not invalidate the cached dir-input expansion: post-mutation walks=%d; want 1", tc.name, w)
 			}
@@ -200,12 +258,12 @@ func BenchmarkExpandDirInputs(b *testing.B) {
 	ctx := b.Context()
 	hfs, root := newDigestHashFS(b)
 	mkTreeForDigest(b, root, 1000)
-	hfs.expandDirInputs(ctx, root, []string{"gen/"}) // warm
+	hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")}) // warm
 
 	expandDirInputsWalks.Store(0)
 	b.ReportAllocs()
 	for b.Loop() {
-		hfs.expandDirInputs(ctx, root, []string{"gen/"})
+		hfs.expandDirInputs(ctx, root, []path.Target{path.ParseTarget("gen/")})
 	}
 	b.ReportMetric(float64(expandDirInputsWalks.Load())/float64(b.N), "walks/op")
 }

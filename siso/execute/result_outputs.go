@@ -82,7 +82,7 @@ func dirOutputTree(ctx context.Context, hashFS *hashfs.HashFS, root, dir string,
 			continue
 		}
 		if err := mt.Set(merkletree.Entry{
-			Name:         path.Path(rel),
+			Name:         path.FromClean(rel),
 			Data:         ent.Data,
 			IsExecutable: ent.IsExecutable,
 			Target:       ent.Target,
@@ -106,7 +106,7 @@ func dirOutputTree(ctx context.Context, hashFS *hashfs.HashFS, root, dir string,
 		if !ok || rel == "" {
 			return nil
 		}
-		return mt.Set(merkletree.Entry{Name: path.Path(rel)})
+		return mt.Set(merkletree.Entry{Name: path.FromClean(rel)})
 	})
 	if walkErr != nil {
 		return digest.Digest{}, fmt.Errorf("enumerate dirs for dir output %s: %w", dir, walkErr)

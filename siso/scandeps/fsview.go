@@ -443,7 +443,7 @@ func (fv *fsview) pathJoin(dir path.Path, fname string) path.Path {
 	}
 	if strings.HasPrefix(fname, ".") {
 		// e.g. "./foo.h", "../foo/bar.h"
-		return path.Path(stdpath.Join(string(dir), fname))
+		return path.FromClean(stdpath.Join(string(dir), fname))
 	}
 	// no path.Clean
 	fv.pathbuf.WriteString(string(dir))

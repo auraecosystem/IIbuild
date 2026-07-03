@@ -599,9 +599,9 @@ func (g *globals) targetPath(node *ninjautil.Node) path.Path {
 	}
 	raw := node.Path()
 	if !filepath.IsAbs(raw) {
-		p = path.Path(filepath.ToSlash(filepath.Join(g.path.BaseDir, raw)))
+		p = path.FromClean(filepath.ToSlash(filepath.Join(g.path.BaseDir, raw)))
 	} else {
-		p = path.Path(raw)
+		p = path.FromClean(raw)
 	}
 	// filepath.Join strips a directory target's trailing slash; re-append it so
 	// the string matches the ninja node identity (the phony map,

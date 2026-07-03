@@ -42,7 +42,7 @@ func (Importer) Import(ctx context.Context, dir string, ds *digest.Store) (diges
 				clog.Infof(ctx, "add dir %s", name)
 			}
 			entries = append(entries, merkletree.Entry{
-				Name: path.Path(name),
+				Name: path.FromClean(name),
 			})
 			return nil
 		}
@@ -55,7 +55,7 @@ func (Importer) Import(ctx context.Context, dir string, ds *digest.Store) (diges
 				clog.Infof(ctx, "add symlink %s ->%s", name, target)
 			}
 			entries = append(entries, merkletree.Entry{
-				Name:   path.Path(name),
+				Name:   path.FromClean(name),
 				Target: target,
 			})
 			return nil
@@ -75,7 +75,7 @@ func (Importer) Import(ctx context.Context, dir string, ds *digest.Store) (diges
 			clog.Infof(ctx, "add file %s %v", name, data.Digest())
 		}
 		entries = append(entries, merkletree.Entry{
-			Name:         path.Path(name),
+			Name:         path.FromClean(name),
 			Data:         data,
 			IsExecutable: (fi.Mode()&fs.ModePerm)&0111 != 0,
 		})

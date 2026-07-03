@@ -488,7 +488,7 @@ func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]path.Path,
 	for i := range ies.alloc {
 		es := &ies.alloc[i]
 		if es.prevGenerated {
-			previouslyGeneratedFiles = append(previouslyGeneratedFiles, path.Path(es.ent.Name))
+			previouslyGeneratedFiles = append(previouslyGeneratedFiles, path.FromClean(es.ent.Name))
 		}
 		if es.tainted {
 			taintedFiles = append(taintedFiles, es.ent.Name)
@@ -807,7 +807,7 @@ func (ies *initialEntryStates) storeEntries(ctx context.Context, hfs *HashFS, ke
 				if !keep(es.ftype) {
 					continue
 				}
-				if _, err := hfs.directory.store(ctx, path.Path(es.ent.Name), &es.e); err != nil {
+				if _, err := hfs.directory.store(ctx, path.FromClean(es.ent.Name), &es.e); err != nil {
 					return fmt.Errorf("failed to store %s %q: %w", es.ftype, es.ent.Name, err)
 				}
 			}
@@ -833,7 +833,7 @@ func (ies *initialEntryStates) storeNonDirs(ctx context.Context, hfs *HashFS) er
 func (ies *initialEntryStates) triggerDigestCalculation(ctx context.Context, hfs *HashFS) {
 	start := time.Now()
 	for _, fname := range ies.missingDigests {
-		hfs.Stat(ctx, "", path.Path(fname)) // access and trigger lazy digest calculation
+		hfs.Stat(ctx, "", path.FromClean(fname)) // access and trigger lazy digest calculation
 	}
 	clog.Infof(ctx, "set missing_digests=%d: %s", len(ies.missingDigests), time.Since(start))
 }

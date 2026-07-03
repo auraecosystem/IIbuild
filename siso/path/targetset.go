@@ -28,9 +28,24 @@ type TargetSet struct {
 // targets and duplicates while preserving first-occurrence order.
 func NewTargetSet(ts ...Target) TargetSet {
 	b := acquireTargetSetBuilder()
-	defer releaseTargetSetBuilder(b)
 	b.AddAll(ts)
-	return b.Freeze()
+	return finishTargetSet(b)
+}
+
+// finishTargetSet freezes b's contents into a set and recycles b. A
+// builder within the pooled tiers is frozen by copy so its buffers can
+// return to a pool; a builder grown past the large tier would be
+// dropped on release anyway, so the set steals its order slice instead
+// of copying it and the builder is abandoned to the GC. The stolen
+// slice keeps its append slack until the set is collected, the same
+// transient footprint the copy would have left behind.
+func finishTargetSet(b *targetSetBuilder) TargetSet {
+	if cap(b.order) > maxLargeBuilderCap {
+		return TargetSet{order: slices.Clip(b.order)}
+	}
+	ts := b.Freeze()
+	releaseTargetSetBuilder(b)
+	return ts
 }
 
 // CollectTargets collects the sequences into one set, in order,
@@ -49,7 +64,6 @@ func CollectTargets(seqs ...iter.Seq[Target]) TargetSet {
 // nil keep keeps everything.
 func CollectTargetsFunc(keep func(Target) bool, seqs ...iter.Seq[Target]) TargetSet {
 	b := acquireTargetSetBuilder()
-	defer releaseTargetSetBuilder(b)
 	for _, seq := range seqs {
 		for t := range seq {
 			if !b.Add(t) {
@@ -62,7 +76,7 @@ func CollectTargetsFunc(keep func(Target) bool, seqs ...iter.Seq[Target]) Target
 			}
 		}
 	}
-	return b.Freeze()
+	return finishTargetSet(b)
 }
 
 // Len reports the number of targets in the set.
@@ -121,16 +135,16 @@ func (s TargetSet) Union(others ...TargetSet) TargetSet {
 		return s
 	}
 	b := acquireTargetSetBuilder()
-	defer releaseTargetSetBuilder(b)
 	b.AddAll(s.order)
 	added := 0
 	for _, o := range others {
 		added += b.AddAll(o.order)
 	}
 	if added == 0 {
+		releaseTargetSetBuilder(b)
 		return s
 	}
-	return b.Freeze()
+	return finishTargetSet(b)
 }
 
 // targetSetBuilder accumulates unique targets and freezes them into a

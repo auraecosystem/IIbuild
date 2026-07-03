@@ -113,7 +113,7 @@ func (b *Builder) treeInput(ctx context.Context, dir, labelSuffix string, fixFn 
 		return merkletree.TreeEntry{}, err
 	}
 	return merkletree.TreeEntry{
-		Name:   path.Path(dir),
+		Name:   path.FromClean(dir),
 		Digest: st.d,
 	}, nil
 }
@@ -132,10 +132,10 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 		if fixFn != nil {
 			files = fixFn(ctx, files)
 		}
-		dirPath := path.Path(dir)
+		dirPath := path.FromClean(dir)
 		var inputs []string
 		for _, f := range files {
-			fp := path.Path(f)
+			fp := path.FromClean(f)
 			if !fp.HasPrefix(dirPath) {
 				continue
 			}

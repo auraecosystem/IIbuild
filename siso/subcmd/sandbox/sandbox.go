@@ -124,11 +124,15 @@ func (c *Command) run(ctx context.Context) error {
 		defer jail.Close()
 	}
 
+	outputs := make([]sisopath.Target, 0, len(req.Outputs))
+	for _, out := range req.Outputs {
+		outputs = append(outputs, sisopath.ParseTarget(out))
+	}
 	cmd := &execute.Cmd{
 		WorkspaceRoot:     workspaceRoot,
 		WorkDir:           sisopath.Path(outDir),
 		Inputs:            sisopath.Paths(req.Inputs),
-		Outputs:           sisopath.Paths(req.Outputs),
+		Outputs:           outputs,
 		HashFS:            hashFS,
 		ExecRootInJailDir: jail.ExecRoot(),
 	}

@@ -61,7 +61,7 @@ func TestFlush_LocalReadyDirInputNotFlushed(t *testing.T) {
 		t.Fatal(err)
 	}
 
-	if err := hfs.Flush(ctx, root, []path.Path{"srcdir"}); err != nil {
+	if err := hfs.Flush(ctx, root, []path.Target{path.ParseTarget("srcdir")}); err != nil {
 		t.Fatalf("flush: %v", err)
 	}
 	got, err := os.ReadFile(src)
@@ -139,7 +139,7 @@ func TestFlush_PopulatedDirReplacesStaleNonDir(t *testing.T) {
 				}
 			}
 
-			if err := hfs.Flush(ctx, root, []path.Path{path.Path(dir + "/")}); err != nil {
+			if err := hfs.Flush(ctx, root, []path.Target{path.ParseTarget(dir + "/")}); err != nil {
 				t.Fatalf("Flush(populated dir over stale %s)=%v; want nil", disk, err)
 			}
 
@@ -223,7 +223,7 @@ func TestFlush_MemberListedBeforeDirTarget(t *testing.T) {
 	}
 	files = append(files, dir+"/")
 
-	if err := hfs.Flush(ctx, root, path.Paths(files)); err != nil {
+	if err := hfs.Flush(ctx, root, path.ParseTargets(files)); err != nil {
 		t.Fatalf("Flush(members before dir target)=%v; want nil", err)
 	}
 

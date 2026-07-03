@@ -580,6 +580,18 @@ func (g *Graph) TargetPath(ctx context.Context, target build.Target) (string, er
 	return string(g.globals.targetPath(node)), nil
 }
 
+// Target returns the typed build target (canonical path plus declared kind)
+// for the node. This is the ninja-graph boundary where the trailing-slash
+// directory convention becomes a typed kind; callers past this point read
+// IsDir() instead of sniffing the slash.
+func (g *Graph) Target(ctx context.Context, target build.Target) (path.Target, error) {
+	node, ok := g.globals.nstate.LookupNode(int(target))
+	if !ok {
+		return path.Target{}, fmt.Errorf("invalid target %v", target)
+	}
+	return g.globals.targetOf(node), nil
+}
+
 func (g *globals) targetPath(node *ninjautil.Node) path.Path {
 	p := g.targetPaths[node.ID()]
 	if p != "" {
@@ -591,12 +603,23 @@ func (g *globals) targetPath(node *ninjautil.Node) path.Path {
 	} else {
 		p = path.Path(raw)
 	}
-	// filepath.Join strips a directory target's trailing slash; re-append it.
+	// filepath.Join strips a directory target's trailing slash; re-append it so
+	// the slash form survives for the still-untyped input paths and for the
+	// ninja node identity. Output kind is carried by Target (targetOf), not by
+	// this string.
 	if strings.HasSuffix(raw, "/") && !strings.HasSuffix(string(p), "/") {
 		p += "/"
 	}
 	g.targetPaths[node.ID()] = p
 	return p
+}
+
+// targetOf returns the typed target for a node: the canonical path plus the
+// directory kind declared by the ninja trailing slash. This is the single
+// point where the slash convention is converted into a kind; ParseTarget both
+// strips the slash from the path and records the kind.
+func (g *globals) targetOf(node *ninjautil.Node) path.Target {
+	return path.ParseTarget(string(g.targetPath(node)))
 }
 
 // Edge returns a new Edge to build target (workspace relative), needed for next.
@@ -724,7 +747,7 @@ func (g *Graph) CleanDead(ctx context.Context) (int, int, error) {
 	}
 	var err error
 	if len(deads) > 0 {
-		err = g.globals.hashFS.Flush(ctx, string(dir), path.Paths(deads))
+		err = g.globals.hashFS.Flush(ctx, string(dir), path.ParseTargets(deads))
 	}
 	if err != nil {
 		clog.Warningf(ctx, "cleandead %d/%d %s: %v", len(deads), len(genFiles), time.Since(started), err)

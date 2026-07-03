@@ -147,7 +147,7 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 			rootDir = filepath.Join(b.path.WorkspaceRoot, dir)
 		}
 		clog.Infof(ctx, "tree init root dir: %q (%q %q)", rootDir, b.path.WorkspaceRoot, dir)
-		ents, err := b.hashFS.Entries(ctx, rootDir, path.Paths(inputs))
+		ents, err := b.hashFS.Entries(ctx, rootDir, path.ParseTargets(inputs))
 		if err != nil {
 			clog.Warningf(ctx, "failed to get subtree entries %s: %v", dir, err)
 			st.err = err

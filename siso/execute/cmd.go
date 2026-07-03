@@ -808,7 +808,7 @@ func (c *Cmd) canonicalDir() path.Path {
 		return ""
 	}
 	n := strings.Count(string(c.WorkDir), "/") + 1
-	p := path.Path("out")
+	p := path.FromClean("out")
 	for i := 1; i < n; i++ {
 		p = p.JoinPath("x")
 	}
@@ -1389,15 +1389,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 		}
 	}
 	if len(additionalOutputs) > 0 {
-		slices.SortFunc(additionalOutputs, func(a, b path.Path) int {
-			if a < b {
-				return -1
-			}
-			if a > b {
-				return 1
-			}
-			return 0
-		})
+		slices.Sort(additionalOutputs)
 		entries := c.HashFS.RetrieveUpdateEntriesFromLocal(ctx, c.WorkspaceRoot, additionalOutputs)
 		entries = c.computeOutputEntries(entries, now, nil)
 		err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)
@@ -1409,15 +1401,7 @@ func (c *Cmd) RecordOutputsFromLocal(ctx context.Context, now time.Time) error {
 	for out := range c.outfiles {
 		outs = append(outs, out)
 	}
-	slices.SortFunc(outs, func(a, b path.Path) int {
-		if a < b {
-			return -1
-		}
-		if a > b {
-			return 1
-		}
-		return 0
-	})
+	slices.Sort(outs)
 	entries := c.HashFS.RetrieveUpdateEntriesFromLocal(ctx, c.WorkspaceRoot, outs)
 	entries = c.computeOutputEntries(entries, now, c.CmdHash)
 	err := c.HashFS.Update(ctx, c.WorkspaceRoot, entries)

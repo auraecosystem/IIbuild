@@ -106,7 +106,7 @@ func (rt reapiTwoPhaseCaching) Check(ctx context.Context, lookupKey string, step
 		// its output paths and no longer distinguishes the directory kind).
 		fileTargets := make([]path.Target, 0, len(outputs))
 		for _, out := range outputs {
-			fileTargets = append(fileTargets, path.FileTarget(path.Path(out)))
+			fileTargets = append(fileTargets, path.FileTarget(path.FromClean(out)))
 		}
 		var dirTargets []path.Target
 		for _, t := range step.cmd.Outputs {
@@ -196,7 +196,7 @@ func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, inputRootDige
 			name := filepath.ToSlash(filepath.Join(dname, file.Name))
 			names = append(names, name)
 			m[name] = merkletree.Entry{
-				Name:         path.Path(name),
+				Name:         path.FromClean(name),
 				Data:         digest.NewData(nil, digest.FromProto(file.Digest)),
 				IsExecutable: file.IsExecutable,
 			}
@@ -205,14 +205,14 @@ func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, inputRootDige
 			name := filepath.ToSlash(filepath.Join(dname, dir.Name))
 			names = append(names, name)
 			m[name] = merkletree.Entry{
-				Name: path.Path(name),
+				Name: path.FromClean(name),
 			}
 		}
 		for _, symlink := range dir.Symlinks {
 			name := filepath.ToSlash(filepath.Join(dname, symlink.Name))
 			names = append(names, name)
 			m[name] = merkletree.Entry{
-				Name:   path.Path(name),
+				Name:   path.FromClean(name),
 				Target: symlink.Target,
 			}
 		}

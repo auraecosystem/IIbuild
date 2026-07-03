@@ -130,7 +130,7 @@ func (c *Command) run(ctx context.Context) error {
 	}
 	cmd := &execute.Cmd{
 		WorkspaceRoot:     workspaceRoot,
-		WorkDir:           sisopath.Path(outDir),
+		WorkDir:           sisopath.FromClean(outDir),
 		Inputs:            sisopath.NewTargetSet(sisopath.ParseTargets(req.Inputs)...),
 		Outputs:           outputs,
 		HashFS:            hashFS,

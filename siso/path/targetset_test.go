@@ -202,21 +202,98 @@ func TestTargetSetBuilderAddSeq(t *testing.T) {
 	}
 }
 
-// TestReleaseBuilderDropsOversized pins the pool retention cap:
-// releasing an outlier-sized builder must not park its capacity in the
-// pool. Observable contract: release must tolerate oversized builders
-// (no panic, no reset requirement) and any acquire must hand back an
-// empty builder.
-func TestReleaseBuilderDropsOversized(t *testing.T) {
-	b := acquireTargetSetBuilder()
-	for i := range maxPooledBuilderCap + 100 {
-		b.Add(FileTarget(Path(fmt.Sprintf("f%d", i))))
+// TestReleaseBuilderTiers pins the two-tier retention policy: a
+// mid-tier builder (above the sync.Pool cap, within the large tier)
+// parks in the bounded channel pool and is handed out again with its
+// grown buffers; a builder above the large tier is dropped to the GC.
+// Any acquired builder must be empty.
+func TestReleaseBuilderTiers(t *testing.T) {
+	// Drain the large tier so this test observes its own builder.
+	for {
+		select {
+		case <-largeBuilderPool:
+			continue
+		default:
+		}
+		break
 	}
-	releaseTargetSetBuilder(b)
-	b2 := acquireTargetSetBuilder()
-	defer releaseTargetSetBuilder(b2)
-	if b2.Len() != 0 {
-		t.Errorf("Acquire returned non-empty builder: %d entries", b2.Len())
+
+	mid := acquireTargetSetBuilder()
+	for i := range maxPooledBuilderCap + 100 {
+		mid.Add(FileTarget(Path(fmt.Sprintf("f%d", i))))
+	}
+	midCap := cap(mid.order)
+	releaseTargetSetBuilder(mid)
+	got := acquireTargetSetBuilder()
+	if got != mid {
+		t.Error("mid-tier builder was not pooled in the large tier")
+	}
+	if got.Len() != 0 {
+		t.Errorf("acquired builder not empty: %d entries", got.Len())
+	}
+	if cap(got.order) != midCap {
+		t.Errorf("pooled builder lost its buffers: cap=%d want %d", cap(got.order), midCap)
+	}
+	releaseTargetSetBuilder(got)
+
+	huge := &targetSetBuilder{order: make([]Target, 0, maxLargeBuilderCap+1)}
+	releaseTargetSetBuilder(huge)
+	// The large tier still holds only the mid builder; the huge one was
+	// dropped rather than parked.
+	first := acquireTargetSetBuilder()
+	if first == huge {
+		t.Error("builder above the large tier was pooled; want dropped")
+	}
+	releaseTargetSetBuilder(first)
+}
+
+// TestReleaseBuilderSeenDimension pins that pool tiering considers the
+// seen map, not only the order slice: a collector that rejects many
+// distinct targets truncates order but grows seen (rejects are
+// remembered so keep is asked once per distinct target), and Go maps
+// never shrink, so gating on cap(order) alone would park an oversized
+// map in the small tier forever.
+func TestReleaseBuilderSeenDimension(t *testing.T) {
+	drain := func() {
+		for {
+			select {
+			case <-largeBuilderPool:
+			default:
+				return
+			}
+		}
+	}
+	drain()
+
+	mid := acquireTargetSetBuilder()
+	for i := range maxPooledBuilderCap + 100 {
+		mid.Add(FileTarget(Path(fmt.Sprintf("f%d", i))))
+		mid.order = mid.order[:0] // reject, as CollectTargetsFunc does
+	}
+	if got := len(mid.seen); got != maxPooledBuilderCap+100 {
+		t.Fatalf("test setup: seen len = %d, want %d", got, maxPooledBuilderCap+100)
+	}
+	releaseTargetSetBuilder(mid)
+	select {
+	case b := <-largeBuilderPool:
+		if b != mid {
+			t.Error("large tier holds a different builder")
+		}
+	default:
+		t.Error("builder with mid-tier seen map was not parked in the large tier")
+	}
+	drain()
+
+	huge := acquireTargetSetBuilder()
+	for i := range maxLargeBuilderCap + 100 {
+		huge.Add(FileTarget(Path(fmt.Sprintf("h%d", i))))
+		huge.order = huge.order[:0]
+	}
+	releaseTargetSetBuilder(huge)
+	select {
+	case <-largeBuilderPool:
+		t.Error("builder with over-tier seen map was pooled; want dropped")
+	default:
 	}
 }
 

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f97b51c7_99ebdc09",
+        "filename": "siso/hashfs/osfs/openread_windows.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 4422564
+      },
+      "writtenOn": "2026-07-03T22:23:56Z",
+      "side": 1,
+      "message": "Do we need to add `FILE_FLAG_OVERLAPPED`? \n\nhttps://cs.opensource.google/go/go/+/refs/tags/go1.26.4:src/os/file_windows.go;l\u003d162\nhttps://cs.opensource.google/go/go/+/master:src/internal/syscall/windows/nonblocking_windows.go?q\u003dwindows.O_FILE_FLAG_OVERLAPPED\u0026ss\u003dgo%2Fgo",
+      "revId": "4e7c777827fd6777f11d1659a1feac320931bb8b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

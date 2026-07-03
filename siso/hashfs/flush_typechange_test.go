@@ -109,7 +109,7 @@ func TestFlush_TypeTransitions(t *testing.T) {
 					}
 				})
 				record(t, hfs, root, want)
-				if err := hfs.Flush(ctx, root, []path.Path{path.Path(name)}); err != nil {
+				if err := hfs.Flush(ctx, root, []path.Target{path.ParseTarget(name)}); err != nil {
 					t.Fatalf("Flush(%s on disk -> %s)=%v; want nil (stale %s must be replaced)", disk, want, err, disk)
 				}
 				p := filepath.Join(root, name)

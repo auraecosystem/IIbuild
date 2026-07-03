@@ -66,6 +66,12 @@ type Graph interface {
 	// TargetPath returns workspace relative path of target.
 	TargetPath(context.Context, Target) (string, error)
 
+	// Target returns the typed build target (canonical path plus declared
+	// file/directory kind) for the target. The ninja trailing-slash directory
+	// convention is resolved to a kind inside the graph, so callers read
+	// IsDir() instead of sniffing the slash.
+	Target(context.Context, Target) (path.Target, error)
+
 	// Edge creates new Edge for the target.
 	// if err is ErrTargetIsSource, target is source and no step to
 	// generate the target.
@@ -338,6 +344,14 @@ func targetPath(ctx context.Context, g Graph, t Target) path.Path {
 		return path.FromClean(fmt.Sprint(err))
 	}
 	return path.FromClean(p)
+}
+
+func targetOf(ctx context.Context, g Graph, t Target) path.Target {
+	target, err := g.Target(ctx, t)
+	if err != nil {
+		return path.FileTarget(path.FromClean(fmt.Sprint(err)))
+	}
+	return target
 }
 
 // schedule schedules build plans for args from graph into sched.
@@ -781,7 +795,7 @@ func (s *scheduler) mark(ctx context.Context, graph Graph, target Target, next S
 	if err != nil {
 		var neededBy string
 		if next != nil && len(next.Outputs(ctx)) > 0 {
-			neededBy = s.path.MaybeToRelative(ctx, string(next.Outputs(ctx)[0]))
+			neededBy = s.path.MaybeToRelative(ctx, next.Outputs(ctx)[0].String())
 		}
 		return MissingSourceError{
 			Target:   s.path.MaybeToRelative(ctx, fname),
@@ -884,11 +898,11 @@ func (s *scheduler) addStep(ctx context.Context, step *Step, graph Graph, target
 		// don't add output for phony targets. https://crbug.com/1517575
 		for _, output := range step.outputs {
 			s.plan.targets[output].output = true
-			tp := targetPath(ctx, graph, output)
+			tp := targetOf(ctx, graph, output)
 			// Clear a stale file sitting where a dir output now lives, so
 			// the action can create its directory there.
-			if IsDirTarget(string(tp)) {
-				if err := s.hashFS.ClearStaleFileForDirOutput(ctx, s.path.WorkspaceRoot, DirTargetPath(string(tp))); err != nil {
+			if tp.IsDir() {
+				if err := s.hashFS.ClearStaleFileForDirOutput(ctx, s.path.WorkspaceRoot, string(tp.Path())); err != nil {
 					clog.Warningf(ctx, "clear stale file for dir output %s: %v", tp, err)
 				}
 			}
@@ -1048,7 +1062,7 @@ func (p *plan) dump(ctx context.Context, graph Graph) {
 	}
 	for _, s := range steps {
 		for _, o := range s.def.Outputs(ctx) {
-			os := string(o)
+			os := o.String()
 			if !waits[os] {
 				clog.Infof(ctx, "step %s output:%s no trigger", s, o)
 				continue
@@ -1122,14 +1136,14 @@ func suggestTargets(ctx context.Context, sched *scheduler, graph Graph, args ...
 // gn: https://crbug.com/gn/461698357
 // soong: b/461917619
 type ensureActionOutputDirs struct {
-	req       chan path.Path
+	req       chan path.Target
 	done      chan error
 	err       error
 	knownDirs map[path.Path]struct{}
 }
 
 func (e *ensureActionOutputDirs) init() {
-	e.req = make(chan path.Path, 1000)
+	e.req = make(chan path.Target, 1000)
 	e.done = make(chan error)
 	e.knownDirs = make(map[path.Path]struct{})
 }
@@ -1148,9 +1162,9 @@ func (e *ensureActionOutputDirs) run(ctx context.Context, bpath *Path) {
 				return
 			}
 			// Make the parent of each output, not the output itself: a dir
-			// output is the action's to create, like a file. DirTargetPath
-			// strips the trailing slash so a dir target yields its parent.
-			dir := path.New(DirTargetPath(string(fname))).Dir()
+			// output is the action's to create, like a file. The canonical
+			// path has no trailing slash, so a dir target yields its parent.
+			dir := fname.Path().Dir()
 			if !dir.IsAbs() {
 				dir = path.JoinRoot(bpath.WorkspaceRoot, dir)
 			}
@@ -1181,7 +1195,7 @@ func (e *ensureActionOutputDirs) run(ctx context.Context, bpath *Path) {
 	}
 }
 
-func (e *ensureActionOutputDirs) ensure(fname path.Path) {
+func (e *ensureActionOutputDirs) ensure(fname path.Target) {
 	e.req <- fname
 }
 

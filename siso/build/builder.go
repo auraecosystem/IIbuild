@@ -811,7 +811,7 @@ loop:
 					buf = buf[:runtime.Stack(buf, false)]
 					var out string
 					if outs := step.def.Outputs(ctx); len(outs) > 0 {
-						out = string(outs[0])
+						out = outs[0].String()
 					} else {
 						out = fmt.Sprintf("%p", step)
 					}
@@ -925,7 +925,7 @@ func (b *Builder) uploadBuildNinja(ctx context.Context) {
 	started := time.Now()
 	inputs := b.graph.Filenames()
 	inputs = append(inputs, "args.gn")
-	ents, err := b.hashFS.Entries(ctx, b.path.AbsBase(), sisopath.Paths(inputs))
+	ents, err := b.hashFS.Entries(ctx, b.path.AbsBase(), sisopath.ParseTargets(inputs))
 	if err != nil {
 		clog.Warningf(ctx, "failed to get build files entries: %v", err)
 		return
@@ -992,12 +992,12 @@ func (b *Builder) recordNinjaLogs(ctx context.Context, s *Step) {
 	}
 
 	// Remove prefixed working directory path from Outputs.
-	outputs := make([]string, 0, len(s.cmd.Outputs)+len(s.cmd.OutputDirs))
+	outputs := make([]string, 0, len(s.cmd.Outputs))
 	outDir := string(s.cmd.WorkDir) + "/"
-	for _, output := range s.cmd.Outputs {
+	for _, output := range s.cmd.FileOutputs() {
 		outputs = append(outputs, strings.TrimPrefix(string(output), outDir))
 	}
-	for _, output := range s.cmd.OutputDirs {
+	for _, output := range s.cmd.DirOutputs() {
 		// Re-append trailing "/" to match ninja's target name convention.
 		outputs = append(outputs, strings.TrimPrefix(string(output), outDir)+"/")
 	}
@@ -1020,7 +1020,7 @@ func stepLogEntry(ctx context.Context, logger *clog.Logger, step *Step, duration
 		Request: &http.Request{
 			Method: http.MethodPost,
 			URL: &url.URL{
-				Path: path.Join("/step", step.def.ActionName(), string(step.def.Outputs(ctx)[0])),
+				Path: path.Join("/step", step.def.ActionName(), step.def.Outputs(ctx)[0].String()),
 			},
 		},
 		Status: httpStatus,
@@ -1170,7 +1170,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "outputs")
 	defer span.Close(nil)
 
-	outputs := step.cmd.Outputs
+	outputs := step.cmd.FileOutputs()
 	if step.def.Binding("phony_output") != "" {
 		clog.Infof(ctx, "phony_output. no check output files %q", outputs)
 		return nil
@@ -1191,8 +1191,12 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 
 	defLocalOutputs := step.def.LocalOutputs(ctx)
 	span.SetAttr("outputs-local", len(defLocalOutputs))
-	seen := make(map[sisopath.Path]bool)
-	var localOutputs []sisopath.Path
+	// seen is intentionally kind-sensitive: a file target and a directory
+	// target naming the same path are distinct flush entries (a dir target
+	// materializes its whole tree, a file target only itself), so it keys on
+	// the Target, not the Path.
+	seen := make(map[sisopath.Target]bool)
+	var localOutputs []sisopath.Target
 	for _, o := range defLocalOutputs {
 		if seen[o] {
 			continue
@@ -1206,17 +1210,17 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 	// need to check against step.cmd.Outputs, not step.def.Outputs, since
 	// handler may add to step.cmd.Outputs.
 	for _, out := range outputs {
-		if seen[out] {
+		if seen[sisopath.FileTarget(out)] {
 			continue
 		}
-		seen[out] = true
+		seen[sisopath.FileTarget(out)] = true
 		var local bool
 		fullOut := string(out)
 		if !filepath.IsAbs(fullOut) {
 			fullOut = filepath.Join(step.cmd.WorkspaceRoot, fullOut)
 		}
 		if b.hashFS.NeedFlush(ctx, step.cmd.WorkspaceRoot, out) {
-			localOutputs = append(localOutputs, out)
+			localOutputs = append(localOutputs, sisopath.FileTarget(out))
 			local = true
 		} else {
 			// check if it already exists on local.
@@ -1225,7 +1229,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 			_, err := b.hashFS.OS.Lstat(ctx, fullOut)
 			if err == nil {
 				clog.Infof(ctx, "output_local=false but local exists: %q", out)
-				localOutputs = append(localOutputs, out)
+				localOutputs = append(localOutputs, sisopath.FileTarget(out))
 				local = true
 			}
 		}
@@ -1261,7 +1265,7 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 	// Process directory outputs. A missing dir output is treated like a
 	// missing file output: hard-fail when declared (required), warn otherwise.
 	dirFsys := b.hashFS.FileSystem(ctx, step.cmd.WorkspaceRoot)
-	for _, dir := range step.cmd.OutputDirs {
+	for _, dir := range step.cmd.DirOutputs() {
 		targetKey := string(dir)
 		fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, dir)
 		if err != nil {
@@ -1295,9 +1299,9 @@ func (b *Builder) outputs(ctx context.Context, step *Step) error {
 		// an output_local=false dir output never lands locally.
 		local := b.hashFS.NeedFlush(ctx, step.cmd.WorkspaceRoot, dir)
 		if local {
-			// Trailing slash marks a declared directory target so Flush
-			// materializes its whole tree, not just the directory node.
-			localOutputs = append(localOutputs, dir+"/")
+			// A directory target tells Flush to materialize its whole tree,
+			// not just the directory node.
+			localOutputs = append(localOutputs, sisopath.DirTarget(dir))
 		}
 	}
 	if len(localOutputs) > 0 && !b.hashFS.OnCartFS() {
@@ -1362,28 +1366,29 @@ var errFlushOutput = errors.New("failed to flush outputs to local")
 func (b *Builder) updateDeps(ctx context.Context, step *Step) error {
 	ctx, span := trace.NewSpan(ctx, "update-deps")
 	defer span.Close(nil)
-	if len(step.cmd.Outputs) == 0 {
+	fileOutputs := step.cmd.FileOutputs()
+	if len(fileOutputs) == 0 {
 		// A directory-only edge cannot carry a depfile or deps.
 		if step.cmd.Deps != "" || step.cmd.Depfile != "" {
-			return fmt.Errorf("update deps: %s declares deps=%q depfile=%q but has only directory outputs %v; deps require a file output to key on", step, step.cmd.Deps, step.cmd.Depfile, step.cmd.OutputDirs)
+			return fmt.Errorf("update deps: %s declares deps=%q depfile=%q but has only directory outputs %v; deps require a file output to key on", step, step.cmd.Deps, step.cmd.Depfile, step.cmd.DirOutputs())
 		}
 		clog.Warningf(ctx, "update deps: no outputs")
 		return nil
 	}
-	outputPath, err := step.cmd.Outputs[0].Rel(step.cmd.WorkDir)
+	outputPath, err := fileOutputs[0].Rel(step.cmd.WorkDir)
 	if err != nil {
-		clog.Warningf(ctx, "update deps: failed to get rel %s,%s: %v", step.cmd.WorkDir, step.cmd.Outputs[0], err)
+		clog.Warningf(ctx, "update deps: failed to get rel %s,%s: %v", step.cmd.WorkDir, fileOutputs[0], err)
 		return nil
 	}
 	output := string(outputPath)
-	fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, step.cmd.Outputs[0])
+	fi, err := b.hashFS.Stat(ctx, step.cmd.WorkspaceRoot, fileOutputs[0])
 	if err != nil {
-		clog.Warningf(ctx, "update deps: missing outputs %s: %v", step.cmd.Outputs[0], err)
+		clog.Warningf(ctx, "update deps: missing outputs %s: %v", fileOutputs[0], err)
 		return nil
 	}
-	ents, err := b.hashFS.Entries(ctx, step.cmd.WorkspaceRoot, []sisopath.Path{step.cmd.Outputs[0]})
+	ents, err := b.hashFS.Entries(ctx, step.cmd.WorkspaceRoot, []sisopath.Target{sisopath.FileTarget(fileOutputs[0])})
 	if err != nil || len(ents) == 0 {
-		clog.Warningf(ctx, "update deps: failed to get output entry %q %d: %v", step.cmd.Outputs[0], len(ents), err)
+		clog.Warningf(ctx, "update deps: failed to get output entry %q %d: %v", fileOutputs[0], len(ents), err)
 		return nil
 	}
 	deps, err := depsAfterRun(ctx, b, step)

@@ -67,8 +67,8 @@ func TestSetActionResult_ResetsDirOutputsExpanded(t *testing.T) {
 	}
 
 	c := &Cmd{
-		WorkDir:    "out/Default",
-		OutputDirs: []path.Path{"out/Default/gendir"},
+		WorkDir: "out/Default",
+		Outputs: []path.Target{path.DirTarget("out/Default/gendir")},
 		outfiles: map[path.Path]bool{
 			"out/Default/gendir": true,
 		},

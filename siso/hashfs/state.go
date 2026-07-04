@@ -409,6 +409,9 @@ type entryState struct {
 type initialEntryStates struct {
 	alloc []entryState
 
+	// sourceAlloc holds mtime-only source entries; an ignored one keeps a nil ent.
+	sourceAlloc []entryState
+
 	missingDigests []string // missing digests in *pb.State
 	missingOutputs []string // missing outputs in *pb.State
 
@@ -431,10 +434,9 @@ type initialEntryStates struct {
 	dirty atomic.Bool
 }
 
-// prepare prepares alloc/missingDigests/missingOutputs from state.
+// prepare prepares alloc/sourceAlloc/missingDigests/missingOutputs from state.
 func (ies *initialEntryStates) prepare(ctx context.Context, state *pb.State) {
 	started := time.Now()
-	ies.missingDigests = state.MissingDigests
 	ies.missingOutputs = state.MissingOutputs
 	ndirs := 0
 	ies.alloc = make([]entryState, len(state.Entries))
@@ -457,6 +459,40 @@ func (ies *initialEntryStates) prepare(ctx context.Context, state *pb.State) {
 		}
 	}
 	clog.Infof(ctx, "initial entryState init %d (dirs=%d) %s", len(state.Entries), ndirs, time.Since(started))
+
+	// Source entries are mtime-only; subtract their names from missing_digests
+	// so only the residual (e.g. from an old writer) feeds the eager digest path.
+	ies.sourceAlloc = make([]entryState, len(state.SourceEntries))
+	var sourceNames map[string]bool
+	if len(state.SourceEntries) > 0 {
+		sourceNames = make(map[string]bool, len(state.SourceEntries))
+	}
+	for i, ent := range state.SourceEntries {
+		s := &ies.sourceAlloc[i]
+		if runtime.GOOS == "windows" {
+			ent.Name = strings.TrimPrefix(ent.Name, `\`)
+		}
+		ent.Name = filepath.ToSlash(ent.Name)
+		sourceNames[ent.Name] = true
+		if ies.ignore(ctx, ent.Name) {
+			clog.Infof(ctx, "ignore source %q", ent.Name)
+			continue // leave s.ent nil: skipped in updateFromDisk and store.
+		}
+		s.ent = ent
+	}
+	if len(sourceNames) == 0 {
+		ies.missingDigests = state.MissingDigests
+	} else {
+		residual := make([]string, 0, len(state.MissingDigests))
+		for _, name := range state.MissingDigests {
+			if sourceNames[name] {
+				continue
+			}
+			residual = append(residual, name)
+		}
+		ies.missingDigests = residual
+	}
+	clog.Infof(ctx, "source entries %d missingDigests %d->%d %s", len(state.SourceEntries), len(state.MissingDigests), len(ies.missingDigests), time.Since(started))
 }
 
 // updateFromDisk updates file entries from *pb.State and local disk
@@ -477,6 +513,23 @@ func (ies *initialEntryStates) updateFromDisk(ctx context.Context) ([]path.Path,
 			}
 			es := &ies.alloc[i]
 			return ies.updateEntryFromDisk(ctx, es)
+		})
+	}
+	for i := range ies.sourceAlloc {
+		eg.Go(func() error {
+			if i%1000 == 0 {
+				select {
+				case <-ctx.Done():
+					err := context.Cause(ctx)
+					return err
+				default:
+				}
+			}
+			es := &ies.sourceAlloc[i]
+			if es.ent == nil {
+				return nil // ignored source entry.
+			}
+			return ies.updateSourceEntryFromDisk(ctx, es)
 		})
 	}
 	err := eg.Wait()
@@ -531,6 +584,70 @@ func (ies *initialEntryStates) updateEntryFromDisk(ctx context.Context, es *entr
 		}
 	}
 	return ies.handleModTime(ctx, es, fi)
+}
+
+// updateSourceEntryFromDisk reconciles a mtime-only source by mtime: every
+// outcome but an exact match dirties the reload (fast no-op rests on this).
+func (ies *initialEntryStates) updateSourceEntryFromDisk(ctx context.Context, es *entryState) error {
+	fi, err := ies.fsm.FileInfo(ctx, es.ent)
+	if errors.Is(err, fs.ErrNotExist) {
+		if log.V(1) {
+			clog.Infof(ctx, "source not exist %q", es.ent.Name)
+		}
+		ies.nnotexist.Add(1)
+		ies.dirty.Store(true)
+		return nil
+	}
+	if err != nil {
+		clog.Warningf(ctx, "failed to stat source %q: %v", es.ent.Name, err)
+		ies.nfail.Add(1)
+		ies.dirty.Store(true)
+		return nil
+	}
+	err = waitUntilModTime(ctx, es.ent.Name, fi.ModTime())
+	if err != nil {
+		return err
+	}
+	if fi.IsDir() {
+		clog.Warningf(ctx, "invalidate source %q: now a directory", es.ent.Name)
+		ies.ninvalidate.Add(1)
+		ies.dirty.Store(true)
+		return nil
+	}
+	entTime := time.Unix(0, es.ent.Id.ModTime)
+	switch {
+	case entTime.Before(fi.ModTime()):
+		// disk mtime newer: source modified since last build.
+		clog.Warningf(ctx, "invalidate source %q: state:%s disk:%s", es.ent.Name, entTime, fi.ModTime())
+		ies.ninvalidate.Add(1)
+		ies.dirty.Store(true)
+		return nil
+	case entTime.After(fi.ModTime()):
+		// disk mtime older than recorded.
+		clog.Warningf(ctx, "old local source %q: state:%s disk:%s", es.ent.Name, entTime, fi.ModTime())
+		ies.nnew.Add(1)
+		ies.dirty.Store(true)
+		return nil
+	}
+	// exact match: keep as a digestless local file (lready closed, digest lazy).
+	ies.neq.Add(1)
+	if log.V(1) {
+		clog.Infof(ctx, "equal source %q: %s", es.ent.Name, entTime)
+	}
+	lready := make(chan bool)
+	close(lready)
+	mode := fs.FileMode(0644)
+	if fi.Mode()&0111 != 0 {
+		mode |= 0111
+	}
+	es.e.lready = lready
+	es.e.size = fi.Size()
+	es.e.mtime = fi.ModTime()
+	es.e.updatedTime = fi.ModTime()
+	es.e.mode = mode
+	es.e.src = ies.osfs.FileSource(es.ent.Name, fi.Size())
+	es.ftype = "file"
+	return nil
 }
 
 // initNotExist initializes an entry for file that doesn't exist on local disk.
@@ -789,11 +906,11 @@ func (ies *initialEntryStates) clean() bool {
 	return ies.nnew.Load() == 0 && ies.nnotexist.Load() == 0 && ies.nfail.Load() == 0 && ies.ninvalidate.Load() == 0 && len(ies.missingOutputs) == 0 && len(ies.missingDigests) == 0
 }
 
-// storeEntries stores every entry for which keep(ftype) is true, splitting
-// ies.alloc into one chunk per worker.
-func (ies *initialEntryStates) storeEntries(ctx context.Context, hfs *HashFS, keep func(ftype string) bool) error {
+// storeEntries stores every entry in alloc for which keep(ftype) is true,
+// splitting alloc into one chunk per worker.
+func (ies *initialEntryStates) storeEntries(ctx context.Context, hfs *HashFS, alloc []entryState, keep func(ftype string) bool) error {
 	eg, ctx := errgroup.WithContext(ctx)
-	n := len(ies.alloc)
+	n := len(alloc)
 	nworkers := min(runtime.GOMAXPROCS(0), n)
 	if nworkers < 1 {
 		return nil
@@ -803,7 +920,7 @@ func (ies *initialEntryStates) storeEntries(ctx context.Context, hfs *HashFS, ke
 		end := min(start+chunk, n)
 		eg.Go(func() error {
 			for i := start; i < end; i++ {
-				es := &ies.alloc[i]
+				es := &alloc[i]
 				if !keep(es.ftype) {
 					continue
 				}
@@ -819,13 +936,20 @@ func (ies *initialEntryStates) storeEntries(ctx context.Context, hfs *HashFS, ke
 
 // storeDirs stores dir entries in hfs.
 func (ies *initialEntryStates) storeDirs(ctx context.Context, hfs *HashFS) error {
-	return ies.storeEntries(ctx, hfs, func(ftype string) bool { return ftype == "dir" })
+	return ies.storeEntries(ctx, hfs, ies.alloc, func(ftype string) bool { return ftype == "dir" })
 }
 
 // storeNonDirs stores non-dir entries (files, symlinks) in hfs.
 func (ies *initialEntryStates) storeNonDirs(ctx context.Context, hfs *HashFS) error {
-	return ies.storeEntries(ctx, hfs, func(ftype string) bool {
+	return ies.storeEntries(ctx, hfs, ies.alloc, func(ftype string) bool {
 		return ftype == "symlink" || ftype == "file"
+	})
+}
+
+// storeSources stores kept source entries (an exact mtime match carries ftype "file").
+func (ies *initialEntryStates) storeSources(ctx context.Context, hfs *HashFS) error {
+	return ies.storeEntries(ctx, hfs, ies.sourceAlloc, func(ftype string) bool {
+		return ftype == "file"
 	})
 }
 
@@ -928,6 +1052,13 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 			return
 		}
 		err = initial.storeNonDirs(ctx, hfs)
+		if err != nil {
+			hfs.clean.Store(false)
+			hfs.setStateCh <- err
+			return
+		}
+		// after dirs/non-dirs: the trie stores children inside parent dir nodes.
+		err = initial.storeSources(ctx, hfs)
 		if err != nil {
 			hfs.clean.Store(false)
 			hfs.setStateCh <- err
@@ -1296,10 +1427,17 @@ func (hfs *HashFS) State(ctx context.Context) *pb.State {
 						}
 					}
 				} else {
+					// mtime-only source: persist by mtime and keep the name in
+					// missing_digests for old readers. A digestless state.Entries
+					// entry would parse as a directory on load, so never emit one.
 					if log.V(1) {
 						clog.Warningf(ctx, "digest is unknown %s", name)
 					}
 					state.MissingDigests = append(state.MissingDigests, name)
+					state.SourceEntries = append(state.SourceEntries, &pb.Entry{
+						Id:   &pb.FileID{ModTime: e.mtime.UnixNano()},
+						Name: name,
+					})
 				}
 			}
 			if !ed.IsZero() || e.isSymlink() || (!e.isDirectory() && len(e.cmdhash) > 0) {

@@ -298,8 +298,13 @@ type State struct {
 	MissingOutputs []string `protobuf:"bytes,4,rep,name=missing_outputs,json=missingOutputs,proto3" json:"missing_outputs,omitempty"`
 	// files that are used as inputs, but digest is still unknown.
 	MissingDigests []string `protobuf:"bytes,5,rep,name=missing_digests,json=missingDigests,proto3" json:"missing_digests,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	// source files tracked by mtime only (never read, so no digest); only
+	// id.mod_time and name are set. Readers that know this field reconcile
+	// them by mtime and skip the eager missing_digests recompute. The names
+	// stay in missing_digests too, so older readers stay conservative.
+	SourceEntries []*Entry `protobuf:"bytes,6,rep,name=source_entries,json=sourceEntries,proto3" json:"source_entries,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *State) Reset() {
@@ -367,6 +372,13 @@ func (x *State) GetMissingDigests() []string {
 	return nil
 }
 
+func (x *State) GetSourceEntries() []*Entry {
+	if x != nil {
+		return x.SourceEntries
+	}
+	return nil
+}
+
 var File_state_proto protoreflect.FileDescriptor
 
 const file_state_proto_rawDesc = "" +
@@ -391,13 +403,14 @@ const file_state_proto_rawDesc = "" +
 	"\x05local\x18\n" +
 	" \x01(\bR\x05local\"(\n" +
 	"\fBuildTargets\x12\x18\n" +
-	"\atargets\x18\x01 \x03(\tR\atargets\"\xea\x01\n" +
+	"\atargets\x18\x01 \x03(\tR\atargets\"\xa5\x02\n" +
 	"\x05State\x12,\n" +
 	"\aentries\x18\x01 \x03(\v2\x12.siso.hashfs.EntryR\aentries\x12!\n" +
 	"\flast_checked\x18\x02 \x01(\tR\vlastChecked\x12>\n" +
 	"\rbuild_targets\x18\x03 \x01(\v2\x19.siso.hashfs.BuildTargetsR\fbuildTargets\x12'\n" +
 	"\x0fmissing_outputs\x18\x04 \x03(\tR\x0emissingOutputs\x12'\n" +
-	"\x0fmissing_digests\x18\x05 \x03(\tR\x0emissingDigestsB)Z'go.chromium.org/build/siso/hashfs/protob\x06proto3"
+	"\x0fmissing_digests\x18\x05 \x03(\tR\x0emissingDigests\x129\n" +
+	"\x0esource_entries\x18\x06 \x03(\v2\x12.siso.hashfs.EntryR\rsourceEntriesB)Z'go.chromium.org/build/siso/hashfs/protob\x06proto3"
 
 var (
 	file_state_proto_rawDescOnce sync.Once
@@ -425,11 +438,12 @@ var file_state_proto_depIdxs = []int32{
 	1, // 2: siso.hashfs.Entry.action:type_name -> siso.hashfs.Digest
 	2, // 3: siso.hashfs.State.entries:type_name -> siso.hashfs.Entry
 	3, // 4: siso.hashfs.State.build_targets:type_name -> siso.hashfs.BuildTargets
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	2, // 5: siso.hashfs.State.source_entries:type_name -> siso.hashfs.Entry
+	6, // [6:6] is the sub-list for method output_type
+	6, // [6:6] is the sub-list for method input_type
+	6, // [6:6] is the sub-list for extension type_name
+	6, // [6:6] is the sub-list for extension extendee
+	0, // [0:6] is the sub-list for field type_name
 }
 
 func init() { file_state_proto_init() }

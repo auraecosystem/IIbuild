@@ -368,8 +368,8 @@ func (fsys FileSystem) VisitedPaths(fi fs.FileInfo) []string {
 	return visited
 }
 
-// ExpandSymlinks expands all intermediate symlink dirs under fsys's root
-// to access name.
+// ExpandSymlinks returns each symlink prefix of name traversed, in order,
+// followed by the resolved name; it stops at a target outside the workspace.
 func (fsys FileSystem) ExpandSymlinks(name string) []string {
 	var names []string
 resolve:
@@ -377,7 +377,8 @@ resolve:
 		elems := strings.Split(name, "/")
 		for i := range elems {
 			pathname := strings.Join(elems[:i+1], "/")
-			fi, err := fsys.hashFS.Stat(fsys.ctx, fsys.dir, path.Path(pathname))
+			// StatIfExists: needs existence and target only, not a fresh dir mtime.
+			fi, err := fsys.hashFS.StatIfExists(fsys.ctx, fsys.dir, path.Path(pathname))
 			if err != nil {
 				clog.Warningf(fsys.ctx, "no intermediate dir for %s: %s: %v", name, pathname, err)
 				break resolve
@@ -398,6 +399,8 @@ resolve:
 				continue resolve
 			}
 		}
+		// A full pass met no symlink: the name is fully expanded.
+		break
 	}
 	names = append(names, name)
 	return names

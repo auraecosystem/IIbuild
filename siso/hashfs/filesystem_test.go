@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
@@ -264,6 +265,105 @@ func TestFilesystemSub_SymlinkDir(t *testing.T) {
 	_, err = fs.Stat(sub, fname)
 	if err != nil {
 		t.Errorf("sub.Stat(%q)=_, %v; want nil err", fname, err)
+	}
+}
+
+// TestExpandSymlinks pins the expansion contract: each symlink prefix
+// traversed is returned in order, followed by the resolved name; a
+// symlink-free path expands to itself; expansion stops at a target
+// outside the workspace.
+func TestExpandSymlinks(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("no symlink on windows")
+		return
+	}
+	ctx := t.Context()
+	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := New(ctx, Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+
+	if err := os.MkdirAll(filepath.Join(dir, "real/sub"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, "real/sub/f.h"), nil, 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("real", filepath.Join(dir, "link")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("/outside", filepath.Join(dir, "escape")); err != nil {
+		t.Fatal(err)
+	}
+	fsys := hfs.FileSystem(ctx, dir)
+
+	for _, tc := range []struct {
+		name string
+		want []string
+	}{
+		{name: "real/sub/f.h", want: []string{"real/sub/f.h"}},
+		{name: "link/sub/f.h", want: []string{"link", "real/sub/f.h"}},
+		{name: "escape/x", want: []string{"escape", "escape/x"}},
+	} {
+		got := fsys.ExpandSymlinks(tc.name)
+		if !cmp.Equal(got, tc.want) {
+			t.Errorf("ExpandSymlinks(%q) = %q; want %q", tc.name, got, tc.want)
+		}
+	}
+}
+
+// TestExpandSymlinksRescan guards against the 40-round re-scan: one warm
+// ExpandSymlinks on a symlink-free depth-d path must issue no dir
+// mtime-refresh Lstats (~40*(d-1) on the unfixed code).
+func TestExpandSymlinksRescan(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("no symlink on windows")
+		return
+	}
+	ctx := t.Context()
+	dir := t.TempDir()
+	dir, err := filepath.EvalSymlinks(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	hfs, err := New(ctx, Option{})
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer hfs.Close(ctx)
+
+	// depth-8 symlink-free path: 7 directory prefixes + 1 file leaf.
+	comps := []string{"d1", "d2", "d3", "d4", "d5", "d6", "d7"}
+	dirs := len(comps)
+	rel := strings.Join(comps, "/") + "/leaf.h"
+	if err := os.MkdirAll(filepath.Join(dir, filepath.FromSlash(strings.Join(comps, "/"))), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, filepath.FromSlash(rel)), nil, 0644); err != nil {
+		t.Fatal(err)
+	}
+	fsys := hfs.FileSystem(ctx, dir)
+
+	// Warm every entry so the measured call sees only steady-state cost.
+	if got := fsys.ExpandSymlinks(rel); !cmp.Equal(got, []string{rel}) {
+		t.Fatalf("ExpandSymlinks(%q) = %q; want %q", rel, got, []string{rel})
+	}
+
+	before := hfs.OS.Stats().Ops
+	fsys.ExpandSymlinks(rel)
+	ops := hfs.OS.Stats().Ops - before
+
+	t.Logf("depth-%d symlink-free path: %d OS ops during one warm ExpandSymlinks (~%d rounds x %d dir prefixes)",
+		dirs+1, ops, ops/int64(dirs), dirs)
+	// The fix drives this to zero; the unfixed code issues ~40*dirs Lstats.
+	if ops > int64(dirs) {
+		t.Errorf("ExpandSymlinks issued %d OS ops on a warm symlink-free path; want <= %d (one clean pass, no dir mtime-refresh Lstat)", ops, dirs)
 	}
 }
 

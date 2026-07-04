@@ -531,12 +531,6 @@ func (e *entry) flushRegularFile(ctx context.Context, fname string, osfs *osfs.O
 		}
 	}
 
-	err = osfs.MkdirAll(ctx, filepath.Dir(fname), 0755)
-	if err != nil {
-		clog.Warningf(ctx, "flush %s: mkdir: %v", fname, err)
-		return fmt.Errorf("failed to create directory for %s: %w", fname, err)
-	}
-
 	d := e.digest()
 	removeBeforeWrite := func() {
 		if removeReason != "" {
@@ -551,23 +545,44 @@ func (e *entry) flushRegularFile(ctx context.Context, fname string, osfs *osfs.O
 	case d.SizeBytes == 0:
 		removeBeforeWrite()
 		clog.Infof(ctx, "flush %s: empty file", fname)
-		err = osfs.WriteFile(ctx, fname, nil, 0644)
+		err = writeWithParents(ctx, fname, osfs, func() error {
+			return osfs.WriteFile(ctx, fname, nil, 0644)
+		})
 	case len(e.buf) > 0:
 		clog.Infof(ctx, "flush %s from embedded buf", fname)
-		err = writeFileAtomic(ctx, fname, osfs, e.buf, e.mode, removeReason)
+		err = writeWithParents(ctx, fname, osfs, func() error {
+			return writeFileAtomic(ctx, fname, osfs, e.buf, e.mode, removeReason)
+		})
 	case d.IsZero():
 		return fmt.Errorf("no data: retrieve %s: ", fname)
 	case removeReason == "" && e.isSourceFile(osfs, fname):
 		// Source is the target and the file is a regular file (not a hard
-		// link), so just fix permissions.
+		// link), so just fix permissions. The file exists, so its parent
+		// does too.
 		err = osfs.Chmod(ctx, fname, e.mode)
 	default:
-		err = e.flushWrite(ctx, fname, osfs, started, timeout, removeReason)
+		err = writeWithParents(ctx, fname, osfs, func() error {
+			return e.flushWrite(ctx, fname, osfs, started, timeout, removeReason)
+		})
 	}
 	if err != nil {
 		return err
 	}
 	return osfs.Chtimes(ctx, fname, time.Time{}, mtime)
+}
+
+// writeWithParents runs write; on ErrNotExist it creates the parent
+// directories and retries once.
+func writeWithParents(ctx context.Context, fname string, osfs *osfs.OSFS, write func() error) error {
+	err := write()
+	if !errors.Is(err, fs.ErrNotExist) {
+		return err
+	}
+	if merr := osfs.MkdirAll(ctx, filepath.Dir(fname), 0755); merr != nil {
+		clog.Warningf(ctx, "flush %s: mkdir: %v", fname, merr)
+		return fmt.Errorf("failed to create directory for %s: %w", fname, merr)
+	}
+	return write()
 }
 
 // isWritable reports whether the file has owner write permission.

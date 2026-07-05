@@ -1,0 +1,55 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4f39f863_06a55636",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 565,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:19:43Z",
+      "side": 1,
+      "message": "The bench shows this pays off nicely for the common already-exists case.\n\nOne thing I noticed on the default path: for a remote source, flushWrite -\u003e WriteDigestData opens the source before the os.OpenFile that fails with ErrNotExist. For a zstd blob that Open already does a real ByteStream Read (the decoder probe pulls up to ~128KB), so it is a round-trip to us-central1. When the parent dir is missing we throw that open away, MkdirAll, and re-open the source to download it for real.\n\nAnd since expandFlushDirs only pre-creates dir entries for trailing-slash targets, ordinary file outputs create their parent only through this ErrNotExist retry. So it is the first file into every new output dir that pays it (bounded per-dir, not per-file). Your cache-warm bench would not stress it, but a cold remote-download build would eat one wasted round-trip per new leaf dir.\n\nCould we open the dest before the source in WriteDigestData (or gate the write-first path on srcIsLocal), so the missing-parent case costs nothing over the network? Curious whether you think it is worth it here.",
+      "revId": "b73b4cd6e83bc26f41e5706a9f371338b6178969",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c6cd57eb_9db03fc7",
+        "filename": "siso/hashfs/entry.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 578,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:19:43Z",
+      "side": 1,
+      "message": "Small thing: this retries on any ErrNotExist, not only a missing parent. If a local FileSource\u0027s backing file was deleted before the flush, src.Open returns ErrNotExist too, so we do a spurious MkdirAll and re-run the whole write before failing. Same final error, but a source that races back into existence would flip from failure to success on the retry. Probably rare enough not to matter, but do you think it is worth narrowing?",
+      "revId": "b73b4cd6e83bc26f41e5706a9f371338b6178969",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "97d4e94e_549b3e7c",
+        "filename": "siso/hashfs/flush_mkdir_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:19:43Z",
+      "side": 1,
+      "message": "Tiny nit: could use the `if got, want :\u003d ...; got !\u003d want` pattern here.",
+      "revId": "b73b4cd6e83bc26f41e5706a9f371338b6178969",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -1,0 +1,157 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0cf6d567_fd572076",
+        "filename": "siso/hashfs/source_entries_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:23:17Z",
+      "side": 1,
+      "message": "Nit (also line 96): the repo style is `if got, want :\u003d ...; got !\u003d want`. Here it would be `if got, want :\u003d ent.Id.ModTime, past.UnixNano(); got !\u003d want`.",
+      "revId": "314ee14b343bb8ed548ea0356bd2a8e07a9cc801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f4adda87_9cd563b2",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 472,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:23:17Z",
+      "side": 1,
+      "message": "This TrimPrefix(\\)+ToSlash block is copied from the Entries loop above (~line 446). Recent commits in this area touched slash/backslash handling, so two copies risk drifting. Worth a small normalizeEntryName helper?",
+      "revId": "314ee14b343bb8ed548ea0356bd2a8e07a9cc801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fd553249_91d7b1c0",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 476,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:23:17Z",
+      "side": 1,
+      "message": "I think sourceNames gets the name before the ignore check below, so an ignored source still has its name subtracted from missing_digests, but it is never stat-checked or stored. For a path that ignore now matches but that used to be tracked (ignore rules changed between builds), the old code kept it in missing_digests and stayed dirty; here it silently stops dirtying. Probably fine since the path is ignored, but did you mean to subtract only tracked sources? Moving this line after the ignore continue would do that.",
+      "revId": "314ee14b343bb8ed548ea0356bd2a8e07a9cc801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e963101f_89314d6a",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 483,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:23:17Z",
+      "side": 1,
+      "message": "Two small things: sourceNames is map[string]bool but the value is never read, so map[string]struct{} would do. And this len(sourceNames)\u003d\u003d0 branch reproduces state.MissingDigests exactly (the residual loop below already does that when the map is empty), so you could drop the special case and always run one residual loop.",
+      "revId": "314ee14b343bb8ed548ea0356bd2a8e07a9cc801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a7ac13ca_e3fbe453",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 589,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:23:17Z",
+      "side": 1,
+      "message": "This reconcile logic mostly mirrors the existing non-generated path: disk newer -\u003e ninvalidate (handleBeforeLocal), disk older -\u003e nnew (handleAfterLocal), equal -\u003e neq + store as file (handleEqLocal + initStateEntry eqLocal). The blocker to reusing it looks like initStateEntry treating \u0027no digest, no target\u0027 as a directory. I wonder if a small \u0027mtime-only source\u0027 flag on entryState would let sources flow through the shared path instead of a parallel function, so the two can\u0027t drift (the exec-bit handling already differs, see the other comment). Not a blocker for this CL, just curious what you think.",
+      "revId": "314ee14b343bb8ed548ea0356bd2a8e07a9cc801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "bd7283e9_5b6e6929",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 611,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:23:17Z",
+      "side": 1,
+      "message": "Nice work, and the no-op numbers in the commit message are great.\n\nOne thing I think breaks this under fsmonitor: when WatchmanScan reports a source as unmodified, its FileInfo is the synthetic FileInfo{ent: ent} (watchman.go:217), whose IsDir() is `Target \u003d\u003d \"\" \u0026\u0026 Digest \u003d\u003d \"\"` (watchman.go:196). A source entry has neither, so IsDir() returns true here and we take the \u0027now a directory\u0027 invalidation branch. So every unchanged mtime-only source would dirty the reload whenever watchman is the FSMonitor, which is exactly the fast no-op this CL is adding. The osfs path is fine (real Lstat), and the new tests use osfs with empty LastChecked, so they don\u0027t cover this.\n\nCould we give WatchmanScan.FileInfo an os.Lstat fallback for digestless/targetless entries (or reconcile sources without going through fsm.FileInfo), and add a fsmonitor-backed test for this path?",
+      "revId": "314ee14b343bb8ed548ea0356bd2a8e07a9cc801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "77c9f5b9_17d8fc6f",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 639,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:23:17Z",
+      "side": 1,
+      "message": "Minor: hashfs already has isExecutable(fi, fname, m) (fs.go:86) for this, and it also honors the executables override map. This copy only checks the disk bit. Not reachable today since the map isn\u0027t threaded in here, but it is a silent divergence from the other entry-construction sites.",
+      "revId": "314ee14b343bb8ed548ea0356bd2a8e07a9cc801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "cda1b375_68c419eb",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1070,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:23:17Z",
+      "side": 1,
+      "message": "Nit: after the subtraction this logs len(state.MissingDigests) (the full list) rather than len(ies.missingDigests) (the residual), so the deferred count reads high.",
+      "revId": "314ee14b343bb8ed548ea0356bd2a8e07a9cc801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cc481f30_d5653a21",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1437,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:23:17Z",
+      "side": 1,
+      "message": "Small thing: this reads e.mtime without e.mu, but the state.Entries append just below (~line 1444) takes e.mu.RLock() to read e.mtime/e.d. If a background digest or store touches the entry during the walk this is a data race (would trip -race). Should we wrap this append in the same RLock?",
+      "revId": "314ee14b343bb8ed548ea0356bd2a8e07a9cc801",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

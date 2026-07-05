@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e2551a48_b6b187c2",
+        "filename": "siso/hashfs/filesystem.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 381,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:19:06Z",
+      "side": 1,
+      "message": "Nice cleanup. The break and the StatIfExists switch both look right for the symlink and symlink-free cases I traced.\n\nOne subtle thing about StatIfExists: it also skips the cache-hit mtime-refresh Lstat for plain *directory* prefixes, not just the wasted work we want to drop. If a directory prefix is cached in hashfs but was deleted from local disk during the build (and it is not a build-without-bytes output), the old Stat returned ErrNotExist. ExpandSymlinks then logged \"no intermediate dir\" and stopped. StatIfExists reports it as present, so we keep resolving through the stale cached symlink and pass the resolved leaf back to the deps_gcc / scandeps callers as an input.\n\nSymlink prefixes are not affected, since they are not isDirectory(), so this only touches the vanished-plain-dir race. It may well be fine, or even more correct, given hashfs is meant to be the source of truth here. Do you think that case is worth a short test or a comment to pin the intended behavior?",
+      "revId": "fb8c2c08c102b1070a61c45a39cc7fc4795d83fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "201dc20d_6ccde2df",
+        "filename": "siso/hashfs/filesystem_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 365,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-05T05:19:06Z",
+      "side": 1,
+      "message": "Small note on this threshold. The fix really has two parts: the break, and Stat -\u003e StatIfExists. This assertion (ops \u003c\u003d dirs, i.e. \u003c\u003d 7) only catches a regression of the break part. If someone kept the break but went back to Stat, the warm call would do one pass of 7 dir mtime-refresh Lstats \u003d 7 ops, and 7 \u003e 7 is false, so the test would still pass. The comment just above even says \"the fix drives this to zero\". Would it make sense to assert ops \u003d\u003d 0 (or \u003c dirs) so the test also guards the StatIfExists half?",
+      "revId": "fb8c2c08c102b1070a61c45a39cc7fc4795d83fc",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

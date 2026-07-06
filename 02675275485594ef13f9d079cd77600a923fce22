@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "11cf0f1b_85a95f83",
+        "filename": "siso/subcmd/ninja/e2etests/deps_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 386,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T03:37:57Z",
+      "side": 1,
+      "message": "sandbox_test.go ?\nor\ndirinput_test.go ?",
+      "revId": "02675275485594ef13f9d079cd77600a923fce22",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f52b275c_36617b42",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T03:14:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1a02d61c_13b2b00e",
+      "range": {
+        "startLine": 23,
+        "startChar": 50,
+        "endLine": 23,
+        "endChar": 61
+      },
+      "revId": "c9fbd1bb84729d767f815466a8524f5f040fc3b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9a5a69e4_b52cfe79",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-07-06T02:43:41Z",
       "side": 1,
       "message": "update the comments to reflect the refactoring?",
+      "range": {
+        "startLine": 153,
+        "startChar": 55,
+        "endLine": 153,
+        "endChar": 68
+      },
+      "revId": "c9fbd1bb84729d767f815466a8524f5f040fc3b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3c19ef0f_762dd873",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T03:14:31Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9a5a69e4_b52cfe79",
       "range": {
         "startLine": 153,
         "startChar": 55,

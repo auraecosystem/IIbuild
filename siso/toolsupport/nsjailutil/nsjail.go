@@ -229,6 +229,13 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 				IsSymlink: proto.Bool(true),
 				IsDir:     proto.Bool(false),
 			})
+		case fi.IsDir():
+			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
+				Src:    proto.String(absInputPath),
+				Dst:    proto.String(inputPathInSandbox),
+				IsBind: proto.Bool(true),
+				IsDir:  proto.Bool(true),
+			})
 		case fi.Mode().IsRegular():
 			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
 				Src:    proto.String(absInputPath),

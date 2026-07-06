@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5f193a2e_e7712ef0",
+        "filename": "siso/subcmd/ninja/e2etests/dirinput_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 445,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:06:30Z",
+      "side": 1,
+      "message": "TestBuild_DirInput_Sandbox ?\n\nX_test.go has TestBuild_X(_*) as convention?",
+      "revId": "2ac6b5a63f1e35fd56da3d311a005cc6917e5384",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

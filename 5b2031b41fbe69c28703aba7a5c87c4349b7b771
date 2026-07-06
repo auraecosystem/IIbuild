@@ -160,6 +160,29 @@
       },
       "revId": "5b2031b41fbe69c28703aba7a5c87c4349b7b771",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ffd751c9_3e144a16",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T05:46:28Z",
+      "side": 1,
+      "message": "`Spawner.Spawn` can return `(nil, nil)`. The in-tree `localexec.Spawner` never does, but this is the extension point the interface exists for, and a custom implementation (or a bug that forgets to set the result) will hit it. Right now that nil flows straight into `resultMsg(id, res)` and across the wire, and `runViaHelper` then fails the action with an opaque `unmarshal action result: invalid nil source message` instead of a clear reason.\n\nA one-line guard turns it into a readable error:\n\n```suggestion\n\t\tres, err :\u003d s.spawner.Spawn(ctx, req)\n\t\tif err !\u003d nil {\n\t\t\treply(errorMsg(id, err.Error()))\n\t\t\treturn\n\t\t}\n\t\tif res \u003d\u003d nil {\n\t\t\treply(errorMsg(id, \"spawner returned no result\"))\n\t\t\treturn\n\t\t}\n\t\treply(resultMsg(id, res))\n```",
+      "range": {
+        "startLine": 190,
+        "startChar": 0,
+        "endLine": 195,
+        "endChar": 27
+      },
+      "revId": "5b2031b41fbe69c28703aba7a5c87c4349b7b771",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

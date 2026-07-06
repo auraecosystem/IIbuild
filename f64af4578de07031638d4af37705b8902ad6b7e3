@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d02a7f30_1f3806ab",
+        "filename": "siso/subcmd/ninja/e2etests/deps_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 332,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:02:52Z",
+      "side": 0,
+      "message": "why this was removed?",
+      "revId": "f64af4578de07031638d4af37705b8902ad6b7e3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

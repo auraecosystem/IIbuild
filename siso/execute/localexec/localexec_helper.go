@@ -12,11 +12,14 @@ import (
 	"os"
 	"sync/atomic"
 
+	"google.golang.org/protobuf/proto"
+
 	rpb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
 
 	"go.chromium.org/build/siso/execute"
 	epb "go.chromium.org/build/siso/execute/proto"
 	"go.chromium.org/build/siso/execute/spawnhelper"
+	"go.chromium.org/build/siso/path"
 )
 
 // helper holds the running spawn helper once StartHelper launches it. runViaHelper
@@ -66,6 +69,16 @@ func runViaHelper(ctx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, err
 		WorkspaceRoot: cmd.WorkspaceRoot,
 		WorkDir:       string(cmd.WorkDir),
 		OomScoreAdj:   oomScoreAdj,
+
+		Inputs: path.Strings(cmd.Inputs),
+		// TODO: OrderOnlyInputs
+		Outputs: path.Strings(cmd.Outputs),
+	}
+	if cmd.RSPFile != "" {
+		req.RspFile = proto.String(cmd.RSPFile.String())
+	}
+	if cmd.Depfile != "" {
+		req.DepFile = proto.String(cmd.Depfile.String())
 	}
 	res, err := c.Run(ctx, req)
 	if err != nil {

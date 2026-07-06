@@ -153,9 +153,8 @@ func (*SpawnMessage_Result) isSpawnMessage_Payload() {}
 func (*SpawnMessage_Error) isSpawnMessage_Payload() {}
 
 // SpawnRequest is the command the helper should fork+exec. args/env are proto3
-// strings, so non-UTF-8 argv/env bytes are not preserved verbatim (accepted
-// risk). workspace_root and work_dir are passed separately and joined by the
-// helper, so it keeps the absolute workspace root available for follow-up work.
+// strings like in REAPI. We accept that non-UTF-8 argv/env are not preserved
+// verbatim.
 type SpawnRequest struct {
 	state         protoimpl.MessageState `protogen:"open.v1"`
 	Id            string                 `protobuf:"bytes,1,opt,name=id,proto3" json:"id,omitempty"`
@@ -164,8 +163,14 @@ type SpawnRequest struct {
 	WorkspaceRoot string                 `protobuf:"bytes,4,opt,name=workspace_root,json=workspaceRoot,proto3" json:"workspace_root,omitempty"`
 	WorkDir       string                 `protobuf:"bytes,5,opt,name=work_dir,json=workDir,proto3" json:"work_dir,omitempty"`
 	OomScoreAdj   *int32                 `protobuf:"varint,6,opt,name=oom_score_adj,json=oomScoreAdj,proto3,oneof" json:"oom_score_adj,omitempty"`
-	unknownFields protoimpl.UnknownFields
-	sizeCache     protoimpl.SizeCache
+	// for external spwanhelper
+	Inputs          []string `protobuf:"bytes,7,rep,name=inputs,proto3" json:"inputs,omitempty"`
+	OrderOnlyInputs []string `protobuf:"bytes,8,rep,name=order_only_inputs,json=orderOnlyInputs,proto3" json:"order_only_inputs,omitempty"`
+	Outputs         []string `protobuf:"bytes,9,rep,name=outputs,proto3" json:"outputs,omitempty"`
+	RspFile         *string  `protobuf:"bytes,10,opt,name=rsp_file,json=rspFile,proto3,oneof" json:"rsp_file,omitempty"`
+	DepFile         *string  `protobuf:"bytes,11,opt,name=dep_file,json=depFile,proto3,oneof" json:"dep_file,omitempty"`
+	unknownFields   protoimpl.UnknownFields
+	sizeCache       protoimpl.SizeCache
 }
 
 func (x *SpawnRequest) Reset() {
@@ -238,6 +243,41 @@ func (x *SpawnRequest) GetOomScoreAdj() int32 {
 		return *x.OomScoreAdj
 	}
 	return 0
+}
+
+func (x *SpawnRequest) GetInputs() []string {
+	if x != nil {
+		return x.Inputs
+	}
+	return nil
+}
+
+func (x *SpawnRequest) GetOrderOnlyInputs() []string {
+	if x != nil {
+		return x.OrderOnlyInputs
+	}
+	return nil
+}
+
+func (x *SpawnRequest) GetOutputs() []string {
+	if x != nil {
+		return x.Outputs
+	}
+	return nil
+}
+
+func (x *SpawnRequest) GetRspFile() string {
+	if x != nil && x.RspFile != nil {
+		return *x.RspFile
+	}
+	return ""
+}
+
+func (x *SpawnRequest) GetDepFile() string {
+	if x != nil && x.DepFile != nil {
+		return *x.DepFile
+	}
+	return ""
 }
 
 // SpawnCancel cancels the in-flight action; its id is carried by the enclosing
@@ -381,15 +421,23 @@ const file_spawn_proto_rawDesc = "" +
 	"\x06cancel\x18\x03 \x01(\v2\x19.siso.execute.SpawnCancelH\x00R\x06cancel\x123\n" +
 	"\x06result\x18\x04 \x01(\v2\x19.siso.execute.SpawnResultH\x00R\x06result\x120\n" +
 	"\x05error\x18\x05 \x01(\v2\x18.siso.execute.SpawnErrorH\x00R\x05errorB\t\n" +
-	"\apayload\"\xc1\x01\n" +
+	"\apayload\"\xf9\x02\n" +
 	"\fSpawnRequest\x12\x0e\n" +
 	"\x02id\x18\x01 \x01(\tR\x02id\x12\x12\n" +
 	"\x04args\x18\x02 \x03(\tR\x04args\x12\x10\n" +
 	"\x03env\x18\x03 \x03(\tR\x03env\x12%\n" +
 	"\x0eworkspace_root\x18\x04 \x01(\tR\rworkspaceRoot\x12\x19\n" +
 	"\bwork_dir\x18\x05 \x01(\tR\aworkDir\x12'\n" +
-	"\room_score_adj\x18\x06 \x01(\x05H\x00R\voomScoreAdj\x88\x01\x01B\x10\n" +
-	"\x0e_oom_score_adj\"\r\n" +
+	"\room_score_adj\x18\x06 \x01(\x05H\x00R\voomScoreAdj\x88\x01\x01\x12\x16\n" +
+	"\x06inputs\x18\a \x03(\tR\x06inputs\x12*\n" +
+	"\x11order_only_inputs\x18\b \x03(\tR\x0forderOnlyInputs\x12\x18\n" +
+	"\aoutputs\x18\t \x03(\tR\aoutputs\x12\x1e\n" +
+	"\brsp_file\x18\n" +
+	" \x01(\tH\x01R\arspFile\x88\x01\x01\x12\x1e\n" +
+	"\bdep_file\x18\v \x01(\tH\x02R\adepFile\x88\x01\x01B\x10\n" +
+	"\x0e_oom_score_adjB\v\n" +
+	"\t_rsp_fileB\v\n" +
+	"\t_dep_file\"\r\n" +
 	"\vSpawnCancel\"H\n" +
 	"\vSpawnResult\x129\n" +
 	"\raction_result\x18\x01 \x01(\v2\x14.google.protobuf.AnyR\factionResult\"&\n" +

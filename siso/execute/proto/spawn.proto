@@ -34,6 +34,13 @@ message SpawnRequest {
   string workspace_root = 4;
   string work_dir = 5;
   optional int32 oom_score_adj = 6;
+
+  // for external spwanhelper
+  repeated string inputs = 7;
+  repeated string order_only_inputs = 8;
+  repeated string outputs = 9;
+  optional string rsp_file = 10;
+  optional string dep_file = 11;
 }
 
 // SpawnCancel cancels the in-flight action; its id is carried by the enclosing

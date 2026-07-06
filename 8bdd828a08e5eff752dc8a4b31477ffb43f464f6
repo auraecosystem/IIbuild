@@ -22,6 +22,30 @@
       },
       "revId": "8bdd828a08e5eff752dc8a4b31477ffb43f464f6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bb1e3e69_4e1712a2",
+        "filename": "siso/execute/localexec/spawn_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T05:53:37Z",
+      "side": 0,
+      "message": "Done",
+      "parentUuid": "2bcb6f83_d54462d9",
+      "range": {
+        "startLine": 174,
+        "startChar": 5,
+        "endLine": 174,
+        "endChar": 31
+      },
+      "revId": "8bdd828a08e5eff752dc8a4b31477ffb43f464f6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

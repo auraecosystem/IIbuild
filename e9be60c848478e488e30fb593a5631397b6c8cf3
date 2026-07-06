@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6a5b34c1_d35482d2",
+        "filename": "siso/execute/localexec/spawner.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0f423404_e04afb62",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 18,
+        "endChar": 21
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cf694c95_f8c550e4",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-07-06T04:12:37Z",
       "side": 1,
       "message": "```suggestion\n// Spawn runs req as a local subprocess via run() and returns its ActionResult\n// packed into a SpawnResult.\nfunc (Spawner) Spawn(ctx context.Context, req *epb.SpawnRequest) (*epb.SpawnResult, error) {\n```",
+      "range": {
+        "startLine": 20,
+        "startChar": 0,
+        "endLine": 20,
+        "endChar": 92
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4d55c3e4_f2680276",
+        "filename": "siso/execute/localexec/spawner.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cf694c95_f8c550e4",
       "range": {
         "startLine": 20,
         "startChar": 0,
@@ -70,6 +118,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "0a20bd0f_725d173b",
+        "filename": "siso/execute/spawnhelper/proctree_subreaper_linux.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "433e0548_710a76f1",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 13,
+        "endChar": 55
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "368d2d28_99dc6f34",
@@ -83,6 +155,30 @@
       "writtenOn": "2026-07-06T04:12:37Z",
       "side": 1,
       "message": "The field is *epb.SpawnResult now, not an anypb.Any.\n\n```suggestion\n// spawnReply is one demultiplexed reply for a pending Run: either a SpawnResult\n// or an error (a SpawnError from the helper, or a transport failure).\n```",
+      "range": {
+        "startLine": 22,
+        "startChar": 0,
+        "endLine": 24,
+        "endChar": 22
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5e9fcd3f_b76991e4",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "368d2d28_99dc6f34",
       "range": {
         "startLine": 22,
         "startChar": 0,
@@ -116,6 +212,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f08cdc42_7f991944",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "5ff57aac_4cb681bf",
+      "range": {
+        "startLine": 185,
+        "startChar": 3,
+        "endLine": 185,
+        "endChar": 24
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9462f395_cbd2a7b3",
@@ -129,6 +249,30 @@
       "writtenOn": "2026-07-06T04:12:37Z",
       "side": 1,
       "message": "```suggestion\n// Close closes siso\u0027s end of the control socket, so the helper sees EOF and exits.\n```",
+      "range": {
+        "startLine": 198,
+        "startChar": 0,
+        "endLine": 198,
+        "endChar": 37
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1f2f6752_975deb39",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 198,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9462f395_cbd2a7b3",
       "range": {
         "startLine": 198,
         "startChar": 0,
@@ -162,6 +306,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ffcf4b1d_859962b8",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b69f45c0_b5a49db7",
+      "range": {
+        "startLine": 203,
+        "startChar": 0,
+        "endLine": 203,
+        "endChar": 26
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fccf8aec_cac954e9",
@@ -175,6 +343,30 @@
       "writtenOn": "2026-07-06T04:12:37Z",
       "side": 1,
       "message": "```suggestion\n// Wait blocks until the helper process exits and reaps it.\n```",
+      "range": {
+        "startLine": 208,
+        "startChar": 0,
+        "endLine": 208,
+        "endChar": 26
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "69dc8f79_d182d697",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 208,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fccf8aec_cac954e9",
       "range": {
         "startLine": 208,
         "startChar": 0,
@@ -208,6 +400,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d8aee834_0d311745",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "cd9d65d5_291bab99",
+      "range": {
+        "startLine": 23,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 69
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "6c266b60_07314055",
@@ -221,6 +437,30 @@
       "writtenOn": "2026-07-06T04:12:37Z",
       "side": 1,
       "message": "```suggestion\n// Server serves the spawn protocol on an inherited socketpair fd.\n```",
+      "range": {
+        "startLine": 28,
+        "startChar": 0,
+        "endLine": 28,
+        "endChar": 32
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "57430f22_b67f50a8",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6c266b60_07314055",
       "range": {
         "startLine": 28,
         "startChar": 0,
@@ -254,6 +494,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "edb2d8af_2d262e2b",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "73462b48_965f6fb6",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 44
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "34986480_d0ec1e08",
@@ -267,6 +531,30 @@
       "writtenOn": "2026-07-06T04:12:37Z",
       "side": 1,
       "message": "```suggestion\n// Serve reads spawn requests off the inherited socketpair fd and runs each one\n// through spawner, until the connection closes (siso exited) or ctx ends. On\n// exit it cancels and drains any in-flight actions. It returns nil for a clean\n// shutdown (EOF or ctx cancel) and an error otherwise.\nfunc (s *Server) Serve(ctx context.Context, spawner Spawner) error {\n```",
+      "range": {
+        "startLine": 48,
+        "startChar": 0,
+        "endLine": 48,
+        "endChar": 68
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "08685a32_3907fd1b",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:45:54Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "34986480_d0ec1e08",
       "range": {
         "startLine": 48,
         "startChar": 0,

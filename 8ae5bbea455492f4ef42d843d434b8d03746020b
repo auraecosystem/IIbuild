@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9c727eda_2b9a7e77",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 1074,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-06T02:21:50Z",
+      "side": 1,
+      "message": "nit: use %q for paths?",
+      "range": {
+        "startLine": 1074,
+        "startChar": 32,
+        "endLine": 1074,
+        "endChar": 34
+      },
+      "revId": "8ae5bbea455492f4ef42d843d434b8d03746020b",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

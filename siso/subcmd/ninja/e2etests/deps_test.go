@@ -382,3 +382,57 @@ func TestBuild_Deps_SandboxPhonyExpand(t *testing.T) {
 	}
 
 }
+
+func TestBuild_Sandbox_DirInput(t *testing.T) {
+	if runtime.GOOS != "linux" {
+		t.Skip("sandbox is only available on linux")
+	}
+	if !runInSubProcess(t) {
+		return
+	}
+	ctx := t.Context()
+	dir := tempDir(t)
+
+	runNinja := func(t *testing.T) (build.Stats, error) {
+		t.Helper()
+		opt, graph, cleanup := setupBuild(ctx, t, dir, hashfs.Option{
+			StateFile: ".siso_fs_state",
+		})
+		defer cleanup()
+		return ninjabuild.Run(ctx, graph, opt, nil, ninjabuild.RunNinjaOpts{})
+	}
+
+	setupFiles(t, dir, t.Name(), nil)
+	// create the input directory and a file inside it
+	err := os.MkdirAll(filepath.Join(dir, "input_dir"), 0755)
+	if err != nil {
+		t.Fatal(err)
+	}
+	err = os.WriteFile(filepath.Join(dir, "input_dir/file.txt"), []byte("data"), 0644)
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	stats, err := runNinja(t)
+	if err != nil {
+		t.Fatalf("ninja err: %v", err)
+	}
+	if stats.Done != stats.Total || stats.Total != 3 {
+		t.Errorf("done=%d total=%d; want done=total=3", stats.Done, stats.Total)
+	}
+	buf, err := os.ReadFile(filepath.Join(dir, "out/siso/nsjail.config"))
+	if err != nil {
+		t.Fatalf("read nsjail.config: %v", err)
+	}
+	config := &nsjailpb.NsJailConfig{}
+	err = prototext.Unmarshal(buf, config)
+	if err != nil {
+		t.Fatalf("unmarshal nsjail.config: %v\n%s", err, buf)
+	}
+	// Assert that input_dir/ is bind-mounted as a directory!
+	if !slices.ContainsFunc(config.Mount, func(mount *nsjailpb.MountPt) bool {
+		return mount.GetDst() == "/src/out/siso/input_dir" && mount.GetIsBind() && mount.GetIsDir()
+	}) {
+		t.Errorf("missing input_dir directory mount or wrong config\n%s", buf)
+	}
+}

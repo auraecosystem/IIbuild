@@ -4,11 +4,12 @@
 
 //go:build unix
 
-package localexec
+package spawnhelper
 
 import (
 	"context"
 	"errors"
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -16,68 +17,100 @@ import (
 	"os"
 	"sync"
 
-	"google.golang.org/protobuf/types/known/anypb"
-
-	"go.chromium.org/build/siso/execute"
 	epb "go.chromium.org/build/siso/execute/proto"
-	"go.chromium.org/build/siso/path"
 )
 
-// ServeSpawnHelper runs the helper side of the spawn protocol on the inherited
-// socketpair fd, returning when the connection closes (siso exited) or ctx ends.
-// logger receives the helper's diagnostics (its own log file, never siso's UI).
-func ServeSpawnHelper(ctx context.Context, connFd int, logger *log.Logger) error {
-	f := os.NewFile(uintptr(connFd), "spawn-helper-conn")
+// Spawner is an interface to spwan subprocess in spanwhelper server.
+type Spawner interface {
+	Spawn(context.Context, *epb.SpawnRequest) (*epb.SpawnResult, error)
+}
+
+// Server is spawnhelper server.
+type Server struct {
+	connFD  int
+	logFile string
+
+	conn    *spawnConn
+	logger  *log.Logger
+	spawner Spawner
+
+	mu       sync.Mutex
+	inflight map[uint64]context.CancelFunc
+	wg       sync.WaitGroup
+}
+
+// RegisterFlags registers flags for server.
+func (s *Server) RegisterFlags(fs *flag.FlagSet) {
+	fs.IntVar(&s.connFD, "conn_fd", 0, "inherited socketpair fd to serve the spawn protocol on")
+	fs.StringVar(&s.logFile, "log_file", "", "file for the helper's diagnostics (default: stderr)")
+}
+
+func (s *Server) Serve(ctx context.Context, spawner Spawner) error {
+	ctx, cancel := context.WithCancel(ctx)
+	defer cancel()
+
+	s.spawner = spawner
+
+	if s.connFD <= 0 {
+		return fmt.Errorf("-conn_fd is required")
+	}
+
+	f := os.NewFile(uintptr(s.connFD), "spawn-helper-conn")
 	conn, err := net.FileConn(f)
 	// FileConn dups the fd (close-on-exec) and owns the copy; drop ours so
 	// spawned children never inherit the control socket.
 	f.Close()
 	if err != nil {
-		return fmt.Errorf("spawn helper: fileconn(fd %d): %w", connFd, err)
+		return fmt.Errorf("spawn helper: fileconn(fd %d): %w", s.connFD, err)
 	}
-
 	uc, ok := conn.(*net.UnixConn)
 	if !ok {
 		conn.Close()
 		return fmt.Errorf("spawn helper: unexpected conn type %T", conn)
 	}
+	s.conn = newSpawnConn(uc)
 
-	return serve(ctx, newSpawnConn(uc), logger)
-}
+	// Diagnostics go to the helper's own log file (siso_spawn_helper), so they
+	// never clash with siso's stdout-based progress UI. Fall back to stderr when
+	// no log file was given (e.g. under `go test`).
+	logw := os.Stderr
+	if s.logFile != "" {
+		f, err := os.Create(s.logFile)
+		if err != nil {
+			return fmt.Errorf("spawn-helper: create log file %q: %w", s.logFile, err)
+		}
+		defer f.Close()
+		logw = f
+	}
+	s.logger = log.New(logw, "", log.LstdFlags|log.Lmsgprefix)
 
-func serve(ctx context.Context, conn *spawnConn, logger *log.Logger) error {
-	ctx, cancel := context.WithCancel(ctx)
-	defer cancel()
+	s.inflight = make(map[uint64]context.CancelFunc)
 
 	// Non-fatal: without a subreaper, orphans reparent to init, which reaps
 	// them on any normal (non-PID-1) host.
 	if err := becomeSubreaper(); err != nil {
-		logger.Printf("become child subreaper: %v", err)
+		s.logger.Printf("become child subreaper: %v", err)
 	}
 
 	// Unblock recv() if ctx is cancelled (e.g. SIGTERM).
 	go func() {
 		<-ctx.Done()
-		_ = conn.close()
+		_ = s.conn.close()
 	}()
 
-	var mu sync.Mutex
-	inflight := make(map[uint64]context.CancelFunc)
 	// wg tracks running actions so we drain them before returning (which ends the
 	// process); otherwise cancelled children are orphaned and keep modifying outputs.
-	var wg sync.WaitGroup
-
 	for {
-		msg, err := conn.recv()
+		msg, err := s.conn.recv()
 		if err != nil {
 			// EOF means siso (our parent) is gone, or ctx closed the conn:
 			// cancel everything in flight, wait for it to terminate, then exit.
-			mu.Lock()
-			for _, cancelFunc := range inflight {
+			s.mu.Lock()
+			for _, cancelFunc := range s.inflight {
 				cancelFunc()
 			}
-			mu.Unlock()
-			wg.Wait()
+			s.mu.Unlock()
+			s.wg.Wait()
 			if ctx.Err() != nil || errors.Is(err, io.EOF) || errors.Is(err, net.ErrClosed) {
 				return nil
 			}
@@ -85,13 +118,13 @@ func serve(ctx context.Context, conn *spawnConn, logger *log.Logger) error {
 		}
 		switch msg.Payload.(type) {
 		case *epb.SpawnMessage_Start:
-			handleStart(ctx, conn, logger, msg.Id, msg.GetStart(), &mu, inflight, &wg)
+			s.handleStart(ctx, msg.Id, msg.GetStart())
 		case *epb.SpawnMessage_Cancel:
-			mu.Lock()
-			if cancelFunc := inflight[msg.Id]; cancelFunc != nil {
+			s.mu.Lock()
+			if cancelFunc := s.inflight[msg.Id]; cancelFunc != nil {
 				cancelFunc()
 			}
-			mu.Unlock()
+			s.mu.Unlock()
 		}
 	}
 }
@@ -108,27 +141,25 @@ func errorMsg(id uint64, message string) *epb.SpawnMessage {
 	}
 }
 
-func resultMsg(id uint64, actionResult *anypb.Any) *epb.SpawnMessage {
+func resultMsg(id uint64, result *epb.SpawnResult) *epb.SpawnMessage {
 	return &epb.SpawnMessage{
 		Id: id,
 		Payload: &epb.SpawnMessage_Result{
-			Result: &epb.SpawnResult{
-				ActionResult: actionResult,
-			},
+			Result: result,
 		},
 	}
 }
 
 // handleStart spawns one action in its own goroutine, reusing run() so the
 // helper shares all spawn/wait/cancel/rusage/oom behavior with the direct path.
-func handleStart(ctx context.Context, conn *spawnConn, logger *log.Logger, id uint64, req *epb.SpawnRequest, mu *sync.Mutex, inflight map[uint64]context.CancelFunc, wg *sync.WaitGroup) {
+func (s *Server) handleStart(ctx context.Context, id uint64, req *epb.SpawnRequest) {
 	// reply sends one helper->client message. A send failure means siso (our
 	// parent) is gone: record it and close the conn so serve()'s recv() unblocks
 	// and drains. The log goes to the helper's own file, never siso's progress UI.
 	reply := func(msg *epb.SpawnMessage) {
-		if err := conn.send(msg); err != nil {
-			logger.Printf("send id=%d: %v", id, err)
-			_ = conn.close()
+		if err := s.conn.send(msg); err != nil {
+			s.logger.Printf("send id=%d: %v", id, err)
+			_ = s.conn.close()
 		}
 	}
 	if len(req.GetArgs()) == 0 {
@@ -136,45 +167,26 @@ func handleStart(ctx context.Context, conn *spawnConn, logger *log.Logger, id ui
 		return
 	}
 
-	var oomScoreAdj *int
-	if req.OomScoreAdj != nil {
-		oomScoreAdj = new(int(req.GetOomScoreAdj()))
-	}
-
-	cctx, cancel := context.WithCancel(ctx)
-	mu.Lock()
-	inflight[id] = cancel
-	mu.Unlock()
+	ctx, cancel := context.WithCancel(ctx)
+	s.mu.Lock()
+	s.inflight[id] = cancel
+	s.mu.Unlock()
 
 	// wg.Go counts this action (Add(1)) synchronously before launching, so
 	// serve's drain (wg.Wait on exit) can't race ahead of a just-spawned action.
-	wg.Go(func() {
+	s.wg.Go(func() {
 		defer func() {
-			mu.Lock()
-			delete(inflight, id)
-			mu.Unlock()
+			s.mu.Lock()
+			delete(s.inflight, id)
+			s.mu.Unlock()
 			cancel()
 		}()
 
-		cmd := &execute.Cmd{
-			ID:            req.GetId(),
-			Args:          req.GetArgs(),
-			Env:           req.GetEnv(),
-			WorkspaceRoot: req.GetWorkspaceRoot(),
-			WorkDir:       path.New(req.GetWorkDir()),
-			OOMScoreAdj:   oomScoreAdj,
-		}
-
-		res, runErr := run(cctx, cmd)
-		if runErr != nil {
-			reply(errorMsg(id, runErr.Error()))
-			return
-		}
-		anyRes, err := anypb.New(res)
+		res, err := s.spawner.Spawn(ctx, req)
 		if err != nil {
-			reply(errorMsg(id, "pack result: "+err.Error()))
+			reply(errorMsg(id, err.Error()))
 			return
 		}
-		reply(resultMsg(id, anyRes))
+		reply(resultMsg(id, res))
 	})
 }

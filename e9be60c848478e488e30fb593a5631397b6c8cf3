@@ -1,0 +1,280 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0f423404_e04afb62",
+        "filename": "siso/execute/localexec/spawner.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "```suggestion\n// Spawner is the localexec implementation of spawnhelper.Spawner. The spawn\n// helper calls it for each action, so the helper shares all of localexec\u0027s\n// spawn, wait, cancel, rusage, and OOM handling.\ntype Spawner struct{}\n```",
+      "range": {
+        "startLine": 18,
+        "startChar": 0,
+        "endLine": 18,
+        "endChar": 21
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf694c95_f8c550e4",
+        "filename": "siso/execute/localexec/spawner.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "```suggestion\n// Spawn runs req as a local subprocess via run() and returns its ActionResult\n// packed into a SpawnResult.\nfunc (Spawner) Spawn(ctx context.Context, req *epb.SpawnRequest) (*epb.SpawnResult, error) {\n```",
+      "range": {
+        "startLine": 20,
+        "startChar": 0,
+        "endLine": 20,
+        "endChar": 92
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "433e0548_710a76f1",
+        "filename": "siso/execute/spawnhelper/proctree_subreaper_linux.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "Drop the pointer to proctree_unix.go (it lives in the localexec package now) and state the mechanism locally.\n\n```suggestion\n// becomeSubreaper marks the helper as a child subreaper (Linux\n// PR_SET_CHILD_SUBREAPER), so an action descendant orphaned mid-run reparents\n// to the helper instead of to init. The helper can then reap it with\n// wait4(-pgid) when it drains a process group. Idempotent; call once.\n```",
+      "range": {
+        "startLine": 11,
+        "startChar": 0,
+        "endLine": 13,
+        "endChar": 55
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "368d2d28_99dc6f34",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 24,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "The field is *epb.SpawnResult now, not an anypb.Any.\n\n```suggestion\n// spawnReply is one demultiplexed reply for a pending Run: either a SpawnResult\n// or an error (a SpawnError from the helper, or a transport failure).\n```",
+      "range": {
+        "startLine": 22,
+        "startChar": 0,
+        "endLine": 24,
+        "endChar": 22
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5ff57aac_4cb681bf",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 185,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "I think we can remove the check for `if ctx.Err() !\u003d nil`, because when `ctx.Done` is closed, it is guaranteed that `Err()` returns a non-nil error:\n\n`// If Done is closed, Err returns a non-nil error explaining why`\nhttps://cs.opensource.google/go/go/+/refs/tags/go1.26.4:src/context/context.go;l\u003d111;drc\u003d1a53ce9734c0b2a3e2a9814e75949ea77a978143",
+      "range": {
+        "startLine": 185,
+        "startChar": 3,
+        "endLine": 185,
+        "endChar": 24
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9462f395_cbd2a7b3",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 198,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "```suggestion\n// Close closes siso\u0027s end of the control socket, so the helper sees EOF and exits.\n```",
+      "range": {
+        "startLine": 198,
+        "startChar": 0,
+        "endLine": 198,
+        "endChar": 37
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b69f45c0_b5a49db7",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 203,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "```suggestion\n// Kill sends SIGKILL to the helper process.\n```",
+      "range": {
+        "startLine": 203,
+        "startChar": 0,
+        "endLine": 203,
+        "endChar": 26
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fccf8aec_cac954e9",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 208,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "```suggestion\n// Wait blocks until the helper process exits and reaps it.\n```",
+      "range": {
+        "startLine": 208,
+        "startChar": 0,
+        "endLine": 208,
+        "endChar": 26
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cd9d65d5_291bab99",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "```suggestion\n// Spawner runs one action as a subprocess for the spawn helper server.\n```",
+      "range": {
+        "startLine": 23,
+        "startChar": 0,
+        "endLine": 23,
+        "endChar": 69
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6c266b60_07314055",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 28,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "```suggestion\n// Server serves the spawn protocol on an inherited socketpair fd.\n```",
+      "range": {
+        "startLine": 28,
+        "startChar": 0,
+        "endLine": 28,
+        "endChar": 32
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "73462b48_965f6fb6",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "```suggestion\n// RegisterFlags registers the server\u0027s command-line flags.\n```",
+      "range": {
+        "startLine": 42,
+        "startChar": 0,
+        "endLine": 42,
+        "endChar": 44
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "34986480_d0ec1e08",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T04:12:37Z",
+      "side": 1,
+      "message": "```suggestion\n// Serve reads spawn requests off the inherited socketpair fd and runs each one\n// through spawner, until the connection closes (siso exited) or ctx ends. On\n// exit it cancels and drains any in-flight actions. It returns nil for a clean\n// shutdown (EOF or ctx cancel) and an error otherwise.\nfunc (s *Server) Serve(ctx context.Context, spawner Spawner) error {\n```",
+      "range": {
+        "startLine": 48,
+        "startChar": 0,
+        "endLine": 48,
+        "endChar": 68
+      },
+      "revId": "e9be60c848478e488e30fb593a5631397b6c8cf3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

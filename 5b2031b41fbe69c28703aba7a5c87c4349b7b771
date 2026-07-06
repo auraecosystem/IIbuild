@@ -1,0 +1,165 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3de9e9b2_f719ea84",
+        "filename": "siso/execute/localexec/spawner.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T05:39:16Z",
+      "side": 1,
+      "message": "Spanner?\n\n```suggestion\n// Spawner is the localexec implementation of spawnhelper.Spawner.\n```",
+      "range": {
+        "startLine": 18,
+        "startChar": 58,
+        "endLine": 18,
+        "endChar": 65
+      },
+      "revId": "5b2031b41fbe69c28703aba7a5c87c4349b7b771",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "496870eb_17703e2a",
+        "filename": "siso/execute/localexec/spawner.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T05:39:16Z",
+      "side": 1,
+      "message": "```suggestion\n// The spawn helper calls it for each action, so the helper shares all of\n```",
+      "range": {
+        "startLine": 19,
+        "startChar": 3,
+        "endLine": 19,
+        "endChar": 19
+      },
+      "revId": "5b2031b41fbe69c28703aba7a5c87c4349b7b771",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5e982572_4f81c80c",
+        "filename": "siso/execute/localexec/spawner.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T05:39:16Z",
+      "side": 1,
+      "message": "```suggestion\n// localexec\u0027s spawn, wait, cancel, rusage, and OOM handling.\n```",
+      "range": {
+        "startLine": 20,
+        "startChar": 0,
+        "endLine": 20,
+        "endChar": 60
+      },
+      "revId": "5b2031b41fbe69c28703aba7a5c87c4349b7b771",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "49101548_0183ecf0",
+        "filename": "siso/execute/spawnhelper/proctree_subreaper_linux.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T05:39:16Z",
+      "side": 1,
+      "message": "```suggestion\n// PR_SET_CHILD_SUBREAPER), so descendants orphaned mid-run reparent to the helper instead\n// of to init. The helper can then reap it with\n```",
+      "range": {
+        "startLine": 12,
+        "startChar": 0,
+        "endLine": 13,
+        "endChar": 48
+      },
+      "revId": "5b2031b41fbe69c28703aba7a5c87c4349b7b771",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ce9217d0_d823212e",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 23,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T05:39:16Z",
+      "side": 1,
+      "message": "```suggestion\n// a SpawnResult or an error (a SpawnError from the helper, or a transport\n```",
+      "range": {
+        "startLine": 23,
+        "startChar": 43,
+        "endLine": 23,
+        "endChar": 46
+      },
+      "revId": "5b2031b41fbe69c28703aba7a5c87c4349b7b771",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4a449df0_34398c9e",
+        "filename": "siso/execute/spawnhelper/spawn_client.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 195,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T05:39:16Z",
+      "side": 1,
+      "message": "Either \"Siso\u0027s\" or \"the client\".\n\n```suggestion\n// Close closes the client end of the control socket, so the helper sees EOF and exits.\n```",
+      "range": {
+        "startLine": 195,
+        "startChar": 16,
+        "endLine": 195,
+        "endChar": 22
+      },
+      "revId": "5b2031b41fbe69c28703aba7a5c87c4349b7b771",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "28b092e2_c3b5186c",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T05:39:16Z",
+      "side": 1,
+      "message": "```suggestion\n// runs each one through spawner, until the connection closes (siso exited)\n```",
+      "range": {
+        "startLine": 49,
+        "startChar": 0,
+        "endLine": 49,
+        "endChar": 75
+      },
+      "revId": "5b2031b41fbe69c28703aba7a5c87c4349b7b771",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

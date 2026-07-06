@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2bcb6f83_d54462d9",
+        "filename": "siso/execute/localexec/spawn_test.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 174,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-06T05:41:33Z",
+      "side": 0,
+      "message": "Why are we removing this test?",
+      "range": {
+        "startLine": 174,
+        "startChar": 5,
+        "endLine": 174,
+        "endChar": 31
+      },
+      "revId": "8bdd828a08e5eff752dc8a4b31477ffb43f464f6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

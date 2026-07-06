@@ -16,6 +16,24 @@
       "message": "why this was removed?",
       "revId": "f64af4578de07031638d4af37705b8902ad6b7e3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "eb557570_3130397d",
+        "filename": "siso/subcmd/ninja/e2etests/deps_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 332,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-06T04:03:25Z",
+      "side": 0,
+      "message": "ah, fixed in Patchset 7.",
+      "parentUuid": "d02a7f30_1f3806ab",
+      "revId": "f64af4578de07031638d4af37705b8902ad6b7e3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

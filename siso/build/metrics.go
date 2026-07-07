@@ -299,7 +299,11 @@ func (m *StepMetric) init(ctx context.Context, b *Builder, step *Step, stepStart
 
 func (m *StepMetric) done(ctx context.Context, step *Step, buildStart time.Time) {
 	m.WeightedDuration = IntervalMetric(step.getWeightedDuration())
-	m.Inputs = len(step.cmd.Inputs)
+	totalInputs := len(step.cmd.Inputs)
+	for _, treeInput := range step.cmd.TreeInputs {
+		totalInputs += treeInput.NumEntries
+	}
+	m.Inputs = totalInputs
 
 	m.CmdHash = base64.StdEncoding.EncodeToString(step.cmd.CmdHash)
 	m.Digest = step.cmd.ActionDigest().String()

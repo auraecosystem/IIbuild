@@ -22,6 +22,30 @@
       },
       "revId": "d461c46d57fed651f54c9d96afe0cb4bb7275ed8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "614176af_53d6611b",
+        "filename": "siso/ui/ui.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-07T08:21:27Z",
+      "side": 1,
+      "message": "I think warning/error msgs are not elided in the middle?",
+      "parentUuid": "10401c60_849e5c54",
+      "range": {
+        "startLine": 101,
+        "startChar": 0,
+        "endLine": 102,
+        "endChar": 18
+      },
+      "revId": "d461c46d57fed651f54c9d96afe0cb4bb7275ed8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

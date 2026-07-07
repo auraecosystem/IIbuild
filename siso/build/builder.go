@@ -145,6 +145,9 @@ type Options struct {
 
 	// LastFailureTargets is a list of targets that failed in the previous build.
 	LastFailureTargets []string
+
+	// TargetLabel is the name of the target being built (passed via --target_label flag)
+	TargetLabel string
 }
 
 // Builder is a builder.
@@ -161,6 +164,9 @@ type Builder struct {
 	// path system used in the build.
 	path   *Path
 	hashFS *hashfs.HashFS
+
+	// target mask label (SISO_CURRENT_LABEL) assigned for this execution.
+	currentLabel string
 
 	// arg table to intern command line args of steps.
 	argTab symtab
@@ -362,6 +368,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 
 		path:         opts.Path,
 		hashFS:       opts.HashFS,
+		currentLabel: opts.TargetLabel,
 		start:        start,
 		graph:        graph,
 		stepSema:     semaphore.New("step", opts.Limits.Step),
@@ -588,6 +595,11 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 		}
 		return err
 	}
+	// Apply target labeling using bitwise masks for all inputs and outputs
+	// associated with the targeted plan, so the targeted GC sweeping logic
+	// can identify shared and exclusive files correctly.
+	sched.UpdateTargetMasks(ctx, b.hashFS, b.path.WorkspaceRoot, b.currentLabel)
+
 	b.plan = sched.plan
 	b.stats = newStats(sched.total)
 	b.statusReporter.PlanHasTotalSteps(sched.total)

@@ -47,6 +47,54 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9833158d_3580ed7e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-07T08:36:34Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "d59e2d5c_5731a31b",
+      "range": {
+        "startLine": 11,
+        "startChar": 42,
+        "endLine": 11,
+        "endChar": 51
+      },
+      "revId": "5163125a2e6f8e498b2bb68b1a88f100a293b648",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d769725a_0dd94987",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 11,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-07T08:36:34Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1192d88a_b5e40ff2",
+      "range": {
+        "startLine": 11,
+        "startChar": 30,
+        "endLine": 11,
+        "endChar": 32
+      },
+      "revId": "5163125a2e6f8e498b2bb68b1a88f100a293b648",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "260d48b2_f73a2df4",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-07-07T08:31:45Z",
       "side": 1,
       "message": "this seems a little bit cryptic, please add more context to explain should it be plumbed to use clog or not, what are the pros and cons and why it\u0027s not done now?",
+      "range": {
+        "startLine": 92,
+        "startChar": 1,
+        "endLine": 92,
+        "endChar": 24
+      },
+      "revId": "5163125a2e6f8e498b2bb68b1a88f100a293b648",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9f83ff39_531df481",
+        "filename": "siso/execute/spawnhelper/spawn_server.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-07T08:36:34Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "260d48b2_f73a2df4",
       "range": {
         "startLine": 92,
         "startChar": 1,

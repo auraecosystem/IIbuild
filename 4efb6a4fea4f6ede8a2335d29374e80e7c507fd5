@@ -16,6 +16,24 @@
       "message": "it may contains empty dir in inputs or ents in tree, which might be slightly differs from input files of remote execution?",
       "revId": "4efb6a4fea4f6ede8a2335d29374e80e7c507fd5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c4c5c7a4_f34049ff",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-07-07T04:38:24Z",
+      "side": 1,
+      "message": "Good point. I also observed a difference from the remote input counts with \"siso recall\".",
+      "parentUuid": "5734ba9b_492c93d5",
+      "revId": "4efb6a4fea4f6ede8a2335d29374e80e7c507fd5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

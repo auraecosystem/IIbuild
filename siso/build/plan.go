@@ -1189,3 +1189,20 @@ func (e *ensureActionOutputDirs) wait() error {
 	close(e.req)
 	return <-e.done
 }
+
+func (s *scheduler) UpdateTargetMasks(ctx context.Context, hfs *hashfs.HashFS, root string, label string) {
+	if label == "" {
+		_ = os.WriteFile("/tmp/siso_debug_update.txt", []byte("label is empty\n"), 0644)
+		return
+	}
+	count := 0
+	for _, info := range s.plan.targets {
+		if info.scan == scanStateDone || info.scan == scanStateIgnored {
+			count++
+			if info.edge != nil {
+				hfs.UpdateTargetMask(ctx, root, label, info.edge.StepDef.Outputs(ctx))
+			}
+		}
+	}
+	_ = os.WriteFile("/tmp/siso_debug_update.txt", []byte(fmt.Sprintf("label=%s targets=%d\n", label, count)), 0644)
+}

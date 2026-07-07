@@ -275,13 +275,13 @@ func (p *progress) buildSummary(b *Builder) string {
 		// Use floor to avoid rounding up to 100% when there are cache misses.
 		cacheHitRatio = fmt.Sprintf("cache:%5.02f%% ", math.Floor(float64(stat.CacheHit)/float64(stat.CacheHit+stat.Remote)*10000)/100.0)
 	}
-	var fallback string
-	if stat.LocalFallback > 0 {
-		fallback = "fallback:" + ui.SGR(ui.BackgroundRed, fmt.Sprintf("%d", stat.LocalFallback)) + " "
-	}
 	var cacheWrite string
 	if stat.CacheWrite > 0 {
 		cacheWrite = fmt.Sprintf("cache-write:%d(err:%d) ", stat.CacheWrite, stat.CacheWriteErr)
+	}
+	var fallback string
+	if stat.LocalFallback > 0 {
+		fallback = "fallback:" + ui.SGR(ui.BackgroundRed, fmt.Sprintf("%d", stat.LocalFallback)) + " "
 	}
 	var retry string
 	if stat.RemoteRetry > 0 {

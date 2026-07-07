@@ -98,7 +98,14 @@ func writeLinesMaxWidth(buf *bytes.Buffer, msgs []string, width int) {
 		if width > 4 && vlen+3 > width-1 && ((width-4)/2) < vlen &&
 			((i < len(msgs)-1 && !strings.Contains(msg[:len(msg)-1], "\n")) ||
 				(i == len(msgs)-1 && !strings.Contains(msg, "\n"))) {
-			msg = elideMiddle(msg, width)
+			if msg[0] == '[' {
+				// status line
+				msg = elideStatus(msg)
+				vlen = visibleLen(msg)
+			}
+			if ((width - 4) / 2) < vlen {
+				msg = elideMiddle(msg, width)
+			}
 		}
 		if i > 0 {
 			fmt.Fprintln(buf)
@@ -106,6 +113,44 @@ func writeLinesMaxWidth(buf *bytes.Buffer, msgs []string, width int) {
 		msg = strings.TrimSuffix(msg, "\n")
 		fmt.Fprint(buf, msg)
 	}
+}
+
+func elideStatus(msg string) string {
+	sepSeen := false
+	fieldName := false
+	var sb strings.Builder
+	for i := range len(msg) {
+		ch := msg[i]
+		if fieldName {
+			switch ch {
+			case ':':
+				fieldName = false
+				sb.WriteByte(ch)
+				continue
+			case '-':
+				sepSeen = true
+				fieldName = false
+				continue
+			}
+			continue
+		}
+		if sepSeen {
+			if ch == ' ' {
+				continue
+			}
+			sepSeen = false
+			sb.WriteByte(ch)
+			if ch >= 'a' && ch <= 'z' {
+				fieldName = true
+			}
+			continue
+		}
+		if ch == ' ' {
+			sepSeen = true
+		}
+		sb.WriteByte(ch)
+	}
+	return sb.String()
 }
 
 func elideMiddle(msg string, width int) string {

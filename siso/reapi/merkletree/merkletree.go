@@ -308,6 +308,9 @@ type TreeEntry struct {
 	// to CAS and no need to check missing blobs / upload blobs
 	// of the subtree.
 	Store *blob.Store
+
+	// NumEntries is the number of entries in the subtree.
+	NumEntries int
 }
 
 // SetTree sets a subtree entry.

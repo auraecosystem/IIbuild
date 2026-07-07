@@ -11,6 +11,8 @@ import (
 	"time"
 
 	"go.chromium.org/build/siso/execute"
+	sisopath "go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/reapi/merkletree"
 )
 
 func TestStepMetricsDone_NoExecutionMetadata(t *testing.T) {
@@ -43,5 +45,29 @@ func TestStepMetricsJSON_Spans(t *testing.T) {
 	want := `"spans":[{"name":"step:cxx","start_ns":100,"duration_ns":500}]`
 	if !strings.Contains(got, want) {
 		t.Errorf("json.Marshal(m) = %s; want to contain %s", got, want)
+	}
+}
+
+func TestStepMetricsDone_WithPrecomputedTrees(t *testing.T) {
+	ctx := t.Context()
+
+	step := &Step{
+		state: &stepState{},
+		cmd: &execute.Cmd{
+			Inputs: []sisopath.Path{"src/main.cc"},
+			TreeInputs: []merkletree.TreeEntry{
+				{
+					Name:       "my/precomputed/tree",
+					NumEntries: 42,
+				},
+			},
+		},
+	}
+	var m StepMetric
+	m.done(ctx, step, time.Now())
+
+	// Expect 1 (static input) + 42 (precomputed tree files) = 43
+	if m.Inputs != 43 {
+		t.Errorf("m.Inputs = %d; want 43", m.Inputs)
 	}
 }

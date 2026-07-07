@@ -115,14 +115,16 @@ func (b *Builder) treeInput(ctx context.Context, dir, labelSuffix string, fixFn 
 		return merkletree.TreeEntry{}, err
 	}
 	return merkletree.TreeEntry{
-		Name:   path.Path(dir),
-		Digest: st.d,
+		Name:       path.Path(dir),
+		Digest:     st.d,
+		NumEntries: st.numEntries,
 	}, nil
 }
 
 type subtree struct {
-	once sync.Once
-	d    digest.Digest
+	once       sync.Once
+	d          digest.Digest
+	numEntries int
 
 	mu  sync.Mutex
 	err error
@@ -173,6 +175,7 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 			st.err = err
 			return
 		}
+		st.numEntries = len(ents)
 		// now subtree's digest is ready to use, but
 		// file's digests in subtree may not exist in CAS,
 		// check subtree's root digest exist in CAS first.

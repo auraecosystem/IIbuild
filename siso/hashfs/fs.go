@@ -144,6 +144,12 @@ type HashFS struct {
 	// dirInputCached gates invalidation so builds with no directory inputs pay
 	// only an atomic load.
 	dirInputCached atomic.Bool
+
+	// ledgerMu protects the target tracking ledger (labelDictionary and fileLabels)
+	// from concurrent read/writes during VFS evictions and state flushes.
+	ledgerMu        sync.RWMutex
+	labelDictionary map[uint32]*pb.TargetMetadata
+	fileLabels      map[string]uint64
 }
 
 // New creates a HashFS.
@@ -171,6 +177,8 @@ func New(ctx context.Context, opt Option) (*HashFS, error) {
 			quit:      make(chan struct{}),
 			done:      make(chan struct{}),
 		},
+		labelDictionary: make(map[uint32]*pb.TargetMetadata),
+		fileLabels:      make(map[string]uint64),
 	}
 	if opt.StateFile != "" {
 		start := time.Now()
@@ -1045,6 +1053,9 @@ func (hfs *HashFS) Remove(ctx context.Context, root, fname string) error {
 	}
 	hfs.clean.Store(false)
 	fname = makeFullpath(root, fname)
+	hfs.ledgerMu.Lock()
+	delete(hfs.fileLabels, fname)
+	hfs.ledgerMu.Unlock()
 	lready := make(chan bool, 1)
 	lready <- true
 	e := &entry{
@@ -1065,6 +1076,13 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root, name string) error {
 	}
 	hfs.clean.Store(false)
 	name = makeFullpath(root, name)
+	hfs.ledgerMu.Lock()
+	for k := range hfs.fileLabels {
+		if k == name || strings.HasPrefix(k, name+"/") {
+			delete(hfs.fileLabels, k)
+		}
+	}
+	hfs.ledgerMu.Unlock()
 	err := os.RemoveAll(name)
 	if err == nil {
 		err = fs.ErrNotExist
@@ -1131,6 +1149,9 @@ func (hfs *HashFS) ClearStaleFileForDirOutput(ctx context.Context, root, name st
 func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []string) {
 	for _, fname := range inputs {
 		fullname := makeFullpath(root, fname)
+		hfs.ledgerMu.Lock()
+		delete(hfs.fileLabels, fullname)
+		hfs.ledgerMu.Unlock()
 		hfs.directory.delete(ctx, fullname)
 		hfs.invalidateDirInputCache(fullname)
 	}
@@ -1142,6 +1163,13 @@ func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []string) {
 func (hfs *HashFS) ForgetOutputs(ctx context.Context, root string, outputs []string) {
 	for _, fname := range outputs {
 		fullname := makeFullpath(root, fname)
+		hfs.ledgerMu.Lock()
+		for k := range hfs.fileLabels {
+			if k == fullname || strings.HasPrefix(k, fullname+"/") {
+				delete(hfs.fileLabels, k)
+			}
+		}
+		hfs.ledgerMu.Unlock()
 		hfs.directory.deleteForce(ctx, fullname)
 	}
 }

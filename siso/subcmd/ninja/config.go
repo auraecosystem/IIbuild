@@ -99,6 +99,8 @@ type NinjaFlags struct {
 	failuresAllowed int
 	actionSalt      string
 
+	targetLabel string
+
 	ninjaJobs      int
 	ninjaLoadLimit int
 
@@ -205,6 +207,7 @@ func (c *Command) SetFlags(flagSet *flag.FlagSet) {
 	flagSet.BoolVar(&c.strictRemote, "strict_remote", false, "don't use local for remote step. i.e. no fastlocal, no local fallback")
 	flagSet.IntVar(&c.failuresAllowed, "k", 1, "keep going until N jobs fail (0 means inifinity)")
 	flagSet.StringVar(&c.actionSalt, "action_salt", "", "action salt")
+	flagSet.StringVar(&c.targetLabel, "target_label", "", "target label to stamp on hashfs objects")
 
 	flagSet.IntVar(&c.ninjaJobs, "j", -1, "not supported. use -remote_jobs and -local_jobs instead")
 	flagSet.IntVar(&c.ninjaLoadLimit, "l", -1, "not supported.")
@@ -443,6 +446,26 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 	if err != nil {
 		clog.Warningf(ctx, "no cache enabled: %v", err)
 	}
+	targetLabel := c.targetLabel
+	if targetLabel == "" {
+		var tp, tr, tbv string
+		// 1. Try to read from environment variables directly (useful for local Chromium builds)
+		tp = os.Getenv("TARGET_PRODUCT")
+		tr = os.Getenv("TARGET_RELEASE")
+		tbv = os.Getenv("TARGET_BUILD_VARIANT")
+
+		// Format the target label
+		if tp != "" {
+			targetLabel = tp
+			if tr != "" {
+				targetLabel += "-" + tr
+			}
+			if tbv != "" {
+				targetLabel += "-" + tbv
+			}
+		}
+	}
+
 	return build.Options{
 		JobID:                 c.jobID,
 		ID:                    c.buildID,
@@ -475,6 +498,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		DryRun:                c.dryRun,
 		StrictRemote:          c.strictRemote,
 		FailuresAllowed:       c.failuresAllowed,
+		TargetLabel:           targetLabel,
 		KeepRSP:               c.debugMode.Keeprsp,
 		KeepDepfile:           c.debugMode.Keepdepfile,
 		Limits:                limits,

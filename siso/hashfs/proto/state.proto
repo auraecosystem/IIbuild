@@ -58,4 +58,12 @@ message State {
 
   // files that are used as inputs, but digest is still unknown.
   repeated string missing_digests = 5;
+
+  map<uint32, TargetMetadata> label_dictionary = 6;
+  map<string, uint64> file_labels = 7;
+}
+
+message TargetMetadata {
+  string label = 1;
+  int64 last_build_timestamp = 2; // unix nano sec.
 }

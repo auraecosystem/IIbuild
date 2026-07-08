@@ -148,6 +148,12 @@ type HashFS struct {
 	// dirInputCached gates invalidation so builds with no directory inputs pay
 	// only an atomic load.
 	dirInputCached atomic.Bool
+
+	// ledgerMu protects the target tracking ledger (labelDictionary and fileLabels)
+	// from concurrent read/writes during VFS evictions and state flushes.
+	ledgerMu        sync.RWMutex
+	labelDictionary map[uint32]*pb.TargetMetadata
+	fileLabels      map[string]uint64
 }
 
 // New creates a HashFS.
@@ -180,6 +186,8 @@ func New(ctx context.Context, opt Option) (*HashFS, error) {
 			quit:      make(chan struct{}),
 			done:      make(chan struct{}),
 		},
+		labelDictionary: make(map[uint32]*pb.TargetMetadata),
+		fileLabels:      make(map[string]uint64),
 	}
 	if opt.StateFile != "" {
 		start := time.Now()
@@ -1067,6 +1075,9 @@ func (hfs *HashFS) Remove(ctx context.Context, root string, fname path.Path) err
 	}
 	hfs.clean.Store(false)
 	fname = makeFullpath(root, fname)
+	hfs.ledgerMu.Lock()
+	delete(hfs.fileLabels, string(fname))
+	hfs.ledgerMu.Unlock()
 	lready := make(chan bool, 1)
 	lready <- true
 	e := &entry{
@@ -1087,6 +1098,13 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root string, name path.Path) e
 	}
 	hfs.clean.Store(false)
 	name = makeFullpath(root, name)
+	hfs.ledgerMu.Lock()
+	for k := range hfs.fileLabels {
+		if k == string(name) || strings.HasPrefix(k, string(name)+"/") {
+			delete(hfs.fileLabels, k)
+		}
+	}
+	hfs.ledgerMu.Unlock()
 	// Route through OSFS.RemoveAll for its metrics and slow-operation logging.
 	removeErr := hfs.OS.RemoveAll(ctx, string(name))
 	// The in-memory entry records the post-state: the path no longer exists.
@@ -1153,6 +1171,9 @@ func (hfs *HashFS) ClearStaleFileForDirOutput(ctx context.Context, root, name st
 func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []path.Path) {
 	for _, fname := range inputs {
 		fullname := makeFullpath(root, fname)
+		hfs.ledgerMu.Lock()
+		delete(hfs.fileLabels, string(fullname))
+		hfs.ledgerMu.Unlock()
 		hfs.directory.delete(ctx, fullname)
 		hfs.invalidateDirInputCache(string(fullname))
 	}
@@ -1164,6 +1185,13 @@ func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []path.Path) 
 func (hfs *HashFS) ForgetOutputs(ctx context.Context, root string, outputs []path.Path) {
 	for _, fname := range outputs {
 		fullname := makeFullpath(root, fname)
+		hfs.ledgerMu.Lock()
+		for k := range hfs.fileLabels {
+			if k == string(fullname) || strings.HasPrefix(k, string(fullname)+"/") {
+				delete(hfs.fileLabels, k)
+			}
+		}
+		hfs.ledgerMu.Unlock()
 		hfs.directory.deleteForce(ctx, fullname)
 	}
 }

@@ -932,6 +932,32 @@ func (hfs *HashFS) SetState(ctx context.Context, state *pb.State) error {
 
 	hfs.setStateCh = make(chan error, 1)
 
+	hfs.ledgerMu.Lock()
+	if state.LabelDictionary != nil {
+		hfs.labelDictionary = state.LabelDictionary
+	} else {
+		hfs.labelDictionary = make(map[uint32]*pb.TargetMetadata)
+	}
+	hfs.fileLabels = make(map[string]uint64)
+	if state.FileLabels != nil {
+		// Load validation: Ensure we don't hold onto labels for files that were
+		// deleted outside of Siso (e.g. by `rm`) between builds.
+		activeFiles := make(map[string]bool)
+		for _, e := range state.Entries {
+			name := e.Name
+			if runtime.GOOS != "windows" {
+				name = strings.TrimPrefix(name, "/")
+			}
+			activeFiles[name] = true
+		}
+		for name, mask := range state.FileLabels {
+			if activeFiles[name] {
+				hfs.fileLabels[name] = mask
+			}
+		}
+	}
+	hfs.ledgerMu.Unlock()
+
 	clean := initial.clean()
 	hfs.clean.Store(clean)
 	// store in background.
@@ -1386,6 +1412,35 @@ func (hfs *HashFS) State(ctx context.Context) *pb.State {
 		}
 		return true
 	})
+
+	hfs.ledgerMu.RLock()
+	if len(hfs.labelDictionary) > 0 {
+		state.LabelDictionary = make(map[uint32]*pb.TargetMetadata)
+		for k, v := range hfs.labelDictionary {
+			state.LabelDictionary[k] = v
+		}
+	}
+	if len(hfs.fileLabels) > 0 {
+		state.FileLabels = make(map[string]uint64)
+
+		// Save validation: Double-check that we only serialize labels for files
+		// that are explicitly active in the final exported state tree.
+		activeFiles := make(map[string]bool)
+		for _, e := range state.Entries {
+			name := e.Name
+			if runtime.GOOS != "windows" {
+				name = strings.TrimPrefix(name, "/")
+			}
+			activeFiles[name] = true
+		}
+		for name, mask := range hfs.fileLabels {
+			if activeFiles[name] {
+				state.FileLabels[name] = mask
+			}
+		}
+	}
+	hfs.ledgerMu.RUnlock()
+
 	clog.Infof(ctx, "state %d entries token:%q buildTargets:%v: missingOutputs:%d missingDigests:%d %s", len(state.Entries), state.LastChecked, state.BuildTargets, len(state.MissingOutputs), len(state.MissingDigests), time.Since(started))
 	return state
 }

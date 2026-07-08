@@ -7,6 +7,7 @@ package ninja
 import (
 	"context"
 	"fmt"
+	"io"
 	"os"
 	"time"
 
@@ -17,7 +18,22 @@ import (
 // quietUI implements ui.UI and build.StatusReporter,
 // and just shows command outputs.
 type quietUI struct {
+	Stdout, Stderr  io.Writer
 	heartbeatPeriod time.Duration
+}
+
+func (q quietUI) stdoutWriter() io.Writer {
+	if q.Stdout != nil {
+		return q.Stdout
+	}
+	return os.Stdout
+}
+
+func (q quietUI) stderrWriter() io.Writer {
+	if q.Stderr != nil {
+		return q.Stderr
+	}
+	return os.Stderr
 }
 
 var _ build.StatusReporter = quietUI{}
@@ -25,9 +41,13 @@ var _ build.StatusReporter = quietUI{}
 func (quietUI) PlanHasTotalSteps(int)                     {}
 func (quietUI) BuildActionStarted(*build.Step, time.Time) {}
 
-func (quietUI) BuildActionFinished(step *build.Step) {
-	os.Stderr.Write(step.Stderr())
-	os.Stdout.Write(step.Stdout())
+func (q quietUI) BuildActionFinished(step *build.Step) {
+	if step.ExitCode() != 0 {
+		q.stdoutWriter().Write([]byte(step.OutputResult()))
+		return
+	}
+	q.stderrWriter().Write(step.Stderr())
+	q.stdoutWriter().Write(step.Stdout())
 }
 
 func (quietUI) BuildActionCanceled(*build.Step) {}
@@ -38,21 +58,30 @@ func (quietUI) BuildFinished() {}
 var _ ui.UI = quietUI{}
 
 func (quietUI) PrintLines(...string) {}
-func (ui quietUI) NewSpinner() ui.Spinner {
+func (q quietUI) NewSpinner() ui.Spinner {
 	return &quietSpinner{
-		heartbeatPeriod: ui.heartbeatPeriod,
+		w:               q.stdoutWriter(),
+		heartbeatPeriod: q.heartbeatPeriod,
 	}
 }
 func (quietUI) Printf(string, ...any)   {}
 func (quietUI) Infof(string, ...any)    {}
 func (quietUI) Warningf(string, ...any) {}
-func (quietUI) Errorf(format string, args ...any) {
-	fmt.Fprintf(os.Stderr, format, args...)
+func (q quietUI) Errorf(format string, args ...any) {
+	fmt.Fprintf(q.stderrWriter(), format, args...)
 }
 
 type quietSpinner struct {
+	w               io.Writer
 	cancel          context.CancelFunc
 	heartbeatPeriod time.Duration
+}
+
+func (q *quietSpinner) writer() io.Writer {
+	if q.w != nil {
+		return q.w
+	}
+	return os.Stdout
 }
 
 func (q *quietSpinner) Start(string, ...any) {
@@ -72,7 +101,7 @@ func (q *quietSpinner) Start(string, ...any) {
 			case <-ctx.Done():
 				return
 			case <-ticker:
-				fmt.Fprintf(os.Stdout, ".")
+				fmt.Fprintf(q.writer(), ".")
 			}
 		}
 	}(heartbeatContext)

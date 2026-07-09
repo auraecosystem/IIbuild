@@ -1,0 +1,44 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "edde01ad_795e65f9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 22
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-07-09T23:24:29Z",
+      "side": 1,
+      "message": "Looks generally good to me.  One question was really all I had.",
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cf619b28_f60366a3",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 1081,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-07-09T23:24:29Z",
+      "side": 1,
+      "message": "would it make sense to turn this into `hfs.WithLedgerMuLockDo`, which takes the lock, defers the unlock, and then calls a callback function?  That way, if there is something that is time consuming, `WithLedgerMuLockDo` can check if we\u0027re doing labels and return early if we aren\u0027t.",
+      "range": {
+        "startLine": 1079,
+        "startChar": 0,
+        "endLine": 1081,
+        "endChar": 22
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

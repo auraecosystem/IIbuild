@@ -94,6 +94,30 @@
       },
       "revId": "d461c46d57fed651f54c9d96afe0cb4bb7275ed8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d0ca6303_1a44531a",
+        "filename": "siso/ui/ui.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-09T08:14:34Z",
+      "side": 1,
+      "message": "I just checked the code and it seems that the parser strips the trailing newline: https://source.chromium.org/chromium/build/+/main:siso/toolsupport/ninjautil/eval.go;l\u003d84;drc\u003dd0bb057e5527fff62fb823c904054395242c6339",
+      "parentUuid": "897efcc4_04e0f32f",
+      "range": {
+        "startLine": 101,
+        "startChar": 0,
+        "endLine": 102,
+        "endChar": 18
+      },
+      "revId": "d461c46d57fed651f54c9d96afe0cb4bb7275ed8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

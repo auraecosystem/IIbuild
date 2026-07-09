@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "dd9cf532_c6584718",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-09T07:22:40Z",
+      "side": 1,
+      "message": "Because the tap log is produced by an external command, a helper built with a newer `TapResult` schema or one that includes auxiliary keys will cause the default `protojson.Unmarshal` to reject the file on any unknown field.\n\n`externalTapExecutor.Run` returns that post-processing error after the action has already succeeded, so those builds fail instead of ignoring forward-compatible data.\n\nWDYT, should we use `protojson.UnmarshalOptions{DiscardUnknown: true}` for this external protocol?",
+      "range": {
+        "startLine": 106,
+        "startChar": 1,
+        "endLine": 106,
+        "endChar": 40
+      },
+      "revId": "bf74d31a53b9ccff0e03abf596654018767030bd",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

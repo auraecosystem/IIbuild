@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "23b0351b_eb9adc9d",
+        "filename": "siso/subcmd/ninja/quiet.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-09T08:05:03Z",
+      "side": 1,
+      "message": "Should we write to stderr when exit code is not 0?",
+      "range": {
+        "startLine": 49,
+        "startChar": 4,
+        "endLine": 49,
+        "endChar": 16
+      },
+      "revId": "a5d9495903c6612973e7c09eca4991c264f2ee32",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

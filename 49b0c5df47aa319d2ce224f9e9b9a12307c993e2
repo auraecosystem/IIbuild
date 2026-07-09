@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ef65e324_b076278d",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 20
+      },
+      "lineNbr": 16,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-09T03:19:12Z",
+      "side": 1,
+      "message": "Is this something like cleandead, or different?\nany design doc about this?",
+      "revId": "49b0c5df47aa319d2ce224f9e9b9a12307c993e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -46,6 +46,30 @@
       },
       "revId": "d461c46d57fed651f54c9d96afe0cb4bb7275ed8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "73e76e5a_3c925c34",
+        "filename": "siso/ui/ui.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-09T07:49:07Z",
+      "side": 1,
+      "message": "How about when for example, a target name starts with [ or the rule description starts with [?",
+      "parentUuid": "614176af_53d6611b",
+      "range": {
+        "startLine": 101,
+        "startChar": 0,
+        "endLine": 102,
+        "endChar": 18
+      },
+      "revId": "d461c46d57fed651f54c9d96afe0cb4bb7275ed8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

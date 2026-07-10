@@ -22,6 +22,30 @@
       },
       "revId": "dcb761a960a2a7746d68934bc9dc4b1dbc657266",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a42ed0bd_750ce81c",
+        "filename": "siso/webui/serve_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-10T08:07:34Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "c5134012_2e5c53e9",
+      "range": {
+        "startLine": 57,
+        "startChar": 1,
+        "endLine": 68,
+        "endChar": 2
+      },
+      "revId": "dcb761a960a2a7746d68934bc9dc4b1dbc657266",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

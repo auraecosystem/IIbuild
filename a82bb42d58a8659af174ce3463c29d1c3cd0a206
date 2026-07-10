@@ -64,6 +64,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7b2220b2_6a60ef76",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 1105,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "c197f2e4_78a6288e",
+      "range": {
+        "startLine": 1105,
+        "startChar": 42,
+        "endLine": 1105,
+        "endChar": 53
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "901f9b16_358166d5",
@@ -77,6 +101,30 @@
       "writtenOn": "2026-07-10T14:05:14Z",
       "side": 1,
       "message": "this code can be inefficient when the size of |outputs| is nontrivial, maybe optimize this to scan through the file labels first once to build a lookup map, and then use that map to check against each item of the |outputs|?",
+      "range": {
+        "startLine": 1194,
+        "startChar": 0,
+        "endLine": 1202,
+        "endChar": 2
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "56963d8d_f5a81e98",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 1202,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Does this work?",
+      "parentUuid": "901f9b16_358166d5",
       "range": {
         "startLine": 1194,
         "startChar": 0,
@@ -110,6 +158,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "302165ea_61387870",
+        "filename": "siso/hashfs/proto/state.proto",
+        "patchSetId": 22
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Using target everywhere now.",
+      "parentUuid": "f02149bb_53316cac",
+      "range": {
+        "startLine": 72,
+        "startChar": 0,
+        "endLine": 73,
+        "endChar": 19
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "c04d5dcb_9ca9fb81",
@@ -123,6 +195,30 @@
       "writtenOn": "2026-07-10T14:05:14Z",
       "side": 1,
       "message": "Is the reason of setting this to nil is to skip loading on line #954? I think it\u0027s more readable to change the if condition on line #954 to only load if not corrupted.",
+      "range": {
+        "startLine": 950,
+        "startChar": 2,
+        "endLine": 950,
+        "endChar": 24
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b11d906c_41e253be",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 950,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "c04d5dcb_9ca9fb81",
       "range": {
         "startLine": 950,
         "startChar": 2,
@@ -156,6 +252,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "e94c8682_25dd60a9",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 1431,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "f1f90042_17fd7422",
+      "range": {
+        "startLine": 1431,
+        "startChar": 3,
+        "endLine": 1431,
+        "endChar": 31
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "32556f9a_c5f63503",
@@ -169,6 +289,30 @@
       "writtenOn": "2026-07-10T14:05:14Z",
       "side": 1,
       "message": "nit: use t.Context().",
+      "range": {
+        "startLine": 22,
+        "startChar": 8,
+        "endLine": 22,
+        "endChar": 15
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "286bc2ad_3cd2833c",
+        "filename": "siso/hashfs/state_ledger_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 22,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "32556f9a_c5f63503",
       "range": {
         "startLine": 22,
         "startChar": 8,
@@ -204,6 +348,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "93093595_339dfc6f",
+        "filename": "siso/hashfs/state_ledger_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Does this work?",
+      "parentUuid": "45ec5c3b_147490bf",
+      "range": {
+        "startLine": 55,
+        "startChar": 6,
+        "endLine": 55,
+        "endChar": 27
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "a0b2d40c_c6237963",
         "filename": "siso/hashfs/state_ledger_test.go",
         "patchSetId": 22
@@ -215,6 +383,30 @@
       "writtenOn": "2026-07-10T14:05:14Z",
       "side": 1,
       "message": "I think this will likely spam the stdout and also it will be hard to associate the logs with the corresponding tests, can you follow this example to write to a buffer and then write to t.Log?\n\nhttps://source.chromium.org/chromium/build/+/main:siso/subcmd/ninja/e2etests/invalidatedfile_test.go;l\u003d166;drc\u003dbab2fdf642a4e92e837f53fd982d3dbf899a71ad",
+      "range": {
+        "startLine": 126,
+        "startChar": 1,
+        "endLine": 126,
+        "endChar": 28
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "cecd3a1b_3f6c4df8",
+        "filename": "siso/hashfs/state_ledger_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Does this work?",
+      "parentUuid": "a0b2d40c_c6237963",
       "range": {
         "startLine": 126,
         "startChar": 1,
@@ -242,6 +434,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "2d2f62f3_61e51694",
+        "filename": "siso/hashfs/state_ledger_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 132,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "6320a3d2_426ae25a",
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "cfe686c8_55328641",
@@ -255,6 +465,30 @@
       "writtenOn": "2026-07-10T14:05:14Z",
       "side": 1,
       "message": "ditto",
+      "range": {
+        "startLine": 213,
+        "startChar": 8,
+        "endLine": 213,
+        "endChar": 15
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "490f3599_525cf40f",
+        "filename": "siso/hashfs/state_ledger_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 213,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "cfe686c8_55328641",
       "range": {
         "startLine": 213,
         "startChar": 8,
@@ -282,6 +516,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "021738dd_3e4ba8df",
+        "filename": "siso/hashfs/state_ledger_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 240,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "1d941f03_75c5d1c1",
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "37e5125f_c7d517aa",
@@ -295,6 +547,30 @@
       "writtenOn": "2026-07-10T14:05:14Z",
       "side": 1,
       "message": "64?",
+      "range": {
+        "startLine": 20,
+        "startChar": 55,
+        "endLine": 20,
+        "endChar": 57
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "7474b1b0_01210ff5",
+        "filename": "siso/hashfs/target_mask.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "37e5125f_c7d517aa",
       "range": {
         "startLine": 20,
         "startChar": 55,
@@ -328,6 +604,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "985fa727_be5aaea8",
+        "filename": "siso/hashfs/target_mask.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 35,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "8ff7fd7d_a519ea85",
+      "range": {
+        "startLine": 30,
+        "startChar": 0,
+        "endLine": 35,
+        "endChar": 2
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9fe30e03_2f518292",
@@ -341,6 +641,30 @@
       "writtenOn": "2026-07-10T14:05:14Z",
       "side": 1,
       "message": "Why don\u0027t we call ToSlash for absolute paths as well?",
+      "range": {
+        "startLine": 43,
+        "startChar": 22,
+        "endLine": 43,
+        "endChar": 29
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f5869bdc_8c2e4595",
+        "filename": "siso/hashfs/target_mask.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 43,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "9fe30e03_2f518292",
       "range": {
         "startLine": 43,
         "startChar": 22,
@@ -374,6 +698,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ebc5e86f_dda530e6",
+        "filename": "siso/hashfs/target_mask.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 51,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "ca0c0da3_f78a838a",
+      "range": {
+        "startLine": 51,
+        "startChar": 40,
+        "endLine": 51,
+        "endChar": 41
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b8fe49b6_7be30ca5",
@@ -387,6 +735,24 @@
       "writtenOn": "2026-07-10T14:05:14Z",
       "side": 1,
       "message": "ditto",
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "5d60dec4_0b6f2b82",
+        "filename": "siso/hashfs/target_mask_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 25,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "b8fe49b6_7be30ca5",
       "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -414,6 +780,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "dbc3a73c_e3b51edb",
+        "filename": "siso/hashfs/target_mask_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "8e94d22f_131b946c",
+      "range": {
+        "startLine": 67,
+        "startChar": 0,
+        "endLine": 68,
+        "endChar": 29
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "d29fbfc4_a7c85a6a",
@@ -431,6 +821,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "daacc69a_a2fbf53a",
+        "filename": "siso/hashfs/target_mask_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 112,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "d29fbfc4_a7c85a6a",
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "7d247cfd_07414cfb",
@@ -444,6 +852,24 @@
       "writtenOn": "2026-07-10T14:05:14Z",
       "side": 1,
       "message": "ditto",
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a723ec61_aff227eb",
+        "filename": "siso/hashfs/target_mask_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 200,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T19:56:45Z",
+      "side": 1,
+      "message": "Marked as resolved.",
+      "parentUuid": "7d247cfd_07414cfb",
       "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -151,6 +151,14 @@ func (ap *actionCacheProxy) UpdateActionResult(ctx context.Context, req *rpb.Upd
 	return ap.client.UpdateActionResult(ctx, req)
 }
 
+func (ap *actionCacheProxy) AddActionLookup(ctx context.Context, req *rpb.AddActionLookupRequest) (*rpb.AddActionLookupResponse, error) {
+	return ap.client.AddActionLookup(ctx, req)
+}
+
+func (ap *actionCacheProxy) ListActions(ctx context.Context, req *rpb.ListActionsRequest) (*rpb.ListActionsResponse, error) {
+	return ap.client.ListActions(ctx, req)
+}
+
 type contentAddressableStorageProxy struct {
 	rpb.UnimplementedContentAddressableStorageServer
 	client rpb.ContentAddressableStorageClient

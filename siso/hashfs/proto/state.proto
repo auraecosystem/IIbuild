@@ -64,4 +64,12 @@ message State {
   // default), so old state files keep matching. On load, a mismatch with the
   // current build's digest function discards the persisted digests.
   int32 digest_function = 6;
+
+  map<uint32, BuildLabelMetadata> build_label_dictionary = 7;
+  map<string, uint64> file_build_labels = 8;
+}
+
+message BuildLabelMetadata {
+  string build_label = 1;
+  int64 last_build_timestamp = 2; // unix nano sec.
 }

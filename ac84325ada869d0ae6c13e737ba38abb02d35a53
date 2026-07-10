@@ -16,6 +16,24 @@
       "message": "`target` already gets used to refer to what we told Siso to build (such as `droid` or `nothing`).  Maybe call the label `build_label` or `label` or something?",
       "revId": "ac84325ada869d0ae6c13e737ba38abb02d35a53",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a23f41b0_e9a360b9",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 29
+      },
+      "lineNbr": 104,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T22:18:20Z",
+      "side": 1,
+      "message": "Using build label now",
+      "parentUuid": "acf4a71e_ad046e26",
+      "revId": "ac84325ada869d0ae6c13e737ba38abb02d35a53",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -184,6 +184,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "b057edf5_2dc51908",
+        "filename": "siso/hashfs/proto/state.proto",
+        "patchSetId": 22
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-10T22:18:20Z",
+      "side": 1,
+      "message": "Changed this to use build_label instead of target after discussion with LaMont. Firstly because the term target is used in Siso in different contexts already, so that would make this a bit confusing. Secondly, this feature is supposed to be a abstract and not coupled to Soong in any way. Using \u0027target\u0027 just because of lunch targets adds a semantic coupling we may not want in the future. Using just a label gives the Soong developer flexibility in how they want to name their builds too, if they want to do it manually.",
+      "parentUuid": "302165ea_61387870",
+      "range": {
+        "startLine": 72,
+        "startChar": 0,
+        "endLine": 73,
+        "endChar": 19
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "c04d5dcb_9ca9fb81",
         "filename": "siso/hashfs/state.go",
         "patchSetId": 22

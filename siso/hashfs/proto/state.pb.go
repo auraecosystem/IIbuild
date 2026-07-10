@@ -302,9 +302,11 @@ type State struct {
 	// digests stored in this state. 0/UNKNOWN means sha256 (the historical
 	// default), so old state files keep matching. On load, a mismatch with the
 	// current build's digest function discards the persisted digests.
-	DigestFunction int32 `protobuf:"varint,6,opt,name=digest_function,json=digestFunction,proto3" json:"digest_function,omitempty"`
-	unknownFields  protoimpl.UnknownFields
-	sizeCache      protoimpl.SizeCache
+	DigestFunction   int32                      `protobuf:"varint,6,opt,name=digest_function,json=digestFunction,proto3" json:"digest_function,omitempty"`
+	TargetDictionary map[uint32]*TargetMetadata `protobuf:"bytes,7,rep,name=target_dictionary,json=targetDictionary,proto3" json:"target_dictionary,omitempty" protobuf_key:"varint,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	FileTargets      map[string]uint64          `protobuf:"bytes,8,rep,name=file_targets,json=fileTargets,proto3" json:"file_targets,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"varint,2,opt,name=value"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
 }
 
 func (x *State) Reset() {
@@ -379,6 +381,72 @@ func (x *State) GetDigestFunction() int32 {
 	return 0
 }
 
+func (x *State) GetTargetDictionary() map[uint32]*TargetMetadata {
+	if x != nil {
+		return x.TargetDictionary
+	}
+	return nil
+}
+
+func (x *State) GetFileTargets() map[string]uint64 {
+	if x != nil {
+		return x.FileTargets
+	}
+	return nil
+}
+
+type TargetMetadata struct {
+	state              protoimpl.MessageState `protogen:"open.v1"`
+	Target             string                 `protobuf:"bytes,1,opt,name=target,proto3" json:"target,omitempty"`
+	LastBuildTimestamp int64                  `protobuf:"varint,2,opt,name=last_build_timestamp,json=lastBuildTimestamp,proto3" json:"last_build_timestamp,omitempty"` // unix nano sec.
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+}
+
+func (x *TargetMetadata) Reset() {
+	*x = TargetMetadata{}
+	mi := &file_state_proto_msgTypes[5]
+	ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+	ms.StoreMessageInfo(mi)
+}
+
+func (x *TargetMetadata) String() string {
+	return protoimpl.X.MessageStringOf(x)
+}
+
+func (*TargetMetadata) ProtoMessage() {}
+
+func (x *TargetMetadata) ProtoReflect() protoreflect.Message {
+	mi := &file_state_proto_msgTypes[5]
+	if x != nil {
+		ms := protoimpl.X.MessageStateOf(protoimpl.Pointer(x))
+		if ms.LoadMessageInfo() == nil {
+			ms.StoreMessageInfo(mi)
+		}
+		return ms
+	}
+	return mi.MessageOf(x)
+}
+
+// Deprecated: Use TargetMetadata.ProtoReflect.Descriptor instead.
+func (*TargetMetadata) Descriptor() ([]byte, []int) {
+	return file_state_proto_rawDescGZIP(), []int{5}
+}
+
+func (x *TargetMetadata) GetTarget() string {
+	if x != nil {
+		return x.Target
+	}
+	return ""
+}
+
+func (x *TargetMetadata) GetLastBuildTimestamp() int64 {
+	if x != nil {
+		return x.LastBuildTimestamp
+	}
+	return 0
+}
+
 var File_state_proto protoreflect.FileDescriptor
 
 const file_state_proto_rawDesc = "" +
@@ -403,14 +471,25 @@ const file_state_proto_rawDesc = "" +
 	"\x05local\x18\n" +
 	" \x01(\bR\x05local\"(\n" +
 	"\fBuildTargets\x12\x18\n" +
-	"\atargets\x18\x01 \x03(\tR\atargets\"\x93\x02\n" +
+	"\atargets\x18\x01 \x03(\tR\atargets\"\xd4\x04\n" +
 	"\x05State\x12,\n" +
 	"\aentries\x18\x01 \x03(\v2\x12.siso.hashfs.EntryR\aentries\x12!\n" +
 	"\flast_checked\x18\x02 \x01(\tR\vlastChecked\x12>\n" +
 	"\rbuild_targets\x18\x03 \x01(\v2\x19.siso.hashfs.BuildTargetsR\fbuildTargets\x12'\n" +
 	"\x0fmissing_outputs\x18\x04 \x03(\tR\x0emissingOutputs\x12'\n" +
 	"\x0fmissing_digests\x18\x05 \x03(\tR\x0emissingDigests\x12'\n" +
-	"\x0fdigest_function\x18\x06 \x01(\x05R\x0edigestFunctionB)Z'go.chromium.org/build/siso/hashfs/protob\x06proto3"
+	"\x0fdigest_function\x18\x06 \x01(\x05R\x0edigestFunction\x12U\n" +
+	"\x11target_dictionary\x18\a \x03(\v2(.siso.hashfs.State.TargetDictionaryEntryR\x10targetDictionary\x12F\n" +
+	"\ffile_targets\x18\b \x03(\v2#.siso.hashfs.State.FileTargetsEntryR\vfileTargets\x1a`\n" +
+	"\x15TargetDictionaryEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\rR\x03key\x121\n" +
+	"\x05value\x18\x02 \x01(\v2\x1b.siso.hashfs.TargetMetadataR\x05value:\x028\x01\x1a>\n" +
+	"\x10FileTargetsEntry\x12\x10\n" +
+	"\x03key\x18\x01 \x01(\tR\x03key\x12\x14\n" +
+	"\x05value\x18\x02 \x01(\x04R\x05value:\x028\x01\"Z\n" +
+	"\x0eTargetMetadata\x12\x16\n" +
+	"\x06target\x18\x01 \x01(\tR\x06target\x120\n" +
+	"\x14last_build_timestamp\x18\x02 \x01(\x03R\x12lastBuildTimestampB)Z'go.chromium.org/build/siso/hashfs/protob\x06proto3"
 
 var (
 	file_state_proto_rawDescOnce sync.Once
@@ -424,13 +503,16 @@ func file_state_proto_rawDescGZIP() []byte {
 	return file_state_proto_rawDescData
 }
 
-var file_state_proto_msgTypes = make([]protoimpl.MessageInfo, 5)
+var file_state_proto_msgTypes = make([]protoimpl.MessageInfo, 8)
 var file_state_proto_goTypes = []any{
-	(*FileID)(nil),       // 0: siso.hashfs.FileID
-	(*Digest)(nil),       // 1: siso.hashfs.Digest
-	(*Entry)(nil),        // 2: siso.hashfs.Entry
-	(*BuildTargets)(nil), // 3: siso.hashfs.BuildTargets
-	(*State)(nil),        // 4: siso.hashfs.State
+	(*FileID)(nil),         // 0: siso.hashfs.FileID
+	(*Digest)(nil),         // 1: siso.hashfs.Digest
+	(*Entry)(nil),          // 2: siso.hashfs.Entry
+	(*BuildTargets)(nil),   // 3: siso.hashfs.BuildTargets
+	(*State)(nil),          // 4: siso.hashfs.State
+	(*TargetMetadata)(nil), // 5: siso.hashfs.TargetMetadata
+	nil,                    // 6: siso.hashfs.State.TargetDictionaryEntry
+	nil,                    // 7: siso.hashfs.State.FileTargetsEntry
 }
 var file_state_proto_depIdxs = []int32{
 	0, // 0: siso.hashfs.Entry.id:type_name -> siso.hashfs.FileID
@@ -438,11 +520,14 @@ var file_state_proto_depIdxs = []int32{
 	1, // 2: siso.hashfs.Entry.action:type_name -> siso.hashfs.Digest
 	2, // 3: siso.hashfs.State.entries:type_name -> siso.hashfs.Entry
 	3, // 4: siso.hashfs.State.build_targets:type_name -> siso.hashfs.BuildTargets
-	5, // [5:5] is the sub-list for method output_type
-	5, // [5:5] is the sub-list for method input_type
-	5, // [5:5] is the sub-list for extension type_name
-	5, // [5:5] is the sub-list for extension extendee
-	0, // [0:5] is the sub-list for field type_name
+	6, // 5: siso.hashfs.State.target_dictionary:type_name -> siso.hashfs.State.TargetDictionaryEntry
+	7, // 6: siso.hashfs.State.file_targets:type_name -> siso.hashfs.State.FileTargetsEntry
+	5, // 7: siso.hashfs.State.TargetDictionaryEntry.value:type_name -> siso.hashfs.TargetMetadata
+	8, // [8:8] is the sub-list for method output_type
+	8, // [8:8] is the sub-list for method input_type
+	8, // [8:8] is the sub-list for extension type_name
+	8, // [8:8] is the sub-list for extension extendee
+	0, // [0:8] is the sub-list for field type_name
 }
 
 func init() { file_state_proto_init() }
@@ -456,7 +541,7 @@ func file_state_proto_init() {
 			GoPackagePath: reflect.TypeOf(x{}).PkgPath(),
 			RawDescriptor: unsafe.Slice(unsafe.StringData(file_state_proto_rawDesc), len(file_state_proto_rawDesc)),
 			NumEnums:      0,
-			NumMessages:   5,
+			NumMessages:   8,
 			NumExtensions: 0,
 			NumServices:   0,
 		},

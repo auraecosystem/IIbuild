@@ -99,6 +99,7 @@ type NotifyFunc func(context.Context, *FileInfo)
 // HashFS is a filesystem for digest hash.
 type HashFS struct {
 	opt       Option
+	target    string
 	directory *directory
 
 	notifies []NotifyFunc
@@ -148,6 +149,12 @@ type HashFS struct {
 	// dirInputCached gates invalidation so builds with no directory inputs pay
 	// only an atomic load.
 	dirInputCached atomic.Bool
+
+	// ledgerMu protects the target tracking ledger (targetDictionary and fileTargets)
+	// from concurrent read/writes during VFS evictions and state flushes.
+	ledgerMu         sync.RWMutex
+	targetDictionary map[uint32]*pb.TargetMetadata
+	fileTargets      map[string]uint64
 }
 
 // New creates a HashFS.
@@ -170,6 +177,7 @@ func New(ctx context.Context, opt Option) (*HashFS, error) {
 	opt.OSFSOption.DigestFunction = opt.DigestFunction
 	fsys := &HashFS{
 		opt:       opt,
+		target:    opt.Target,
 		directory: &directory{isRoot: true},
 		OS:        osfs.New(ctx, "fs", opt.OSFSOption),
 
@@ -180,6 +188,8 @@ func New(ctx context.Context, opt Option) (*HashFS, error) {
 			quit:      make(chan struct{}),
 			done:      make(chan struct{}),
 		},
+		targetDictionary: make(map[uint32]*pb.TargetMetadata),
+		fileTargets:      make(map[string]uint64),
 	}
 	if opt.StateFile != "" {
 		start := time.Now()
@@ -1067,6 +1077,10 @@ func (hfs *HashFS) Remove(ctx context.Context, root string, fname path.Path) err
 	}
 	hfs.clean.Store(false)
 	fname = makeFullpath(root, fname)
+	fnameStr := normalizeLedgerKey(string(fname))
+	hfs.WithTargetTrackingLockDo(func() {
+		delete(hfs.fileTargets, fnameStr)
+	})
 	lready := make(chan bool, 1)
 	lready <- true
 	e := &entry{
@@ -1079,6 +1093,17 @@ func (hfs *HashFS) Remove(ctx context.Context, root string, fname path.Path) err
 	return err
 }
 
+// WithTargetTrackingLockDo grabs the ledgerMu and executes callback
+// if and only if a build target was requested for this invocation.
+func (hfs *HashFS) WithTargetTrackingLockDo(f func()) {
+	if hfs.target == "" {
+		return
+	}
+	hfs.ledgerMu.Lock()
+	defer hfs.ledgerMu.Unlock()
+	f()
+}
+
 // RemoveAll removes all files under root/name.
 // Also removes from the disk at the same time.
 func (hfs *HashFS) RemoveAll(ctx context.Context, root string, name path.Path) error {
@@ -1087,6 +1112,15 @@ func (hfs *HashFS) RemoveAll(ctx context.Context, root string, name path.Path) e
 	}
 	hfs.clean.Store(false)
 	name = makeFullpath(root, name)
+	nameStr := normalizeLedgerKey(string(name))
+	prefix := nameStr + "/"
+	hfs.WithTargetTrackingLockDo(func() {
+		for k := range hfs.fileTargets {
+			if k == nameStr || strings.HasPrefix(k, prefix) {
+				delete(hfs.fileTargets, k)
+			}
+		}
+	})
 	// Route through OSFS.RemoveAll for its metrics and slow-operation logging.
 	removeErr := hfs.OS.RemoveAll(ctx, string(name))
 	// The in-memory entry records the post-state: the path no longer exists.
@@ -1151,6 +1185,14 @@ func (hfs *HashFS) ClearStaleFileForDirOutput(ctx context.Context, root, name st
 
 // Forget forgets cached entry for inputs under root.
 func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []path.Path) {
+	hfs.WithTargetTrackingLockDo(func() {
+		for _, fname := range inputs {
+			fullname := makeFullpath(root, fname)
+			fullnameStr := normalizeLedgerKey(string(fullname))
+			delete(hfs.fileTargets, fullnameStr)
+		}
+	})
+
 	for _, fname := range inputs {
 		fullname := makeFullpath(root, fname)
 		hfs.directory.delete(ctx, fullname)
@@ -1162,6 +1204,36 @@ func (hfs *HashFS) Forget(ctx context.Context, root string, inputs []path.Path) 
 // Unlike Forget, it drops directory subtrees because output directories are
 // owned by the step being invalidated.
 func (hfs *HashFS) ForgetOutputs(ctx context.Context, root string, outputs []path.Path) {
+	if len(outputs) == 0 {
+		return
+	}
+
+	// Build a lookup map of normalized output paths.
+	outputMap := make(map[string]bool, len(outputs))
+	for _, fname := range outputs {
+		fullname := makeFullpath(root, fname)
+		fullnameStr := normalizeLedgerKey(string(fullname))
+		outputMap[fullnameStr] = true
+	}
+
+	hfs.WithTargetTrackingLockDo(func() {
+		// Scan fileTargets exactly once for all outputs.
+		for k := range hfs.fileTargets {
+			p := k
+			for {
+				if outputMap[p] {
+					delete(hfs.fileTargets, k)
+					break
+				}
+				idx := strings.LastIndexByte(p, '/')
+				if idx < 0 {
+					break
+				}
+				p = p[:idx]
+			}
+		}
+	})
+
 	for _, fname := range outputs {
 		fullname := makeFullpath(root, fname)
 		hfs.directory.deleteForce(ctx, fullname)

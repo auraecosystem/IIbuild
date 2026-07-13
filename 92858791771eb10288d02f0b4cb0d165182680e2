@@ -16,6 +16,24 @@
       "message": "used in android",
       "revId": "92858791771eb10288d02f0b4cb0d165182680e2",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fd279182_4b83858e",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-13T12:36:14Z",
+      "side": 1,
+      "message": "Do you know what they need it for, and what the plan is to get rid of it?\n\nThe best I could find is \"Add SOONG_SISO_FALLBACK_ON_ERROR: When explicitly false, any remote action must successfully build remotely. If the remote action times out, it will still fallback and retry locally.\" (http://ag/39666420)\n\nIt sounds like this fallback must be explicitly enabled by an environment flag. There seem to be metrics logged by Soong - if you search Code Search for \"SOONG_SISO_FALLBACK_ON_ERROR\" you can find some references.\n\n@lamontjones@chromium.org Do you know if this is still needed and for that?",
+      "parentUuid": "389cd1c4_3fc68ad9",
+      "revId": "92858791771eb10288d02f0b4cb0d165182680e2",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

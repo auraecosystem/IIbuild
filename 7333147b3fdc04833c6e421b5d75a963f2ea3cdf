@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ae6f54ad_fb829598",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T06:16:56Z",
+      "side": 1,
+      "message": "Yeah, you\u0027re right, though the case that I\u0027m a little bit confused about is that, say there is a cache miss, and during a local compile, the SISO_TAP_COMMAND will be false, but the code would still execute tapCanonicalizeCmd, which would return a \"no tap data\" error, which then results in a warning per compilation, and that doesn\u0027t seem accurate as it\u0027s totally expected behavior.",
+      "parentUuid": "01190693_88069d79",
+      "range": {
+        "startLine": 181,
+        "startChar": 11,
+        "endLine": 181,
+        "endChar": 29
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2463a53d_e9cd7593",
         "filename": "siso/build/tap.go",
         "patchSetId": 2
@@ -132,6 +156,30 @@
       "side": 1,
       "message": "we might want to investigate temp file when failed?",
       "parentUuid": "76528026_c0244bd5",
+      "range": {
+        "startLine": 106,
+        "startChar": 9,
+        "endLine": 106,
+        "endChar": 18
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fe7643ed_f19fc9de",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T06:16:56Z",
+      "side": 1,
+      "message": "I think that\u0027s fine though leaving temporary files on disk is not a standard behavior for build tools, let\u0027s at least add a comment to explain the intention and plan? Otherwise, this looks like a accidental resource leakage.",
+      "parentUuid": "84f9c71a_0b944d65",
       "range": {
         "startLine": 106,
         "startChar": 9,

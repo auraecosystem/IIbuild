@@ -122,6 +122,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "add627ae_c21045ee",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T07:57:46Z",
+      "side": 1,
+      "message": "let\u0027s guard by b.allowCacheWrite.\nwhen allowCacheWrite, it is expected to use tap-enabled spawn helper for two phase caching.",
+      "parentUuid": "823625ed_29fe66e7",
+      "range": {
+        "startLine": 181,
+        "startChar": 11,
+        "endLine": 181,
+        "endChar": 29
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2463a53d_e9cd7593",
         "filename": "siso/build/tap.go",
         "patchSetId": 2

@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "28e64c77_02b5103c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T08:16:38Z",
+      "side": 1,
+      "message": "Do we need to update https://source.chromium.org/chromium/build/+/main:siso/build/buildconfig/star_cmd_actions.go;l\u003d336;drc\u003dbab2fdf642a4e92e837f53fd982d3dbf899a71ad?",
+      "range": {
+        "startLine": 7,
+        "startChar": 17,
+        "endLine": 7,
+        "endChar": 27
+      },
+      "revId": "14ff6bbca17b0e5423c1ae333cc3d1a072d2cbc6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a701d516_6b266750",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T08:16:38Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Spellchecker: \"aciton\" is a possible misspelling of \"action\".\n\nTo bypass Spellchecker, add a f...\n\n\"aciton\" is a possible misspelling of \"action\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER",
+      "range": {
+        "startLine": 9,
+        "startChar": 11,
+        "endLine": 9,
+        "endChar": 17
+      },
+      "revId": "14ff6bbca17b0e5423c1ae333cc3d1a072d2cbc6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d8db1cd9_21f84942",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1376,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T08:16:38Z",
+      "side": 1,
+      "message": "RawEntries?",
+      "range": {
+        "startLine": 1376,
+        "startChar": 3,
+        "endLine": 1376,
+        "endChar": 10
+      },
+      "revId": "14ff6bbca17b0e5423c1ae333cc3d1a072d2cbc6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f83e2320_535ebaa2",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1377,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T08:16:38Z",
+      "side": 1,
+      "message": "symlink entries?",
+      "range": {
+        "startLine": 1377,
+        "startChar": 17,
+        "endLine": 1377,
+        "endChar": 32
+      },
+      "revId": "14ff6bbca17b0e5423c1ae333cc3d1a072d2cbc6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "80e9c228_95347631",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 1377,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T08:16:38Z",
+      "side": 1,
+      "message": "it will",
+      "range": {
+        "startLine": 1377,
+        "startChar": 3,
+        "endLine": 1377,
+        "endChar": 9
+      },
+      "revId": "14ff6bbca17b0e5423c1ae333cc3d1a072d2cbc6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

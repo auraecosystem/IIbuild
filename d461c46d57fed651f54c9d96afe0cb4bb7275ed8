@@ -238,6 +238,30 @@
       },
       "revId": "d461c46d57fed651f54c9d96afe0cb4bb7275ed8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f8f568fb_e803eac3",
+        "filename": "siso/ui/ui.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T06:19:19Z",
+      "side": 1,
+      "message": "I think we\u0027re on the same page now, my original comment wasn\u0027t saying this is causing any problem as of now, but I think this is potentially brittle as future refactoring might break similar siso internal logs that start with \u0027[\u0027, what is your concern of checking [Done/Total] explicitly?",
+      "parentUuid": "f1bff15e_1985136c",
+      "range": {
+        "startLine": 101,
+        "startChar": 0,
+        "endLine": 102,
+        "endChar": 18
+      },
+      "revId": "d461c46d57fed651f54c9d96afe0cb4bb7275ed8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

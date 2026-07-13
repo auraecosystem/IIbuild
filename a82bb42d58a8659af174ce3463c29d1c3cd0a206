@@ -135,6 +135,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "7befc078_12a10f71",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 1202,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T03:11:21Z",
+      "side": 1,
+      "message": "Thanks for the change!",
+      "parentUuid": "56963d8d_f5a81e98",
+      "range": {
+        "startLine": 1194,
+        "startChar": 0,
+        "endLine": 1202,
+        "endChar": 2
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "f02149bb_53316cac",
@@ -196,6 +220,30 @@
       "side": 1,
       "message": "Changed this to use build_label instead of target after discussion with LaMont. Firstly because the term target is used in Siso in different contexts already, so that would make this a bit confusing. Secondly, this feature is supposed to be a abstract and not coupled to Soong in any way. Using \u0027target\u0027 just because of lunch targets adds a semantic coupling we may not want in the future. Using just a label gives the Soong developer flexibility in how they want to name their builds too, if they want to do it manually.",
       "parentUuid": "302165ea_61387870",
+      "range": {
+        "startLine": 72,
+        "startChar": 0,
+        "endLine": 73,
+        "endChar": 19
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3b3c95f8_abb07943",
+        "filename": "siso/hashfs/proto/state.proto",
+        "patchSetId": 22
+      },
+      "lineNbr": 73,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T03:11:21Z",
+      "side": 1,
+      "message": "Thanks for the change! I\u0027m fine with either as long as it\u0027s used consistently.",
+      "parentUuid": "b057edf5_2dc51908",
       "range": {
         "startLine": 72,
         "startChar": 0,
@@ -394,6 +442,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4ef73634_9c15087a",
+        "filename": "siso/hashfs/state_ledger_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 55,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T03:11:21Z",
+      "side": 1,
+      "message": "Thanks for the change!",
+      "parentUuid": "93093595_339dfc6f",
+      "range": {
+        "startLine": 55,
+        "startChar": 6,
+        "endLine": 55,
+        "endChar": 27
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "a0b2d40c_c6237963",
@@ -431,6 +503,30 @@
       "side": 1,
       "message": "Does this work?",
       "parentUuid": "a0b2d40c_c6237963",
+      "range": {
+        "startLine": 126,
+        "startChar": 1,
+        "endLine": 126,
+        "endChar": 28
+      },
+      "revId": "a82bb42d58a8659af174ce3463c29d1c3cd0a206",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ac8315df_c45779da",
+        "filename": "siso/hashfs/state_ledger_test.go",
+        "patchSetId": 22
+      },
+      "lineNbr": 126,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T03:11:21Z",
+      "side": 1,
+      "message": "thanks for the change!",
+      "parentUuid": "cecd3a1b_3f6c4df8",
       "range": {
         "startLine": 126,
         "startChar": 1,

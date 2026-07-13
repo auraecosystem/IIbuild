@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1bc2a0c9_35c6df57",
+        "filename": "siso/hashfs/state_ledger_test.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 197,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T03:11:21Z",
+      "side": 1,
+      "message": "fileBuildLabels? Here and below",
+      "range": {
+        "startLine": 197,
+        "startChar": 45,
+        "endLine": 197,
+        "endChar": 55
+      },
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2f62b610_77f8ceed",
+        "filename": "siso/hashfs/state_ledger_test.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T03:11:21Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 217,
+        "startChar": 4,
+        "endLine": 217,
+        "endChar": 14
+      },
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -335,6 +335,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4197b11f_cbaa279e",
+        "filename": "siso/hashfs/proto/state.proto",
+        "patchSetId": 35
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-07-13T22:52:32Z",
+      "side": 1,
+      "message": "I\u0027m looking into the performance question.  Nothing I can see there is more recent than 2023, when the final comment on one thread says \"re-measure things, it should be better now\".",
+      "parentUuid": "9bbe597e_57b0de3b",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d870011e_31dd093b",
         "filename": "siso/hashfs/proto/state.proto",
         "patchSetId": 35
@@ -364,6 +382,24 @@
       "side": 1,
       "message": "In the design doc (go/targeted-build-cleaning), I considered this as an alternative. Decided against it to avoid forcing a per Entry disk overhead on projects (like Chromium) that won\u0027t use this feature. By using a separate build labels map, we can leave it as nil when not in use.",
       "parentUuid": "d870011e_31dd093b",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c00d0334_a728b1d2",
+        "filename": "siso/hashfs/proto/state.proto",
+        "patchSetId": 35
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-07-13T22:52:32Z",
+      "side": 1,
+      "message": "If this feels like something that Siso would want to generally have, it could make sense to (at that time?) move the bitmap of build labels into each `Entry`.",
+      "parentUuid": "3d9dfd91_664cfc30",
       "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },

@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "f68d21c2_2bb0355a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-07-13T08:20:29Z",
+      "side": 1,
+      "message": "nit: Looking at the CL, the condition already had `b.failures.allowed \u003d\u003d 1` before the patch.",
+      "range": {
+        "startLine": 9,
+        "startChar": 26,
+        "endLine": 9,
+        "endChar": 53
+      },
+      "revId": "b8caf1f8926c8ce1c6b7a674da46189b07dcc182",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

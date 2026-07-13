@@ -1,0 +1,113 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a64f4613_508bc6f9",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T04:15:10Z",
+      "side": 1,
+      "message": "Should we only call this if SISO_TAP_COMMAND is set?",
+      "range": {
+        "startLine": 181,
+        "startChar": 11,
+        "endLine": 181,
+        "endChar": 29
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2463a53d_e9cd7593",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T04:15:10Z",
+      "side": 1,
+      "message": "Is it more readable to check error and raise a \"no action result\" error explicitly?",
+      "range": {
+        "startLine": 20,
+        "startChar": 6,
+        "endLine": 20,
+        "endChar": 7
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "76528026_c0244bd5",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T04:15:10Z",
+      "side": 1,
+      "message": "IIUC, this post process remove the temp file to clean up resources, but shouldn\u0027t we want to run it in the non-success paths too?",
+      "range": {
+        "startLine": 106,
+        "startChar": 9,
+        "endLine": 106,
+        "endChar": 18
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d2f22b2_ce3a9a41",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T04:15:10Z",
+      "side": 1,
+      "message": "redundant newline?",
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1a84ad0f_a2728ced",
+        "filename": "siso/execute/localexec/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T04:15:10Z",
+      "side": 1,
+      "message": "Close this tmp file?",
+      "range": {
+        "startLine": 33,
+        "startChar": 1,
+        "endLine": 33,
+        "endChar": 11
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

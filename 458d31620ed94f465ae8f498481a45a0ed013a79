@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6a72d0a0_34ffc3e9",
+        "filename": "/PATCHSET_LEVEL",
+        "patchSetId": 1
+      },
+      "lineNbr": 0,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:48:57Z",
+      "side": 1,
+      "message": "blocked by http://b/534143582 buildinfra-try-mac fail when go version bump",
+      "revId": "458d31620ed94f465ae8f498481a45a0ed013a79",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

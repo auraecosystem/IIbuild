@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "01190693_88069d79",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T04:22:36Z",
+      "side": 1,
+      "message": "no? it depends on spawn helper.\ntapCanonicalizeCmd checks if action result contains tap result.",
+      "parentUuid": "a64f4613_508bc6f9",
+      "range": {
+        "startLine": 181,
+        "startChar": 11,
+        "endLine": 181,
+        "endChar": 29
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2463a53d_e9cd7593",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-07-13T04:15:10Z",
       "side": 1,
       "message": "Is it more readable to check error and raise a \"no action result\" error explicitly?",
+      "range": {
+        "startLine": 20,
+        "startChar": 6,
+        "endLine": 20,
+        "endChar": 7
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "de13e705_58c81135",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 20,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T04:22:36Z",
+      "side": 1,
+      "message": "it\u0027s not error, but bool for cached.",
+      "parentUuid": "2463a53d_e9cd7593",
       "range": {
         "startLine": 20,
         "startChar": 6,
@@ -70,6 +118,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "84f9c71a_0b944d65",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T04:22:36Z",
+      "side": 1,
+      "message": "we might want to investigate temp file when failed?",
+      "parentUuid": "76528026_c0244bd5",
+      "range": {
+        "startLine": 106,
+        "startChar": 9,
+        "endLine": 106,
+        "endChar": 18
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2d2f22b2_ce3a9a41",
@@ -87,6 +159,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "79130417_6374efdd",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 121,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T04:22:36Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2d2f22b2_ce3a9a41",
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1a84ad0f_a2728ced",
@@ -100,6 +190,30 @@
       "writtenOn": "2026-07-13T04:15:10Z",
       "side": 1,
       "message": "Close this tmp file?",
+      "range": {
+        "startLine": 33,
+        "startChar": 1,
+        "endLine": 33,
+        "endChar": 11
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "e9f9b1e8_59771c73",
+        "filename": "siso/execute/localexec/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 33,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T04:22:36Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1a84ad0f_a2728ced",
       "range": {
         "startLine": 33,
         "startChar": 1,

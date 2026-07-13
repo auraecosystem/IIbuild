@@ -98,6 +98,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "823625ed_29fe66e7",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-13T07:52:35Z",
+      "side": 1,
+      "message": "I agree we should check SISO_TAP_COMMAND at the build layer, though that doesn\u0027t resolve the potential warning msg spam, can you respond to that?",
+      "parentUuid": "661e333a_92ef8de1",
+      "range": {
+        "startLine": 181,
+        "startChar": 11,
+        "endLine": 181,
+        "endChar": 29
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "2463a53d_e9cd7593",
         "filename": "siso/build/tap.go",
         "patchSetId": 2

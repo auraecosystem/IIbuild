@@ -72,6 +72,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "661e333a_92ef8de1",
+        "filename": "siso/build/exec_local.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 181,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T06:21:22Z",
+      "side": 1,
+      "message": "we might use external spawn helper for tapping, so SISO_TAP_COMMAND is not good signal to process tap result.",
+      "parentUuid": "ae6f54ad_fb829598",
+      "range": {
+        "startLine": 181,
+        "startChar": 11,
+        "endLine": 181,
+        "endChar": 29
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "2463a53d_e9cd7593",
@@ -180,6 +204,30 @@
       "side": 1,
       "message": "I think that\u0027s fine though leaving temporary files on disk is not a standard behavior for build tools, let\u0027s at least add a comment to explain the intention and plan? Otherwise, this looks like a accidental resource leakage.",
       "parentUuid": "84f9c71a_0b944d65",
+      "range": {
+        "startLine": 106,
+        "startChar": 9,
+        "endLine": 106,
+        "endChar": 18
+      },
+      "revId": "7333147b3fdc04833c6e421b5d75a963f2ea3cdf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "156e8a4f_013bd614",
+        "filename": "siso/execute/localexec/localexec.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 106,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T06:21:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fe7643ed_f19fc9de",
       "range": {
         "startLine": 106,
         "startChar": 9,

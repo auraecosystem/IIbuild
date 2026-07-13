@@ -3,6 +3,227 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "6319577b_e2f3276d",
+        "filename": "siso/hashfs/build_label_mask.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "do we really need this?\nbetter to record abspath as abspath?",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ac070f6d_e545bf4a",
+        "filename": "siso/hashfs/build_label_mask_test.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 61,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "got before want\ngo/go-style/decisions#got-before-want",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e6931e34_e780ee0f",
+        "filename": "siso/hashfs/build_label_mask_test.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "got before want",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "03746c5f_e6eea662",
+        "filename": "siso/hashfs/build_label_mask_test.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "got before want",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1457f847_5240fb3d",
+        "filename": "siso/hashfs/build_label_mask_test.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 161,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "got before want",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "c4edc5de_2d672055",
+        "filename": "siso/hashfs/build_label_mask_test.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 170,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "got before want",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "03e101e1_1856f24e",
+        "filename": "siso/hashfs/build_label_mask_test.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 196,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "got before want",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ebd44463_5a42596b",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 180,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "need this? we can always refer it as hfs.opt.BuildLabel?",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "15f2b955_07855c14",
+        "filename": "siso/hashfs/fs.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 1228,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "p \u003d path.Dir(p)\n?",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9bbe597e_57b0de3b",
+        "filename": "siso/hashfs/proto/state.proto",
+        "patchSetId": 35
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "proto map may have performance problem?\nhttps://yaqs.corp.google.com/eng/q/5769360149577728",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "d870011e_31dd093b",
+        "filename": "siso/hashfs/proto/state.proto",
+        "patchSetId": 35
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "might be better to have the bitmap of build label in each Entry, as they are usually set in normal output files?",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "719274e7_ea4f61a3",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 938,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "better to factor out as a method?",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "766ce865_91c72acf",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 35
+      },
+      "lineNbr": 1432,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T05:11:09Z",
+      "side": 1,
+      "message": "better to factor out as a method?",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "1bc2a0c9_35c6df57",
         "filename": "siso/hashfs/state_ledger_test.go",
         "patchSetId": 35

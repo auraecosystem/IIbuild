@@ -82,16 +82,14 @@ func (b *Builder) remoteClaimFallbackIfAllowed(ctx context.Context, step *Step, 
 	}
 	var eerr execute.ExitError
 	if errors.As(err, &eerr) {
-		// report compile fail early to developers.
-		preferNoFallbackOnExecErr := len(step.cmd.Stdout())+len(step.cmd.Stderr()) > 0
 		switch {
 		case eerr.ExitCode == 137:
 			// we still see unexpected SIGKILL (OOM?)
 			fallbackReport("fallback-on-SIGKILL")
-		case experiments.Enabled("fallback-on-exec-error", "remote exec %s failed: %v", step.cmd.ActionDigest(), err):
-		case preferNoFallbackOnExecErr:
+		case len(step.cmd.Stdout())+len(step.cmd.Stderr()) > 0:
 			return false, fmt.Errorf("remote-exec %s failed: %w", step.cmd.ActionDigest(), err)
 		}
+		// TODO: We also shouldn't fallback for actions with any non-zero exit code even when there is no stdout/stderr.
 		fallbackReport(fmt.Sprintf("fallback-on-exec-error-%d", eerr.ExitCode))
 	}
 	if errors.Is(err, scandeps.ErrTooSlow) {

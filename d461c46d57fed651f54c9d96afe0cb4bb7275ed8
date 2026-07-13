@@ -214,6 +214,30 @@
       },
       "revId": "d461c46d57fed651f54c9d96afe0cb4bb7275ed8",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f1bff15e_1985136c",
+        "filename": "siso/ui/ui.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 102,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-13T04:24:49Z",
+      "side": 1,
+      "message": "ah. i missed those cases.\n\nbtw, we don\u0027t use [ in target name, as it would be problematic as normal filename?",
+      "parentUuid": "bab09774_30035d4d",
+      "range": {
+        "startLine": 101,
+        "startChar": 0,
+        "endLine": 102,
+        "endChar": 18
+      },
+      "revId": "d461c46d57fed651f54c9d96afe0cb4bb7275ed8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

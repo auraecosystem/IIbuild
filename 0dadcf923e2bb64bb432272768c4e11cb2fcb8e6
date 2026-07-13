@@ -353,6 +353,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e3d9cb37_474c3850",
+        "filename": "siso/hashfs/proto/state.proto",
+        "patchSetId": 35
+      },
+      "lineNbr": 68,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-07-13T23:14:54Z",
+      "side": 1,
+      "message": "tl;dr: A repeated list of messages is much faster than `map`, due in part to `string` vs `*string` for the elements.\n\n@sharmasaatvik@google.com let\u0027s make it a repeated list for performance.\n\nHere is what the AI came up with for testing results:\n\n# Proto2 Map vs Repeated List Benchmark Results\n\nThis benchmark compares the performance of `map\u003cstring, uint64\u003e` versus a repeated list of key-value pairs (`repeated Label` where `Label` has `key` and `value`) in proto2 syntax, using Go.\n\nTo ensure a fair comparison starting from the same common Go data structure:\n1.  Both benchmarks start with a standard Go `map[string]uint64` as the source data.\n2.  For **Map Proto**, the Go map is copied to the proto map, and marshaled deterministically.\n3.  For **List Proto**, to ensure determinism, the Go map keys are explicitly **sorted** before populating the proto list. This sorting overhead is included in the \"Population\" time.\n\n## Proto Definitions\n\n```protobuf\nsyntax \u003d \"proto2\";\n\npackage benchmark;\n\nmessage ArtifactMap {\n  map\u003cstring, uint64\u003e labels_map \u003d 1;\n}\n\nmessage Label {\n  required string key \u003d 1;\n  required uint64 value \u003d 2;\n}\n\nmessage ArtifactList {\n  repeated Label labels_list \u003d 1;\n}\n```\n\n## Results (N \u003d 100,000)\n\n| Operation | Map (Binary) | List (Binary) | Map (Text) | List (Text) |\n| :--- | :--- | :--- | :--- | :--- |\n| **Write: Population** | 17.05 ms | 43.69 ms (inc. sort)| 17.05 ms | 43.69 ms (inc. sort)|\n| **Write: Marshal** | 83.08 ms | 10.43 ms | 165.15 ms | 79.98 ms |\n| **Write: Write to disk** | 1.25 ms | 1.53 ms | 3.13 ms | 2.74 ms |\n| **Write: Total Process** | **101.38 ms** | **55.65 ms** | **185.33 ms** | **126.41 ms** |\n| | | | | |\n| **Read: Unmarshal** | 47.16 ms | 27.66 ms | *N/A* | *N/A* |\n| **Read: Convert to Go Map** | *N/A* | 11.09 ms | *N/A* | *N/A* |\n| **Read: Total to Go Map** | **47.16 ms** | **38.75 ms** | *TBD* | *TBD* |\n\n## Key Findings (with Sorting Overhead)\n\n1.  **Writing (Serialization)**:\n    *   Even though sorting the keys for the `repeated list` takes significant time (43.69 ms vs 17.05 ms for map copy), the extremely fast binary marshal time of the list (10.43 ms vs 83.08 ms for map) makes the **List approach ~1.8x faster overall** for the write process (55.65 ms vs 101.38 ms).\n    *   The proto binary marshaler for maps is very slow when deterministic output is requested, likely due to internal sorting of the map entries during serialization.\n2.  **Reading (Deserialization)**:\n    *   The `repeated list` remains faster to read and convert to a Go map (38.75 ms total) compared to unmarshaling the `map` proto directly (47.16 ms).\n\n## Conclusion\n\nEven when accounting for the manual sorting overhead required to make the `repeated list` output deterministic, it remains significantly faster than the native `map` field for binary serialization in Go, both for writing and reading.",
+      "parentUuid": "4197b11f_cbaa279e",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "d870011e_31dd093b",
         "filename": "siso/hashfs/proto/state.proto",
         "patchSetId": 35

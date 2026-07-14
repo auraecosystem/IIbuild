@@ -463,11 +463,11 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 					return nil, err
 				}
 				rt.actionCacheMap = localActionCacheMap{
-					dir:         filepath.Join(cacheDir, "siso/action_cache_map"),
-					reapiclient: b.reapiclient,
+					dir:     filepath.Join(cacheDir, "siso/action_cache_map"),
+					clients: b.reapiclients,
 				}
 			} else {
-				rt.actionCacheMap = b.reapiclient.ActionCacheMap()
+				rt.actionCacheMap = newShardedActionCacheMap(b.reapiclients)
 			}
 			b.twoPhaseCaching = rt
 		}

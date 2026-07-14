@@ -25,11 +25,49 @@ type actionCacheMap interface {
 	List(context.Context, string) iter.Seq2[*rpb.Action, error]
 }
 
+// shardedActionCacheMap spreads the server-side action lookup index across the
+// sharded REAPI servers. An action's metadata (Action, Command, input tree) is
+// uploaded to the shard that owns its digest, so its lookup entry must live on
+// the same shard: only that server can materialize the Action proto for
+// ListActions. Add therefore routes by action digest, and List fans out across
+// every shard and merges the results. With a single server this collapses to a
+// one-element list, identical to the previous behavior.
+type shardedActionCacheMap struct {
+	maps []actionCacheMap
+}
+
+func newShardedActionCacheMap(clients []*reapi.Client) shardedActionCacheMap {
+	maps := make([]actionCacheMap, len(clients))
+	for i, c := range clients {
+		maps[i] = c.ActionCacheMap()
+	}
+	return shardedActionCacheMap{maps: maps}
+}
+
+func (m shardedActionCacheMap) Add(ctx context.Context, lookupKey string, action digest.Digest) error {
+	return m.maps[reapi.ShardIndex(action, len(m.maps))].Add(ctx, lookupKey, action)
+}
+
+func (m shardedActionCacheMap) List(ctx context.Context, lookupKey string) iter.Seq2[*rpb.Action, error] {
+	return func(yield func(*rpb.Action, error) bool) {
+		for _, sm := range m.maps {
+			for action, err := range sm.List(ctx, lookupKey) {
+				if !yield(action, err) {
+					return
+				}
+			}
+		}
+	}
+}
+
 // -- experiment implementation using local disk
 
 type localActionCacheMap struct {
-	dir         string
-	reapiclient *reapi.Client
+	dir string
+	// clients holds one reapi client per shard. The lookup index lives on local
+	// disk, but each action's metadata was uploaded to the shard that owns its
+	// digest, so the Action proto is read back from that shard.
+	clients []*reapi.Client
 }
 
 func (m localActionCacheMap) Add(ctx context.Context, lookupKey string, action digest.Digest) error {
@@ -79,7 +117,8 @@ func (m localActionCacheMap) List(ctx context.Context, lookupKey string) iter.Se
 				continue
 			}
 			action := &rpb.Action{}
-			err = m.reapiclient.Proto(ctx, d, action)
+			reClient := m.clients[reapi.ShardIndex(d, len(m.clients))]
+			err = reClient.Proto(ctx, d, action)
 			if err != nil {
 				if !yield(nil, err) {
 					return

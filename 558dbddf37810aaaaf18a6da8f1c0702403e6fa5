@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8db227af_369e0552",
+        "filename": "siso/build/two_phase_caching.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 218,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-14T02:38:33Z",
+      "side": 1,
+      "message": "Is it better to use %q?",
+      "range": {
+        "startLine": 218,
+        "startChar": 54,
+        "endLine": 218,
+        "endChar": 56
+      },
+      "revId": "558dbddf37810aaaaf18a6da8f1c0702403e6fa5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

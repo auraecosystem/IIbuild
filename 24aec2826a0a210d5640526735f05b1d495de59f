@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "3fb00a50_33f9e3f9",
+        "filename": "siso/scandeps/doc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-14T03:21:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4083c5af_60ef31eb",
+      "range": {
+        "startLine": 12,
+        "startChar": 12,
+        "endLine": 12,
+        "endChar": 38
+      },
+      "revId": "24aec2826a0a210d5640526735f05b1d495de59f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "29346a0c_af4279da",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "28ffe92a_6e0b1fb4",
+        "filename": "siso/scandeps/doc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-14T03:21:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "29346a0c_af4279da",
+      "range": {
+        "startLine": 45,
+        "startChar": 56,
+        "endLine": 45,
+        "endChar": 58
+      },
+      "revId": "24aec2826a0a210d5640526735f05b1d495de59f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "efc6e8ce_e18029ba",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-07-14T03:12:53Z",
       "side": 1,
       "message": "No need for whitespaces before and after /?",
+      "range": {
+        "startLine": 48,
+        "startChar": 37,
+        "endLine": 48,
+        "endChar": 60
+      },
+      "revId": "24aec2826a0a210d5640526735f05b1d495de59f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1f6444a2_3fd827fa",
+        "filename": "siso/scandeps/doc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-14T03:21:50Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "efc6e8ce_e18029ba",
       "range": {
         "startLine": 48,
         "startChar": 37,

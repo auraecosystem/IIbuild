@@ -16,6 +16,24 @@
       "message": "does it support android-style layout?",
       "revId": "78e5180797383f766fecff08d828e3729d762d83",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "436db4c1_2ac77494",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 3
+      },
+      "lineNbr": 7,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-14T08:09:14Z",
+      "side": 1,
+      "message": "Yeah, this is also part of the motivation for the refactor, as it currently requires _ in URL to load Android outdirs\n\n`outdirRegistry` doesn\u0027t care about URL format, leave responsibility to convert URL into outdir with URL handlers",
+      "parentUuid": "61888c61_00b06c76",
+      "revId": "78e5180797383f766fecff08d828e3729d762d83",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

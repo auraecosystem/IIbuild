@@ -31,6 +31,10 @@ type UI interface {
 	// If msgs starts with \n, it will print from the current line.
 	// Otherwise, it will replaces the last N lines, where N is len(msgs).
 	PrintLines(msgs ...string)
+
+	// IsOneTerminalLine returns true if line fit on one terminal line.
+	IsOneTerminalLine(line string) bool
+
 	// NewSpinner returns a new spinner.
 	NewSpinner() Spinner
 
@@ -98,7 +102,9 @@ func writeLinesMaxWidth(buf *bytes.Buffer, msgs []string, width int) {
 		if width > 4 && vlen+3 > width-1 && ((width-4)/2) < vlen &&
 			((i < len(msgs)-1 && !strings.Contains(msg[:len(msg)-1], "\n")) ||
 				(i == len(msgs)-1 && !strings.Contains(msg, "\n"))) {
-			msg = elideMiddle(msg, width)
+			if ((width - 4) / 2) < vlen {
+				msg = elideMiddle(msg, width)
+			}
 		}
 		if i > 0 {
 			fmt.Fprintln(buf)

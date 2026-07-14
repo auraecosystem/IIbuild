@@ -37,7 +37,8 @@ func (quietUI) BuildFinished() {}
 
 var _ ui.UI = quietUI{}
 
-func (quietUI) PrintLines(...string) {}
+func (quietUI) PrintLines(...string)          {}
+func (quietUI) IsOneTerminalLine(string) bool { return true }
 func (ui quietUI) NewSpinner() ui.Spinner {
 	return &quietSpinner{
 		heartbeatPeriod: ui.heartbeatPeriod,

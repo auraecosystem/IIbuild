@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9ecc3a3c_243d25ca",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 531,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-14T05:15:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "0b01ece1_6da59b09",
+      "revId": "8628c64c5b51aabb8928fd187b0dcaeeefbb0fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9175a496_85ae0c05",
@@ -31,6 +49,24 @@
       "writtenOn": "2026-07-14T05:10:43Z",
       "side": 1,
       "message": "why it need to return error from test helper?\n\nor it should not be a test helper?",
+      "revId": "8628c64c5b51aabb8928fd187b0dcaeeefbb0fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "67839fdb_03c5cf91",
+        "filename": "siso/webui/serve_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-14T05:15:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9175a496_85ae0c05",
       "revId": "8628c64c5b51aabb8928fd187b0dcaeeefbb0fd4",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -22,6 +22,30 @@
       },
       "revId": "dfe7d6034a3d48c2785d7f596cf17167a8ba36bf",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dcc2ca1b_77c67b90",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-14T03:16:53Z",
+      "side": 1,
+      "message": "golangci-lint doesn\u0027t allow that and prefers this.",
+      "parentUuid": "96c66d4a_4187d79d",
+      "range": {
+        "startLine": 53,
+        "startChar": 1,
+        "endLine": 53,
+        "endChar": 10
+      },
+      "revId": "dfe7d6034a3d48c2785d7f596cf17167a8ba36bf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -461,6 +461,7 @@ func (c *Command) initBuildOpts(ctx context.Context, projectID string, buildPath
 		HashFS:                hashFS,
 		REAPIClient:           ds.Client,
 		REAPIClients:          ds.Clients,
+		BlobProducers:         ds.Producers,
 		REExecEnable:          c.reExecEnable,
 		RECacheEnableRead:     c.reCacheEnableRead,
 		RECacheEnableWrite:    c.reCacheEnableWrite,

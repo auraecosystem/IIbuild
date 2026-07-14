@@ -126,6 +126,14 @@ func (b *Builder) execRemoteDownload(ctx context.Context, step *Step, execErr er
 	ctx, span := trace.NewSpan(ctx, "exec-remote-download")
 	defer span.Close(nil)
 	result, cached := step.cmd.ActionResult()
+	if execErr == nil {
+		// The action ran on the server that owns its action digest, so its
+		// output blobs live there. Remember that so later cross-shard reads
+		// go straight to that server instead of trying each.
+		if idx := b.reapiIndexForAction(step.cmd.ActionDigest()); idx >= 0 {
+			b.blobProducers.recordResult(result, idx)
+		}
+	}
 	return b.remoteExec.ProcessResult(ctx, step.cmd, result, cached, execErr)
 }
 

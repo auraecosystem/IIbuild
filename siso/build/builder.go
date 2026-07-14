@@ -88,7 +88,10 @@ type Options struct {
 	// REAPIClients holds one client per sharded REAPI server. With a single
 	// server this is a one-element slice. Action traffic routes by action
 	// digest to REAPIClients[shard].
-	REAPIClients       []*reapi.Client
+	REAPIClients []*reapi.Client
+	// BlobProducers is the shared per-build map from blob digest to producing
+	// server, used to route sharded blob reads. Comes from the DataSource.
+	BlobProducers      *BlobProducers
 	REExecEnable       bool
 	RECacheEnableRead  bool
 	RECacheEnableWrite bool
@@ -208,6 +211,7 @@ type Builder struct {
 	reCacheEnableWrite bool
 	reapiclient        *reapi.Client
 	reapiclients       []*reapi.Client
+	blobProducers      *BlobProducers
 
 	reStatMu                  sync.Mutex
 	reSchedStat, reWorkerStat semaphore.Stat
@@ -400,6 +404,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		actionSalt:         opts.ActionSalt,
 		reapiclient:        opts.REAPIClient,
 		reapiclients:       opts.REAPIClients,
+		blobProducers:      opts.BlobProducers,
 		reSchedStat:        semaphore.Stat{Name: "re:sched"},
 		reWorkerStat:       semaphore.Stat{Name: "re:worker"},
 
@@ -513,6 +518,15 @@ func (b *Builder) reapiIOMetrics() []*iometrics.IOMetrics {
 		ioms = append(ioms, c.IOMetrics())
 	}
 	return ioms
+}
+
+// reapiIndexForAction returns the sharded server index that owns action d, or
+// -1 if no sharded clients are configured.
+func (b *Builder) reapiIndexForAction(d digest.Digest) int {
+	if len(b.reapiclients) == 0 {
+		return -1
+	}
+	return reapi.ShardIndex(d, len(b.reapiclients))
 }
 
 // Stats returns stats of the builder.

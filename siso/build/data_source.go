@@ -31,13 +31,15 @@ func NewDataSource(ctx context.Context, credential cred.Cred, localCacheEnable b
 			cache.GarbageCollectIfRequired(ctx)
 		}
 	}
-	if len(reapiClients) > 0 {
-		layeredCache.AddLayer(newShardedCacheStore(reapiClients))
-	}
 	var ds DataSource
 	ds.Clients = reapiClients
 	if len(reapiClients) > 0 {
 		ds.Client = reapiClients[0]
+		// Shared hint map so blob reads go straight to the producing server
+		// instead of trying each. Populated on cache hits (shardedCacheStore)
+		// and after fresh remote runs (Builder); read here and in the cache.
+		ds.Producers = &BlobProducers{}
+		layeredCache.AddLayer(newShardedCacheStore(reapiClients, ds.Producers))
 	}
 	ds.Cache = layeredCache
 	return ds
@@ -53,6 +55,10 @@ type DataSource struct {
 	// Clients holds one client per sharded REAPI server. With a single server
 	// this is a one-element slice ([Client]). Blob reads try each in turn.
 	Clients []*reapi.Client
+	// Producers maps a blob content digest to the server that produced it, so a
+	// read can skip the try-each. Shared (by pointer) with the sharded cache
+	// store; nil when no reapi is configured.
+	Producers *BlobProducers
 }
 
 // clients returns the effective client list: Clients if set, else [Client].
@@ -111,13 +117,16 @@ func (s source) Open(ctx context.Context) (io.ReadCloser, error) {
 		}
 		// fallback
 	}
-	// The blob's producing server is unknown (a cross-shard input may live on
-	// any server), so try each client in turn until one has the blob.
-	for _, client := range s.dataSource.clients() {
-		r, err := client.GetReader(ctx, s.d, s.fname)
-		if err == nil {
+	// Try the producing server first if known, else fall through to try-each.
+	// This loop is only reached when the cache layer (which is also hint-aware)
+	// already failed, so it is a rare tail path.
+	clients := s.dataSource.clients()
+	for _, i := range preferredOrder(s.dataSource.Producers, s.d, len(clients)) {
+		r, e := clients[i].GetReader(ctx, s.d, s.fname)
+		if e == nil {
 			return r, nil
 		}
+		err = keepErr(err, e)
 		// fallback
 	}
 	// ctx may be deadline exceeded or canceled.

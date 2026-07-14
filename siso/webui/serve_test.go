@@ -6,6 +6,8 @@ package webui
 
 import (
 	"errors"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -13,45 +15,14 @@ import (
 	"go.chromium.org/build/siso/build/ninjabuild"
 )
 
-func tempDir(t *testing.T) string {
+func testServer(t *testing.T, cfg ServerConfig) (*WebuiServer, string, error) {
 	t.Helper()
 	dir := t.TempDir()
 	dir, err := filepath.EvalSymlinks(dir)
 	if err != nil {
 		t.Fatal(err)
 	}
-	return dir
-}
-
-func TestNewServer_MissingWorkspace(t *testing.T) {
-	tmp := tempDir(t)
-	t.Chdir(tmp)
-
-	cfg := ServerConfig{
-		Version:          "test-version",
-		LocalDevelopment: false,
-		Port:             8080,
-		OutDir: ninjabuild.DirFlag{
-			Dir:           "non_existent_dir",
-			ConfigRepoDir: "build/config/siso",
-		},
-		ManifestPath: "build.ninja",
-	}
-
-	_, err := NewServer(t.Context(), cfg)
-	if err == nil {
-		t.Fatal("NewServer succeeded; want error")
-	}
-
-	if _, ok := errors.AsType[*ErrWorkspaceNotExist](err); !ok {
-		t.Fatalf("NewServer error: got %v; want ErrWorkspaceNotExist", err)
-	}
-}
-
-func TestNewServer_Success(t *testing.T) {
-	tmp := tempDir(t)
-	t.Chdir(tmp)
-
+	t.Chdir(dir)
 	if err := os.MkdirAll("build/config/siso", 0755); err != nil {
 		t.Fatal(err)
 	}
@@ -61,8 +32,37 @@ func TestNewServer_Success(t *testing.T) {
 	if err := os.WriteFile("out/Default/build.ninja", []byte(""), 0644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile("out/Default/siso_metrics.json", []byte(`{"build_id": "test-rev"}
+{"step_id": "step-1", "rule": "cc", "action": "clang", "outputs": ["out1.o"]}
+`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	s, err := NewServer(t.Context(), cfg)
+	return s, dir, err
+}
 
-	cfg := ServerConfig{
+func TestServer_MissingWorkspace(t *testing.T) {
+	_, _, err := testServer(t, ServerConfig{
+		Version:          "test-version",
+		LocalDevelopment: false,
+		Port:             8080,
+		OutDir: ninjabuild.DirFlag{
+			Dir:           "non_existent_dir",
+			ConfigRepoDir: "build/config/siso",
+		},
+		ManifestPath: "build.ninja",
+	})
+	if err == nil {
+		t.Fatal("server err = nil; want error")
+	}
+
+	if _, ok := errors.AsType[*ErrWorkspaceNotExist](err); !ok {
+		t.Fatalf("NewServer error: got %v; want ErrWorkspaceNotExist", err)
+	}
+}
+
+func TestServer_InitialState(t *testing.T) {
+	s, tmp, err := testServer(t, ServerConfig{
 		Version:          "test-version",
 		LocalDevelopment: false,
 		Port:             8080,
@@ -71,11 +71,9 @@ func TestNewServer_Success(t *testing.T) {
 			ConfigRepoDir: "build/config/siso",
 		},
 		ManifestPath: "build.ninja",
-	}
-
-	s, err := NewServer(t.Context(), cfg)
+	})
 	if err != nil {
-		t.Fatalf("failed to create server: %v", err)
+		t.Fatalf("server err = %v; want nil err", err)
 	}
 
 	if s.workspaceRoot != tmp {
@@ -89,5 +87,37 @@ func TestNewServer_Success(t *testing.T) {
 	}
 	if s.defaultOutdirSub != "Default" {
 		t.Errorf("defaultOutdirSub = %q; want %q", s.defaultOutdirSub, "Default")
+	}
+}
+
+func TestRoutes(t *testing.T) {
+	s, _, err := testServer(t, ServerConfig{
+		Version:          "test-version",
+		LocalDevelopment: false,
+		Port:             8080,
+		OutDir: ninjabuild.DirFlag{
+			Dir:           "out/Default",
+			ConfigRepoDir: "build/config/siso",
+		},
+		ManifestPath: "build.ninja",
+	})
+	if err != nil {
+		t.Fatalf("server err = %v; want nil err", err)
+	}
+
+	for _, tc := range []struct {
+		path string
+		want int
+	}{
+		{"/out/Default/builds/test-rev/steps/", http.StatusOK},
+		{"/out/Default/builds/test-rev/steps/step-1/", http.StatusOK},
+		{"/out/Default/builds/test-rev/steps/step-0/", http.StatusNotFound},
+		{"/out/Default/builds/nonexistent-rev/steps/step-1/", http.StatusNotFound},
+	} {
+		rec := httptest.NewRecorder()
+		s.mux().ServeHTTP(rec, httptest.NewRequest("GET", tc.path, nil))
+		if rec.Code != tc.want {
+			t.Errorf("GET %s = %d; want %d", tc.path, rec.Code, tc.want)
+		}
 	}
 }

@@ -1,0 +1,38 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0b01ece1_6da59b09",
+        "filename": "siso/webui/serve.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 531,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-14T05:10:43Z",
+      "side": 1,
+      "message": "doc comment on exported API",
+      "revId": "8628c64c5b51aabb8928fd187b0dcaeeefbb0fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9175a496_85ae0c05",
+        "filename": "siso/webui/serve_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 18,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-14T05:10:43Z",
+      "side": 1,
+      "message": "why it need to return error from test helper?\n\nor it should not be a test helper?",
+      "revId": "8628c64c5b51aabb8928fd187b0dcaeeefbb0fd4",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

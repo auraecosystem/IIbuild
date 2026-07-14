@@ -539,7 +539,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 		return nil
 	})
 
-	var reapiClient *reapi.Client
+	var reapiClients []*reapi.Client
 	if err := c.reopt.CheckValid(); err == nil {
 		ui.Default.Infof("use %s\n", c.reopt)
 		ctx = reapi.NewContext(ctx, nil)
@@ -547,9 +547,14 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 			stop := c.enableAdaptiveFlushGate(ctx)
 			defer stop()
 		}
-		reapiClient, err = reapi.New(ctx, credential, *c.reopt)
+		// -reapi_address may be a comma-separated list of isolated servers.
+		// Build one client per server and route actions across them.
+		reapiClients, err = reapi.NewSharded(ctx, credential, *c.reopt)
 		if err != nil {
 			return stats, err
+		}
+		if len(reapiClients) > 1 {
+			ui.Default.Infof("sharding remote execution across %d servers\n", len(reapiClients))
 		}
 		reeg.Go(func() error {
 			ctx := trace.NewThread(ctx, "reapi init")
@@ -561,17 +566,30 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 				return fmt.Errorf("failed to initialize credentials: %w", err)
 			}
 			eg, ctx := errgroup.WithContext(ctx)
-			eg.Go(func() error {
-				ctx := trace.NewThread(ctx, "reapi.Init")
-				return reapiClient.Init(ctx)
-			})
-			if c.reExecEnable {
+			for _, reapiClient := range reapiClients {
 				eg.Go(func() error {
-					ctx := trace.NewThread(ctx, "reapi.CheckWritable")
-					return reapiClient.CheckWritable(ctx)
+					ctx := trace.NewThread(ctx, "reapi.Init")
+					return reapiClient.Init(ctx)
 				})
+				if c.reExecEnable {
+					eg.Go(func() error {
+						ctx := trace.NewThread(ctx, "reapi.CheckWritable")
+						return reapiClient.CheckWritable(ctx)
+					})
+				}
 			}
-			return eg.Wait()
+			if err := eg.Wait(); err != nil {
+				return err
+			}
+			// All servers must agree on the digest function, since a single
+			// action digest is routed to one of them.
+			primary := reapiClients[0]
+			for _, reapiClient := range reapiClients[1:] {
+				if got, want := reapiClient.DigestFunction(), primary.DigestFunction(); got != want {
+					return fmt.Errorf("reapi digest function mismatch: %s=%s %s=%s", reapiClient.Instance(), got, primary.Instance(), want)
+				}
+			}
+			return nil
 		})
 	} else if v := os.Getenv("RBE_server_address"); v != "" {
 		ui.Default.Infof("use reproxy %s\n", v)
@@ -587,7 +605,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 		c.cacheDir = ""
 	}
 
-	ds := build.NewDataSource(ctx, credential, c.localCacheEnable, c.cacheDir, reapiClient)
+	ds := build.NewDataSource(ctx, credential, c.localCacheEnable, c.cacheDir, reapiClients)
 	defer func() {
 		err := ds.Close(ctx)
 		if err != nil {

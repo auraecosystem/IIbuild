@@ -20,7 +20,7 @@ import (
 	"go.chromium.org/build/siso/reapi"
 )
 
-func NewDataSource(ctx context.Context, credential cred.Cred, localCacheEnable bool, cacheDir string, reapiClient *reapi.Client) DataSource {
+func NewDataSource(ctx context.Context, credential cred.Cred, localCacheEnable bool, cacheDir string, reapiClients []*reapi.Client) DataSource {
 	layeredCache := NewLayeredCache()
 	if localCacheEnable {
 		cache, err := NewLocalCache(cacheDir)
@@ -31,27 +31,50 @@ func NewDataSource(ctx context.Context, credential cred.Cred, localCacheEnable b
 			cache.GarbageCollectIfRequired(ctx)
 		}
 	}
-	if reapiClient != nil {
-		layeredCache.AddLayer(reapiClient.CacheStore())
+	if len(reapiClients) > 0 {
+		layeredCache.AddLayer(newShardedCacheStore(reapiClients))
 	}
 	var ds DataSource
-	ds.Client = reapiClient
+	ds.Clients = reapiClients
+	if len(reapiClients) > 0 {
+		ds.Client = reapiClients[0]
+	}
 	ds.Cache = layeredCache
 	return ds
 }
 
-// DataSource provides access to build data, potentially from a local cache or a remote reapi client.
+// DataSource provides access to build data, potentially from a local cache or
+// one or more remote reapi clients (one per sharded REAPI server).
 type DataSource struct {
-	Cache  cachestore.CacheStore
+	Cache cachestore.CacheStore
+	// Client is the primary reapi client (Clients[0]), used for non-action
+	// traffic (capability negotiation, project id, ...).
 	Client *reapi.Client
+	// Clients holds one client per sharded REAPI server. With a single server
+	// this is a one-element slice ([Client]). Blob reads try each in turn.
+	Clients []*reapi.Client
 }
 
-// Close closes the underlying reapi client, if it exists.
-func (ds DataSource) Close(ctx context.Context) error {
-	if ds.Client == nil {
-		return nil
+// clients returns the effective client list: Clients if set, else [Client].
+func (ds DataSource) clients() []*reapi.Client {
+	if len(ds.Clients) > 0 {
+		return ds.Clients
 	}
-	return ds.Client.Close()
+	if ds.Client != nil {
+		return []*reapi.Client{ds.Client}
+	}
+	return nil
+}
+
+// Close closes the underlying reapi clients, if any.
+func (ds DataSource) Close(ctx context.Context) error {
+	var firstErr error
+	for _, c := range ds.clients() {
+		if err := c.Close(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+	return firstErr
 }
 
 // DigestData creates a new blob.Data from the given digest and filename,
@@ -88,8 +111,10 @@ func (s source) Open(ctx context.Context) (io.ReadCloser, error) {
 		}
 		// fallback
 	}
-	if s.dataSource.Client != nil {
-		r, err := s.dataSource.Client.GetReader(ctx, s.d, s.fname)
+	// The blob's producing server is unknown (a cross-shard input may live on
+	// any server), so try each client in turn until one has the blob.
+	for _, client := range s.dataSource.clients() {
+		r, err := client.GetReader(ctx, s.d, s.fname)
 		if err == nil {
 			return r, nil
 		}

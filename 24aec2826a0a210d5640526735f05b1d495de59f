@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4083c5af_60ef31eb",
+        "filename": "siso/scandeps/doc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 12,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-14T03:12:53Z",
+      "side": 1,
+      "message": "by the build graph or a depfile.",
+      "range": {
+        "startLine": 12,
+        "startChar": 12,
+        "endLine": 12,
+        "endChar": 38
+      },
+      "revId": "24aec2826a0a210d5640526735f05b1d495de59f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "29346a0c_af4279da",
+        "filename": "siso/scandeps/doc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 45,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-14T03:12:53Z",
+      "side": 1,
+      "message": "This \"it\" refers to scandeps, which I assume you actually meant \"the target\"?",
+      "range": {
+        "startLine": 45,
+        "startChar": 56,
+        "endLine": 45,
+        "endChar": 58
+      },
+      "revId": "24aec2826a0a210d5640526735f05b1d495de59f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "efc6e8ce_e18029ba",
+        "filename": "siso/scandeps/doc.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 48,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-14T03:12:53Z",
+      "side": 1,
+      "message": "No need for whitespaces before and after /?",
+      "range": {
+        "startLine": 48,
+        "startChar": 37,
+        "endLine": 48,
+        "endChar": 60
+      },
+      "revId": "24aec2826a0a210d5640526735f05b1d495de59f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

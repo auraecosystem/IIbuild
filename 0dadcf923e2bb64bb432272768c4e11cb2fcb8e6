@@ -442,6 +442,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "9276d647_7234ee5c",
+        "filename": "siso/hashfs/proto/state.proto",
+        "patchSetId": 35
+      },
+      "lineNbr": 69,
+      "author": {
+        "id": 1308774
+      },
+      "writtenOn": "2026-07-14T18:24:05Z",
+      "side": 1,
+      "message": "For the moment, I\u0027d be inclined to go with how it is, and then consider moving it into `Entry` in a follow-on CL only after the feature is fully implemented and garbage collection is available, and the feature moves from Android-Only to Generally-On.",
+      "parentUuid": "c00d0334_a728b1d2",
+      "revId": "0dadcf923e2bb64bb432272768c4e11cb2fcb8e6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "719274e7_ea4f61a3",
         "filename": "siso/hashfs/state.go",
         "patchSetId": 35

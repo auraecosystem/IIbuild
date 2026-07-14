@@ -10,18 +10,17 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"net/http"
 	"os"
 	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
+	"go.chromium.org/build/siso/webui/invocations"
 )
 
 const (
@@ -31,69 +30,6 @@ const (
 	// flat (single-level) output directories (like AOSP's "out") under Go's mux routing (e.g. /out/_/builds/...)
 	flatOutsub = "_"
 )
-
-// outdirRegistry manages metrics for a set of outdirs relative to a given workspace root.
-type outdirRegistry struct {
-	workspaceRoot   string
-	defaultManifest string
-	defaultOutdir   string
-
-	mu            sync.Mutex
-	outdirMetrics map[string]*outdirInfo
-}
-
-func makeOutdirRegistry(workspaceRoot, defaultManifest, defaultOutdir string) outdirRegistry {
-	return outdirRegistry{
-		workspaceRoot:   workspaceRoot,
-		defaultManifest: defaultManifest,
-		defaultOutdir:   defaultOutdir,
-		outdirMetrics:   make(map[string]*outdirInfo),
-	}
-}
-
-// Get lazy-loads outdir at a given path, returning cached result if possible.
-func (r *outdirRegistry) Get(outdir string) (*outdirInfo, error) {
-	abs := filepath.Join(r.workspaceRoot, outdir)
-	r.mu.Lock()
-	outdirInfo, ok := r.outdirMetrics[abs]
-	defer r.mu.Unlock()
-	if !ok {
-		// For output directories with custom manifest paths (e.g. flat output directories),
-		// use the manifest path specified by -f instead of falling back to the hardcoded "build.ninja".
-		// TODO: refactor to generic manifest path resolution logic?
-		manifestPath := "build.ninja"
-		if abs == filepath.Join(r.workspaceRoot, r.defaultOutdir) {
-			manifestPath = r.defaultManifest
-		}
-		var err error
-		outdirInfo, err = loadOutdirInfo(r.workspaceRoot, abs, manifestPath)
-		if err != nil {
-			return nil, fmt.Errorf("couldn't load outdir %s: %w", abs, err)
-		}
-		r.outdirMetrics[abs] = outdirInfo
-	}
-	return outdirInfo, nil
-}
-
-// Invalidate drops info from the registry for a given path.
-func (r *outdirRegistry) Invalidate(outdir string) {
-	abs := filepath.Join(r.workspaceRoot, outdir)
-	delete(r.outdirMetrics, abs)
-}
-
-type outdirInfo struct {
-	path         string
-	pathRel      string
-	manifestPath string
-	outRoot      string
-	outSub       string
-	metrics      []*buildMetrics
-	latestRevID  string
-
-	mu            sync.Mutex
-	manifestMtime time.Time
-	ninjaState    *ninjautil.State
-}
 
 type fieldAggregate struct {
 	Key   string
@@ -129,176 +65,8 @@ type aggregateMetric struct {
 	TotalWeightedDuration build.IntervalMetric
 }
 
-func loadBuildMetrics(metricsPath string) (*buildMetrics, error) {
-	f, err := os.Open(metricsPath)
-	if err != nil {
-		return nil, fmt.Errorf("failed to read metrics: %w", err)
-	}
-	defer f.Close()
-
-	stat, err := f.Stat()
-	if err != nil {
-		return nil, fmt.Errorf("failed to stat metrics: %w", err)
-	}
-
-	metricsData := &buildMetrics{
-		Mtime:        stat.ModTime(),
-		buildMetrics: []*build.StepMetric{},
-		StepMetrics:  []*build.StepMetric{},
-		stepByStepID: make(map[string]*build.StepMetric),
-		stepByOutput: make(map[string]*build.StepMetric),
-		ruleCounts:   []fieldAggregate{},
-		actionCounts: []fieldAggregate{},
-	}
-
-	d := json.NewDecoder(f)
-	for {
-		var m build.StepMetric
-		err := d.Decode(&m)
-		if errors.Is(err, io.EOF) {
-			break
-		}
-		if err != nil {
-			return nil, fmt.Errorf("parse error in %s:%d: %w", metricsPath, d.InputOffset(), err)
-		}
-		if m.BuildID != "" {
-			metricsData.buildMetrics = append(metricsData.buildMetrics, &m)
-			// The last build metric found has the actual build duration.
-			metricsData.buildDuration = m.Duration
-		} else if m.StepID != "" {
-			metricsData.StepMetrics = append(metricsData.StepMetrics, &m)
-			metricsData.stepByStepID[m.StepID] = &m
-			metricsData.stepByOutput[m.Output()] = &m
-			metricsData.lastStepID = m.StepID
-		} else {
-			return nil, fmt.Errorf("unexpected metric found %v", m)
-		}
-	}
-
-	if len(metricsData.buildMetrics) == 0 || metricsData.buildMetrics[0].BuildID == "" {
-		return nil, fmt.Errorf("need at least one build_id in %s", metricsPath)
-	}
-	metricsData.Rev = metricsData.buildMetrics[0].BuildID
-
-	actionCounts := make(map[string]int)
-	for _, metric := range metricsData.StepMetrics {
-		if metric.Action != "" {
-			actionCounts[metric.Action]++
-		}
-	}
-	// TODO(b/349287453): use maps.Keys once go 1.23
-	for action := range actionCounts {
-		metricsData.actionCounts = append(metricsData.actionCounts, fieldAggregate{
-			Key:   action,
-			Count: actionCounts[action],
-		})
-	}
-	slices.SortFunc(metricsData.actionCounts, func(a, b fieldAggregate) int {
-		return cmp.Compare(b.Count, a.Count)
-	})
-
-	ruleCounts := make(map[string]int)
-	for _, metric := range metricsData.StepMetrics {
-		if metric.Rule != "" {
-			ruleCounts[metric.Rule]++
-		}
-	}
-	// TODO(b/349287453): use maps.Keys once go 1.23
-	for rule := range ruleCounts {
-		metricsData.ruleCounts = append(metricsData.ruleCounts, fieldAggregate{
-			Key:   rule,
-			Count: ruleCounts[rule],
-		})
-	}
-	slices.SortFunc(metricsData.ruleCounts, func(a, b fieldAggregate) int {
-		return cmp.Compare(b.Count, a.Count)
-	})
-
-	return metricsData, nil
-}
-
-// loadOutdirInfo attempts to load all metrics found in the outdir.
-func loadOutdirInfo(workspaceRoot, outDir, manifestPath string) (*outdirInfo, error) {
-	start := time.Now()
-	fmt.Fprintf(os.Stderr, "load data at %s...", outDir)
-	defer func() {
-		fmt.Fprintf(os.Stderr, " returned in %v\n", time.Since(start))
-	}()
-
-	// Get path relative to workspaceRoot.
-	execRel, err := filepath.Rel(workspaceRoot, outDir)
-	if err != nil {
-		return nil, fmt.Errorf("couldn't get ninja dir relative to workspace: %w", err)
-	}
-
-	// Validate manifest path.
-	_, err = os.Stat(filepath.Join(outDir, manifestPath))
-	if errors.Is(err, fs.ErrNotExist) {
-		return nil, &ErrManifestNotExist{outDir, manifestPath}
-	}
-
-	// TODO(b/361703735): make sure this works on windows? https://chromium-review.googlesource.com/c/infra/infra/+/5803123/comment/502308d3_ac05bf91/
-	outRoot, outSub := filepath.Split(execRel)
-	if outRoot == "" {
-		outRoot = outSub
-		outSub = flatOutsub
-	} else {
-		if strings.Contains(outSub, "/") {
-			return nil, fmt.Errorf("outdir must match pattern `workspace/outroot/outsub`, others are not supported yet")
-		}
-		outRoot = filepath.Clean(outRoot)
-	}
-
-	outdirInfo := &outdirInfo{
-		path:         outDir,
-		pathRel:      execRel,
-		manifestPath: manifestPath,
-		outRoot:      outRoot,
-		outSub:       outSub,
-		mu:           sync.Mutex{},
-	}
-
-	// Attempt to load latest metrics first.
-	// Only silently ignore if it doesn't exist, otherwise always return error.
-	// TODO(b/349287453): consider tolerate fail, so frontend can show error?
-	latestMetricsPath := filepath.Join(outDir, "siso_metrics.json")
-	_, err = os.Stat(latestMetricsPath)
-	if err == nil {
-		latestMetrics, err := loadBuildMetrics(latestMetricsPath)
-		if err != nil {
-			return nil, fmt.Errorf("failed to load latest metrics: %w", err)
-		}
-		outdirInfo.metrics = append(outdirInfo.metrics, latestMetrics)
-		outdirInfo.latestRevID = latestMetrics.Rev
-	} else if !errors.Is(err, os.ErrNotExist) {
-		return nil, fmt.Errorf("failed to stat latest metrics: %w", err)
-	}
-
-	// Then load revisions if available.
-	revPaths, err := filepath.Glob(filepath.Join(outDir, "siso_metrics.*.json"))
-	if err != nil {
-		return nil, fmt.Errorf("failed to glob revs: %w", err)
-	}
-	for _, revPath := range revPaths {
-		baseName := filepath.Base(revPath)
-		matches := sisoMetricsRe.FindStringSubmatch(baseName)
-		if matches == nil {
-			fmt.Fprintf(os.Stderr, "ignoring invalid %s\n", revPath)
-			continue
-		}
-		revMetrics, err := loadBuildMetrics(revPath)
-		if err != nil {
-			// TODO(b/349287453): show error in frontend as well?
-			fmt.Fprintf(os.Stderr, "ignoring invalid rev metrics %s: %v\n", revPath, err)
-			continue
-		}
-		outdirInfo.metrics = append(outdirInfo.metrics, revMetrics)
-	}
-	return outdirInfo, nil
-}
-
 // getOutdirForRequest lazy-loads outdir for the request, returning cached result if possible.
-func (s *WebuiServer) getOutdirForRequest(r *http.Request) (*outdirInfo, error) {
+func (s *WebuiServer) getOutdirForRequest(r *http.Request) (*invocations.OutdirInfo, error) {
 	outroot := r.PathValue("outroot")
 	outsub := r.PathValue("outsub")
 	if outsub == flatOutsub {
@@ -314,8 +82,8 @@ func (s *WebuiServer) handleOutdirReload(w http.ResponseWriter, r *http.Request)
 		return
 	}
 
-	s.outdirInfos.Invalidate(outdirInfo.pathRel)
-	_, err = s.outdirInfos.Get(outdirInfo.pathRel)
+	s.outdirInfos.Invalidate(outdirInfo.PathRel)
+	_, err = s.outdirInfos.Get(outdirInfo.PathRel)
 	if err != nil {
 		fmt.Fprintf(os.Stderr, "failed to reload outdir: %v", err)
 		w.WriteHeader(http.StatusInternalServerError)
@@ -334,12 +102,12 @@ func (s *WebuiServer) handleOutdirRoot(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	if outdirInfo.latestRevID == "" {
+	if outdirInfo.LatestRevID == "" {
 		s.renderBuildViewError(http.StatusNotFound, "outdir has no metrics", w, r)
 		return
 	}
 
-	http.Redirect(w, r, fmt.Sprintf("%s/builds/%s/steps/", outdirBaseURL(r), outdirInfo.latestRevID), http.StatusTemporaryRedirect)
+	http.Redirect(w, r, fmt.Sprintf("%s/builds/%s/steps/", outdirBaseURL(r), outdirInfo.LatestRevID), http.StatusTemporaryRedirect)
 }
 
 func (s *WebuiServer) handleOutdirViewLog(w http.ResponseWriter, r *http.Request) {
@@ -377,7 +145,7 @@ func (s *WebuiServer) handleOutdirViewLog(w http.ResponseWriter, r *http.Request
 	// Do this every page load because we don't know if another build has happened since past reload.
 	// If this has happened, then the suffix would have changed.
 	// (The alternative is either store all files in-memory, or refactor Webui to watch for files changing.)
-	matches, err := filepath.Glob(filepath.Join(outdirInfo.path, "siso_metrics*.json"))
+	matches, err := filepath.Glob(filepath.Join(outdirInfo.Path, "siso_metrics*.json"))
 	if err != nil {
 		s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to glob siso_metrics*.json: %v", err), w, r)
 		return
@@ -463,8 +231,8 @@ func (s *WebuiServer) handleOutdirAggregates(w http.ResponseWriter, r *http.Requ
 		return
 	}
 
-	var metrics *buildMetrics
-	for _, m := range outdirInfo.metrics {
+	var metrics *invocations.BuildMetrics
+	for _, m := range outdirInfo.Metrics {
 		if m.Rev == r.PathValue("rev") {
 			metrics = m
 			break
@@ -524,8 +292,8 @@ func (s *WebuiServer) handleOutdirDoRecall(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	var metrics *buildMetrics
-	for _, m := range outdirInfo.metrics {
+	var metrics *invocations.BuildMetrics
+	for _, m := range outdirInfo.Metrics {
 		if m.Rev == r.PathValue("rev") {
 			metrics = m
 			break
@@ -542,7 +310,7 @@ func (s *WebuiServer) handleOutdirDoRecall(w http.ResponseWriter, r *http.Reques
 		return
 	}
 
-	metric, ok := metrics.stepByStepID[r.PathValue("id")]
+	metric, ok := metrics.StepByStepID[r.PathValue("id")]
 	if !ok {
 		s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("stepID %s not found", r.PathValue("id")), w, r)
 		return
@@ -560,8 +328,8 @@ func (s *WebuiServer) handleOutdirDoRecall(w http.ResponseWriter, r *http.Reques
 }
 
 func (s *WebuiServer) handleOutdirViewStep(w http.ResponseWriter, r *http.Request) {
-	var metrics *buildMetrics
-	var outdirInfo *outdirInfo
+	var metrics *invocations.BuildMetrics
+	var outdirInfo *invocations.OutdirInfo
 	var err error
 	if didRequestUploadedMetrics(r) {
 		for _, m := range s.uploadedMetrics {
@@ -576,7 +344,7 @@ func (s *WebuiServer) handleOutdirViewStep(w http.ResponseWriter, r *http.Reques
 			s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("outdir failed to load for request %s: %v", r.URL, err), w, r)
 			return
 		}
-		for _, m := range outdirInfo.metrics {
+		for _, m := range outdirInfo.Metrics {
 			if m.Rev == r.PathValue("rev") {
 				metrics = m
 				break
@@ -595,7 +363,7 @@ func (s *WebuiServer) handleOutdirViewStep(w http.ResponseWriter, r *http.Reques
 	}
 
 	// Load the step.
-	stepData, ok := metrics.stepByStepID[r.PathValue("id")]
+	stepData, ok := metrics.StepByStepID[r.PathValue("id")]
 	if !ok {
 		s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("stepID %s not found", r.PathValue("id")), w, r)
 		return
@@ -606,8 +374,8 @@ func (s *WebuiServer) handleOutdirViewStep(w http.ResponseWriter, r *http.Reques
 	// So if it changes across builds it won't work. But it's expected to be stable for most builds.)
 	inOtherRevs := make(map[string]build.StepMetric)
 	if outdirInfo != nil {
-		for _, m := range outdirInfo.metrics {
-			if step, ok := m.stepByOutput[stepData.Output()]; ok {
+		for _, m := range outdirInfo.Metrics {
+			if step, ok := m.StepByOutput[stepData.Output()]; ok {
 				inOtherRevs[m.Rev] = *step
 			}
 		}
@@ -635,8 +403,8 @@ func (s *WebuiServer) handleOutdirViewStep(w http.ResponseWriter, r *http.Reques
 }
 
 func (s *WebuiServer) handleOutdirListSteps(w http.ResponseWriter, r *http.Request) {
-	var metrics *buildMetrics
-	var outdirInfo *outdirInfo
+	var metrics *invocations.BuildMetrics
+	var outdirInfo *invocations.OutdirInfo
 	var err error
 	if didRequestUploadedMetrics(r) {
 		for _, m := range s.uploadedMetrics {
@@ -651,7 +419,7 @@ func (s *WebuiServer) handleOutdirListSteps(w http.ResponseWriter, r *http.Reque
 			s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("outdir failed to load for request %s: %v", r.URL, err), w, r)
 			return
 		}
-		for _, m := range outdirInfo.metrics {
+		for _, m := range outdirInfo.Metrics {
 			if m.Rev == r.PathValue("rev") {
 				metrics = m
 				break
@@ -695,9 +463,9 @@ func (s *WebuiServer) handleOutdirListSteps(w http.ResponseWriter, r *http.Reque
 		sortSupported = false
 		// We assume the last step is on the critical path.
 		// Build the critical path backwards then reverse it.
-		critStepID := metrics.lastStepID
+		critStepID := metrics.LastStepID
 		for critStepID != "" {
-			if step, ok := metrics.stepByStepID[critStepID]; ok {
+			if step, ok := metrics.StepByStepID[critStepID]; ok {
 				filteredSteps = append(filteredSteps, step)
 				critStepID = step.PrevStepID
 			} else {
@@ -779,9 +547,9 @@ func (s *WebuiServer) handleOutdirListSteps(w http.ResponseWriter, r *http.Reque
 		"itemFirstLogical": itemsFirst + 1,
 		"itemLastLogical":  itemsFirst + len(subset),
 		"itemsLen":         len(filteredSteps),
-		"actionCounts":     metrics.actionCounts,
-		"ruleCounts":       metrics.ruleCounts,
-		"buildDuration":    metrics.buildDuration,
+		"actionCounts":     metrics.ActionCounts,
+		"ruleCounts":       metrics.RuleCounts,
+		"buildDuration":    metrics.BuildDuration,
 		"sortSupported":    sortSupported,
 	}
 	err = s.renderBuildView(w, r, tmpl, data)
@@ -805,33 +573,33 @@ func (s *WebuiServer) handleOutdirListTargets(w http.ResponseWriter, r *http.Req
 
 	// Check manifest or manifest.stamp is newer to reload.
 	// Don't continue if failed to stat manifest, but ignore if manifest.stamp failed to stat.
-	stat, err := os.Stat(filepath.Join(outdirInfo.path, outdirInfo.manifestPath))
+	stat, err := os.Stat(filepath.Join(outdirInfo.Path, outdirInfo.ManifestPath))
 	if err != nil {
-		s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to stat %s: %v", outdirInfo.manifestPath, err), w, r)
+		s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to stat %s: %v", outdirInfo.ManifestPath, err), w, r)
 		return
 	}
 	buildNinjaMtime := stat.ModTime()
-	stat, err = os.Stat(filepath.Join(outdirInfo.path, fmt.Sprintf("%s.stamp", outdirInfo.manifestPath)))
+	stat, err = os.Stat(filepath.Join(outdirInfo.Path, fmt.Sprintf("%s.stamp", outdirInfo.ManifestPath)))
 	if err == nil && stat.ModTime().After(buildNinjaMtime) {
 		buildNinjaMtime = stat.ModTime()
 	}
-	outdirInfo.mu.Lock()
-	defer outdirInfo.mu.Unlock()
-	if buildNinjaMtime.After(outdirInfo.manifestMtime) {
+	outdirInfo.Mu.Lock()
+	defer outdirInfo.Mu.Unlock()
+	if buildNinjaMtime.After(outdirInfo.ManifestMtime) {
 		state := ninjautil.NewState()
 		p := ninjautil.NewManifestParser(state)
-		p.SetWd(outdirInfo.path)
-		err = p.Load(r.Context(), outdirInfo.manifestPath)
+		p.SetWd(outdirInfo.Path)
+		err = p.Load(r.Context(), outdirInfo.ManifestPath)
 		if err != nil {
 			s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to load manifest: %v", err), w, r)
 			return
 		}
-		outdirInfo.ninjaState = state
-		outdirInfo.manifestMtime = buildNinjaMtime
+		outdirInfo.NinjaState = state
+		outdirInfo.ManifestMtime = buildNinjaMtime
 	}
 
 	// Use cached *ninjautil.State to read info.
-	nodes, err := outdirInfo.ninjaState.Targets([]string{target})
+	nodes, err := outdirInfo.NinjaState.Targets([]string{target})
 	if err != nil {
 		if _, ok := errors.AsType[ninjautil.UnknownTargetError](err); ok {
 			s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("target %s not found: %v", target, err), w, r)

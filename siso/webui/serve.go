@@ -28,10 +28,13 @@ import (
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/build/ninjabuild"
 	mwc "go.chromium.org/build/siso/third_party/material_web_components"
+	"go.chromium.org/build/siso/webui/invocations"
 )
 
 //go:embed templates/*.html static/*.css static/*.js
 var content embed.FS
+
+type ErrManifestNotExist = invocations.ErrManifestNotExist
 
 var (
 	combinedCSSPathRe = regexp.MustCompile(`/combined.(\d+).css`)
@@ -118,7 +121,7 @@ var (
 			}
 			return sb.String()
 		},
-		"buildTimeHumanReadable": func(m *buildMetrics) (string, error) {
+		"buildTimeHumanReadable": func(m *invocations.BuildMetrics) (string, error) {
 			local, err := time.LoadLocation("Local")
 			if err != nil {
 				return "", fmt.Errorf("couldn't get local time location")
@@ -141,8 +144,7 @@ var (
 			return t.Format(time.RFC3339)
 		},
 	}
-	sisoMetricsRe = regexp.MustCompile(`siso_metrics.(\d+).json`)
-	sortParamRe   = regexp.MustCompile(`^(?P<sortBy>[a-z]+?)(?P<order>Asc|Dsc)$`)
+	sortParamRe = regexp.MustCompile(`^(?P<sortBy>[a-z]+?)(?P<order>Asc|Dsc)$`)
 )
 
 type WebuiServer struct {
@@ -155,12 +157,12 @@ type WebuiServer struct {
 	defaultOutdir     string
 	defaultOutdirRoot string
 	defaultOutdirSub  string
-	outdirInfos       outdirRegistry
+	outdirInfos       invocations.OutdirRegistry
 	outsubs           []string
 	runbuildState
 
 	uploadedMu      sync.Mutex
-	uploadedMetrics []*buildMetrics
+	uploadedMetrics []*invocations.BuildMetrics
 
 	cssMu               sync.RWMutex
 	combinedCSS         string
@@ -187,16 +189,6 @@ func (f ErrWorkspaceNotExist) Unwrap() error {
 
 func (f ErrWorkspaceNotExist) Error() string {
 	return fmt.Sprintf("failed to find workspace: %v", f.err)
-}
-
-// ErrManifestNotExist represents error when build manifest was not found.
-type ErrManifestNotExist struct {
-	outdirPath   string
-	manifestPath string
-}
-
-func (f ErrManifestNotExist) Error() string {
-	return fmt.Sprintf("%s not found in %s", f.manifestPath, f.outdirPath)
 }
 
 // loadView lazy-parses a view once, or parses every time if in local development mode.
@@ -289,19 +281,19 @@ func (s *WebuiServer) renderBuildView(wr http.ResponseWriter, r *http.Request, t
 		data["viewingUploaded"] = true
 	} else if outdirInfo, err := s.getOutdirForRequest(r); err == nil {
 		if rev == "" {
-			rev = outdirInfo.latestRevID
+			rev = outdirInfo.LatestRevID
 		}
-		data["outroot"] = outdirInfo.outRoot
-		data["outsub"] = outdirInfo.outSub
-		outdirAbbrev := outdirInfo.path
+		data["outroot"] = r.PathValue("outroot")
+		data["outsub"] = r.PathValue("outsub")
+		outdirAbbrev := outdirInfo.Path
 		// Showing the full path is too long in the webui so abbreviate home dir to ~.
 		// TODO(b/361703735): refactor https://chromium-review.googlesource.com/c/infra/infra/+/5804478/comment/dcfb372d_f21e4cc5/
 		if home, err := os.UserHomeDir(); err == nil {
 			outdirAbbrev = strings.Replace(outdirAbbrev, home, "~", 1)
 		}
 		data["outdirAbbrev"] = outdirAbbrev
-		data["outdirRel"] = outdirInfo.pathRel
-		data["revs"] = outdirInfo.metrics
+		data["outdirRel"] = outdirInfo.PathRel
+		data["revs"] = outdirInfo.Metrics
 	}
 	data["outsubs"] = s.outsubs
 	data["versionID"] = s.sisoVersion
@@ -367,7 +359,7 @@ func NewServer(ctx context.Context, cfg ServerConfig) (*WebuiServer, error) {
 		sseServer:        newSseServer(),
 		workspaceRoot:    workspaceRoot,
 		defaultOutdir:    defaultOutdir,
-		outdirInfos:      makeOutdirRegistry(workspaceRoot, cfg.ManifestPath, defaultOutdir),
+		outdirInfos:      invocations.MakeRegistry(workspaceRoot, cfg.ManifestPath, defaultOutdir),
 		port:             cfg.Port,
 		templates:        make(map[string]*template.Template),
 	}
@@ -381,8 +373,19 @@ func NewServer(ctx context.Context, cfg ServerConfig) (*WebuiServer, error) {
 	if err != nil {
 		return nil, fmt.Errorf("failed to preload outdir: %w", err)
 	}
-	s.defaultOutdirRoot = defaultOutdirInfo.outRoot
-	s.defaultOutdirSub = defaultOutdirInfo.outSub
+	// TODO(b/361703735): make sure this works on windows? https://chromium-review.googlesource.com/c/infra/infra/+/5803123/comment/502308d3_ac05bf91/
+	outRoot, outSub := filepath.Split(defaultOutdirInfo.PathRel)
+	if outRoot == "" {
+		outRoot = outSub
+		outSub = flatOutsub
+	} else {
+		if strings.Contains(outSub, "/") {
+			return nil, fmt.Errorf("default outdir must match pattern `workspace/outroot/outsub`, others are not supported yet")
+		}
+		outRoot = filepath.Clean(outRoot)
+	}
+	s.defaultOutdirRoot = outRoot
+	s.defaultOutdirSub = outSub
 
 	// Find other outdirs.
 	// TODO: support out*/*
@@ -407,7 +410,7 @@ func NewServer(ctx context.Context, cfg ServerConfig) (*WebuiServer, error) {
 			}) {
 				continue
 			}
-			outsub, err := filepath.Rel(filepath.Join(s.workspaceRoot, defaultOutdirInfo.outRoot), match)
+			outsub, err := filepath.Rel(filepath.Join(s.workspaceRoot, s.defaultOutdirRoot), match)
 			if err != nil {
 				return nil, fmt.Errorf("failed to make %s workspace relative: %w", match, err)
 			}
@@ -419,7 +422,7 @@ func NewServer(ctx context.Context, cfg ServerConfig) (*WebuiServer, error) {
 }
 
 func (s *WebuiServer) LoadStandaloneMetrics(metricsPath string) error {
-	metrics, err := loadBuildMetrics(metricsPath)
+	metrics, err := invocations.LoadBuildMetrics(metricsPath)
 	if err != nil {
 		return fmt.Errorf("failed to load metrics: %w", err)
 	}

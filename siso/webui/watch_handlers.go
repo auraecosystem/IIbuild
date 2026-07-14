@@ -28,7 +28,7 @@ func (s *WebuiServer) handleOutdirWatch(w http.ResponseWriter, r *http.Request) 
 		return
 	}
 
-	portFile := filepath.Join(outdirInfo.path, ".siso_port")
+	portFile := filepath.Join(outdirInfo.Path, ".siso_port")
 	portData, err := os.ReadFile(portFile)
 	var activeSteps []build.ActiveStepInfo
 	var watchErr string

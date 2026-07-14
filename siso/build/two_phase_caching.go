@@ -215,7 +215,7 @@ func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, inputRootDige
 			clog.Infof(ctx, "walkdir entries %v", len(ents))
 		}
 		if len(ents) != len(names) {
-			return fmt.Errorf("missing some entries locally (local:%d, expected:%d)", len(ents), len(names))
+			return fmt.Errorf("missing some entries locally in %s (local:%d, expected:%d)", dname, len(ents), len(names))
 		}
 		for _, ent := range ents {
 			e, ok := m[string(ent.Name)]

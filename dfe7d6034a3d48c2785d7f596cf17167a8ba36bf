@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "96c66d4a_4187d79d",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 53,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-14T03:05:30Z",
+      "side": 1,
+      "message": "why is this a separate group instead of part of the standard library block at the top?",
+      "range": {
+        "startLine": 53,
+        "startChar": 1,
+        "endLine": 53,
+        "endChar": 10
+      },
+      "revId": "dfe7d6034a3d48c2785d7f596cf17167a8ba36bf",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

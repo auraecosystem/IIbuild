@@ -3,6 +3,14 @@
 // found in the LICENSE file.
 
 // Package scandeps provides forged C/C++ dependency scanner.
+//
+// Scandeps is used to construct inputs for remote execution,
+// since typical cc/cxx actions don't specify required inputs
+// for remote execution.
+// Scandeps is not used to check whether the action need to
+// re-execute or not. Such dependency information should be
+// provided by build graph, or depfile.
+//
 // Compared with Goma's input processor, it only supports simple
 // form of C preprocessor directives and uses precomputed subtree
 // for sysroots or complicated include dirs.
@@ -34,4 +42,6 @@
 // in the dir.  Rather using minimum sets of include dirs,
 // it may use more files, but can use precomputed merkletree
 // to improve performance in digest calculation for action inputs.
+// Scandeps won't scan inside sysroot or include dir if it uses
+// `:headers` input_deps.
 package scandeps

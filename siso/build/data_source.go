@@ -20,7 +20,7 @@ import (
 	"go.chromium.org/build/siso/reapi"
 )
 
-func NewDataSource(ctx context.Context, credential cred.Cred, localCacheEnable bool, cacheDir string, reapiClient *reapi.Client) DataSource {
+func NewDataSource(ctx context.Context, credential cred.Cred, localCacheEnable bool, cacheDir string, reapiClients []*reapi.Client) DataSource {
 	layeredCache := NewLayeredCache()
 	if localCacheEnable {
 		cache, err := NewLocalCache(cacheDir)
@@ -31,27 +31,56 @@ func NewDataSource(ctx context.Context, credential cred.Cred, localCacheEnable b
 			cache.GarbageCollectIfRequired(ctx)
 		}
 	}
-	if reapiClient != nil {
-		layeredCache.AddLayer(reapiClient.CacheStore())
-	}
 	var ds DataSource
-	ds.Client = reapiClient
+	ds.Clients = reapiClients
+	if len(reapiClients) > 0 {
+		ds.Client = reapiClients[0]
+		// Shared hint map so blob reads go straight to the producing server
+		// instead of trying each. Populated on cache hits (shardedCacheStore)
+		// and after fresh remote runs (Builder); read here and in the cache.
+		ds.Producers = &BlobProducers{}
+		layeredCache.AddLayer(newShardedCacheStore(reapiClients, ds.Producers))
+	}
 	ds.Cache = layeredCache
 	return ds
 }
 
-// DataSource provides access to build data, potentially from a local cache or a remote reapi client.
+// DataSource provides access to build data, potentially from a local cache or
+// one or more remote reapi clients (one per sharded REAPI server).
 type DataSource struct {
-	Cache  cachestore.CacheStore
+	Cache cachestore.CacheStore
+	// Client is the primary reapi client (Clients[0]), used for non-action
+	// traffic (capability negotiation, project id, ...).
 	Client *reapi.Client
+	// Clients holds one client per sharded REAPI server. With a single server
+	// this is a one-element slice ([Client]). Blob reads try each in turn.
+	Clients []*reapi.Client
+	// Producers maps a blob content digest to the server that produced it, so a
+	// read can skip the try-each. Shared (by pointer) with the sharded cache
+	// store; nil when no reapi is configured.
+	Producers *BlobProducers
 }
 
-// Close closes the underlying reapi client, if it exists.
-func (ds DataSource) Close(ctx context.Context) error {
-	if ds.Client == nil {
-		return nil
+// clients returns the effective client list: Clients if set, else [Client].
+func (ds DataSource) clients() []*reapi.Client {
+	if len(ds.Clients) > 0 {
+		return ds.Clients
 	}
-	return ds.Client.Close()
+	if ds.Client != nil {
+		return []*reapi.Client{ds.Client}
+	}
+	return nil
+}
+
+// Close closes the underlying reapi clients, if any.
+func (ds DataSource) Close(ctx context.Context) error {
+	var firstErr error
+	for _, c := range ds.clients() {
+		if err := c.Close(); err != nil && firstErr == nil {
+			firstErr = err
+		}
+	}
+	return firstErr
 }
 
 // DigestData creates a new blob.Data from the given digest and filename,
@@ -88,11 +117,16 @@ func (s source) Open(ctx context.Context) (io.ReadCloser, error) {
 		}
 		// fallback
 	}
-	if s.dataSource.Client != nil {
-		r, err := s.dataSource.Client.GetReader(ctx, s.d, s.fname)
-		if err == nil {
+	// Try the producing server first if known, else fall through to try-each.
+	// This loop is only reached when the cache layer (which is also hint-aware)
+	// already failed, so it is a rare tail path.
+	clients := s.dataSource.clients()
+	for _, i := range preferredOrder(s.dataSource.Producers, s.d, len(clients)) {
+		r, e := clients[i].GetReader(ctx, s.d, s.fname)
+		if e == nil {
 			return r, nil
 		}
+		err = keepErr(err, e)
 		// fallback
 	}
 	// ctx may be deadline exceeded or canceled.

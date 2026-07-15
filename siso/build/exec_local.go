@@ -322,16 +322,19 @@ func (b *Builder) cacheWrite(ctx context.Context, step *Step) error {
 			return err
 		}
 
+		// Route the write-back to the server that owns this action, so a later
+		// remote run or cache read of the same action hits the same server.
+		reClient := b.reapiForAction(actionDigest)
 		step.setPhase(phase.wait())
 		err = b.cacheSema.Do(ctx, func(ctx context.Context) error {
 			step.setPhase(phase)
 			// Upload all collected output data, input data, and action itself
-			_, err = b.reapiclient.UploadAll(ctx, ds)
+			_, err = reClient.UploadAll(ctx, ds)
 			if err != nil {
 				return err
 			}
 			// Now set the action result in RE
-			return b.reapiclient.UpdateActionResult(ctx, actionDigest, result)
+			return reClient.UpdateActionResult(ctx, actionDigest, result)
 		})
 		return err
 	}()

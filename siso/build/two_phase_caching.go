@@ -21,6 +21,7 @@ import (
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/o11y/trace"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
 
@@ -136,11 +137,18 @@ func (rt reapiTwoPhaseCaching) Check(ctx context.Context, lookupKey string, step
 func (rt reapiTwoPhaseCaching) matchAction(ctx context.Context, step *Step, action *rpb.Action) (inputs, outputs []string, retErr error) {
 	ctx, span := trace.NewSpan(ctx, "twophasecaching-match-action")
 	defer span.Close(nil)
+	// The action's metadata (Command, input tree) was uploaded to the shard that
+	// owns the action digest, so read it back from that same shard.
+	actionData, err := blob.FromProtoMessage(rt.b.hashFS.DigestFunction(), action)
+	if err != nil {
+		return nil, nil, fmt.Errorf("failed to compute action digest: %w", err)
+	}
+	reClient := rt.b.reapiForAction(actionData.Digest())
 	// TODO: check by digest, and fetch only if digest mismatch?
 	// if match digest, outputs should be the same in action.
 	cmdDigest := digest.FromProto(action.GetCommandDigest())
 	cmd := &rpb.Command{}
-	err := rt.b.reapiclient.Proto(ctx, cmdDigest, cmd)
+	err = reClient.Proto(ctx, cmdDigest, cmd)
 	if err != nil {
 		return nil, nil, fmt.Errorf("failed to fetch command for %s: %w", cmdDigest, err)
 	}
@@ -162,18 +170,18 @@ func (rt reapiTwoPhaseCaching) matchAction(ctx context.Context, step *Step, acti
 
 	// check input root
 	inputRootDigest := digest.FromProto(action.GetInputRootDigest())
-	inputs, err = rt.matchInputRoot(ctx, inputRootDigest)
+	inputs, err = rt.matchInputRoot(ctx, reClient, inputRootDigest)
 	if err != nil {
 		return nil, nil, fmt.Errorf("input_root mismatch with %s: %w", inputRootDigest, err)
 	}
 	return inputs, outputs, nil
 }
 
-func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, inputRootDigest digest.Digest) ([]string, error) {
+func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, reClient *reapi.Client, inputRootDigest digest.Digest) ([]string, error) {
 	ctx, span := trace.NewSpan(ctx, "twophasecaching-match-input-root")
 	defer span.Close(nil)
 	var inputs []string
-	err := rt.b.reapiclient.WalkDir(ctx, inputRootDigest, func(dname string, dir *rpb.Directory) error {
+	err := reClient.WalkDir(ctx, inputRootDigest, func(dname string, dir *rpb.Directory) error {
 		if log.V(2) {
 			clog.Infof(ctx, "walkdir dir %q: %v", dname, dir)
 		}

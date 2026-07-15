@@ -21,6 +21,7 @@ import (
 	"go.chromium.org/build/siso/blob"
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/path"
+	"go.chromium.org/build/siso/reapi"
 	"go.chromium.org/build/siso/reapi/merkletree"
 )
 
@@ -187,36 +188,52 @@ func (st *subtree) init(ctx context.Context, b *Builder, dir string, files []str
 		}
 		rootDS.Set(data)
 		ds.Delete(st.d)
-		missings, err := b.reapiclient.Missing(ctx, []digest.Digest{st.d})
-		fullUpload := func(ctx context.Context) {
+
+		// The subtree digest is content-addressed and identical on every
+		// server, but presence is per server (sharded servers do not share a
+		// CAS). Ensure the subtree data exists on every server, since a step
+		// that uses it may land on any of them. The consuming step's server is
+		// not known here: its action digest depends on this subtree digest, so
+		// the shard cannot be computed yet.
+		fullUpload := func(ctx context.Context, client *reapi.Client) error {
 			started := time.Now()
 			// upload non-root digest first
-			n, err := b.reapiclient.UploadAll(ctx, ds)
+			n, err := client.UploadAll(ctx, ds)
 			if err != nil {
 				clog.Warningf(ctx, "failed to upload subtree data %s: %v", dir, err)
-				st.mu.Lock()
-				defer st.mu.Unlock()
-				st.err = err
-				return
+				return err
 			}
 			// upload root digest last.
-			m, err := b.reapiclient.UploadAll(ctx, rootDS)
+			m, err := client.UploadAll(ctx, rootDS)
 			clog.Infof(ctx, "upload subtree data %s %d+%d in %s: %v", dir, n, m, time.Since(started), err)
-			st.mu.Lock()
-			defer st.mu.Unlock()
-			st.err = err
+			return err
 		}
-		if err == nil && len(missings) == 0 {
-			clog.Infof(ctx, "subtree data is ready %s %s", dir, st.d)
-			go func() {
-				// make sure all data are uploaded in background.
-				ctx := context.WithoutCancel(ctx)
-				fullUpload(ctx)
-			}()
-			return
+		clients := b.reapiclients
+		if len(clients) == 0 {
+			clients = []*reapi.Client{b.reapiclient}
 		}
-		clog.Infof(ctx, "need to upload subtree data %s (missings=%d): %v", dir, len(missings), err)
-		fullUpload(ctx)
+		errs := make([]error, len(clients))
+		for i, client := range clients {
+			missings, err := client.Missing(ctx, []digest.Digest{st.d})
+			if err == nil && len(missings) == 0 {
+				clog.Infof(ctx, "subtree data is ready %s %s", dir, st.d)
+				go func() {
+					// make sure all data are uploaded in background.
+					ctx := context.WithoutCancel(ctx)
+					if err := fullUpload(ctx, client); err != nil {
+						st.mu.Lock()
+						st.err = err
+						st.mu.Unlock()
+					}
+				}()
+				continue
+			}
+			clog.Infof(ctx, "need to upload subtree data %s (missings=%d): %v", dir, len(missings), err)
+			errs[i] = fullUpload(ctx, client)
+		}
+		st.mu.Lock()
+		st.err = errors.Join(errs...)
+		st.mu.Unlock()
 	})
 	st.mu.Lock()
 	defer st.mu.Unlock()

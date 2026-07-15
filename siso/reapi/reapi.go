@@ -166,11 +166,16 @@ func (o *Option) RegisterFlags(fs *flag.FlagSet, envs map[string]string) {
 	} else {
 		purpose = fmt.Sprintf(" (for %s)", o.Prefix)
 	}
+	// Sharding applies to the execution client only (prefix "reapi").
+	var shardingNote string
+	if o.Prefix == "reapi" {
+		shardingNote = ". Comma-separated entries shard actions across them by action digest; only one of -reapi_address and -reapi_instance may have multiple entries. Each entry may take an optional '<weight>*' prefix (positive integer, default 1) to route a larger share of actions to it, e.g. '-reapi_instance=5*projects/a/instances/x,2*projects/b/instances/y' (quote the value: '*' is a shell glob). Routing is hash modulo the total weight, so changing the weights remaps a large share of actions to a different shard: the first build after a weight change loses cross-shard cache locality. The same weights are stable across runs"
+	}
 	addr := envs["SISO_REAPI_ADDRESS"]
 	if addr == "" {
 		addr = "remotebuildexecution.googleapis.com:443"
 	}
-	fs.StringVar(&o.Address, o.Prefix+"_address", addr, "reapi address"+purpose)
+	fs.StringVar(&o.Address, o.Prefix+"_address", addr, "reapi address"+purpose+shardingNote)
 	if !strings.Contains(o.Prefix, "cas") {
 		casAddr := envs["SISO_REAPI_CAS_ADDRESS"]
 		fs.StringVar(&o.CASAddress, o.Prefix+"_cas_address", casAddr, "reapi cas address"+purpose+" (if empty, share conn with "+o.Prefix+"_address)")
@@ -183,7 +188,7 @@ func (o *Option) RegisterFlags(fs *flag.FlagSet, envs map[string]string) {
 	if o.Prefix == "reapi" {
 		usage += ". (for Google RBE: if instance is fully qualified (starts with projects/), project ID is inferred from it. Otherwise, project ID from -project (or $SISO_PROJECT) is used to construct the instance name. If both are provided, -project is used for other cloud services)"
 	}
-	fs.StringVar(&o.Instance, o.Prefix+"_instance", instance, usage)
+	fs.StringVar(&o.Instance, o.Prefix+"_instance", instance, usage+shardingNote)
 
 	fs.BoolVar(&o.Insecure, o.Prefix+"_insecure", os.Getenv("RBE_service_no_security") == "true", "reapi insecure mode. default can be set by $RBE_service_no_security")
 
@@ -246,21 +251,65 @@ func (o *Option) String() string {
 
 // UpdateProjectID updates the Option for projID and returns cloud project ID to use.
 // Just returns empty string if backend is not RBE.
+//
+// Instance may be a comma-separated, optionally "<weight>*"-prefixed list (see
+// NewSharded). Each instance is normalized on its own: an already-qualified
+// "projects/.../instances/..." instance keeps its own project, while a bare
+// instance is qualified with projID. The returned projID (used for cloud
+// logging, monitoring, ...) comes from -project when set, else from the first
+// fully-qualified instance. Weight prefixes are preserved.
 func (o *Option) UpdateProjectID(projID string) string {
 	if !isGoogleRBE(o.Address) {
 		return ""
 	}
-	if projID != "" && !strings.HasPrefix(o.Instance, "projects/") {
-		o.Instance = path.Join("projects", projID, "instances", o.Instance)
+	entries, err := parseShardList(o.Instance)
+	if err != nil {
+		// Leave the raw value for NewSharded to reject with a clear error.
+		return projID
 	}
-	if projID == "" && strings.HasPrefix(o.Instance, "projects/") {
-		projID = strings.Split(o.Instance, "/")[1]
+	if projID == "" {
+		for _, e := range entries {
+			if strings.HasPrefix(e.value, "projects/") {
+				projID = strings.Split(e.value, "/")[1]
+				break
+			}
+		}
 	}
-	if projID == "" && !strings.HasPrefix(o.Instance, "projects/") {
-		// make Option invalid.
-		o.Instance = ""
+	for i := range entries {
+		inst := entries[i].value
+		switch {
+		case strings.HasPrefix(inst, "projects/"):
+			// Already fully qualified; keep it in its own project.
+		case projID != "":
+			inst = path.Join("projects", projID, "instances", inst)
+		default:
+			// No project to qualify with; make Option invalid.
+			inst = ""
+		}
+		entries[i].value = inst
 	}
+	o.Instance = formatShardList(entries)
 	return projID
+}
+
+// InstanceProjects returns the distinct Google Cloud project IDs across the
+// (possibly multi-instance) Instance list, for fully-qualified instances. More
+// than one means cloud telemetry (a single project) cannot cover every shard.
+func (o Option) InstanceProjects() []string {
+	entries, err := parseShardList(o.Instance)
+	if err != nil {
+		return nil
+	}
+	var projs []string
+	for _, e := range entries {
+		if strings.HasPrefix(e.value, "projects/") {
+			p := strings.Split(e.value, "/")[1]
+			if !slices.Contains(projs, p) {
+				projs = append(projs, p)
+			}
+		}
+	}
+	return projs
 }
 
 // CheckValid checks whether option is valid or not.
@@ -322,6 +371,10 @@ type Client struct {
 	cred     cred.Cred
 	conn     grpcClientConn
 	casConn  grpcClientConn
+
+	// weight is this shard's relative share of actions when sharding across
+	// backends (set by NewSharded). 1 for an unsharded client.
+	weight int
 
 	mu           sync.Mutex
 	capabilities *rpb.ServerCapabilities
@@ -564,6 +617,7 @@ func NewFromConn(ctx context.Context, opt Option, cred cred.Cred, conn, casConn 
 		cred:            cred,
 		conn:            conn,
 		casConn:         casConn,
+		weight:          1,
 		zstdDecoderPool: zstdDecoderPool,
 		m:               iometrics.New("reapi"),
 	}
@@ -829,6 +883,23 @@ func (c *Client) Instance() string {
 		return ""
 	}
 	return c.opt.Instance
+}
+
+// Weight returns this shard's relative share of actions (1 for an unsharded
+// client).
+func (c *Client) Weight() int {
+	if c == nil || c.weight < 1 {
+		return 1
+	}
+	return c.weight
+}
+
+// Address returns the execution endpoint address.
+func (c *Client) Address() string {
+	if c == nil {
+		return ""
+	}
+	return c.opt.Address
 }
 
 // UseActionForPlatformProperties returns true

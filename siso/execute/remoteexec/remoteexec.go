@@ -31,18 +31,31 @@ var Semaphore = semaphore.New("remoteexec-digest", runtime.GOMAXPROCS(0)*10)
 
 // RemoteExec is executor with remote exec API.
 type RemoteExec struct {
-	client *reapi.Client
+	// clients holds one client per sharded REAPI server. With a single
+	// server this is a one-element slice. Each action routes by its action
+	// digest to clients[shard] for upload, execute, and download.
+	clients []*reapi.Client
 }
 
-// New creates new remote executor.
-func New(ctx context.Context, client *reapi.Client) *RemoteExec {
+// New creates new remote executor over one client per sharded REAPI server.
+func New(ctx context.Context, clients []*reapi.Client) *RemoteExec {
 	return &RemoteExec{
-		client: client,
+		clients: clients,
 	}
 }
 
-func (re *RemoteExec) prepareInputs(ctx context.Context, cmd *execute.Cmd) (digest.Digest, error) {
+// clientForAction returns the client that owns action digest d.
+func (re *RemoteExec) clientForAction(d digest.Digest) *reapi.Client {
+	return re.clients[reapi.ShardIndexClients(d, re.clients)]
+}
+
+// prepareInputs computes the action digest, selects the owning server, and
+// uploads the action's inputs to it. It returns the action digest and the
+// selected client so callers can route the rest of the action's traffic
+// (execute, download) to the same server.
+func (re *RemoteExec) prepareInputs(ctx context.Context, cmd *execute.Cmd) (digest.Digest, *reapi.Client, error) {
 	var actionDigest digest.Digest
+	var client *reapi.Client
 	err := Semaphore.Do(ctx, func(ctx context.Context) error {
 		var err error
 		ds := blob.NewStore()
@@ -50,14 +63,15 @@ func (re *RemoteExec) prepareInputs(ctx context.Context, cmd *execute.Cmd) (dige
 		if err != nil {
 			return err
 		}
-		n, err := re.client.UploadAll(ctx, ds)
+		client = re.clientForAction(actionDigest)
+		n, err := client.UploadAll(ctx, ds)
 		if err != nil {
 			return fmt.Errorf("failed to upload all %s: %w", cmd, err)
 		}
 		clog.Infof(ctx, "upload %d/%d", n, ds.Size())
 		return nil
 	})
-	return actionDigest, err
+	return actionDigest, client, err
 }
 
 // Run runs a cmd. uploadCtx is used for CAS input uploads
@@ -74,7 +88,7 @@ func (re *RemoteExec) prepareInputs(ctx context.Context, cmd *execute.Cmd) (dige
 func (re *RemoteExec) Execute(uploadCtx, execCtx context.Context, cmd *execute.Cmd) (*rpb.ActionResult, bool, error) {
 	execCtx, span := trace.NewSpan(execCtx, "remote-exec")
 	defer span.Close(nil)
-	actionDigest, err := re.prepareInputs(uploadCtx, cmd)
+	actionDigest, client, err := re.prepareInputs(uploadCtx, cmd)
 	if err != nil {
 		return nil, false, err
 	}
@@ -91,10 +105,10 @@ func (re *RemoteExec) Execute(uploadCtx, execCtx context.Context, cmd *execute.C
 		cctx, cancel = context.WithTimeoutCause(cctx, cmd.Timeout, fmt.Errorf("remote exec timeout=%v: %w", cmd.Timeout, context.DeadlineExceeded))
 		defer cancel()
 	}
-	opName, resp, err := re.client.ExecuteAndWait(cctx, &rpb.ExecuteRequest{
+	opName, resp, err := client.ExecuteAndWait(cctx, &rpb.ExecuteRequest{
 		ActionDigest:    actionDigest.Proto(),
 		SkipCacheLookup: cmd.SkipCacheLookup,
-		DigestFunction:  re.client.DigestFunction().Value(),
+		DigestFunction:  client.DigestFunction().Value(),
 	})
 	cspan.Close(nil)
 	clog.Infof(execCtx, "digest: %s, skipCacheLookup:%t opName: %s", actionDigest, cmd.SkipCacheLookup, opName)
@@ -207,6 +221,9 @@ func (re *RemoteExec) ProcessResult(ctx context.Context, cmd *execute.Cmd, resul
 	}
 	now := time.Now()
 
+	// stdout/stderr blobs live on the same server that ran the action.
+	client := re.clientForAction(cmd.ActionDigest())
+
 	// Record auxiliary outputs logs (e.g. crash reports) for debugging.
 	cmd.RecordAuxiliaryOutputDigests(ctx, result)
 
@@ -217,7 +234,7 @@ func (re *RemoteExec) ProcessResult(ctx context.Context, cmd *execute.Cmd, resul
 	if len(result.GetStdoutRaw()) > 0 {
 		cmd.StdoutWriter().Write(result.GetStdoutRaw())
 	} else {
-		stdoutErr := setStdout(ctx, re.client, result.GetStdoutDigest(), cmd)
+		stdoutErr := setStdout(ctx, client, result.GetStdoutDigest(), cmd)
 		if err == nil {
 			err = stdoutErr
 		}
@@ -225,7 +242,7 @@ func (re *RemoteExec) ProcessResult(ctx context.Context, cmd *execute.Cmd, resul
 	if len(result.GetStderrRaw()) > 0 {
 		cmd.StderrWriter().Write(result.GetStderrRaw())
 	} else {
-		stderrErr := setStderr(ctx, re.client, result.GetStderrDigest(), cmd)
+		stderrErr := setStderr(ctx, client, result.GetStderrDigest(), cmd)
 		if err == nil {
 			err = stderrErr
 		}

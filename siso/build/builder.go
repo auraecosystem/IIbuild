@@ -35,6 +35,7 @@ import (
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/status"
 
+	"go.chromium.org/build/hashigo/digest"
 	rpb "go.chromium.org/build/remote-apis/build/bazel/remote/execution/v2"
 
 	"go.chromium.org/build/siso/blob"
@@ -77,11 +78,20 @@ type Options struct {
 	ID        string
 	StartTime time.Time
 
-	Metadata           metadata.Metadata
-	ProjectID          string
-	Path               *Path
-	HashFS             *hashfs.HashFS
-	REAPIClient        *reapi.Client
+	Metadata  metadata.Metadata
+	ProjectID string
+	Path      *Path
+	HashFS    *hashfs.HashFS
+	// REAPIClient is the primary reapi client (REAPIClients[0]), used for
+	// capability/version/project-id/digest checks and non-action traffic.
+	REAPIClient *reapi.Client
+	// REAPIClients holds one client per sharded REAPI server. With a single
+	// server this is a one-element slice. Action traffic routes by action
+	// digest to REAPIClients[shard].
+	REAPIClients []*reapi.Client
+	// BlobProducers is the shared per-build map from blob digest to producing
+	// server, used to route sharded blob reads. Comes from the DataSource.
+	BlobProducers      *BlobProducers
 	REExecEnable       bool
 	RECacheEnableRead  bool
 	RECacheEnableWrite bool
@@ -200,6 +210,8 @@ type Builder struct {
 	reCacheEnableRead  bool
 	reCacheEnableWrite bool
 	reapiclient        *reapi.Client
+	reapiclients       []*reapi.Client
+	blobProducers      *BlobProducers
 
 	reStatMu                  sync.Mutex
 	reSchedStat, reWorkerStat semaphore.Stat
@@ -265,6 +277,14 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 	if logger != nil {
 		logger.Formatter = logFormat
 	}
+	// Keep REAPIClient (primary) and REAPIClients (sharded list) consistent.
+	// Callers may set only one of them.
+	if len(opts.REAPIClients) == 0 && opts.REAPIClient != nil {
+		opts.REAPIClients = []*reapi.Client{opts.REAPIClient}
+	}
+	if opts.REAPIClient == nil && len(opts.REAPIClients) > 0 {
+		opts.REAPIClient = opts.REAPIClients[0]
+	}
 	// The hashfs digests become remote-execution cache keys, so the local
 	// filesystem and the REAPI backend must hash with the same function.
 	if opts.REAPIClient != nil && opts.HashFS.DigestFunction() != opts.REAPIClient.DigestFunction() {
@@ -308,7 +328,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		}
 
 		logger.Infof("enable built-in remote exec")
-		re = remoteexec.New(ctx, opts.REAPIClient)
+		re = remoteexec.New(ctx, opts.REAPIClients)
 
 	} else {
 		logger.Infof("disable built-in remote exec")
@@ -383,6 +403,8 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		reCacheEnableWrite: opts.RECacheEnableWrite,
 		actionSalt:         opts.ActionSalt,
 		reapiclient:        opts.REAPIClient,
+		reapiclients:       opts.REAPIClients,
+		blobProducers:      opts.BlobProducers,
 		reSchedStat:        semaphore.Stat{Name: "re:sched"},
 		reWorkerStat:       semaphore.Stat{Name: "re:worker"},
 
@@ -441,11 +463,11 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 					return nil, err
 				}
 				rt.actionCacheMap = localActionCacheMap{
-					dir:         filepath.Join(cacheDir, "siso/action_cache_map"),
-					reapiclient: b.reapiclient,
+					dir:     filepath.Join(cacheDir, "siso/action_cache_map"),
+					clients: b.reapiclients,
 				}
 			} else {
-				rt.actionCacheMap = b.reapiclient.ActionCacheMap()
+				rt.actionCacheMap = newShardedActionCacheMap(b.reapiclients)
 			}
 			b.twoPhaseCaching = rt
 		}
@@ -456,6 +478,91 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 // Close cleans up the builder.
 func (b *Builder) Close() error {
 	return nil
+}
+
+// reapiForAction returns the reapi client that owns the action identified by
+// digest d. With a single server it always returns the primary client.
+// Returns nil if no reapi client is configured.
+func (b *Builder) reapiForAction(d digest.Digest) *reapi.Client {
+	if len(b.reapiclients) == 0 {
+		return b.reapiclient
+	}
+	return b.reapiclients[reapi.ShardIndexClients(d, b.reapiclients)]
+}
+
+// reapiInstanceForAction returns the instance name of the shard that owns the
+// cmd's action, so a copy-pastable `siso fetch` hint names the instance whose
+// CAS holds the produced blobs. It falls back to the primary client's instance
+// when there is no remote action digest (local runs, fallbacks) or no reapi
+// client.
+func (b *Builder) reapiInstanceForAction(cmd *execute.Cmd) string {
+	if b.reapiclient == nil {
+		return ""
+	}
+	if d := cmd.ActionDigest(); !d.IsZero() {
+		if c := b.reapiForAction(d); c != nil {
+			return c.Instance()
+		}
+	}
+	return b.reapiclient.Instance()
+}
+
+// reapiStats aggregates IOMetrics across every sharded reapi client, so the
+// build summary reflects total REAPI traffic rather than just the primary
+// shard. reapiclients includes the primary at index 0, so nothing is
+// double-counted.
+func (b *Builder) reapiStats() iometrics.Stats {
+	var total iometrics.Stats
+	for _, c := range b.reapiclients {
+		s := c.IOMetrics().Stats()
+		total.Ops += s.Ops
+		total.OpsErrs += s.OpsErrs
+		total.ROps += s.ROps
+		total.RBytes += s.RBytes
+		total.RErrs += s.RErrs
+		total.WOps += s.WOps
+		total.WBytes += s.WBytes
+		total.WErrs += s.WErrs
+	}
+	return total
+}
+
+// reapiIOMetrics returns the IOMetrics of every sharded reapi client, for the
+// tracer to sample per-server REAPI traffic.
+func (b *Builder) reapiIOMetrics() []*iometrics.IOMetrics {
+	ioms := make([]*iometrics.IOMetrics, 0, len(b.reapiclients))
+	for _, c := range b.reapiclients {
+		ioms = append(ioms, c.IOMetrics())
+	}
+	return ioms
+}
+
+// reapiShardStats returns a per-shard REAPI stats summary, one line per shard,
+// or "" when not sharded. It shows how actions and bytes split across the
+// sharded backends.
+func (b *Builder) reapiShardStats() string {
+	if len(b.reapiclients) <= 1 {
+		return ""
+	}
+	var sb strings.Builder
+	for i, c := range b.reapiclients {
+		s := c.IOMetrics().Stats()
+		fmt.Fprintf(&sb, "  shard %d (w:%d) %s %s: ops:%d(err:%d) / r:%d %s / w:%d %s\n",
+			i, c.Weight(), c.Address(), c.Instance(),
+			s.Ops, s.OpsErrs,
+			s.ROps, ui.NumBytes(s.RBytes),
+			s.WOps, ui.NumBytes(s.WBytes))
+	}
+	return sb.String()
+}
+
+// reapiIndexForAction returns the sharded server index that owns action d, or
+// -1 if no sharded clients are configured.
+func (b *Builder) reapiIndexForAction(d digest.Digest) int {
+	if len(b.reapiclients) == 0 {
+		return -1
+	}
+	return reapi.ShardIndexClients(d, b.reapiclients)
 }
 
 // Stats returns stats of the builder.
@@ -663,11 +770,12 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 			if stat.ScanDepsFailed != 0 || stat.ClangScanDeps != 0 {
 				depsStatLine = fmt.Sprintf("scanErr:%d cc-M:%d\n", stat.ScanDepsFailed, stat.ClangScanDeps)
 			}
-			restat := b.reapiclient.IOMetrics().Stats()
+			restat := b.reapiStats()
 			restatLine = fmt.Sprintf("reapi: ops: %d(err:%d) / r:%d(err:%d) %s / w:%d(err:%d) %s\n",
 				restat.Ops, restat.OpsErrs,
 				restat.ROps, restat.RErrs, ui.NumBytes(restat.RBytes),
-				restat.WOps, restat.WErrs, ui.NumBytes(restat.WBytes))
+				restat.WOps, restat.WErrs, ui.NumBytes(restat.WBytes)) +
+				b.reapiShardStats()
 		}
 		msg := fmt.Sprintf("\nnoexec:%d local:%d remote:%d cache:%d skip:%d\n  cache-write:%d(err:%d) fallback:%d retry:%d\n",
 			stat.NoExec, stat.Local, stat.Remote, stat.CacheHit, stat.Skipped, stat.CacheWrite, stat.CacheWriteErr, stat.LocalFallback, stat.RemoteRetry) +
@@ -696,11 +804,10 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 		msvcutil.Semaphore,
 		remoteexec.Semaphore,
 	}
-	b.tracer.Start(ctx, semas, []*iometrics.IOMetrics{
+	b.tracer.Start(ctx, semas, append([]*iometrics.IOMetrics{
 		b.hashFS.OS.IOMetrics,
-		b.reapiclient.IOMetrics(),
 		// TODO: cache iometrics?
-	})
+	}, b.reapiIOMetrics()...))
 	defer b.tracer.Stop()
 	b.tracePidPreproc = b.tracer.Process(ctx, "preproc")
 	b.tracePidLocal = b.tracer.Process(ctx, "local-exec")

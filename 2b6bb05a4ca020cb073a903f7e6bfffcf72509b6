@@ -16,6 +16,24 @@
       "message": "take context.Context from caller for test helper\ngo/go-style/decisions#contexts",
       "revId": "2b6bb05a4ca020cb073a903f7e6bfffcf72509b6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "1c45ccf5_5d847682",
+        "filename": "siso/webui/serve_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-15T02:30:56Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "2875026c_4cb17eae",
+      "revId": "2b6bb05a4ca020cb073a903f7e6bfffcf72509b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

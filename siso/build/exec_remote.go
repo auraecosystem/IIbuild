@@ -68,7 +68,7 @@ func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *St
 			}
 			if err == nil && !validateRemoteActionResult(result) {
 				clog.Errorf(ctx, "no outputs in action result. retry without cache lookup. b/350360391")
-				res := cmdOutput(ctx, cmdOutputResultRETRY, step.cmd, b.reapiclient.Instance(), step.def.Binding("command"), step.def.RuleName(), err)
+				res := cmdOutput(ctx, cmdOutputResultRETRY, step.cmd, b.reapiInstanceForAction(step.cmd), step.def.Binding("command"), step.def.RuleName(), err)
 				b.logOutput(res, false)
 				step.metrics.RemoteRetry++
 				step.cmd.SkipCacheLookup = true

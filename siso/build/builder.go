@@ -487,7 +487,24 @@ func (b *Builder) reapiForAction(d digest.Digest) *reapi.Client {
 	if len(b.reapiclients) == 0 {
 		return b.reapiclient
 	}
-	return b.reapiclients[reapi.ShardIndex(d, len(b.reapiclients))]
+	return b.reapiclients[reapi.ShardIndexClients(d, b.reapiclients)]
+}
+
+// reapiInstanceForAction returns the instance name of the shard that owns the
+// cmd's action, so a copy-pastable `siso fetch` hint names the instance whose
+// CAS holds the produced blobs. It falls back to the primary client's instance
+// when there is no remote action digest (local runs, fallbacks) or no reapi
+// client.
+func (b *Builder) reapiInstanceForAction(cmd *execute.Cmd) string {
+	if b.reapiclient == nil {
+		return ""
+	}
+	if d := cmd.ActionDigest(); !d.IsZero() {
+		if c := b.reapiForAction(d); c != nil {
+			return c.Instance()
+		}
+	}
+	return b.reapiclient.Instance()
 }
 
 // reapiStats aggregates IOMetrics across every sharded reapi client, so the
@@ -520,13 +537,32 @@ func (b *Builder) reapiIOMetrics() []*iometrics.IOMetrics {
 	return ioms
 }
 
+// reapiShardStats returns a per-shard REAPI stats summary, one line per shard,
+// or "" when not sharded. It shows how actions and bytes split across the
+// sharded backends.
+func (b *Builder) reapiShardStats() string {
+	if len(b.reapiclients) <= 1 {
+		return ""
+	}
+	var sb strings.Builder
+	for i, c := range b.reapiclients {
+		s := c.IOMetrics().Stats()
+		fmt.Fprintf(&sb, "  shard %d (w:%d) %s %s: ops:%d(err:%d) / r:%d %s / w:%d %s\n",
+			i, c.Weight(), c.Address(), c.Instance(),
+			s.Ops, s.OpsErrs,
+			s.ROps, ui.NumBytes(s.RBytes),
+			s.WOps, ui.NumBytes(s.WBytes))
+	}
+	return sb.String()
+}
+
 // reapiIndexForAction returns the sharded server index that owns action d, or
 // -1 if no sharded clients are configured.
 func (b *Builder) reapiIndexForAction(d digest.Digest) int {
 	if len(b.reapiclients) == 0 {
 		return -1
 	}
-	return reapi.ShardIndex(d, len(b.reapiclients))
+	return reapi.ShardIndexClients(d, b.reapiclients)
 }
 
 // Stats returns stats of the builder.
@@ -738,7 +774,8 @@ func (b *Builder) Build(ctx context.Context, name string, args ...string) (err e
 			restatLine = fmt.Sprintf("reapi: ops: %d(err:%d) / r:%d(err:%d) %s / w:%d(err:%d) %s\n",
 				restat.Ops, restat.OpsErrs,
 				restat.ROps, restat.RErrs, ui.NumBytes(restat.RBytes),
-				restat.WOps, restat.WErrs, ui.NumBytes(restat.WBytes))
+				restat.WOps, restat.WErrs, ui.NumBytes(restat.WBytes)) +
+				b.reapiShardStats()
 		}
 		msg := fmt.Sprintf("\nnoexec:%d local:%d remote:%d cache:%d skip:%d\n  cache-write:%d(err:%d) fallback:%d retry:%d\n",
 			stat.NoExec, stat.Local, stat.Remote, stat.CacheHit, stat.Skipped, stat.CacheWrite, stat.CacheWriteErr, stat.LocalFallback, stat.RemoteRetry) +

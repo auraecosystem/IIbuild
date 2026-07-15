@@ -46,7 +46,7 @@ func New(ctx context.Context, clients []*reapi.Client) *RemoteExec {
 
 // clientForAction returns the client that owns action digest d.
 func (re *RemoteExec) clientForAction(d digest.Digest) *reapi.Client {
-	return re.clients[reapi.ShardIndex(d, len(re.clients))]
+	return re.clients[reapi.ShardIndexClients(d, re.clients)]
 }
 
 // prepareInputs computes the action digest, selects the owning server, and

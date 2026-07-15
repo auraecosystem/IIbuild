@@ -33,7 +33,8 @@ type actionCacheMap interface {
 // every shard and merges the results. With a single server this collapses to a
 // one-element list, identical to the previous behavior.
 type shardedActionCacheMap struct {
-	maps []actionCacheMap
+	maps    []actionCacheMap
+	weights []int
 }
 
 func newShardedActionCacheMap(clients []*reapi.Client) shardedActionCacheMap {
@@ -41,11 +42,20 @@ func newShardedActionCacheMap(clients []*reapi.Client) shardedActionCacheMap {
 	for i, c := range clients {
 		maps[i] = c.ActionCacheMap()
 	}
-	return shardedActionCacheMap{maps: maps}
+	return shardedActionCacheMap{maps: maps, weights: reapi.ClientWeights(clients)}
+}
+
+// shardIndex returns the shard that owns action digest d. With no weights (or a
+// length mismatch) it falls back to an even split over the shards.
+func (m shardedActionCacheMap) shardIndex(d digest.Digest) int {
+	if len(m.weights) == len(m.maps) {
+		return reapi.WeightedShardIndex(d, m.weights)
+	}
+	return reapi.ShardIndex(d, len(m.maps))
 }
 
 func (m shardedActionCacheMap) Add(ctx context.Context, lookupKey string, action digest.Digest) error {
-	return m.maps[reapi.ShardIndex(action, len(m.maps))].Add(ctx, lookupKey, action)
+	return m.maps[m.shardIndex(action)].Add(ctx, lookupKey, action)
 }
 
 func (m shardedActionCacheMap) List(ctx context.Context, lookupKey string) iter.Seq2[*rpb.Action, error] {
@@ -117,7 +127,7 @@ func (m localActionCacheMap) List(ctx context.Context, lookupKey string) iter.Se
 				continue
 			}
 			action := &rpb.Action{}
-			reClient := m.clients[reapi.ShardIndex(d, len(m.clients))]
+			reClient := m.clients[reapi.ShardIndexClients(d, m.clients)]
 			err = reClient.Proto(ctx, d, action)
 			if err != nil {
 				if !yield(nil, err) {

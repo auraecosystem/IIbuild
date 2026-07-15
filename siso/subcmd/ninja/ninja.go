@@ -351,6 +351,10 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 
 	limits := c.computeLimits(ctx)
 	projectID := c.reopt.UpdateProjectID(c.projectID)
+	if projs := c.reopt.InstanceProjects(); len(projs) > 1 {
+		ui.Default.Warningf("sharding over instances in multiple projects %v; cloud logging, monitoring, trace and resultstore use %q only\n", projs, projectID)
+		clog.Warningf(ctx, "reapi instances span multiple projects %v; telemetry uses %q", projs, projectID)
+	}
 
 	credential, err := c.initCredentials(ctx)
 	if err != nil {
@@ -547,14 +551,14 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 			stop := c.enableAdaptiveFlushGate(ctx)
 			defer stop()
 		}
-		// -reapi_address may be a comma-separated list of isolated servers.
-		// Build one client per server and route actions across them.
+		// -reapi_address or -reapi_instance may be a comma-separated list.
+		// Build one client per shard and route actions across them.
 		reapiClients, err = reapi.NewSharded(ctx, credential, *c.reopt)
 		if err != nil {
 			return stats, err
 		}
 		if len(reapiClients) > 1 {
-			ui.Default.Infof("sharding remote execution across %d servers\n", len(reapiClients))
+			ui.Default.Infof("sharding remote execution across %d shards\n", len(reapiClients))
 		}
 		reeg.Go(func() error {
 			ctx := trace.NewThread(ctx, "reapi init")
@@ -586,7 +590,7 @@ func (c *Command) Run(ctx context.Context) (stats build.Stats, finalErr error) {
 			primary := reapiClients[0]
 			for _, reapiClient := range reapiClients[1:] {
 				if got, want := reapiClient.DigestFunction(), primary.DigestFunction(); got != want {
-					return fmt.Errorf("reapi digest function mismatch: %s=%s %s=%s", reapiClient.Instance(), got, primary.Instance(), want)
+					return fmt.Errorf("reapi digest function mismatch: %s %s=%s %s %s=%s", reapiClient.Address(), reapiClient.Instance(), got, primary.Address(), primary.Instance(), want)
 				}
 			}
 			return nil

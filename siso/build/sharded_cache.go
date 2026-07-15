@@ -46,6 +46,7 @@ func preferredOrder(producers *BlobProducers, d digest.Digest, n int) []int {
 // each server in turn.
 type shardedCacheStore struct {
 	stores    []cachestore.CacheStore
+	weights   []int
 	producers *BlobProducers
 }
 
@@ -54,15 +55,19 @@ func newShardedCacheStore(clients []*reapi.Client, producers *BlobProducers) cac
 	for i, c := range clients {
 		stores[i] = c.CacheStore()
 	}
-	return shardedCacheStore{stores: stores, producers: producers}
+	return shardedCacheStore{stores: stores, weights: reapi.ClientWeights(clients), producers: producers}
 }
 
 func (s shardedCacheStore) String() string {
 	return fmt.Sprintf("sharded-cachestore:reapi n=%d", len(s.stores))
 }
 
-// shardIndex returns the server index that owns action digest d.
+// shardIndex returns the server index that owns action digest d. With no weights
+// (or a length mismatch) it falls back to an even split over the stores.
 func (s shardedCacheStore) shardIndex(d digest.Digest) int {
+	if len(s.weights) == len(s.stores) {
+		return reapi.WeightedShardIndex(d, s.weights)
+	}
 	return reapi.ShardIndex(d, len(s.stores))
 }
 

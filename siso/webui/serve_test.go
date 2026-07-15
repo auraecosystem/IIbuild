@@ -96,12 +96,6 @@ func TestServer_InitialState(t *testing.T) {
 	if s.defaultOutdir != "out/Default" {
 		t.Errorf("defaultOutdir = %q; want %q", s.defaultOutdir, "out/Default")
 	}
-	if s.defaultOutdirRoot != "out" {
-		t.Errorf("defaultOutdirRoot = %q; want %q", s.defaultOutdirRoot, "out")
-	}
-	if s.defaultOutdirSub != "Default" {
-		t.Errorf("defaultOutdirSub = %q; want %q", s.defaultOutdirSub, "Default")
-	}
 }
 
 func TestRoutes(t *testing.T) {

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2875026c_4cb17eae",
+        "filename": "siso/webui/serve_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 67,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-15T01:38:26Z",
+      "side": 1,
+      "message": "take context.Context from caller for test helper\ngo/go-style/decisions#contexts",
+      "revId": "2b6bb05a4ca020cb073a903f7e6bfffcf72509b6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

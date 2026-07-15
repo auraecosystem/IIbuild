@@ -86,8 +86,6 @@ type outdirInfo struct {
 	path         string
 	pathRel      string
 	manifestPath string
-	outRoot      string
-	outSub       string
 	metrics      []*buildMetrics
 	latestRevID  string
 
@@ -252,8 +250,6 @@ func loadOutdirInfo(workspaceRoot, outDir, manifestPath string) (*outdirInfo, er
 		path:         outDir,
 		pathRel:      execRel,
 		manifestPath: manifestPath,
-		outRoot:      outRoot,
-		outSub:       outSub,
 		mu:           sync.Mutex{},
 	}
 

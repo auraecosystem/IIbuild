@@ -14,6 +14,8 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/credentials/insecure"
 
+	"go.chromium.org/build/hashigo/digest"
+
 	"go.chromium.org/build/siso/o11y/clog"
 	"go.chromium.org/build/siso/reapi/merkletree"
 	cartfspb "go.chromium.org/build/siso/toolsupport/cartfsutil/proto/server"
@@ -75,6 +77,32 @@ type Registration struct {
 
 	// result of RegisterFiles
 	Err error
+}
+
+// Digest returns digest of the file.
+func (c *Client) Digest(ctx context.Context, fname string) (digest.Digest, error) {
+	if c == nil || c.conn == nil || c.client == nil {
+		return digest.Digest{}, errors.ErrUnsupported
+	}
+	relpath, err := filepath.Rel(c.dir, fname)
+	if err != nil {
+		return digest.Digest{}, fmt.Errorf("cartfs: get digest: out of dir: %s", fname)
+	}
+	if !filepath.IsLocal(relpath) {
+		return digest.Digest{}, fmt.Errorf("cartfs: get digest: out of dir: %s", fname)
+	}
+	resp, err := c.client.GetDigest(ctx, &cartfspb.GetDigestRequest{
+		Identifier: &cartfspb.GetDigestRequest_Path{
+			Path: relpath,
+		},
+	})
+	if err != nil {
+		return digest.Digest{}, fmt.Errorf("cartfs: get digest %s: %w", fname, err)
+	}
+	return digest.Digest{
+		Hash:      resp.Hash,
+		SizeBytes: int64(resp.Size),
+	}, nil
 }
 
 // RegisterFiles registers entries at dir.

@@ -9,6 +9,7 @@ import (
 	"testing"
 
 	"github.com/google/go-cmp/cmp"
+	"go.chromium.org/build/siso/hashfs"
 )
 
 // enableOfflineMode replaces the reapi options, but must keep the digest
@@ -73,5 +74,18 @@ func TestParseFlagsFully(t *testing.T) {
 				t.Errorf("debugMode diff -want +got:\n%s", diff)
 			}
 		})
+	}
+}
+
+func TestParseBuildLabelFlag(t *testing.T) {
+	c := &Command{}
+	c.fsopt = new(hashfs.Option)
+	flagSet := flag.NewFlagSet("ninja", flag.ContinueOnError)
+	c.SetFlags(flagSet)
+	if err := flagSet.Parse([]string{"--build_label", "aosp_arm64-eng"}); err != nil {
+		t.Fatalf("flag parse %v; want nil err", err)
+	}
+	if got, want := c.fsopt.BuildLabel, "aosp_arm64-eng"; got != want {
+		t.Errorf("after parsing, buildLabel = %q, want %q", got, want)
 	}
 }

@@ -46,6 +46,30 @@
       },
       "revId": "48b5333309db2bc81e84c2bbaa28d60755e5fcde",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "ccb16b65_d593a3d8",
+        "filename": "siso/subcmd/proxy/proxy.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-17T03:24:18Z",
+      "side": 1,
+      "message": "Acknowledged",
+      "parentUuid": "15e59809_f01c4d0b",
+      "range": {
+        "startLine": 94,
+        "startChar": 3,
+        "endLine": 94,
+        "endChar": 47
+      },
+      "revId": "48b5333309db2bc81e84c2bbaa28d60755e5fcde",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

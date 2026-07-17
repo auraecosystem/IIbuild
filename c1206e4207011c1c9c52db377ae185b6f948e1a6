@@ -16,6 +16,29 @@
       "message": "might make sense to retry for DeadlineExceeded if racing is enabled,\nbut it might take unnecessary longer time for the action, if the action is cheap and local execution (by fallback) is much faster?",
       "revId": "c1206e4207011c1c9c52db377ae185b6f948e1a6",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "5619f1eb_54a08568",
+        "filename": "siso/build/cache.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 90,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-17T08:48:42Z",
+      "side": 1,
+      "message": "IIRC, the default retry would try 10 times, and the GetActionResult method internally already retries with a timeout of 10s: https://source.chromium.org/chromium/build/+/main:siso/reapi/service_config.json;l\u003d44;drc\u003df4e3566e2e7d894c00d929e3f3271496f317299a\n\nThat said, in the worst case scenario, this could get stuck for a really long time, since the cache lookup is speculative anyway, would it make sense to start with limiting the number of retries to a smaller number? Something like 2?",
+      "range": {
+        "startLine": 90,
+        "startChar": 13,
+        "endLine": 90,
+        "endChar": 15
+      },
+      "revId": "c1206e4207011c1c9c52db377ae185b6f948e1a6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

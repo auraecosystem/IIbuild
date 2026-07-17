@@ -71,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "6e2dc6d3_96a244f4",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 260,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-17T07:52:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e4c93689_e5649f6c",
+      "range": {
+        "startLine": 257,
+        "startChar": 0,
+        "endLine": 260,
+        "endChar": 4
+      },
+      "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3beff2e3_9f1ee9d1",
@@ -183,6 +207,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "16e0e56d_f2133f67",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-17T07:52:59Z",
+      "side": 1,
+      "message": "ignore non regular files for restat output.",
+      "parentUuid": "510690e4_9b57d800",
+      "range": {
+        "startLine": 269,
+        "startChar": 0,
+        "endLine": 270,
+        "endChar": 56
+      },
+      "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "1991781d_05fa0ecf",
@@ -196,6 +244,30 @@
       "writtenOn": "2026-07-17T07:45:55Z",
       "side": 1,
       "message": "When an existing restat output is a symlink, nsjail\u0027s bind mount follows the source symlink, so the action sees and can modify its target rather than the symlink.\n\nThat means a sandboxed action can first produce an output symlink to an arbitrary writable host file and, on its next restat execution, modify that file through this RW mount.\n\nSymlink outputs therefore need to be recreated inside the jail without bind-following them. (I think the code above for symlink inputs does something similar.)",
+      "range": {
+        "startLine": 279,
+        "startChar": 0,
+        "endLine": 284,
+        "endChar": 5
+      },
+      "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "37a3de94_e209e3f4",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 284,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-17T07:52:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "1991781d_05fa0ecf",
       "range": {
         "startLine": 279,
         "startChar": 0,

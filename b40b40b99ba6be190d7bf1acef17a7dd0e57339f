@@ -50,6 +50,29 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e4c93689_e5649f6c",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 260,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-17T07:45:55Z",
+      "side": 1,
+      "message": "When the previous output exists only in HashFS, for example when using builds without the bytes, this virtual `fs.Lstat` succeeds even though `filepath.Join(req.WorkspaceRoot, out)` is missing on disk.\n\nThe mandatory bind mount then references a nonexistent source, so a local nsjail fallback or rerun fails before executing the action. We need to materialize previous restat outputs before constructing these mounts.",
+      "range": {
+        "startLine": 257,
+        "startChar": 0,
+        "endLine": 260,
+        "endChar": 4
+      },
+      "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "3beff2e3_9f1ee9d1",
         "filename": "siso/toolsupport/nsjailutil/nsjail.go",
         "patchSetId": 3
@@ -133,6 +156,52 @@
       "side": 1,
       "message": "Done",
       "parentUuid": "76ef174c_362bf3b0",
+      "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "510690e4_9b57d800",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-17T07:45:55Z",
+      "side": 1,
+      "message": "`req.Outputs` comes from `cmd.AllOutputs()`, which includes `OutputDirs`, so a restat output can be a directory. The placeholder here is created with `os.WriteFile`, which always makes a regular file. The mount below does not set `IsDir`, so nsjail works out on its own that the source is a directory, and then tries to mount a directory onto a regular file. That fails. Mounts are mandatory by default (`config.proto:64`), so nsjail never starts and the action does not run.\n\nI could not find a case in Chromium today: out/debug has ~10.7k restat edges and no directory outputs at all, and nothing rejects the combination of restat and a directory output. So this is latent, not something that would fail today. It still seems worth handling, since the fix is small.\n\nCould you check fi.IsDir() and create the placeholder with os.MkdirAll for directories, record it in restatOuts the same way as the file case, and set IsDir on the mount?\n\nThe input loop just above at nsjail.go:242-248 already does this with IsDir: proto.Bool(fi.IsDir()).\n\nAlternatively, if we want to explicitly reject directory outputs for actions that have restat enabled, maybe that would also address this.",
+      "range": {
+        "startLine": 269,
+        "startChar": 0,
+        "endLine": 270,
+        "endChar": 56
+      },
+      "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1991781d_05fa0ecf",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 284,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-17T07:45:55Z",
+      "side": 1,
+      "message": "When an existing restat output is a symlink, nsjail\u0027s bind mount follows the source symlink, so the action sees and can modify its target rather than the symlink.\n\nThat means a sandboxed action can first produce an output symlink to an arbitrary writable host file and, on its next restat execution, modify that file through this RW mount.\n\nSymlink outputs therefore need to be recreated inside the jail without bind-following them. (I think the code above for symlink inputs does something similar.)",
+      "range": {
+        "startLine": 279,
+        "startChar": 0,
+        "endLine": 284,
+        "endChar": 5
+      },
       "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

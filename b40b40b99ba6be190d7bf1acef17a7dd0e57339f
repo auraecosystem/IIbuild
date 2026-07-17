@@ -16,6 +16,24 @@
       "message": "I don\u0027t really understand why we\u0027re creating this file. Won\u0027t the action never see it, because it\u0027s always shadowed by the bind mount of the old ouput file? And then the os.SameFile check will always be true?",
       "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4603598e_c3de84cb",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-17T06:54:47Z",
+      "side": 1,
+      "message": "nsjail always creates the placeholder file when rw mount.\n\nos.SameFile check may be false if action replace the file (i.e. rm \u0026\u0026 create) in the nsjail.",
+      "parentUuid": "3beff2e3_9f1ee9d1",
+      "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

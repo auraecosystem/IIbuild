@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "60b16b59_715425a1",
+        "filename": "siso/subcmd/ninja/e2etests/testdata/TestBuild_Restat_Nsjail/out/siso/build.ninja",
+        "patchSetId": 3
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-17T07:22:09Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b924ffe7_3b9a3066",
+      "range": {
+        "startLine": 10,
+        "startChar": 48,
+        "endLine": 10,
+        "endChar": 50
+      },
+      "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "3beff2e3_9f1ee9d1",
@@ -73,6 +97,24 @@
       "side": 1,
       "message": "oh, and then the newly-created file won\u0027t be in the `absOutputPath` location? Only in the sandbox dir?\n\nCould we add a test for that?",
       "parentUuid": "4603598e_c3de84cb",
+      "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "76ef174c_362bf3b0",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-17T07:22:09Z",
+      "side": 1,
+      "message": "ah, it turned out unlink or name would fail for rw bind mount.... (EBUSY)\nis it acceptable?\n\nshould we copy original output file in jail, and restore if modified?",
+      "parentUuid": "d6d79dab_bafa7288",
       "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "3beff2e3_9f1ee9d1",
+        "filename": "siso/toolsupport/nsjailutil/nsjail.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 270,
+      "author": {
+        "id": 1554840
+      },
+      "writtenOn": "2026-07-17T06:53:21Z",
+      "side": 1,
+      "message": "I don\u0027t really understand why we\u0027re creating this file. Won\u0027t the action never see it, because it\u0027s always shadowed by the bind mount of the old ouput file? And then the os.SameFile check will always be true?",
+      "revId": "b40b40b99ba6be190d7bf1acef17a7dd0e57339f",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -14,17 +14,23 @@ import (
 	"path/filepath"
 	"strings"
 
+	log "github.com/golang/glog"
 	"google.golang.org/protobuf/encoding/prototext"
 	"google.golang.org/protobuf/proto"
 
+	"go.chromium.org/build/siso/o11y/clog"
+	"go.chromium.org/build/siso/path"
 	pb "go.chromium.org/build/siso/toolsupport/nsjailutil/proto"
 )
 
 // NSJail manages nsjail environment.
 type NSJail struct {
-	exePath string
-	dir     string
-	config  *pb.NsJailConfig
+	exePath       string
+	workspaceRoot string
+	dir           string
+	config        *pb.NsJailConfig
+
+	restatOuts map[string]fs.FileInfo
 }
 
 // Request is a request for nsjail.
@@ -49,6 +55,9 @@ type Request struct {
 
 	// relative to workspace, or absolute path
 	Outputs []string `json:"outputs"`
+
+	// Restat mode.
+	Restat bool
 }
 
 const (
@@ -73,6 +82,7 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 	if err != nil {
 		return nil, err
 	}
+	jail.workspaceRoot = req.WorkspaceRoot
 	if !filepath.IsAbs(req.JailRootDir) {
 		return nil, fmt.Errorf("root_dir is not absolute path: %q", req.JailRootDir)
 	}
@@ -240,6 +250,41 @@ func New(ctx context.Context, fsys fs.FS, req Request) (_ *NSJail, err error) {
 			return nil, fmt.Errorf("unsupported input file type %q: %v", input, fi.Mode())
 		}
 	}
+
+	if req.Restat {
+		jail.restatOuts = make(map[string]fs.FileInfo)
+		for _, out := range req.Outputs {
+			fi, err := fs.Lstat(fsys, out)
+			if err != nil {
+				continue
+			}
+			if log.V(1) {
+				clog.Infof(ctx, "jail restat output %q: %v\n", out, fi.ModTime())
+			}
+			absOutputPath := filepath.Join(req.WorkspaceRoot, out)
+			outputPathInSandbox := filepath.Join(execRootInSandbox, out)
+
+			// create empty placeholder file for rw mount,
+			// to identify the modification after execution.
+			absOutputPathInSandbox := filepath.Join(jail.dir, outputPathInSandbox)
+			err = os.WriteFile(absOutputPathInSandbox, nil, 0644)
+			if err != nil {
+				return nil, err
+			}
+			fi, err = os.Lstat(absOutputPathInSandbox)
+			if err != nil {
+				return nil, err
+			}
+			jail.restatOuts[absOutputPathInSandbox] = fi
+			jail.config.Mount = append(jail.config.Mount, &pb.MountPt{
+				Src:    proto.String(absOutputPath),
+				Dst:    proto.String(outputPathInSandbox),
+				IsBind: proto.Bool(true),
+				Rw:     proto.Bool(true),
+			})
+		}
+	}
+
 	return jail, nil
 }
 
@@ -292,4 +337,47 @@ func (j *NSJail) Close() error {
 		return nil
 	}
 	return os.RemoveAll(j.dir)
+}
+
+// renameFromJail moves a captured output from the nsjail exec root to its
+// workspace location. A directory destination may already hold the previous
+// build's files, and os.Rename onto a non-empty directory fails with
+// ENOTEMPTY, so remove the destination first. File outputs rename directly.
+func renameFromJail(jailPath, destPath string) error {
+	if fi, err := os.Lstat(jailPath); err == nil && fi.IsDir() {
+		if err := os.RemoveAll(destPath); err != nil {
+			return err
+		}
+	}
+	return os.Rename(jailPath, destPath)
+}
+
+func (j *NSJail) PostProc(ctx context.Context, outputs []path.Path) error {
+	// TODO: reconcile output dirs?
+	// OutermostPaths drops entries nested under a directory output:
+	// renaming the ancestor moves the whole subtree, so a nested rename
+	// would fail (source gone) or clobber a sibling already moved in.
+	for _, output := range outputs {
+		outputInJail := filepath.Join(j.ExecRoot(), string(output))
+		outputAbs := filepath.Join(j.workspaceRoot, string(output))
+		if ofi := j.restatOuts[outputInJail]; ofi != nil {
+			fi, err := os.Lstat(outputInJail)
+			if err == nil && os.SameFile(fi, ofi) {
+				// if output file already exist,
+				// nsjail will create placeholder
+				// empty file for output in jail.
+				// if no change, we don't need to
+				// rename from jail.
+				clog.Infof(ctx, "restat no change output in jail %q\n", outputAbs)
+				continue
+			}
+		}
+		if log.V(1) {
+			clog.Infof(ctx, "capture output from jail %q -> %q", outputInJail, outputAbs)
+		}
+		if err := renameFromJail(outputInJail, outputAbs); err != nil {
+			return err
+		}
+	}
+	return nil
 }

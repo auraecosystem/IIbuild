@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "28e186b3_fe060d75",
+        "filename": "siso/subcmd/proxy/proxy.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 94,
+      "author": {
+        "id": 4733502
+      },
+      "writtenOn": "2026-07-17T03:22:02Z",
+      "side": 1,
+      "message": "FYI, I think because this uses the http.DefaultServeMux, this also publishes the `/debug/pprof/*` endpoints, not just the gRPC `/debug/requests` and `/debug/events`.\n\nI don\u0027t know if it\u0027s a problem or not, maybe fine if this is only used during interactive debugging?",
+      "range": {
+        "startLine": 94,
+        "startChar": 3,
+        "endLine": 94,
+        "endChar": 47
+      },
+      "revId": "48b5333309db2bc81e84c2bbaa28d60755e5fcde",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

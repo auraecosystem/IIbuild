@@ -1,0 +1,21 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8a172dad_879108d6",
+        "filename": "siso/build/cache.go",
+        "patchSetId": 5
+      },
+      "lineNbr": 86,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-17T03:48:09Z",
+      "side": 1,
+      "message": "might make sense to retry for DeadlineExceeded if racing is enabled,\nbut it might take unnecessary longer time for the action, if the action is cheap and local execution (by fallback) is much faster?",
+      "revId": "c1206e4207011c1c9c52db377ae185b6f948e1a6",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

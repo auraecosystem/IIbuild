@@ -10,14 +10,30 @@ import (
 	"go.chromium.org/build/siso/build"
 )
 
-// Provider serves data for one or more invocations.
-// A provider could be a wrapper around an outdir e.g. out/Default, uploaded siso_metrics.json, etc.
+// Provider is a strategy that owns one or more invocations.
+//
+// For example:
+//
+//   - An outdir provider owns the lifecycle of finding all outdirs (out/Default,
+//     out/Release, etc.) under a single workspace.
+//     Each outdir is its own [Group] of one or more invocations.
+//
+//   - Uploaded metric providers own multiple siso_metrics.json.
 type Provider[T Invocation] interface {
-	// Get returns an invocation from this provider based on a known build ID.
+	Get(groupID string) (Group[T], error)
+	Invalidate(groupID string)
+}
+
+// Group contains one or more invocations that are related to each other.
+// For example all invocations in the same outdir should be one group.
+// We don't know whether multiple siso_metrics.json came from the same outdir,
+// so they should be grouped by themselves.
+type Group[T Invocation] interface {
+	// Get returns an invocation from this group based on a known build ID.
 	Get(id string) T
-	// All returns an iterator over all invocations from this provider.
+	// All returns an iterator over all invocations from this group.
 	All() iter.Seq[T]
-	// Latest returns the most recent invocation known to this provider.
+	// Latest returns the most recent invocation in this group.
 	Latest() T
 }
 

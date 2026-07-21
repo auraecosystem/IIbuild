@@ -13,7 +13,6 @@ import (
 	"google.golang.org/grpc"
 	"google.golang.org/grpc/codes"
 	"google.golang.org/grpc/credentials/insecure"
-	"google.golang.org/grpc/keepalive"
 	"google.golang.org/grpc/status"
 	"google.golang.org/grpc/test/bufconn"
 
@@ -62,7 +61,7 @@ func dialWithServiceConfig(t *testing.T, cache rpb.ActionCacheServer) rpb.Action
 	go srv.Serve(lis)
 	t.Cleanup(srv.Stop)
 
-	dopts := append(DialOptions(keepalive.ClientParameters{}),
+	dopts := append(DialOptions(),
 		grpc.WithContextDialer(func(ctx context.Context, _ string) (net.Conn, error) {
 			return lis.DialContext(ctx)
 		}),

@@ -1,0 +1,113 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "840b1971_b7736b77",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T12:06:46Z",
+      "side": 1,
+      "message": "nit: please wrap the lines in commit msg at 72 chars.",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 97
+      },
+      "revId": "c1d2fd1d62613cf48722143be129c61528ed0255",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "0ae97f3e_f1530aaf",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T12:06:46Z",
+      "side": 1,
+      "message": "Do you have a Bug for this project?",
+      "range": {
+        "startLine": 19,
+        "startChar": 0,
+        "endLine": 19,
+        "endChar": 3
+      },
+      "revId": "c1d2fd1d62613cf48722143be129c61528ed0255",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e8d3de5e_64024a4f",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T12:06:46Z",
+      "side": 1,
+      "message": "I noticed that we have unit tests for the build label mask related logic itself, but they don\u0027t cover the integration logic with other parts of siso, maybe add an integration test to test the wiring?",
+      "revId": "c1d2fd1d62613cf48722143be129c61528ed0255",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "30139bdd_b619ad2b",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T12:06:46Z",
+      "side": 1,
+      "message": "The original code structure was a little bit confusing with multiple exit paths in the middle, but do we want to update the build label mask here too?",
+      "range": {
+        "startLine": 214,
+        "startChar": 0,
+        "endLine": 217,
+        "endChar": 3
+      },
+      "revId": "c1d2fd1d62613cf48722143be129c61528ed0255",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "65bd0d3c_f1215c07",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1630,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T12:06:46Z",
+      "side": 1,
+      "message": "Could entry itself be nil if the state if corrupted? Maybe check entry itself to avoid panic?",
+      "range": {
+        "startLine": 1630,
+        "startChar": 24,
+        "endLine": 1630,
+        "endChar": 29
+      },
+      "revId": "c1d2fd1d62613cf48722143be129c61528ed0255",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

@@ -244,7 +244,15 @@ func (rt reapiTwoPhaseCaching) matchInputRoot(ctx context.Context, inputRootDige
 				return fmt.Errorf("mismatch %q in %q: local digest:%s want:dir", ent.Name, dname, ent.Data.Digest())
 			}
 			if ent.Target != "" {
-				return fmt.Errorf("mismatch %q in %q: local symlink:%q want:dir", ent.Name, dname, ent.Target)
+				fsys := rt.b.hashFS.FileSystem(ctx, rt.b.path.WorkspaceRoot)
+				fi, err := fsys.StatIfExists(string(ent.Name))
+				if err != nil {
+					return fmt.Errorf("mismatch %q in %q: bad symlink %q: %v", ent.Name, dname, ent.Target, err)
+				}
+				if !fi.IsDir() {
+					return fmt.Errorf("mismatch %q in %q: local symlink:%q want:dir", ent.Name, dname, ent.Target)
+				}
+				// match if this is symlink to directory.
 			}
 		}
 		if log.V(2) {

@@ -21,6 +21,8 @@ import (
 	"time"
 
 	"github.com/klauspost/compress/zstd"
+	"go.opentelemetry.io/otel"
+	otelmetric "go.opentelemetry.io/otel/metric"
 	oteltrace "go.opentelemetry.io/otel/trace"
 	"google.golang.org/api/option"
 	gtransport "google.golang.org/api/transport/grpc"
@@ -359,13 +361,20 @@ func DialOptions(keepAliveParams keepalive.ClientParameters) []grpc.DialOption {
 	return dopts
 }
 
-// tracingDialOption installs grpc-native OpenTelemetry tracing that propagates
-// each RPC's context to the server via the grpc-trace-bin header using tp.
-func tracingDialOption(tp oteltrace.TracerProvider) grpc.DialOption {
+// otelDialOption installs grpc-native OpenTelemetry instrumentation: tracing
+// that propagates each RPC's context to the server via the grpc-trace-bin
+// header using tp, and grpc-go's default client metrics recorded through mp.
+// The metrics stand in for the ones gtransport's default telemetry handler
+// would record, which Dial disables so that this option is the sole writer
+// of grpc-trace-bin.
+func otelDialOption(tp oteltrace.TracerProvider, mp otelmetric.MeterProvider) grpc.DialOption {
 	return grpcotel.DialOption(grpcotel.Options{
 		TraceOptions: grpcexpotel.TraceOptions{
 			TracerProvider:    tp,
 			TextMapPropagator: grpcotel.GRPCTraceBinPropagator{},
+		},
+		MetricsOptions: grpcotel.MetricsOptions{
+			MeterProvider: mp,
 		},
 	})
 }
@@ -453,9 +462,10 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpc
 	dopts := DialOptions(opt.KeepAliveParams)
 	if opt.TracerProvider != nil {
 		// Disable the default google.golang.org/api telemetry handler so this
-		// is the sole writer of grpc-trace-bin.
+		// is the sole writer of grpc-trace-bin. otelDialOption records the
+		// grpc client metrics that handler would otherwise provide.
 		copts = append(copts, option.WithTelemetryDisabled())
-		dopts = append(dopts, tracingDialOption(opt.TracerProvider))
+		dopts = append(dopts, otelDialOption(opt.TracerProvider, otel.GetMeterProvider()))
 	}
 	if opt.TraceCookie != "" {
 		unary, stream := cookieInterceptors(opt.TraceCookie)

@@ -143,7 +143,12 @@ func TestServiceConfig_CAS(t *testing.T) {
 				Time:    30 * time.Second,
 				Timeout: 20 * time.Second,
 			}
-			conn, err := grpc.NewClient(addr, append([]grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}, reapi.DialOptions(keepAliveParams)...)...)
+			dopts := []grpc.DialOption{
+				grpc.WithTransportCredentials(insecure.NewCredentials()),
+				grpc.WithKeepaliveParams(keepAliveParams),
+			}
+			dopts = append(dopts, reapi.DialOptions()...)
+			conn, err := grpc.NewClient(addr, dopts...)
 			if err != nil {
 				t.Fatal(err)
 			}

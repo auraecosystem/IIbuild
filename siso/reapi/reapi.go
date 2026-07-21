@@ -340,14 +340,13 @@ type Client struct {
 //go:embed service_config.json
 var serviceConfig string
 
-func DialOptions(keepAliveParams keepalive.ClientParameters) []grpc.DialOption {
+func DialOptions() []grpc.DialOption {
 	// TODO(b/273639326): handle auth failures gracefully.
 
 	// https://github.com/grpc/grpc/blob/c16338581dba2b054bf52484266b79e6934bbc1c/doc/service_config.md
 	// https://github.com/grpc/proposal/blob/9f993b522267ed297fe54c9ee32cfc13699166c7/A6-client-retries.md
 	// timeout=300s may cause deadline exceeded to fetch large *.so file?
 	dopts := append([]grpc.DialOption(nil),
-		grpc.WithKeepaliveParams(keepAliveParams),
 		grpc.WithDisableServiceConfig(),
 		grpc.WithDefaultServiceConfig(serviceConfig),
 		// active streams and per-RPC stages into bytestream.* histograms
@@ -450,7 +449,11 @@ func newConn(ctx context.Context, addr string, cred cred.Cred, opt Option) (grpc
 		// user should specify credential helper for the backend.
 		copts = append(copts, option.WithoutAuthentication())
 	}
-	dopts := DialOptions(opt.KeepAliveParams)
+	var dopts []grpc.DialOption
+	if !strings.HasPrefix(endpoint, "unix://") && !opt.Insecure {
+		dopts = append(dopts, grpc.WithKeepaliveParams(opt.KeepAliveParams))
+	}
+	dopts = append(dopts, DialOptions()...)
 	if opt.TracerProvider != nil {
 		// Disable the default google.golang.org/api telemetry handler so this
 		// is the sole writer of grpc-trace-bin.

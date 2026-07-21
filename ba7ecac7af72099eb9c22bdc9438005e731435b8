@@ -1,0 +1,142 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6183716f_f59d0bd2",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T10:54:16Z",
+      "side": 1,
+      "message": "Please fix this WARNING reported by Spellchecker: \"retieve\" is a possible misspelling of \"retrieve\".\n\nTo bypass Spellchecker, add ...\n\n\"retieve\" is a possible misspelling of \"retrieve\".\n\nTo bypass Spellchecker, add a footer with DISABLE_SPELLCHECKER",
+      "range": {
+        "startLine": 10,
+        "startChar": 28,
+        "endLine": 10,
+        "endChar": 35
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9281e247_ac0ed020",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 459,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T10:54:16Z",
+      "side": 1,
+      "message": "should we add a unit test to cover this and the fallback logic?",
+      "range": {
+        "startLine": 459,
+        "startChar": 17,
+        "endLine": 459,
+        "endChar": 33
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "63bd6a43_d8d689ca",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 462,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T10:54:16Z",
+      "side": 1,
+      "message": "I\u0027m a little bit confused about this, based commit msg: \"To support vfs that doesn\u0027t support xattr for sha256, use cartfs GetDigest API to retrieve digest of a file\", when xattr is empty, which could be due to the filesystem doesn\u0027t support xattrs at all, should it fall back to cartfs.Digest() here too instead of raising an error?",
+      "range": {
+        "startLine": 460,
+        "startChar": 0,
+        "endLine": 462,
+        "endChar": 2
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fdf877f4_6697138f",
+        "filename": "siso/toolsupport/cartfsutil/cartfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T10:54:16Z",
+      "side": 1,
+      "message": "use %q?",
+      "range": {
+        "startLine": 89,
+        "startChar": 70,
+        "endLine": 89,
+        "endChar": 72
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e2db3b33_b2884f1e",
+        "filename": "siso/toolsupport/cartfsutil/cartfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T10:54:16Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 92,
+        "startChar": 70,
+        "endLine": 92,
+        "endChar": 72
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "12e18b83_c75fd0d9",
+        "filename": "siso/toolsupport/cartfsutil/cartfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-21T10:54:16Z",
+      "side": 1,
+      "message": "ditto",
+      "range": {
+        "startLine": 100,
+        "startChar": 57,
+        "endLine": 100,
+        "endChar": 59
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

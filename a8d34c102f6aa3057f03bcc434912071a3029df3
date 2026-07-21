@@ -18,6 +18,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4f8609ff_7b444661",
+        "filename": "siso/reapi/proxy_gettree_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 72,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-21T09:28:33Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b6cc07c1_55b0b314",
+      "revId": "a8d34c102f6aa3057f03bcc434912071a3029df3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "4299ee3b_a7dd6802",
@@ -35,6 +53,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "cc7d6182_884887c8",
+        "filename": "siso/reapi/proxy_gettree_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 74,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-21T09:28:33Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "4299ee3b_a7dd6802",
+      "revId": "a8d34c102f6aa3057f03bcc434912071a3029df3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "b4d8e3a8_30af058a",
@@ -48,6 +84,24 @@
       "writtenOn": "2026-07-17T03:43:17Z",
       "side": 1,
       "message": "think of subtest name more like identifier.\ngo/go-style/decisions#subtest-names",
+      "revId": "a8d34c102f6aa3057f03bcc434912071a3029df3",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "69b4547e_95535e52",
+        "filename": "siso/reapi/proxy_gettree_test.go",
+        "patchSetId": 3
+      },
+      "lineNbr": 118,
+      "author": {
+        "id": 1577257
+      },
+      "writtenOn": "2026-07-21T09:28:33Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "b4d8e3a8_30af058a",
       "revId": "a8d34c102f6aa3057f03bcc434912071a3029df3",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }

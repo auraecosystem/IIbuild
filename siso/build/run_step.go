@@ -142,6 +142,9 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 
 	if !b.needToRun(ctx, step.def, stepManifest) {
 		step.metrics.skip = true
+		if b.buildLabel != "" {
+			b.hashFS.UpdateBuildLabelMask(ctx, b.path.AbsBase(), b.buildLabel, step.outputPaths)
+		}
 		b.plan.completeStep(ctx, step)
 		b.stats.update(ctx, &step.metrics, true)
 		return nil
@@ -279,6 +282,10 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 			b.progress.enqueueOutput(ui.SGR(ui.Green, fmt.Sprintf("last failed target fixed: %s", out)) + "\n")
 		}
 	}
+	if b.buildLabel != "" {
+		b.hashFS.UpdateBuildLabelMask(ctx, b.path.AbsBase(), b.buildLabel, step.outputPaths)
+	}
+
 	b.plan.completeStep(ctx, step)
 	return nil
 }

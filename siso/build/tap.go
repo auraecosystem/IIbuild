@@ -8,7 +8,9 @@ import (
 	"context"
 	"errors"
 	"io/fs"
+	"os"
 	"path/filepath"
+	"strings"
 
 	"go.chromium.org/build/siso/execute"
 	"go.chromium.org/build/siso/execute/localexec"
@@ -31,7 +33,28 @@ func (b *Builder) tapCanonicalizeCmd(ctx context.Context, cmd *execute.Cmd) erro
 		seen[string(input)] = true
 		ninputs++
 	}
+	ignores := map[path.Path]bool{path.New("/tmp"): true}
+	if len(cmd.Env) > 0 {
+		for _, env := range cmd.Env {
+			tmpdir, ok := strings.CutPrefix(env, "TMPDIR=")
+			if ok {
+				ignores[path.New(tmpdir)] = true
+			}
+		}
+	} else {
+		tmpdir := os.Getenv("TMPDIR")
+		if tmpdir != "" {
+			ignores[path.New(tmpdir)] = true
+		}
+	}
+inputLoop:
 	for _, input := range tapData.Reads {
+		for ignore := range ignores {
+			if path.New(input).HasPrefix(ignore) {
+				clog.Infof(ctx, "ignore reads %q in %q", input, ignore)
+				continue inputLoop
+			}
+		}
 		rel, err := filepath.Rel(b.path.WorkspaceRoot, input)
 		if err != nil {
 			clog.Warningf(ctx, "reads relpath %q: %v", input, err)
@@ -58,7 +81,15 @@ func (b *Builder) tapCanonicalizeCmd(ctx context.Context, cmd *execute.Cmd) erro
 		seen[string(output)] = true
 		noutputs++
 	}
+outputLoop:
 	for _, output := range tapData.Writes {
+		for ignore := range ignores {
+			if path.New(output).HasPrefix(ignore) {
+				clog.Infof(ctx, "ignore writes %q in %q", output, ignore)
+				continue outputLoop
+			}
+		}
+
 		rel, err := filepath.Rel(b.path.WorkspaceRoot, output)
 		if err != nil {
 			clog.Warningf(ctx, "writes relpath %q: %v", output, err)

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "f83047a1_e307b623",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 10,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-22T04:28:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6183716f_f59d0bd2",
+      "range": {
+        "startLine": 10,
+        "startChar": 28,
+        "endLine": 10,
+        "endChar": 35
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "9281e247_ac0ed020",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-07-21T10:54:16Z",
       "side": 1,
       "message": "should we add a unit test to cover this and the fallback logic?",
+      "range": {
+        "startLine": 459,
+        "startChar": 17,
+        "endLine": 459,
+        "endChar": 33
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9ac40425_6775ab87",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 459,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-22T04:28:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "9281e247_ac0ed020",
       "range": {
         "startLine": 459,
         "startChar": 17,
@@ -70,6 +118,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "d6b7fd5b_baf74f4f",
+        "filename": "siso/hashfs/osfs/osfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 462,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-22T04:28:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "63bd6a43_d8d689ca",
+      "range": {
+        "startLine": 460,
+        "startChar": 0,
+        "endLine": 462,
+        "endChar": 2
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "fdf877f4_6697138f",
@@ -83,6 +155,30 @@
       "writtenOn": "2026-07-21T10:54:16Z",
       "side": 1,
       "message": "use %q?",
+      "range": {
+        "startLine": 89,
+        "startChar": 70,
+        "endLine": 89,
+        "endChar": 72
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "b99f42f9_4c77f14e",
+        "filename": "siso/toolsupport/cartfsutil/cartfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 89,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-22T04:28:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fdf877f4_6697138f",
       "range": {
         "startLine": 89,
         "startChar": 70,
@@ -116,6 +212,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "29abde90_a8e980b7",
+        "filename": "siso/toolsupport/cartfsutil/cartfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 92,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-22T04:28:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "e2db3b33_b2884f1e",
+      "range": {
+        "startLine": 92,
+        "startChar": 70,
+        "endLine": 92,
+        "endChar": 72
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "12e18b83_c75fd0d9",
@@ -129,6 +249,30 @@
       "writtenOn": "2026-07-21T10:54:16Z",
       "side": 1,
       "message": "ditto",
+      "range": {
+        "startLine": 100,
+        "startChar": 57,
+        "endLine": 100,
+        "endChar": 59
+      },
+      "revId": "ba7ecac7af72099eb9c22bdc9438005e731435b8",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a5b64c3f_c4840e9d",
+        "filename": "siso/toolsupport/cartfsutil/cartfs.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 100,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-22T04:28:35Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "12e18b83_c75fd0d9",
       "range": {
         "startLine": 100,
         "startChar": 57,

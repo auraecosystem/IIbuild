@@ -293,7 +293,7 @@ func (s *WebuiServer) handleOutdirViewLog(w http.ResponseWriter, r *http.Request
 		actualFile = fmt.Sprintf(revFileFormatter, buildSuffix)
 	}
 
-	fileContents, err := os.ReadFile(filepath.Join(s.defaultOutdir, actualFile))
+	fileContents, err := os.ReadFile(filepath.Join(outdirInfo.path, actualFile))
 	if err != nil {
 		s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to open file: %v", err), w, r)
 		return

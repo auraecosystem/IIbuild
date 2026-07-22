@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "71c40e68_e4f700c4",
+        "filename": "siso/hashfs/build_label_mask.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-22T04:29:57Z",
+      "side": 1,
+      "message": "this seems unnecessary now, can we use f directly?",
+      "range": {
+        "startLine": 31,
+        "startChar": 2,
+        "endLine": 31,
+        "endChar": 14
+      },
+      "revId": "45fefbfcaccdf214a184d46abf8d2c862f0c6c05",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "70b271c6_daa97029",
+        "filename": "siso/subcmd/ninja/e2etests/build_label_mask_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-22T04:29:57Z",
+      "side": 1,
+      "message": "nit: can we extract this into a helper function and use it both here and below, and additionally, I think you can use a for loop to avoid repetition further.",
+      "range": {
+        "startLine": 83,
+        "startChar": 0,
+        "endLine": 97,
+        "endChar": 2
+      },
+      "revId": "45fefbfcaccdf214a184d46abf8d2c862f0c6c05",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

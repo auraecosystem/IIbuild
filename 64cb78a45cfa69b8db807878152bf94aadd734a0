@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "ec61d1ac_b49b18b9",
+        "filename": "siso/build/two_phase_caching_test.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 299,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-22T01:11:59Z",
+      "side": 1,
+      "message": "nit: this boilerplate setup code seems to be duplicated across multiple test cases, is it better to create a test helper to do the setup?",
+      "range": {
+        "startLine": 262,
+        "startChar": 0,
+        "endLine": 299,
+        "endChar": 0
+      },
+      "revId": "64cb78a45cfa69b8db807878152bf94aadd734a0",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

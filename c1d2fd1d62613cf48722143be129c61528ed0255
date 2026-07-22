@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "53a02e27_edaf8d45",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-22T04:06:40Z",
+      "side": 1,
+      "message": "Fixed",
+      "parentUuid": "840b1971_b7736b77",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 97
+      },
+      "revId": "c1d2fd1d62613cf48722143be129c61528ed0255",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "0ae97f3e_f1530aaf",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-07-21T12:06:46Z",
       "side": 1,
       "message": "Do you have a Bug for this project?",
+      "range": {
+        "startLine": 19,
+        "startChar": 0,
+        "endLine": 19,
+        "endChar": 3
+      },
+      "revId": "c1d2fd1d62613cf48722143be129c61528ed0255",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4950ae09_c6e49381",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 19,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-22T04:06:40Z",
+      "side": 1,
+      "message": "Yes, added",
+      "parentUuid": "0ae97f3e_f1530aaf",
       "range": {
         "startLine": 19,
         "startChar": 0,
@@ -64,6 +112,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "29edf401_39163332",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 145,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-22T04:06:40Z",
+      "side": 1,
+      "message": "Added integration test. Once I add the actual garbage collection code in future CLs, I will update this e2e test",
+      "parentUuid": "e8d3de5e_64024a4f",
+      "revId": "c1d2fd1d62613cf48722143be129c61528ed0255",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "30139bdd_b619ad2b",
@@ -87,6 +153,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1b535ecc_d667fdc2",
+        "filename": "siso/build/run_step.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 217,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-22T04:06:40Z",
+      "side": 1,
+      "message": "Updated, thanks for pointing that out!",
+      "parentUuid": "30139bdd_b619ad2b",
+      "range": {
+        "startLine": 214,
+        "startChar": 0,
+        "endLine": 217,
+        "endChar": 3
+      },
+      "revId": "c1d2fd1d62613cf48722143be129c61528ed0255",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "65bd0d3c_f1215c07",
@@ -100,6 +190,30 @@
       "writtenOn": "2026-07-21T12:06:46Z",
       "side": 1,
       "message": "Could entry itself be nil if the state if corrupted? Maybe check entry itself to avoid panic?",
+      "range": {
+        "startLine": 1630,
+        "startChar": 24,
+        "endLine": 1630,
+        "endChar": 29
+      },
+      "revId": "c1d2fd1d62613cf48722143be129c61528ed0255",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "466bba55_d43288b3",
+        "filename": "siso/hashfs/state.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 1630,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-22T04:06:40Z",
+      "side": 1,
+      "message": "Updated",
+      "parentUuid": "65bd0d3c_f1215c07",
       "range": {
         "startLine": 1630,
         "startChar": 24,

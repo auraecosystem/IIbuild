@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "ae0abf28_89a0a09a",
+        "filename": "siso/hashfs/build_label_mask.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 31,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-22T05:03:01Z",
+      "side": 1,
+      "message": "Thanks for pointing that out! Updated.",
+      "parentUuid": "71c40e68_e4f700c4",
+      "range": {
+        "startLine": 31,
+        "startChar": 2,
+        "endLine": 31,
+        "endChar": 14
+      },
+      "revId": "45fefbfcaccdf214a184d46abf8d2c862f0c6c05",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "70b271c6_daa97029",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-07-22T04:29:57Z",
       "side": 1,
       "message": "nit: can we extract this into a helper function and use it both here and below, and additionally, I think you can use a for loop to avoid repetition further.",
+      "range": {
+        "startLine": 83,
+        "startChar": 0,
+        "endLine": 97,
+        "endChar": 2
+      },
+      "revId": "45fefbfcaccdf214a184d46abf8d2c862f0c6c05",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "bc30dabe_0697bb50",
+        "filename": "siso/subcmd/ninja/e2etests/build_label_mask_test.go",
+        "patchSetId": 9
+      },
+      "lineNbr": 97,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-22T05:03:01Z",
+      "side": 1,
+      "message": "Thanks for pointing that out! Updated, much cleaner now.",
+      "parentUuid": "70b271c6_daa97029",
       "range": {
         "startLine": 83,
         "startChar": 0,

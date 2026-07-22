@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2ff99be8_d7dce16c",
+        "filename": "siso/reapi/proxy_test.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 153,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-22T01:29:10Z",
+      "side": 1,
+      "message": "use traceBinKey?",
+      "range": {
+        "startLine": 153,
+        "startChar": 2,
+        "endLine": 153,
+        "endChar": 18
+      },
+      "revId": "b46e4a7dd8d32bcd06d695476716f377d38f0046",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

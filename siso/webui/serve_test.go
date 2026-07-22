@@ -77,6 +77,17 @@ build all: phony foo`), 0644); err != nil {
 `), 0644); err != nil {
 		t.Fatal(err)
 	}
+	for file, content := range map[string]string{
+		"out/Default/.siso_config":     "siso_config default",
+		"out/Default/.siso_filegroups": "siso_filegroups default",
+		"out/Default/siso_localexec":   "siso_localexec default",
+		"out/Default/siso_output":      "siso_output default",
+		"out/Default/siso_trace.json":  `{"trace": "default"}`,
+	} {
+		if err := os.WriteFile(file, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
 
 	// Chromium style outdir with characters that will be URL-encoded.
 	if err := os.MkdirAll("out/Default final v2 (1)", 0755); err != nil {
@@ -97,6 +108,12 @@ build all: phony foo`), 0644); err != nil {
 	if err := os.WriteFile("out_amd64-generic/Release/siso_metrics.json", []byte(`{"build_id": "cros-rev"}
 {"step_id": "step-1", "rule": "cc", "action": "clang", "outputs": ["out2.o"]}
 `), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("out_amd64-generic/Release/.siso_config", []byte("siso_config cros"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("out_amd64-generic/Release/siso_output", []byte("siso_output cros"), 0644); err != nil {
 		t.Fatal(err)
 	}
 
@@ -152,7 +169,17 @@ func TestRoutes_Outdirs(t *testing.T) {
 		{"/out/Default/targets/all/", http.StatusOK},
 		{"/out/Default/targets/foo.o/", http.StatusOK},
 		{"/out/Default/targets/nonexistent.o/", http.StatusNotFound},
+		{"/out/Default/builds/test-rev/logs/.siso_config", http.StatusOK},
+		{"/out/Default/builds/test-rev/logs/.siso_filegroups", http.StatusOK},
+		{"/out/Default/builds/test-rev/logs/siso_localexec", http.StatusOK},
+		{"/out/Default/builds/test-rev/logs/siso_output", http.StatusOK},
+		{"/out/Default/builds/test-rev/logs/siso_trace.json", http.StatusOK},
+		{"/out/Default/builds/suffixed-rev/logs/siso_output", http.StatusOK},
+		{"/out/Default/builds/test-rev/logs/unknown_file", http.StatusNotFound},
+		{"/out/Default/builds/nonexistent-rev/logs/.siso_config", http.StatusNotFound},
 		{"/out_amd64-generic/Release/builds/cros-rev/steps/step-1/", http.StatusOK},
+		{"/out_amd64-generic/Release/builds/cros-rev/logs/.siso_config", http.StatusOK},
+		{"/out_amd64-generic/Release/builds/cros-rev/logs/siso_output", http.StatusOK},
 	} {
 		rec := httptest.NewRecorder()
 		s.mux().ServeHTTP(rec, httptest.NewRequest("GET", tc.path, nil))
@@ -204,6 +231,8 @@ func TestRedirects(t *testing.T) {
 		{"/out/Default/", "/out/Default/builds/test-rev/steps/"},
 		{"/out/Default/targets/", "/out/Default/targets/all/"},
 		{"/out/Default/reload", "/out/Default"},
+		{"/out/Default/builds/test-rev/logs/", "/out/Default/builds/test-rev/logs/.siso_config"},
+		{"/out_amd64-generic/Release/builds/cros-rev/logs/", "/out_amd64-generic/Release/builds/cros-rev/logs/.siso_config"},
 	} {
 		rec := httptest.NewRecorder()
 		s.mux().ServeHTTP(rec, httptest.NewRequest("GET", tc.path, nil))
@@ -214,6 +243,70 @@ func TestRedirects(t *testing.T) {
 		if got := rec.Header().Get("Location"); got != tc.want {
 			t.Errorf("GET %s redirect = %q; want %q", tc.path, got, tc.want)
 		}
+	}
+}
+
+func TestRoutes_ViewLog(t *testing.T) {
+	s, _ := mustServer(t.Context(), t)
+
+	// Test HTML rendered log view.
+	rec := httptest.NewRecorder()
+	s.mux().ServeHTTP(rec, httptest.NewRequest("GET", "/out/Default/builds/test-rev/logs/siso_output", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET log view = %d; want %d", rec.Code, http.StatusOK)
+	}
+	if !strings.Contains(rec.Body.String(), "siso_output default") {
+		t.Errorf("GET log view body = %q; want it to contain %q", rec.Body.String(), "siso_output default")
+	}
+
+	// Test raw log endpoint with ?raw=true.
+	rec = httptest.NewRecorder()
+	s.mux().ServeHTTP(rec, httptest.NewRequest("GET", "/out/Default/builds/test-rev/logs/siso_output?raw=true", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET raw log = %d; want %d", rec.Code, http.StatusOK)
+	}
+	if got := rec.Header().Get("Content-Type"); got != "text/plain; charset=UTF-8" {
+		t.Errorf("GET raw log Content-Type = %q; want %q", got, "text/plain; charset=UTF-8")
+	}
+	if got := rec.Body.String(); got != "siso_output default" {
+		t.Errorf("GET raw log body = %q; want %q", got, "siso_output default")
+	}
+
+	// Test raw log endpoint for non-default outdir.
+	rec = httptest.NewRecorder()
+	s.mux().ServeHTTP(rec, httptest.NewRequest("GET", "/out_amd64-generic/Release/builds/cros-rev/logs/siso_output?raw=true", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET non-default outdir raw log = %d; want %d", rec.Code, http.StatusOK)
+	}
+	if got := rec.Body.String(); got != "siso_output cros" {
+		t.Errorf("GET non-default outdir raw log body = %q; want %q", got, "siso_output cros")
+	}
+
+	// Test suffixed build metrics log file (siso_output.123).
+	rec = httptest.NewRecorder()
+	s.mux().ServeHTTP(rec, httptest.NewRequest("GET", "/out/Default/builds/suffixed-rev/logs/siso_output?raw=true", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET suffixed rev raw log = %d; want %d", rec.Code, http.StatusOK)
+	}
+	if got := rec.Body.String(); got != "siso_output suffixed" {
+		t.Errorf("GET suffixed rev raw log body = %q; want %q", got, "siso_output suffixed")
+	}
+
+	// Test that log handler works even if working directory changes away from workspace root.
+	otherDir := t.TempDir()
+	otherDir, err := filepath.EvalSymlinks(otherDir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(otherDir)
+
+	rec = httptest.NewRecorder()
+	s.mux().ServeHTTP(rec, httptest.NewRequest("GET", "/out/Default/builds/test-rev/logs/siso_output?raw=true", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET raw log after chdir = %d; want %d", rec.Code, http.StatusOK)
+	}
+	if got := rec.Body.String(); got != "siso_output default" {
+		t.Errorf("GET raw log after chdir body = %q; want %q", got, "siso_output default")
 	}
 }
 

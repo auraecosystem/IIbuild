@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "fed4d37d_3b7e60bf",
+        "filename": "siso/build/tap_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 209,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-23T13:55:49Z",
+      "side": 1,
+      "message": "this test sets TMPDIR and cmd.Env to the exact same thing, so even though the test passes, it\u0027s unclear whether the host TMPDIR is ignored or not, can we refactor the test to explicitly cover both of the two code paths?\n1. cmd.Env is empty, uses host TMPDIR.\n2. TMPDIR points to one thing, cmd.Env points to something different, and cmd.Env is used.",
+      "range": {
+        "startLine": 209,
+        "startChar": 20,
+        "endLine": 209,
+        "endChar": 32
+      },
+      "revId": "6235e6f8232b4971cfb5191a0372022ccad8e988",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

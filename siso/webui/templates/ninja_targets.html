@@ -2,6 +2,21 @@
 Use of this source code is governed by a BSD-style license that can be
 found in the LICENSE file. */}}
 
+{{define "breadcrumbs"}}
+  {{if .target}}
+    <div class="breadcrumb">
+      <a href="{{.outdirBaseURL}}/targets/">Targets</a>
+    </div>
+    <div class="breadcrumb">
+      <span>{{.target}}</span>
+    </div>
+  {{else}}
+    <div class="breadcrumb">
+      <span>Targets</span>
+    </div>
+  {{end}}
+{{end}}
+
 {{define "content"}}
 <h2><code>{{.target}}</code></h2>
 {{$outdirBaseURL:=.outdirBaseURL}}

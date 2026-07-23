@@ -2,6 +2,15 @@
 Use of this source code is governed by a BSD-style license that can be
 found in the LICENSE file. */}}
 
+{{define "breadcrumbs"}}
+<div class="breadcrumb">
+  <a href="{{.outdirRevBaseURL}}/steps/">Steps</a>
+</div>
+<div class="breadcrumb">
+  <span>{{trimPrefix .step.Output (printf "%s/" .outdirRel)}}</span>
+</div>
+{{end}}
+
 {{define "content"}}
 {{$outdirRel:=.outdirRel}}
 {{$outdirRevBaseURL:=.outdirRevBaseURL}}

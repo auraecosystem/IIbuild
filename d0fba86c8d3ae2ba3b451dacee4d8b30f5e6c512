@@ -70,6 +70,78 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "9d90f4cd_9663e108",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-23T07:37:22Z",
+      "side": 1,
+      "message": "it could be struct{}. it\u0027s set.",
+      "parentUuid": "4b78e46a_93ed8160",
+      "range": {
+        "startLine": 38,
+        "startChar": 1,
+        "endLine": 38,
+        "endChar": 8
+      },
+      "revId": "d0fba86c8d3ae2ba3b451dacee4d8b30f5e6c512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "4a9f9f43_ad46dd98",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-23T07:37:22Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "6023b0e6_38f55bba",
+      "range": {
+        "startLine": 38,
+        "startChar": 1,
+        "endLine": 38,
+        "endChar": 8
+      },
+      "revId": "d0fba86c8d3ae2ba3b451dacee4d8b30f5e6c512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "6b603342_4622a61d",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-23T07:37:22Z",
+      "side": 1,
+      "message": "hmm, actually os.TempDir() is $TMPDIR or /tmp?\njust use os.TempDir()",
+      "parentUuid": "9a247478_3e2b3d9c",
+      "range": {
+        "startLine": 38,
+        "startChar": 40,
+        "endLine": 38,
+        "endChar": 46
+      },
+      "revId": "d0fba86c8d3ae2ba3b451dacee4d8b30f5e6c512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "8c4a7554_37679c3e",
@@ -93,6 +165,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "694ab049_d3789751",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-23T07:37:22Z",
+      "side": 1,
+      "message": "check abspath.",
+      "parentUuid": "8c4a7554_37679c3e",
+      "range": {
+        "startLine": 42,
+        "startChar": 41,
+        "endLine": 42,
+        "endChar": 48
+      },
+      "revId": "d0fba86c8d3ae2ba3b451dacee4d8b30f5e6c512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "534a3997_e78f67c3",
@@ -106,6 +202,30 @@
       "writtenOn": "2026-07-23T06:50:56Z",
       "side": 1,
       "message": "Is this expected to be absolute or relative paths? Should we explicitly check and convert the one from TMPDIR to make sure they are all absolute or relative paths?",
+      "range": {
+        "startLine": 54,
+        "startChar": 23,
+        "endLine": 54,
+        "endChar": 36
+      },
+      "revId": "d0fba86c8d3ae2ba3b451dacee4d8b30f5e6c512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d4fca95d_f9798d56",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-23T07:37:22Z",
+      "side": 1,
+      "message": "expects abspath.",
+      "parentUuid": "534a3997_e78f67c3",
       "range": {
         "startLine": 54,
         "startChar": 23,

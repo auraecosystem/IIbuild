@@ -1,0 +1,119 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "9a247478_3e2b3d9c",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-23T06:50:56Z",
+      "side": 1,
+      "message": "Should we also consider something like os.TempDir()?",
+      "range": {
+        "startLine": 38,
+        "startChar": 40,
+        "endLine": 38,
+        "endChar": 46
+      },
+      "revId": "d0fba86c8d3ae2ba3b451dacee4d8b30f5e6c512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "6023b0e6_38f55bba",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-23T06:50:56Z",
+      "side": 1,
+      "message": "Can we add a unit test for this function and especially the new logic?",
+      "range": {
+        "startLine": 38,
+        "startChar": 1,
+        "endLine": 38,
+        "endChar": 8
+      },
+      "revId": "d0fba86c8d3ae2ba3b451dacee4d8b30f5e6c512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "4b78e46a_93ed8160",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 38,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-23T06:50:56Z",
+      "side": 1,
+      "message": "Where is the bool value used? It seems that ignores is effectively only used as a list?",
+      "range": {
+        "startLine": 38,
+        "startChar": 1,
+        "endLine": 38,
+        "endChar": 8
+      },
+      "revId": "d0fba86c8d3ae2ba3b451dacee4d8b30f5e6c512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "8c4a7554_37679c3e",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 42,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-23T06:50:56Z",
+      "side": 1,
+      "message": "What happens if the value of TMPDIR is empty? An empty string will be added to the ignore and since the check below uses HasPrefix, and that will cause siso to ignore all inputs and outputs?",
+      "range": {
+        "startLine": 42,
+        "startChar": 41,
+        "endLine": 42,
+        "endChar": 48
+      },
+      "revId": "d0fba86c8d3ae2ba3b451dacee4d8b30f5e6c512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "534a3997_e78f67c3",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 2
+      },
+      "lineNbr": 54,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-23T06:50:56Z",
+      "side": 1,
+      "message": "Is this expected to be absolute or relative paths? Should we explicitly check and convert the one from TMPDIR to make sure they are all absolute or relative paths?",
+      "range": {
+        "startLine": 54,
+        "startChar": 23,
+        "endLine": 54,
+        "endChar": 36
+      },
+      "revId": "d0fba86c8d3ae2ba3b451dacee4d8b30f5e6c512",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

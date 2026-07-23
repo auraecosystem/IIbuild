@@ -7,6 +7,7 @@ package hashfs
 import (
 	"context"
 	"math"
+	"os"
 	"path/filepath"
 	"time"
 
@@ -22,9 +23,8 @@ func (hfs *HashFS) UpdateBuildLabelMask(ctx context.Context, execRoot, buildLabe
 	}
 
 	hfs.ledgerMu.Lock()
-	defer hfs.ledgerMu.Unlock()
 
-	bitID := hfs.allocateBitIDLocked(buildLabel)
+	orphaned, bitID := hfs.allocateBitIDLocked(buildLabel)
 	mask := uint64(1) << bitID
 
 	for _, f := range files {
@@ -35,11 +35,20 @@ func (hfs *HashFS) UpdateBuildLabelMask(ctx context.Context, execRoot, buildLabe
 		// Siso paths in .siso_fs_state are stored natively matching e.Name
 		hfs.fileBuildLabels[f] |= mask
 	}
+	hfs.ledgerMu.Unlock()
+
+	if len(orphaned) > 0 {
+		go func() {
+			for _, f := range orphaned {
+				os.Remove(f)
+			}
+		}()
+	}
 }
 
 // allocateBitIDLocked assigns a unique 0..63 bit ID for the buildLabel.
 // It must be called with ledgerMu held.
-func (hfs *HashFS) allocateBitIDLocked(buildLabel string) uint32 {
+func (hfs *HashFS) allocateBitIDLocked(buildLabel string) ([]string, uint32) {
 	var oldestID uint32
 	var oldestTime int64 = math.MaxInt64
 
@@ -47,7 +56,7 @@ func (hfs *HashFS) allocateBitIDLocked(buildLabel string) uint32 {
 	for id, metadata := range hfs.buildLabelDictionary {
 		if metadata.BuildLabel == buildLabel {
 			metadata.LastBuildTimestamp = time.Now().UnixNano()
-			return id
+			return nil, id
 		}
 		if metadata.LastBuildTimestamp < oldestTime {
 			oldestTime = metadata.LastBuildTimestamp
@@ -64,7 +73,7 @@ func (hfs *HashFS) allocateBitIDLocked(buildLabel string) uint32 {
 					BuildLabel:         buildLabel,
 					LastBuildTimestamp: time.Now().UnixNano(),
 				}
-				return newID
+				return nil, newID
 			}
 		}
 	}
@@ -73,10 +82,12 @@ func (hfs *HashFS) allocateBitIDLocked(buildLabel string) uint32 {
 	evictMask := uint64(1) << oldestID
 	clearMask := ^evictMask
 
+	var orphaned []string
 	// Scrub the evicted bit from all files.
 	for f, m := range hfs.fileBuildLabels {
 		newMask := m & clearMask
 		if newMask == 0 {
+			orphaned = append(orphaned, f)
 			delete(hfs.fileBuildLabels, f)
 		} else {
 			hfs.fileBuildLabels[f] = newMask
@@ -88,6 +99,5 @@ func (hfs *HashFS) allocateBitIDLocked(buildLabel string) uint32 {
 		BuildLabel:         buildLabel,
 		LastBuildTimestamp: time.Now().UnixNano(),
 	}
-
-	return oldestID
+	return orphaned, oldestID
 }

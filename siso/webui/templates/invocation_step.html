@@ -11,6 +11,52 @@ found in the LICENSE file. */}}
 </div>
 {{end}}
 
+{{define "tabs"}}
+<md-tabs id="page-tabs" hx-push-url="true">
+  {{/* TODO: we need some sort of "route generator" function because this is brittle. */}}
+  <md-primary-tab hx-get="{{.outdirRevBaseURL}}/steps/" {{if urlPathHasPrefix .currentURL (printf "%s/steps/" .outdirRevBaseURL)}}selected{{end}}>Build Steps</md-primary-tab>
+  <md-primary-tab hx-get="{{.outdirRevBaseURL}}/logs/" {{if urlPathHasPrefix .currentURL (printf "%s/logs/" .outdirRevBaseURL)}}selected{{end}}>Logs</md-primary-tab>
+  <md-primary-tab hx-get="{{.outdirRevBaseURL}}/aggregates/" {{if urlPathHasPrefix .currentURL (printf "%s/aggregates/" .outdirRevBaseURL)}}selected{{end}}>Performance</md-primary-tab>
+</md-tabs>
+{{end}}
+
+{{define "sidebar"}}
+{{$outdirRel:=.outdirRel}}
+{{$outdirRevBaseURL:=.outdirRevBaseURL}}
+{{$currentRev:=.currentRev}}
+{{$inOtherRevs:=.inOtherRevs}}
+{{$stepID:=.step.StepID}}
+<aside id="page-sidebar">
+  {{/* TODO: deduplicate this with timeline on steps page? */}}
+  <ul class="revs-timeline">
+    {{range $r := .revs}}
+    <li{{if eq $r.Rev $currentRev}} class="selected"{{end}}>
+      {{with (index $inOtherRevs $r.Rev)}}
+        {{if .StepID}}
+        <a class="rev-label" href="{{$outdirRevBaseURL}}/../{{$r.Rev}}/steps/{{.StepID}}/">
+          <span class="rev-label-note">{{formatIntervalMetricHuman .Duration}} in</span>
+          {{buildTimeHumanReadable $r}}
+          <md-ripple></md-ripple>
+        </a>
+        <div class="rev-info">
+          <relative-time datetime="{{timeRFC3339 $r.Mtime}}"></relative-time>
+        </div>
+        {{else}}
+        <span class="rev-label disabled">
+          Not found in
+          {{buildTimeHumanReadable $r}}
+        </span>
+        <div class="rev-info">
+          <relative-time datetime="{{timeRFC3339 $r.Mtime}}"></relative-time>
+        </div>
+        {{end}}
+      {{end}}
+    </li>
+    {{end}}
+  </ul>
+</aside>
+{{end}}
+
 {{define "content"}}
 {{$outdirRel:=.outdirRel}}
 {{$outdirRevBaseURL:=.outdirRevBaseURL}}
@@ -120,34 +166,4 @@ found in the LICENSE file. */}}
     </dl>
   </details>
 </div>
-
-<aside id="page-sidebar">
-  {{/* TODO: deduplicate this with timeline on steps page? */}}
-  <ul class="revs-timeline">
-    {{range $r := .revs}}
-    <li{{if eq $r.Rev $currentRev}} class="selected"{{end}}>
-      {{with (index $inOtherRevs $r.Rev)}}
-        {{if .StepID}}
-        <a class="rev-label" href="{{$outdirRevBaseURL}}/../{{$r.Rev}}/steps/{{.StepID}}/">
-          <span class="rev-label-note">{{formatIntervalMetricHuman .Duration}} in</span>
-          {{buildTimeHumanReadable $r}}
-          <md-ripple></md-ripple>
-        </a>
-        <div class="rev-info">
-          <relative-time datetime="{{timeRFC3339 $r.Mtime}}"></relative-time>
-        </div>
-        {{else}}
-        <span class="rev-label disabled">
-          Not found in
-          {{buildTimeHumanReadable $r}}
-        </span>
-        <div class="rev-info">
-          <relative-time datetime="{{timeRFC3339 $r.Mtime}}"></relative-time>
-        </div>
-        {{end}}
-      {{end}}
-    </li>
-    {{end}}
-  </ul>
-</aside>
 {{end}}

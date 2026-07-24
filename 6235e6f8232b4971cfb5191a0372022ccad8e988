@@ -22,6 +22,30 @@
       },
       "revId": "6235e6f8232b4971cfb5191a0372022ccad8e988",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "9c9b927f_29604f5f",
+        "filename": "siso/build/tap_test.go",
+        "patchSetId": 6
+      },
+      "lineNbr": 209,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-24T00:34:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "fed4d37d_3b7e60bf",
+      "range": {
+        "startLine": 209,
+        "startChar": 20,
+        "endLine": 209,
+        "endChar": 32
+      },
+      "revId": "6235e6f8232b4971cfb5191a0372022ccad8e988",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

@@ -26,6 +26,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "535348d3_bdd015e2",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-24T00:34:26Z",
+      "side": 1,
+      "message": "well, non-absolute path for TMPDIR is super surprising, as it would differ per process\u0027s current working directory?",
+      "parentUuid": "edaf35ad_8b743c3c",
+      "range": {
+        "startLine": 44,
+        "startChar": 21,
+        "endLine": 44,
+        "endChar": 26
+      },
+      "revId": "0c46b24bec14d04cbf6c7cac73e20e4d6881ac0d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "16c1237b_500ff9ee",
         "filename": "siso/build/tap.go",
         "patchSetId": 4
@@ -37,6 +61,30 @@
       "writtenOn": "2026-07-23T13:55:49Z",
       "side": 1,
       "message": "nit: is it possible to have a helper function like shouldIgnore to get rid of the labeled loops? I think that should also help reduce nesting.",
+      "range": {
+        "startLine": 49,
+        "startChar": 0,
+        "endLine": 49,
+        "endChar": 9
+      },
+      "revId": "0c46b24bec14d04cbf6c7cac73e20e4d6881ac0d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "aaedfa1e_a6be5619",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 49,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-24T00:34:26Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "16c1237b_500ff9ee",
       "range": {
         "startLine": 49,
         "startChar": 0,

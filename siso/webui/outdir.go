@@ -104,6 +104,14 @@ func (i *outdirInfo) All() iter.Seq[*buildMetrics] {
 	return slices.Values(i.metrics)
 }
 
+// Title returns the display title for this outdir.
+func (i *outdirInfo) Title() string {
+	if home, err := os.UserHomeDir(); err == nil {
+		return strings.Replace(i.path, home, "~", 1)
+	}
+	return i.path
+}
+
 // loadOutdirInfo attempts to load all metrics found in the outdir.
 func loadOutdirInfo(workspaceRoot, outDir, manifestPath string) (*outdirInfo, error) {
 	start := time.Now()

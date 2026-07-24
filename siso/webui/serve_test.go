@@ -314,12 +314,30 @@ func TestOutdirMenu_RendersCorrectURLs(t *testing.T) {
 	}
 }
 
+func TestShortenPath(t *testing.T) {
+	for _, tc := range []struct {
+		input string
+		keep  int
+		want  string
+	}{
+		{"/usr/local/google/home/user/src/out/Default", 2, "/u/l/g/h/u/s/out/Default"},
+		{"~/src/chromium/src/out/Default", 2, "~/s/c/s/out/Default"},
+		{"out/Default", 2, "out/Default"},
+		{"uploaded", 2, "uploaded"},
+	} {
+		got := shortenPath(tc.input, tc.keep)
+		if got != tc.want {
+			t.Errorf("shortenPath(%q, %d) = %q, want %q", tc.input, tc.keep, got, tc.want)
+		}
+	}
+}
+
 func TestBreadcrumbs(t *testing.T) {
 	s, tmp := mustServer(t.Context(), t)
 
 	// Since the outdir path is absolute and dynamically generated via t.TempDir(),
 	// we determine the expected outdir abbrev label dynamically.
-	outdirAbbrev := filepath.Join(tmp, "out/Default")
+	outdirAbbrev := shortenPath(filepath.Join(tmp, "out/Default"), 2)
 
 	for _, tc := range []struct {
 		path string

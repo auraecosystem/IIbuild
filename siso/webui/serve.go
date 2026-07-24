@@ -280,6 +280,50 @@ func outdirBaseURL(r *http.Request) string {
 	return fmt.Sprintf("/%s/%s", url.PathEscape(r.PathValue("outroot")), url.PathEscape(r.PathValue("outsub")))
 }
 
+// shortenPath compresses leading directory components to initial letters,
+// preserving the last `keep` components.
+func shortenPath(pathStr string, keep int) string {
+	if !strings.Contains(pathStr, string(filepath.Separator)) {
+		return pathStr
+	}
+
+	vol := filepath.VolumeName(pathStr)
+	cleanPath := pathStr[len(vol):]
+	isAbs := filepath.IsAbs(pathStr) || strings.HasPrefix(cleanPath, "~")
+
+	parts := strings.Split(filepath.Clean(cleanPath), string(filepath.Separator))
+	var filtered []string
+	for _, p := range parts {
+		if p != "" {
+			filtered = append(filtered, p)
+		}
+	}
+
+	if len(filtered) <= keep {
+		return pathStr
+	}
+
+	shortenedParts := make([]string, 0, len(filtered))
+	shortenCount := len(filtered) - keep
+	for i, part := range filtered {
+		if i < shortenCount {
+			if part == "~" {
+				shortenedParts = append(shortenedParts, "~")
+			} else if len(part) > 0 {
+				shortenedParts = append(shortenedParts, string([]rune(part)[0]))
+			}
+		} else {
+			shortenedParts = append(shortenedParts, part)
+		}
+	}
+
+	result := filepath.Join(shortenedParts...)
+	if isAbs && !strings.HasPrefix(result, "~") {
+		result = string(filepath.Separator) + result
+	}
+	return vol + result
+}
+
 // renderBuildView renders a build-related view.
 // TODO(b/361703735): return data instead of write to response writer? https://chromium-review.googlesource.com/c/infra/infra/+/5803123/comment/4ce69ada_31730349/
 func (s *WebuiServer) renderBuildView(wr http.ResponseWriter, r *http.Request, tmpl *template.Template, data map[string]any) error {
@@ -287,26 +331,17 @@ func (s *WebuiServer) renderBuildView(wr http.ResponseWriter, r *http.Request, t
 	if err != nil {
 		return fmt.Errorf("failed to load invocation(s) for %s: %v", r.URL, err)
 	}
+
+	title := series.Title()
+	data["seriesTitle"] = title
+	data["seriesShortTitle"] = shortenPath(title, 2)
+	data["revs"] = series.All()
+
 	rev := r.PathValue("rev")
-	// TODO(b/533258244): remove hardcoded dependency that we're either viewing
-	// an outdir or an uploaded metrics file and it can't be anything else?
-	switch g := series.(type) {
-	case metricsFileInfo:
-		data["viewingUploaded"] = true
-	case *outdirInfo:
-		if rev == "" {
-			rev = g.latestRevID
-		}
-		outdirAbbrev := g.path
-		// Showing the full path is too long in the webui so abbreviate home dir to ~.
-		// TODO(b/361703735): refactor https://chromium-review.googlesource.com/c/infra/infra/+/5804478/comment/dcfb372d_f21e4cc5/
-		if home, err := os.UserHomeDir(); err == nil {
-			outdirAbbrev = strings.Replace(outdirAbbrev, home, "~", 1)
-		}
-		data["outdirAbbrev"] = outdirAbbrev
-		data["outdirRel"] = g.pathRel
-		data["revs"] = g.metrics
+	if rev == "" && series.Latest() != nil {
+		rev = series.Latest().ID()
 	}
+
 	data["knownOutdirs"] = s.knownOutdirs
 	data["versionID"] = s.sisoVersion
 	data["currentURL"] = r.URL

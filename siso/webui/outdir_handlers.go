@@ -686,6 +686,8 @@ func (s *WebuiServer) handleInvocationListSteps(w http.ResponseWriter, r *http.R
 		"itemFirstLogical": itemsFirst + 1,
 		"itemLastLogical":  itemsFirst + len(subset),
 		"itemsLen":         len(filteredSteps),
+		"status":           metrics.Status,
+		"targets":          metrics.Info.Targets,
 		"actionCounts":     metrics.actionCounts,
 		"ruleCounts":       metrics.ruleCounts,
 		"buildDuration":    metrics.buildDuration,

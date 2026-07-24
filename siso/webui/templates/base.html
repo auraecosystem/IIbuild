@@ -96,8 +96,10 @@ found in the LICENSE file. */}}
                 {{/* Really hacky method of allowing switching between invocations
                      but keeping the active subtab. */}}
                 {{/* TODO: Introduce a route generator, this logic is really unpleasant. */}}
-                {{$activeTab := "steps"}}
-                {{if urlPathHasPrefix .currentURL (printf "%s/builds/%s/aggregates/" .outdirBaseURL .currentRev)}}
+                {{$activeTab := "details"}}
+                {{if urlPathHasPrefix .currentURL (printf "%s/builds/%s/steps/" .outdirBaseURL .currentRev)}}
+                  {{$activeTab = "steps"}}
+                {{else if urlPathHasPrefix .currentURL (printf "%s/builds/%s/aggregates/" .outdirBaseURL .currentRev)}}
                   {{$activeTab = "aggregates"}}
                 {{else if urlPathHasPrefix .currentURL (printf "%s/builds/%s/logs/" .outdirBaseURL .currentRev)}}
                   {{$activeTab = "logs"}}
@@ -133,7 +135,7 @@ found in the LICENSE file. */}}
         <md-icon>play_arrow</md-icon><md-ripple></md-ripple>
         <span>Run Build</span>
       </a>
-      <a href="{{.outdirRevBaseURL}}/steps/" class="page-tab {{if urlPathHasPrefix .currentURL (printf "%s/builds/%s/" .outdirBaseURL .currentRev)}}selected{{end}}">
+      <a href="{{.outdirRevBaseURL}}/details/" class="page-tab {{if urlPathHasPrefix .currentURL (printf "%s/builds/%s/" .outdirBaseURL .currentRev)}}selected{{end}}">
         <md-icon>build</md-icon><md-ripple></md-ripple>
         <span>Invocations</span>
       </a>

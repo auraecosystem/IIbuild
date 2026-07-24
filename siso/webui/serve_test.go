@@ -77,6 +77,9 @@ build all: phony foo`), 0644); err != nil {
 `), 0644); err != nil {
 		t.Fatal(err)
 	}
+	if err := os.WriteFile("out/Default/siso_metadata.json", []byte(`{"build_id": "test-rev", "siso_version": "0.0.1", "targets": ["all"], "machine": {"platform": {"os": "linux", "architecture": "amd64"}, "cpu": {"brand": "Intel CPU", "logical_cores": 8, "physical_cores": 4}, "memory": {"total": 17179869184}}}`), 0644); err != nil {
+		t.Fatal(err)
+	}
 	for file, content := range map[string]string{
 		"out/Default/.siso_config":     "siso_config default",
 		"out/Default/.siso_filegroups": "siso_filegroups default",
@@ -160,6 +163,7 @@ func TestRoutes_Outdirs(t *testing.T) {
 		path string
 		want int
 	}{
+		{"/out/Default/builds/test-rev/details/", http.StatusOK},
 		{"/out/Default/builds/test-rev/steps/", http.StatusOK},
 		{"/out/Default/builds/test-rev/steps/step-1/", http.StatusOK},
 		{"/out/Default/builds/test-rev/steps/step-0/", http.StatusNotFound},
@@ -176,6 +180,7 @@ func TestRoutes_Outdirs(t *testing.T) {
 		{"/out/Default/builds/test-rev/logs/siso_trace.json", http.StatusOK},
 		{"/out/Default/builds/test-rev/logs/unknown_file", http.StatusNotFound},
 		{"/out/Default/builds/nonexistent-rev/logs/.siso_config", http.StatusNotFound},
+		{"/out_amd64-generic/Release/builds/cros-rev/details/", http.StatusOK},
 		{"/out_amd64-generic/Release/builds/cros-rev/steps/step-1/", http.StatusOK},
 		{"/out_amd64-generic/Release/builds/cros-rev/logs/.siso_config", http.StatusOK},
 		{"/out_amd64-generic/Release/builds/cros-rev/logs/siso_output", http.StatusOK},
@@ -206,6 +211,7 @@ func TestRoutes_UploadedMetrics(t *testing.T) {
 		path string
 		want int
 	}{
+		{"/uploads/view/builds/uploaded-build-id/details/", http.StatusOK},
 		{"/uploads/view/builds/uploaded-build-id/steps/", http.StatusOK},
 		{"/uploads/view/builds/uploaded-build-id/steps/step-1/", http.StatusOK},
 		{"/uploads/view/builds/nonexistent-rev/steps/", http.StatusNotFound},
@@ -227,7 +233,7 @@ func TestRedirects(t *testing.T) {
 		want string
 	}{
 		{"/", "/out/Default/"},
-		{"/out/Default/", "/out/Default/builds/test-rev/steps/"},
+		{"/out/Default/", "/out/Default/builds/test-rev/details/"},
 		{"/out/Default/targets/", "/out/Default/targets/all/"},
 		{"/out/Default/reload", "/out/Default"},
 		{"/out/Default/builds/test-rev/logs/", "/out/Default/builds/test-rev/logs/.siso_config"},
@@ -325,6 +331,7 @@ func TestBreadcrumbs(t *testing.T) {
 		path string
 		want []string
 	}{
+		{"/out/Default/builds/test-rev/details/", []string{outdirAbbrev, "Invocation test-rev", "Details"}},
 		{"/out/Default/builds/test-rev/steps/", []string{outdirAbbrev, "Invocation test-rev", "Build Steps"}},
 		{"/out/Default/builds/test-rev/steps/step-1/", []string{outdirAbbrev, "Invocation test-rev", "Build Steps", "out1.o"}},
 		{"/out/Default/builds/test-rev/aggregates/", []string{outdirAbbrev, "Invocation test-rev", "Aggregates"}},
@@ -351,5 +358,27 @@ func TestBreadcrumbs(t *testing.T) {
 				t.Errorf("breadcrumbs mismatch for %s (-want +got):\n%s", tc.path, diff)
 			}
 		})
+	}
+}
+
+func TestRoutes_DetailsContent(t *testing.T) {
+	s, _ := mustServer(t.Context(), t)
+	rec := httptest.NewRecorder()
+	s.mux().ServeHTTP(rec, httptest.NewRequest("GET", "/out/Default/builds/test-rev/details/", nil))
+	if rec.Code != http.StatusOK {
+		t.Fatalf("GET details = %d; want 200", rec.Code)
+	}
+
+	body := rec.Body.String()
+	for _, expected := range []string{
+		"Invocation Details",
+		"test-rev",
+		"0.0.1",
+		"Intel CPU",
+		"16.0 GiB",
+	} {
+		if !strings.Contains(body, expected) {
+			t.Errorf("details body does not contain %q", expected)
+		}
 	}
 }

@@ -50,6 +50,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "4ee01354_1c50621b",
+        "filename": "siso/build/tap.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 44,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-24T01:18:51Z",
+      "side": 1,
+      "message": "Ack, I agree relative TMPDIR is very rare and problematic, so we shouldn\u0027t resolve it automatically, but it\u0027s still ignored silently, which isn\u0027t user friendly, maybe still print a warning so that the user at least knows what happened behind the scene?",
+      "parentUuid": "535348d3_bdd015e2",
+      "range": {
+        "startLine": 44,
+        "startChar": 21,
+        "endLine": 44,
+        "endChar": 26
+      },
+      "revId": "0c46b24bec14d04cbf6c7cac73e20e4d6881ac0d",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "16c1237b_500ff9ee",
         "filename": "siso/build/tap.go",
         "patchSetId": 4

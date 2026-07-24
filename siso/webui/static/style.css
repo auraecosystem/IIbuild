@@ -346,18 +346,25 @@ html, body {
     height: 28px;
 }
 
+/* Container for popover menus.
+ * The inner .menu-popover-content paints an outer shadow into this container. */
 .menu-popover {
     background: transparent;
     border: none;
     margin: -16px;
     padding: 16px;
     position-area: block-end span-inline-end;
+    /* Don't capture pointer events, inner container owns them. */
+    pointer-events: none;
 
     .menu-popover-content {
         position: relative;
+        pointer-events: auto;
         background: var(--md-sys-color-surface-container);
         --md-elevation-level: 2;
         padding: 8px 16px;
+        /* Reuse Material Design menu border radius. */
+        border-radius: var(--md-menu-container-shape, var(--md-sys-shape-corner-extra-small, 4px));
     }
     .menu-popover-content ul {
         list-style: none;

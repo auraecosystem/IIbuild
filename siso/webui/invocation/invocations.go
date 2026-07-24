@@ -49,3 +49,11 @@ type Invocation interface {
 	// Steps returns all build steps run in this invocation.
 	Steps() []*build.StepMetric // TODO: rename to StepMetrics
 }
+
+// LogProvider provides access to raw log files associated with a build invocation.
+type LogProvider interface {
+	// AvailableLogs returns the list of log identifiers available for this invocation.
+	AvailableLogs() []string
+	// GetLog returns the raw byte contents of the requested log file.
+	GetLog(filename string) ([]byte, error)
+}

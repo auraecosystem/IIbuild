@@ -21,6 +21,7 @@ import (
 
 	"go.chromium.org/build/siso/build"
 	"go.chromium.org/build/siso/toolsupport/ninjautil"
+	"go.chromium.org/build/siso/webui/invocation"
 )
 
 const (
@@ -54,6 +55,10 @@ type buildMetrics struct {
 	stepByStepID map[string]*build.StepMetric
 	// stepByOutput keys output to *build.StepMetric for faster lookup.
 	stepByOutput map[string]*build.StepMetric
+
+	dir         string
+	metricsPath string
+	suffix      string
 }
 
 // ID returns the build ID of this invocation.
@@ -64,6 +69,43 @@ func (b *buildMetrics) ID() string {
 // Steps returns the step metrics struct for this invocation.
 func (b *buildMetrics) Steps() []*build.StepMetric {
 	return b.StepMetrics
+}
+
+var allowedOutdirLogs = map[string]string{
+	".siso_config":     ".siso_config%.0s",
+	".siso_filegroups": ".siso_filegroups%.0s",
+	"siso_localexec":   "siso_localexec.%s",
+	"siso_output":      "siso_output.%s",
+	"siso_trace.json":  "siso_trace.%s.json",
+}
+
+// AvailableLogs returns the list of log files available for this invocation.
+func (b *buildMetrics) AvailableLogs() []string {
+	if b.dir != "" {
+		baseName := filepath.Base(b.metricsPath)
+		if baseName == "siso_metrics.json" || strings.HasPrefix(baseName, "siso_metrics.") {
+			return slices.Sorted(maps.Keys(allowedOutdirLogs))
+		}
+	}
+	return []string{"siso_metrics.json"}
+}
+
+// GetLog returns the raw byte contents of the requested log file.
+func (b *buildMetrics) GetLog(filename string) ([]byte, error) {
+	formatter, ok := allowedOutdirLogs[filename]
+	if ok && b.dir != "" {
+		actualFile := filename
+		if b.suffix != "" {
+			actualFile = fmt.Sprintf(formatter, b.suffix)
+		}
+		return os.ReadFile(filepath.Join(b.dir, actualFile))
+	}
+
+	if filename == "siso_metrics.json" || (b.metricsPath != "" && filename == filepath.Base(b.metricsPath)) {
+		return os.ReadFile(b.metricsPath)
+	}
+
+	return nil, fmt.Errorf("unknown file: %s", filename)
 }
 
 // aggregateMetric represents data for the aggregates page.
@@ -88,8 +130,19 @@ func loadBuildMetrics(metricsPath string) (*buildMetrics, error) {
 		return nil, fmt.Errorf("failed to stat metrics: %w", err)
 	}
 
+	dir := filepath.Dir(metricsPath)
+	baseName := filepath.Base(metricsPath)
+	suffix := ""
+	if baseName != "siso_metrics.json" {
+		withoutExt := strings.TrimSuffix(baseName, ".json")
+		suffix = strings.TrimPrefix(withoutExt, "siso_metrics.")
+	}
+
 	metricsData := &buildMetrics{
 		Mtime:        stat.ModTime(),
+		dir:          dir,
+		metricsPath:  metricsPath,
+		suffix:       suffix,
 		buildMetrics: []*build.StepMetric{},
 		StepMetrics:  []*build.StepMetric{},
 		stepByStepID: make(map[string]*build.StepMetric),
@@ -204,14 +257,20 @@ func (s *WebuiServer) handleInvocationSeriesRoot(w http.ResponseWriter, r *http.
 	http.Redirect(w, r, fmt.Sprintf("%s/builds/%s/steps/", outdirBaseURL(r), series.Latest().ID()), http.StatusTemporaryRedirect)
 }
 
-func (s *WebuiServer) handleOutdirViewLog(w http.ResponseWriter, r *http.Request) {
+func (s *WebuiServer) handleInvocationViewLog(w http.ResponseWriter, r *http.Request) {
 	series, err := s.invocationSeriesFor(r)
 	if err != nil {
 		s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("failed to load invocation(s) for %s: %v", r.URL, err), w, r)
 		return
 	}
-	// TODO(b/533258244): move the raw logs concept into the [invocation.Invocation] interface?
-	outdirInfo, ok := series.(*outdirInfo)
+
+	metrics := series.Get(r.PathValue("rev"))
+	if metrics == nil {
+		s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("no metrics found for request %s", r.URL), w, r)
+		return
+	}
+
+	logProvider, ok := any(metrics).(invocation.LogProvider)
 	if !ok {
 		s.renderBuildViewError(http.StatusNotFound, "only outdirs are currently supported", w, r)
 		return
@@ -223,79 +282,14 @@ func (s *WebuiServer) handleOutdirViewLog(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	allowedFilesMap := map[string]string{
-		".siso_config":     ".siso_config%.0s",
-		".siso_filegroups": ".siso_filegroups%.0s",
-		"siso_localexec":   "siso_localexec.%s",
-		"siso_output":      "siso_output.%s",
-		"siso_trace.json":  "siso_trace.%s.json",
-	}
-
-	// Make sure this file is allowed.
 	requestedFile := r.PathValue("file")
-	revFileFormatter, ok := allowedFilesMap[requestedFile]
-	if !ok {
-		s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("unknown file: %s", requestedFile), w, r)
-		return
-	}
-
-	revID := r.PathValue("rev")
-	// Webui identifies builds using build ID, but build ID is only known in siso_metrics.json.
-	// We need to find the siso_metrics.json that contains the build ID to figure out the suffix.
-	// Do this every page load because we don't know if another build has happened since past reload.
-	// If this has happened, then the suffix would have changed.
-	// (The alternative is either store all files in-memory, or refactor Webui to watch for files changing.)
-	// TODO(b/533258244): decouple from outdirInfo?
-	matches, err := filepath.Glob(filepath.Join(outdirInfo.path, "siso_metrics*.json"))
+	fileContents, err := logProvider.GetLog(requestedFile)
 	if err != nil {
-		s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to glob siso_metrics*.json: %v", err), w, r)
-		return
-	}
-	buildSuffix := "unknown"
-	// The loop to try reading every siso_metrics.json.
-	// Use a buffer with small cap because these files are huge.
-	// We only use the first build ID in the file which should be in the first few lines.
-	buffer := make([]byte, 4096)
-	for _, match := range matches {
-		file, err := os.Open(match)
-		if err != nil {
-			continue
+		if errors.Is(err, os.ErrNotExist) || strings.HasPrefix(err.Error(), "unknown file:") {
+			s.renderBuildViewError(http.StatusNotFound, err.Error(), w, r)
+		} else {
+			s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to open file: %v", err), w, r)
 		}
-		defer file.Close() // OK to ignore error, because we're just reading.
-		n, err := file.Read(buffer)
-		if err != nil && !errors.Is(err, io.EOF) {
-			// TODO: log?
-			continue
-		}
-		// Use n returned from file.Read so that we don't read more than the actual file.
-		if strings.Contains(string(buffer[:n]), revID) {
-			withoutExt := strings.TrimSuffix(filepath.Base(match), ".json")
-			if withoutExt == "siso_metrics" {
-				buildSuffix = ""
-				break
-			}
-			buildSuffix = strings.TrimPrefix(withoutExt, "siso_metrics.")
-			break
-		}
-	}
-	if buildSuffix == "unknown" {
-		if err != nil {
-			s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to read siso_metrics*.json: %v", err), w, r)
-			return
-		}
-		s.renderBuildViewError(http.StatusNotFound, fmt.Sprintf("couldn't find siso_metrics identifying build %s", revID), w, r)
-		return
-	}
-
-	// Now that correct suffix is known then can get the right file.
-	actualFile := requestedFile
-	if buildSuffix != "" {
-		actualFile = fmt.Sprintf(revFileFormatter, buildSuffix)
-	}
-
-	fileContents, err := os.ReadFile(filepath.Join(outdirInfo.path, actualFile))
-	if err != nil {
-		s.renderBuildViewError(http.StatusInternalServerError, fmt.Sprintf("failed to open file: %v", err), w, r)
 		return
 	}
 
@@ -308,10 +302,8 @@ func (s *WebuiServer) handleOutdirViewLog(w http.ResponseWriter, r *http.Request
 		return
 	}
 
-	allowedFiles := slices.Sorted(maps.Keys(allowedFilesMap))
-
 	err = s.renderBuildView(w, r, tmpl, map[string]any{
-		"allowedFiles": allowedFiles,
+		"allowedFiles": logProvider.AvailableLogs(),
 		"file":         requestedFile,
 		"fileContents": string(fileContents),
 	})

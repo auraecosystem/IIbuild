@@ -70,3 +70,19 @@ func (m metricsFileInfo) Get(id string) *buildMetrics {
 func (m metricsFileInfo) Latest() *buildMetrics {
 	return m.metrics
 }
+
+// AvailableLogs implements [invocation.LogProvider].
+func (m metricsFileInfo) AvailableLogs() []string {
+	if m.metrics != nil {
+		return m.metrics.AvailableLogs()
+	}
+	return []string{"siso_metrics.json"}
+}
+
+// GetLog implements [invocation.LogProvider].
+func (m metricsFileInfo) GetLog(filename string) ([]byte, error) {
+	if m.metrics != nil {
+		return m.metrics.GetLog(filename)
+	}
+	return nil, fmt.Errorf("unknown file: %s", filename)
+}

@@ -428,8 +428,9 @@ func (s *WebuiServer) invocationSeriesFor(r *http.Request) (invocation.Series[*b
 	if r.PathValue("outroot") == "uploads" && r.PathValue("outsub") == "view" {
 		s.uploadedMetrics.mu.Lock()
 		defer s.uploadedMetrics.mu.Unlock()
+		rev := r.PathValue("rev")
 		for _, m := range s.uploadedMetrics.files {
-			if m.metrics.Rev == r.PathValue("rev") {
+			if rev == "" || m.metrics.Rev == rev {
 				return m, nil
 			}
 		}
@@ -478,7 +479,7 @@ func (s *WebuiServer) mux() http.Handler {
 	outdirRouter.HandleFunc("POST /{outroot}/{outsub}/runbuild/", s.handleRunbuildPost)
 	outdirRouter.HandleFunc("/{outroot}/{outsub}/reload", s.handleOutdirReload)
 	outdirRouter.HandleFunc("/{outroot}/{outsub}/watch/", s.handleOutdirWatch)
-	outdirRouter.HandleFunc("/{outroot}/{outsub}/builds/{rev}/logs/{file}", s.handleOutdirViewLog)
+	outdirRouter.HandleFunc("/{outroot}/{outsub}/builds/{rev}/logs/{file}", s.handleInvocationViewLog)
 	outdirRouter.HandleFunc("/{outroot}/{outsub}/builds/{rev}/aggregates/", s.handleInvocationAggregates)
 	outdirRouter.HandleFunc("POST /{outroot}/{outsub}/builds/{rev}/steps/{id}/recall/", s.handleInvocationStepRecall)
 	outdirRouter.HandleFunc("/{outroot}/{outsub}/builds/{rev}/steps/{id}/", s.handleInvocationViewStep)
@@ -494,6 +495,10 @@ func (s *WebuiServer) mux() http.Handler {
 	// It would probably be more ideal to have just "/uploads/{rev}/builds/steps/", but it would require more refactoring.
 	uploadsRouter := http.NewServeMux()
 	uploadsRouter.HandleFunc("/uploads/view/", s.handleInvocationSeriesRoot)
+	uploadsRouter.HandleFunc("/uploads/view/builds/{rev}/logs/", func(w http.ResponseWriter, r *http.Request) {
+		http.Redirect(w, r, fmt.Sprintf("%s/builds/%s/logs/siso_metrics.json", outdirBaseURL(r), url.PathEscape(r.PathValue("rev"))), http.StatusTemporaryRedirect)
+	})
+	uploadsRouter.HandleFunc("/uploads/view/builds/{rev}/logs/{file}", s.handleInvocationViewLog)
 	uploadsRouter.HandleFunc("/uploads/view/builds/{rev}/aggregates/", s.handleInvocationAggregates)
 	uploadsRouter.HandleFunc("POST /uploads/view/builds/{rev}/steps/{id}/recall/", s.handleInvocationStepRecall)
 	uploadsRouter.HandleFunc("/uploads/view/builds/{rev}/steps/{id}/", s.handleInvocationViewStep)

@@ -210,6 +210,7 @@ func TestRoutes_UploadedMetrics(t *testing.T) {
 		{"/uploads/view/builds/uploaded-build-id/steps/step-1/", http.StatusOK},
 		{"/uploads/view/builds/nonexistent-rev/steps/", http.StatusNotFound},
 		{"/uploads/view/builds/uploaded-build-id/aggregates/", http.StatusOK},
+		{"/uploads/view/builds/uploaded-build-id/logs/siso_metrics.json", http.StatusOK},
 	} {
 		rec := httptest.NewRecorder()
 		s.mux().ServeHTTP(rec, httptest.NewRequest("GET", tc.path, nil))
@@ -222,6 +223,15 @@ func TestRoutes_UploadedMetrics(t *testing.T) {
 func TestRedirects(t *testing.T) {
 	s, _ := mustServer(t.Context(), t)
 
+	tmp := t.TempDir()
+	metricsFile := filepath.Join(tmp, "my_custom_metrics.json")
+	if err := os.WriteFile(metricsFile, []byte(`{"build_id": "uploaded-build-id"}`), 0644); err != nil {
+		t.Fatalf("failed to write standalone metrics: %v", err)
+	}
+	if err := s.LoadStandaloneMetrics(metricsFile); err != nil {
+		t.Fatalf("failed to load standalone metrics: %v", err)
+	}
+
 	for _, tc := range []struct {
 		path string
 		want string
@@ -232,6 +242,7 @@ func TestRedirects(t *testing.T) {
 		{"/out/Default/reload", "/out/Default"},
 		{"/out/Default/builds/test-rev/logs/", "/out/Default/builds/test-rev/logs/.siso_config"},
 		{"/out_amd64-generic/Release/builds/cros-rev/logs/", "/out_amd64-generic/Release/builds/cros-rev/logs/.siso_config"},
+		{"/uploads/view/builds/uploaded-build-id/logs/", "/uploads/view/builds/uploaded-build-id/logs/siso_metrics.json"},
 	} {
 		rec := httptest.NewRecorder()
 		s.mux().ServeHTTP(rec, httptest.NewRequest("GET", tc.path, nil))
@@ -248,11 +259,21 @@ func TestRedirects(t *testing.T) {
 func TestRoutes_ViewLog(t *testing.T) {
 	s, _ := mustServer(t.Context(), t)
 
+	tmp := t.TempDir()
+	metricsFile := filepath.Join(tmp, "my_custom_metrics.json")
+	if err := os.WriteFile(metricsFile, []byte(`{"build_id": "uploaded-build-id"}`), 0644); err != nil {
+		t.Fatalf("failed to write standalone metrics: %v", err)
+	}
+	if err := s.LoadStandaloneMetrics(metricsFile); err != nil {
+		t.Fatalf("failed to load standalone metrics: %v", err)
+	}
+
 	for _, tc := range []struct {
 		path, want string
 	}{
 		{"/out/Default/builds/test-rev/logs/siso_output", "siso_output default"},
 		{"/out_amd64-generic/Release/builds/cros-rev/logs/siso_output", "siso_output cros"},
+		{"/uploads/view/builds/uploaded-build-id/logs/siso_metrics.json", `{"build_id": "uploaded-build-id"}`},
 	} {
 		// Test the HTML page.
 		t.Run(tc.path, func(t *testing.T) {

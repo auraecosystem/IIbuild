@@ -22,6 +22,30 @@
       },
       "revId": "bf18aa1d62339ce370032f25b306989f42ae2d37",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "07c69b0c_cc138ef7",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-27T05:16:51Z",
+      "side": 1,
+      "message": "err \u003d\u003d context.Canceled\n\ndefer block is still called for `step.metrics.done`",
+      "parentUuid": "b58903aa_05f58b02",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 22
+      },
+      "revId": "bf18aa1d62339ce370032f25b306989f42ae2d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

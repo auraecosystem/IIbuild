@@ -166,6 +166,30 @@
       },
       "revId": "bf18aa1d62339ce370032f25b306989f42ae2d37",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "dd8bc9e6_11ea65a1",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-27T09:21:01Z",
+      "side": 1,
+      "message": "That path should always resolve a RunTime IIUC because reExecStarted is always non-zero https://source.chromium.org/chromium/build/+/main:siso/build/exec_remote.go;l\u003d59;drc\u003d2b3c0dd099c66a67da5dc2c54ff37c80225432d2\n\nI feel it makes sense to record an execution strategy duration even if it fails, to know how long a step took before it failed.\n\nMaybe it makes less sense if we only record a single \"RunTime\" metric, but if the \"RunTime\" metric is swapped in-place to spans then I think it makes more sense. Especially if we record spans, we can record e.g. `local-run`, `remote-exec-run`, `remote-cache-run`.\n\nIn the case of racing, it could be possible to see all three spans, and it would be useful to see how long each took, even if the results were discarded or e.g. `remote-cache-run` failed and fallback to local/remoteexec.",
+      "parentUuid": "3e17217f_5c327926",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 22
+      },
+      "revId": "bf18aa1d62339ce370032f25b306989f42ae2d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

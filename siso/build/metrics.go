@@ -41,6 +41,32 @@ const (
 	// Span for time it took to materialize outputs to disk
 	// that were required by the step.
 	spanMaterializeOutputs = "materialize-outputs"
+
+	// Run spans.
+	// Exactly one of these is canonical for the purposes of reporting a step's "run time"
+	// for comparison purposes including ninja reports.
+	// Unlike ninja execution strategies may be repeated, run in parallel, etc. so
+	// it is not surprising to see more than one of these spans logged for a step.
+
+	// Span for local execution of the step, measured from the start of command until
+	// post-processing (deps update, output check, cache write, output flush) completes.
+	// Semaphore waiting time is not included.
+	spanExecLocalRun = "exec-local-run"
+	// Span for remote cache hit of the step, measured from the start of cache query
+	// until post-processing (deps update, output flush) completes.
+	// Semaphore waiting time is not included.
+	spanExecRemoteCacheRun = "exec-remote-cache-run"
+	// Span for the final remote execution of the step, measured from the start of the
+	// attempt until post-processing (output download, deps update, output flush) completes.
+	// Semaphore waiting time is not included.
+	spanExecRemoteRun = "exec-remote-exec-run"
+	// Span for a step completed by a handler without running a command, measured for
+	// the handler call.
+	spanHandleStepRun = "handle-step-run"
+
+	// Span for a single remote execution attempt. Multiple of these may be logged.
+	// This does not include post-processing.
+	spanExecRemoteAttempt = "exec-remote-attempt"
 )
 
 // shouldLogSpan returns whether this is a span that should be logged for metric purposes.
@@ -51,7 +77,12 @@ func shouldLogSpan(name string) bool {
 	}
 	switch kind {
 	case spanScandepsRun,
+		spanExecLocalRun,
 		spanExecRemoteCacheCheck,
+		spanExecRemoteCacheRun,
+		spanExecRemoteAttempt,
+		spanExecRemoteRun,
+		spanHandleStepRun,
 		spanMaterializeInputs,
 		spanMaterializeOutputs:
 		return true
@@ -270,7 +301,6 @@ func (m *StepMetric) copyExecResult(src *StepMetric) {
 	m.Digest = src.Digest
 
 	// Fields set during command execution.
-	m.RunTime = src.RunTime
 	m.ExecTime = src.ExecTime
 	m.ActionStartTime = src.ActionStartTime
 	m.Cached = src.Cached

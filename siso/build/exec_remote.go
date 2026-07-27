@@ -50,6 +50,8 @@ func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *St
 	}
 	return retry.DoWithMaxRetries(ctx, maxRetries, func() error {
 		step.setPhase(phase.wait())
+		// How long this attempt took. Stays zero if sema is never entered (e.g. due to cancel)
+		var attemptDur time.Duration
 		err := b.remoteSema.Do(ctx, step.weight, func(ctx context.Context) error {
 			step.setPhase(phase)
 			if phase == stepRetryRun {
@@ -108,11 +110,17 @@ func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *St
 					clog.Warningf(ctx, "simulate cache miss: missing execution metadata in action result")
 				}
 			}
-			step.metrics.RunTime = IntervalMetric(time.Since(reExecStarted))
+			attemptEnd := time.Now()
+			attemptDur = attemptEnd.Sub(reExecStarted)
+			span.Add(ctx, trace.SpanData{
+				Name:  spanExecRemoteAttempt,
+				Start: reExecStarted,
+				End:   attemptEnd,
+			})
 			step.metrics.done(ctx, step, b.start)
 			return err
 		})
-		reExecDur += time.Duration(step.metrics.RunTime)
+		reExecDur += attemptDur
 		if code := status.Code(err); noFallback && (code == codes.DeadlineExceeded || errors.Is(err, context.DeadlineExceeded)) && reExecDur < timeout {
 			clog.Warningf(ctx, "exec remote timedout duration=%s timeout=%s: %v", reExecDur, timeout, err)
 			err = status.Errorf(codes.Unavailable, "reapi timedout %v", err)
@@ -226,7 +234,11 @@ func (b *Builder) execRemoteCache(ctx context.Context, step *Step) error {
 	}
 	b.actionStartedTime(step, actionStarted)
 	defer func() {
-		step.metrics.RunTime = IntervalMetric(time.Since(start))
+		span.Add(ctx, trace.SpanData{
+			Name:  spanExecRemoteCache,
+			Start: start,
+			End:   time.Now(),
+		})
 		step.metrics.done(ctx, step, b.start)
 	}()
 

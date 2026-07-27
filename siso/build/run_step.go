@@ -343,7 +343,11 @@ func (b *Builder) handleStep(ctx context.Context, step *Step) (bool, error) {
 	exited := result != nil
 	if exited {
 		step.metrics.ActionStartTime = IntervalMetric(started.Sub(b.start))
-		step.metrics.RunTime = IntervalMetric(time.Since(started))
+		span.Add(ctx, trace.SpanData{
+			Name:  spanHandleStepRun,
+			Start: started,
+			End:   time.Now(),
+		})
 		step.metrics.NoExec = true
 	}
 	return exited, nil

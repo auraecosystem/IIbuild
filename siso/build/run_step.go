@@ -99,6 +99,10 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 			// into the step metrics now.
 			if tc != nil {
 				var metricSpans []MetricSpan
+				// There can be multiple run time spans per step, but only one canonical RunTime.
+				// Collect all of them upfront and decide the winner after the loop.
+				var localRun, remoteAttempt, remoteCacheRun, handleRun IntervalMetric
+				var remoteAttemptStart time.Time
 				for _, s := range tc.Spans() {
 					if shouldLogSpan(s.Name) {
 						metricSpans = append(metricSpans, MetricSpan{
@@ -113,9 +117,20 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 					case spanScandepsRun:
 						step.metrics.ScandepsTime = IntervalMetric(s.Duration())
 						step.metrics.ScandepsStartTime = IntervalMetric(s.Start.Sub(b.start))
+					case spanExecLocalRun:
+						localRun = IntervalMetric(s.Duration())
 					case spanExecRemoteCacheCheck:
 						step.metrics.CacheTime = IntervalMetric(s.Duration())
 						step.metrics.CacheStartTime = IntervalMetric(s.Start.Sub(b.start))
+					case spanExecRemoteCacheRun:
+						remoteCacheRun = IntervalMetric(s.Duration())
+					case spanExecRemoteExecAttempt:
+						if s.Start.After(remoteAttemptStart) {
+							remoteAttempt = IntervalMetric(s.Duration())
+							remoteAttemptStart = s.Start
+						}
+					case spanHandleStepRun:
+						handleRun = IntervalMetric(s.Duration())
 					case spanMaterializeInputs:
 						step.metrics.MaterializeInputsTime = IntervalMetric(s.Duration())
 					case spanMaterializeOutputs:
@@ -123,6 +138,25 @@ func (b *Builder) runStep(ctx context.Context, step *Step) (retErr error) {
 					}
 				}
 				step.metrics.Spans = metricSpans
+
+				var canonicalRunTime IntervalMetric
+				switch {
+				case step.metrics.NoExec:
+					// NoExec means no command was run (i.e. handler used).
+					canonicalRunTime = handleRun
+				case step.metrics.IsLocal:
+					// Local fallback after failed remoteexec means both IsRemote and IsLocal will be set, so check IsLocal first.
+					canonicalRunTime = localRun
+				case step.metrics.Cached:
+					// Remote cache hit.
+					canonicalRunTime = remoteCacheRun
+				case step.metrics.IsRemote:
+					// Remote execution.
+					// Unlike other cases, RunTime historically has been postproc-exclusive.
+					// TODO(b/520207778): Make it consistent?
+					canonicalRunTime = remoteAttempt
+				}
+				step.metrics.RunTime = canonicalRunTime
 			}
 			// Other metrics.
 			stepLogEntry(ctx, logger, step, duration, retErr)
@@ -343,7 +377,11 @@ func (b *Builder) handleStep(ctx context.Context, step *Step) (bool, error) {
 	exited := result != nil
 	if exited {
 		step.metrics.ActionStartTime = IntervalMetric(started.Sub(b.start))
-		step.metrics.RunTime = IntervalMetric(time.Since(started))
+		span.Add(ctx, trace.SpanData{
+			Name:  spanHandleStepRun,
+			Start: started,
+			End:   time.Now(),
+		})
 		step.metrics.NoExec = true
 	}
 	return exited, nil

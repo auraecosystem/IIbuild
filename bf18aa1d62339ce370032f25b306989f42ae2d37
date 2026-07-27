@@ -94,6 +94,30 @@
       },
       "revId": "bf18aa1d62339ce370032f25b306989f42ae2d37",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b87d0ab6_1270dc27",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-07-27T06:03:00Z",
+      "side": 1,
+      "message": "Looking at [done](https://source.chromium.org/chromium/build/+/main:siso/build/metrics.go;drc\u003d7bc9a0bfe050ef97e1712ff61c6f11952799e951;l\u003d300), it also sets execution metrics. So, it\u0027s probably confusing to have metrics partially without indicating it was cancelled.\nIt\u0027s more important to align with other handlings for cancelled steps.\n\n@ukai@google.com do we record step metrics for cancelled steps in other places?",
+      "parentUuid": "65672133_609f8f7e",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 22
+      },
+      "revId": "bf18aa1d62339ce370032f25b306989f42ae2d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

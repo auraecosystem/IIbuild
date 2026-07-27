@@ -46,6 +46,30 @@
       },
       "revId": "bf18aa1d62339ce370032f25b306989f42ae2d37",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "a4faa827_4e3c62e8",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-07-27T05:19:30Z",
+      "side": 1,
+      "message": "Ah, I see. Is it intentional to record the metrics for the canceled steps? I\u0027m not sure what is the best handling for them...",
+      "parentUuid": "07c69b0c_cc138ef7",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 22
+      },
+      "revId": "bf18aa1d62339ce370032f25b306989f42ae2d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

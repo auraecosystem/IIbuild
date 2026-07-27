@@ -118,6 +118,30 @@
       },
       "revId": "bf18aa1d62339ce370032f25b306989f42ae2d37",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "1c303175_fb7a252c",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 2
+      },
+      "lineNbr": 9,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-27T06:09:21Z",
+      "side": 1,
+      "message": "execRemoteExecute will always call done https://source.chromium.org/chromium/build/+/main:siso/build/exec_remote.go;l\u003d111-113;drc\u003d2b3c0dd099c66a67da5dc2c54ff37c80225432d2\ne.g. enter remoteSema, call `b.remoteExec.Execute`, execCtx is now canceled\n\n(In case of execRemoteCache if err then fallback to local or remotexec, so not relevant)",
+      "parentUuid": "b87d0ab6_1270dc27",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 9,
+        "endChar": 22
+      },
+      "revId": "bf18aa1d62339ce370032f25b306989f42ae2d37",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

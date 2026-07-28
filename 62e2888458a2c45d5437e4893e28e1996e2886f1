@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1cd7bdc7_1c54c0aa",
+        "filename": "siso/hashfs/gc.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 5,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-28T00:45:02Z",
+      "side": 1,
+      "message": "Updated, thanks!",
+      "parentUuid": "3c2d2582_3e710ee2",
+      "range": {
+        "startLine": 5,
+        "startChar": 8,
+        "endLine": 5,
+        "endChar": 14
+      },
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "bad7a480_484f7de7",
@@ -37,6 +61,30 @@
       "writtenOn": "2026-07-27T02:45:11Z",
       "side": 1,
       "message": "I think this mean dry run, is that correct? if so, DryRun is a more standard name",
+      "range": {
+        "startLine": 30,
+        "startChar": 1,
+        "endLine": 30,
+        "endChar": 15
+      },
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "62593868_97f2e4b1",
+        "filename": "siso/hashfs/gc.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 30,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-28T00:45:02Z",
+      "side": 1,
+      "message": "Yes, updated across this file and the test file.",
+      "parentUuid": "bad7a480_484f7de7",
       "range": {
         "startLine": 30,
         "startChar": 1,
@@ -70,6 +118,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "fd654e6e_4d389c9c",
+        "filename": "siso/hashfs/gc.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 34,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-28T00:45:02Z",
+      "side": 1,
+      "message": "Yes that\u0027s a good idea. Added a test for this as well.",
+      "parentUuid": "584cb03b_71575e10",
+      "range": {
+        "startLine": 34,
+        "startChar": 5,
+        "endLine": 34,
+        "endChar": 13
+      },
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5733bcc3_7d82fa51",
@@ -93,6 +165,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1ee3e24b_2fc0b178",
+        "filename": "siso/hashfs/gc.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 41,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-28T00:45:02Z",
+      "side": 1,
+      "message": "Updated, thanks!",
+      "parentUuid": "5733bcc3_7d82fa51",
+      "range": {
+        "startLine": 41,
+        "startChar": 19,
+        "endLine": 41,
+        "endChar": 39
+      },
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "5a970d74_3456340f",
@@ -106,6 +202,24 @@
       "writtenOn": "2026-07-27T02:45:11Z",
       "side": 1,
       "message": "It seems that LastBuildTimestamp was recorded in nano seconds, but here, the cutoff is using milli seconds, this seems like a mismatch.\n https://source.chromium.org/chromium/build/+/main:siso/hashfs/build_label_mask.go;l\u003d49;drc\u003d365f7d38caebdfd18f518c6c9d4ea7f865bad6d0",
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "3b1661c8_4b3dd093",
+        "filename": "siso/hashfs/gc.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 114,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-28T00:45:02Z",
+      "side": 1,
+      "message": "Thanks for pointing that out! Updated.",
+      "parentUuid": "5a970d74_3456340f",
       "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -135,6 +249,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "bba237c4_031979eb",
+        "filename": "siso/hashfs/gc.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-28T00:45:02Z",
+      "side": 1,
+      "message": "That was the intended behavior, but I realize I was wrong. I was too focused on removing the build label bit to clear up the limited 64 bits space for build labels. \n\nI have updated the error handling now to retain any files that we were not able to delete, either due to an error or user interrupt. We can use the failed deletions array that I added based on your other comment to report to the user something along the lines of \u0027X build label not fully deleted, the following files/number of files failed to delete, please try again later\u0027. \n\nKeeping track of it and retrying in subsequent runs requires more data structures for tracking, and I don\u0027t think that\u0027s worth it here. Retry queues can get messy and overly complicate this. I feel its better to give the user more control on how they want to manage things in the event of a failure.",
+      "parentUuid": "1bc62122_36b44d36",
+      "range": {
+        "startLine": 178,
+        "startChar": 4,
+        "endLine": 178,
+        "endChar": 12
+      },
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "504fb72a_a856cf2e",
         "filename": "siso/hashfs/gc.go",
         "patchSetId": 16
@@ -146,6 +284,24 @@
       "writtenOn": "2026-07-27T02:45:11Z",
       "side": 1,
       "message": "Should we check and skip if id \u003e\u003d 64?",
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "d45b5d65_2a86a96a",
+        "filename": "siso/hashfs/gc.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 197,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-28T00:45:02Z",
+      "side": 1,
+      "message": "Yes, updated.",
+      "parentUuid": "504fb72a_a856cf2e",
       "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
@@ -167,6 +323,24 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "1f2b9526_e2f7e1b0",
+        "filename": "siso/hashfs/gc.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 221,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-28T00:45:02Z",
+      "side": 1,
+      "message": "Updated",
+      "parentUuid": "ee9146cc_1cf8416e",
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "99e481f4_40dc58fb",
@@ -180,6 +354,30 @@
       "writtenOn": "2026-07-27T02:45:11Z",
       "side": 1,
       "message": "Can you help test the corner cases? no strategy, multiple strategy and invalid regex.",
+      "range": {
+        "startLine": 1,
+        "startChar": 3,
+        "endLine": 1,
+        "endChar": 12
+      },
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "2e47158b_2f24e8a1",
+        "filename": "siso/hashfs/gc_test.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 1,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-28T00:45:02Z",
+      "side": 1,
+      "message": "Added those cases. Thanks!",
+      "parentUuid": "99e481f4_40dc58fb",
       "range": {
         "startLine": 1,
         "startChar": 3,

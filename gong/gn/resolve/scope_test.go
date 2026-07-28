@@ -35,7 +35,7 @@ func TestScope_NonRecursiveMergeTo(t *testing.T) {
 		wantErr       bool
 	}{
 		{
-			name:   "Detect value collision",
+			name:   "detect value collision",
 			source: sourceScope,
 			dest: &Scope{
 				values: map[string]record{

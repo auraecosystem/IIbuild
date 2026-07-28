@@ -90,8 +90,27 @@ func TestUpdateStepMetricsFromTrace_CanonicalRunTime(t *testing.T) {
 			metrics: StepMetric{IsRemote: true},
 			spans: []trace.SpanData{
 				testSpan(spanExecRemoteExecAttempt, time.Second, 9*time.Second),
+				testSpan(spanExecRemoteExecRun, time.Second, 12*time.Second),
+			},
+			want: IntervalMetric(12 * time.Second),
+		},
+		{
+			name:    "remote exec attempt only",
+			metrics: StepMetric{IsRemote: true},
+			spans: []trace.SpanData{
+				testSpan(spanExecRemoteExecAttempt, time.Second, 9*time.Second),
+				testSpan(spanExecRemoteExecPostProc, time.Second, 3*time.Second),
 			},
 			want: IntervalMetric(9 * time.Second),
+		},
+		{
+			name:    "remote exec run only",
+			metrics: StepMetric{IsRemote: true},
+			spans: []trace.SpanData{
+				testSpan(spanExecRemoteExecRun, time.Second, 12*time.Second),
+				testSpan(spanExecRemoteExecPostProc, time.Second, 3*time.Second),
+			},
+			want: IntervalMetric(12 * time.Second),
 		},
 		{
 			name:    "cache hit",

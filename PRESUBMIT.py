@@ -99,6 +99,8 @@ def CheckGoChanges(input_api, output_api):
   if not affected_files:
     return []
 
+  results = []
+
   # Fetch dependencies from CIPD.
   # This is done in this script because we don't use gclient to manage Go
   # dependencies.
@@ -165,7 +167,6 @@ def CheckGoChanges(input_api, output_api):
                                    'Run `gofmt -s -w .` to fix them.'), bad)
     ]
 
-  # Run `golangci-lint` on folders.
   dirs = {
       input_api.os_path.dirname(f.AbsoluteLocalPath()):
           input_api.os_path.dirname(f.LocalPath()) for f in affected_files
@@ -176,6 +177,33 @@ def CheckGoChanges(input_api, output_api):
     error_type = output_api.PresubmitPromptWarning
 
   tests = []
+
+  # Build custom subtestanalyzer AST vettool
+  subtestanalyzer_dir = input_api.os_path.join(
+      input_api.change.RepositoryRoot(), 'tools', 'subtestanalyzer')
+  if input_api.os_path.exists(subtestanalyzer_dir):
+    vettool_bin = input_api.os_path.join(cipd_root, 'subtestanalyzer')
+    try:
+      input_api.subprocess.check_call(
+          [go, 'build', '-o', vettool_bin, '.'],
+          cwd=subtestanalyzer_dir,
+          stdout=input_api.subprocess.PIPE,
+          stderr=input_api.subprocess.PIPE)
+      for absolute, pretty in sorted(dirs.items()):
+        kwargs = {'cwd': absolute}
+        if env:
+          kwargs['env'] = env
+        tests.append(
+            input_api.Command(
+                name=f'Check subtest names via go vet on {pretty}',
+                cmd=[go, 'vet', f'-vettool={vettool_bin}', './...'],
+                kwargs=kwargs,
+                message=error_type))
+    except input_api.subprocess.CalledProcessError as e:
+      results.append(output_api.PresubmitPromptOrNotify(
+          f'Failed to build subtestanalyzer vettool: {e}'))
+
+  # Run `golangci-lint` on folders.
   for absolute, pretty in sorted(dirs.items()):
     kwargs = {'cwd': absolute}
     if env:
@@ -189,7 +217,7 @@ def CheckGoChanges(input_api, output_api):
             ],
             kwargs=kwargs,
             message=error_type))
-  return input_api.RunTests(tests)
+  return results + input_api.RunTests(tests)
 
 
 def CheckPythonChanges(input_api, output_api):

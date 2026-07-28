@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "38aecc49_90f6f46c",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 7
+      },
+      "lineNbr": 64,
+      "author": {
+        "id": 1552902
+      },
+      "writtenOn": "2026-07-28T07:25:14Z",
+      "side": 1,
+      "message": "Are only these mutually exclusive? It\u0027s not really obvious which from this text.",
+      "range": {
+        "startLine": 52,
+        "startChar": 1,
+        "endLine": 64,
+        "endChar": 47
+      },
+      "revId": "6bc66f01bc794fe6d4d14b873c623524cd6cd3f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

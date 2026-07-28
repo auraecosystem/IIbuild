@@ -28,7 +28,7 @@ import (
 // In racing mode, uploadCtx is the build context (not canceled by
 // race cancellation) so that shared CAS upload operations are not
 // poisoned when the race goroutine's execCtx is canceled.
-func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *Step) error {
+func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *Step) (time.Time, error) {
 	ctx, span := trace.NewSpan(execCtx, "exec-remote-execute")
 	defer span.Close(nil)
 	noFallback := !b.localFallbackEnabled(step)
@@ -48,12 +48,15 @@ func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *St
 	if b.reapiclient != nil {
 		maxRetries = b.reapiclient.MaxRetries()
 	}
-	return retry.DoWithMaxRetries(ctx, maxRetries, func() error {
+
+	// When and how long an attempt took.
+	// The last attempt stays set outside of the retry closure.
+	// Stays zero if never attempted or sema never entered e.g. because ctx cancel.
+	var attemptStart time.Time
+	var attemptDur time.Duration
+
+	err := retry.DoWithMaxRetries(ctx, maxRetries, func() error {
 		step.setPhase(phase.wait())
-		// When and how long the attempt took.
-		// Stays zero if sema is never entered (e.g. due to cancel)
-		var attemptStart time.Time
-		var attemptDur time.Duration
 		err := b.remoteSema.Do(ctx, step.weight, func(ctx context.Context) error {
 			step.setPhase(phase)
 			if phase == stepRetryRun {
@@ -129,6 +132,7 @@ func (b *Builder) execRemoteExecute(uploadCtx, execCtx context.Context, step *St
 		}
 		return err
 	})
+	return attemptStart, err
 }
 
 // execRemoteDownload downloads the results from the remote execution.
@@ -176,12 +180,30 @@ func (b *Builder) updateREStat(result *rpb.ActionResult, err error) {
 }
 
 func (b *Builder) execRemote(ctx context.Context, step *Step) error {
-	execErr := b.execRemoteExecute(ctx, ctx, step)
+	ctx, span := trace.NewSpan(ctx, "exec-remote")
+	attemptStart, execErr := b.execRemoteExecute(ctx, ctx, step)
 
-	// TODO(b/520207778): Can we also log spanExecRemoteExecRun here?
-	// It's not trivial to make this change because retry.DoWithMaxRetries only returns error.
-	ctx, span := trace.NewSpan(ctx, spanExecRemoteExecPostProc)
-	defer span.Close(nil)
+	postProcStart := time.Now()
+	defer func() {
+		postProcEnd := time.Now()
+		if !attemptStart.IsZero() {
+			// RunTime should represent final attempt start and end at postproc end.
+			// To avoid overlap run should be parent of postproc.
+			span = span.Add(ctx, trace.SpanData{
+				Name:  spanExecRemoteExecRun,
+				Start: attemptStart,
+				End:   postProcEnd,
+			})
+		}
+		// Also add a span covering only remote postproc.
+		span.Add(ctx, trace.SpanData{
+			Name:  spanExecRemoteExecPostProc,
+			Start: postProcStart,
+			End:   postProcEnd,
+		})
+		// Close remote span.
+		span.Close(nil)
+	}()
 
 	downloadErr := b.execRemoteDownload(ctx, step, execErr)
 	if downloadErr != nil {

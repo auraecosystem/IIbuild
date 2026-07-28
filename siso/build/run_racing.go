@@ -87,7 +87,7 @@ func (b *Builder) runRacing(ctx context.Context, step *Step) error {
 		// race decides. Use ctx for CAS uploads so they survive
 		// race cancellation and don't poison shared upload
 		// operations used by other steps (reclient-style).
-		err := b.execRemoteExecute(ctx, raceCtx, step)
+		_, err := b.execRemoteExecute(ctx, raceCtx, step)
 		if isContextCanceledErr(err) {
 			ch <- raceResult{resultType: raceCanceled, err: err}
 			return

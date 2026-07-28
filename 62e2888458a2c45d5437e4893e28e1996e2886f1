@@ -273,6 +273,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "0dc85a28_922c64db",
+        "filename": "siso/hashfs/gc.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-28T01:42:08Z",
+      "side": 1,
+      "message": "Thanks for the change! With that, I thought the retry would happen automatically since the failed files remain in the ledger and are evaluated again next time the gc runs?",
+      "parentUuid": "bba237c4_031979eb",
+      "range": {
+        "startLine": 178,
+        "startChar": 4,
+        "endLine": 178,
+        "endChar": 12
+      },
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "504fb72a_a856cf2e",
         "filename": "siso/hashfs/gc.go",
         "patchSetId": 16

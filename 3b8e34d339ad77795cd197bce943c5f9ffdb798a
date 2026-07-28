@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "98f42bb7_c4422fcb",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 502,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-28T01:27:00Z",
+      "side": 1,
+      "message": "working_directory",
+      "range": {
+        "startLine": 502,
+        "startChar": 21,
+        "endLine": 502,
+        "endChar": 37
+      },
+      "revId": "3b8e34d339ad77795cd197bce943c5f9ffdb798a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "97730a5b_e5631934",
+        "filename": "siso/subcmd/recall/recall.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 525,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-28T01:27:00Z",
+      "side": 1,
+      "message": "This code seems to be identical to below, is it better to collect all the target dirs into a slice list and process them once in a single loop?",
+      "range": {
+        "startLine": 510,
+        "startChar": 0,
+        "endLine": 525,
+        "endChar": 3
+      },
+      "revId": "3b8e34d339ad77795cd197bce943c5f9ffdb798a",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

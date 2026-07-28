@@ -22,6 +22,30 @@
       },
       "revId": "b9b67d8e903221182f7ab94fcf277a83cc5ad8a5",
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "b8406db0_4c49940a",
+        "filename": "/COMMIT_MSG",
+        "patchSetId": 1
+      },
+      "lineNbr": 13,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-28T01:31:42Z",
+      "side": 1,
+      "message": "we can add new limit, but I\u0027m also wondering it is better to share semaphore with remote instead..",
+      "parentUuid": "83ebe913_edf12222",
+      "range": {
+        "startLine": 9,
+        "startChar": 0,
+        "endLine": 13,
+        "endChar": 57
+      },
+      "revId": "b9b67d8e903221182f7ab94fcf277a83cc5ad8a5",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     }
   ]
 }

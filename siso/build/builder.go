@@ -394,7 +394,7 @@ func New(ctx context.Context, graph Graph, opts Options) (_ *Builder, err error)
 		locallyNeeded:         opts.LocallyNeeded,
 		cacheSema:             semaphore.New("cache", opts.Limits.Cache),
 		cache:                 opts.Cache,
-		twoPhaseCachingSema:   semaphore.New("cache-check", opts.Limits.Cache),
+		twoPhaseCachingSema:   semaphore.New("cache-check", opts.Limits.Remote),
 		failureSummaryWriter:  opts.FailureSummaryWriter,
 		failedCommandsWriter:  opts.FailedCommandsWriter,
 		outputLogWriter:       opts.OutputLogWriter,

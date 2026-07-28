@@ -1,0 +1,27 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "e0d8dee5_29715066",
+        "filename": "infra/subtestanalyzer/main.go",
+        "patchSetId": 11
+      },
+      "lineNbr": 91,
+      "author": {
+        "id": 1161379
+      },
+      "writtenOn": "2026-07-28T09:55:20Z",
+      "side": 1,
+      "message": "Better to forbid any other cases too?\n\ne.g.\n```\nt.Run(get_subtest_name(), ...)\nt.Run(localVariableSubTestName, ...)\n```\n?",
+      "range": {
+        "startLine": 77,
+        "startChar": 0,
+        "endLine": 91,
+        "endChar": 2
+      },
+      "revId": "6a7e4e1ca65fd074c048e30340360a7c824982ec",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

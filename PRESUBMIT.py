@@ -79,8 +79,51 @@ def CheckChange(input_api, output_api):
       input_api, output_api)
   results += input_api.canned_checks.CheckLicense(
       input_api, output_api, source_file_filter=source_file_filter_incl_go)
+  results += CheckGoSubtestNames(input_api, output_api)
 
   return results
+
+
+def CheckGoSubtestNames(input_api, output_api):
+  """Ensures Go subtest names follow https://google.github.io/styleguide/go/decisions#subtest-names."""
+  file_filter = lambda path: input_api.FilterSourceFile(
+      path,
+      files_to_check=[r'.*_test\.go$'],
+      files_to_skip=THIRD_PARTY_DIRS + [r'.*\.pb\.go$', r'.*\.gen\.go$'])
+
+  problems = []
+  for f in input_api.AffectedSourceFiles(file_filter):
+    for line_num, line in f.ChangedContents():
+      # Flag using .desc field as the t.Run name parameter
+      if input_api.re.search(r't\.Run\([^,]*\b(tc|tt|test|c|t)\.desc\b', line):
+        problems.append(
+            f'  {f.LocalPath()}:{line_num}: Uses `.desc` instead of `.name` in `t.Run` call'
+        )
+
+      # Flag inline literal string in t.Run("...", ...) with spaces or slashes
+      m = input_api.re.search(r't\.Run\("([^"]+)"', line)
+      if m and (' ' in m.group(1) or '/' in m.group(1)):
+        problems.append(
+            f'  {f.LocalPath()}:{line_num}: Subtest name has space/slash: "{m.group(1)}"'
+        )
+
+      # Flag table case `name:` field containing spaces or slashes
+      m_name = input_api.re.search(r'^\s*name:\s*"([^"]+)"', line)
+      if m_name and (' ' in m_name.group(1) or '/' in m_name.group(1)):
+        problems.append(
+            f'  {f.LocalPath()}:{line_num}: Table `name` field has space/slash: "{m_name.group(1)}"'
+        )
+
+  if problems:
+    return [
+        output_api.PresubmitError(
+            'Go subtest names must follow https://google.github.io/styleguide/go/decisions#subtest-names:\n'
+            ' - Use `name` instead of `desc` as the t.Run subtest identifier parameter\n'
+            ' - Subtest names should be short, identifier-like strings (avoid spaces or slashes)\n\n'
+            + '\n'.join(problems)
+        )
+    ]
+  return []
 
 
 def CheckGoChanges(input_api, output_api):
@@ -98,6 +141,9 @@ def CheckGoChanges(input_api, output_api):
       key=lambda source: source.AbsoluteLocalPath())
   if not affected_files:
     return []
+
+  results = []
+  results.extend(CheckGoSubtestNames(input_api, output_api))
 
   # Fetch dependencies from CIPD.
   # This is done in this script because we don't use gclient to manage Go
@@ -189,7 +235,7 @@ def CheckGoChanges(input_api, output_api):
             ],
             kwargs=kwargs,
             message=error_type))
-  return input_api.RunTests(tests)
+  return results + input_api.RunTests(tests)
 
 
 def CheckPythonChanges(input_api, output_api):

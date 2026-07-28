@@ -297,6 +297,30 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "ace38228_7bbc4a35",
+        "filename": "siso/hashfs/gc.go",
+        "patchSetId": 16
+      },
+      "lineNbr": 178,
+      "author": {
+        "id": 4989050
+      },
+      "writtenOn": "2026-07-28T02:15:04Z",
+      "side": 1,
+      "message": "The next time the gc runs, if the user enters the same build label, then yes, the program will attempt to delete the failed files again. \n\nWhat I meant earlier by \u0027not retrying in subsequent runs\u0027 is that we won\u0027t be adding some sort of async background retry-queue for any failed files. I realize now that I could have worded that better.",
+      "parentUuid": "0dc85a28_922c64db",
+      "range": {
+        "startLine": 178,
+        "startChar": 4,
+        "endLine": 178,
+        "endChar": 12
+      },
+      "revId": "62e2888458a2c45d5437e4893e28e1996e2886f1",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "504fb72a_a856cf2e",
         "filename": "siso/hashfs/gc.go",
         "patchSetId": 16

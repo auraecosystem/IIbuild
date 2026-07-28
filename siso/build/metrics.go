@@ -60,7 +60,6 @@ const (
 	// Span for the final remote execution of the step, measured from the start of the
 	// attempt until post-processing (output download, deps update, output flush) completes.
 	// Semaphore waiting time is not included.
-	// TODO(b/520207778): This is not yet logged at time of writing.
 	spanExecRemoteExecRun = "exec-remote-exec-run"
 	// Span for a step completed by a handler without running a command, measured for
 	// the handler call.

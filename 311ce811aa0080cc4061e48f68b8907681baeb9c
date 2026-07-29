@@ -1,0 +1,73 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "a31e2404_4211e02d",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-29T04:59:29Z",
+      "side": 1,
+      "message": "should we use %s so that the printed duration is more human-readable?",
+      "range": {
+        "startLine": 124,
+        "startChar": 36,
+        "endLine": 124,
+        "endChar": 37
+      },
+      "revId": "311ce811aa0080cc4061e48f68b8907681baeb9c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "27aad33b_c2f5df76",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 158,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-29T04:59:29Z",
+      "side": 1,
+      "message": "Should we check errors before logging? Otherwise, if resp is nil, this would panic, right?",
+      "range": {
+        "startLine": 156,
+        "startChar": 0,
+        "endLine": 158,
+        "endChar": 4
+      },
+      "revId": "311ce811aa0080cc4061e48f68b8907681baeb9c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "592547d5_502e267d",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 208,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-29T04:59:29Z",
+      "side": 1,
+      "message": "Do we need to check rd.status for individual rpc errors?",
+      "range": {
+        "startLine": 208,
+        "startChar": 10,
+        "endLine": 208,
+        "endChar": 12
+      },
+      "revId": "311ce811aa0080cc4061e48f68b8907681baeb9c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

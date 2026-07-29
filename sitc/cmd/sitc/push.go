@@ -51,10 +51,12 @@ func runPushSubcommand() {
 	var reapiOpt reapi.Option
 	var hfsOpt hashfs.Option
 	var keepGit = ""
+	var synthGit = "third_party/angle"
 
 	pushCmd.StringVar(&targetRoot, "root", ".", "local checkout directory to capture and push (defaults to current directory)")
 	pushCmd.StringVar(&specDir, "dir", "src", "custom workspace directory path to write inside the generated workspace spec JSON")
 	pushCmd.StringVar(&keepGit, "keep_git", keepGit, "comma-separated checkout-relative repo paths whose full .git directory is included in the workspace; empty keeps none")
+	pushCmd.StringVar(&synthGit, "synth_git", synthGit, "comma-separated checkout-relative repo paths that get a minimal synthetic .git in the workspace, so build actions reading commit metadata (e.g. ANGLE's commit_id.py) produce the same output as on a real checkout; empty synthesizes none")
 	pushCmd.StringVar(&projectID, "project", os.Getenv("SISO_PROJECT"), "cloud project ID. can be set by $SISO_PROJECT")
 	pushCmd.StringVar(&credentialHelper, "credential_helper", credentialHelper, "Siso credential helper (ADC or path)")
 
@@ -135,6 +137,22 @@ func runPushSubcommand() {
 	}
 
 	log.Println("Push: All file digests successfully resolved!")
+
+	for p := range strings.SplitSeq(synthGit, ",") {
+		if p = strings.TrimSpace(p); p == "" {
+			continue
+		}
+		if keepGitDirs[p+"/.git"] {
+			log.Printf("Push: %s listed in both -keep_git and -synth_git, keeping the full .git", p)
+			continue
+		}
+		synthEntries, err := synthGitEntries(absTargetDir, p)
+		if err != nil {
+			log.Fatalf("Push: Failed to synthesize .git for %s: %v", p, err)
+		}
+		log.Printf("Push: Synthesized .git for %s (%d files)", p, len(synthEntries))
+		entries = append(entries, synthEntries...)
+	}
 
 	store := blob.NewStore()
 	mt := merkletree.New(digest.SHA256, store)

@@ -52,6 +52,9 @@ func TestBuild_CartfsRegistration(t *testing.T) {
 			StateFile:  ".siso_fs_state",
 			DataSource: ds,
 			CartFS:     cartfsClient,
+			// Mirrors ninja.go: by-digest registration is enabled when a
+			// REAPI client is available and no local cache is in use.
+			CartFSRegisterByDigest: true,
 		})
 		defer cleanup()
 		opt.REAPIClient = ds.Client

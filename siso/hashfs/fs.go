@@ -1785,7 +1785,10 @@ func (hfs *HashFS) Update(ctx context.Context, workspaceRoot string, entries []U
 		return entries[i].Name < entries[j].Name
 	})
 
-	if hfs.opt.CartFS != nil {
+	// Registration replaces flushing the bytes, so it must not happen when
+	// the CartFS backend cannot fetch the digests (e.g. local cache hits):
+	// a registered digest without reachable bytes is unservable.
+	if hfs.opt.CartFS != nil && hfs.opt.CartFSRegisterByDigest {
 		start := time.Now()
 		hfs.cartfsRegister(ctx, workspaceRoot, entries, cartfsutil.UrgencyOnAccess)
 		clog.Infof(ctx, "cartfsRegister took %s for %d entries", time.Since(start), len(entries))

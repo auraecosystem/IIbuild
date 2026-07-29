@@ -61,6 +61,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "562b1b14_0f4a89c4",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 193,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-07-29T08:47:35Z",
+      "side": 1,
+      "message": "\u003e even though it is always ⊂ exec-remote-run?\n\nI think I didn\u0027t understand this. Should any `foo-run` spans include the post process? But, I guess the complexity comes from exec-remote-run covers only the last successful `exec-remote-exec-attempt`, while other run strategies (such as `exec-local-run`, `exec-remote-cache-run`) don\u0027t have a concept of retries. I wonder if we can simplify the meaning of `exec-remote-run`... e.g. including all attempts\n\nDo you have any good idea?",
+      "parentUuid": "77427156_3314bfb9",
+      "revId": "30fd4dd4122019389aee4861fce699010c9cd350",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "526f8019_212b626b",
         "filename": "siso/build/metrics.go",
         "patchSetId": 4

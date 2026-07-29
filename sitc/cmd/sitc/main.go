@@ -36,6 +36,7 @@ func printUsage() {
 	fmt.Fprintf(os.Stderr, "Usage:\n")
 	fmt.Fprintf(os.Stderr, "  sitc clone [--local_dir=<dir> | --root_digest=<digest>] [-project <project>] [RBE Options] <dest_dir>\n")
 	fmt.Fprintf(os.Stderr, "  sitc delete <dest_dir>\n")
+	fmt.Fprintf(os.Stderr, "  sitc push [-root <path>] [-dir <path>] [-fs_state <path>] [RBE Options]\n")
 }
 
 func main() {
@@ -49,6 +50,8 @@ func main() {
 		runCloneSubcommand()
 	case "delete":
 		runDeleteSubcommand()
+	case "push":
+		runPushSubcommand()
 	default:
 		fmt.Fprintf(os.Stderr, "Unknown subcommand: %q\n", os.Args[1])
 		printUsage()

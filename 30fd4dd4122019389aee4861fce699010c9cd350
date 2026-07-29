@@ -79,6 +79,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "e6209de5_5b385eeb",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 193,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-07-29T09:55:03Z",
+      "side": 1,
+      "message": "I asked AI to research how Bazel handles this problem. But, Bazel also seems to takes the last successful attempt for metrics. I don\u0027t see any obvious better approach than this CL. So, let\u0027s take this approach.\n\nThe problem is that the `exec-remote-run` doesn\u0027t fit well into the existing spans.\n\nIIUC, the spans look like this:\n\n```\n- exec-remote\n  - exec-remote-execute\n    - exec-remote-exec-attempt\n    - exec-remote-exec-attempt\n  - exec-remote-run\n    - (last successful) exec-remote-exec-attempt\n    - exec-remote-exec-postproc\n```\n\nBut, the problem is that there is an overlap between `exec-remote-execute` and `exec-remote-run`. \n\nI guess it\u0027s more straight forward to keep the spans as below:\n\n```\n- exec-remote\n  - exec-remote-execute\n    - exec-remote-exec-attempt\n    - exec-remote-exec-attempt\n  - exec-remote-exec-postproc\n```\n\nThen, when you scans all spans in `updateFromTrace`, is it possible to retrieve \"RunTime\"? This way, we can put the complexity of RunTime calculation only in that function, without exposing the strange overwrapping span to outside.\n\nWDYT?",
+      "parentUuid": "562b1b14_0f4a89c4",
+      "revId": "30fd4dd4122019389aee4861fce699010c9cd350",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "526f8019_212b626b",
         "filename": "siso/build/metrics.go",
         "patchSetId": 4

@@ -1,0 +1,50 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "26633209_192b31a9",
+        "filename": "siso/reapi/conn_close_test.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 59,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-29T04:43:32Z",
+      "side": 1,
+      "message": "add a space between closed and \u003d?",
+      "range": {
+        "startLine": 59,
+        "startChar": 24,
+        "endLine": 59,
+        "endChar": 31
+      },
+      "revId": "d83017f19d05318c198be3c58873cadd089dc56c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "75b6fe55_2f32f135",
+        "filename": "siso/reapi/reapi.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 440,
+      "author": {
+        "id": 1164104
+      },
+      "writtenOn": "2026-07-29T04:43:32Z",
+      "side": 1,
+      "message": "use q?",
+      "range": {
+        "startLine": 440,
+        "startChar": 34,
+        "endLine": 440,
+        "endChar": 35
+      },
+      "revId": "d83017f19d05318c198be3c58873cadd089dc56c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

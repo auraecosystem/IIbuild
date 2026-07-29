@@ -7,6 +7,8 @@ package main
 import (
 	"go/ast"
 	"go/token"
+	"os"
+	"path/filepath"
 	"strings"
 
 	"golang.org/x/tools/go/analysis"
@@ -15,12 +17,26 @@ import (
 
 var Analyzer = &analysis.Analyzer{
 	Name: "subtestnames",
-	Doc:  "checks that Go subtest names follow https://google.github.io/styleguide/go/decisions#subtest-names",
+	Doc:  "checks that Go subtest names follow Google Go style guidelines",
 	Run:  run,
 }
 
 func main() {
 	singlechecker.Main(Analyzer)
+}
+
+func styleGuideURL() string {
+	convID := os.Getenv("ANTIGRAVITY_CONVERSATION_ID")
+	if convID != "" {
+		home, err := os.UserHomeDir()
+		if err == nil {
+			brainDir := filepath.Join(home, ".gemini", "jetski", "brain", convID)
+			if _, err := os.Stat(brainDir); err == nil {
+				return "http://go/go-style/decisions#subtest-names"
+			}
+		}
+	}
+	return "https://google.github.io/styleguide/go/decisions#subtest-names"
 }
 
 func run(pass *analysis.Pass) (any, error) {
@@ -55,7 +71,7 @@ func checkTableName(pass *analysis.Pass, n ast.Node) {
 	}
 	val := strings.Trim(lit.Value, "`\"")
 	if strings.Contains(val, " ") || strings.Contains(val, "/") {
-		pass.Reportf(lit.Pos(), "table case `name` %q contains spaces or slashes per https://google.github.io/styleguide/go/decisions#subtest-names", val)
+		pass.Reportf(lit.Pos(), "table case `name` %q contains spaces or slashes per %s", val, styleGuideURL())
 	}
 }
 
@@ -78,7 +94,7 @@ func checkTRun(pass *analysis.Pass, n ast.Node) {
 	// t.Run(tc.desc, ...) or t.Run(tt.desc, ...)
 	if selExpr, ok := nameArg.(*ast.SelectorExpr); ok {
 		if selExpr.Sel.Name == "desc" || selExpr.Sel.Name == "description" {
-			pass.Reportf(selExpr.Pos(), "uses .%s field instead of .name in t.Run per https://google.github.io/styleguide/go/decisions#subtest-names", selExpr.Sel.Name)
+			pass.Reportf(selExpr.Pos(), "uses .%s field instead of .name in t.Run per %s", selExpr.Sel.Name, styleGuideURL())
 		}
 	}
 
@@ -86,7 +102,7 @@ func checkTRun(pass *analysis.Pass, n ast.Node) {
 	if lit, ok := nameArg.(*ast.BasicLit); ok && lit.Kind == token.STRING {
 		val := strings.Trim(lit.Value, "`\"")
 		if strings.Contains(val, " ") || strings.Contains(val, "/") {
-			pass.Reportf(lit.Pos(), "subtest name %q contains spaces or slashes per https://google.github.io/styleguide/go/decisions#subtest-names", val)
+			pass.Reportf(lit.Pos(), "subtest name %q contains spaces or slashes per %s", val, styleGuideURL())
 		}
 	}
 }

@@ -43,6 +43,24 @@
     {
       "unresolved": true,
       "key": {
+        "uuid": "77427156_3314bfb9",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 193,
+      "author": {
+        "id": 1429892
+      },
+      "writtenOn": "2026-07-29T07:29:52Z",
+      "side": 1,
+      "message": "I feel it would make more sense for postproc to be a child span of a parent \"exec-remote\" step and not whatever span owns the call to `execRemote(ctx, step)`, but I\u0027m okay with removing this as well.\n\nDo you feel it would be better for postproc to be a sibling to `exec-remote-run`, even though it is always ⊂ `exec-remote-run`?",
+      "parentUuid": "2d9b9331_0e78b1b0",
+      "revId": "30fd4dd4122019389aee4861fce699010c9cd350",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
         "uuid": "526f8019_212b626b",
         "filename": "siso/build/metrics.go",
         "patchSetId": 4

@@ -24,6 +24,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "4661dabd_c776fa46",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 124,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-29T05:18:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "a31e2404_4211e02d",
+      "range": {
+        "startLine": 124,
+        "startChar": 36,
+        "endLine": 124,
+        "endChar": 37
+      },
+      "revId": "311ce811aa0080cc4061e48f68b8907681baeb9c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "27aad33b_c2f5df76",
@@ -47,6 +71,30 @@
       "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
     },
     {
+      "unresolved": false,
+      "key": {
+        "uuid": "c9bddd4f_25c28c05",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 158,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-29T05:18:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "27aad33b_c2f5df76",
+      "range": {
+        "startLine": 156,
+        "startChar": 0,
+        "endLine": 158,
+        "endChar": 4
+      },
+      "revId": "311ce811aa0080cc4061e48f68b8907681baeb9c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
       "unresolved": true,
       "key": {
         "uuid": "592547d5_502e267d",
@@ -60,6 +108,30 @@
       "writtenOn": "2026-07-29T04:59:29Z",
       "side": 1,
       "message": "Do we need to check rd.status for individual rpc errors?",
+      "range": {
+        "startLine": 208,
+        "startChar": 10,
+        "endLine": 208,
+        "endChar": 12
+      },
+      "revId": "311ce811aa0080cc4061e48f68b8907681baeb9c",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": false,
+      "key": {
+        "uuid": "281bde8d_120c0d21",
+        "filename": "siso/reapi/walkdir.go",
+        "patchSetId": 1
+      },
+      "lineNbr": 208,
+      "author": {
+        "id": 1001939
+      },
+      "writtenOn": "2026-07-29T05:18:59Z",
+      "side": 1,
+      "message": "Done",
+      "parentUuid": "592547d5_502e267d",
       "range": {
         "startLine": 208,
         "startChar": 10,

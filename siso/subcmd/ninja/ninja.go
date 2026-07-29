@@ -936,6 +936,14 @@ func (c *Command) setupHashFS(ctx context.Context, buildPath *build.Path, ds bui
 		}
 		ui.Default.PrintLines(ui.SGR(ui.Yellow, "build on cartfs\n"))
 		c.fsopt.CartFS = cartfs
+		// Digest-only registration is sound only when every recorded digest
+		// is fetchable from the CAS the cartfs backend uses. A local cache
+		// layer serves action results whose blobs may exist only in the
+		// local cache directory; those outputs must flush bytes to disk.
+		c.fsopt.CartFSRegisterByDigest = !c.localCacheEnable && ds.Client != nil
+		if !c.fsopt.CartFSRegisterByDigest {
+			clog.Infof(ctx, "cartfs: register-by-digest disabled (local_cache=%t reapi=%t); outputs flush to disk", c.localCacheEnable, ds.Client != nil)
+		}
 	}
 
 	c.fsopt.FSMonitor = initFSMonitor(ctx, buildPath.WorkspaceRoot)

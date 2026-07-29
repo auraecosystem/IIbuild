@@ -96,6 +96,14 @@ type Option struct {
 	CogFS       *cogutil.Client
 	CartFS      *cartfsutil.Client
 
+	// CartFSRegisterByDigest lets Update register digest-backed outputs
+	// into CartFS instead of flushing their bytes to disk. Only safe when
+	// every recorded digest is fetchable from the CAS instance the CartFS
+	// backend uses: set false when a local cache layer is enabled or no
+	// reapi client is configured, so such outputs flush like without
+	// CartFS instead of becoming unservable digests.
+	CartFSRegisterByDigest bool
+
 	SetStateLogger io.Writer // capture SetState log for test
 }
 

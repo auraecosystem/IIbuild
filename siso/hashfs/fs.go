@@ -1824,10 +1824,10 @@ func (hfs *HashFS) Update(ctx context.Context, workspaceRoot string, entries []U
 // marking successfully inserted entries as local.
 func (hfs *HashFS) cartfsRegister(ctx context.Context, workspaceRoot string, entries []UpdateEntry, urgency cartfsutil.Urgency) {
 	start := time.Now()
-	var numUpdates int
+	var numUpdates, nPrefetch int
 	defer func() {
-		clog.Infof(ctx, "cartfsRegister took %v for %d entries (registered=%d, urgency=%v)",
-			time.Since(start), len(entries), numUpdates, urgency)
+		clog.Infof(ctx, "cartfsRegister took %v for %d entries (registered=%d, urgency=%v, prefetch=%d)",
+			time.Since(start), len(entries), numUpdates, urgency, nPrefetch)
 	}()
 
 	// TODO: pass UpdateEntry so artfs can set mtime?
@@ -1846,10 +1846,20 @@ func (hfs *HashFS) cartfsRegister(ctx context.Context, workspaceRoot string, ent
 			nNonFiles++
 			continue
 		}
+		entUrgency := urgency
+		// A CAS-only entry that the output-local strategy wants on disk
+		// has a known local consumer; let the workspace prefetch its
+		// content in the background instead of paying a blocking fetch
+		// on first read.
+		if entUrgency == cartfsutil.UrgencyOnAccess && !ent.IsLocal &&
+			hfs.opt.OutputLocal(ctx, string(makeFullpath(workspaceRoot, ent.Name))) {
+			entUrgency = cartfsutil.UrgencyImmediate
+			nPrefetch++
+		}
 		updateIdx = append(updateIdx, i)
 		updates = append(updates, &cartfsutil.Registration{
 			Entry:   *ent.Entry,
-			Urgency: urgency,
+			Urgency: entUrgency,
 		})
 	}
 	if len(updates) > 0 {

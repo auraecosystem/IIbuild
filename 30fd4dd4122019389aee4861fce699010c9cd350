@@ -1,0 +1,67 @@
+{
+  "comments": [
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "f5ade468_b8647f1a",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 192,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-07-29T06:40:19Z",
+      "side": 1,
+      "message": "Hmm, this is a complicated situation. Can you document that on RunTime field?",
+      "range": {
+        "startLine": 191,
+        "startChar": 0,
+        "endLine": 192,
+        "endChar": 56
+      },
+      "revId": "30fd4dd4122019389aee4861fce699010c9cd350",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "2d9b9331_0e78b1b0",
+        "filename": "siso/build/exec_remote.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 193,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-07-29T06:40:19Z",
+      "side": 1,
+      "message": "Why is this parent span necessary?",
+      "revId": "30fd4dd4122019389aee4861fce699010c9cd350",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    },
+    {
+      "unresolved": true,
+      "key": {
+        "uuid": "526f8019_212b626b",
+        "filename": "siso/build/metrics.go",
+        "patchSetId": 4
+      },
+      "lineNbr": 448,
+      "author": {
+        "id": 1366072
+      },
+      "writtenOn": "2026-07-29T06:40:19Z",
+      "side": 1,
+      "message": "When does this situation happen? remoteExecRun is 0, but remoteAttempt is recorded.",
+      "range": {
+        "startLine": 447,
+        "startChar": 0,
+        "endLine": 448,
+        "endChar": 28
+      },
+      "revId": "30fd4dd4122019389aee4861fce699010c9cd350",
+      "serverId": "3ce6091f-6c88-37e8-8c75-72f92ae8dfba"
+    }
+  ]
+}

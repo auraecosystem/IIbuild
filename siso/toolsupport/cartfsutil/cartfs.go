@@ -21,6 +21,20 @@ import (
 	cartfspb "go.chromium.org/build/siso/toolsupport/cartfsutil/proto/server"
 )
 
+// HTTP/2 flow-control windows for the cartfs connection. The connection
+// runs over a unix socket, whose kernel send buffer is small
+// (net.core.wmem_default, about 208KB) and cannot be raised without root.
+// The windows must be static and small enough that a full window always
+// fits in that buffer. Otherwise a blocked peer can wedge the transport
+// writer mid-frame, control frames queue up past gRPC's throttle limit,
+// both sides stop reading, and the connection deadlocks. Static sizes also
+// disable BDP probing, whose ping traffic feeds the same throttle limit.
+// A cartfs server must use the same values.
+const (
+	InitialWindowSize     = 64 << 10
+	InitialConnWindowSize = 128 << 10
+)
+
 // Client is cartfs client.
 type Client struct {
 	dir    string
@@ -30,7 +44,11 @@ type Client struct {
 
 // New creates new cartfs client mounted at dir.
 func New(ctx context.Context, endpoint string, opts ...grpc.DialOption) (*Client, error) {
-	dopts := append([]grpc.DialOption{grpc.WithTransportCredentials(insecure.NewCredentials())}, opts...)
+	dopts := append([]grpc.DialOption{
+		grpc.WithTransportCredentials(insecure.NewCredentials()),
+		grpc.WithInitialWindowSize(InitialWindowSize),
+		grpc.WithInitialConnWindowSize(InitialConnWindowSize),
+	}, opts...)
 	conn, err := grpc.NewClient(endpoint, dopts...)
 	if err != nil {
 		clog.Warningf(ctx, "cartfs: failed to dial to cartfs server %s: %v", endpoint, err)

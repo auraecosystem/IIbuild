@@ -385,6 +385,95 @@ func (c *Client) getWithBatchReadBlobs(ctx context.Context, d digest.Digest, nam
 	return data, nil
 }
 
+// BatchGetResult is the per-blob outcome of a BatchGet call.
+type BatchGetResult struct {
+	Data []byte
+	Err  error
+}
+
+// BatchGet fetches the contents of multiple small blobs with a single
+// BatchReadBlobs call. The returned slice is aligned with blobs: a failure
+// of one blob (e.g. not found) is reported in its entry and does not affect
+// the others. The returned error is for whole-call failures only. Callers
+// must keep the total requested size small enough that the response fits in
+// the gRPC message limit (4MB by default).
+func (c *Client) BatchGet(ctx context.Context, blobs []digest.Digest, name string) ([]BatchGetResult, error) {
+	if c == nil {
+		return nil, fmt.Errorf("reapi is not configured")
+	}
+	started := time.Now()
+	results := make([]BatchGetResult, len(blobs))
+	// Zero-size blobs need no fetch, and duplicates share one request entry.
+	digests := make([]*rpb.Digest, 0, len(blobs))
+	seen := make(map[digest.Digest]bool, len(blobs))
+	var maxBlob digest.Digest
+	for _, d := range blobs {
+		if d.SizeBytes == 0 || seen[d] {
+			continue
+		}
+		seen[d] = true
+		digests = append(digests, d.Proto())
+		if d.SizeBytes > maxBlob.SizeBytes {
+			maxBlob = d
+		}
+	}
+	if len(digests) == 0 {
+		return results, nil
+	}
+	if log.V(1) {
+		clog.Infof(ctx, "batchGet %d blobs for %s", len(digests), name)
+	}
+	casClient := rpb.NewContentAddressableStorageClient(c.casConn)
+	var resp *rpb.BatchReadBlobsResponse
+	err := retry.Do(ctx, func() error {
+		var err error
+		resp, err = casClient.BatchReadBlobs(ctx, &rpb.BatchReadBlobsRequest{
+			InstanceName:          c.opt.Instance,
+			Digests:               digests,
+			AcceptableCompressors: c.acceptableCompressors(maxBlob),
+			DigestFunction:        c.digestFn.Value(),
+		})
+		return err
+	})
+	if err != nil {
+		c.m.ReadDone(0, err)
+		return nil, fmt.Errorf("failed to batch-read %d blobs for %s in %s: %w", len(digests), name, time.Since(started), err)
+	}
+	byDigest := make(map[digest.Digest]*rpb.BatchReadBlobsResponse_Response, len(resp.Responses))
+	for _, r := range resp.Responses {
+		if r.Digest != nil {
+			byDigest[digest.FromProto(r.Digest)] = r
+		}
+	}
+	for i, d := range blobs {
+		if d.SizeBytes == 0 {
+			continue
+		}
+		r, ok := byDigest[d]
+		if !ok {
+			err := fmt.Errorf("no response for blob %s", d)
+			c.m.ReadDone(0, err)
+			results[i].Err = err
+			continue
+		}
+		if code := codes.Code(r.Status.GetCode()); code != codes.OK {
+			err := status.ErrorProto(r.Status)
+			c.m.ReadDone(0, err)
+			results[i].Err = fmt.Errorf("failed to batch-read blob %s for %s: %w", d, name, err)
+			continue
+		}
+		data, err := c.decodeForBatchRead(d, r.Data, r.Compressor)
+		if err != nil {
+			c.m.ReadDone(0, err)
+			results[i].Err = fmt.Errorf("failed to decompress blob %s for %s: %w", d, name, err)
+			continue
+		}
+		c.m.ReadDone(len(data), nil)
+		results[i].Data = data
+	}
+	return results, nil
+}
+
 // decodeForBatchRead decompresses data from a BatchReadBlobs response.
 func (c *Client) decodeForBatchRead(d digest.Digest, data []byte, compressor rpb.Compressor_Value) ([]byte, error) {
 	r, err := c.newDecoderForCompressor(bytes.NewReader(data), d, compressor)

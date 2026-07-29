@@ -31,7 +31,7 @@ import (
 // NewLocalExec starts an in-process kajiya server backed by an nsjail-sandboxed
 // localexec.Executor and returns a reapi client connected to it. The calling
 // test is skipped where nsjail can't run (see skipUnlessNsjailUsable).
-func NewLocalExec(ctx context.Context, t *testing.T) *reapi.Client {
+func NewLocalExec(ctx context.Context, t testing.TB) *reapi.Client {
 	t.Helper()
 	skipUnlessNsjailUsable(t)
 
@@ -111,7 +111,7 @@ func NewLocalExec(ctx context.Context, t *testing.T) *reapi.Client {
 // skipUnlessNsjailUsable skips the test unless nsjail can actually run here:
 // it may be installed yet unable to build its mount namespace in restricted
 // environments (unprivileged CI containers), so probe with a trivial action.
-func skipUnlessNsjailUsable(t *testing.T) {
+func skipUnlessNsjailUsable(t testing.TB) {
 	t.Helper()
 	nsjailPath, err := exec.LookPath("nsjail")
 	if err != nil {

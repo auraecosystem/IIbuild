@@ -79,6 +79,7 @@ type Store struct {
 
 	tracker    *tracker
 	fetchGroup singleflight.Group
+	batch      *batcher
 	chtimes    func(string, time.Time, time.Time) error
 	flock      func(int, int) error
 
@@ -129,6 +130,7 @@ func NewStore(root, mock string, client *reapi.Client, m *metrics.Metrics) *Stor
 		// field comment.
 		trackerRefresh: 10 * time.Minute,
 	}
+	s.batch = newBatcher(s)
 	return s
 }
 
@@ -482,7 +484,7 @@ func verifyBlob(path string, d digest.Digest) (ok bool, err error) {
 // CAS on a cache miss. Concurrent calls for the same digest share one fetch.
 func (s *Store) FilePath(ctx context.Context, digestHash string, sizeBytes int64) (string, error) {
 	p, err, _ := s.fetchGroup.Do(digestHash, func() (any, error) {
-		return s.fetchFile(ctx, digestHash, sizeBytes)
+		return s.fetchFile(ctx, digestHash, sizeBytes, true)
 	})
 	if err != nil {
 		return "", err
@@ -490,20 +492,23 @@ func (s *Store) FilePath(ctx context.Context, digestHash string, sizeBytes int64
 	return p.(string), nil
 }
 
-// Prefetch ensures the blob is in the store. It bypasses the singleflight
-// group on purpose, so that a lazily queued fetch never makes an urgent
-// FilePath for the same digest wait behind it.
+// Prefetch ensures the blob is in the store without any urgency: small
+// blobs may wait in the batcher until a fuller batch has assembled. It
+// bypasses the singleflight group on purpose: a lazily queued fetch must
+// not make an urgent FilePath for the same digest wait outside the
+// batcher, where its urgency could not promote the queued fetch. The
+// batcher deduplicates small-blob fetches itself.
 func (s *Store) Prefetch(ctx context.Context, digestHash string, sizeBytes int64) error {
 	if max := s.prefetchMaxFileSize; max > 0 && sizeBytes > max {
 		s.metrics.Record("prefetch_skip_large", 0, sizeBytes)
 		return nil
 	}
-	_, err := s.fetchFile(ctx, digestHash, sizeBytes)
+	_, err := s.fetchFile(ctx, digestHash, sizeBytes, false)
 	return err
 }
 
 // fetchFile fetches the file content from RBE-CAS using Siso reapi on-demand.
-func (s *Store) fetchFile(ctx context.Context, digestHash string, sizeBytes int64) (string, error) {
+func (s *Store) fetchFile(ctx context.Context, digestHash string, sizeBytes int64, urgent bool) (string, error) {
 	t0 := time.Now()
 	var fetched bool
 	defer func() {
@@ -610,6 +615,16 @@ func (s *Store) fetchFile(ctx context.Context, digestHash string, sizeBytes int6
 
 	d := digest.Digest{Hash: digestHash, SizeBytes: sizeBytes}
 
+	// Small blobs go through the batcher, which coalesces concurrent
+	// fetches into single BatchReadBlobs calls and records their
+	// cas_fetch metrics itself.
+	if sizeBytes <= batchByteThreshold {
+		if err := s.batch.fetch(ctx, d, urgent); err != nil {
+			return "", err
+		}
+		return finalPath, nil
+	}
+
 	bgCtx := context.WithoutCancel(ctx)
 
 	// 4. Ensure the tmp dir exists (publish creates the shard dir).
@@ -663,6 +678,29 @@ func (s *Store) fetchFile(ctx context.Context, digestHash string, sizeBytes int6
 	logf.Debugf("FUSE: Successfully fetched and cached: %s", finalPath)
 	fetched = true
 	return finalPath, nil
+}
+
+// writeBlobFile atomically places fetched blob content into the store.
+func (s *Store) writeBlobFile(d digest.Digest, data []byte) error {
+	tmpDir := filepath.Join(s.root, "tmp")
+	if err := os.MkdirAll(tmpDir, 0755); err != nil {
+		return fmt.Errorf("failed to create tmp dir: %w", err)
+	}
+	tmpFile, err := os.CreateTemp(tmpDir, "temp_fetch_")
+	if err != nil {
+		return fmt.Errorf("failed to create temp file: %w", err)
+	}
+	tmpPath := tmpFile.Name()
+	if _, err := tmpFile.Write(data); err != nil {
+		_ = tmpFile.Close()
+		_ = os.Remove(tmpPath)
+		return fmt.Errorf("failed to write blob: %w", err)
+	}
+	if err := tmpFile.Close(); err != nil {
+		_ = os.Remove(tmpPath)
+		return fmt.Errorf("failed to close temp file: %w", err)
+	}
+	return s.publish(tmpPath, d)
 }
 
 // Directory returns the Directory proto for a directory digest, fetching it

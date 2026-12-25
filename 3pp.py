@@ -377,7 +377,7 @@ def GenTests(api: TEST_DEPS):
       api.properties(
         package_locations=[
           {
-            'repo': 'https://IIbuild.repo',
+            'repo': 'https://github.com/auraecosystem?tab=repositories',
             'subdir': 'support_3pp',
           }
         ],
